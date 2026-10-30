@@ -168,7 +168,8 @@ for t in sorted(db.types):
         "head": title in HEADS,
         "supervisors": SUPERVISORS_RU.get((db.string(db.var(t, "supervisors")) or "").lower(), "Центральному командованию"),
         "color": db.string(db.var(t, "selection_color")) or "#dddddd",
-        "access": ALL_ACCESS if title == "Captain" else access_ids(db.var(t, "access")),
+        # Maintenance tunnels are open to the whole crew (BM config JOBS_HAVE_MAINT_ACCESS).
+        "access": ALL_ACCESS if title == "Captain" else sorted(set(access_ids(db.var(t, "access")) + [int(db.number("ACCESS_MAINT_TUNNELS"))])),
         "uniform": uniform or "", "shoes": shoes or "", "hat": head or "",
         "skills": [{"id": k, "value": v} for k, v in SKILLS.get(dept, {}).items()],
     })

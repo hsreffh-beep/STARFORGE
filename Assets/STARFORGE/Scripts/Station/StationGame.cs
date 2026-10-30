@@ -253,15 +253,60 @@ namespace Starforge
 
         // ------------------------------------------------------------ input
 
+        public bool ThrowMode;
+        float attackCooldown;
+
         void HandleKeys()
         {
             CrewMember p = Sim.Player;
-            if (Input.GetKeyDown(KeyCode.Q) && p.HeldItem != null) { Sim.Drop(p, p.HeldItem); Sound.Click(); }
+            if (attackCooldown > 0f) attackCooldown -= Time.deltaTime;
+            if (Sim.PlayerDemand == null)
+                for (int k = 0; k < 4; k++)
+                    if (Input.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
+            if (Input.GetKeyDown(KeyCode.Q)) DropOrRelease();
             if (Input.GetKeyDown(KeyCode.X)) p.ActiveHand = 1 - p.ActiveHand;
             if (Input.GetKeyDown(KeyCode.Z)) UseHeld();
-            if (Input.GetKeyDown(KeyCode.C)) { CombatMode = !CombatMode; UI.Toast(CombatMode ? "Боевой режим" : "Мирный режим"); }
+            if (Input.GetKeyDown(KeyCode.C)) SetIntent(p.Intent == StationSim.IntentHarm ? StationSim.IntentHelp : StationSim.IntentHarm);
             if (Input.GetKeyDown(KeyCode.E)) InteractNearest();
-            if (Input.GetKeyDown(KeyCode.R) && p.Cuffed) Sim.PlayerResist();
+            if (Input.GetKeyDown(KeyCode.R)) Resist();
+            if (Input.GetKeyDown(KeyCode.G)) ToggleThrow();
+            if (Input.GetKeyDown(KeyCode.B)) ToggleRest();
+        }
+
+        public void SetIntent(int i)
+        {
+            Sim.Player.Intent = Mathf.Clamp(i, 0, 3);
+            CombatMode = Sim.Player.Intent == StationSim.IntentHarm;
+            Sound.Click();
+        }
+
+        public void DropOrRelease()
+        {
+            CrewMember p = Sim.Player;
+            if (p.BodySprite == "mech_ripley" && p.MechCargo.Count > 0) { Sim.UnloadMech(p); UI.Toast("Груз выгружен."); return; }
+            if (p.HeldItem != null) { Sim.Drop(p, p.HeldItem); Sound.Click(); return; }
+            if (p.Grabbing != null) { UI.Toast("Вы отпускаете " + p.Grabbing.FirstName + "."); Sim.ReleaseGrab(p); }
+        }
+
+        public void Resist()
+        {
+            CrewMember p = Sim.Player;
+            if (p.GrabbedBy == null && !p.Resting && !p.Cuffed) { UI.Toast("Не от чего освобождаться."); return; }
+            Sim.Resist(p);
+        }
+
+        public void ToggleThrow()
+        {
+            if (Sim.Player.HeldItem == null) { UI.Toast("Нечего бросать."); ThrowMode = false; return; }
+            ThrowMode = !ThrowMode;
+            UI.Toast(ThrowMode ? "Режим броска: ЛКМ — куда бросить." : "Бросок отменён.");
+        }
+
+        public void ToggleRest()
+        {
+            CrewMember p = Sim.Player;
+            p.Resting = !p.Resting;
+            UI.Toast(p.Resting ? "Вы ложитесь." : "Вы встаёте.");
         }
 
         void HandleMouse()
@@ -272,43 +317,124 @@ namespace Starforge
             CrewMember who = CrewUnderMouse();
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
-            if (who != null && who != p)
-            {
-                if (left && CombatMode) { AttackAt(who); return; }
-                UI.OpenWheel(who);
-                return;
-            }
+            if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
+            if (who != null && who != p) { ClickPerson(who, left); return; }
+            if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
+            List<ItemEntity> items = ItemsUnder(w);
+            Machine mach = Sim.MachineAt(cell);
             if (right)
             {
-                ItemEntity it = Sim.NearestFloorItem(w, 0.6f, null);
-                Machine m = Sim.MachineAt(cell);
-                if (it != null) UI.Toast(it.Def.name + (string.IsNullOrEmpty(it.Def.desc) ? "" : " — " + it.Def.desc));
-                else if (m != null) UI.Toast(m.Name + (m.Broken ? " (неисправен)" : "") + (Sim.AreaPowered(m.Area) ? "" : " (нет питания)"));
+                if (mach != null && mach.Cls == "closet" && (mach.Center - p.Position).magnitude <= 1.9f)
+                {
+                    string res = Sim.ToggleLock(p, mach);
+                    UI.Toast(res ?? (mach.Locked ? mach.Name + ": заперт." : mach.Name + ": отперт."));
+                    return;
+                }
+                if (items.Count > 0) UI.Toast(items[0].Def.name + (string.IsNullOrEmpty(items[0].Def.desc) ? "" : " — " + items[0].Def.desc));
+                else if (mach != null) UI.Toast(mach.Name + (mach.Broken ? " (неисправен)" : "") + (Sim.AreaPowered(mach.Area) ? "" : " (нет питания)"));
                 return;
             }
-            ItemEntity item = Sim.NearestFloorItem(w, 0.6f, null);
-            if (item != null && (item.Pos - p.Position).magnitude <= 1.6f)
+            if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
+            if (p.BodySprite == "mech_ripley")
             {
-                if (item.Def.kind == "mech" && p.BodySprite == null) { Sim.EnterMech(p, item); UI.Toast("Вы в мехе. Z — выйти."); return; }
-                if (Sim.PickUp(p, item)) Sound.Click(); else UI.Toast("Руки заняты.");
+                if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
+            }
+            // Several things on one tile: let the player choose instead of grabbing whichever is on top.
+            int candidates = items.Count + (mach != null && (mach.Center - p.Position).magnitude <= 1.9f ? 1 : 0);
+            if (candidates > 1 && p.HeldItem == null) { UI.OpenChooser(cell, items, mach); return; }
+            if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && (mach == null || p.HeldItem == null)) { ClickItem(items[0]); return; }
+            if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
+            if (Sim.Map.IsTable(cell.x, cell.y) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.7f)
+            {
+                if (p.HeldItem != null) { Sim.PlaceAt(p, cell); Sound.Click(); }
+                else StartAction("Забираетесь на стол", 1.5f, () => Sim.ClimbOnto(p, cell));
                 return;
             }
-            Machine mach = Sim.MachineAt(cell);
-            if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             int bi = Sim.Map.Index(cell.x, cell.y);
             if (Sim.Breaches.Contains(bi) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2f) { WorkOnTaskAt(cell); return; }
             StationTask task = Sim.Tasks.Find(t => !t.Done && t.Cell == cell);
             if (task != null && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2.2f) { WorkOnTaskAt(cell); return; }
-            if (p.HeldItem != null && p.HeldItem.Def.kind == "gun" && CombatMode) UI.Toast("Наведите на цель.");
+        }
+
+        /// <summary>Floor items under the cursor, nearest first.</summary>
+        List<ItemEntity> ItemsUnder(Vector2 w)
+        {
+            List<ItemEntity> l = new List<ItemEntity>();
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    List<ItemEntity> c = Sim.ItemsAt(new Int2(Mathf.FloorToInt(w.x) + dx, Mathf.FloorToInt(w.y) + dy));
+                    if (c != null) foreach (ItemEntity e in c) if ((e.Pos - w).magnitude < 0.55f) l.Add(e);
+                }
+            l.Sort((a, b) => (a.Pos - w).sqrMagnitude.CompareTo((b.Pos - w).sqrMagnitude));
+            return l;
+        }
+
+        public void ClickItem(ItemEntity e)
+        {
+            CrewMember p = Sim.Player;
+            if (e.Def.kind == "mech")
+            {
+                if (p.BodySprite == null && (e.Pos - p.Position).magnitude <= 1.6f) StartAction("Забираетесь в «Рипли»", 2f, () => { Sim.EnterMech(p, e); UI.Toast("Вы в мехе. Z — выйти, ЛКМ по предмету — зажим, Q — выгрузить."); });
+                return;
+            }
+            string r = Sim.PickUpActive(p, e);
+            if (r != null) UI.Toast(r); else Sound.Click();
+        }
+
+        /// <summary>A click on another person does what the current intent says (BlueMoon intents).</summary>
+        void ClickPerson(CrewMember t, bool left)
+        {
+            CrewMember p = Sim.Player;
+            float dist = (t.Position - p.Position).magnitude;
+            ItemEntity held = p.HeldItem;
+            if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
+            switch (p.Intent)
+            {
+                case StationSim.IntentHelp:
+                    if (!left) { UI.Toast(Sim.Examine(t)); return; }
+                    if (dist > 1.7f) { UI.OpenWheel(t); return; }
+                    if (held != null && held.Def.kind == "cuffs" && !t.Cuffed)
+                    { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
+                    if (held != null && held.Def.kind == "medical")
+                    { StartAction("Обрабатываете раны " + t.FirstName, 2f, () => Sim.UseMedical(p, t, p.HeldItem)); return; }
+                    if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
+                    if (t.Lying) { Sim.HelpPerson(p, t); return; }
+                    UI.OpenWheel(t);
+                    return;
+                case StationSim.IntentDisarm:
+                    if (dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
+                    if (attackCooldown > 0f) return;
+                    attackCooldown = 0.8f;
+                    if (left) Sim.Disarm(p, t); else Sim.Shove(p, t);
+                    Sound.Click();
+                    return;
+                case StationSim.IntentGrab:
+                    if (dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
+                    if (p.Grabbing == t && p.GrabLevel >= 1)
+                    {
+                        if (p.GrabLevel >= 3) { UI.Toast("Вы уже душите " + t.FirstName + ". Q — отпустить."); return; }
+                        StartAction(p.GrabLevel == 1 ? "Усиливаете захват" : "Хватаете за шею", 1.2f, () => { string g = Sim.Grab(p, t); if (g != null) UI.Toast(g); });
+                        return;
+                    }
+                    string gr = Sim.Grab(p, t);
+                    if (gr != null) UI.Toast(gr);
+                    return;
+                default:
+                    AttackAt(t);
+                    return;
+            }
         }
 
         void AttackAt(CrewMember who)
         {
             CrewMember p = Sim.Player;
             ItemEntity weapon = p.HeldItem;
-            bool ranged = weapon != null && weapon.Def.kind == "gun";
+            bool ranged = weapon != null && (weapon.Def.kind == "gun");
             float dist = (who.Position - p.Position).magnitude;
             if (ranged ? (dist > 8f || !Sim.CanSee(p.Position, who.Position, 8f)) : dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
+            if (attackCooldown > 0f) return;
+            attackCooldown = ranged ? 0.5f : 0.8f;   // BM click cooldown
             Sim.Attack(p, who, weapon);
             Sound.Demolish();
         }
@@ -349,13 +475,34 @@ namespace Starforge
             if (task != null && (best == null || task.Machine == best || best.Broken)) { WorkOnTaskAt(task.Cell); return; }
             if (best != null) { UseMachine(best); return; }
             ItemEntity it = Sim.NearestFloorItem(p.Position, 1.4f, null);
-            if (it != null) { if (it.Def.kind == "mech") Sim.EnterMech(p, it); else Sim.PickUp(p, it); return; }
+            if (it != null) { ClickItem(it); return; }
             int bi = Sim.NearestBreach(p.Position, 2f);
             if (bi >= 0) WorkOnTaskAt(Sim.Map.FromIndex(bi));
         }
 
         public void UseMachine(Machine m)
         {
+            CrewMember p = Sim.Player;
+            if (m.Cls == "closet")
+            {
+                if (m.Opened && p.HeldItem != null) { Sim.PutInto(p, m, p.HeldItem); Sound.Click(); return; }
+                string r = Sim.ToggleCloset(p, m);
+                if (r != null) UI.Toast(r); else Sound.Click();
+                return;
+            }
+            if (m.Cls == "door_button")
+            {
+                string r = Sim.PressButton(p, m);
+                if (r != null) UI.Toast(r); else Sound.Click();
+                return;
+            }
+            if (m.Cls == "suit_storage")
+            {
+                if (m.Contents.Count == 0) { UI.Toast(m.Name + ": пусто."); return; }
+                Sim.ToggleCloset(p, m);
+                UI.Toast(m.Name + ": содержимое выдано.");
+                return;
+            }
             if (m.Broken)
             {
                 StationTask t = Sim.Tasks.Find(x => !x.Done && x.Machine == m);

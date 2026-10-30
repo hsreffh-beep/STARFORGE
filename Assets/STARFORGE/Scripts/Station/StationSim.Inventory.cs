@@ -1,0 +1,168 @@
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// SS13 inventory: body slots, belt, ID, back, pockets and suit storage; one active hand that does the work.
+    /// </summary>
+    public partial class StationSim
+    {
+        public static readonly string[] BodySlots = { "uniform", "suit", "feet", "gloves", "ears", "eyes", "mask", "head" };
+        public static readonly string[] BeltSlots = { "id", "belt", "back", "pocket_l", "pocket_r", "suit_storage" };
+
+        public static string SlotName(string s)
+        {
+            switch (s)
+            {
+                case "uniform": return "Форма";
+                case "suit": return "Костюм";
+                case "feet": return "Обувь";
+                case "gloves": return "Перчатки";
+                case "ears": return "Уши";
+                case "eyes": return "Очки";
+                case "mask": return "Маска";
+                case "head": return "Голова";
+                case "id": return "ID-карта";
+                case "belt": return "Пояс";
+                case "back": return "Спина";
+                case "pocket_l": return "Карман";
+                case "pocket_r": return "Карман";
+                case "suit_storage": return "Хранилище";
+                default: return s;
+            }
+        }
+
+        public bool Fits(CrewMember c, ItemEntity e, string slot)
+        {
+            switch (slot)
+            {
+                case "pocket_l": case "pocket_r": return e.Def.wclass <= 2;
+                case "suit_storage": return c.Worn.ContainsKey("suit") && e.Def.wclass <= 3;
+                case "id": return e.Def.kind == "id" || e.Def.slot == "id";
+                default: return e.Def.slot == slot;
+            }
+        }
+
+        /// <summary>Puts the item in the active hand into a slot.</summary>
+        public string PutInSlot(CrewMember c, string slot)
+        {
+            ItemEntity e = c.HeldItem;
+            if (e == null) return null;
+            ItemEntity old;
+            if (c.Worn.TryGetValue(slot, out old) && old != null) return SlotName(slot) + ": занято.";
+            if (!Fits(c, e, slot)) return e.Def.name + " сюда не помещается.";
+            c.Hands[c.ActiveHand] = null;
+            c.Worn[slot] = e;
+            e.Holder = c;
+            return null;
+        }
+
+        /// <summary>Takes the item from a slot into the active hand (it must be free).</summary>
+        public string TakeFromSlot(CrewMember c, string slot)
+        {
+            ItemEntity e;
+            if (!c.Worn.TryGetValue(slot, out e) || e == null) return null;
+            if (c.HeldItem != null) return "Рука занята.";
+            c.Worn.Remove(slot);
+            c.Hands[c.ActiveHand] = e;
+            if (slot == "uniform")   // pockets and the ID fall out with the jumpsuit, like in SS13
+                foreach (string s in new[] { "pocket_l", "pocket_r" })
+                {
+                    ItemEntity p;
+                    if (c.Worn.TryGetValue(s, out p) && p != null) { c.Worn.Remove(s); p.Holder = null; p.Pos = c.Position; AddToCell(p); if (ItemsChanged != null) ItemsChanged(c.Cell); }
+                }
+            return null;
+        }
+
+        /// <summary>The player picks up only into the active hand; a busy hand does not pass the item to the other one.</summary>
+        public string PickUpActive(CrewMember c, ItemEntity e)
+        {
+            if (e == null) return null;
+            if (e.Def.anchored) return e.Def.name + " не сдвинуть с места.";
+            if (c.HeldItem != null) return "Рука занята: " + c.HeldItem.Def.name + ".";
+            if ((e.Pos - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (!c.CanAct) return "Вы не можете это сделать.";
+            if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
+            else RemoveFromCell(e);
+            if (ItemsChanged != null) ItemsChanged(Cell(e.Pos));
+            c.Hands[c.ActiveHand] = e;
+            e.Holder = c;
+            if (!string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin) && !EntitledTo(c, e.Origin))
+                ReportCrime(c, CrimeKind.Theft, "кража: " + e.Def.name, 1);
+            e.Origin = "";
+            return null;
+        }
+
+        public string StoreInBackpack(CrewMember c)
+        {
+            ItemEntity e = c.HeldItem;
+            if (e == null) return null;
+            if (e.Def.wclass > 3) return e.Def.name + " слишком большой для рюкзака.";
+            if (c.Backpack.Count >= 12) return "Рюкзак полон.";
+            c.Hands[c.ActiveHand] = null;
+            c.Backpack.Add(e);
+            return null;
+        }
+
+        public string TakeFromBackpack(CrewMember c, ItemEntity e)
+        {
+            if (!c.Backpack.Contains(e)) return null;
+            if (c.HeldItem != null) return "Рука занята.";
+            c.Backpack.Remove(e);
+            c.Hands[c.ActiveHand] = e;
+            return null;
+        }
+
+        /// <summary>Puts the held item on a table (or the floor) at the cell.</summary>
+        public bool PlaceAt(CrewMember c, Int2 cell)
+        {
+            ItemEntity e = c.HeldItem;
+            if (e == null || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            Unhold(c, e);
+            e.Pos = new Vector2(cell.x + 0.5f + (Random01 - 0.5f) * 0.3f, cell.y + 0.55f + (Random01 - 0.5f) * 0.2f);
+            AddToCell(e);
+            if (ItemsChanged != null) ItemsChanged(cell);
+            return true;
+        }
+
+        /// <summary>Throws the held item toward a point: it flies up to 6 tiles, hits the first person on the way.</summary>
+        public string Throw(CrewMember c, Vector2 target)
+        {
+            ItemEntity e = c.HeldItem;
+            if (e == null) return "Нечего бросать.";
+            if (e.Def.anchored) return null;
+            Vector2 dir = target - c.Position;
+            float dist = Mathf.Min(6f, dir.magnitude);
+            dir.Normalize();
+            Unhold(c, e);
+            Vector2 p = c.Position;
+            CrewMember hit = null;
+            for (float t = 0.5f; t <= dist; t += 0.25f)
+            {
+                Vector2 q = c.Position + dir * t;
+                if (Map.IsSolid(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y))) break;
+                p = q;
+                hit = Crew.Find(o => o != c && !o.Dead && (o.Position - q).magnitude < 0.45f);
+                if (hit != null) break;
+            }
+            e.Pos = p;
+            AddToCell(e);
+            if (ItemsChanged != null) ItemsChanged(Cell(p));
+            Notice(c.FirstName + " бросает " + e.Def.name + (hit != null ? " в " + hit.FirstName + "!" : "."), c);
+            if (hit != null && e.Def.force > 0)
+            {
+                hit.Brute += e.Def.force * 0.6f;
+                AfterScuffle(c, hit, e.Def.force > 10 ? 2 : 1);
+            }
+            return null;
+        }
+
+        /// <summary>Climbing onto a table or counter (BM: drag yourself onto it), after a short action.</summary>
+        public bool ClimbOnto(CrewMember c, Int2 cell)
+        {
+            if (!Map.IsTable(cell.x, cell.y) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            c.Position = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            return true;
+        }
+    }
+}

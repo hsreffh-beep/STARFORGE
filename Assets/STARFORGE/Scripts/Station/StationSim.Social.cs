@@ -198,6 +198,7 @@ namespace Starforge
             public string Label;
             public bool Locked;
             public string Hint;
+            public string Group = "";     // "", "Мед", "Инж", "СБ": tabs of the wheel
         }
 
         /// <summary>Options for the radial menu on another crew member, with trust-locked ones shown as locked.</summary>
@@ -219,23 +220,67 @@ namespace Starforge
             }
             if (p.HeldItem != null) add("give", "Отдать: " + p.HeldItem.Def.name, false, null);
             if (p.HeldItem != null && p.HeldItem.Def.kind == "medical") add("heal", "Лечить", false, null);
-            add("follow", "Идём со мной", false, null);
+            bool following = target.Obj.Kind == ObjKind.Follow && target.Obj.Target == p;
+            if (following) add("unfollow", "Свободен(а), спасибо", false, null);
+            else add("follow", "Идём со мной", false, null);
+            // Ask a specialist for help: medical staff examine and treat, engineers fix things, security takes reports.
+            string group = GroupOf(target);
+            Action<string, string> spec = (id, label) => list.Add(new WheelOption { Id = id, Label = label, Group = group });
+            switch (group)
+            {
+                case "Мед":
+                    spec("med_scan", "Осмотрите меня");
+                    spec("med_heal", "Подлечите меня");
+                    spec("med_patient", "Здесь нужен врач");
+                    break;
+                case "Инж":
+                    spec("eng_light", "Здесь нет света");
+                    spec("eng_air", "Проверьте воздух здесь");
+                    break;
+                case "СБ":
+                    spec("sec_report", "Сообщить о нарушении");
+                    spec("sec_escort", "Проводите меня");
+                    break;
+            }
             bool authority = p.Job != null && (p.Job.id == "captain" || (p.Job.head && p.Department == target.Department));
             if (authority) add("order", "Приказ…", false, null);
             if (target.Job != null && target.Job.id == "hop") add("access", "Попросить доступ", trust < 20f, "нужно доверие 20");
             if (target.IsSilicon && p.HasTool("welder")) add("repair_borg", "Починить киборга", false, null);
-            if (IsSecurity(p))
+            if (IsSecurity(p) && target.Cuffed)
             {
-                if (!target.Cuffed) add("cuff", "Надеть наручники", false, null);
-                else if (target.EscortedBy == p) add("unescort", "Отпустить", false, null);
+                if (target.EscortedBy == p) add("unescort", "Отпустить", false, null);
                 else add("escort", "Вести за собой", false, null);
                 StationArea a = Map.AreaAt(p.Cell.x, p.Cell.y);
                 if (target.Cuffed && a != null && a.role == "brig") add("brig", "Посадить в камеру", false, null);
                 if (target.Cuffed) add("uncuff", "Снять наручники", false, null);
             }
-            add("attack", p.HeldItem != null && p.HeldItem.Def.force > 0 ? "Ударить (" + p.HeldItem.Def.name + ")" : "Ударить", false, null);
             add("examine", "Осмотреть", false, null);
             return list;
+        }
+
+        static string GroupOf(CrewMember t)
+        {
+            if (t.IsSilicon || t.Job == null) return "";
+            switch (t.Department)
+            {
+                case "medical": return "Мед";
+                case "engineering": return "Инж";
+                case "security": return "СБ";
+                default: return "";
+            }
+        }
+
+        /// <summary>What a doctor sees with a health analyzer: totals, broken ribs, stamina, oxygen.</summary>
+        public string HealthScan(CrewMember t)
+        {
+            string s = t.Name + ": здоровье " + Mathf.RoundToInt(t.Health) + "%. Ушибы " + Mathf.RoundToInt(t.Brute) + ", ожоги " + Mathf.RoundToInt(t.Burn)
+                       + ", удушье " + Mathf.RoundToInt(t.Oxy) + ", токсины " + Mathf.RoundToInt(t.Tox) + ".";
+            if (t.Fractured) s += " Перелом рёбер.";
+            if (t.Critical) s += " Критическое состояние!";
+            if (t.Hunger > 70f) s += " Истощение.";
+            if (t.Thirst > 70f) s += " Обезвоживание.";
+            if (t.Damage < 5f && !t.Fractured) s += " Здоров(а).";
+            return s;
         }
 
         /// <summary>Executes a wheel option. Returns a short result for the UI.</summary>
@@ -305,6 +350,56 @@ namespace Starforge
                     return UseMedical(p, target, p.HeldItem) ? "Вы оказали помощь." : "Не получилось.";
                 case "follow":
                     return GiveOrder(p, target, 0, null) ? null : "Отказ.";
+                case "unfollow":
+                    Say(p, "Спасибо, " + target.FirstName + ", дальше я сам(а).");
+                    Finish(target);
+                    Say(target, "Хорошо, возвращаюсь к работе.");
+                    return null;
+                case "med_scan":
+                    Say(p, "Можешь меня осмотреть?");
+                    Reply(target, null, Color.white, "Сейчас посмотрим... " + HealthScan(p), 2.5f);
+                    return null;
+                case "med_heal":
+                    Say(p, "Подлатаешь меня?");
+                    if (p.Damage < 3f && !p.Fractured) { Say(target, "Ты в полном порядке, не выдумывай."); return null; }
+                    StationTask healTask = CreateTask(TaskKind.Medical, "medical", p.Cell, p, p.Name + " просит помощи", 3);
+                    Objective heal = new Objective { Kind = ObjKind.Task, Task = healTask, Goal = p.Cell, Text = "лечит " + p.FirstName };
+                    healTask.Assignee = target;
+                    SetObjective(target, heal, CrewActivity.Duty);
+                    Say(target, "Стой спокойно, сейчас обработаю.");
+                    return null;
+                case "med_patient":
+                    CrewMember hurt = null;
+                    foreach (CrewMember o in Crew) if (o != p && !o.IsSilicon && (o.Damage > 20f || o.Dead) && (o.Position - p.Position).magnitude < 12f) { hurt = o; break; }
+                    if (hurt == null) { Say(target, "Не вижу раненых поблизости."); return null; }
+                    CreateTask(TaskKind.Medical, "medical", hurt.Cell, hurt, hurt.Name + " ранен(а)", 3);
+                    Say(target, "Иду к " + hurt.FirstName + "!");
+                    return null;
+                case "eng_light":
+                    Say(p, "Тут проблемы со светом.");
+                    int myArea = Map.File.area[Map.Index(p.Cell.x, p.Cell.y)];
+                    Machine apc = machinesByClass("apc").Find(a => a.Area == myArea);
+                    if (apc == null || (!apc.Broken && AreaPowered(apc.Area))) { Say(target, "Щиток в порядке, питание есть. Может, лампа перегорела."); return null; }
+                    CreateTask(TaskKind.FixPower, "engineering", apc.Cell, null, "нет питания в " + AreaName(p), 3);
+                    Say(target, "Понял, займусь щитком.");
+                    return null;
+                case "eng_air":
+                    bool bad = !SafeAir(p.Cell);
+                    Say(target, bad ? "Давление и правда не в норме. Вызываю атмосферщиков." : "Воздух в норме: " + Atmos.Pressure(Map.Index(p.Cell.x, p.Cell.y)).ToString("0") + " кПа.");
+                    if (bad) CreateTask(TaskKind.FixAtmos, "atmos", p.Cell, null, "проверка воздуха в " + AreaName(p), 3);
+                    return null;
+                case "sec_report":
+                    CrewMember culprit = p.LastAttacker != null && Elapsed - p.LastAttackTime < 120f ? p.LastAttacker : null;
+                    if (culprit == null) { Say(target, "На вас не нападали. Если что-то случится, сразу сообщайте."); return null; }
+                    SecurityRecord rec = RecordOf(culprit);
+                    rec.Crimes.Add(new CrimeEntry { Kind = CrimeKind.Assault, Text = "заявление от " + p.Name, Time = TimeText, Area = AreaName(p), Severity = 2, Witnesses = 1 });
+                    if (rec.Status == WantedStatus.None || rec.Status == WantedStatus.Released) rec.Status = WantedStatus.Watch;
+                    if (!Incidents.Exists(i => !i.Resolved && i.Perp == culprit))
+                        Incidents.Add(new SecurityIncident { Id = nextIncident++, Perp = culprit, Crime = rec.Crimes[rec.Crimes.Count - 1], LastSeen = culprit.Position });
+                    Say(target, "Принято. Разберёмся с " + culprit.FirstName + ".");
+                    return null;
+                case "sec_escort":
+                    return GiveOrder(p, target, 0, null) ? null : "Офицер занят.";
                 case "access":
                     if (trust < 20f) return "Недостаточно доверия.";
                     if (Random01 < 0.5f + trust / 100f)
@@ -320,19 +415,13 @@ namespace Starforge
                 case "repair_borg":
                     RepairBorg(target);
                     return "Киборг отремонтирован.";
-                case "cuff":
-                    if (!HasItemKind(p, "cuffs")) return "Нужны наручники.";
-                    if (target.Stun <= 0f && target.CanAct && Random01 < 0.6f) return "Вырывается! Сначала оглушите (дубинка).";
-                    target.Cuffed = true;
-                    Finish(target);
-                    RecordOf(target).Status = WantedStatus.Detained;
-                    if (!ArrestJustified(p, target)) ReportCrime(p, CrimeKind.Assault, "незаконное задержание " + target.Name, 2);
-                    return target.FirstName + " в наручниках.";
                 case "escort": StartEscort(p, target); return "Ведёте " + target.FirstName + ".";
                 case "unescort": target.EscortedBy = null; return null;
                 case "uncuff": target.Cuffed = false; target.EscortedBy = null; return null;
-                case "brig": Incarcerate(target); return target.FirstName + " в камере.";
-                case "attack": Attack(p, target, p.HeldItem); return null;
+                case "brig":
+                    BrigCell cell = FreeCell();
+                    Incarcerate(target, cell);
+                    return target.FirstName + (cell != null ? " в камере «" + cell.Name + "»." : " в бриге.");
                 case "examine": return Examine(target);
             }
             return null;

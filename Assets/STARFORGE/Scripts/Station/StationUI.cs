@@ -31,7 +31,8 @@ namespace Starforge
         Machine openMachine;
         string tip;
 
-        float Scale { get { return game.Settings.UiScale; } }
+        /// <summary>The HUD is laid out for 1080 lines and scaled to the window, times the player's interface size.</summary>
+        float Scale { get { return game.Settings.UiScale * Mathf.Clamp(Screen.height / 1080f, 0.55f, 2.2f); } }
         float W { get { return Screen.width / Scale; } }
         float H { get { return Screen.height / Scale; } }
         StationSim Sim { get { return game.Sim; } }
@@ -40,7 +41,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chooserItems != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI
@@ -212,62 +213,6 @@ namespace Starforge
             GUI.Label(new Rect(card.x + 14, card.y + 46, 270, 18), UITheme.Colored("J задачи (" + open + ")  Tab экипаж  I рюкзак" + (me.Job != null && me.Job.head ? "  O приказы" : ""), UITheme.Dim), theme.Small);
         }
 
-        void DrawHotbar(StationSim sim)
-        {
-            CrewMember me = sim.Player;
-            float slot = 52, gap = 6;
-            float total = 196 + slot * 5 + gap * 4 + 236;
-            Rect bar = new Rect((W - total) * 0.5f, H - slot - 22, total, slot + 12);
-            theme.Box(bar);
-            Block(bar);
-            float x = bar.x + 10, y = bar.y + 6;
-            float health = Mathf.Clamp01(1f - me.Damage / 100f);
-            int i = sim.Map.Index(me.Cell.x, me.Cell.y);
-            float pressure = sim.Atmos.Pressure(i), o2 = sim.Atmos.PartialO2(i), temp = sim.Atmos.Temp[i] - 273.15f;
-            GUI.Label(new Rect(x, y, 110, 16), "Здоровье " + Mathf.RoundToInt(health * 100f) + "%", theme.Dimmed);
-            theme.Bar(new Rect(x, y + 17, 104, 7), health, health > 0.6f ? UITheme.Green : (health > 0.3f ? UITheme.Amber : UITheme.Red));
-            Color pc = pressure < 60f ? UITheme.Red : (pressure < 90f ? UITheme.Amber : UITheme.Dim);
-            Color oc = o2 < 16f ? UITheme.Red : UITheme.Dim;
-            GUI.Label(new Rect(x, y + 28, 120, 16), UITheme.Colored(pressure.ToString("0") + " кПа", pc) + "  " + UITheme.Colored("O2 " + o2.ToString("0"), oc), theme.Small);
-            GUI.Label(new Rect(x + 120, y + 28, 70, 16), UITheme.Colored(temp.ToString("0") + "°C", temp > 60f || temp < -10f ? UITheme.Red : UITheme.Dim), theme.Small);
-            if (me.PressureProof) GUI.Label(new Rect(x + 116, y, 80, 16), UITheme.Colored("герметичен", UITheme.Teal), theme.Small);
-            x += 196;
-            for (int h = 0; h < 2; h++)
-            {
-                Rect r = new Rect(x, y, slot, slot);
-                SlotBox(r, me.Hands[h], h == me.ActiveHand ? UITheme.Teal : UITheme.Line, h == 0 ? "левая" : "правая");
-                if (GUI.Button(r, "", GUIStyle.none))
-                {
-                    if (Event.current.button == 1 && me.Hands[h] != null) { me.Backpack.Add(me.Hands[h]); me.Hands[h] = null; }
-                    else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
-                    else me.ActiveHand = h;
-                }
-                x += slot + gap;
-            }
-            ItemEntity suit, head;
-            me.Worn.TryGetValue("suit", out suit);
-            me.Worn.TryGetValue("head", out head);
-            Rect sr = new Rect(x, y, slot, slot);
-            SlotBox(sr, suit, UITheme.Line, "костюм");
-            if (suit != null && GUI.Button(sr, "", GUIStyle.none)) sim.Unequip(me, "suit");
-            x += slot + gap;
-            Rect hr = new Rect(x, y, slot, slot);
-            SlotBox(hr, head, UITheme.Line, "голова");
-            if (head != null && GUI.Button(hr, "", GUIStyle.none)) sim.Unequip(me, "head");
-            x += slot + gap;
-            Rect bp = new Rect(x, y, slot, slot);
-            theme.BoxLight(bp);
-            GUI.Label(new Rect(bp.x, bp.y + 8, slot, 20), "<b>" + me.Backpack.Count + "</b>", theme.Center);
-            GUI.Label(new Rect(bp.x, bp.y + 28, slot, 16), UITheme.Colored("рюкзак", UITheme.Dim), Mini(theme.Center));
-            if (GUI.Button(bp, "", GUIStyle.none)) showInventory = !showInventory;
-            x += slot + gap + 6;
-            if (GUI.Button(new Rect(x, y + 4, 120, 22), game.CombatMode ? UITheme.Colored("● БОЙ (C)", UITheme.Red) : "○ мирный (C)", theme.ButtonGhost)) game.CombatMode = !game.CombatMode;
-            string hint = me.Cuffed ? UITheme.Colored("В наручниках · R — вырываться", UITheme.Amber)
-                        : me.BrigTimer > 0f ? UITheme.Colored("Бриг: " + Mathf.CeilToInt(me.BrigTimer) + " с", UITheme.Amber)
-                        : UITheme.Colored("E действие · Z исп. · Q бросить · X рука", UITheme.Dim);
-            GUI.Label(new Rect(x, y + 30, 236, 16), hint, theme.Small);
-        }
-
         static GUIStyle mini;
         static GUIStyle Mini(GUIStyle s)
         {
@@ -320,7 +265,7 @@ namespace Starforge
 
         void DrawChat(StationSim sim)
         {
-            float w = Mathf.Min(560f, W * 0.42f), h = 250f;
+            float w = ChatWidth, h = 250f;
             Rect box = new Rect(10, H - h - 10, w, h);
             theme.Box(box);
             Block(box);
@@ -430,8 +375,9 @@ namespace Starforge
             if (t == null || wheelOptions == null) return;
             theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.02f, 0.35f));
             int n = wheelOptions.Count;
-            float radius = Mathf.Max(115f, n * 15f);
-            Vector2 c = new Vector2(Mathf.Clamp(wheelCenter.x, radius + 90, W - radius - 90), Mathf.Clamp(wheelCenter.y, radius + 30, H - radius - 30));
+            // An ellipse: the buttons are wide, so they need more room left and right than up and down.
+            float rx = Mathf.Max(170f, n * 28f), ry = Mathf.Max(110f, n * 13f), radius = ry;
+            Vector2 c = new Vector2(Mathf.Clamp(wheelCenter.x, rx + 90, W - rx - 90), Mathf.Clamp(wheelCenter.y, ry + 30, H - ry - 30));
             Rect center = new Rect(c.x - 72, c.y - 36, 144, 72);
             theme.Box(center);
             GUI.Label(new Rect(center.x, center.y + 8, 144, 20), "<b>" + t.FirstName + "</b>", theme.Center);
@@ -442,7 +388,7 @@ namespace Starforge
             {
                 StationSim.WheelOption o = wheelOptions[i];
                 float ang = -Mathf.PI / 2f + i * Mathf.PI * 2f / n;
-                Vector2 p = c + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius;
+                Vector2 p = c + new Vector2(Mathf.Cos(ang) * rx, Mathf.Sin(ang) * ry);
                 Rect r = new Rect(p.x - 80, p.y - 15, 160, 30);
                 string label = o.Locked ? UITheme.Colored("× " + o.Label, UITheme.Dim) : o.Label;
                 GUIStyle style = o.Id == "attack" ? theme.ButtonDanger : (o.Id == "private" || o.Id == "date" || o.Id == "flirt" ? theme.ButtonPrimary : theme.Button);

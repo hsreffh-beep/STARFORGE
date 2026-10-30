@@ -555,8 +555,16 @@ namespace Starforge
         {
             CrewMember t = o.Target;
             if (t == null || t.Dead) { Finish(c); return; }
+            bool helping = c.Activity == CrewActivity.Emergency;
+            if (helping && !t.Critical) { Finish(c); return; }   // stabilised or taken by medics
             float d = (t.Position - c.Position).magnitude;
-            if (d < 1.6f) { c.Velocity = Vector2.zero; c.SetFacing(t.Position - c.Position); return; }
+            if (d < 1.6f)
+            {
+                c.Velocity = Vector2.zero;
+                c.SetFacing(t.Position - c.Position);
+                if (helping) { o.Age += dt; if (o.Age > 3f) { o.Age = 0f; HelpPerson(c, t); } }   // CPR until the medics arrive
+                return;
+            }
             o.Timer -= dt;
             if (!c.Travelling || o.Timer <= 0f)
             {
@@ -684,8 +692,12 @@ namespace Starforge
                         o.Text = "конвоирует " + perp.FirstName + " в бриг";
                         c.ActivityText = o.Text;
                         TransmitDept(c, "Задержал " + perp.Name + ", веду в бриг.");
+                        // Into a free cell of the brig (its timer console counts the sentence), or the brig floor if there are no cells.
+                        BrigCell cell = FreeCell();
+                        o.Machine = cell != null ? cell.Timer : null;
                         List<Int2> brig = Map.RoleSpots("brig");
-                        if (brig == null || !PathTo(c, brig[rng.Next(brig.Count)])) { Incarcerate(perp); Finish(c); }
+                        bool going = cell != null ? PathTo(c, cell.Spot) : brig != null && PathTo(c, brig[rng.Next(brig.Count)]);
+                        if (!going) { Incarcerate(perp, cell); Finish(c); }
                         return;
                     }
                     if (dist < 1.4f)
@@ -693,16 +705,44 @@ namespace Starforge
                         c.Velocity = Vector2.zero;
                         o.Timer -= dt;
                         if (o.Timer > 0f) return;
-                        o.Timer = 1.2f;
-                        if (perp.Stun <= 0f)
+                        o.Timer = 1.1f;
+                        if (!perp.Lying && !(perp.GrabbedBy == c && c.GrabLevel >= 2))
                         {
+                            // Stun prod to stamina crit (about three hits); without one, an aggressive grab.
                             ItemEntity baton = c.FindItem(d => d.kind == "baton");
-                            Say(c, Line("officer_stun", c, perp));
-                            Attack(c, perp, baton);
-                            if (baton == null) perp.Stun = Mathf.Max(perp.Stun, 2.5f);
+                            if (perp.StaminaLoss < 10f) Say(c, Line("officer_stun", c, perp));
+                            if (baton != null) Attack(c, perp, baton);
+                            else Grab(c, perp);
+                            o.Stage = 0;
                         }
-                        else if (Cuff(c, perp)) Say(c, Line("officer_cuff", c, perp));
+                        else if (o.Stage != 5)
+                        {
+                            o.Stage = 5;                 // cuffing takes a few seconds, like in BM
+                            o.Timer = 2.5f;
+                            c.ActivityText = "надевает наручники";
+                        }
+                        else
+                        {
+                            o.Stage = 0;
+                            if (Cuff(c, perp)) { ReleaseGrab(c); Say(c, Line("officer_cuff", c, perp)); }
+                        }
                         return;
+                    }
+                    if (o.Mischief != "halted" && !perp.IsPlayer && perp.CanAct && dist < 7f && CanSee(c.Position, perp.Position, 7f))
+                    {
+                        // "Stop, you are under arrest!" — most people freeze, the fearful and jokers may bolt.
+                        o.Mischief = "halted";
+                        Say(c, "Стоять, " + perp.FirstName + "! Вы задержаны по ордеру СБ.");
+                        bool runs = perp.Traits.tag == "fearful" || (perp.Traits.tag == "joker" && Random01 < 0.5f) || perp.Traits.temper > 0.85f;
+                        Finish(perp);
+                        if (runs) { Say(perp, Line("perp_halt_run", perp, c)); FleeFrom(perp, c); }
+                        else
+                        {
+                            Say(perp, Line("perp_halt", perp, c));
+                            perp.Obj = new Objective { Kind = ObjKind.Wait, Timer = 20f, Text = "ждёт офицера" };
+                            perp.Activity = CrewActivity.Listening;
+                            perp.ActivityText = perp.Obj.Text;
+                        }
                     }
                     if (!SearchFor(c, o, perp, inc, dt)) return;
                     Chase(c, o, perp.CanSeeOrLastSeen(this, c, inc), dt);
@@ -710,9 +750,11 @@ namespace Starforge
                 case ObjKind.Escort:
                     if (perp.EscortedBy != c) { Finish(c); return; }
                     if (c.Travelling) { if (FollowPath(c, BotSpeed * 0.8f, dt)) c.Travelling = false; return; }
-                    Incarcerate(perp);
-                    TransmitDept(c, perp.Name + " в камере. Срок " + Mathf.CeilToInt(perp.BrigTimer) + " с.");
+                    BrigCell into = BrigCells.Find(b => b.Timer == o.Machine);
+                    Incarcerate(perp, into);
+                    TransmitDept(c, perp.Name + (into != null ? " в камере «" + into.Name + "»" : " в бриге") + ". Срок " + Mathf.CeilToInt(perp.BrigTimer) + " с.");
                     Finish(c);
+                    Go(c, Map.RoleSpots("security_office") ?? Map.Hallway, ObjKind.Wander, CrewActivity.Working, "возвращается на пост", 3f);
                     return;
             }
         }
@@ -829,7 +871,7 @@ namespace Starforge
             {
                 ItemEntity loot = null;
                 foreach (ItemEntity e in Items)
-                    if (e.Holder == null && !string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin)
+                    if (e.Holder == null && e.Container == null && !string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin)
                         && (e.Pos - c.Position).magnitude < 30f && Map.Passable(Mathf.FloorToInt(e.Pos.x), Mathf.FloorToInt(e.Pos.y), c.Access)) { loot = e; break; }
                 if (loot == null) kind = ob.Mischief = "graffiti";
                 else ob.Goal = Cell(loot.Pos);
@@ -938,7 +980,13 @@ namespace Starforge
                 foreach (CrewMember b in Crew)
                     if (b.IsSilicon && b.Integrity < 50f) CreateTask(TaskKind.RepairBorg, "robotics", b.Cell, b, b.Name + ": износ " + Mathf.RoundToInt(100f - b.Integrity) + "%", 2);
                 foreach (CrewMember c in Crew)
-                    if (!c.IsSilicon && !c.Dead && c.Damage > 50f && !c.IsPlayer) CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + " ранен(а)", 2);
+                {
+                    // Suit sensors: medical staff see everyone badly hurt, the player included; a body that can still be saved is urgent.
+                    if (c.IsSilicon || !(c.Dead || c.Critical || c.Damage > 50f) || (c.Dead && c.Damage >= 180f)) continue;
+                    bool known = Tasks.Exists(x => !x.Done && x.Kind == TaskKind.Medical && x.Target == c);
+                    if (!known) ReportBody(c);
+                    CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + (c.Dead ? " без признаков жизни" : c.Critical ? " в критическом состоянии" : " ранен(а)"), c.Dead || c.Critical ? 3 : 2);
+                }
                 if (EngineHeat > 55f && !EngineDestroyed)
                 {
                     Machine sm = machinesByClass("supermatter")[0];
@@ -950,6 +998,28 @@ namespace Starforge
             if (eventTimer > 0f) return;
             eventTimer = 45f + Random01 * 75f;
             RandomEvent();
+        }
+
+        /// <summary>Someone who sees a body or a badly hurt person shouts and calls medbay on the radio.</summary>
+        void ReportBody(CrewMember victim)
+        {
+            CrewMember w = null;
+            foreach (CrewMember o in Crew)
+                if (o != victim && !o.IsPlayer && o.CanAct && !o.Cuffed && CanSee(o.Position, victim.Position, 7f)) { w = o; break; }
+            if (w == null) return;
+            Say(w, victim.Dead ? "Тут тело! " + victim.FirstName + " не дышит!" : victim.FirstName + ", держись! Медики!");
+            Reply(w, "Медицина", CrewCatalog.Department("medical").Color,
+                  (victim.Dead ? "Медики, тело в " : "Медики, тяжелораненый в ") + AreaName(victim) + ": " + victim.Name + ".", 1.2f);
+            w.Remember(victim.FirstName + (victim.Dead ? " погиб(ла)" : " ранен(а)"));
+            if (victim.Dead && victim.LastAttacker != null && Elapsed - victim.LastAttackTime < 60f && Alert == AlertLevel.Green)
+                Reply(w, "Безопасность", CrewCatalog.Department("security").Color, "СБ, похоже на убийство: " + victim.Name + ", " + AreaName(victim) + ".", 2f);
+            // Medics and bystanders with a medical kit come closer to help (CPR keeps the victim from suffocating).
+            if (!victim.Dead && victim.Critical && w.Department != "security" && w.Obj.Incident == null)
+            {
+                Finish(w);
+                Objective help = new Objective { Kind = ObjKind.Follow, Target = victim, Text = "помогает " + victim.FirstName };
+                SetObjective(w, help, CrewActivity.Emergency);
+            }
         }
 
         public void RandomEvent()

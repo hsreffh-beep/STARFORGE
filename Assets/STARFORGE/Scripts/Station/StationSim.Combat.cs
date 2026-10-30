@@ -1,0 +1,256 @@
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// Close combat after BlueMoon: four intents (help, disarm, grab, harm), aimed body zones, stamina and stamina crit,
+    /// knockdowns, three grab levels with choking, critical condition with suffocation and broken ribs.
+    /// </summary>
+    public partial class StationSim
+    {
+        public const int IntentHelp = 0, IntentDisarm = 1, IntentGrab = 2, IntentHarm = 3;
+        public static readonly string[] IntentNames = { "Помощь", "Толчок", "Захват", "Удар" };
+        public static readonly string[] Zones = { "head", "chest", "l_arm", "r_arm", "l_leg", "r_leg" };
+
+        public static string ZoneName(string z)
+        {
+            switch (z)
+            {
+                case "head": return "голову";
+                case "l_arm": return "левую руку";
+                case "r_arm": return "правую руку";
+                case "l_leg": return "левую ногу";
+                case "r_leg": return "правую ногу";
+                default: return "грудь";
+            }
+        }
+
+        /// <summary>Harm intent: fists, a weapon, a stun baton (stamina) or a gun.</summary>
+        public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
+        {
+            if (target == null || attacker == target || target.Dead) return;
+            string kind = weapon != null ? weapon.Def.kind : "";
+            bool stamina = kind == "baton" || (weapon != null && weapon.Def.type.Contains("disabler"));
+            string zone = attacker.Zone ?? "chest";
+            if (!stamina && kind != "gun" && Random01 < (zone == "head" ? 0.2f : 0.08f) && !target.Lying)
+            {
+                Notice(attacker.FirstName + " промахивается по " + target.FirstName + ".", attacker);
+                return;
+            }
+            string text;
+            if (target.BodySprite == "mech_ripley")
+            {
+                float hit = stamina ? 0f : (weapon != null ? Mathf.Max(5f, weapon.Def.force) : 2f) * (kind == "gun" ? 1f : 0.6f);
+                target.MechIntegrity -= hit;
+                Notice(attacker.FirstName + " бьёт по броне «Рипли»" + (hit < 3f ? " — без толку." : "."), attacker);
+                if (target.MechIntegrity <= 0f) ExitMech(target, true);
+                AfterScuffle(attacker, target, 1);
+                return;
+            }
+            if (stamina)
+            {
+                // Stun prod / disabler: stamina damage only. At 100 the target collapses for ~5 s.
+                DamageStamina(target, kind == "baton" ? 35f : 30f);
+                text = attacker.FirstName + (kind == "baton" ? " бьёт дубинкой " : " стреляет из дизейблера в ") + target.FirstName;
+            }
+            else if (kind == "gun")
+            {
+                target.Burn += 20f;
+                text = attacker.FirstName + " стреляет в " + target.FirstName;
+            }
+            else
+            {
+                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : 6.5f + Random01 * 2.5f + (attacker.Traits.tag == "tough" ? 2f : 0f);
+                if (zone == "head") dmg *= 1.15f;
+                if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
+                if (attacker.BodySprite == "mech_ripley") dmg = 25f;
+                target.Brute += dmg;
+                DamageStamina(target, dmg * 0.6f);
+                text = attacker.FirstName + (weapon != null ? " бьёт " + target.FirstName + " (" + weapon.Def.name + ")" : " бьёт " + target.FirstName) + " в " + ZoneName(zone);
+                // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
+                if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? weapon.Def.force / 500f : 0.01f))
+                {
+                    target.Fractured = true;
+                    text += ". Хруст рёбер!";
+                }
+            }
+            Notice(text + ".", attacker);
+            target.LastAttacker = attacker;
+            target.LastAttackTime = Elapsed;
+            bool lawful = IsSecurity(attacker) && ArrestJustified(attacker, target);
+            target.ChangeOpinion(attacker, stamina && lawful ? -3f : -25f);
+            if (!lawful)
+                ReportCrime(attacker, target.Dead || target.Critical ? CrimeKind.Assault : CrimeKind.Assault,
+                            (weapon != null ? weapon.Def.name + ": " : "") + "нападение на " + target.Name, weapon != null && weapon.Def.force > 10 ? 3 : 2);
+            if (!target.IsPlayer && target.CanAct && !target.Cuffed) ReactToAttack(target, attacker);
+        }
+
+        /// <summary>A combat line in the local chat, seen only by those nearby (red, like BM).</summary>
+        void Notice(string text, CrewMember at)
+        {
+            if (Player == null || at == null || (Player.Position - at.Position).magnitude > 9f) return;
+            ChatMessage m = new ChatMessage();
+            m.Time = TimeText;
+            m.Channel = null;
+            m.Color = new Color(1f, 0.42f, 0.38f);
+            m.Speaker = "";
+            m.Text = text;
+            m.System = true;
+            Radio.Post(m);
+        }
+
+        public void DamageStamina(CrewMember c, float amount)
+        {
+            if (c.IsSilicon) return;
+            c.StaminaLoss = Mathf.Min(120f, c.StaminaLoss + amount);
+            c.StaminaRegenDelay = 3f;
+            if (c.StaminaLoss >= 100f && c.StamCrit <= 0f)
+            {
+                c.StamCrit = 5f;
+                ReleaseGrab(c);
+                c.Velocity = Vector2.zero;
+            }
+        }
+
+        /// <summary>Disarm intent, left click: may knock the target down, or knocks the item out of their hand.</summary>
+        public void Disarm(CrewMember a, CrewMember t)
+        {
+            if (t == null || t == a || t.Dead) return;
+            float r = Random01;
+            if (r < 0.3f && !t.Lying)
+            {
+                t.Knockdown = 2f;
+                Notice(a.FirstName + " сбивает " + t.FirstName + " с ног!", a);
+            }
+            else if (r < 0.75f && t.HeldItem != null)
+            {
+                ItemEntity e = t.HeldItem;
+                Drop(t, e);
+                Notice(a.FirstName + " выбивает " + e.Def.name + " из рук " + t.FirstName + ".", a);
+            }
+            else Notice(a.FirstName + " пытается обезоружить " + t.FirstName + ".", a);
+            AfterScuffle(a, t, 1);
+        }
+
+        /// <summary>Disarm intent, right click: a shove. Into a wall, a table or another person — they fall.</summary>
+        public void Shove(CrewMember a, CrewMember t)
+        {
+            if (t == null || t == a || t.Dead) return;
+            Vector2 dir = (t.Position - a.Position).normalized;
+            Vector2 to = t.Position + dir;
+            Int2 cell = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
+            bool obstacle = Map.IsSolid(cell.x, cell.y) || Crew.Exists(o => o != t && o != a && o.Cell == cell);
+            if (obstacle || t.Lying) { t.Knockdown = Mathf.Max(t.Knockdown, 2.5f); Notice(a.FirstName + " толкает " + t.FirstName + " — тот падает!", a); }
+            else { t.Position = new Vector2(cell.x + 0.5f, cell.y + 0.5f); Notice(a.FirstName + " отталкивает " + t.FirstName + ".", a); }
+            AfterScuffle(a, t, 1);
+        }
+
+        /// <summary>Grab intent: passive grab, then aggressive (holds still), then a choke on the neck.</summary>
+        public string Grab(CrewMember a, CrewMember t)
+        {
+            if (t == null || t == a || t.Dead) return null;
+            if ((t.Position - a.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (a.Grabbing != t)
+            {
+                ReleaseGrab(a);
+                if (t.GrabbedBy != null) ReleaseGrab(t.GrabbedBy);
+                a.Grabbing = t;
+                t.GrabbedBy = a;
+                a.GrabLevel = 1;
+                Notice(a.FirstName + " хватает " + t.FirstName + ".", a);
+                if (!t.IsPlayer) t.Velocity = Vector2.zero;
+                return null;
+            }
+            if (a.GrabLevel >= 3) return "Вы уже душите " + t.FirstName + ".";
+            a.GrabLevel++;
+            Notice(a.GrabLevel == 2 ? a.FirstName + " крепко схватил " + t.FirstName + "!" : a.FirstName + " хватает " + t.FirstName + " за шею и душит!", a);
+            AfterScuffle(a, t, a.GrabLevel == 3 ? 3 : 1);
+            return null;
+        }
+
+        public void ReleaseGrab(CrewMember a)
+        {
+            if (a == null || a.Grabbing == null) return;
+            a.Grabbing.GrabbedBy = null;
+            a.Grabbing = null;
+            a.GrabLevel = 0;
+        }
+
+        /// <summary>Resist: break free from a grab (harder the tighter it is) or wriggle out of cuffs.</summary>
+        public bool Resist(CrewMember c)
+        {
+            if (c.ResistCooldown > 0f) return false;
+            c.ResistCooldown = 1.2f;
+            if (c.GrabbedBy != null)
+            {
+                int lvl = c.GrabbedBy.GrabLevel;
+                float chance = lvl <= 1 ? 0.6f : lvl == 2 ? 0.25f : 0.1f;
+                if (Random01 < chance) { Notice(c.FirstName + " вырывается из захвата!", c); ReleaseGrab(c.GrabbedBy); return true; }
+                Notice(c.FirstName + " пытается вырваться.", c);
+                return false;
+            }
+            if (c.Resting) { c.Resting = false; return true; }
+            if (c.Cuffed && c.IsPlayer) { PlayerResist(); return true; }
+            return false;
+        }
+
+        /// <summary>Help intent on someone on the floor: help them up, or CPR when they are in critical condition.</summary>
+        public string HelpPerson(CrewMember a, CrewMember t)
+        {
+            if (t.Critical || t.Dead)
+            {
+                t.Oxy = Mathf.Max(0f, t.Oxy - 12f);
+                Notice(a.FirstName + " делает " + t.FirstName + " сердечно-лёгочную реанимацию.", a);
+                a.ChangeOpinion(t, 2f);
+                t.ChangeOpinion(a, 10f);
+                return null;
+            }
+            if (t.Knockdown > 0f || t.Resting) { t.Knockdown = 0f; t.Resting = false; Notice(a.FirstName + " помогает " + t.FirstName + " подняться.", a); return null; }
+            Notice(a.FirstName + " трясёт " + t.FirstName + " за плечо.", a);
+            return null;
+        }
+
+        void AfterScuffle(CrewMember a, CrewMember t, int severity)
+        {
+            t.LastAttacker = a;
+            t.LastAttackTime = Elapsed;
+            t.ChangeOpinion(a, -10f * severity);
+            if (!(IsSecurity(a) && ArrestJustified(a, t))) ReportCrime(a, severity >= 3 ? CrimeKind.Assault : CrimeKind.Hooliganism, "драка с " + t.Name, severity);
+            if (!t.IsPlayer && t.CanAct && !t.Cuffed) ReactToAttack(t, a);
+        }
+
+        /// <summary>Per tick: stamina, knockdowns, grabs, choking, crit suffocation, thirst.</summary>
+        void TickBody(CrewMember c, float dt)
+        {
+            if (c.ResistCooldown > 0f) c.ResistCooldown -= dt;
+            if (c.Knockdown > 0f) c.Knockdown -= dt;
+            if (c.StamCrit > 0f)
+            {
+                c.StamCrit -= dt;
+                if (c.StamCrit <= 0f) c.StaminaLoss = 70f;
+            }
+            else if (c.StaminaRegenDelay > 0f) c.StaminaRegenDelay -= dt;
+            else c.StaminaLoss = Mathf.Max(0f, c.StaminaLoss - dt * 9f);
+            if (!c.IsSilicon && !c.Dead) c.Thirst = Mathf.Min(100f, c.Thirst + dt * (c.IsPlayer ? 0.12f : 0.25f));
+            if (c.IsPlayer && !c.Dead) c.Hunger = Mathf.Min(100f, c.Hunger + dt * 0.1f);
+
+            if (c.Grabbing != null)
+            {
+                CrewMember t = c.Grabbing;
+                if (t.Dead && c.GrabLevel > 1) c.GrabLevel = 1;
+                if (!c.CanAct || (t.Position - c.Position).magnitude > 2.2f) ReleaseGrab(c);
+                else if (c.GrabLevel >= 3) { t.Oxy += 5f * dt; DamageStamina(t, 6f * dt); }
+                if (c.Grabbing != null && c.Velocity.sqrMagnitude > 0.01f)
+                {
+                    // Pull the grabbed person behind you.
+                    Vector2 behind = c.Position - c.Velocity.normalized * 0.8f;
+                    t.Position = Vector2.Lerp(t.Position, behind, Mathf.Min(1f, dt * 8f));
+                }
+            }
+            if (c.GrabbedBy != null && !c.IsPlayer && c.CanAct && Random01 < dt * 0.5f) Resist(c);
+
+            // Critical condition: suffocating, faster with broken ribs; 200 damage is death (Environment checks it).
+            if (c.Critical && !c.IsSilicon) c.Oxy += dt * (c.Fractured ? 2f : 1f);
+        }
+    }
+}

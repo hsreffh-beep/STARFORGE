@@ -93,6 +93,7 @@ namespace Starforge
 
             BuildStatic();
             BuildDoors();
+            BuildClosets();
             BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
@@ -125,6 +126,7 @@ namespace Starforge
             List<StationObject>[] perChunk = new List<StationObject>[ChunksX * ChunksY];
             foreach (StationObject o in f.objects)
             {
+                if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (perChunk[c] == null) perChunk[c] = new List<StationObject>();
                 perChunk[c].Add(o);
@@ -201,6 +203,49 @@ namespace Starforge
             }
         }
 
+        readonly List<KeyValuePair<Machine, SpriteRenderer>> closetViews = new List<KeyValuePair<Machine, SpriteRenderer>>();
+        readonly List<SpriteRenderer> mechViews = new List<SpriteRenderer>();
+
+        void BuildClosets()
+        {
+            closetViews.Clear();
+            mechViews.Clear();
+            Transform parent = new GameObject("Closets").transform;
+            parent.SetParent(root, false);
+            foreach (Machine m in sim.Machines)
+            {
+                if (m.Cls != "closet" || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
+                StationObject o = map.File.objects[m.ObjIndex];
+                SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
+                sr.sprite = atlas.Get(o.s);
+                closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
+            }
+        }
+
+        void RefreshContainersAndMechs()
+        {
+            foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
+            {
+                Machine m = kv.Key;
+                int s = m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : map.File.objects[m.ObjIndex].s;
+                Sprite sp = atlas.Get(s);
+                if (kv.Value.sprite != sp) kv.Value.sprite = sp;
+            }
+            // Parked mechs: the item is a whole APLU, not its chassis part.
+            int n = 0;
+            Sprite[] body = CharacterSprites.Body("mech_ripley_empty");
+            foreach (ItemEntity e in sim.Items)
+            {
+                if (e.Def.kind != "mech" || e.Holder != null || e.Container != null || body == null) continue;
+                if (n >= mechViews.Count) mechViews.Add(NewSprite(root, "Mech", Vector3.zero, OrderPawns - 1));
+                mechViews[n].sprite = body[0];
+                mechViews[n].transform.position = new Vector3(e.Pos.x, e.Pos.y, e.Pos.y * 0.01f);
+                mechViews[n].enabled = true;
+                n++;
+            }
+            for (int i = n; i < mechViews.Count; i++) mechViews[i].enabled = false;
+        }
+
         void RebuildItemChunk(int c)
         {
             GameObject old;
@@ -218,6 +263,7 @@ namespace Starforge
                     if (l == null) continue;
                     foreach (ItemEntity e in l)
                     {
+                        if (e.Def.kind == "mech") continue;   // drawn whole by RefreshContainersAndMechs
                         StationSprite r = db.ItemRect(e.Def);
                         if (r == null) continue;
                         Quad(batch, r, sheet, e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
@@ -431,10 +477,15 @@ namespace Starforge
             for (int i = 0; i < doorViews.Count; i++)
             {
                 DoorState d = map.Doors[i];
-                Sprite s = atlas.Get(d.Open ? d.Info.open : d.Info.closed);
+                Sprite s;
+                int[] anim = d.Info.anim;
+                if (d.Anim <= 0.001f || anim == null || anim.Length == 0) s = atlas.Get(d.Anim >= 0.999f ? d.Info.open : d.Info.closed);
+                else if (d.Anim >= 0.999f) s = atlas.Get(d.Info.open);
+                else s = atlas.Get(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.Get(d.Open ? d.Info.open : d.Info.closed);
                 doorViews[i].sprite = s;
                 doorViews[i].enabled = s != null;
             }
+            RefreshContainersAndMechs();
             if (dirtyItemChunks.Count > 0)
             {
                 foreach (int c in dirtyItemChunks) RebuildItemChunk(c);

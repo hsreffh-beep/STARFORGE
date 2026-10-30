@@ -48,6 +48,8 @@ namespace Starforge
                 case "apc": DrawApc(m, b); break;
                 case "air_alarm": case "atmos_console": case "canister": DrawAtmos(m, b); break;
                 case "vending": DrawVending(m, b); break;
+                case "brig_timer": DrawBrigTimer(m, b); break;
+                case "id_console": DrawIdConsole(m, b); break;
                 case "robotics": case "mech_console": DrawRoboticsConsole(b); break;
                 default:
                     GUI.Label(new Rect(b.x, b.y, b.width, 60), UITheme.Colored(MachineDescription(m), UITheme.Dim), theme.Label);
@@ -61,7 +63,7 @@ namespace Starforge
             {
                 case "recharge_station": return "Зарядная станция киборгов. Киборги сами приходят сюда при низком заряде.";
                 case "mech_bay": return "Порт зарядки мехов.";
-                case "closet": return "Шкаф. Содержимое в этой версии лежит на полу рядом.";
+                case "closet": return "Шкаф: ЛКМ — открыть/закрыть, с предметом в руке — положить внутрь, ПКМ — замок.";
                 case "hydro_tray": return "Гидропонный лоток. Ботаники выращивают урожай для кухни.";
                 case "microwave": case "grill": return "Кухонное оборудование. Повара готовят еду для столовой.";
                 default: return "Машина работает.";
@@ -421,39 +423,139 @@ namespace Starforge
             GUI.Label(new Rect(b.x, b.y + 136, b.width, 18), "Пробоин на станции: " + Sim.Breaches.Count + "   Пожаров: " + a.FireCount, theme.Small);
         }
 
-        List<ItemDef> vendStock;
-        Machine vendFor;
+        Vector2 vendScroll;
 
+        /// <summary>Vending machine with the stock BlueMoon gives it (products + premium), counted down as it sells.</summary>
         void DrawVending(Machine m, Rect b)
         {
-            if (vendFor != m || vendStock == null)
+            int price = StationSim.PriceOf(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Ваш баланс: <b>" + Sim.Player.Credits + " кр.</b>" + (price == 0 ? UITheme.Colored("   · отдел: бесплатно по доступу", UITheme.Dim) : ""), theme.Label);
+            List<VendProduct> stock = m.Stock.FindAll(v => ContentDB.Instance.Item(v.type) != null);
+            if (stock.Count == 0) { GUI.Label(new Rect(b.x, b.y + 30, b.width, 20), UITheme.Colored("Автомат пуст.", UITheme.Dim), theme.Label); return; }
+            Rect view = new Rect(b.x, b.y + 28, b.width, b.height - 28);
+            vendScroll = GUI.BeginScrollView(view, vendScroll, new Rect(0, 0, view.width - 20, stock.Count * 44));
+            float y = 0;
+            foreach (VendProduct v in stock)
             {
-                vendFor = m;
-                vendStock = new List<ItemDef>();
-                System.Random r = new System.Random(m.Id);
-                List<ItemDef> pool = ContentDB.Instance.Items.FindAll(d => d.kind == "food" || d.type.Contains("drinks") || d.type.Contains("snacks"));
-                if (m.Type.Contains("tool") || m.Type.Contains("engivend")) pool = ContentDB.Instance.Items.FindAll(d => !string.IsNullOrEmpty(d.tool));
-                for (int k = 0; k < 8 && pool.Count > 0; k++) vendStock.Add(pool[r.Next(pool.Count)]);
-            }
-            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Ваш баланс: <b>" + Sim.Player.Credits + " кр.</b>", theme.Label);
-            float y = b.y + 30;
-            foreach (ItemDef d in vendStock)
-            {
-                Rect row = new Rect(b.x, y, b.width, 40);
+                ItemDef d = ContentDB.Instance.Item(v.type);
+                Rect row = new Rect(0, y, view.width - 22, 40);
                 theme.BoxLight(row);
                 theme.Sprite(new Rect(row.x + 4, row.y + 4, 32, 32), ContentDB.Instance.ItemSprite(d));
-                GUI.Label(new Rect(row.x + 44, row.y + 10, 400, 20), d.name, theme.Small);
-                GUI.enabled = Sim.Player.Credits >= 15;
-                if (GUI.Button(new Rect(row.xMax - 128, row.y + 6, 120, 28), "Купить · 15", theme.Button))
+                GUI.Label(new Rect(row.x + 44, row.y + 4, row.width - 240, 18), d.name, theme.Small);
+                GUI.Label(new Rect(row.x + 44, row.y + 20, row.width - 240, 16), UITheme.Colored("осталось: " + v.amount, v.amount > 0 ? UITheme.Dim : UITheme.Red), Mini(theme.Label));
+                GUI.enabled = v.amount > 0 && Sim.Player.Credits >= price;
+                if (GUI.Button(new Rect(row.xMax - 140, row.y + 6, 132, 28), price > 0 ? "Купить · " + price : "Взять", theme.Button))
                 {
-                    Sim.Player.Credits -= 15;
-                    ItemEntity e = Sim.SpawnItem(d, Sim.Player.Position, true);
-                    Sim.Give(Sim.Player, e);
+                    string r = Sim.Vend(Sim.Player, m, v);
+                    if (r != null) Toast(r); else game.Sound.Click();
                 }
                 GUI.enabled = true;
                 y += 44;
-                if (y > b.yMax - 40) break;
             }
+            GUI.EndScrollView();
+        }
+
+        /// <summary>Brig cell timer (BM door_timer): shows the prisoner and the sentence; security can release or adjust.</summary>
+        void DrawBrigTimer(Machine m, Rect b)
+        {
+            BrigCell cell = Sim.BrigCells.Find(c => c.Timer == m);
+            if (cell == null) { GUI.Label(new Rect(b.x, b.y, b.width, 20), UITheme.Colored("Таймер не подключён к камере.", UITheme.Dim), theme.Label); return; }
+            bool access = Sim.Player.Access.Has(2) || Sim.Player.Access.Has(3);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "<b>" + cell.Name + "</b> · дверей: " + cell.Doors.Count + " · площадь камеры: " + cell.Floor.Count + " клеток", theme.Label);
+            float y = b.y + 34;
+            if (cell.Prisoner == null)
+            {
+                GUI.Label(new Rect(b.x, y, b.width, 22), UITheme.Colored(cell.OpenTimer > 0f ? "Камера открыта ещё " + Mathf.CeilToInt(cell.OpenTimer) + " с." : "Камера свободна.", UITheme.Dim), theme.Label);
+                return;
+            }
+            CrewMember pr = cell.Prisoner;
+            int left = Mathf.CeilToInt(pr.BrigTimer);
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Заключённый: <b>" + pr.Name + "</b> (" + pr.JobName + ")", theme.Label);
+            GUI.Label(new Rect(b.x, y + 26, b.width, 40), "<size=28><b>" + (left / 60) + ":" + (left % 60).ToString("00") + "</b></size>", theme.Label);
+            y += 76;
+            GUI.enabled = access;
+            if (GUI.Button(new Rect(b.x, y, 140, 30), "+1 минута", theme.Button)) pr.BrigTimer += 60f;
+            if (GUI.Button(new Rect(b.x + 148, y, 140, 30), "−1 минута", theme.Button)) pr.BrigTimer = Mathf.Max(5f, pr.BrigTimer - 60f);
+            if (GUI.Button(new Rect(b.x + 296, y, 200, 30), "Освободить сейчас", theme.ButtonDanger)) Sim.ReleaseFromCell(cell, Sim.Player);
+            GUI.enabled = true;
+            if (!access) GUI.Label(new Rect(b.x, y + 38, b.width, 20), UITheme.Colored("Нужен доступ брига.", UITheme.Amber), theme.Small);
+        }
+
+        CrewMember idTarget;
+        Vector2 idScroll;
+
+        /// <summary>
+        /// Identification console (BM /obj/machinery/computer/card): the HoP or captain picks someone at the desk,
+        /// assigns a job (its access comes with it), adds or removes department access, or terminates the card.
+        /// </summary>
+        void DrawIdConsole(Machine m, Rect b)
+        {
+            CrewMember me = Sim.Player;
+            if (!me.Access.Has(15)) { GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Вставьте карту с доступом к изменению ID (глава персонала, капитан).", UITheme.Amber), theme.Label); return; }
+            List<CrewMember> near = Sim.Crew.FindAll(c => !c.IsSilicon && !c.Dead && (c.Position - m.Center).magnitude < 4f);
+            if (!near.Contains(me)) near.Insert(0, me);
+            if (idTarget == null || !near.Contains(idTarget)) idTarget = near[0];
+            GUI.Label(new Rect(b.x, b.y, 220, 20), "<b>Карта у консоли</b>", theme.Small);
+            float y = b.y + 22;
+            foreach (CrewMember c in near)
+            {
+                if (GUI.Button(new Rect(b.x, y, 220, 26), c.Name, idTarget == c ? theme.TabActive : theme.Tab)) idTarget = c;
+                y += 28;
+            }
+            Rect right = new Rect(b.x + 236, b.y, b.width - 236, b.height);
+            CrewMember t = idTarget;
+            GUI.Label(new Rect(right.x, right.y, right.width, 20), "<b>" + t.Name + "</b> · " + t.JobName + " · доступов: " + t.Access.Count, theme.Label);
+            float ry = right.y + 26;
+            // Department access groups
+            string[] depts = { "security", "medical", "science", "engineering", "supply", "service", "command" };
+            string[] names = { "СБ", "Медицина", "Наука", "Инженерия", "Снабжение", "Сервис", "Командование" };
+            for (int i = 0; i < depts.Length; i++)
+            {
+                HashSet<int> group = new HashSet<int>();
+                foreach (JobDef j in game.Catalog.Jobs) if (j.department == depts[i] && !j.head) foreach (int a in j.access) group.Add(a);
+                bool has = group.Count > 0;
+                foreach (int a in group) if (!t.Access.Has(a)) { has = false; break; }
+                Rect br = new Rect(right.x + (i % 4) * 128, ry + (i / 4) * 30, 124, 26);
+                if (GUI.Button(br, (has ? "✓ " : "") + names[i], has ? theme.ButtonPrimary : theme.Button))
+                {
+                    List<int> list = new List<int>();
+                    foreach (int a in AllAccess(t)) if (!(has && group.Contains(a))) list.Add(a);
+                    if (!has) foreach (int a in group) if (!list.Contains(a)) list.Add(a);
+                    t.Access = new AccessSet(list);
+                    game.Sound.Click();
+                }
+            }
+            ry += 66;
+            GUI.Label(new Rect(right.x, ry, right.width, 20), "Назначить должность (доступы по должности):", theme.Small);
+            ry += 22;
+            Rect view = new Rect(right.x, ry, right.width, b.yMax - ry - 40);
+            idScroll = GUI.BeginScrollView(view, idScroll, new Rect(0, 0, view.width - 20, ((game.Catalog.Jobs.Count + 2) / 3) * 28));
+            float cw = (view.width - 24) / 3f;
+            for (int i = 0; i < game.Catalog.Jobs.Count; i++)
+            {
+                JobDef j = game.Catalog.Jobs[i];
+                if (j.id == "captain" && me.Job != null && me.Job.id != "captain") continue;   // only the captain makes captains
+                if (GUI.Button(new Rect((i % 3) * (cw + 2), (i / 3) * 28, cw, 26), j.name, t.Job == j ? theme.TabActive : theme.Button))
+                {
+                    t.Job = j;
+                    t.Access = new AccessSet(j.access);
+                    Sim.Notice(t.Name + ": новая должность — " + j.name + ".");
+                    if (t != me) { t.ChangeOpinion(me, 5f); Sim.Say(t, "Спасибо! Иду на новое место."); }
+                }
+            }
+            GUI.EndScrollView();
+            if (GUI.Button(new Rect(right.x, b.yMax - 32, 240, 30), "Аннулировать карту", theme.ButtonDanger))
+            {
+                t.Access = new AccessSet(new[] { 12 });
+                Sim.Notice("Карта " + t.Name + " аннулирована: только техтоннели.");
+            }
+        }
+
+        static List<int> AllAccess(CrewMember c)
+        {
+            List<int> l = new List<int>();
+            for (int a = 1; a < 300; a++) if (c.Access.Has(a)) l.Add(a);
+            return l;
         }
 
         void DrawRoboticsConsole(Rect b)

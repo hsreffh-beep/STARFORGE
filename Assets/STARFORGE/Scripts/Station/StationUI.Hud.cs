@@ -1,0 +1,338 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// SS13-style HUD: equipment slots (the wardrobe unfolds from the bag button), hands with a swap button, backpack strip,
+    /// pockets; on the right the intents, the body-zone selector, health / stamina / hunger / thirst and the action buttons.
+    /// Icons come from the STARFORGE UI sheet in Resources/UI.
+    /// </summary>
+    public partial class StationUI
+    {
+        readonly Dictionary<string, Texture2D> uiTex = new Dictionary<string, Texture2D>();
+        bool showWardrobe = true;
+        bool showPack;
+        Texture2D vignette;
+
+        // Chooser for several things on one tile.
+        Int2 chooserCell;
+        List<ItemEntity> chooserItems;
+        Machine chooserMachine;
+        Vector2 chooserAt;
+
+        Texture2D Tex(string name)
+        {
+            Texture2D t;
+            if (!uiTex.TryGetValue(name, out t)) { t = Resources.Load<Texture2D>("UI/" + name); uiTex[name] = t; }
+            return t;
+        }
+
+        static readonly string[] IntentIcons = { "intent_help", "intent_disarm", "intent_grab", "intent_harm" };
+        static readonly Color[] IntentColors = { new Color(0.3f, 0.9f, 0.55f), new Color(0.35f, 0.6f, 1f), new Color(1f, 0.78f, 0.25f), new Color(1f, 0.35f, 0.3f) };
+
+        float ChatRight { get { return 10f + ChatWidth; } }
+        float ChatWidth { get { return Mathf.Clamp(W * 0.28f, 340f, 520f); } }
+        const float ClusterWidth = 404f;
+
+        void DrawHotbar(StationSim sim)
+        {
+            CrewMember me = sim.Player;
+            DrawVignette(me);
+            DrawSlotBar(sim, me);
+            DrawCluster(sim, me);
+            if (chooserItems != null) DrawChooser(sim, me);
+        }
+
+        // ------------------------------------------------------------ slots
+
+        void DrawSlotBar(StationSim sim, CrewMember me)
+        {
+            const float s = 54f, g = 5f;
+            string[] bar = { "id", "belt", "back", "hand0", "hand1", "pocket_l", "pocket_r", "suit_storage" };
+            float total = s + g + bar.Length * (s + g) + 18f;
+            float free = (W - ClusterWidth - 20f) - (ChatRight + 12f);
+            float x0 = ChatRight + 12f + Mathf.Max(0f, (free - total) * 0.5f);
+            Rect box = new Rect(x0, H - s - 26f, total, s + 18f);
+            theme.Box(box);
+            Block(box);
+            float x = box.x + 9f, y = box.y + 9f;
+
+            // Wardrobe toggle and the unfolded body slots (2 × 4) above it.
+            Rect toggle = new Rect(x, y, s, s);
+            theme.BoxLight(toggle);
+            GUI.Label(new Rect(toggle.x, toggle.y + 8, s, 20), showWardrobe ? "▼" : "▲", theme.Center);
+            GUI.Label(new Rect(toggle.x, toggle.y + 30, s, 16), UITheme.Colored("одежда", UITheme.Dim), Mini(theme.Center));
+            if (GUI.Button(toggle, "", GUIStyle.none)) showWardrobe = !showWardrobe;
+            if (showWardrobe)
+            {
+                Rect wr = new Rect(x - 4f, box.y - 4 * (s + g) - 14f, 2 * (s + g) + 6f, 4 * (s + g) + 8f);
+                theme.Box(wr);
+                Block(wr);
+                for (int i = 0; i < StationSim.BodySlots.Length; i++)
+                {
+                    Rect r = new Rect(wr.x + 4f + (i % 2) * (s + g), wr.y + 4f + (i / 2) * (s + g), s, s);
+                    DrawEquipSlot(sim, me, StationSim.BodySlots[i], r);
+                }
+            }
+            x += s + g + 8f;
+
+            foreach (string slot in bar)
+            {
+                Rect r = new Rect(x, y, s, s);
+                if (slot.StartsWith("hand"))
+                {
+                    int h = slot == "hand0" ? 0 : 1;
+                    SlotBox(r, me.Hands[h], h == me.ActiveHand ? UITheme.Teal : UITheme.Line, h == 0 ? "Л" : "П");
+                    if (h == me.ActiveHand) theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Teal);
+                    if (GUI.Button(r, "", GUIStyle.none))
+                    {
+                        if (Event.current.button == 1 && me.Hands[h] != null) Toast(me.Hands[h].Def.name + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
+                        else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else me.ActiveHand = h;
+                    }
+                    if (h == 0)
+                    {
+                        Rect swap = new Rect(r.xMax - 10f, r.y - 20f, 22f, 18f);
+                        if (GUI.Button(swap, "⇄", theme.ButtonGhost)) me.ActiveHand = 1 - me.ActiveHand;
+                    }
+                }
+                else DrawEquipSlot(sim, me, slot, r);
+                x += s + g;
+            }
+            if (showPack) DrawPackStrip(sim, me, box);
+        }
+
+        void DrawEquipSlot(StationSim sim, CrewMember me, string slot, Rect r)
+        {
+            ItemEntity e;
+            me.Worn.TryGetValue(slot, out e);
+            bool fits = e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot);
+            SlotBox(r, e, fits ? UITheme.Green : UITheme.Line, StationSim.SlotName(slot));
+            if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 2, r.width - 4, 14), UITheme.Colored(me.Backpack.Count + "/12", UITheme.Dim), Mini(theme.Right));
+            if (r.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
+            if (!GUI.Button(r, "", GUIStyle.none)) return;
+            if (Event.current.button == 1) { if (e != null) Toast(e.Def.name + (string.IsNullOrEmpty(e.Def.desc) ? "" : " — " + e.Def.desc)); return; }
+            string res = null;
+            if (slot == "back" && e != null)
+            {
+                // The bag: an item in hand goes in, an empty hand opens it.
+                if (me.HeldItem != null) res = sim.StoreInBackpack(me);
+                else showPack = !showPack;
+            }
+            else if (me.HeldItem != null) res = e == null ? sim.PutInSlot(me, slot) : "Слот занят.";
+            else if (e != null) res = sim.TakeFromSlot(me, slot);
+            if (res != null) Toast(res); else game.Sound.Click();
+        }
+
+        void DrawPackStrip(StationSim sim, CrewMember me, Rect bar)
+        {
+            const float s = 46f, g = 4f;
+            Rect r = new Rect(bar.x + 70f, bar.y - s - 18f, 12 * (s + g) + 12f, s + 12f);
+            theme.Box(r);
+            Block(r);
+            for (int i = 0; i < 12; i++)
+            {
+                Rect c = new Rect(r.x + 6f + i * (s + g), r.y + 6f, s, s);
+                ItemEntity e = i < me.Backpack.Count ? me.Backpack[i] : null;
+                SlotBox(c, e, UITheme.Line, "");
+                if (c.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
+                if (!GUI.Button(c, "", GUIStyle.none)) continue;
+                string res = e != null ? sim.TakeFromBackpack(me, e) : sim.StoreInBackpack(me);
+                if (res != null) Toast(res); else game.Sound.Click();
+            }
+        }
+
+        // ------------------------------------------------------------ right cluster
+
+        void DrawCluster(StationSim sim, CrewMember me)
+        {
+            Rect r = new Rect(W - ClusterWidth - 10f, H - 296f, ClusterWidth, 286f);
+            theme.Box(r);
+            Block(r);
+
+            // Intents 2 × 2
+            const float it = 62f;
+            for (int i = 0; i < 4; i++)
+            {
+                Rect c = new Rect(r.x + 10f + (i % 2) * (it + 6f), r.y + 10f + (i / 2) * (it + 6f), it, it);
+                Texture2D tx = Tex(IntentIcons[i]);
+                if (tx != null) GUI.DrawTexture(c, tx, ScaleMode.ScaleToFit);
+                bool on = me.Intent == i;
+                if (!on) theme.Fill(c, new Color(0.02f, 0.03f, 0.05f, 0.55f));
+                else { theme.Fill(new Rect(c.x - 2, c.yMax + 1, c.width + 4, 3), IntentColors[i]); }
+                if (c.Contains(Event.current.mousePosition)) tip = (i + 1) + " — " + StationSim.IntentNames[i];
+                if (GUI.Button(c, "", GUIStyle.none)) game.SetIntent(i);
+            }
+
+            // Body-zone selector
+            Rect doll = new Rect(r.x + 150f, r.y + 10f, 90f, 136f);
+            Texture2D dt = Tex("doll");
+            theme.Fill(doll, new Color(0.02f, 0.05f, 0.09f, 1f));
+            if (dt != null) GUI.DrawTexture(doll, dt, ScaleMode.ScaleToFit);
+            Rect[] zr =
+            {
+                new Rect(doll.x + 34, doll.y + 8, 22, 24),    // head
+                new Rect(doll.x + 30, doll.y + 34, 30, 34),   // chest
+                new Rect(doll.x + 12, doll.y + 34, 17, 40),   // left arm (viewer's left)
+                new Rect(doll.x + 61, doll.y + 34, 17, 40),   // right arm
+                new Rect(doll.x + 28, doll.y + 72, 16, 56),   // left leg
+                new Rect(doll.x + 46, doll.y + 72, 16, 56),   // right leg
+            };
+            for (int i = 0; i < zr.Length; i++)
+            {
+                bool sel = me.Zone == StationSim.Zones[i];
+                if (sel) { theme.Fill(zr[i], new Color(1f, 0.32f, 0.28f, 0.35f)); Outline(zr[i], new Color(1f, 0.4f, 0.35f)); }
+                if (GUI.Button(zr[i], "", GUIStyle.none)) { me.Zone = StationSim.Zones[i]; game.Sound.Click(); }
+            }
+            Texture2D zt = Tex("zone_" + me.Zone);
+            Rect zi = new Rect(doll.xMax + 8f, doll.y, 46f, 46f);
+            if (zt != null) GUI.DrawTexture(zi, zt, ScaleMode.ScaleToFit);
+            GUI.Label(new Rect(doll.xMax + 4f, zi.yMax + 2f, 64f, 30f), UITheme.Colored("цель: " + StationSim.ZoneName(me.Zone), UITheme.Dim), Mini(theme.Label));
+
+            // Status column
+            float sx = r.xMax - 92f, sy = r.y + 10f;
+            float health = Mathf.Clamp01(me.Health / 100f);
+            int stage = me.Dead || me.Critical ? 4 : health > 0.85f ? 0 : health > 0.6f ? 1 : health > 0.35f ? 2 : 3;
+            Rect hr = new Rect(sx, sy, 82f, 82f);
+            Texture2D ht = Tex("health_" + stage);
+            if (ht != null)
+            {
+                Color old = GUI.color;
+                if (stage >= 3) GUI.color = new Color(1f, 1f, 1f, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * (stage == 4 ? 9f : 5f)));
+                GUI.DrawTexture(hr, ht, ScaleMode.ScaleToFit);
+                GUI.color = old;
+            }
+            if (hr.Contains(Event.current.mousePosition)) tip = me.Dead ? "Мертвы" : me.Critical ? "Критическое состояние" : "Здоровье " + Mathf.RoundToInt(health * 100f) + "%";
+            if (GUI.Button(hr, "", GUIStyle.none)) Toast(sim.HealthScan(me));
+            sy += 88f;
+            StatusBar(new Rect(sx - 4f, sy, 86f, 20f), "ic_run", 1f - Mathf.Clamp01(me.StaminaLoss / 100f), new Color(0.35f, 0.75f, 1f), "Выносливость");
+            StatusBar(new Rect(sx - 4f, sy + 24f, 86f, 20f), "hunger", 1f - me.Hunger / 100f, UITheme.Amber, "Сытость");
+            StatusBar(new Rect(sx - 4f, sy + 48f, 86f, 20f), "thirst", 1f - me.Thirst / 100f, new Color(0.3f, 0.6f, 1f), "Вода");
+            StatusBar(new Rect(sx - 4f, sy + 72f, 86f, 20f), "ic_brain", me.Mood / 100f, new Color(0.7f, 0.45f, 1f), "Настроение");
+
+            // Action buttons
+            float bx = r.x + 10f, by = r.y + 160f, bw = 92f, bh = 26f;
+            string[] labels = { "Сопрот. (R)", me.Resting ? "Встать (B)" : "Лечь (B)", "Бросить (Q)", game.ThrowMode ? "● Кинуть (G)" : "Кинуть (G)", me.Walking ? "Шаг" : "Бег" };
+            for (int i = 0; i < 5; i++)
+            {
+                Rect b = new Rect(bx + (i % 3) * (bw + 4f), by + (i / 3) * (bh + 4f), bw, bh);
+                GUIStyle st = (i == 0 && (me.GrabbedBy != null || me.Cuffed)) || (i == 3 && game.ThrowMode) ? theme.ButtonDanger : theme.Button;
+                if (!GUI.Button(b, labels[i], st)) continue;
+                switch (i)
+                {
+                    case 0: game.Resist(); break;
+                    case 1: game.ToggleRest(); break;
+                    case 2: game.DropOrRelease(); break;
+                    case 3: game.ToggleThrow(); break;
+                    case 4: me.Walking = !me.Walking; break;
+                }
+            }
+            // Conditions line
+            List<string> cond = new List<string>();
+            if (me.StamCrit > 0f) cond.Add(UITheme.Colored("Обессилен " + Mathf.CeilToInt(me.StamCrit) + " с", UITheme.Red));
+            if (me.Knockdown > 0f) cond.Add(UITheme.Colored("Сбит с ног", UITheme.Amber));
+            if (me.GrabbedBy != null) cond.Add(UITheme.Colored(me.GrabbedBy.GrabLevel >= 3 ? "Вас душат!" : "Вас схватили", UITheme.Red));
+            if (me.Grabbing != null) cond.Add(UITheme.Colored((me.GrabLevel >= 3 ? "Душите " : me.GrabLevel == 2 ? "Крепко держите " : "Держите ") + me.Grabbing.FirstName, UITheme.Amber));
+            if (me.Cuffed) cond.Add(UITheme.Colored("В наручниках", UITheme.Amber));
+            if (me.Fractured) cond.Add(UITheme.Colored("Сломаны рёбра", UITheme.Red));
+            if (me.BrigTimer > 0f) cond.Add(UITheme.Colored("Срок " + Mathf.CeilToInt(me.BrigTimer) + " с", UITheme.Amber));
+            if (me.BodySprite == "mech_ripley") cond.Add(UITheme.Colored("«Рипли» " + Mathf.RoundToInt(me.MechIntegrity / StationSim.MechMax * 100f) + "% · груз " + me.MechCargo.Count + "/15", UITheme.Teal));
+            int ai = sim.Map.Index(me.Cell.x, me.Cell.y);
+            float pressure = sim.Atmos.Pressure(ai), o2 = sim.Atmos.PartialO2(ai);
+            if (pressure < 60f) cond.Add(UITheme.Colored("Давление " + pressure.ToString("0") + " кПа", UITheme.Red));
+            else if (o2 < 16f) cond.Add(UITheme.Colored("Мало кислорода", UITheme.Red));
+            GUI.Label(new Rect(r.x + 10f, by + 2 * (bh + 4f) + 2f, r.width - 20f, 40f), cond.Count > 0 ? string.Join("  ·  ", cond.ToArray()) : UITheme.Colored(pressure.ToString("0") + " кПа · O2 " + o2.ToString("0") + " · " + (sim.Atmos.Temp[ai] - 273.15f).ToString("0") + "°C", UITheme.Dim), theme.Small);
+        }
+
+        void StatusBar(Rect r, string icon, float value, Color color, string name)
+        {
+            Texture2D t = Tex(icon);
+            if (t != null) GUI.DrawTexture(new Rect(r.x, r.y, r.height, r.height), t, ScaleMode.ScaleToFit);
+            value = Mathf.Clamp01(value);
+            theme.Bar(new Rect(r.x + r.height + 4f, r.y + r.height * 0.5f - 3f, r.width - r.height - 4f, 6f), value, value < 0.25f ? UITheme.Red : color);
+            if (r.Contains(Event.current.mousePosition)) tip = name + " " + Mathf.RoundToInt(value * 100f) + "%";
+        }
+
+        void Outline(Rect r, Color c)
+        {
+            theme.Fill(new Rect(r.x, r.y, r.width, 1), c);
+            theme.Fill(new Rect(r.x, r.yMax - 1, r.width, 1), c);
+            theme.Fill(new Rect(r.x, r.y, 1, r.height), c);
+            theme.Fill(new Rect(r.xMax - 1, r.y, 1, r.height), c);
+        }
+
+        // ------------------------------------------------------------ damage overlay
+
+        /// <summary>Red edges when hurt (stronger near crit), darker when suffocating — BM damage overlays.</summary>
+        void DrawVignette(CrewMember me)
+        {
+            if (vignette == null)
+            {
+                const int S = 128;
+                vignette = new Texture2D(S, S, TextureFormat.RGBA32, false);
+                Color32[] px = new Color32[S * S];
+                for (int y = 0; y < S; y++)
+                    for (int x = 0; x < S; x++)
+                    {
+                        float dx = (x - S * 0.5f) / (S * 0.5f), dy = (y - S * 0.5f) / (S * 0.5f);
+                        float d = Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - 0.55f) / 0.6f);
+                        px[x + y * S] = new Color32(255, 255, 255, (byte)(d * d * 255));
+                    }
+                vignette.SetPixels32(px);
+                vignette.Apply();
+                vignette.wrapMode = TextureWrapMode.Clamp;
+            }
+            float hurt = Mathf.Clamp01((me.Brute + me.Burn - 25f) / 75f);
+            if (me.Critical || me.Dead) hurt = 1f;
+            float oxy = Mathf.Clamp01(me.Oxy / 60f);
+            Color old = GUI.color;
+            if (hurt > 0f)
+            {
+                GUI.color = new Color(0.75f, 0.02f, 0.02f, hurt * (0.65f + 0.15f * Mathf.Sin(Time.unscaledTime * 3f)));
+                GUI.DrawTexture(new Rect(0, 0, W, H), vignette, ScaleMode.StretchToFill);
+            }
+            if (oxy > 0f)
+            {
+                GUI.color = new Color(0f, 0f, 0.02f, oxy * 0.85f);
+                GUI.DrawTexture(new Rect(0, 0, W, H), vignette, ScaleMode.StretchToFill);
+            }
+            GUI.color = old;
+        }
+
+        // ------------------------------------------------------------ chooser
+
+        public void OpenChooser(Int2 cell, List<ItemEntity> items, Machine m)
+        {
+            chooserCell = cell;
+            chooserItems = new List<ItemEntity>(items);
+            chooserMachine = m;
+            chooserAt = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
+        }
+
+        void DrawChooser(StationSim sim, CrewMember me)
+        {
+            int n = chooserItems.Count + (chooserMachine != null ? 1 : 0);
+            float h = 34f + n * 32f;
+            Rect r = new Rect(Mathf.Min(chooserAt.x + 12f, W - 300f), Mathf.Min(chooserAt.y, H - h - 10f), 280f, h);
+            theme.Box(r);
+            Block(r);
+            GUI.Label(new Rect(r.x + 10f, r.y + 6f, 260f, 20f), "<b>Что взять?</b>", theme.Small);
+            float y = r.y + 30f;
+            if (chooserMachine != null)
+            {
+                if (GUI.Button(new Rect(r.x + 6f, y, 268f, 28f), chooserMachine.Name, theme.Button)) { Machine m = chooserMachine; chooserItems = null; game.UseMachine(m); return; }
+                y += 32f;
+            }
+            foreach (ItemEntity e in chooserItems)
+            {
+                Rect b = new Rect(r.x + 6f, y, 268f, 28f);
+                if (GUI.Button(b, "      " + e.Def.name, theme.Button)) { chooserItems = null; game.ClickItem(e); return; }
+                theme.Sprite(new Rect(b.x + 4f, b.y + 2f, 24f, 24f), ContentDB.Instance.ItemSprite(e.Def));
+                y += 32f;
+            }
+            Event ev = Event.current;
+            if (ev.type == EventType.MouseDown && !r.Contains(ev.mousePosition)) { chooserItems = null; ev.Use(); }
+        }
+    }
+}

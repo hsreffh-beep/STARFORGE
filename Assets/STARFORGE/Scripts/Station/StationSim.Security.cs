@@ -188,31 +188,10 @@ namespace Starforge
             return r.Warrant || Alert != AlertLevel.Green || r.Status == WantedStatus.Wanted;
         }
 
-        /// <summary>Melee or ranged hit. Batons and disablers stun; everything else damages.</summary>
-        public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
-        {
-            if (target == null || attacker == target || target.Dead) return;
-            string kind = weapon != null ? weapon.Def.kind : "";
-            bool stun = kind == "baton" || (weapon != null && weapon.Def.type.Contains("disabler"));
-            if (stun) target.Stun = Mathf.Max(target.Stun, 4f);
-            else
-            {
-                float dmg = weapon != null ? Mathf.Max(5, weapon.Def.force) : 4f + (attacker.Traits.tag == "tough" ? 3f : 0f);
-                if (weapon != null && weapon.Def.kind == "gun") { target.Burn += 18f; }
-                else target.Brute += dmg;
-            }
-            target.LastAttacker = attacker;
-            target.LastAttackTime = Elapsed;
-            target.ChangeOpinion(attacker, stun && ArrestJustified(attacker, target) ? -3f : -25f);
-            if (!(IsSecurity(attacker) && ArrestJustified(attacker, target)))
-                ReportCrime(attacker, CrimeKind.Assault, (weapon != null ? weapon.Def.name + ": " : "") + "нападение на " + target.Name, weapon != null && weapon.Def.force > 10 ? 3 : 2);
-            if (!target.IsPlayer && target.CanAct && !target.Cuffed) ReactToAttack(target, attacker);
-        }
-
         public bool Cuff(CrewMember officer, CrewMember target)
         {
             if (target.Cuffed || (officer.Position - target.Position).magnitude > 1.6f) return false;
-            if (target.CanAct && !target.IsPlayer && target.Stun <= 0f && Random01 < 0.5f) return false;
+            if (target.CanAct && !target.Lying && target.GrabbedBy != officer && Random01 < 0.5f) return false;   // a standing, free person twists away
             ItemEntity cuffs = officer.FindItem(d => d.kind == "cuffs");
             if (cuffs == null && !officer.IsSilicon) return false;
             target.Cuffed = true;
@@ -222,13 +201,31 @@ namespace Starforge
             return true;
         }
 
+        /// <summary>Someone puts the handcuffs from their hand on a person (after a 3 s action in the UI).</summary>
+        public bool CuffBy(CrewMember c, CrewMember t)
+        {
+            ItemEntity cuffs = c.HeldItem;
+            if (t.Cuffed || cuffs == null || cuffs.Def.kind != "cuffs" || (c.Position - t.Position).magnitude > 1.8f) return false;
+            Destroy(cuffs);   // the cuffs are now on the wrists
+            t.Cuffed = true;
+            t.Velocity = Vector2.zero;
+            ReleaseGrab(c);
+            if (!t.IsPlayer) { Finish(t); t.Activity = CrewActivity.Detained; t.ActivityText = "в наручниках"; }
+            RecordOf(t).Status = WantedStatus.Detained;
+            if (!ArrestJustified(c, t)) ReportCrime(c, CrimeKind.Assault, "незаконное задержание " + t.Name, 2);
+            return true;
+        }
+
         public void StartEscort(CrewMember officer, CrewMember target)
         {
             if (!target.Cuffed) return;
             target.EscortedBy = officer;
         }
 
-        public void Incarcerate(CrewMember target)
+        public void Incarcerate(CrewMember target) { Incarcerate(target, null); }
+
+        /// <summary>Locks the prisoner in a brig cell; its timer console counts the sentence and opens the door at the end.</summary>
+        public void Incarcerate(CrewMember target, BrigCell cell)
         {
             SecurityRecord r = RecordOf(target);
             int severity = 1;
@@ -236,6 +233,13 @@ namespace Starforge
             target.EscortedBy = null;
             target.Cuffed = false;   // cuffs come off inside the cell
             target.BrigTimer = 45f * severity;
+            if (cell != null && cell.Floor.Count > 0)
+            {
+                cell.Prisoner = target;
+                Int2 spot = cell.Spot;
+                foreach (Int2 f in cell.Floor) if (!Crew.Exists(o => o != target && o.Cell == f)) { spot = f; break; }
+                target.Position = new Vector2(spot.x + 0.5f, spot.y + 0.5f);
+            }
             r.Status = WantedStatus.Incarcerated;
             r.Warrant = false;
             foreach (SecurityIncident i in Incidents) if (i.Perp == target) i.Resolved = true;

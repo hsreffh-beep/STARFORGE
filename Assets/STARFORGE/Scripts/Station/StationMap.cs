@@ -29,8 +29,22 @@ namespace Starforge
         public float CloseTimer;
         public bool Bolted;
 
-        public DoorState(StationDoor info) { Info = info; }
+        /// <summary>0 = closed, 1 = open; the sprite plays the opening frames in between.</summary>
+        public float Anim;
+        public float ForceStart = -1f, ForceLast = -1f;   // a mech prying the door open
+
+        public DoorState(StationDoor info)
+        {
+            Info = info;
+            Open = info.startOpen;
+            Anim = Open ? 1f : 0f;
+        }
+
         public bool Public { get { return Info.access.Length == 0 && Info.oneAccess.Length == 0; } }
+        /// <summary>Blast doors and shutters move only from their buttons.</summary>
+        public bool ButtonOnly { get { return Info.kind == "shutter"; } }
+        /// <summary>People can pass once the leaves have mostly moved apart.</summary>
+        public bool Passing { get { return Open && Anim > 0.6f; } }
     }
 
     /// <summary>
@@ -42,6 +56,7 @@ namespace Starforge
         public readonly int Width, Height;
         public readonly DoorState[] Doors;
         readonly bool[] solid;
+        readonly bool[] table;
         readonly int[] doorAt;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
         readonly Dictionary<string, List<Int2>> roleSpots = new Dictionary<string, List<Int2>>();
@@ -56,6 +71,7 @@ namespace Starforge
             Height = f.height;
             int n = Width * Height;
             solid = new bool[n];
+            table = new bool[n];
             doorAt = new int[n];
             for (int i = 0; i < n; i++)
             {
@@ -67,6 +83,7 @@ namespace Starforge
             {
                 int i = o.x + o.y * Width;
                 if (o.dense) solid[i] = true;
+                if (o.kind == "table") table[i] = true;
                 if (o.kind == "computer" || o.kind == "machine" || o.kind == "table" || o.kind == "seat")
                     for (int dy = -1; dy <= 1; dy++)
                         for (int dx = -1; dx <= 1; dx++)
@@ -79,6 +96,12 @@ namespace Starforge
                 int i = f.doors[d].x + f.doors[d].y * Width;
                 doorAt[i] = d;
                 solid[i] = false;
+                int sx = f.doors[d].x + f.doors[d].spanX, sy = f.doors[d].y + f.doors[d].spanY;
+                if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy) && doorAt[Index(sx, sy)] < 0)
+                {
+                    doorAt[Index(sx, sy)] = d;
+                    solid[Index(sx, sy)] = false;
+                }
             }
 
             for (int i = 0; i < n; i++)
@@ -120,6 +143,8 @@ namespace Starforge
 
         /// <summary>Static obstacle (wall, space, dense object). Doors are handled separately.</summary>
         public bool IsSolid(int x, int y) { return !InBounds(x, y) || solid[Index(x, y)]; }
+        /// <summary>Tables, counters and racks: solid, but someone standing on one can walk along them.</summary>
+        public bool IsTable(int x, int y) { return InBounds(x, y) && table[Index(x, y)]; }
 
         /// <summary>Can an agent with this access stand on or pass the cell (doors open for it)?</summary>
         public bool Passable(int x, int y, AccessSet access)
@@ -127,7 +152,7 @@ namespace Starforge
             if (IsSolid(x, y)) return false;
             DoorState d = DoorAt(x, y);
             if (d == null) return true;
-            if (d.Bolted) return d.Open;
+            if (d.Bolted || d.ButtonOnly) return d.Open;
             return d.Open || d.Public || (access != null && access.Allows(d.Info));
         }
 
@@ -158,10 +183,12 @@ namespace Starforge
         {
             foreach (DoorState d in Doors)
             {
-                if (!d.Open) continue;
+                d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly ? 0.9f : 0.45f));
+                if (!d.Open || d.ButtonOnly) continue;
                 bool occupied = false;
                 foreach (Vector2 p in occupants)
-                    if (Mathf.Abs(p.x - (d.Info.x + 0.5f)) < 0.9f && Mathf.Abs(p.y - (d.Info.y + 0.5f)) < 0.9f) { occupied = true; break; }
+                    if (Mathf.Abs(p.x - (d.Info.x + 0.5f + d.Info.spanX * 0.5f)) < 0.9f + d.Info.spanX * 0.5f
+                        && Mathf.Abs(p.y - (d.Info.y + 0.5f + d.Info.spanY * 0.5f)) < 0.9f + d.Info.spanY * 0.5f) { occupied = true; break; }
                 if (occupied) { d.CloseTimer = 1.2f; continue; }
                 d.CloseTimer -= dt;
                 if (d.CloseTimer <= 0f) d.Open = false;

@@ -101,6 +101,7 @@ namespace Starforge
         public void Destroy(ItemEntity e)
         {
             if (e.Holder != null) Unhold(e.Holder, e);
+            else if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
             else { RemoveFromCell(e); if (ItemsChanged != null) ItemsChanged(Cell(e.Pos)); }
             Items.Remove(e);
         }
@@ -120,7 +121,8 @@ namespace Starforge
         /// <summary>Puts an item into a free hand (or backpack). Returns false if there is no room.</summary>
         public bool Give(CrewMember c, ItemEntity e)
         {
-            if (e.Holder == null) { RemoveFromCell(e); if (ItemsChanged != null) ItemsChanged(Cell(e.Pos)); }
+            if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
+            else if (e.Holder == null) { RemoveFromCell(e); if (ItemsChanged != null) ItemsChanged(Cell(e.Pos)); }
             else Unhold(e.Holder, e);
             if (c.Hands[c.ActiveHand] == null) c.Hands[c.ActiveHand] = e;
             else if (c.Hands[1 - c.ActiveHand] == null) c.Hands[1 - c.ActiveHand] = e;
@@ -135,10 +137,19 @@ namespace Starforge
             if (e == null || e.Holder != null || (e.Pos - c.Position).magnitude > 1.6f || !c.CanAct) return false;
             if (c.Hands[0] != null && c.Hands[1] != null && c.Backpack.Count >= 12) return false;
             Give(c, e);
-            if (!string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin))
+            if (!string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin) && !EntitledTo(c, e.Origin))
                 ReportCrime(c, CrimeKind.Theft, "кража: " + e.Def.name, 1);
             e.Origin = "";
             return true;
+        }
+
+        /// <summary>The captain may take anything; heads oversee their department and command; security may seize evidence.</summary>
+        static bool EntitledTo(CrewMember c, string dept)
+        {
+            if (c.Job == null) return false;
+            if (c.Job.id == "captain") return true;
+            if (c.Job.head && (dept == "command" || dept == c.Department)) return true;
+            return c.Department == "security" && dept != "command";
         }
 
         static bool IsRestrictedOrigin(string dept)
@@ -196,6 +207,16 @@ namespace Starforge
             }
             if (c.IsPlayer)
             {
+                // ID card and backpack are worn from the start (the job uniform is part of the body sprite).
+                foreach (string[] w in new[] { new[] { "id", "/obj/item/card/id" }, new[] { "back", "/obj/item/storage/backpack" } })
+                {
+                    ItemDef wd = Content.Item(w[1]) ?? Content.ItemLike(w[1]);
+                    if (wd == null || c.Worn.ContainsKey(w[0])) continue;
+                    ItemEntity we = SpawnItem(wd, c.Position, false);
+                    RemoveFromCell(we);
+                    we.Holder = c;
+                    c.Worn[w[0]] = we;
+                }
                 // The player starts with empty hands; tools go to the backpack.
                 for (int h = 0; h < 2; h++)
                     if (c.Hands[h] != null) { c.Backpack.Add(c.Hands[h]); c.Hands[h] = null; }

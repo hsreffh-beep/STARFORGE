@@ -172,6 +172,19 @@ def frame_of(icon, state, direction=2):
     return dmi_reader.frame(im, w, h, s["index"] + di)
 
 
+def frames_of(icon, state, direction=2):
+    """All animation frames of a state for one direction (DMI order: frame by frame, directions inside)."""
+    d = load_dmi(icon)
+    if d is None or state not in d[3]:
+        return []
+    im, w, h, states = d
+    s = states[state]
+    di = DIR_INDEX.get(direction, 0)
+    if di >= s["dirs"]:
+        di = 0
+    return [dmi_reader.frame(im, w, h, s["index"] + f * s["dirs"] + di) for f in range(s["frames"])]
+
+
 def has_state(icon, state):
     d = load_dmi(icon)
     return d is not None and state in d[3]
@@ -329,22 +342,34 @@ def role(area):
     return ""
 
 
-SKIP_PREFIXES = ("/obj/structure/cable", "/obj/machinery/atmospherics/pipe", "/obj/structure/disposalpipe",
+SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/machinery/atmospherics/pipe", "/obj/structure/disposalpipe",
                  "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark", "/obj/machinery/door/firedoor",
                  "/obj/effect/baseturf_helper", "/obj/machinery/navbeacon", "/obj/docking_port",
                  "/mob/", "/obj/machinery/atmospherics/components/unary/portables_connector")
 DECAL_PREFIXES = ("/obj/effect/turf_decal", "/obj/effect/decal")
 
 
+def access_ids(raw):
+    """list(ACCESS_X, ACCESS_Y) or "12;5" → access numbers."""
+    ids = []
+    for tok in re.findall(r'ACCESS_\w+|\d+', raw or ""):
+        n = db.number(tok) if tok.startswith("ACCESS_") else int(tok)
+        if n and n > 0:
+            ids.append(int(n))
+    return sorted(set(ids))
+
+
 def access_list(t, ov):
+    """Door access as DM sets it: req_access_txt from the map wins ("0" = none), otherwise the type's req_access list."""
     out = []
-    for name in ("req_access_txt", "req_one_access_txt"):
-        raw = s_(var(t, name, ov))
+    for txt, lst in (("req_access_txt", "req_access"), ("req_one_access_txt", "req_one_access")):
+        raw = s_(var(t, txt, ov))
         if raw and raw != "0":
-            nums = [int(x) for x in re.findall(r'\d+', raw) if int(x) > 0]
-            out.append(nums)
-        else:
+            out.append(access_ids(raw))
+        elif txt in ov:                       # the map explicitly cleared it
             out.append([])
+        else:                                 # "0" is only the root default: the type's list decides
+            out.append(access_ids(var(t, lst, ov)))
     return out
 
 
@@ -455,6 +480,7 @@ MACHINES = [
     ("hydro_tray", "/obj/machinery/hydroponics"), ("ore_silo", "/obj/machinery/ore_silo"), ("holopad", "/obj/machinery/holopad"),
     ("teleporter", "/obj/machinery/teleport"), ("gravity", "/obj/machinery/gravity_generator"), ("light_switch", "/obj/machinery/light_switch"),
     ("closet", "/obj/structure/closet"), ("rack", "/obj/structure/rack"),
+    ("suit_storage", "/obj/machinery/suit_storage_unit"), ("door_button", "/obj/machinery/button/door"), ("brig_timer", "/obj/machinery/door_timer"),
 ]
 
 
@@ -486,6 +512,126 @@ def light_of(p, ov):
     return None
 
 
+def _scan_populate():
+    """closet type → (items created in PopulateContents, calls ..()) from the DM sources."""
+    out = {}
+    head = re.compile(r'^(/obj/(?:structure/closet|machinery/suit_storage_unit)[\w/]*)/PopulateContents\(\)')
+    for base in ("code", "modular_bluemoon", "modular_citadel", "modular_splurt", "modular_sand"):
+        root = os.path.join(ROOT, base)
+        for dirpath, _, files in os.walk(root):
+            for fn in files:
+                if not fn.endswith(".dm"):
+                    continue
+                lines = open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read().split("\n")
+                for i, line in enumerate(lines):
+                    m = head.match(line)
+                    if not m:
+                        continue
+                    items, parent = [], False
+                    for body in lines[i + 1:]:
+                        if body.strip() and not body.startswith(("\t", " ")):
+                            break
+                        if "..()" in body:
+                            parent = True
+                        rep_n = re.search(r'for\s*\(var/\w+\s+in\s+1\s+to\s+(\d+)\)', body)
+                        for path in re.findall(r'new\s+(/obj/item[\w/]*)', body):
+                            items.extend([path] * (int(rep_n.group(1)) if rep_n else 1))
+                    out[m.group(1)] = (items, parent)
+    return out
+
+
+POPULATE = _scan_populate()
+print("closet types with contents:", len(POPULATE))
+
+
+def closet_contents(p):
+    """Walk up the type tree like DM: a PopulateContents that calls ..() also gets the parent's items."""
+    items, t2 = [], p
+    while t2 and t2.count("/") >= 3:
+        if t2 in POPULATE:
+            own, parent = POPULATE[t2]
+            items.extend(own)
+            if not parent:
+                break
+        t2 = t2.rsplit("/", 1)[0]
+    if p.startswith("/obj/machinery/suit_storage_unit"):
+        for v in ("suit_type", "helmet_type", "mask_type", "storage_type"):
+            path = var(p, v)
+            if path and path.startswith("/obj/item"):
+                items.append(path.strip())
+    return items[:24]
+
+
+def closet_sprites(p, ov, direction):
+    """A DM closet is its base state plus a door overlay: "<door>_door" when closed, "<door>_open" when open."""
+    icon, base = icon_of(p, ov), state_of(p, ov)
+    door = s_(var(p, "icon_door", ov)) or base
+    body = frame_of(icon, base, direction) if icon else None
+    if body is None:
+        return None, None
+    out = []
+    for suffix in ("_door", "_open"):
+        over = frame_of(icon, (door or "") + suffix, direction)
+        out.append(Image.alpha_composite(body.copy(), over) if over is not None and over.size == body.size else body)
+    return out[0], out[1]
+
+
+def products_of(p, ov):
+    """Vending stock from the type: products + premium (contraband stays hidden)."""
+    out = []
+    for v in ("products", "premium"):
+        for path, amount in re.findall(r'(/obj/item[\w/]*)\s*=\s*(\d+)', var(p, v, ov) or ""):
+            out.append({"type": path, "amount": int(amount)})
+    return out
+
+
+def id_of(p, ov):
+    raw = var(p, "id", ov)
+    if raw is None:
+        return ""
+    s = s_(raw)
+    s = s if s is not None else raw.strip()
+    return "" if s in ("null", "None") else s
+
+
+def door_entry(p, ov, x, y, name, direction):
+    """Airlocks, windoors, multi-tile airlocks, blast doors and shutters, with their opening animation."""
+    icon = icon_of(p, ov)
+    acc = access_list(p, ov)
+    windoor = p.startswith("/obj/machinery/door/window")
+    pod = p.startswith("/obj/machinery/door/poddoor")
+    multi = p.startswith("/obj/machinery/door/airlock/multi_tile")
+    glass = num(p, "glass", ov, 0) > 0 or "glass" in p
+    if windoor:
+        st = state_of(p, ov) or "left"
+        st = st[:-4] if st.endswith("open") else st
+        closed, opened = frame_of(icon, st, direction), frame_of(icon, st + "open", direction)
+        anim = frames_of(icon, st + "opening", direction)
+    else:
+        closed, opened = frame_of(icon, "closed", direction), frame_of(icon, "open", direction)
+        anim = frames_of(icon, "opening", direction)
+        if closed is not None and not glass and not pod:
+            fill = frame_of(icon, "fill_closed", direction)
+            if fill is not None:
+                closed = Image.alpha_composite(closed.copy(), fill)
+            fills = frames_of(icon, "fill_opening", direction)
+            if len(fills) == len(anim):
+                anim = [Image.alpha_composite(a.copy(), f) for a, f in zip(anim, fills)]
+    if len(anim) > 8:                       # shutters have 27 frames; 8 are plenty
+        anim = [anim[int(i * len(anim) / 8)] for i in range(8)]
+    key = ("door", icon, glass, direction, windoor, p if pod else "")
+    span = (0, 0)
+    if multi:
+        span = (1, 0) if direction in (1, 2) else (0, 1)   # the filler tile: EAST of a N/S door, NORTH of an E/W door
+    return {"x": x, "y": y, "name": name, "type": p,
+            "kind": "windoor" if windoor else ("shutter" if pod else "airlock"),
+            "closed": ATLAS.add(key + ("closed",), closed), "open": ATLAS.add(key + ("open",), opened),
+            "anim": [ATLAS.add(key + ("opening", i), a) for i, a in enumerate(anim)],
+            "access": acc[0], "oneAccess": acc[1], "windoor": windoor, "dir": direction,
+            "startOpen": bool(pod and num(p, "density", ov, 1) == 0),
+            "id": id_of(p, ov), "spanX": span[0], "spanY": span[1]}
+
+
 items, machines, lights = [], [], []
 turf_kind = [0] * (OW * OH)
 turf_sprite = [-1] * (OW * OH)
@@ -503,7 +649,9 @@ for x in range(X0, X1 + 1):
         if area not in area_ids:
             area_ids[area] = len(areas)
             areas.append({"path": area, "name": s_(db.var(area, "name")) or area.split("/")[-1],
-                          "department": department(area), "role": role(area)})
+                          "department": department(area), "role": role(area),
+                          # 0: powered by an APC, 1: needs no power, 2: never powered (space)
+                          "power": 2 if num(area, "always_unpowered", {}, 0) > 0 else (1 if num(area, "requires_power", {}, 1) == 0 else 0)})
         area_index[i] = area_ids[area]
 
         if t.startswith("/turf/open/space"):
@@ -540,26 +688,8 @@ for x in range(X0, X1 + 1):
             direction = int(num(p, "dir", ov, 2))
             px, py = num(p, "pixel_x", ov, 0), num(p, "pixel_y", ov, 0)
             name = s_(var(p, "name", ov)) or p.split("/")[-1]
-            if p.startswith("/obj/machinery/door/airlock") or p.startswith("/obj/machinery/door/window"):
-                icon = icon_of(p, ov)
-                windoor = p.startswith("/obj/machinery/door/window")
-                glass = num(p, "glass", ov, 0) > 0 or "glass" in p
-                if windoor:
-                    st = state_of(p, ov) or "left"
-                    closed = frame_of(icon, st, direction)
-                    opened = frame_of(icon, st + "open", direction)
-                else:
-                    closed = frame_of(icon, "closed")
-                    opened = frame_of(icon, "open")
-                    if closed is not None and not glass:
-                        fill = frame_of(icon, "fill_closed")
-                        if fill is not None:
-                            closed = Image.alpha_composite(closed.copy(), fill)
-                acc = access_list(p, ov)
-                doors.append({"x": x - X0, "y": y - Y0, "name": name, "type": p,
-                              "closed": ATLAS.add(("door", icon, "closed", glass, direction, windoor), closed),
-                              "open": ATLAS.add(("door", icon, "open", direction, windoor), opened),
-                              "access": acc[0], "oneAccess": acc[1], "windoor": windoor, "dir": direction})
+            if p.startswith(("/obj/machinery/door/airlock", "/obj/machinery/door/window", "/obj/machinery/door/poddoor")):
+                doors.append(door_entry(p, ov, x - X0, y - Y0, name, direction))
                 continue
             if p.startswith("/obj/machinery/door/password"):
                 continue
@@ -588,9 +718,9 @@ for x in range(X0, X1 + 1):
                 continue
             dense = num(p, "density", ov, 0) > 0
             kind = "object"
-            if p.startswith("/obj/machinery/door/poddoor"):
-                kind = "blastdoor"
-                dense = True
+            if p.startswith("/obj/structure/fans"):
+                kind = "fan"           # holds air, lets people through
+                dense = False
             elif p.startswith("/obj/structure/plasticflaps"):
                 kind = "flaps"
                 dense = False
@@ -606,18 +736,32 @@ for x in range(X0, X1 + 1):
                 kind = "computer"
             elif p.startswith("/obj/machinery"):
                 kind = "machine"
-            elif p.startswith("/obj/structure/table"):
+            elif p.startswith(("/obj/structure/table", "/obj/structure/rack")):
                 kind = "table"
-            elif p.startswith("/obj/structure/chair") or p.startswith("/obj/structure/bed"):
+            elif p.startswith("/obj/structure/bed"):
+                kind = "bed"
+            elif p.startswith("/obj/structure/chair"):
                 kind = "seat"
+            elif p.startswith("/obj/structure/closet"):
+                kind = "closet"
+                closed_img, open_img = closet_sprites(p, ov, direction)
+                if closed_img is not None:
+                    sid = ATLAS.add(("closet", p, "closed"), closed_img)
             elif p.startswith("/obj/structure/lattice"):
                 kind = "lattice"
             objects.append({"x": x - X0, "y": y - Y0, "s": sid, "px": px, "py": py, "layer": layer_of(p, ov),
                             "dense": dense, "kind": kind, "type": p, "name": name, "dir": direction})
             cls = machine_class(p)
             if cls:
+                acc = access_list(p, ov)
                 machines.append({"x": x - X0, "y": y - Y0, "cls": cls, "type": p, "name": name, "obj": len(objects) - 1,
-                                 "dept": s_(var(p, "department_tag", ov)) or ""})
+                                 "dept": s_(var(p, "department_tag", ov)) or "", "id": id_of(p, ov),
+                                 "access": acc[0], "oneAccess": acc[1],
+                                 "products": products_of(p, ov) if cls == "vending" else [],
+                                 "contents": closet_contents(p) if cls in ("closet", "suit_storage") else [],
+                                 "spriteOpen": ATLAS.add(("closet", p, "open"), closet_sprites(p, ov, direction)[1]) if cls == "closet" else -1,
+                                 "locked": cls == "closet" and num(p, "locked", ov, 0) > 0,
+                                 "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else ""})
 
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),

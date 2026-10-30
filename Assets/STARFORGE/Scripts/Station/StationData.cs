@@ -4,12 +4,32 @@ using UnityEngine;
 
 namespace Starforge
 {
-    [Serializable] public class StationArea { public string path; public string name; public string department; public string role; }
+    [Serializable] public class StationArea { public string path; public string name; public string department; public string role; public int power; }
     [Serializable] public class StationSprite { public int sheet; public int x; public int y; public int w; public int h; }
     [Serializable] public class StationPoint { public int x; public int y; }
     [Serializable] public class StationSpawn { public string job; public int x; public int y; }
     [Serializable] public class StationItemSpawn { public string type; public int x; public int y; public float px; public float py; public int dir; }
-    [Serializable] public class StationMachine { public int x; public int y; public string cls; public string type; public string name; public int obj; public string dept; }
+    [Serializable] public class VendProduct { public string type; public int amount; }
+
+    [Serializable]
+    public class StationMachine
+    {
+        public int x;
+        public int y;
+        public string cls;
+        public string type;
+        public string name;
+        public int obj;
+        public string dept;
+        public string id = "";                 // buttons and brig timers control doors with the same id
+        public int[] access = new int[0];
+        public int[] oneAccess = new int[0];
+        public VendProduct[] products = new VendProduct[0];
+        public string[] contents = new string[0];   // closets and suit storage: what is inside at round start
+        public int spriteOpen = -1;
+        public bool locked;
+        public string areaPath = "";            // APCs: the area they power when it is not their own tile's (areastring)
+    }
     [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
 
     [Serializable]
@@ -41,6 +61,12 @@ namespace Starforge
         public int[] oneAccess = new int[0];
         public bool windoor;
         public int dir;
+        public string kind = "airlock";         // airlock | windoor | shutter (blast doors and shutters: buttons only)
+        public int[] anim = new int[0];         // opening frames; closing plays them backwards
+        public bool startOpen;
+        public string id = "";
+        public int spanX;                       // multi-tile airlocks also cover (x + spanX, y + spanY)
+        public int spanY;
     }
 
     /// <summary>Station converted from a BlueMoon map by Tools/import_station.py.</summary>

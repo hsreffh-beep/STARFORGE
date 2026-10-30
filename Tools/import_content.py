@@ -141,8 +141,12 @@ print("designs", len(designs), "nodes", len(nodes))
 # ------------------------------------------------------------------ items
 station_items = set()
 for st in glob.glob(os.path.join(RES, "Stations", "*", "station.json")):
-    for it in json.load(open(st, encoding="utf-8")).get("items", []):
+    sdata = json.load(open(st, encoding="utf-8"))
+    for it in sdata.get("items", []):
         station_items.add(it["type"])
+    for m in sdata.get("machines", []):            # vending stock and closet contents
+        station_items.update(pr["type"] for pr in m.get("products", []))
+        station_items.update(m.get("contents", []))
 EXTRA = ["/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler", "/obj/item/gun/energy/e_gun",
          "/obj/item/stack/sheet/metal", "/obj/item/stack/sheet/glass", "/obj/item/stack/sheet/mineral/silver", "/obj/item/stack/sheet/mineral/gold",
          "/obj/item/stack/sheet/mineral/diamond", "/obj/item/stack/sheet/mineral/uranium", "/obj/item/stack/sheet/mineral/plasma",
@@ -217,8 +221,13 @@ for t in types:
         kind = "sheet"
     elif t.startswith("/obj/item/stack/medical"):
         kind = "medical"
+    elif t.startswith(("/obj/item/reagent_containers/food/drinks", "/obj/item/reagent_containers/food/condiment")):
+        kind = "drink"
     elif t.startswith("/obj/item/reagent_containers/food") or t.startswith("/obj/item/food"):
         kind = "food"
+    elif t.startswith(("/obj/item/reagent_containers/pill", "/obj/item/reagent_containers/medspray", "/obj/item/reagent_containers/hypospray",
+                       "/obj/item/storage/firstaid", "/obj/item/storage/pill_bottle")):
+        kind = "medical"
     elif t.startswith("/obj/item/card/id"):
         kind = "id"
     elif t.startswith("/obj/item/clothing"):
@@ -236,7 +245,8 @@ for t in types:
                   "tool": tool, "force": int(num(t, "force", 0)), "wclass": int(num(t, "w_class", 3)), "slot": slot,
                   "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
                   "stack": int(num(t, "amount", 1)) if kind == "sheet" else 1,
-                  "rating": int(num(t, "rating", 1)) if kind == "part" else 0})
+                  "rating": int(num(t, "rating", 1)) if kind == "part" else 0,
+                  "anchored": num(t, "anchored", 0) > 0 or t.startswith("/obj/item/hilbertshotel")})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

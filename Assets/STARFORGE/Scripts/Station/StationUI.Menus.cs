@@ -114,6 +114,19 @@ namespace Starforge
 
         // ------------------------------------------------------------ settings
 
+        static List<Vector2> ResolutionChoices()
+        {
+            List<Vector2> l = new List<Vector2>();
+            foreach (Resolution r in Screen.resolutions)
+            {
+                Vector2 v = new Vector2(r.width, r.height);
+                if (r.height >= 600 && !l.Contains(v)) l.Add(v);
+            }
+            if (l.Count == 0) foreach (Vector2 v in new[] { new Vector2(1280, 720), new Vector2(1600, 900), new Vector2(1920, 1080) }) l.Add(v);
+            if (l.Count > 12) l = l.GetRange(l.Count - 12, 12);
+            return l;
+        }
+
         static readonly string[] SettingsTabs = { "Игра", "Графика", "Звук", "Интерфейс", "Управление" };
 
         void DrawSettings()
@@ -146,6 +159,23 @@ namespace Starforge
                     }
                     s.Fullscreen = theme.Toggle(new Rect(x, y, w, 26), "Полноэкранный режим", s.Fullscreen);
                     y += 32;
+                    // Resolution: the window sizes the monitor supports; the HUD rescales itself to any of them.
+                    GUI.Label(new Rect(x, y, w, 20), "Разрешение: " + Screen.width + "×" + Screen.height, theme.Label);
+                    y += 24;
+                    List<Vector2> sizes = ResolutionChoices();
+                    float rw = (w - 12) / 4f;
+                    for (int i = 0; i < sizes.Count; i++)
+                    {
+                        Vector2 v = sizes[i];
+                        bool cur = Screen.width == (int)v.x && Screen.height == (int)v.y;
+                        if (GUI.Button(new Rect(x + (i % 4) * (rw + 4), y + (i / 4) * 32, rw, 28), (int)v.x + "×" + (int)v.y, cur ? theme.ButtonPrimary : theme.Button))
+                        {
+                            s.ResWidth = (int)v.x;
+                            s.ResHeight = (int)v.y;
+                            s.Apply();
+                        }
+                    }
+                    y += ((sizes.Count + 3) / 4) * 32 + 8;
                     s.VSync = theme.Toggle(new Rect(x, y, w, 26), "Вертикальная синхронизация", s.VSync);
                     y += 32;
                     s.ShowOverlays = theme.Toggle(new Rect(x, y, w, 26), "Покачивание при ходьбе", s.ShowOverlays);
@@ -166,9 +196,13 @@ namespace Starforge
                             Mathf.Approximately(s.UiScale, GameSettings.UiScales[i]) ? theme.ButtonPrimary : theme.Button)) s.UiScale = GameSettings.UiScales[i];
                     break;
                 case 4:
-                    string keys = "WASD — ходьба\nЛКМ — поднять / использовать машину / колесо на человеке\nПКМ — осмотреть, колесо взаимодействия\nE — действие рядом (машина, задача, предмет)\n" +
-                                  "Z — использовать предмет в руке (съесть, надеть, выйти из меха)\nQ — бросить, X — сменить руку, C — боевой режим\nT / Enter — сказать, ; — общая рация\n" +
-                                  "Tab — экипаж, J — задачи, I — рюкзак, O — приказы (главы)\nF2 или ` — панель администратора\nR — вырываться из наручников, Esc — меню";
+                    string keys = "WASD — ходьба · 1–4 — интент: помощь, толчок, захват, удар · C — помощь/удар\n" +
+                                  "ЛКМ по человеку — действие интента (помощь: колесо, наручники/аптечка в руке, СЛР; толчок: обезоружить; захват; удар)\n" +
+                                  "ПКМ по человеку — помощь: осмотреть, толчок: оттолкнуть, удар: ударить\n" +
+                                  "ЛКМ по предмету — взять в активную руку · по шкафу — открыть/положить/закрыть · ПКМ по шкафу — замок\n" +
+                                  "ЛКМ по столу — положить предмет или забраться · E — действие рядом\n" +
+                                  "Z — использовать предмет в руке · Q — бросить/отпустить · X — сменить руку · G — кинуть · B — лечь/встать · R — сопротивляться\n" +
+                                  "T / Enter — сказать, ; — общая рация · Tab — экипаж, J — задачи, O — приказы (главы)\nF2 или ` — панель администратора, Esc — меню";
                     GUI.Label(new Rect(x, y, w, 260), keys, theme.Label);
                     break;
             }

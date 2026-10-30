@@ -66,6 +66,7 @@ namespace Starforge
             InitAtmos();
             InitItems();
             InitMachines();
+            InitContainers();
             InitResearch();
         }
 
@@ -234,6 +235,7 @@ namespace Starforge
                 foreach (CrewMember c in Crew.ToArray()) TickCrew(c, dt, slow);
             });
             if (slow) Measure("СБ", () => TickSecurity(0.5f));
+            TickBrigCells(dt);
             Measure("События", () => TickEvents(dt));
 
             for (int i = pending.Count - 1; i >= 0; i--)
@@ -262,10 +264,11 @@ namespace Starforge
         {
             if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
             if (c.Stun > 0f) c.Stun -= dt;
+            TickBody(c, dt);
             if (slow) Environment(c, 0.5f);
             if (c.Dead) { c.Velocity = Vector2.zero; return; }
             if (c.EscortedBy != null) FollowEscort(c, dt);
-            if (c.BrigTimer > 0f)
+            if (c.BrigTimer > 0f && CellOf(c) == null)   // cells count down in TickBrigCells
             {
                 c.BrigTimer -= dt;
                 if (c.BrigTimer <= 0f) Release(c);
@@ -322,15 +325,17 @@ namespace Starforge
             if (c.PathIndex >= c.Path.Count) return true;
             Int2 next = c.Path[c.PathIndex];
             DoorState door = Map.DoorAt(next.x, next.y);
-            if (door != null && !door.Open)
+            if (door != null && !door.Passing)
             {
-                if (door.Bolted || !(door.Public || c.Access.Allows(door.Info)))
+                if (!door.Open && (door.Bolted || door.ButtonOnly || !(door.Public || c.Access.Allows(door.Info))))
                 {
                     c.Travelling = false;
                     return false;
                 }
                 door.Open = true;
                 door.CloseTimer = 1.2f;
+                // wait in front of the door while it slides open
+                if ((new Vector2(next.x + 0.5f, next.y + 0.5f) - c.Position).magnitude < 1.05f) { c.Velocity = Vector2.zero; return false; }
             }
             Vector2 target = new Vector2(next.x + 0.5f, next.y + 0.5f);
             Vector2 delta = target - c.Position;
@@ -372,7 +377,8 @@ namespace Starforge
             if (p == null) return;
             if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
-            float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f);
+            float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
+                          * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f);
             Vector2 move = input * speed * dt;
             p.Velocity = input * speed;
             p.SetFacing(input);
@@ -394,13 +400,24 @@ namespace Starforge
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                 {
-                    if (Map.IsSolid(x, y) && !BrokenWall(x, y)) return true;
+                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y))) return true;
                     DoorState d = Map.DoorAt(x, y);
-                    if (d == null || d.Open) continue;
+                    if (d == null || d.Passing) continue;
+                    if (d.Open) { d.CloseTimer = 1.2f; return true; }   // still sliding open
+                    if (d.ButtonOnly) { if (denied != null) denied(d.Info.name + ": закрыто, нужна кнопка управления."); return true; }
                     if (!d.Bolted && (d.Public || who.Access.Allows(d.Info)))
                     {
                         d.Open = true;
                         d.CloseTimer = 1.2f;
+                        return true;
+                    }
+                    if (who.BodySprite == "mech_ripley" && !d.Bolted && !d.ButtonOnly)
+                    {
+                        // The hydraulic clamp pries an airlock open after a second and a half of pushing.
+                        if (Elapsed - d.ForceLast > 0.3f) d.ForceStart = Elapsed;
+                        d.ForceLast = Elapsed;
+                        if (Elapsed - d.ForceStart > 1.5f) { d.Open = true; d.CloseTimer = 3f; Notice("«Рипли» гидравликой раздвигает створки: " + d.Info.name + ".", who); }
+                        else if (denied != null) denied("Зажим вскрывает шлюз…");
                         return true;
                     }
                     if (denied != null) denied(d.Bolted ? "Шлюз заблокирован болтами." : "Доступ запрещён: " + d.Info.name);

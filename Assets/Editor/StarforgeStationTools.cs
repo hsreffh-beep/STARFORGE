@@ -286,6 +286,57 @@ public static class StarforgeStationTools
         }
         else Check(false, "officer and culprit exist");
 
+        // Closets: open dumps the contents on the tile, close takes everything back.
+        Machine closet = sim.MachinesOf("closet").Find(m => m.Contents.Count > 0 && !m.Locked);
+        CrewMember tester = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon);
+        if (closet != null)
+        {
+            int inside = closet.Contents.Count;
+            sim.ToggleCloset(tester, closet);
+            int onTile = sim.ItemsAt(closet.Cell) != null ? sim.ItemsAt(closet.Cell).Count : 0;
+            sim.ToggleCloset(tester, closet);
+            Check(onTile >= inside && closet.Contents.Count >= inside, "closet opens and closes with its contents (" + inside + " items)");
+        }
+        else Check(false, "a closet with contents exists");
+        Machine secure = sim.MachinesOf("closet").Find(m => m.Locked);
+        Check(secure != null && sim.ToggleCloset(tester, secure) != null, "secure closets start locked");
+
+        // Door buttons move their shutters; vending machines have their real stock.
+        Machine button = sim.MachinesOf("door_button").Find(m => sim.DoorsWithId(m.Info.id).Exists(x => x.Info.kind == "shutter") && m.Info.access.Length == 0);
+        if (button != null)
+        {
+            DoorState sh = sim.DoorsWithId(button.Info.id).Find(x => x.Info.kind == "shutter");
+            bool was = sh.Open;
+            string br = sim.PressButton(sim.Player, button);
+            Check(br == null && sh.Open != was, "a door button toggles its shutters (" + button.Name + ", " + (br ?? "ok") + ")");
+        }
+        else Check(false, "a public shutter button exists");
+        Machine robodrobe = sim.MachinesOf("vending").Find(m => m.Name == "RoboDrobe");
+        Check(robodrobe != null && robodrobe.Stock.Count > 3 && robodrobe.Stock.TrueForAll(v => !v.type.Contains("/food/")), "RoboDrobe sells robotics gear, not food");
+        Check(sim.BrigCells.Count >= 2, "brig cells found: " + sim.BrigCells.Count);
+
+        // Power: rooms whose APC hangs in maintenance (areastring) are lit.
+        int bar = System.Array.FindIndex(sim.Map.File.areas, a => a.path == "/area/service/bar");
+        Check(bar >= 0 && sim.AreaPowered(bar), "the bar has power (APC in maintenance)");
+
+        // Combat: fists bring a person to crit in roughly a dozen hits; a stun prod drops stamina to crit in three.
+        CrewMember boxer = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester);
+        CrewMember dummy = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester && c != boxer && !sim.IsSecurity(c));
+        dummy.Position = boxer.Position + new Vector2(1f, 0f);
+        int hits = 0;
+        boxer.Zone = "chest";
+        while (!dummy.Critical && hits < 40) { sim.Attack(boxer, dummy, null); hits++; }
+        Check(dummy.Critical && hits >= 8 && hits <= 14, "punches to critical condition: " + hits);
+        float oxy = dummy.Oxy;
+        for (int i = 0; i < 30; i++) sim.Tick(0.1f);
+        Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0") + " -> " + dummy.Oxy.ToString("0") + ")");
+        dummy.Brute = dummy.Oxy = 0f;
+        ItemDef batonDef = ContentDB.Instance.ItemLike("/obj/item/melee/baton");
+        ItemEntity baton = sim.SpawnItem(batonDef, boxer.Position, false);
+        int prods = 0;
+        while (dummy.StamCrit <= 0f && prods < 10) { sim.Attack(boxer, dummy, baton); prods++; }
+        Check(dummy.StamCrit > 0f && prods <= 4 && dummy.Brute < 1f, "stun prod: stamina crit after " + prods + " hits, no brute damage");
+
         // Atmos: breach vents a room, sealing lets vents refill it
         Int2 cell = sim.Map.Hallway[sim.Map.Hallway.Count / 2];
         int ci = sim.Map.Index(cell.x, cell.y);

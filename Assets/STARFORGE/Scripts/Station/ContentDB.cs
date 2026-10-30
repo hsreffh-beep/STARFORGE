@@ -20,6 +20,7 @@ namespace Starforge
         public string material;
         public int stack;
         public int rating;
+        public bool anchored;      // can't be picked up (Hilbert's hotel and the like)
 
         public bool Is(string prefix) { return type == prefix || type.StartsWith(prefix + "/"); }
     }

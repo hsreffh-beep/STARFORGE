@@ -21,7 +21,7 @@ namespace Starforge
             {
                 int i = o.x + o.y * f.width;
                 if (o.kind == "window" || o.kind == "grille") { windowAt.Add(i); if (o.dense || o.kind == "grille") denseWindows.Add(i); }
-                if (o.kind == "blastdoor" || o.kind == "flaps") denseWindows.Add(i);
+                if (o.kind == "fan" || o.kind == "flaps") denseWindows.Add(i);   // tiny fans hold the air at airlocks
             }
             for (int i = 0; i < f.width * f.height; i++)
             {
@@ -33,11 +33,20 @@ namespace Starforge
             for (int d = 0; d < Map.Doors.Length; d++)
             {
                 // An airlock stands on an open turf that keeps its air; the door only stops it from flowing.
-                StationDoor door = Map.Doors[d].Info;
-                int di = door.x + door.y * f.width;
-                Atmos.InitTile(di, false, false);
-                if (!door.windoor) Atmos.SetBlocked(di, true);
+                DoorState s = Map.Doors[d];
+                doorWasOpen[d] = s.Open;
+                foreach (int di in DoorTiles(s))
+                {
+                    Atmos.InitTile(di, false, false);
+                    if (!s.Info.windoor && !s.Open) Atmos.SetBlocked(di, true);
+                }
             }
+        }
+
+        IEnumerable<int> DoorTiles(DoorState s)
+        {
+            yield return s.Info.x + s.Info.y * Map.Width;
+            if (s.Info.spanX != 0 || s.Info.spanY != 0) yield return s.Info.x + s.Info.spanX + (s.Info.y + s.Info.spanY) * Map.Width;
         }
 
         bool BrokenWall(int x, int y) { return Map.InBounds(x, y) && brokenWalls.Contains(Map.Index(x, y)); }
@@ -49,7 +58,7 @@ namespace Starforge
                 DoorState s = Map.Doors[d];
                 if (s.Open == doorWasOpen[d] || s.Info.windoor) continue;
                 doorWasOpen[d] = s.Open;
-                Atmos.SetBlocked(s.Info.x + s.Info.y * Map.Width, !s.Open);
+                foreach (int di in DoorTiles(s)) Atmos.SetBlocked(di, !s.Open);
             }
         }
 

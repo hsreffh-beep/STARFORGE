@@ -10,8 +10,20 @@ public class StarforgePixelArtImporter : AssetPostprocessor
         bool sprites = p.Contains("STARFORGE/Resources/Sprites/");
         bool characters = p.Contains("STARFORGE/Resources/Characters/");
         bool stations = p.Contains("STARFORGE/Resources/Stations/");
-        if (!sprites && !characters && !stations) return;
         TextureImporter ti = (TextureImporter)assetImporter;
+        if (p.Contains("STARFORGE/Resources/UI/"))
+        {
+            // HUD icons: smooth artwork, drawn scaled down — keep them sharp and uncompressed.
+            ti.textureType = TextureImporterType.Default;
+            ti.npotScale = TextureImporterNPOTScale.None;
+            ti.mipmapEnabled = false;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+            ti.alphaIsTransparency = true;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            return;
+        }
+        if (!sprites && !characters && !stations) return;
         ti.textureType = TextureImporterType.Default;
         ti.npotScale = TextureImporterNPOTScale.None;
         ti.mipmapEnabled = false;

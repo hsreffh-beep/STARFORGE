@@ -27,6 +27,11 @@ namespace Starforge
         public float Charge, Capacity;
         public float Heat;
         public readonly List<FabJob> Queue = new List<FabJob>();
+        public StationMachine Info;
+        public readonly List<ItemEntity> Contents = new List<ItemEntity>();   // closets, suit storage
+        public bool Opened;
+        public bool Locked;
+        public readonly List<VendProduct> Stock = new List<VendProduct>();    // vending machines
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
@@ -111,7 +116,16 @@ namespace Starforge
                 m.Name = sm.name;
                 m.Dept = DeptFromTag(sm.dept);
                 m.Area = f.area[sm.x + sm.y * f.width];
+                if (!string.IsNullOrEmpty(sm.areaPath))
+                {
+                    // An APC in a maintenance wall that powers the room next door (DM areastring).
+                    int served = System.Array.FindIndex(f.areas, a => a.path == sm.areaPath);
+                    if (served >= 0) m.Area = served;
+                }
                 m.ObjIndex = sm.obj;
+                m.Info = sm;
+                m.Locked = sm.locked;
+                if (sm.products != null) foreach (VendProduct vp in sm.products) m.Stock.Add(new VendProduct { type = vp.type, amount = vp.amount });
                 Machines.Add(m);
                 List<Machine> l;
                 if (!byClass.TryGetValue(m.Cls, out l)) { l = new List<Machine>(); byClass[m.Cls] = l; }
@@ -192,7 +206,9 @@ namespace Starforge
             bool changed = false;
             for (int a = 0; a < AreaPower.Length; a++)
             {
-                bool p = grid && AreaHasApc[a];
+                // No APC needed (solars), never powered (space), or fed by its APC; a room the map left without one shares the grid.
+                int need = Map.File.areas[a].power;
+                bool p = need == 1 || (need == 0 && grid);
                 if (p)
                     foreach (Machine apc in machinesByClass("apc"))
                         if (apc.Area == a && (apc.Broken || !apc.On)) { p = false; break; }
@@ -398,7 +414,7 @@ namespace Starforge
             List<ItemEntity> pool = new List<ItemEntity>();
             if (who != null) { foreach (ItemEntity i in who.Hands) if (i != null) pool.Add(i); pool.AddRange(who.Backpack); }
             Vector2 center = at != null ? at.Center : who.Position;
-            foreach (ItemEntity i in Items) if (i.Holder == null && (i.Pos - center).magnitude < 2.6f) pool.Add(i);
+            foreach (ItemEntity i in Items) if (i.Holder == null && i.Container == null && (i.Pos - center).magnitude < 2.6f) pool.Add(i);
             foreach (string part in a.Parts)
             {
                 found[part] = null;
@@ -420,7 +436,7 @@ namespace Starforge
                 AddCyborg(pos, module);
             }
             else if (a.Result == "modsuit") SpawnItem(ModsuitDef(), pos, true);
-            else if (a.Result == "ripley") SpawnItem(MechDef(), pos, true);
+            else if (a.Result == "ripley") SpawnItem(MechDef(), pos, true).Charge = MechMax;
             if (who != null) who.Remember("собрал " + a.Name);
             return null;
         }
@@ -457,24 +473,65 @@ namespace Starforge
             mech.type = "/obj/vehicle/sealed/mecha/ripley";
             mech.name = "АПЛУ «Рипли»";
             mech.desc = "Рабочий экзокостюм. Нажмите «Сесть», чтобы управлять. Герметичен.";
-            mech.s = chassis != null ? chassis.s : -1;
+            mech.s = chassis != null ? chassis.s : -1;   // the renderer draws a parked mech with its own body sprite
             mech.kind = "mech";
             mech.wclass = 6;
             return mech;
         }
 
+        public const float MechMax = 300f;
+
+        /// <summary>CrewMember.Facing (0 south, 1 north, 2 east, 3 west) as a unit vector.</summary>
+        public static Vector2 FacingVec(int f)
+        {
+            switch (f) { case 1: return Vector2.up; case 2: return Vector2.right; case 3: return Vector2.left; default: return Vector2.down; }
+        }
+
         public void EnterMech(CrewMember c, ItemEntity mechItem)
         {
             if (mechItem == null || mechItem.Def.kind != "mech" || c.BodySprite != null) return;
+            c.MechIntegrity = mechItem.Charge > 0f && mechItem.Charge <= MechMax ? mechItem.Charge : MechMax;
             Destroy(mechItem);
             c.BodySprite = "mech_ripley";
+            ReleaseGrab(c);
         }
 
-        public void ExitMech(CrewMember c)
+        public void ExitMech(CrewMember c) { ExitMech(c, false); }
+
+        public void ExitMech(CrewMember c, bool wrecked)
         {
             if (c.BodySprite != "mech_ripley") return;
             c.BodySprite = null;
-            SpawnItem(MechDef(), c.Position, true);
+            UnloadMech(c);
+            if (wrecked) { Notice("АПЛУ «Рипли» разрушен, пилот выброшен!", c); c.Knockdown = 3f; return; }
+            SpawnItem(MechDef(), c.Position, true).Charge = c.MechIntegrity;
+            c.Position += new Vector2(0f, -0.6f);
+        }
+
+        /// <summary>Hydraulic clamp: lifts any loose item (heavy ones too) into the mech's hold.</summary>
+        public string ClampItem(CrewMember c, ItemEntity e)
+        {
+            if (c.BodySprite != "mech_ripley" || e == null || e.Holder != null || e.Container != null) return null;
+            if ((e.Pos - c.Position).magnitude > 1.8f) return "Слишком далеко для зажима.";
+            if (c.MechCargo.Count >= 15) return "Грузовой отсек полон (15).";
+            RemoveFromCell(e);
+            if (ItemsChanged != null) ItemsChanged(Cell(e.Pos));
+            e.Holder = c;
+            c.MechCargo.Add(e);
+            return null;
+        }
+
+        public void UnloadMech(CrewMember c)
+        {
+            Vector2 front = c.Position + FacingVec(c.Facing) * 0.9f;
+            foreach (ItemEntity e in c.MechCargo)
+            {
+                e.Holder = null;
+                e.Pos = front + new Vector2((Random01 - 0.5f) * 0.5f, (Random01 - 0.5f) * 0.5f);
+                AddToCell(e);
+            }
+            if (c.MechCargo.Count > 0 && ItemsChanged != null) ItemsChanged(Cell(front));
+            c.MechCargo.Clear();
         }
 
         public void RepairBorg(CrewMember borg)

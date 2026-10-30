@@ -40,6 +40,7 @@ namespace Starforge
         public int Amount = 1;
         public float Charge = 1000f;
         public string Origin;   // department the item belongs to (for theft)
+        public Machine Container;   // inside a closed closet or suit storage
     }
 
     /// <summary>One person on the station: the player, a bot or a cyborg.</summary>
@@ -71,6 +72,25 @@ namespace Starforge
         public float BrigTimer;
         public float Integrity = 100f;   // silicons
         public float Charge = 100f;      // silicons
+
+        // Combat (BlueMoon): intents, target zone, stamina, knockdown, grabs.
+        public int Intent;               // 0 help, 1 disarm, 2 grab, 3 harm
+        public string Zone = "chest";    // head, chest, l_arm, r_arm, l_leg, r_leg
+        public float StaminaLoss;        // 100 = stamina crit
+        public float StaminaRegenDelay;
+        public float StamCrit;           // seconds on the floor, unable to act (talking is fine)
+        public float Knockdown;
+        public bool Resting;
+        public bool Fractured;           // broken ribs: faster suffocation in crit
+        public float Thirst;
+        public CrewMember Grabbing;
+        public CrewMember GrabbedBy;
+        public int GrabLevel;            // 1 passive, 2 aggressive, 3 choke
+        public float GrabCooldown;
+        public float ResistCooldown;
+        public bool Walking;
+        public float MechIntegrity;      // APLU Ripley armour while piloting
+        public readonly List<ItemEntity> MechCargo = new List<ItemEntity>();   // hydraulic clamp hold
 
         public readonly ItemEntity[] Hands = new ItemEntity[2];
         public int ActiveHand;
@@ -114,13 +134,15 @@ namespace Starforge
         public Int2 Cell { get { return new Int2(Mathf.FloorToInt(Position.x), Mathf.FloorToInt(Position.y)); } }
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f; } }
-        public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
-        public bool CanMove { get { return CanAct && EscortedBy == null; } }
+        public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
+        public bool CanMove { get { return CanAct && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
+        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon); } }
+        public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {
             get
             {
-                float m = 60f - Hunger * 0.25f - Fatigue * 0.2f - Boredom * 0.15f - Damage * 0.3f + MoodBonus;
+                float m = 60f - Hunger * 0.25f - Thirst * 0.2f - Fatigue * 0.2f - Boredom * 0.15f - Damage * 0.3f + MoodBonus;
                 return Mathf.Clamp(m, 0f, 100f);
             }
         }
@@ -130,14 +152,13 @@ namespace Starforge
 
         public bool HasTool(string tool)
         {
-            foreach (ItemEntity i in Hands) if (i != null && i.Def.tool == tool) return true;
-            foreach (ItemEntity i in Backpack) if (i.Def.tool == tool) return true;
-            return false;
+            return FindItem(d => d.tool == tool) != null;
         }
 
         public ItemEntity FindItem(System.Predicate<ItemDef> pred)
         {
             foreach (ItemEntity i in Hands) if (i != null && pred(i.Def)) return i;
+            foreach (ItemEntity i in Worn.Values) if (i != null && pred(i.Def)) return i;   // belt, pockets, suit storage
             foreach (ItemEntity i in Backpack) if (pred(i.Def)) return i;
             return null;
         }
