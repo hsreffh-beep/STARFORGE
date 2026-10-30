@@ -1,0 +1,7 @@
+*.unity binary
+*.asset binary
+*.prefab binary
+*.mat binary
+*.png binary
+*.jpg binary
+*.dll binary

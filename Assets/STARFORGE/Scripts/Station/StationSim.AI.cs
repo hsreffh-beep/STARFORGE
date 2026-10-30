@@ -1,0 +1,1030 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars }
+
+    /// <summary>A job on the department board (like Barotrauma reports): fire, breach, broken device, injured crew...</summary>
+    public class StationTask
+    {
+        public int Id;
+        public TaskKind Kind;
+        public string Dept;
+        public Int2 Cell;
+        public Machine Machine;
+        public LightSource Light;
+        public CrewMember Target;
+        public string Text;
+        public int Priority;
+        public CrewMember Assignee;
+        public bool Done;
+        public float Created;
+    }
+
+    public class Mess
+    {
+        public Int2 Cell;
+        public string Sprite;
+    }
+
+    /// <summary>Bot brains: Barotrauma-style objectives with priorities, department duties, orders, mischief and station events.</summary>
+    public partial class StationSim
+    {
+        public readonly List<StationTask> Tasks = new List<StationTask>();
+        public readonly List<Mess> Messes = new List<Mess>();
+        public int FoodStock = 25;
+        public int Produce = 10;
+        int nextTask = 1;
+        float eventTimer = 40f, salaryTimer = 300f, borgCheck, researchTimer = 20f, cargoTimer = 60f;
+        bool roundStarted;
+        public event System.Action MessesChanged;
+
+        public static string TaskName(TaskKind k)
+        {
+            switch (k)
+            {
+                case TaskKind.Repair: return "Починить оборудование";
+                case TaskKind.FixPower: return "Восстановить питание (APC)";
+                case TaskKind.ReplaceLight: return "Заменить лампу";
+                case TaskKind.Clean: return "Убрать грязь";
+                case TaskKind.Medical: return "Оказать помощь";
+                case TaskKind.Extinguish: return "Потушить пожар";
+                case TaskKind.FixAtmos: return "Восстановить атмосферу";
+                case TaskKind.SealBreach: return "Заделать пробоину";
+                case TaskKind.MaintainEngine: return "Обслужить двигатель";
+                case TaskKind.StartEngine: return "Запустить двигатель";
+                case TaskKind.RepairBorg: return "Починить киборга";
+                default: return "Выровнять солнечные панели";
+            }
+        }
+
+        public StationTask CreateTask(TaskKind kind, string dept, Int2 cell, CrewMember target, string text, int priority)
+        {
+            foreach (StationTask t in Tasks)
+                if (!t.Done && t.Kind == kind && ((t.Target != null && t.Target == target) || (target == null && Mathf.Abs(t.Cell.x - cell.x) + Mathf.Abs(t.Cell.y - cell.y) < 4)))
+                    return t;
+            StationTask task = new StationTask();
+            task.Id = nextTask++;
+            task.Kind = kind;
+            task.Dept = dept;
+            task.Cell = cell;
+            task.Target = target;
+            task.Text = text;
+            task.Priority = priority;
+            task.Created = Elapsed;
+            task.Machine = MachineAt(cell);
+            Tasks.Add(task);
+            HeadAssigns(task);
+            return task;
+        }
+
+        public bool CanDoTask(CrewMember c, StationTask t)
+        {
+            if (c.IsPlayer || !c.CanAct || c.Cuffed) return false;
+            string d = c.Department;
+            if (c.IsSilicon) return (t.Kind == TaskKind.Clean) || (d == "engineering" && TaskFor(t, "engineering")) || (d == "medical" && t.Kind == TaskKind.Medical);
+            if (t.Dept == "atmos") return d == "engineering";
+            if (t.Kind == TaskKind.Clean) return c.Job != null && c.Job.id == "janitor";
+            if (t.Kind == TaskKind.Extinguish) return d == "engineering" || d == "security";
+            return TaskFor(t, d);
+        }
+
+        static bool TaskFor(StationTask t, string dept) { return t.Dept == dept || (t.Dept == "atmos" && dept == "engineering"); }
+
+        /// <summary>A department head (bot) hands a new task to someone by radio, Barotrauma style.</summary>
+        void HeadAssigns(StationTask task)
+        {
+            CrewMember worker = BestWorker(task);
+            if (worker == null) return;
+            CrewMember head = Crew.Find(h => !h.IsPlayer && h.CanAct && h.Job != null && h.Job.head && (h.Department == task.Dept || (task.Dept == "atmos" && h.Department == "engineering")));
+            if (head != null && head != worker)
+                Reply(head, Channel(task.Dept), CrewCatalog.Department(task.Dept == "atmos" ? "engineering" : task.Dept).Color,
+                      worker.FirstName + ", " + TaskName(task.Kind).ToLower() + ": " + task.Text + ".", 1f);
+            Assign(worker, task, head);
+        }
+
+        string Channel(string dept)
+        {
+            Color c;
+            return RadioSystem.ChannelOf(dept == "atmos" ? "engineering" : dept, out c);
+        }
+
+        CrewMember BestWorker(StationTask task)
+        {
+            CrewMember best = null;
+            float bd = float.MaxValue;
+            Vector2 p = new Vector2(task.Cell.x + 0.5f, task.Cell.y + 0.5f);
+            foreach (CrewMember c in Crew)
+            {
+                if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Incident != null || c.Order != null) continue;
+                float d = (c.Position - p).sqrMagnitude * (1.5f - c.Traits.diligence);
+                if (d < bd) { bd = d; best = c; }
+            }
+            return best;
+        }
+
+        void Assign(CrewMember c, StationTask task, CrewMember by)
+        {
+            task.Assignee = c;
+            Objective o = new Objective();
+            o.Kind = ObjKind.Task;
+            o.Task = task;
+            o.Goal = task.Cell;
+            o.Text = TaskName(task.Kind).ToLower();
+            o.FromOrder = by != null;
+            o.OrderedBy = by;
+            SetObjective(c, o, CrewActivity.Duty);
+            if (by != null) Reply(c, Channel(task.Dept), CrewCatalog.Department(c.Department).Color, Line("order_ack", c, by), 2.5f);
+        }
+
+        void SetObjective(CrewMember c, Objective o, CrewActivity activity)
+        {
+            if (c.Partner != null) EndTalk(c);
+            c.Obj = o;
+            c.Activity = activity;
+            c.ActivityText = o.Text;
+            c.Travelling = false;
+            c.Path.Clear();
+        }
+
+        // ------------------------------------------------------------ brain
+
+        void Think(CrewMember c, float dt)
+        {
+            Objective o = c.Obj;
+            if (o.Kind != ObjKind.None)
+            {
+                TickObjective(c, o, dt);
+                return;
+            }
+            c.ThinkTimer -= dt;
+            if (c.ThinkTimer > 0f) { c.Velocity = Vector2.zero; return; }
+            c.ThinkTimer = 0.3f + Random01 * 0.6f;
+            Choose(c);
+        }
+
+        void Finish(CrewMember c)
+        {
+            if (c.Obj.Task != null && c.Obj.Task.Assignee == c && !c.Obj.Task.Done) c.Obj.Task.Assignee = null;
+            if (c.Partner != null) EndTalk(c);
+            c.Obj = new Objective();
+            c.Activity = CrewActivity.Idle;
+            c.ActivityText = "";
+            c.Velocity = Vector2.zero;
+            c.Travelling = false;
+        }
+
+        /// <summary>Priorities: emergency → order → security duty → department task → needs → mischief → routine.</summary>
+        void Choose(CrewMember c)
+        {
+            if (!c.PressureProof && !SafeAir(c.Cell)) { Flee(c); return; }
+            if (!c.IsSilicon && c.Damage > 50f && c.Department != "medical") { Go(c, Map.RoleSpots("medbay"), ObjKind.SeekHealing, CrewActivity.Emergency, "идёт в медотсек", 30f); return; }
+            if (c.IsSilicon && c.Charge < 30f && machinesByClass("recharge_station").Count > 0)
+            {
+                Machine st = NearestMachine(c, "recharge_station");
+                Objective r = new Objective { Kind = ObjKind.Recharge, Goal = st.Cell, Timer = 12f, Text = "заряжается" };
+                SetObjective(c, r, CrewActivity.Duty);
+                return;
+            }
+            if (c.Order != null) { Objective ord = c.Order; c.Order = null; SetObjective(c, ord, CrewActivity.Order); return; }
+
+            StationTask best = null;
+            float bs = float.MinValue;
+            foreach (StationTask t in Tasks)
+            {
+                if (t.Done || (t.Assignee != null && t.Assignee != c && t.Assignee.Obj.Task == t) || !CanDoTask(c, t)) continue;
+                float s = t.Priority * 30f - ((c.Position - new Vector2(t.Cell.x, t.Cell.y)).magnitude) * 0.5f + c.Traits.diligence * 20f;
+                if (s > bs) { bs = s; best = t; }
+            }
+            if (best != null && (best.Priority >= 2 || Random01 < 0.4f + c.Traits.diligence * 0.5f)) { Assign(c, best, null); return; }
+
+            if (DepartmentDuty(c)) return;
+
+            float noise = Random01 * 15f;
+            float work = 45f + c.Traits.diligence * 40f + noise;
+            float eat = !c.IsSilicon && c.Hunger > 50f ? c.Hunger * 1.3f : 0f;
+            float rest = !c.IsSilicon && c.Fatigue > 65f ? c.Fatigue * 1.1f : 0f;
+            float wander = 15f + c.Boredom * 0.4f + Random01 * 15f;
+            float social = c.IsSilicon ? 0f : c.Traits.sociability * 38f + c.Boredom * 0.6f + Random01 * 18f;
+            float mischief = c.MischiefCooldown <= 0f && !c.IsSilicon && !IsSecurity(c) && c.BrigTimer <= 0f ? c.Traits.mischief * c.Boredom * 1.2f : 0f;
+
+            float top = Mathf.Max(work, Mathf.Max(eat, Mathf.Max(rest, Mathf.Max(wander, Mathf.Max(social, mischief)))));
+            if (top == mischief && StartMischief(c)) return;
+            if (top == eat && Go(c, Map.RoleSpots("bar") ?? Map.RoleSpots("park"), ObjKind.Eat, CrewActivity.Eating, "обедает", 22f)) { MaybeRadio(c, "hungry", 0.25f, true); return; }
+            if (top == rest && Go(c, Map.RoleSpots("dorms"), ObjKind.Rest, CrewActivity.Resting, "отдыхает", 40f)) { MaybeRadio(c, "tired", 0.25f, true); return; }
+            if (top == social && StartConversation(c)) return;
+            if (top == wander && Go(c, Map.Hallway, ObjKind.Wander, CrewActivity.Wandering, "гуляет", 4f)) return;
+            if (Go(c, WorkSpots(c), ObjKind.Work, CrewActivity.Working, WorkText(c), 30f + Random01 * 40f)) return;
+            Go(c, Map.Hallway, ObjKind.Wander, CrewActivity.Wandering, "гуляет", 4f);
+        }
+
+        List<Int2> WorkSpots(CrewMember c)
+        {
+            if (c.Job != null)
+            {
+                if (c.Job.id == "cook") return Map.RoleSpots("kitchen") ?? Map.DepartmentSpots("service");
+                if (c.Job.id == "bartender") return Map.RoleSpots("bar");
+                if (c.Job.id == "hydro") return Map.RoleSpots("hydroponics");
+                if (c.Job.id == "roboticist") return Map.RoleSpots("robotics");
+                if (c.Job.id == "doctor" || c.Job.id == "paramedic" || c.Job.id == "cmo") return Map.RoleSpots("medbay");
+            }
+            if (IsSecurity(c) && Random01 < 0.5f) return Map.Hallway;
+            return Map.DepartmentSpots(c.Department) ?? Map.Hallway;
+        }
+
+        string WorkText(CrewMember c)
+        {
+            switch (c.Job != null ? c.Job.id : "")
+            {
+                case "engineer": case "chief_engineer": return "проверяет оборудование";
+                case "atmos": return "следит за атмосферой";
+                case "scientist": case "rd": return "ведёт исследования";
+                case "roboticist": return "работает в робототехнике";
+                case "doctor": case "cmo": case "paramedic": return "дежурит в медотсеке";
+                case "chemist": return "готовит препараты";
+                case "officer": case "warden": case "hos": case "peacekeeper": return "патрулирует";
+                case "detective": return "изучает улики";
+                case "cook": return "готовит еду";
+                case "bartender": return "стоит за стойкой";
+                case "hydro": return "ухаживает за растениями";
+                case "janitor": return "наводит порядок";
+                case "cargo_tech": case "qm": return "разбирает грузы";
+                case "mining": return "готовится к вылазке";
+                case "captain": case "hop": return "руководит станцией";
+                default: return c.IsSilicon ? "выполняет протоколы" : "работает";
+            }
+        }
+
+        bool Go(CrewMember c, List<Int2> spots, ObjKind kind, CrewActivity act, string text, float stay)
+        {
+            if (spots == null || spots.Count == 0) return false;
+            for (int tries = 0; tries < 4; tries++)
+            {
+                Int2 goal = spots[rng.Next(spots.Count)];
+                if (goal == c.Cell) continue;
+                if (!Paths.Find(c.Cell, goal, c.Access, c.Path)) continue;
+                Objective o = new Objective { Kind = kind, Goal = goal, Timer = stay, Text = text };
+                c.Obj = o;
+                c.Activity = act;
+                c.ActivityText = text;
+                c.PathIndex = 0;
+                c.Travelling = c.Path.Count > 0;
+                return true;
+            }
+            return false;
+        }
+
+        void Flee(CrewMember c)
+        {
+            List<Int2> safe = new List<Int2>();
+            foreach (Int2 p in Map.Hallway)
+                if ((new Vector2(p.x, p.y) - c.Position).magnitude < 30f && SafeAir(p)) safe.Add(p);
+            if (safe.Count == 0) safe = Map.Arrivals;
+            if (Go(c, safe, ObjKind.Flee, CrewActivity.Emergency, "убегает от опасности", 5f))
+            {
+                if (c.RadioCooldown <= 0f && Random01 < 0.5f) { Transmit(c, "Общий", RadioSystem.GeneralColor, Line("panic", c, null)); c.RadioCooldown = 30f; }
+            }
+        }
+
+        Machine NearestMachine(CrewMember c, string cls)
+        {
+            Machine best = null;
+            float bd = float.MaxValue;
+            foreach (Machine m in machinesByClass(cls))
+            {
+                float d = (m.Center - c.Position).sqrMagnitude;
+                if (d < bd) { bd = d; best = m; }
+            }
+            return best;
+        }
+
+        /// <summary>Runs the current objective: walk, then act for a while, then apply the result.</summary>
+        void TickObjective(CrewMember c, Objective o, float dt)
+        {
+            switch (o.Kind)
+            {
+                case ObjKind.Listen:
+                    c.Velocity = Vector2.zero;
+                    if (c.Partner == null || c.Partner.Partner != c) Finish(c);
+                    return;
+                case ObjKind.Socialize:
+                    if (c.Travelling) { if (FollowPath(c, BotSpeed, dt)) { c.Travelling = false; BeginTalk(c); } return; }
+                    Converse(c, dt);
+                    return;
+                case ObjKind.Follow:
+                    TickFollow(c, o, dt);
+                    return;
+                case ObjKind.Wait:
+                    c.Velocity = Vector2.zero;
+                    if (o.Timer > 0f) { o.Timer -= dt; if (o.Timer <= 0f) Finish(c); }
+                    return;
+                case ObjKind.Respond: case ObjKind.Warn: case ObjKind.IssueWarrant: case ObjKind.Arrest: case ObjKind.Escort:
+                    TickOfficer(c, o, dt);
+                    return;
+                case ObjKind.Mischief:
+                    TickMischief(c, o, dt);
+                    return;
+                case ObjKind.Date:
+                    TickDate(c, o, dt);
+                    return;
+            }
+
+            if (c.Travelling)
+            {
+                if (!FollowPath(c, BotSpeed, dt)) return;
+                c.Travelling = false;
+                OnArrived(c, o);
+                return;
+            }
+            if (o.Kind == ObjKind.Task && o.Stage == 0)
+            {
+                if (!ReachTask(c, o)) { Finish(c); return; }
+                return;
+            }
+            o.Timer -= dt;
+            if (o.Kind == ObjKind.Eat) { c.Hunger = Mathf.Max(0f, c.Hunger - dt * (FoodStock > 0 ? 7f : 2f)); }
+            if (o.Kind == ObjKind.Rest) c.Fatigue = Mathf.Max(0f, c.Fatigue - dt * 4f);
+            if (o.Kind == ObjKind.Work) WorkTick(c, dt);
+            if (o.Kind == ObjKind.Recharge) c.Charge = Mathf.Min(100f, c.Charge + dt * 8f);
+            if (o.Kind == ObjKind.SeekHealing && c.Damage < 20f) o.Timer = 0f;
+            if (o.Timer > 0f) return;
+            if (o.Kind == ObjKind.Task) CompleteTask(c, o.Task);
+            if (o.Kind == ObjKind.Eat && FoodStock > 0) FoodStock--;
+            Finish(c);
+        }
+
+        bool ReachTask(CrewMember c, Objective o)
+        {
+            StationTask t = o.Task;
+            if (t == null || t.Done) return false;
+            Int2 goal = t.Target != null ? t.Target.Cell : t.Cell;
+            if ((new Vector2(goal.x + 0.5f, goal.y + 0.5f) - c.Position).magnitude <= 1.6f)
+            {
+                o.Stage = 1;
+                o.Timer = TaskDuration(c, t);
+                c.ActivityText = TaskName(t.Kind).ToLower();
+                c.SetFacing(new Vector2(goal.x + 0.5f, goal.y + 0.5f) - c.Position);
+                if (Random01 < 0.4f) Say(c, Line("task_start", c, t.Target));
+                return true;
+            }
+            Int2 stand = Map.Passable(goal.x, goal.y, c.Access) ? goal : NearFreeCell(goal, c);
+            if (!PathTo(c, stand))
+            {
+                t.Assignee = null;
+                return false;
+            }
+            return true;
+        }
+
+        void OnArrived(CrewMember c, Objective o)
+        {
+            c.Velocity = Vector2.zero;
+            if (o.Kind == ObjKind.Task) return;
+            if (o.Kind == ObjKind.Work) MaybeRadio(c, "work_" + c.Department, 0.1f + c.Traits.sociability * 0.2f, false);
+            if (o.Kind == ObjKind.Wander && c.Boredom > 60f) MaybeRadio(c, "bored", 0.12f, true);
+        }
+
+        float TaskDuration(CrewMember c, StationTask t)
+        {
+            float skill = c.Job != null ? c.Job.Skill(t.Kind == TaskKind.Medical ? "medicine" : "engineering") : 10f;
+            float baseTime = t.Kind == TaskKind.Clean ? 4f : t.Kind == TaskKind.Medical ? 6f : t.Kind == TaskKind.SealBreach ? 10f : 8f;
+            return baseTime * Mathf.Lerp(1.6f, 0.6f, skill / 100f);
+        }
+
+        /// <summary>Applies the effect of a finished task.</summary>
+        public void CompleteTask(CrewMember c, StationTask t)
+        {
+            if (t == null || t.Done) return;
+            t.Done = true;
+            switch (t.Kind)
+            {
+                case TaskKind.Repair: if (t.Machine != null) t.Machine.Broken = false; break;
+                case TaskKind.FixPower: if (t.Machine != null) { t.Machine.Broken = false; t.Machine.On = true; } UpdateAreaPower(); break;
+                case TaskKind.ReplaceLight: if (t.Light != null) t.Light.Broken = false; PowerDirty = true; break;
+                case TaskKind.Clean: Messes.RemoveAll(m => Mathf.Abs(m.Cell.x - t.Cell.x) <= 1 && Mathf.Abs(m.Cell.y - t.Cell.y) <= 1); if (MessesChanged != null) MessesChanged(); break;
+                case TaskKind.Medical:
+                    if (t.Target != null)
+                    {
+                        t.Target.Heal(70f);
+                        if (t.Target.Dead && t.Target.Damage < 180f) t.Target.Dead = false;
+                        t.Target.ChangeOpinion(c, 12f);
+                    }
+                    break;
+                case TaskKind.Extinguish: case TaskKind.FixAtmos:
+                    for (int dy = -4; dy <= 4; dy++)
+                        for (int dx = -4; dx <= 4; dx++)
+                        {
+                            int x = t.Cell.x + dx, y = t.Cell.y + dy;
+                            if (!Map.InBounds(x, y)) continue;
+                            int i = Map.Index(x, y);
+                            if (Breaches.Contains(i)) SealBreach(new Int2(x, y));
+                            Atmos.Fire[i] = 0f;
+                            Atmos.Plasma[i] *= 0.1f;
+                            if (!Atmos.IsBlocked(i) && !Atmos.IsSpace(i))
+                            {
+                                Atmos.Temp[i] = Mathf.Min(Atmos.Temp[i], AtmosGrid.T20C);
+                                if (Atmos.Pressure(i) < 90f) Atmos.AddGas(i, 6f, 20f, 0f, 0f, AtmosGrid.T20C);
+                            }
+                        }
+                    break;
+                case TaskKind.SealBreach: SealBreach(t.Cell); break;
+                case TaskKind.MaintainEngine: MaintainEngine(c, 60f); break;
+                case TaskKind.StartEngine: SetEmitters(true, c); break;
+                case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;
+                case TaskKind.AlignSolars: SolarsAligned = true; break;
+            }
+            if (c != null)
+            {
+                c.Credits += 25;
+                c.Boredom = Mathf.Max(0f, c.Boredom - 20f);
+                if (!c.IsPlayer && Random01 < 0.5f) Reply(c, Channel(t.Dept), CrewCatalog.Department(c.Department).Color, Line("task_done", c, t.Target) ?? ("Готово: " + TaskName(t.Kind).ToLower() + "."), 0.5f);
+                if (c.IsPlayer) Notice("Задача выполнена: " + TaskName(t.Kind) + ". +25 кредитов.");
+            }
+        }
+
+        void WorkTick(CrewMember c, float dt)
+        {
+            if (c.Job == null) return;
+            switch (c.Job.id)
+            {
+                case "cook": if (Random01 < dt * 0.15f && Produce > 0) { FoodStock++; Produce--; } else if (Random01 < dt * 0.05f) FoodStock++; break;
+                case "hydro": if (Random01 < dt * 0.2f) Produce++; break;
+                case "janitor":
+                    if (Messes.Count > 0 && Random01 < dt * 0.1f)
+                    {
+                        Mess m = Messes[rng.Next(Messes.Count)];
+                        CreateTask(TaskKind.Clean, "service", m.Cell, null, "грязь", 1);
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>Department routines that are not tasks: research, building cyborgs, ordering supplies, patrols.</summary>
+        bool DepartmentDuty(CrewMember c)
+        {
+            if (c.Job == null || c.IsSilicon) return false;
+            string id = c.Job.id;
+            if ((id == "rd" || id == "scientist") && researchTimer <= 0f)
+            {
+                researchTimer = 25f;
+                TechNode pick = null;
+                foreach (TechNode n in Content.Nodes)
+                    if (CanResearch(n) && n.cost <= ResearchPoints && (pick == null || n.cost < pick.cost)) pick = n;
+                if (pick != null)
+                {
+                    Machine console = NearestMachine(c, "rnd_console");
+                    if (console != null && Research(pick, c)) { c.Remember("изучил " + pick.name); return false; }
+                }
+            }
+            if (id == "roboticist" && BorgCount() < 3 && Random01 < 0.15f && TryBuildBorg(c)) return true;
+            if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f)
+            {
+                cargoTimer = 120f;
+                int iron;
+                Silo.TryGetValue("iron", out iron);
+                if (iron < 60000 && CargoBudget >= 800) OrderCargo(CargoPacks[0], c);
+                else if (Random01 < 0.3f && CargoBudget > 3000) OrderCargo(CargoPacks[rng.Next(CargoPacks.Count)], c);
+            }
+            return false;
+        }
+
+        int BorgCount() { int n = 0; foreach (CrewMember c in Crew) if (c.IsSilicon && !c.Dead) n++; return n; }
+
+        /// <summary>A roboticist prints cyborg parts at the exofab and assembles a cyborg when all are there.</summary>
+        bool TryBuildBorg(CrewMember c)
+        {
+            Machine fab = NearestMachine(c, "mechfab");
+            if (fab == null || !Powered(fab)) return false;
+            Assembly a = Assemblies[0];
+            Dictionary<string, ItemEntity> parts = FindParts(a, fab, c);
+            bool missing = false;
+            foreach (KeyValuePair<string, ItemEntity> kv in parts)
+            {
+                if (kv.Value != null) continue;
+                missing = true;
+                DesignDef d = Content.Designs.Find(x => x.path == kv.Key && x.BuiltBy("mechfab") && KnownDesigns.Contains(x.id));
+                if (d != null && fab.Queue.Count < 8 && !fab.Queue.Exists(j => j.Design == d)) Fabricate(fab, d, c);
+                else if (d == null && (kv.Key.Contains("cell") || kv.Key.Contains("mmi")) && fab.Queue.Count == 0)
+                    SpawnItem(kv.Key, OutputPos(fab));   // taken from robotics storage
+            }
+            if (!missing && Assemble(a, fab, c) == null)
+            {
+                TransmitDept(c, "Новый киборг собран и активирован.");
+                return false;
+            }
+            Objective o = new Objective { Kind = ObjKind.Work, Goal = fab.Cell, Timer = 15f, Text = "собирает детали киборга" };
+            if (PathTo(c, NearFreeCell(fab.Cell, c))) { c.Obj = o; c.Activity = CrewActivity.Working; c.ActivityText = o.Text; return true; }
+            return false;
+        }
+
+        // ------------------------------------------------------------ orders
+
+        public static readonly string[] OrderNames = { "Следовать за мной", "Ждать здесь", "Вернуться к работе", "Взять задачу отдела" };
+
+        /// <summary>Player (or a head) gives an order. Bots obey their head, the captain, or someone they like.</summary>
+        public bool GiveOrder(CrewMember from, CrewMember to, int order, StationTask task)
+        {
+            if (to == null || to.IsPlayer || !to.CanAct) return false;
+            bool authority = from.Job != null && (from.Job.id == "captain" || (from.Job.head && from.Department == to.Department)
+                             || (to.IsSilicon && (from.Department == "robotics" || from.Department == "science")));
+            if (!authority && to.OpinionOf(from) < 25f)
+            {
+                Say(to, Line("order_refuse", to, from));
+                to.ChangeOpinion(from, -2f);
+                return false;
+            }
+            Objective o = new Objective { FromOrder = true, OrderedBy = from };
+            switch (order)
+            {
+                case 0: o.Kind = ObjKind.Follow; o.Target = from; o.Text = "следует за " + from.FirstName; break;
+                case 1: o.Kind = ObjKind.Wait; o.Timer = 120f; o.Text = "ждёт по приказу"; break;
+                case 2: Finish(to); to.Order = null; Say(to, Line("order_ack", to, from)); return true;
+                default:
+                    if (task == null) return false;
+                    Assign(to, task, from);
+                    Say(to, Line("order_ack", to, from));
+                    return true;
+            }
+            SetObjective(to, o, CrewActivity.Order);
+            Say(to, Line("order_ack", to, from));
+            return true;
+        }
+
+        void TickFollow(CrewMember c, Objective o, float dt)
+        {
+            CrewMember t = o.Target;
+            if (t == null || t.Dead) { Finish(c); return; }
+            float d = (t.Position - c.Position).magnitude;
+            if (d < 1.6f) { c.Velocity = Vector2.zero; c.SetFacing(t.Position - c.Position); return; }
+            o.Timer -= dt;
+            if (!c.Travelling || o.Timer <= 0f)
+            {
+                o.Timer = 0.8f;
+                if (!PathTo(c, t.Cell)) { c.Velocity = Vector2.zero; return; }
+            }
+            FollowPath(c, d > 5f ? BotSpeed * 1.25f : BotSpeed, dt);
+        }
+
+        // ------------------------------------------------------------ security officers
+
+        void AssignIncident(CrewMember officer, SecurityIncident inc)
+        {
+            bool direct = Alert != AlertLevel.Green || RecordOf(inc.Perp).Warrant || inc.Crime.Severity >= 3 || inc.Refused;
+            Objective o = new Objective { Kind = direct ? ObjKind.Arrest : ObjKind.Respond, Target = inc.Perp, Incident = inc, Text = direct ? "задерживает " + inc.Perp.FirstName : "проверяет вызов" };
+            SetObjective(officer, o, CrewActivity.Duty);
+            Reply(officer, "Безопасность", CrewCatalog.Department("security").Color, Line(direct ? "officer_arrest_radio" : "officer_respond_radio", officer, inc.Perp), 1.5f);
+        }
+
+        void TickOfficer(CrewMember c, Objective o, float dt)
+        {
+            SecurityIncident inc = o.Incident;
+            CrewMember perp = o.Target;
+            if (perp == null || perp.Dead || inc == null || inc.Resolved && o.Kind != ObjKind.Escort) { Finish(c); return; }
+            if (o.Stuck > 10f && (o.Kind == ObjKind.Respond || o.Kind == ObjKind.Arrest))
+            {
+                // No way to the culprit (locked room, vacuum, other side of the station): report and let security retry later.
+                TransmitDept(c, "Потерял " + perp.Name + " из виду. Последнее место: " + AreaName(perp) + ".");
+                inc.Officer = null;
+                inc.LastSeen = perp.Position;
+                inc.RetryAt = Elapsed + 25f;
+                Finish(c);
+                return;
+            }
+            float dist = (perp.Position - c.Position).magnitude;
+            switch (o.Kind)
+            {
+                case ObjKind.Respond:
+                    if (o.Stage == 0 && !perp.IsPlayer && perp.CanAct && dist < 7f && CanSee(c.Position, perp.Position, 7f))
+                    {
+                        // Officer calls the culprit to stop; most people do, the fearful and jokers may run.
+                        o.Stage = 1;
+                        Say(c, Line("officer_halt", c, perp));
+                        bool runs = perp.Traits.tag == "fearful" || (perp.Traits.tag == "joker" && Random01 < 0.5f);
+                        Finish(perp);
+                        if (runs) { Say(perp, Line("perp_halt_run", perp, c)); FleeFrom(perp, c); }
+                        else
+                        {
+                            Say(perp, Line("perp_halt", perp, c));
+                            perp.Obj = new Objective { Kind = ObjKind.Wait, Timer = 15f, Text = "ждёт офицера" };
+                            perp.Activity = CrewActivity.Listening;
+                            perp.ActivityText = perp.Obj.Text;
+                            perp.SetFacing(c.Position - perp.Position);
+                        }
+                    }
+                    if (dist < 1.8f && CanSee(c.Position, perp.Position, 3f))
+                    {
+                        o.Kind = ObjKind.Warn;
+                        o.Timer = 4f;
+                        o.Stage = 0;
+                        c.Velocity = Vector2.zero;
+                        Say(c, Line("officer_warn", c, perp));
+                        c.ActivityText = "делает предупреждение";
+                        if (perp.IsPlayer)
+                        {
+                            PlayerDemand = new Demand { Officer = c, Text = c.Bubble, Deadline = Elapsed + 15f, Incident = inc };
+                        }
+                        else
+                        {
+                            Finish(perp);
+                            perp.Obj = new Objective { Kind = ObjKind.Wait, Timer = 5f, Text = "слушает офицера" };
+                            perp.Activity = CrewActivity.Listening;
+                        }
+                        return;
+                    }
+                    if (!SearchFor(c, o, perp, inc, dt)) return;
+                    Chase(c, o, perp.CanSeeOrLastSeen(this, c, inc), dt);
+                    return;
+                case ObjKind.Warn:
+                    c.SetFacing(perp.Position - c.Position);
+                    if (perp.IsPlayer)
+                    {
+                        if (o.Stage == 2) { StartWarrant(c, o); }
+                        return;
+                    }
+                    o.Timer -= dt;
+                    if (o.Timer > 0f) return;
+                    float comply = 0.75f - perp.Traits.temper * 0.45f + perp.OpinionOf(c) / 200f
+                                   + (perp.Traits.tag == "fearful" ? 0.2f : 0f) - (perp.Traits.tag == "rude" || perp.Traits.tag == "tough" ? 0.2f : 0f);
+                    if (Random01 < comply)
+                    {
+                        Say(perp, Line("perp_comply", perp, c));
+                        RecordOf(perp).Warnings++;
+                        inc.Resolved = true;
+                        perp.MischiefCooldown = 400f;
+                        perp.Boredom = 0f;
+                        Reply(c, null, Color.white, Line("officer_ok", c, perp), 1.5f);
+                        Finish(perp);
+                        Finish(c);
+                    }
+                    else
+                    {
+                        Say(perp, Line("perp_refuse", perp, c));
+                        inc.Refused = true;
+                        Reply(c, null, Color.white, Line("officer_refused", c, perp), 1.2f);
+                        Finish(perp);
+                        if (perp.Traits.tag == "fearful" || perp.Traits.tag == "joker") FleeFrom(perp, c);
+                        StartWarrant(c, o);
+                    }
+                    return;
+                case ObjKind.IssueWarrant:
+                    if (c.Travelling) { if (FollowPath(c, BotSpeed, dt)) c.Travelling = false; return; }
+                    o.Timer -= dt;
+                    if (o.Timer > 0f) return;
+                    SetStatus(perp, WantedStatus.Wanted, true, c);
+                    o.Kind = ObjKind.Arrest;
+                    o.Text = "задерживает " + perp.FirstName;
+                    c.ActivityText = o.Text;
+                    return;
+                case ObjKind.Arrest:
+                    if (perp.Cuffed)
+                    {
+                        StartEscort(c, perp);
+                        o.Kind = ObjKind.Escort;
+                        o.Text = "конвоирует " + perp.FirstName + " в бриг";
+                        c.ActivityText = o.Text;
+                        TransmitDept(c, "Задержал " + perp.Name + ", веду в бриг.");
+                        List<Int2> brig = Map.RoleSpots("brig");
+                        if (brig == null || !PathTo(c, brig[rng.Next(brig.Count)])) { Incarcerate(perp); Finish(c); }
+                        return;
+                    }
+                    if (dist < 1.4f)
+                    {
+                        c.Velocity = Vector2.zero;
+                        o.Timer -= dt;
+                        if (o.Timer > 0f) return;
+                        o.Timer = 1.2f;
+                        if (perp.Stun <= 0f)
+                        {
+                            ItemEntity baton = c.FindItem(d => d.kind == "baton");
+                            Say(c, Line("officer_stun", c, perp));
+                            Attack(c, perp, baton);
+                            if (baton == null) perp.Stun = Mathf.Max(perp.Stun, 2.5f);
+                        }
+                        else if (Cuff(c, perp)) Say(c, Line("officer_cuff", c, perp));
+                        return;
+                    }
+                    if (!SearchFor(c, o, perp, inc, dt)) return;
+                    Chase(c, o, perp.CanSeeOrLastSeen(this, c, inc), dt);
+                    return;
+                case ObjKind.Escort:
+                    if (perp.EscortedBy != c) { Finish(c); return; }
+                    if (c.Travelling) { if (FollowPath(c, BotSpeed * 0.8f, dt)) c.Travelling = false; return; }
+                    Incarcerate(perp);
+                    TransmitDept(c, perp.Name + " в камере. Срок " + Mathf.CeilToInt(perp.BrigTimer) + " с.");
+                    Finish(c);
+                    return;
+            }
+        }
+
+        /// <summary>
+        /// The culprit is out of sight: at the last known place the officer checks cameras in the culprit's area,
+        /// then suit sensors (if they are on), and gives the call back after 40 seconds without a lead.
+        /// </summary>
+        bool SearchFor(CrewMember c, Objective o, CrewMember perp, SecurityIncident inc, float dt)
+        {
+            if (CanSee(c.Position, perp.Position, 9f)) { o.Age = 0f; return true; }
+            o.Age += dt;
+            bool atLastSeen = (inc.LastSeen - c.Position).magnitude < 1.8f || !c.Travelling;
+            o.Search -= dt;
+            if (atLastSeen && o.Search <= 0f)
+            {
+                int area = Map.File.area[Map.Index(perp.Cell.x, perp.Cell.y)];
+                bool camera = machinesByClass("camera").Exists(m => m.Area == area && Powered(m) && !m.Broken);
+                bool sensors = !perp.IsPlayer && perp.Traits.mischief < 0.85f;   // the worst troublemakers switch their sensors off
+                if (camera || sensors)
+                {
+                    inc.LastSeen = perp.Position;
+                    if (Random01 < 0.35f) TransmitDept(c, (camera ? "Камеры: " : "Датчики: ") + perp.FirstName + " в " + AreaName(perp) + ". Иду.");
+                }
+                o.Search = 6f;
+            }
+            if (o.Age > 40f) { o.Stuck = 99f; return false; }
+            return true;
+        }
+
+        void StartWarrant(CrewMember c, Objective o)
+        {
+            if (Alert != AlertLevel.Green) { o.Kind = ObjKind.Arrest; return; }
+            Machine console = NearestMachine(c, "security_records");
+            o.Kind = ObjKind.IssueWarrant;
+            o.Timer = 3f;
+            o.Text = "оформляет ордер";
+            c.ActivityText = o.Text;
+            if (console == null || !PathTo(c, NearFreeCell(console.Cell, c))) { SetStatus(o.Target, WantedStatus.Wanted, true, c); o.Kind = ObjKind.Arrest; }
+        }
+
+        void Chase(CrewMember c, Objective o, Vector2 where, float dt)
+        {
+            Vector2 delta = where - c.Position;
+            if (delta.magnitude < 2.6f && CanSee(c.Position, where, 3f))
+            {
+                // The last steps go straight at the target (paths end next to doorways, not inside them).
+                Vector2 next = c.Position + delta.normalized * Mathf.Min(delta.magnitude, BotSpeed * 1.15f * dt);
+                if (Map.Passable(Mathf.FloorToInt(next.x), Mathf.FloorToInt(next.y), c.Access))
+                {
+                    c.Travelling = false;
+                    c.Position = next;
+                    c.Velocity = delta.normalized * BotSpeed;
+                    c.SetFacing(delta);
+                    o.Stuck = 0f;
+                    return;
+                }
+            }
+            o.Timer -= dt;
+            if (!c.Travelling || o.Timer <= 0f)
+            {
+                o.Timer = 0.7f;
+                Int2 cell = new Int2(Mathf.FloorToInt(where.x), Mathf.FloorToInt(where.y));
+                if (!PathTo(c, cell) && !PathTo(c, NearFreeCell(cell, c))) { c.Velocity = Vector2.zero; o.Stuck += 0.7f; return; }
+                o.Stuck = 0f;
+            }
+            FollowPath(c, BotSpeed * 1.15f, dt);
+        }
+
+        void FleeFrom(CrewMember perp, CrewMember officer)
+        {
+            List<Int2> far = new List<Int2>();
+            foreach (Int2 p in Map.Hallway) if ((new Vector2(p.x, p.y) - officer.Position).magnitude > 20f) far.Add(p);
+            Go(perp, far, ObjKind.Flee, CrewActivity.Emergency, "убегает от СБ", 2f);
+        }
+
+        void ReactToAttack(CrewMember target, CrewMember attacker)
+        {
+            if (IsSecurity(target)) return;   // the incident handles it
+            if (target.Traits.temper > 0.6f && (target.Traits.tag == "tough" || target.Traits.tag == "rude") && !attacker.IsSilicon)
+            {
+                Say(target, Line("fight_back", target, attacker));
+                Finish(target);
+                Objective o = new Objective { Kind = ObjKind.Mischief, Target = attacker, Mischief = "fight", Text = "дерётся" };
+                SetObjective(target, o, CrewActivity.Mischief);
+            }
+            else
+            {
+                Say(target, Line("victim", target, attacker));
+                FleeFrom(target, attacker);
+            }
+        }
+
+        // ------------------------------------------------------------ mischief
+
+        bool StartMischief(CrewMember c)
+        {
+            c.MischiefCooldown = 180f + Random01 * 240f;
+            string kind;
+            CrewMember enemy = null;
+            foreach (CrewMember o in Crew)
+                if (o != c && !o.Dead && c.OpinionOf(o) < -20f && (o.Position - c.Position).magnitude < 15f) { enemy = o; break; }
+            if (enemy != null && c.Traits.temper > 0.5f) kind = "fight";
+            else if (c.Traits.tag == "joker" || c.Traits.tag == "eccentric") kind = Random01 < 0.5f ? "graffiti" : "prank";
+            else kind = Random01 < 0.4f ? "steal" : (Random01 < 0.5f ? "breaklight" : "graffiti");
+
+            Objective ob = new Objective { Kind = ObjKind.Mischief, Mischief = kind, Target = enemy, Text = "скучает" };
+            if (kind == "prank")
+            {
+                ob.Target = Nearest(c, 20f, true);
+                if (ob.Target == null) return false;
+            }
+            if (kind == "steal")
+            {
+                ItemEntity loot = null;
+                foreach (ItemEntity e in Items)
+                    if (e.Holder == null && !string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin)
+                        && (e.Pos - c.Position).magnitude < 30f && Map.Passable(Mathf.FloorToInt(e.Pos.x), Mathf.FloorToInt(e.Pos.y), c.Access)) { loot = e; break; }
+                if (loot == null) kind = ob.Mischief = "graffiti";
+                else ob.Goal = Cell(loot.Pos);
+            }
+            if (kind == "breaklight")
+            {
+                LightSource l = Lights.Find(x => !x.Broken && x.Info.fixture && Map.File.areas[x.Area].department == "hallway" && (new Vector2(x.Info.x, x.Info.y) - c.Position).magnitude < 25f);
+                if (l == null) kind = ob.Mischief = "graffiti";
+                else ob.Goal = new Int2(l.Info.x, l.Info.y);
+            }
+            if (kind == "graffiti")
+            {
+                List<Int2> h = Map.Hallway;
+                ob.Goal = h[rng.Next(h.Count)];
+            }
+            if (kind != "fight" && kind != "prank")
+            {
+                Int2 stand = Map.Passable(ob.Goal.x, ob.Goal.y, c.Access) ? ob.Goal : NearFreeCell(ob.Goal, c);
+                if (!PathTo(c, stand)) return false;
+            }
+            c.Obj = ob;
+            c.Activity = CrewActivity.Mischief;
+            c.ActivityText = ob.Text;
+            return true;
+        }
+
+        void TickMischief(CrewMember c, Objective o, float dt)
+        {
+            if (o.Mischief == "fight" || o.Mischief == "prank")
+            {
+                CrewMember t = o.Target;
+                if (t == null || t.Dead || o.Stuck > 10f || o.Stage > (o.Mischief == "fight" ? 3 : 0)) { Finish(c); return; }
+                if ((t.Position - c.Position).magnitude > 1.4f) { Chase(c, o, t.Position, dt); return; }
+                o.Timer -= dt;
+                if (o.Timer > 0f) return;
+                o.Timer = 1.1f;
+                o.Stage++;
+                if (o.Mischief == "prank")
+                {
+                    Say(c, Line("prank", c, t));
+                    t.Stun = Mathf.Max(t.Stun, 1.2f);
+                    ReportCrime(c, CrimeKind.Hooliganism, "толкнул " + t.Name, 1);
+                }
+                else Attack(c, t, c.HeldItem);
+                return;
+            }
+            if (c.Travelling) { FollowPath(c, BotSpeed, dt); return; }
+            if (o.Stage == 0) { o.Stage = 1; o.Timer = 2.5f; return; }
+            o.Timer -= dt;
+            if (o.Timer > 0f) return;
+            switch (o.Mischief)
+            {
+                case "graffiti":
+                    AddMess(c.Cell, "fx_graffiti_" + (1 + rng.Next(4)));
+                    ReportCrime(c, CrimeKind.Vandalism, "граффити в " + AreaName(c), 1);
+                    break;
+                case "breaklight":
+                    LightSource l = Lights.Find(x => x.Info.x == o.Goal.x && x.Info.y == o.Goal.y);
+                    if (l != null)
+                    {
+                        l.Broken = true;
+                        PowerDirty = true;
+                        ReportCrime(c, CrimeKind.Vandalism, "разбил лампу в " + AreaName(c), 1);
+                        CreateTask(TaskKind.ReplaceLight, "engineering", o.Goal, null, "лампа в " + AreaName(c), 1).Light = l;
+                    }
+                    break;
+                case "steal":
+                    ItemEntity e = NearestFloorItem(c.Position, 1.6f, d => true);
+                    if (e != null && !string.IsNullOrEmpty(e.Origin)) PickUp(c, e);
+                    break;
+            }
+            Finish(c);
+            c.Boredom = Mathf.Max(0f, c.Boredom - 50f);
+            Go(c, Map.Hallway, ObjKind.Wander, CrewActivity.Wandering, "гуляет", 3f);
+        }
+
+        public void AddMess(Int2 cell, string sprite)
+        {
+            Mess m = new Mess();
+            m.Cell = cell;
+            m.Sprite = sprite;
+            Messes.Add(m);
+            if (MessesChanged != null) MessesChanged();
+        }
+
+        // ------------------------------------------------------------ events director
+
+        void TickEvents(float dt)
+        {
+            if (!roundStarted)
+            {
+                roundStarted = true;
+                Machine sm = machinesByClass("supermatter").Count > 0 ? machinesByClass("supermatter")[0] : null;
+                if (sm != null) CreateTask(TaskKind.StartEngine, "engineering", sm.Cell, null, "двигатель не запущен, станция на SMES", 3);
+                Machine solar = machinesByClass("solar").Count > 0 ? machinesByClass("solar")[0] : null;
+                if (solar != null) CreateTask(TaskKind.AlignSolars, "engineering", solar.Cell, null, "солнечные панели не выровнены", 1);
+            }
+            researchTimer -= dt;
+            cargoTimer -= dt;
+            salaryTimer -= dt;
+            if (salaryTimer <= 0f) { salaryTimer = 300f; PaySalaries(); Announce("Начислена зарплата экипажу."); }
+            borgCheck -= dt;
+            if (borgCheck <= 0f)
+            {
+                borgCheck = 10f;
+                foreach (CrewMember b in Crew)
+                    if (b.IsSilicon && b.Integrity < 50f) CreateTask(TaskKind.RepairBorg, "robotics", b.Cell, b, b.Name + ": износ " + Mathf.RoundToInt(100f - b.Integrity) + "%", 2);
+                foreach (CrewMember c in Crew)
+                    if (!c.IsSilicon && !c.Dead && c.Damage > 50f && !c.IsPlayer) CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + " ранен(а)", 2);
+                if (EngineHeat > 55f && !EngineDestroyed)
+                {
+                    Machine sm = machinesByClass("supermatter")[0];
+                    CreateTask(TaskKind.MaintainEngine, "engineering", sm.Cell, null, "температура кристалла " + Mathf.RoundToInt(EngineHeat) + "%", EngineHeat > 80f ? 3 : 2);
+                }
+                Tasks.RemoveAll(t => t.Done && Elapsed - t.Created > 120f);
+            }
+            eventTimer -= dt;
+            if (eventTimer > 0f) return;
+            eventTimer = 45f + Random01 * 75f;
+            RandomEvent();
+        }
+
+        public void RandomEvent()
+        {
+            float r = Random01;
+            if (r < 0.2f)
+            {
+                List<Machine> apcs = machinesByClass("apc");
+                if (apcs.Count == 0) return;
+                Machine apc = apcs[rng.Next(apcs.Count)];
+                apc.Broken = true;
+                UpdateAreaPower();
+                StationArea a = Map.File.areas[apc.Area];
+                CreateTask(TaskKind.FixPower, "engineering", apc.Cell, null, "нет питания в " + a.name, 2);
+                CrewMember witness = Crew.Find(c => !c.IsPlayer && c.CanAct && c.Cell.x >= 0 && Map.File.area[Map.Index(c.Cell.x, c.Cell.y)] == apc.Area);
+                if (witness != null) Transmit(witness, "Общий", RadioSystem.GeneralColor, "Погас свет в " + a.name + ". Инженеры, посмотрите APC.");
+            }
+            else if (r < 0.35f)
+            {
+                List<LightSource> pool = Lights.FindAll(l => !l.Broken && l.Info.fixture);
+                if (pool.Count == 0) return;
+                LightSource l2 = pool[rng.Next(pool.Count)];
+                l2.Broken = true;
+                PowerDirty = true;
+                CreateTask(TaskKind.ReplaceLight, "engineering", new Int2(l2.Info.x, l2.Info.y), null, "перегорела лампа в " + Map.File.areas[l2.Area].name, 1).Light = l2;
+            }
+            else if (r < 0.52f)
+            {
+                List<Machine> pool = new List<Machine>();
+                foreach (string cls in new[] { "protolathe", "autolathe", "vending", "rd_server", "mechfab", "crew_monitor", "cargo", "microwave", "recharge_station" })
+                    pool.AddRange(machinesByClass(cls));
+                if (pool.Count == 0) return;
+                Machine m = pool[rng.Next(pool.Count)];
+                m.Broken = true;
+                CreateTask(TaskKind.Repair, "engineering", m.Cell, null, m.Name + " неисправен", 2);
+            }
+            else if (r < 0.7f)
+            {
+                List<Int2> h = Map.Hallway;
+                Int2 cell = h[rng.Next(h.Count)];
+                AddMess(cell, Random01 < 0.5f ? "fx_dirt" : "fx_blood_" + (1 + rng.Next(3)));
+                CreateTask(TaskKind.Clean, "service", cell, null, "грязь в " + Map.AreaAt(cell.x, cell.y).name, 1);
+            }
+            else if (r < 0.82f)
+            {
+                CrewMember victim = Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && Random01 < 0.1f);
+                if (victim == null) return;
+                victim.Brute += 30f + Random01 * 25f;
+                Say(victim, Line("injured", victim, null));
+                CreateTask(TaskKind.Medical, "medical", victim.Cell, victim, victim.Name + " получил(а) травму", 2);
+            }
+            else if (r < 0.93f)
+            {
+                EngineHeat += 25f;
+            }
+            else
+            {
+                List<Int2> maint = new List<Int2>();
+                foreach (Int2 p in Map.DepartmentSpots("maintenance") ?? Map.Hallway) maint.Add(p);
+                if (maint.Count == 0) return;
+                Int2 cell = maint[rng.Next(maint.Count)];
+                int i = Map.Index(cell.x, cell.y);
+                Atmos.AddGas(i, 0f, 0f, 0f, 40f, AtmosGrid.T20C);
+                if (Random01 < 0.4f) Atmos.Ignite(i, 600f);
+                Notice("Датчики: утечка газа в техтоннелях (" + Map.AreaAt(cell.x, cell.y).name + ").");
+            }
+        }
+    }
+
+    static class CrewMemberExt
+    {
+        /// <summary>Officers chase the last place the culprit was seen, not his real position.</summary>
+        public static Vector2 CanSeeOrLastSeen(this CrewMember perp, StationSim sim, CrewMember officer, SecurityIncident inc)
+        {
+            return sim.CanSee(officer.Position, perp.Position, 9f) ? perp.Position : inc.LastSeen;
+        }
+    }
+}

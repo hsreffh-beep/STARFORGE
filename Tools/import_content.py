@@ -1,0 +1,323 @@
+"""Imports gameplay content from BlueMoon for STARFORGE.
+
+Usage: python -E Tools/import_content.py <BlueMoon root> <Unity Resources dir>
+Needs Resources/Stations/<id>/station.json (run import_station.py first) for the item types on the map.
+
+Writes:
+  Resources/Data/research.json    techweb nodes + designs (protolathe, autolathe, imprinter, exofab)
+  Resources/Data/items.json       item database (name, desc, tool, force, slot, material, sprite rect)
+  Resources/Items/atlas_N.png     item sprites
+  Resources/Data/quirks.json      character quirks (SFW only)
+  Resources/Data/accessories.json + Resources/Characters/acc_*.png  ears, tails, snouts, horns, frills, wings (SFW)
+"""
+import glob, json, os, re, sys
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dm_types import DMTypes
+import dmi as dmi_reader
+
+ROOT, RES = sys.argv[1], sys.argv[2]
+db = DMTypes.load(ROOT)
+os.makedirs(os.path.join(RES, "Items"), exist_ok=True)
+os.makedirs(os.path.join(RES, "Characters"), exist_ok=True)
+
+S = db.string
+
+
+def num(t, name, default=0):
+    return db.number(db.var(t, name), default)
+
+
+def flags(raw):
+    return set(re.findall(r'[A-Z_][A-Z0-9_]+', raw or ""))
+
+
+_dmi = {}
+
+
+def frame(icon, state, d=0):
+    if not icon:
+        return None
+    if icon not in _dmi:
+        path = os.path.join(ROOT, icon)
+        try:
+            im, w, h, states = dmi_reader.read_meta(path) if os.path.isfile(path) else (None, 0, 0, [])
+            _dmi[icon] = (im.convert("RGBA") if im else None, w, h, {s["name"]: s for s in states})
+        except Exception:
+            _dmi[icon] = (None, 0, 0, {})
+    im, w, h, states = _dmi[icon]
+    s = states.get(state)
+    if im is None or s is None:
+        return None
+    return dmi_reader.frame(im, w, h, s["index"] + min(d, s["dirs"] - 1))
+
+
+# ------------------------------------------------------------------ NSFW filter
+NSFW = re.compile(r'(genital|arous|lewd|vore|breast|penis|vagina|testic|womb|cum|sex|fetish|pregnan|nympho|bondage|milk|lactat|'
+                  r'masoch|sadis|exhibit|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|crotch|nude|nsfw|erp|'
+                  r'генитал|секс|эрот|возбужд|оргазм|беремен|бондаж|лактац|груд|член|вагин|фетиш|нимфо|мастурб|похот|'
+                  r'изнасил|игрушк|пояс верности|нудист|сосок|сиськ|попа|задниц|интим)', re.I)
+
+
+EXCLUDED_IDS = {"asiat", "ukraine", "bluemoon_devourer", "incubus", "succubus", "estrous_detection", "sensitive_to_pheramones",
+                "nudist", "well_trained", "dominant_aura", "hydra"}
+
+
+def sfw(*texts):
+    return not any(NSFW.search(t or "") for t in texts)
+
+
+# ------------------------------------------------------------------ research
+MATERIAL_KEYS = {"iron": "iron", "glass": "glass", "silver": "silver", "gold": "gold", "diamond": "diamond",
+                 "uranium": "uranium", "plasma": "plasma", "titanium": "titanium", "bluespace": "bluespace",
+                 "plastic": "plastic", "bananium": "bananium", "adamantine": "adamantine", "mythril": "mythril",
+                 "MAT_METAL": "iron", "MAT_GLASS": "glass", "MAT_SILVER": "silver", "MAT_GOLD": "gold", "MAT_DIAMOND": "diamond",
+                 "MAT_URANIUM": "uranium", "MAT_PLASMA": "plasma", "MAT_TITANIUM": "titanium", "MAT_BLUESPACE": "bluespace"}
+
+
+def materials(raw):
+    out = []
+    for key, amount in re.findall(r'(/datum/material/\w+|MAT_\w+)\s*=\s*([\w.*()+ -]+)', raw or ""):
+        k = MATERIAL_KEYS.get(key.split("/")[-1]) or MATERIAL_KEYS.get(key)
+        v = db.number(amount.strip())
+        if v is None:
+            m = re.match(r'([\d.]+)\s*\*\s*([\d.]+)', amount.strip())
+            v = float(m.group(1)) * float(m.group(2)) if m else None
+        if k and v:
+            out.append({"id": k, "amount": int(v)})
+    return out
+
+
+BUILD = {"PROTOLATHE": "protolathe", "AUTOLATHE": "autolathe", "IMPRINTER": "imprinter", "MECHFAB": "mechfab"}
+DEPT = {"DEPARTMENTAL_FLAG_SECURITY": "security", "DEPARTMENTAL_FLAG_MEDICAL": "medical", "DEPARTMENTAL_FLAG_CARGO": "supply",
+        "DEPARTMENTAL_FLAG_SCIENCE": "science", "DEPARTMENTAL_FLAG_ENGINEERING": "engineering", "DEPARTMENTAL_FLAG_SERVICE": "service",
+        "DEPARTMENTAL_FLAG_ALL": "all"}
+
+designs = {}
+for t, v in db.types.items():
+    if not t.startswith("/datum/design/"):
+        continue
+    did = S(db.var(t, "id"))
+    path = db.var(t, "build_path")
+    if not did or did == "default" or not path or not path.startswith("/"):
+        continue
+    bt = [BUILD[f] for f in flags(db.var(t, "build_type")) if f in BUILD]
+    if not bt:
+        continue
+    name = S(db.var(t, "name")) or did
+    desc = S(db.var(t, "desc")) or ""
+    if not sfw(name, desc, path, did):
+        continue
+    cats = re.findall(r'"([^"]+)"', db.var(t, "category") or "")
+    designs[did] = {"id": did, "name": name, "desc": desc, "build": bt, "materials": materials(db.var(t, "materials")),
+                    "path": path.strip(), "category": cats[0] if cats else "Прочее",
+                    "departments": [DEPT[f] for f in flags(db.var(t, "departmental_flags")) if f in DEPT],
+                    "time": float(num(t, "construction_time", 0)) / 10.0}
+
+nodes = []
+for t in db.types:
+    if not t.startswith("/datum/techweb_node/"):
+        continue
+    nid = S(db.var(t, "id"))
+    if not nid or nid.lower() == "error" or num(t, "hidden", 0) > 0:
+        continue
+    name = S(db.var(t, "display_name")) or nid
+    desc = S(db.var(t, "description")) or ""
+    if not sfw(name, desc, nid):
+        continue
+    cost_raw = db.var(t, "research_costs") or ""
+    m = re.search(r'=\s*([\d.]+)', cost_raw)
+    nodes.append({"id": nid, "name": name, "desc": desc,
+                  "prereqs": re.findall(r'"([^"]+)"', db.var(t, "prereq_ids") or ""),
+                  "designs": [d for d in re.findall(r'"([^"]+)"', db.var(t, "design_ids") or "") if d in designs],
+                  "cost": int(float(m.group(1))) if m else 0,
+                  "starting": num(t, "starting_node", 0) > 0})
+node_ids = {n["id"] for n in nodes}
+for n in nodes:
+    n["prereqs"] = [p for p in n["prereqs"] if p in node_ids]
+print("designs", len(designs), "nodes", len(nodes))
+
+# ------------------------------------------------------------------ items
+station_items = set()
+for st in glob.glob(os.path.join(RES, "Stations", "*", "station.json")):
+    for it in json.load(open(st, encoding="utf-8")).get("items", []):
+        station_items.add(it["type"])
+EXTRA = ["/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler", "/obj/item/gun/energy/e_gun",
+         "/obj/item/stack/sheet/metal", "/obj/item/stack/sheet/glass", "/obj/item/stack/sheet/mineral/silver", "/obj/item/stack/sheet/mineral/gold",
+         "/obj/item/stack/sheet/mineral/diamond", "/obj/item/stack/sheet/mineral/uranium", "/obj/item/stack/sheet/mineral/plasma",
+         "/obj/item/stack/sheet/mineral/titanium", "/obj/item/stack/sheet/plastic", "/obj/item/stack/sheet/bluespace_crystal",
+         "/obj/item/analyzer", "/obj/item/weldingtool", "/obj/item/crowbar", "/obj/item/screwdriver", "/obj/item/wirecutters",
+         "/obj/item/wrench", "/obj/item/multitool", "/obj/item/stack/cable_coil", "/obj/item/stack/medical/bruise_pack",
+         "/obj/item/stack/medical/ointment", "/obj/item/stock_parts/cell/high", "/obj/item/tank/internals/oxygen",
+         "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/extinguisher", "/obj/item/mop",
+         "/obj/item/card/id", "/obj/item/flashlight", "/obj/item/storage/toolbox/mechanical", "/obj/item/mmi", "/obj/item/mmi/posibrain"]
+types = sorted(station_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types})
+
+SHEETS = {"/obj/item/stack/sheet/metal": "iron", "/obj/item/stack/sheet/iron": "iron", "/obj/item/stack/sheet/glass": "glass",
+          "/obj/item/stack/sheet/mineral/silver": "silver", "/obj/item/stack/sheet/mineral/gold": "gold",
+          "/obj/item/stack/sheet/mineral/diamond": "diamond", "/obj/item/stack/sheet/mineral/uranium": "uranium",
+          "/obj/item/stack/sheet/mineral/plasma": "plasma", "/obj/item/stack/sheet/mineral/titanium": "titanium",
+          "/obj/item/stack/sheet/plastic": "plastic", "/obj/item/stack/sheet/bluespace_crystal": "bluespace",
+          "/obj/item/stack/sheet/plasteel": "plasteel"}
+SLOTS = [("ITEM_SLOT_OCLOTHING", "suit"), ("ITEM_SLOT_ICLOTHING", "uniform"), ("ITEM_SLOT_HEAD", "head"), ("ITEM_SLOT_FEET", "feet"),
+         ("ITEM_SLOT_GLOVES", "gloves"), ("ITEM_SLOT_MASK", "mask"), ("ITEM_SLOT_EYES", "eyes"), ("ITEM_SLOT_BACK", "back"),
+         ("ITEM_SLOT_BELT", "belt"), ("ITEM_SLOT_ID", "id"), ("ITEM_SLOT_EARS", "ears")]
+
+
+class Atlas:
+    SIZE = 2048
+
+    def __init__(self):
+        self.sheets, self.rects, self.cur = [], [], None
+
+    def add(self, img):
+        w, h = img.size
+        if not self.sheets:
+            self.sheets.append(Image.new("RGBA", (self.SIZE, self.SIZE)))
+            self.cur = [0, 0, 0]
+        x, y, sh = self.cur
+        if x + w > self.SIZE:
+            x, y, sh = 0, y + sh, 0
+        if y + h > self.SIZE:
+            self.sheets.append(Image.new("RGBA", (self.SIZE, self.SIZE)))
+            x, y, sh = 0, 0, 0
+        self.sheets[-1].paste(img, (x, y))
+        self.cur = [x + w, y, max(sh, h)]
+        self.rects.append((len(self.sheets) - 1, x, self.SIZE - y - h, w, h))
+        return len(self.rects) - 1
+
+
+atlas = Atlas()
+items = []
+for t in types:
+    name = S(db.var(t, "name"))
+    if not name or not sfw(name, t, S(db.var(t, "desc"))):
+        continue
+    icon, state = S(db.var(t, "icon")), S(db.var(t, "icon_state")) or ""
+    img = frame(icon, state) or frame(icon, "")
+    if img is None or img.getbbox() is None:
+        continue
+    slot = ""
+    sf = flags(db.var(t, "slot_flags"))
+    for f, s in SLOTS:
+        if f in sf:
+            slot = s
+            break
+    tool = (db.var(t, "tool_behaviour") or "").replace("TOOL_", "").lower()
+    if tool in ("null", "0"):
+        tool = ""
+    cf = flags(db.var(t, "clothing_flags"))
+    kind = "item"
+    if t.startswith("/obj/item/gun"):
+        kind = "gun"
+    elif t.startswith("/obj/item/restraints/handcuffs"):
+        kind = "cuffs"
+    elif t.startswith("/obj/item/stack/sheet") or t in SHEETS:
+        kind = "sheet"
+    elif t.startswith("/obj/item/stack/medical"):
+        kind = "medical"
+    elif t.startswith("/obj/item/reagent_containers/food") or t.startswith("/obj/item/food"):
+        kind = "food"
+    elif t.startswith("/obj/item/card/id"):
+        kind = "id"
+    elif t.startswith("/obj/item/clothing"):
+        kind = "clothing"
+    elif t.startswith("/obj/item/stock_parts/cell"):
+        kind = "cell"
+    elif t.startswith("/obj/item/stock_parts"):
+        kind = "part"
+    elif t.startswith("/obj/item/melee/baton"):
+        kind = "baton"
+    elif t.startswith(("/obj/item/mmi", "/obj/item/robot_suit", "/obj/item/bodypart", "/obj/item/mecha_parts", "/obj/item/mod/")):
+        kind = "robotics"
+    material = next((m for p, m in SHEETS.items() if t == p or t.startswith(p + "/")), "")
+    items.append({"type": t, "name": name, "desc": (S(db.var(t, "desc")) or "")[:240], "s": atlas.add(img), "kind": kind,
+                  "tool": tool, "force": int(num(t, "force", 0)), "wclass": int(num(t, "w_class", 3)), "slot": slot,
+                  "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
+                  "stack": int(num(t, "amount", 1)) if kind == "sheet" else 1,
+                  "rating": int(num(t, "rating", 1)) if kind == "part" else 0})
+for n, sh in enumerate(atlas.sheets):
+    sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
+item_types = {i["type"] for i in items}
+for d in list(designs.values()):
+    if d["path"] not in item_types:
+        del designs[d["id"]]
+for n in nodes:
+    n["designs"] = [d for d in n["designs"] if d in designs]
+print("items", len(items), "sheets", len(atlas.sheets), "designs with sprites", len(designs))
+
+with open(os.path.join(RES, "Data", "items.json"), "w", encoding="utf-8") as f:
+    json.dump({"items": items, "sprites": [{"sheet": s, "x": x, "y": y, "w": w, "h": h} for s, x, y, w, h in atlas.rects]},
+              f, ensure_ascii=False, separators=(",", ":"))
+with open(os.path.join(RES, "Data", "research.json"), "w", encoding="utf-8") as f:
+    json.dump({"nodes": nodes, "designs": list(designs.values())}, f, ensure_ascii=False, separators=(",", ":"))
+
+# ------------------------------------------------------------------ quirks
+quirks = []
+for t in sorted(db.types):
+    if not t.startswith("/datum/quirk/") or t.count("/") != 3:
+        continue
+    name, desc = S(db.var(t, "name")), S(db.var(t, "desc"))
+    if not name or not sfw(name, desc, t) or t.split("/")[-1] in EXCLUDED_IDS:
+        continue
+    quirks.append({"id": t.split("/")[-1], "name": name, "desc": re.sub(r'<[^>]+>', '', desc or ""), "value": int(num(t, "value", 0))})
+with open(os.path.join(RES, "Data", "quirks.json"), "w", encoding="utf-8") as f:
+    json.dump({"quirks": quirks}, f, ensure_ascii=False, indent=1)
+print("quirks (SFW)", len(quirks))
+
+# ------------------------------------------------------------------ accessories
+ACC = [("ears", ["ears", "mam_ears"], "Уши"), ("tails", ["tail", "mam_tail", "tail_human", "tail_lizard"], "Хвост"),
+       ("snouts", ["snout", "mam_snouts", "mam_snout"], "Морда"), ("horns", ["horns"], "Рога"), ("frills", ["frills"], "Гребень"),
+       ("wings", ["wings", "deco_wings", "insect_wings"], "Крылья")]
+LAYERS_BEHIND, LAYERS_FRONT = ("BEHIND",), ("ADJ", "FRONT", "HORNS")
+
+
+def acc_strip(icon, keys, state, layers):
+    out = None
+    for layer in layers:
+        for key in keys:
+            st = "m_%s_%s_%s" % (key, state, layer)
+            d = _dmi.get(icon) or (frame(icon, "__probe__") or True) and _dmi.get(icon)
+            if not d or st not in d[3]:
+                continue
+            strip = Image.new("RGBA", (128, 32))
+            for k in range(4):
+                f = frame(icon, st, k)
+                if f is not None and f.size == (32, 32):
+                    strip.paste(f, (k * 32, 0))
+            out = strip if out is None else Image.alpha_composite(out, strip)
+            break
+    return out
+
+
+accessories = []
+for group, keys, ru in ACC:
+    base = "/datum/sprite_accessory/" + group
+    for t in sorted(db.types):
+        if not t.startswith(base + "/") and not t.startswith("/datum/sprite_accessory/mam_" + group + "/"):
+            continue
+        name, state = S(db.var(t, "name")), S(db.var(t, "icon_state"))
+        icon = S(db.var(t, "icon"))
+        if not name or not state or state.lower() == "none" or not icon or not sfw(name, t):
+            continue
+        behind = acc_strip(icon, keys, state, LAYERS_BEHIND)
+        front = acc_strip(icon, keys, state, LAYERS_FRONT)
+        if behind is None and front is None:
+            continue
+        aid = group + "_" + re.sub(r'\W+', '_', t.split("/")[-1])
+        if any(a["id"] == aid for a in accessories):
+            continue
+        entry = {"id": aid, "group": group, "groupName": ru, "name": name,
+                 "matrixed": "MATRIXED" in (db.var(t, "color_src") or ""), "behind": "", "front": ""}
+        if behind is not None:
+            behind.save(os.path.join(RES, "Characters", "acc_" + aid + "_b.png"))
+            entry["behind"] = "acc_" + aid + "_b"
+        if front is not None:
+            front.save(os.path.join(RES, "Characters", "acc_" + aid + "_f.png"))
+            entry["front"] = "acc_" + aid + "_f"
+        accessories.append(entry)
+from collections import Counter
+print("accessories", len(accessories), Counter(a["group"] for a in accessories))
+with open(os.path.join(RES, "Data", "accessories.json"), "w", encoding="utf-8") as f:
+    json.dump({"accessories": accessories}, f, ensure_ascii=False, indent=1)

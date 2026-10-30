@@ -1,0 +1,251 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// Scripted smoke test for built players:
+    ///   STARFORGE.exe -sfstation -sfshotdir C:\shots [-sfjob scientist] [-sfquit]
+    /// Walks through menus and station systems (R&D, protolathe, cyborg assembly, security, atmos, wheel, admin, blackout),
+    /// takes a screenshot per step and logs what the simulation did. Inactive in normal play.
+    /// </summary>
+    public class StationDemo : MonoBehaviour
+    {
+        public static bool Active;
+        StationGame game;
+        string dir;
+        bool quit;
+        string job = "scientist";
+
+        public static void AttachIfRequested(StationGame game)
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "-sfstation") < 0) return;
+            Active = true;
+            StationDemo d = game.gameObject.AddComponent<StationDemo>();
+            d.game = game;
+            int i = Array.IndexOf(args, "-sfshotdir");
+            d.dir = i >= 0 && i + 1 < args.Length ? args[i + 1] : Application.persistentDataPath;
+            i = Array.IndexOf(args, "-sfjob");
+            if (i >= 0 && i + 1 < args.Length) d.job = args[i + 1];
+            d.quit = Array.IndexOf(args, "-sfquit") >= 0;
+            d.StartCoroutine(d.Run());
+        }
+
+        void Log(string s) { Debug.Log("STARFORGE DEMO: " + s); }
+
+        IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Application.CaptureScreenshot(Path.Combine(dir, name + ".png"));
+            yield return new WaitForSeconds(0.6f);
+        }
+
+        IEnumerator Wait(float s) { yield return new WaitForSeconds(s); }
+
+        void Near(Machine m)
+        {
+            StationSim sim = game.Sim;
+            for (int d = 0; d < 4; d++)
+            {
+                Int2 p = new Int2(m.X + Dirs.Vec(d).x, m.Y + Dirs.Vec(d).y);
+                if (!sim.Map.IsSolid(p.x, p.y)) { sim.Player.Position = new Vector2(p.x + 0.5f, p.y + 0.5f); return; }
+            }
+            sim.Player.Position = m.Center;
+        }
+
+        IEnumerator Run()
+        {
+            yield return Wait(2.5f);
+            yield return Shot("01_menu");
+            game.Phase = GamePhase.Creator;
+            yield return Wait(0.8f);
+            yield return Shot("02_creator");
+            game.SelectedJob = game.Catalog.Job(job);
+            game.Profile.jobId = job;
+            game.Phase = GamePhase.Jobs;
+            yield return Wait(0.8f);
+            yield return Shot("03_jobs");
+            game.StartShift();
+            StationSim sim = game.Sim;
+            if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
+            Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
+            yield return Wait(3f);
+            yield return Shot("04_station");
+
+            // Walk like a player would (no teleport) and check that the camera keeps up.
+            Vector2[] dirs = { Vector2.right, Vector2.up, Vector2.left, Vector2.down };
+            for (int wk = 0; wk < 4; wk++)
+                for (float t = 0f; t < 1.5f; t += Time.deltaTime)
+                {
+                    sim.MovePlayer(dirs[wk], Mathf.Min(Time.deltaTime, 0.1f), null);
+                    yield return null;
+                }
+            yield return Wait(1f);
+            Vector3 camPos = game.CameraRig.Position;
+            Log("camera follow: player=" + sim.Player.Position + " camera=" + camPos + " gap=" + ((Vector2)camPos - sim.Player.Position).magnitude.ToString("0.00")
+                + " target=" + (game.CameraRig.Target == sim.Player) + " cams=" + Camera.allCamerasCount + " main=" + (Camera.main == game.CameraRig.Cam));
+
+            // R&D
+            Machine rnd = sim.MachinesOf("rnd_console").Count > 0 ? sim.MachinesOf("rnd_console")[0] : null;
+            if (rnd != null)
+            {
+                sim.ResearchPoints += 30000f;
+                Near(rnd);
+                yield return Wait(0.5f);
+                game.UI.OpenMachine(rnd);
+                yield return Wait(0.5f);
+                yield return Shot("05_rnd");
+                int before = sim.Researched.Count;
+                TechNode pick = null;
+                foreach (TechNode n in ContentDB.Instance.Nodes) if (sim.CanResearch(n) && (pick == null || n.cost < pick.cost)) pick = n;
+                bool ok = pick != null && sim.Research(pick, sim.Player);
+                Log("research '" + (pick != null ? pick.name : "-") + "': " + ok + " nodes " + before + "->" + sim.Researched.Count + " designs=" + sim.KnownDesigns.Count);
+            }
+
+            // Protolathe
+            Machine lathe = null;
+            foreach (Machine m in sim.MachinesOf("protolathe")) if (lathe == null || m.Dept == "science") lathe = m;
+            if (lathe != null)
+            {
+                lathe.Broken = false;
+                Near(lathe);
+                yield return Wait(0.4f);
+                game.UI.OpenMachine(lathe);
+                List<DesignDef> designs = sim.DesignsFor(lathe);
+                DesignDef d = designs.Find(x => sim.CanAfford(x));
+                string err = d != null ? sim.Fabricate(lathe, d, sim.Player) : "no designs";
+                yield return Wait(0.6f);
+                yield return Shot("06_protolathe");
+                Log("protolathe designs=" + designs.Count + " print '" + (d != null ? d.name : "-") + "' error=" + (err ?? "none"));
+                int items = sim.Items.Count;
+                yield return Wait(d != null ? Mathf.Min(25f, (d.time > 0 ? d.time : d.TotalMaterial / 4000f) + 2f) : 0.5f);
+                Log("protolathe queue=" + lathe.Queue.Count + " items " + items + "->" + sim.Items.Count);
+            }
+
+            // Robotics: cyborg assembly at the exofab
+            Machine fab = sim.MachinesOf("mechfab").Count > 0 ? sim.MachinesOf("mechfab")[0] : null;
+            if (fab != null)
+            {
+                fab.Broken = false;
+                Near(fab);
+                foreach (string part in StationSim.Assemblies[0].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.5f, -0.6f));
+                game.UI.OpenMachine(fab);
+                yield return Wait(0.4f);
+                Click("Сборка");
+                yield return Wait(0.4f);
+                yield return Shot("07_assembly");
+                int borgs = sim.Crew.FindAll(c => c.IsSilicon).Count;
+                string err = sim.Assemble(StationSim.Assemblies[0], fab, sim.Player);
+                Log("cyborg assembly error=" + (err ?? "none") + " borgs " + borgs + "->" + sim.Crew.FindAll(c => c.IsSilicon).Count);
+            }
+            game.UI.CloseMachine();
+
+            // Security: a bot vandalises in front of an officer
+            CrewMember officer = sim.Crew.Find(c => !c.IsPlayer && c.Department == "security" && c.Job != null && c.Job.id == "officer" && c.CanAct)
+                                 ?? sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct);
+            CrewMember perp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && c.Job != null && !c.Job.head);
+            if (officer != null && perp != null)
+            {
+                perp.Position = FreeSpotNear(officer.Cell, perp);
+                perp.Traits.temper = 0.95f;
+                perp.Traits.tag = "rude";
+                sim.ReportCrime(perp, CrimeKind.Vandalism, "разбил стекло в " + sim.AreaName(perp), 1);
+                sim.Player.Position = FreeSpotNear(officer.Cell, sim.Player);
+                game.TimeScale = 1f;
+                bool shot = false;
+                for (int t = 0; t < 90; t++)
+                {
+                    yield return Wait(0.5f);
+                    CrewMember handler = sim.Crew.Find(c => c.Obj.Target == perp && c.Obj.Incident != null);
+                    if (handler != null) officer = handler;
+                    if (!shot && officer.Obj.Kind == ObjKind.Warn) { yield return Shot("08_security_warn"); shot = true; }
+                    if (perp.Cuffed && perp.EscortedBy != null) break;
+                    if (sim.RecordOf(perp).Status == WantedStatus.Incarcerated) break;
+                    sim.Player.Position = FreeSpotNear(officer.Cell, sim.Player);
+                }
+                yield return Shot("09_security_arrest");
+                SecurityRecord rec = sim.RecordOf(perp);
+                Log("security: officer=" + officer.Name + " obj=" + officer.Obj.Kind + " perp=" + perp.Name + " status=" + rec.Status + " warrant=" + rec.Warrant + " cuffed=" + perp.Cuffed + " crimes=" + rec.Crimes.Count);
+                for (int t = 0; t < 60 && rec.Status != WantedStatus.Incarcerated; t++) yield return Wait(0.5f);
+                Log("security final: status=" + rec.Status + " brig=" + perp.BrigTimer.ToString("0"));
+            }
+            else Log("security: no officer or perp");
+
+            // Atmos: breach near the player
+            Int2 pc = sim.Player.Cell;
+            Int2 hole = new Int2(pc.x + 3, pc.y);
+            sim.Breach(hole, "тест");
+            int pi = sim.Map.Index(pc.x, pc.y);
+            float p0 = sim.Atmos.Pressure(pi);
+            yield return Wait(4f);
+            yield return Shot("10_breach");
+            Log("breach: pressure at player " + p0.ToString("0") + " -> " + sim.Atmos.Pressure(pi).ToString("0") + " kPa, active tiles=" + sim.Atmos.ActiveCount + ", tasks=" + sim.Tasks.FindAll(x => !x.Done && x.Kind == TaskKind.SealBreach).Count);
+            sim.SealBreach(hole);
+
+            // Interaction wheel on the nearest bot
+            CrewMember near = sim.Nearest(sim.Player, 30f, false);
+            if (near != null)
+            {
+                near.Position = sim.Player.Position + new Vector2(1f, 0f);
+                yield return Wait(0.3f);
+                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                yield return Wait(0.4f);
+                yield return Shot("11_wheel");
+                game.UI.CloseWheel();
+            }
+
+            // Admin / MC
+            game.UI.ToggleAdmin();
+            game.UI.AdminTab(5);
+            yield return Wait(0.6f);
+            yield return Shot("12_admin_mc");
+            game.UI.ToggleAdmin();
+
+            // Blackout in the player's area
+            int area = sim.Map.File.area[sim.Map.Index(sim.Player.Cell.x, sim.Player.Cell.y)];
+            foreach (Machine apc in sim.MachinesOf("apc")) if (apc.Area == area) apc.Broken = true;
+            sim.UpdateAreaPower();
+            yield return Wait(1.5f);
+            yield return Shot("13_blackout");
+
+            // Let the station live for a while and summarise
+            game.TimeScale = 3f;
+            yield return Wait(30f);
+            int done = 0, open = 0;
+            foreach (StationTask t in sim.Tasks) if (t.Done) done++; else open++;
+            Dictionary<CrewActivity, int> acts = new Dictionary<CrewActivity, int>();
+            foreach (CrewMember c in sim.Crew) { int n; acts.TryGetValue(c.Activity, out n); acts[c.Activity] = n + 1; }
+            string a = "";
+            foreach (KeyValuePair<CrewActivity, int> kv in acts) a += kv.Key + "=" + kv.Value + " ";
+            Log("summary: elapsed=" + sim.Elapsed.ToString("0") + " tasks done=" + done + " open=" + open + " incidents=" + sim.Incidents.Count + " radio=" + sim.Radio.Log.Count + " borgs=" + sim.Crew.FindAll(c => c.IsSilicon).Count + " engine=" + sim.EmittersOn + " smes=" + sim.SmesCharge.ToString("0") + " activities: " + a);
+            foreach (KeyValuePair<string, float> kv in sim.Timings) Log("MC " + kv.Key + " " + kv.Value.ToString("0.00") + " ms");
+            int k = 0;
+            foreach (ChatMessage m in sim.Radio.Log) if (k++ < 60) Log("CHAT [" + (m.Channel ?? "рядом") + "] " + m.Speaker + ": " + m.Text);
+            game.TimeScale = 1f;
+            yield return Shot("14_after");
+            if (quit) Application.Quit();
+        }
+
+        /// <summary>A walkable, breathable cell next to <paramref name="around"/> (not the cell itself).</summary>
+        Vector2 FreeSpotNear(Int2 around, CrewMember who)
+        {
+            StationSim sim = game.Sim;
+            for (int r = 1; r <= 3; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        Int2 p = new Int2(around.x + dx, around.y + dy);
+                        if ((dx == 0 && dy == 0) || !sim.Map.Passable(p.x, p.y, who.Access) || !sim.SafeAir(p) || sim.Map.DoorAt(p.x, p.y) != null) continue;
+                        if (sim.Crew.Exists(c => c != who && c.Cell == p)) continue;
+                        return new Vector2(p.x + 0.5f, p.y + 0.5f);
+                    }
+            return new Vector2(around.x + 0.5f, around.y + 0.5f);
+        }
+
+        void Click(string tab) { if (tab == "Сборка") game.UI.SetMachineTab(1); }
+    }
+}

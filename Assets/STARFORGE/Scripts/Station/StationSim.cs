@@ -1,0 +1,590 @@
+using System.Collections.Generic;
+using System.Diagnostics;
+using UnityEngine;
+
+namespace Starforge
+{
+    public enum AlertLevel { Green, Blue, Red }
+
+    /// <summary>
+    /// The living station. Pure simulation (no scene objects): runs on a host or in editor tests.
+    /// Split into partial files: crew and movement (here), items, machines and power, atmosphere effects,
+    /// security, AI objectives and events, social interactions.
+    /// </summary>
+    public partial class StationSim
+    {
+        public readonly StationMap Map;
+        public readonly Pathfinder Paths;
+        public readonly CrewCatalog Catalog;
+        public readonly ContentDB Content;
+        public readonly RadioSystem Radio = new RadioSystem();
+        public readonly DialogueBank Dialogue;
+        public readonly ConversationBank Conversations;
+        public readonly AtmosGrid Atmos;
+        public readonly List<CrewMember> Crew = new List<CrewMember>();
+        public CrewMember Player;
+
+        public string StationName;
+        /// <summary>Unique navigation ID used by shuttles (the display name can change).</summary>
+        public string Frequency;
+        public AlertLevel Alert = AlertLevel.Green;
+        /// <summary>Station time in seconds since 00:00.</summary>
+        public float Clock = 12 * 3600f;
+        public float Elapsed;
+        public const float ClockScale = 6f;
+
+        public const float PlayerSpeed = 4.2f;
+        public const float BotSpeed = 3.3f;
+        const float Radius = 0.3f;
+
+        /// <summary>Per-subsystem cost of the last tick in milliseconds (shown in the MC tab).</summary>
+        public readonly Dictionary<string, float> Timings = new Dictionary<string, float>();
+        public bool GodMode;
+        public bool NoClip;
+
+        readonly System.Random rng;
+        int nextId = 1;
+        readonly List<Vector2> occupants = new List<Vector2>();
+        readonly Stopwatch watch = new Stopwatch();
+        float atmosTimer, slowTimer;
+
+        class PendingReply { public CrewMember Bot; public string Channel; public Color Color; public string Text; public float Delay; }
+        readonly List<PendingReply> pending = new List<PendingReply>();
+
+        public StationSim(StationFile file, CrewCatalog catalog, int seed)
+        {
+            Map = new StationMap(file);
+            Paths = new Pathfinder(Map);
+            Catalog = catalog;
+            Content = ContentDB.Instance;
+            Dialogue = DialogueBank.Load();
+            Conversations = ConversationBank.Load();
+            rng = new System.Random(seed);
+            StationName = file.name;
+            Frequency = "NTSS-" + Mathf.Abs(file.name.GetHashCode() % 100000).ToString("00000");
+            Atmos = new AtmosGrid(Map.Width, Map.Height);
+            InitAtmos();
+            InitItems();
+            InitMachines();
+            InitResearch();
+        }
+
+        public System.Random Rng { get { return rng; } }
+        public float Random01 { get { return (float)rng.NextDouble(); } }
+
+        public string TimeText
+        {
+            get
+            {
+                int t = (int)Clock % 86400;
+                return (t / 3600).ToString("00") + ":" + (t / 60 % 60).ToString("00");
+            }
+        }
+
+        public string AlertName
+        {
+            get { return Alert == AlertLevel.Green ? "ЗЕЛЁНЫЙ" : (Alert == AlertLevel.Blue ? "СИНИЙ" : "КРАСНЫЙ"); }
+        }
+
+        // ------------------------------------------------------------ crew
+
+        public int FreeSlots(JobDef job)
+        {
+            int used = 0;
+            foreach (CrewMember c in Crew) if (c.Job == job) used++;
+            return Mathf.Max(0, job.slots - used);
+        }
+
+        public CrewMember AddMember(CharacterProfile profile, JobDef job, bool isPlayer)
+        {
+            CrewMember c = new CrewMember();
+            c.Id = nextId++;
+            c.Profile = profile;
+            c.Job = job;
+            c.Traits = Personality.Random(rng);
+            c.Access = new AccessSet(job != null ? job.access : null);
+            c.IsPlayer = isPlayer;
+            c.Hunger = Random01 * 30f;
+            c.Fatigue = Random01 * 25f;
+            c.Boredom = Random01 * 30f;
+            c.RadioCooldown = 10f + Random01 * 40f;
+            c.MischiefCooldown = 60f + Random01 * 120f;
+            c.Credits = 300 + (job != null && job.head ? 400 : 0);
+            Int2 spawn = SpawnCell(job);
+            c.Position = new Vector2(spawn.x + 0.5f, spawn.y + 0.5f);
+            Crew.Add(c);
+            if (isPlayer) Player = c;
+            GiveStartingKit(c);
+            Records(c);
+            return c;
+        }
+
+        public CrewMember AddCyborg(Vector2 pos, string module)
+        {
+            JobDef job = new JobDef();
+            job.id = "cyborg";
+            job.title = "Cyborg";
+            job.name = "Киборг";
+            job.department = module == "engineering" ? "engineering" : (module == "medical" ? "medical" : "robotics");
+            job.slots = 99;
+            job.access = new[] { 12, 10, 11, 5, 7, 29, 13 };
+            CharacterProfile p = new CharacterProfile();
+            p.name = "Киборг-" + rng.Next(100, 999);
+            p.species = "human";
+            p.jobId = "cyborg";
+            CrewMember c = AddMember(p, job, false);
+            c.IsSilicon = true;
+            c.BodySprite = module == "engineering" ? "cyborg_engineering" : (module == "medical" ? "cyborg_medical" : "cyborg_standard");
+            c.Position = pos;
+            c.Traits.tag = "professional";
+            c.Traits.mischief = 0f;
+            Transmit(c, "Наука", CrewCatalog.Department("science").Color, "Юнит " + p.name + " активирован. Модуль: " + module + ". Ожидаю указаний.");
+            return c;
+        }
+
+        Int2 SpawnCell(JobDef job)
+        {
+            List<Int2> spots = job != null ? Map.SpawnsFor(job.title) : null;
+            if (spots != null)
+            {
+                for (int tries = 0; tries < spots.Count * 2; tries++)
+                {
+                    Int2 s = spots[rng.Next(spots.Count)];
+                    if (!Occupied(s)) return s;
+                }
+                return spots[rng.Next(spots.Count)];
+            }
+            List<Int2> arrivals = Map.Arrivals.Count > 0 ? Map.Arrivals : Map.Hallway;
+            return arrivals[rng.Next(arrivals.Count)];
+        }
+
+        bool Occupied(Int2 cell)
+        {
+            foreach (CrewMember c in Crew) if (c.Cell == cell) return true;
+            return false;
+        }
+
+        /// <summary>Fills the station with bots by BlueMoon slots: heads first, then core roles, then the rest.</summary>
+        public void GenerateCrew(int count)
+        {
+            List<JobDef> pool = new List<JobDef>();
+            foreach (JobDef j in Catalog.Jobs)
+            {
+                int free = Mathf.Min(FreeSlots(j), j.spawnSlots);
+                if (j.id == "assistant") free = Mathf.Min(free, Mathf.Max(2, count / 8));
+                for (int k = 0; k < free; k++) pool.Add(j);
+            }
+            List<JobDef> order = new List<JobDef>();
+            foreach (JobDef j in pool) if (j.head && !order.Contains(j)) order.Add(j);
+            string[] core = { "officer", "engineer", "scientist", "doctor", "roboticist", "cargo_tech", "cook", "bartender", "janitor",
+                              "hydro", "detective", "warden", "chemist", "atmos", "officer", "engineer", "doctor", "mining", "scientist", "officer" };
+            foreach (string id in core)
+            {
+                JobDef j = pool.Find(x => x.id == id);
+                if (j != null && FreeAfter(order, j)) order.Add(j);
+            }
+            while (order.Count < count && pool.Count > 0)
+            {
+                JobDef j = pool[rng.Next(pool.Count)];
+                pool.Remove(j);
+                if (FreeAfter(order, j)) order.Add(j);
+            }
+            for (int i = 0; i < order.Count && i < count; i++)
+            {
+                CharacterProfile p = CharacterProfile.Random(rng, Catalog);
+                p.jobId = order[i].id;
+                AddMember(p, order[i], false);
+            }
+        }
+
+        bool FreeAfter(List<JobDef> planned, JobDef j)
+        {
+            int n = 0;
+            foreach (JobDef x in planned) if (x == j) n++;
+            return n < FreeSlots(j);
+        }
+
+        // ------------------------------------------------------------ tick
+
+        public void Tick(float dt)
+        {
+            Elapsed += dt;
+            Clock += dt * ClockScale;
+            Measure("Двери", () =>
+            {
+                occupants.Clear();
+                foreach (CrewMember c in Crew) occupants.Add(c.Position);
+                Map.TickDoors(dt, occupants);
+            });
+
+            atmosTimer += dt;
+            if (atmosTimer >= 0.2f)
+            {
+                atmosTimer = 0f;
+                Measure("Атмос", () => { SyncDoorsToAtmos(); Atmos.Process(); TickVents(); });
+            }
+
+            slowTimer += dt;
+            bool slow = slowTimer >= 0.5f;
+            if (slow) slowTimer = 0f;
+            Measure("Машины", () => TickMachines(dt));
+            if (slow) Measure("Энергия", () => TickPower(0.5f));
+            Measure("ИИ", () =>
+            {
+                foreach (CrewMember c in Crew.ToArray()) TickCrew(c, dt, slow);
+            });
+            if (slow) Measure("СБ", () => TickSecurity(0.5f));
+            Measure("События", () => TickEvents(dt));
+
+            for (int i = pending.Count - 1; i >= 0; i--)
+            {
+                PendingReply r = pending[i];
+                r.Delay -= dt;
+                if (r.Delay > 0f) continue;
+                pending.RemoveAt(i);
+                if (r.Channel == null) Say(r.Bot, r.Text);
+                else Transmit(r.Bot, r.Channel, r.Color, r.Text);
+            }
+        }
+
+        void Measure(string name, System.Action a)
+        {
+            watch.Reset();
+            watch.Start();
+            a();
+            watch.Stop();
+            float ms = (float)watch.Elapsed.TotalMilliseconds;
+            float prev;
+            Timings[name] = Timings.TryGetValue(name, out prev) ? prev * 0.9f + ms * 0.1f : ms;
+        }
+
+        void TickCrew(CrewMember c, float dt, bool slow)
+        {
+            if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
+            if (c.Stun > 0f) c.Stun -= dt;
+            if (slow) Environment(c, 0.5f);
+            if (c.Dead) { c.Velocity = Vector2.zero; return; }
+            if (c.EscortedBy != null) FollowEscort(c, dt);
+            if (c.BrigTimer > 0f)
+            {
+                c.BrigTimer -= dt;
+                if (c.BrigTimer <= 0f) Release(c);
+            }
+            if (c.IsPlayer) return;
+            if (c.IsSilicon)
+            {
+                c.Charge = Mathf.Max(0f, c.Charge - dt * 0.05f);
+                c.Integrity = Mathf.Max(0f, c.Integrity - dt * 0.02f);
+            }
+            else
+            {
+                c.Hunger = Mathf.Min(100f, c.Hunger + dt * 0.3f);
+                c.Fatigue = Mathf.Min(100f, c.Fatigue + dt * 0.2f);
+            }
+            c.Boredom = Mathf.Clamp(c.Boredom + dt * (c.Activity == CrewActivity.Socializing ? -4f : 0.35f), 0f, 100f);
+            c.MoodBonus = Mathf.MoveTowards(c.MoodBonus, 0f, dt * 0.05f);
+            c.RadioCooldown -= dt;
+            c.MischiefCooldown -= dt;
+            if (!c.CanAct) { c.Velocity = Vector2.zero; return; }
+            Think(c, dt);
+        }
+
+        /// <summary>Pressure, oxygen, heat and fire hurt anyone without protection.</summary>
+        void Environment(CrewMember c, float dt)
+        {
+            if (GodMode && c.IsPlayer) { c.Brute = c.Burn = c.Oxy = c.Tox = 0f; return; }
+            int i = Map.Index(c.Cell.x, c.Cell.y);
+            if (!Map.InBounds(c.Cell.x, c.Cell.y)) return;
+            float p = Atmos.Pressure(i), o2 = Atmos.PartialO2(i), t = Atmos.Temp[i];
+            if (!c.PressureProof)
+            {
+                if (p < 20f) c.Brute += 2.5f * dt;
+                if (!c.IsSilicon && o2 < 16f) c.Oxy += (16f - o2) / 16f * 3f * dt;
+                else if (c.Oxy > 0f) c.Oxy = Mathf.Max(0f, c.Oxy - 1.5f * dt);
+                if (t > 360f) c.Burn += (t - 360f) / 100f * 2f * dt;
+                if (Atmos.Plasma[i] > 0.5f && !c.IsSilicon) c.Tox += Atmos.Plasma[i] * 0.05f * dt;
+            }
+            if (Atmos.Fire[i] > 0f) c.Burn += (c.PressureProof ? 0.5f : 4f) * dt;
+            if (c.IsSilicon && c.Integrity <= 0f) return;
+            if (!c.Dead && c.Damage >= 200f)
+            {
+                c.Dead = true;
+                c.Velocity = Vector2.zero;
+                OnDeath(c);
+            }
+        }
+
+        // ------------------------------------------------------------ movement
+
+        /// <summary>Moves along the current path; returns true when the end is reached.</summary>
+        bool FollowPath(CrewMember c, float speed, float dt)
+        {
+            if (c.PathIndex >= c.Path.Count) return true;
+            Int2 next = c.Path[c.PathIndex];
+            DoorState door = Map.DoorAt(next.x, next.y);
+            if (door != null && !door.Open)
+            {
+                if (door.Bolted || !(door.Public || c.Access.Allows(door.Info)))
+                {
+                    c.Travelling = false;
+                    return false;
+                }
+                door.Open = true;
+                door.CloseTimer = 1.2f;
+            }
+            Vector2 target = new Vector2(next.x + 0.5f, next.y + 0.5f);
+            Vector2 delta = target - c.Position;
+            float step = speed * dt;
+            if (delta.magnitude <= step)
+            {
+                c.Position = target;
+                c.PathIndex++;
+            }
+            else c.Position += delta.normalized * step;
+            c.Velocity = delta.normalized * speed;
+            c.SetFacing(delta);
+            return c.PathIndex >= c.Path.Count;
+        }
+
+        public bool PathTo(CrewMember c, Int2 goal)
+        {
+            if (!Paths.Find(c.Cell, goal, c.Access, c.Path)) return false;
+            c.PathIndex = 0;
+            c.Travelling = c.Path.Count > 0;
+            return true;
+        }
+
+        void FollowEscort(CrewMember c, float dt)
+        {
+            CrewMember e = c.EscortedBy;
+            if (e == null || e.Dead) { c.EscortedBy = null; return; }
+            Vector2 behind = e.Position - (e.Velocity.sqrMagnitude > 0.01f ? e.Velocity.normalized * 0.9f : new Vector2(0f, 0.9f));
+            Vector2 d = behind - c.Position;
+            if (d.magnitude > 0.05f) c.Position += d * Mathf.Min(1f, dt * 6f);
+            c.Velocity = e.Velocity;
+            c.SetFacing(e.Position - c.Position);
+        }
+
+        /// <summary>Player movement with wall sliding and doors that open for the right ID card.</summary>
+        public void MovePlayer(Vector2 input, float dt, System.Action<string> denied)
+        {
+            CrewMember p = Player;
+            if (p == null) return;
+            if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
+            if (input.sqrMagnitude > 1f) input.Normalize();
+            float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f);
+            Vector2 move = input * speed * dt;
+            p.Velocity = input * speed;
+            p.SetFacing(input);
+            Vector2 pos = p.Position;
+            Vector2 nx = new Vector2(pos.x + move.x, pos.y);
+            if (NoClip || !Blocked(nx, p, denied)) pos = nx;
+            Vector2 ny = new Vector2(pos.x, pos.y + move.y);
+            if (NoClip || !Blocked(ny, p, denied)) pos = ny;
+            pos.x = Mathf.Clamp(pos.x, 0.5f, Map.Width - 0.5f);
+            pos.y = Mathf.Clamp(pos.y, 0.5f, Map.Height - 0.5f);
+            if (pos != p.Position) CheckTrespass(p, pos);
+            p.Position = pos;
+        }
+
+        bool Blocked(Vector2 pos, CrewMember who, System.Action<string> denied)
+        {
+            int x0 = Mathf.FloorToInt(pos.x - Radius), x1 = Mathf.FloorToInt(pos.x + Radius);
+            int y0 = Mathf.FloorToInt(pos.y - Radius), y1 = Mathf.FloorToInt(pos.y + Radius);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    if (Map.IsSolid(x, y) && !BrokenWall(x, y)) return true;
+                    DoorState d = Map.DoorAt(x, y);
+                    if (d == null || d.Open) continue;
+                    if (!d.Bolted && (d.Public || who.Access.Allows(d.Info)))
+                    {
+                        d.Open = true;
+                        d.CloseTimer = 1.2f;
+                        return true;
+                    }
+                    if (denied != null) denied(d.Bolted ? "Шлюз заблокирован болтами." : "Доступ запрещён: " + d.Info.name);
+                    return true;
+                }
+            return false;
+        }
+
+        // ------------------------------------------------------------ speech
+
+        public void Say(CrewMember c, string text)
+        {
+            if (string.IsNullOrEmpty(text) || c.Dead) return;
+            c.Bubble = text;
+            c.BubbleTimer = 3.5f + text.Length * 0.04f;
+            if (Player == null || (Player.Position - c.Position).magnitude > 10f) return;
+            Radio.Post(Message(c, null, RadioSystem.LocalColor, text));
+        }
+
+        public void Transmit(CrewMember c, string channel, Color color, string text)
+        {
+            if (string.IsNullOrEmpty(text) || c.Dead) return;
+            Radio.Post(Message(c, channel, color, text));
+        }
+
+        public void TransmitDept(CrewMember c, string text)
+        {
+            Color color;
+            string channel = RadioSystem.ChannelOf(c.Department, out color);
+            Transmit(c, channel, color, text);
+        }
+
+        public void Announce(string text)
+        {
+            ChatMessage m = new ChatMessage();
+            m.Time = TimeText;
+            m.Channel = "Объявление";
+            m.Color = RadioSystem.SystemColor;
+            m.Speaker = StationName;
+            m.Text = text;
+            m.System = true;
+            Radio.Post(m);
+        }
+
+        public void Notice(string text)
+        {
+            ChatMessage m = new ChatMessage();
+            m.Time = TimeText;
+            m.Channel = "Система";
+            m.Color = new Color(0.6f, 0.75f, 0.85f);
+            m.Speaker = "";
+            m.Text = text;
+            m.System = true;
+            Radio.Post(m);
+        }
+
+        ChatMessage Message(CrewMember c, string channel, Color color, string text)
+        {
+            ChatMessage m = new ChatMessage();
+            m.Time = TimeText;
+            m.Channel = channel;
+            m.Color = color;
+            m.Speaker = c.Name;
+            m.Job = c.JobName;
+            m.Text = text;
+            m.Local = channel == null;
+            return m;
+        }
+
+        void Reply(CrewMember bot, string channel, Color color, string text, float delay)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            PendingReply pr = new PendingReply();
+            pr.Bot = bot;
+            pr.Channel = channel;
+            pr.Color = color;
+            pr.Text = text;
+            pr.Delay = delay;
+            pending.Add(pr);
+        }
+
+        /// <summary>Player typed a line: route it and let nearby or named bots answer.</summary>
+        public void PlayerSpeaks(string input)
+        {
+            if (Player == null || string.IsNullOrEmpty(input.Trim())) return;
+            string text;
+            Color color;
+            string channel = RadioSystem.ParseChannel(input, out text, out color);
+            if (string.IsNullOrEmpty(text)) return;
+            if (channel == null) Say(Player, text);
+            else Transmit(Player, channel, color, text);
+
+            string lower = text.ToLowerInvariant();
+            CrewMember responder = null;
+            foreach (CrewMember c in Crew)
+            {
+                if (c.IsPlayer || c.Dead) continue;
+                string first = c.FirstName.ToLowerInvariant();
+                if (first.Length > 2 && lower.Contains(first)) { responder = c; break; }
+            }
+            bool greet = lower.Contains("привет") || lower.Contains("здравств") || lower.Contains("хай") || lower.Contains("добр");
+            bool question = lower.Contains("?") || lower.StartsWith("где") || lower.StartsWith("как") || lower.StartsWith("кто");
+            bool help = lower.Contains("помог") || lower.Contains("помощ") || lower.Contains("сб!") || lower.Contains("охран");
+            if (responder == null)
+            {
+                if (!greet && !question && !help && rng.NextDouble() > 0.15) return;
+                if (channel == null) responder = Nearest(Player, 7f, false);
+                else responder = RandomListener(channel);
+            }
+            if (responder == null) return;
+            string key = help ? "reply_help" : (greet ? "reply_greet" : (question ? "reply_question" : "reply_generic"));
+            Reply(responder, channel, color, Line(key, responder, Player), 1.2f + Random01 * 2f);
+            responder.ChangeOpinion(Player, greet ? 2f : 0.5f);
+        }
+
+        public string Line(string key, CrewMember speaker, CrewMember other)
+        {
+            string area = AreaName(speaker);
+            string text = Conversations.Pick(key, speaker.Traits.tag, speaker.Job != null ? speaker.Job.id : "", rng);
+            if (text == null) text = Dialogue.Pick(key, rng, null, null, null, area);
+            if (text == null) return null;
+            return text.Replace("{player}", Player != null ? Player.FirstName : "")
+                       .Replace("{other}", other != null ? other.FirstName : "")
+                       .Replace("{name}", speaker.FirstName)
+                       .Replace("{job}", speaker.JobName.ToLower())
+                       .Replace("{area}", area)
+                       .Replace("{station}", StationName);
+        }
+
+        public CrewMember Nearest(CrewMember from, float max, bool includePlayer)
+        {
+            CrewMember best = null;
+            float bd = max;
+            foreach (CrewMember c in Crew)
+            {
+                if (c == from || c.Dead || (!includePlayer && c.IsPlayer)) continue;
+                float d = (c.Position - from.Position).magnitude;
+                if (d < bd) { bd = d; best = c; }
+            }
+            return best;
+        }
+
+        CrewMember RandomListener(string channel)
+        {
+            List<CrewMember> list = new List<CrewMember>();
+            foreach (CrewMember c in Crew)
+            {
+                if (c.IsPlayer || c.Dead) continue;
+                Color col;
+                if (channel == "Общий" || RadioSystem.ChannelOf(c.Department, out col) == channel) list.Add(c);
+            }
+            return list.Count > 0 ? list[rng.Next(list.Count)] : null;
+        }
+
+        public string AreaName(CrewMember c)
+        {
+            StationArea a = Map.AreaAt(c.Cell.x, c.Cell.y);
+            return a != null ? a.name : "станции";
+        }
+
+        public StationArea AreaOf(Int2 cell) { return Map.AreaAt(cell.x, cell.y); }
+
+        /// <summary>True if <paramref name="a"/> can see <paramref name="b"/>: close enough and no walls between.</summary>
+        public bool CanSee(Vector2 a, Vector2 b, float range)
+        {
+            if ((a - b).sqrMagnitude > range * range) return false;
+            int x0 = Mathf.FloorToInt(a.x), y0 = Mathf.FloorToInt(a.y), x1 = Mathf.FloorToInt(b.x), y1 = Mathf.FloorToInt(b.y);
+            int dx = Mathf.Abs(x1 - x0), dy = -Mathf.Abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
+            int guard = 0;
+            while ((x0 != x1 || y0 != y1) && guard++ < 64)
+            {
+                int e2 = 2 * err;
+                if (e2 >= dy) { err += dy; x0 += sx; }
+                if (e2 <= dx) { err += dx; y0 += sy; }
+                if (x0 == x1 && y0 == y1) break;
+                if (Map.IsSolid(x0, y0))
+                {
+                    int i = Map.Index(x0, y0);
+                    if (!windowAt.Contains(i)) return false;
+                }
+                DoorState d = Map.DoorAt(x0, y0);
+                if (d != null && !d.Open && d.Info.type.IndexOf("glass", System.StringComparison.Ordinal) < 0) return false;
+            }
+            return true;
+        }
+    }
+}

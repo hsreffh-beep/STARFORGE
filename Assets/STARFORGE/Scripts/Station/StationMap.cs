@@ -1,0 +1,287 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>Access levels on an ID card (BlueMoon ACCESS_* numbers).</summary>
+    public class AccessSet
+    {
+        readonly HashSet<int> ids = new HashSet<int>();
+
+        public AccessSet(IEnumerable<int> access) { if (access != null) foreach (int a in access) ids.Add(a); }
+        public bool Has(int id) { return ids.Contains(id); }
+        public int Count { get { return ids.Count; } }
+
+        /// <summary>req_access: all listed; req_one_access: at least one listed.</summary>
+        public bool Allows(StationDoor d)
+        {
+            foreach (int a in d.access) if (!ids.Contains(a)) return false;
+            if (d.oneAccess.Length == 0) return true;
+            foreach (int a in d.oneAccess) if (ids.Contains(a)) return true;
+            return false;
+        }
+    }
+
+    public class DoorState
+    {
+        public readonly StationDoor Info;
+        public bool Open;
+        public float CloseTimer;
+        public bool Bolted;
+
+        public DoorState(StationDoor info) { Info = info; }
+        public bool Public { get { return Info.access.Length == 0 && Info.oneAccess.Length == 0; } }
+    }
+
+    /// <summary>
+    /// Walkability, doors, areas and useful spots of a station. Pure simulation, no rendering.
+    /// </summary>
+    public class StationMap
+    {
+        public readonly StationFile File;
+        public readonly int Width, Height;
+        public readonly DoorState[] Doors;
+        readonly bool[] solid;
+        readonly int[] doorAt;
+        readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
+        readonly Dictionary<string, List<Int2>> roleSpots = new Dictionary<string, List<Int2>>();
+        readonly List<Int2> hallway = new List<Int2>();
+        readonly Dictionary<string, List<Int2>> jobSpawns = new Dictionary<string, List<Int2>>();
+        readonly List<Int2> arrivals = new List<Int2>();
+
+        public StationMap(StationFile f)
+        {
+            File = f;
+            Width = f.width;
+            Height = f.height;
+            int n = Width * Height;
+            solid = new bool[n];
+            doorAt = new int[n];
+            for (int i = 0; i < n; i++)
+            {
+                doorAt[i] = -1;
+                solid[i] = f.turfKind[i] != StationFile.TurfFloor;
+            }
+            HashSet<int> nearInteractive = new HashSet<int>();
+            foreach (StationObject o in f.objects)
+            {
+                int i = o.x + o.y * Width;
+                if (o.dense) solid[i] = true;
+                if (o.kind == "computer" || o.kind == "machine" || o.kind == "table" || o.kind == "seat")
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (InBounds(o.x + dx, o.y + dy)) nearInteractive.Add(o.x + dx + (o.y + dy) * Width);
+            }
+            Doors = new DoorState[f.doors.Length];
+            for (int d = 0; d < f.doors.Length; d++)
+            {
+                Doors[d] = new DoorState(f.doors[d]);
+                int i = f.doors[d].x + f.doors[d].y * Width;
+                doorAt[i] = d;
+                solid[i] = false;
+            }
+
+            for (int i = 0; i < n; i++)
+            {
+                if (solid[i] || doorAt[i] >= 0) continue;
+                StationArea a = f.areas[f.area[i]];
+                Int2 p = new Int2(i % Width, i / Width);
+                if (a.department == "hallway") hallway.Add(p);
+                if (!string.IsNullOrEmpty(a.role)) Add(roleSpots, a.role, p);
+                if (nearInteractive.Contains(i)) Add(deptSpots, a.department, p);
+            }
+            foreach (StationSpawn s in f.spawns) Add(jobSpawns, s.job, new Int2(s.x, s.y));
+            foreach (StationPoint p in f.latejoin) arrivals.Add(new Int2(p.x, p.y));
+            if (arrivals.Count == 0 && roleSpots.ContainsKey("arrivals")) arrivals.AddRange(roleSpots["arrivals"]);
+        }
+
+        static void Add(Dictionary<string, List<Int2>> d, string key, Int2 p)
+        {
+            List<Int2> l;
+            if (!d.TryGetValue(key, out l)) { l = new List<Int2>(); d.Add(key, l); }
+            l.Add(p);
+        }
+
+        public bool InBounds(int x, int y) { return x >= 0 && y >= 0 && x < Width && y < Height; }
+        public int Index(int x, int y) { return x + y * Width; }
+        public Int2 FromIndex(int i) { return new Int2(i % Width, i / Width); }
+
+        public StationArea AreaAt(int x, int y)
+        {
+            return InBounds(x, y) ? File.areas[File.area[Index(x, y)]] : null;
+        }
+
+        public DoorState DoorAt(int x, int y)
+        {
+            if (!InBounds(x, y)) return null;
+            int d = doorAt[Index(x, y)];
+            return d >= 0 ? Doors[d] : null;
+        }
+
+        /// <summary>Static obstacle (wall, space, dense object). Doors are handled separately.</summary>
+        public bool IsSolid(int x, int y) { return !InBounds(x, y) || solid[Index(x, y)]; }
+
+        /// <summary>Can an agent with this access stand on or pass the cell (doors open for it)?</summary>
+        public bool Passable(int x, int y, AccessSet access)
+        {
+            if (IsSolid(x, y)) return false;
+            DoorState d = DoorAt(x, y);
+            if (d == null) return true;
+            if (d.Bolted) return d.Open;
+            return d.Open || d.Public || (access != null && access.Allows(d.Info));
+        }
+
+        public List<Int2> DepartmentSpots(string dept)
+        {
+            List<Int2> l;
+            if (dept == "robotics" && roleSpots.TryGetValue("robotics", out l) && l.Count > 0) return l;
+            return deptSpots.TryGetValue(dept, out l) ? l : null;
+        }
+
+        public List<Int2> RoleSpots(string role)
+        {
+            List<Int2> l;
+            return roleSpots.TryGetValue(role, out l) ? l : null;
+        }
+
+        public List<Int2> Hallway { get { return hallway; } }
+        public List<Int2> Arrivals { get { return arrivals; } }
+
+        public List<Int2> SpawnsFor(string jobTitle)
+        {
+            List<Int2> l;
+            return jobTitle != null && jobSpawns.TryGetValue(jobTitle, out l) ? l : null;
+        }
+
+        /// <summary>Opens doors touched by an agent and closes empty ones after a delay.</summary>
+        public void TickDoors(float dt, List<Vector2> occupants)
+        {
+            foreach (DoorState d in Doors)
+            {
+                if (!d.Open) continue;
+                bool occupied = false;
+                foreach (Vector2 p in occupants)
+                    if (Mathf.Abs(p.x - (d.Info.x + 0.5f)) < 0.9f && Mathf.Abs(p.y - (d.Info.y + 0.5f)) < 0.9f) { occupied = true; break; }
+                if (occupied) { d.CloseTimer = 1.2f; continue; }
+                d.CloseTimer -= dt;
+                if (d.CloseTimer <= 0f) d.Open = false;
+            }
+        }
+    }
+
+    /// <summary>A* over the station grid with door access. Reuses its buffers between calls.</summary>
+    public class Pathfinder
+    {
+        readonly StationMap map;
+        readonly float[] g;
+        readonly int[] parent;
+        readonly int[] stamp;
+        readonly int[] closedStamp;
+        int generation;
+        readonly List<int> heap = new List<int>();
+        readonly float[] f;
+        static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 };
+        static readonly int[] DY = { 0, 0, 1, -1, 1, -1, 1, -1 };
+
+        public int MaxNodes = 40000;
+
+        public Pathfinder(StationMap map)
+        {
+            this.map = map;
+            int n = map.Width * map.Height;
+            g = new float[n];
+            f = new float[n];
+            parent = new int[n];
+            stamp = new int[n];
+            closedStamp = new int[n];
+        }
+
+        static float H(int x0, int y0, int x1, int y1)
+        {
+            int dx = Mathf.Abs(x0 - x1), dy = Mathf.Abs(y0 - y1);
+            return (dx + dy) + (1.4142f - 2f) * Mathf.Min(dx, dy);
+        }
+
+        /// <summary>Fills <paramref name="path"/> with cells from start (exclusive) to goal. Returns false if unreachable.</summary>
+        public bool Find(Int2 start, Int2 goal, AccessSet access, List<Int2> path)
+        {
+            path.Clear();
+            if (!map.InBounds(goal.x, goal.y) || !map.Passable(goal.x, goal.y, access)) return false;
+            generation++;
+            heap.Clear();
+            int w = map.Width;
+            int s = map.Index(start.x, start.y), t = map.Index(goal.x, goal.y);
+            g[s] = 0f;
+            f[s] = H(start.x, start.y, goal.x, goal.y);
+            parent[s] = -1;
+            stamp[s] = generation;
+            Push(s);
+            int expanded = 0;
+            while (heap.Count > 0 && expanded++ < MaxNodes)
+            {
+                int cur = Pop();
+                if (closedStamp[cur] == generation) continue;
+                closedStamp[cur] = generation;
+                if (cur == t)
+                {
+                    for (int c = t; c != s && c >= 0; c = parent[c]) path.Add(new Int2(c % w, c / w));
+                    path.Reverse();
+                    return true;
+                }
+                int cx = cur % w, cy = cur / w;
+                for (int k = 0; k < 8; k++)
+                {
+                    int nx = cx + DX[k], ny = cy + DY[k];
+                    if (!map.InBounds(nx, ny) || !map.Passable(nx, ny, access)) continue;
+                    if (k >= 4 && (!map.Passable(cx + DX[k], cy, access) || !map.Passable(cx, cy + DY[k], access)
+                                   || map.DoorAt(nx, ny) != null || map.DoorAt(cx, cy) != null)) continue;
+                    int ni = nx + ny * w;
+                    if (closedStamp[ni] == generation) continue;
+                    float ng = g[cur] + (k >= 4 ? 1.4142f : 1f);
+                    if (stamp[ni] == generation && ng >= g[ni]) continue;
+                    stamp[ni] = generation;
+                    g[ni] = ng;
+                    f[ni] = ng + H(nx, ny, goal.x, goal.y);
+                    parent[ni] = cur;
+                    Push(ni);
+                }
+            }
+            return false;
+        }
+
+        void Push(int node)
+        {
+            heap.Add(node);
+            int i = heap.Count - 1;
+            while (i > 0)
+            {
+                int p = (i - 1) / 2;
+                if (f[heap[p]] <= f[heap[i]]) break;
+                int tmp = heap[p]; heap[p] = heap[i]; heap[i] = tmp;
+                i = p;
+            }
+        }
+
+        int Pop()
+        {
+            int top = heap[0];
+            int last = heap[heap.Count - 1];
+            heap.RemoveAt(heap.Count - 1);
+            if (heap.Count > 0)
+            {
+                heap[0] = last;
+                int i = 0;
+                while (true)
+                {
+                    int l = i * 2 + 1, r = l + 1, m = i;
+                    if (l < heap.Count && f[heap[l]] < f[heap[m]]) m = l;
+                    if (r < heap.Count && f[heap[r]] < f[heap[m]]) m = r;
+                    if (m == i) break;
+                    int tmp = heap[m]; heap[m] = heap[i]; heap[i] = tmp;
+                    i = m;
+                }
+            }
+            return top;
+        }
+    }
+}

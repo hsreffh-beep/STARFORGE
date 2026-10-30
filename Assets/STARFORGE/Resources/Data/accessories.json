@@ -1,0 +1,3262 @@
+{
+ "accessories": [
+  {
+   "id": "ears_bunny",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bunny",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bunny_f"
+  },
+  {
+   "id": "ears_bunnyalt",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bunny (Vegas)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bunnyalt_f"
+  },
+  {
+   "id": "ears_cat",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cat",
+   "matrixed": false,
+   "behind": "acc_ears_cat_b",
+   "front": "acc_ears_cat_f"
+  },
+  {
+   "id": "ears_fennec",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Fennec",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_fennec_f"
+  },
+  {
+   "id": "ears_fish",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Fish",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_fish_f"
+  },
+  {
+   "id": "ears_fox",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Fox",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_fox_f"
+  },
+  {
+   "id": "ears_axolotl",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Axolotl",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_axolotl_f"
+  },
+  {
+   "id": "ears_bear",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bear",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bear_f"
+  },
+  {
+   "id": "ears_bigwolf",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Big Wolf",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bigwolf_f"
+  },
+  {
+   "id": "ears_bigwolfdark",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Dark Big Wolf",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bigwolfdark_f"
+  },
+  {
+   "id": "ears_bigwolfinner",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Big Wolf (ALT)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bigwolfinner_f"
+  },
+  {
+   "id": "ears_bigwolfinnerdark",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Dark Big Wolf (ALT)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bigwolfinnerdark_f"
+  },
+  {
+   "id": "ears_bnnuy",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bnnuy (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bnnuy_f"
+  },
+  {
+   "id": "ears_bnnuy2",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bnnuy (Alt) (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bnnuy2_f"
+  },
+  {
+   "id": "ears_bunnylarge",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Hare (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bunnylarge_f"
+  },
+  {
+   "id": "ears_bunnytall",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bunny (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_bunnytall_f"
+  },
+  {
+   "id": "ears_cow",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cow",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_cow_f"
+  },
+  {
+   "id": "ears_curled",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Curled Horn",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_curled_f"
+  },
+  {
+   "id": "ears_eevee",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Eevee",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_eevee_f"
+  },
+  {
+   "id": "ears_elephant",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Elephant",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_elephant_f"
+  },
+  {
+   "id": "ears_elf",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Elf",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_elf_f"
+  },
+  {
+   "id": "ears_elf_wide",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Elf Wide",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_elf_wide_f"
+  },
+  {
+   "id": "ears_elf_broad",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Elf Broad",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_elf_broad_f"
+  },
+  {
+   "id": "ears_elf_longer",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Elf longer",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_elf_longer_f"
+  },
+  {
+   "id": "ears_gret",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Gret",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_gret_f"
+  },
+  {
+   "id": "ears_jackalope",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Jackalope (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_jackalope_f"
+  },
+  {
+   "id": "ears_otie",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Otusian",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_otie_f"
+  },
+  {
+   "id": "ears_pede",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Scolipede",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_pede_f"
+  },
+  {
+   "id": "ears_rabbit",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Rabbit (Lop-eared)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_rabbit_f"
+  },
+  {
+   "id": "ears_rabbitalt",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Rabbit (Straight-eared)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_rabbitalt_f"
+  },
+  {
+   "id": "ears_sandfox",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Sandfox (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_sandfox_f"
+  },
+  {
+   "id": "ears_sergal",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Sergal",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_sergal_f"
+  },
+  {
+   "id": "ears_shadekinround",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Shadekin (Round) (Tall)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_shadekinround_f"
+  },
+  {
+   "id": "ears_skunk",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "skunk",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_skunk_f"
+  },
+  {
+   "id": "ears_lab",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Dog, Floppy",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_lab_f"
+  },
+  {
+   "id": "ears_lablight",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Dog, Floppy (Light)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_lablight_f"
+  },
+  {
+   "id": "ears_acrador",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Long",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_acrador_f"
+  },
+  {
+   "id": "ears_alt",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Long (Alt)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_alt_f"
+  },
+  {
+   "id": "ears_short",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Short",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_short_f"
+  },
+  {
+   "id": "ears_side",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Short Side",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_side_f"
+  },
+  {
+   "id": "ears_side_alt",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Short Side (Alt)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_side_alt_f"
+  },
+  {
+   "id": "ears_side_alt_2",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Acrador Short Side (Alt 2)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_side_alt_2_f"
+  },
+  {
+   "id": "ears_avali",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Avali(For Avali)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_avali_f"
+  },
+  {
+   "id": "ears_real",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Avali",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_real_f"
+  },
+  {
+   "id": "ears_bat",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bat",
+   "matrixed": true,
+   "behind": "acc_ears_bat_b",
+   "front": ""
+  },
+  {
+   "id": "ears_two",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Bunny (Alt 2)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_two_f"
+  },
+  {
+   "id": "ears_cat_normal",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cat, normal",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_cat_normal_f"
+  },
+  {
+   "id": "ears_catbig",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cat, Big",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_catbig_f"
+  },
+  {
+   "id": "ears_chemlight",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "RadDog",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_chemlight_f"
+  },
+  {
+   "id": "ears_cobrahood",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cobra Hood",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_cobrahood_f"
+  },
+  {
+   "id": "ears_cobrahoodears",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Cobra Hood (Ears)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_cobrahoodears_f"
+  },
+  {
+   "id": "ears_deer",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Deer",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_deer_f"
+  },
+  {
+   "id": "ears_easterndragon",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Dragon Eastern",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_easterndragon_f"
+  },
+  {
+   "id": "ears_faceant",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Face Antennae (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_faceant_f"
+  },
+  {
+   "id": "ears_faceant2",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Face Antennae 2 (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_faceant2_f"
+  },
+  {
+   "id": "ears_folded",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Folded Back",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_folded_f"
+  },
+  {
+   "id": "ears_goathorns",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Goat Horns",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_goathorns_f"
+  },
+  {
+   "id": "ears_husky",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Husky",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_husky_f"
+  },
+  {
+   "id": "ears_jackal",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Jackal",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_jackal_f"
+  },
+  {
+   "id": "ears_jellyfish",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Jellyfish",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_jellyfish_f"
+  },
+  {
+   "id": "ears_kangaroo",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "kangaroo",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_kangaroo_f"
+  },
+  {
+   "id": "ears_lunasune",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "lunasune",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_lunasune_f"
+  },
+  {
+   "id": "ears_moth",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Moth Antennae (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_moth_f"
+  },
+  {
+   "id": "ears_mouse",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Mouse",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_mouse_f"
+  },
+  {
+   "id": "ears_mouse_cool",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Mouse Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_mouse_cool_f"
+  },
+  {
+   "id": "ears_mouse_two",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Mouse II",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_mouse_two_f"
+  },
+  {
+   "id": "ears_murid",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Murid",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_murid_f"
+  },
+  {
+   "id": "ears_noodledragon",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Noodle Dragon",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_noodledragon_f"
+  },
+  {
+   "id": "ears_plumeant",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Plume Antennae (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_plumeant_f"
+  },
+  {
+   "id": "ears_pointy",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Pointy",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_pointy_f"
+  },
+  {
+   "id": "ears_renamon",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Renamon",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_renamon_f"
+  },
+  {
+   "id": "ears_roundant",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Round Antennae (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_roundant_f"
+  },
+  {
+   "id": "ears_sabresune",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Sabresune",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_sabresune_f"
+  },
+  {
+   "id": "ears_shadekin",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Shadekin",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_shadekin_f"
+  },
+  {
+   "id": "ears_squirrel",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Squirrel",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_squirrel_f"
+  },
+  {
+   "id": "ears_teshari",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Teshari (COLORABLE)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_teshari_f"
+  },
+  {
+   "id": "ears_tesharihigh",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Teshari upper ears (COLORABLE)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_tesharihigh_f"
+  },
+  {
+   "id": "ears_tesharilow",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Teshari lower ears (COLORABLE)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_ears_tesharilow_f"
+  },
+  {
+   "id": "ears_thinant",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Thin Antennae (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_thinant_f"
+  },
+  {
+   "id": "ears_undergoat",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Goat",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_undergoat_f"
+  },
+  {
+   "id": "ears_vulp",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Vulp",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_vulp_f"
+  },
+  {
+   "id": "ears_wolf",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Wolf",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_wolf_f"
+  },
+  {
+   "id": "ears_zorgoia",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Zorgoia",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_zorgoia_f"
+  },
+  {
+   "id": "tails_ailurus",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Red Panda",
+   "matrixed": true,
+   "behind": "acc_tails_ailurus_b",
+   "front": "acc_tails_ailurus_f"
+  },
+  {
+   "id": "tails_alttwocat",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cat, Double, Alt",
+   "matrixed": true,
+   "behind": "acc_tails_alttwocat_b",
+   "front": "acc_tails_alttwocat_f"
+  },
+  {
+   "id": "tails_axolotl",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Axolotl",
+   "matrixed": true,
+   "behind": "acc_tails_axolotl_b",
+   "front": "acc_tails_axolotl_f"
+  },
+  {
+   "id": "tails_bee",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Bee",
+   "matrixed": true,
+   "behind": "acc_tails_bee_b",
+   "front": "acc_tails_bee_f"
+  },
+  {
+   "id": "tails_carp",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Carp",
+   "matrixed": true,
+   "behind": "acc_tails_carp_b",
+   "front": "acc_tails_carp_f"
+  },
+  {
+   "id": "tails_cat",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cat",
+   "matrixed": false,
+   "behind": "acc_tails_cat_b",
+   "front": "acc_tails_cat_f"
+  },
+  {
+   "id": "tails_catbig",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cat, Big",
+   "matrixed": true,
+   "behind": "acc_tails_catbig_b",
+   "front": "acc_tails_catbig_f"
+  },
+  {
+   "id": "tails_cow",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cow",
+   "matrixed": true,
+   "behind": "acc_tails_cow_b",
+   "front": "acc_tails_cow_f"
+  },
+  {
+   "id": "tails_datacarp",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "datacarp",
+   "matrixed": true,
+   "behind": "acc_tails_datacarp_b",
+   "front": "acc_tails_datacarp_f"
+  },
+  {
+   "id": "tails_deer",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Deer",
+   "matrixed": true,
+   "behind": "acc_tails_deer_b",
+   "front": "acc_tails_deer_f"
+  },
+  {
+   "id": "tails_dtiger",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Dark Tiger",
+   "matrixed": false,
+   "behind": "acc_tails_dtiger_b",
+   "front": "acc_tails_dtiger_f"
+  },
+  {
+   "id": "tails_eevee",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Eevee",
+   "matrixed": true,
+   "behind": "acc_tails_eevee_b",
+   "front": "acc_tails_eevee_f"
+  },
+  {
+   "id": "tails_fennec",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fennec",
+   "matrixed": true,
+   "behind": "acc_tails_fennec_b",
+   "front": "acc_tails_fennec_f"
+  },
+  {
+   "id": "tails_fennecdown",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Downward Fennec Tail",
+   "matrixed": true,
+   "behind": "acc_tails_fennecdown_b",
+   "front": "acc_tails_fennecdown_f"
+  },
+  {
+   "id": "tails_fish",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fish",
+   "matrixed": true,
+   "behind": "acc_tails_fish_b",
+   "front": "acc_tails_fish_f"
+  },
+  {
+   "id": "tails_fox",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fox",
+   "matrixed": true,
+   "behind": "acc_tails_fox_b",
+   "front": "acc_tails_fox_f"
+  },
+  {
+   "id": "tails_horse",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Horse",
+   "matrixed": false,
+   "behind": "acc_tails_horse_b",
+   "front": "acc_tails_horse_f"
+  },
+  {
+   "id": "tails_husky",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Husky",
+   "matrixed": true,
+   "behind": "acc_tails_husky_b",
+   "front": "acc_tails_husky_f"
+  },
+  {
+   "id": "tails_insect",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Insect",
+   "matrixed": true,
+   "behind": "acc_tails_insect_b",
+   "front": "acc_tails_insect_f"
+  },
+  {
+   "id": "tails_kitsune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Kitsune",
+   "matrixed": true,
+   "behind": "acc_tails_kitsune_b",
+   "front": "acc_tails_kitsune_f"
+  },
+  {
+   "id": "tails_leopard",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Leopard Tail",
+   "matrixed": true,
+   "behind": "acc_tails_leopard_b",
+   "front": "acc_tails_leopard_f"
+  },
+  {
+   "id": "tails_ltiger",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Light Tiger",
+   "matrixed": false,
+   "behind": "acc_tails_ltiger_b",
+   "front": "acc_tails_ltiger_f"
+  },
+  {
+   "id": "tails_murid",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Murid",
+   "matrixed": false,
+   "behind": "acc_tails_murid_b",
+   "front": "acc_tails_murid_f"
+  },
+  {
+   "id": "tails_nightstalker",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Nightstalker",
+   "matrixed": true,
+   "behind": "acc_tails_nightstalker_b",
+   "front": "acc_tails_nightstalker_f"
+  },
+  {
+   "id": "tails_otie",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Otusian",
+   "matrixed": true,
+   "behind": "acc_tails_otie_b",
+   "front": "acc_tails_otie_f"
+  },
+  {
+   "id": "tails_pede",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Scolipede",
+   "matrixed": true,
+   "behind": "acc_tails_pede_b",
+   "front": "acc_tails_pede_f"
+  },
+  {
+   "id": "tails_rabbit",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Rabbit",
+   "matrixed": true,
+   "behind": "acc_tails_rabbit_b",
+   "front": "acc_tails_rabbit_f"
+  },
+  {
+   "id": "tails_scolo",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Centipede Tail",
+   "matrixed": true,
+   "behind": "acc_tails_scolo_b",
+   "front": "acc_tails_scolo_f"
+  },
+  {
+   "id": "tails_sergal",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Sergal",
+   "matrixed": true,
+   "behind": "acc_tails_sergal_b",
+   "front": "acc_tails_sergal_f"
+  },
+  {
+   "id": "tails_shark",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shark",
+   "matrixed": true,
+   "behind": "acc_tails_shark_b",
+   "front": "acc_tails_shark_f"
+  },
+  {
+   "id": "tails_skunk",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Skunk",
+   "matrixed": true,
+   "behind": "acc_tails_skunk_b",
+   "front": "acc_tails_skunk_f"
+  },
+  {
+   "id": "tails_smooth",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Smooth",
+   "matrixed": false,
+   "behind": "acc_tails_smooth_b",
+   "front": "acc_tails_smooth_f"
+  },
+  {
+   "id": "tails_snakelarge",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Snake Tail (Large)",
+   "matrixed": true,
+   "behind": "acc_tails_snakelarge_b",
+   "front": "acc_tails_snakelarge_f"
+  },
+  {
+   "id": "tails_snaketail",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Snake tail",
+   "matrixed": true,
+   "behind": "acc_tails_snaketail_b",
+   "front": "acc_tails_snaketail_f"
+  },
+  {
+   "id": "tails_spade",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Demon spade",
+   "matrixed": false,
+   "behind": "acc_tails_spade_b",
+   "front": "acc_tails_spade_f"
+  },
+  {
+   "id": "tails_spikes",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Spikes",
+   "matrixed": false,
+   "behind": "acc_tails_spikes_b",
+   "front": "acc_tails_spikes_f"
+  },
+  {
+   "id": "tails_squirrel",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Squirrel",
+   "matrixed": true,
+   "behind": "acc_tails_squirrel_b",
+   "front": "acc_tails_squirrel_f"
+  },
+  {
+   "id": "tails_succubus",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Succubus tail",
+   "matrixed": false,
+   "behind": "acc_tails_succubus_b",
+   "front": "acc_tails_succubus_f"
+  },
+  {
+   "id": "tails_tailmaw",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Tailmaw",
+   "matrixed": true,
+   "behind": "acc_tails_tailmaw_b",
+   "front": "acc_tails_tailmaw_f"
+  },
+  {
+   "id": "tails_takahiro_kitsune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Takahiro Kitsune Tails",
+   "matrixed": true,
+   "behind": "acc_tails_takahiro_kitsune_b",
+   "front": "acc_tails_takahiro_kitsune_f"
+  },
+  {
+   "id": "tails_tamamo_kitsune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Tamamo Kitsune Tails",
+   "matrixed": true,
+   "behind": "acc_tails_tamamo_kitsune_b",
+   "front": "acc_tails_tamamo_kitsune_f"
+  },
+  {
+   "id": "tails_tentacle",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Tentacle",
+   "matrixed": true,
+   "behind": "acc_tails_tentacle_b",
+   "front": "acc_tails_tentacle_f"
+  },
+  {
+   "id": "tails_tiger",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Tiger",
+   "matrixed": true,
+   "behind": "acc_tails_tiger_b",
+   "front": "acc_tails_tiger_f"
+  },
+  {
+   "id": "tails_triple_kitsune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Triple Kitsune Tails",
+   "matrixed": true,
+   "behind": "acc_tails_triple_kitsune_b",
+   "front": "acc_tails_triple_kitsune_f"
+  },
+  {
+   "id": "tails_twocat",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cat, Double",
+   "matrixed": true,
+   "behind": "acc_tails_twocat_b",
+   "front": "acc_tails_twocat_f"
+  },
+  {
+   "id": "tails_wolf",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Wolf",
+   "matrixed": true,
+   "behind": "acc_tails_wolf_b",
+   "front": "acc_tails_wolf_f"
+  },
+  {
+   "id": "tails_xeno",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Xenomorph Tail",
+   "matrixed": true,
+   "behind": "acc_tails_xeno_b",
+   "front": "acc_tails_xeno_f"
+  },
+  {
+   "id": "tails_gecko",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Gecko",
+   "matrixed": true,
+   "behind": "acc_tails_gecko_b",
+   "front": "acc_tails_gecko_f"
+  },
+  {
+   "id": "tails_guilmon",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Guilmon",
+   "matrixed": true,
+   "behind": "acc_tails_guilmon_b",
+   "front": "acc_tails_guilmon_f"
+  },
+  {
+   "id": "tails_acrador",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Acrador (Narrow)",
+   "matrixed": true,
+   "behind": "acc_tails_acrador_b",
+   "front": "acc_tails_acrador_f"
+  },
+  {
+   "id": "tails_big",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Acrador (Big)",
+   "matrixed": true,
+   "behind": "acc_tails_big_b",
+   "front": "acc_tails_big_f"
+  },
+  {
+   "id": "tails_femine_long",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Acrador (Narrow and Long)",
+   "matrixed": true,
+   "behind": "acc_tails_femine_long_b",
+   "front": "acc_tails_femine_long_f"
+  },
+  {
+   "id": "tails_femine_very_long",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Acrador (Narrow and Very Long)",
+   "matrixed": true,
+   "behind": "acc_tails_femine_very_long_b",
+   "front": "acc_tails_femine_very_long_f"
+  },
+  {
+   "id": "tails_normal",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Acrador (Medium)",
+   "matrixed": true,
+   "behind": "acc_tails_normal_b",
+   "front": "acc_tails_normal_f"
+  },
+  {
+   "id": "tails_batl",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Bat (Long)",
+   "matrixed": true,
+   "behind": "acc_tails_batl_b",
+   "front": "acc_tails_batl_f"
+  },
+  {
+   "id": "tails_bats",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Bat (Short)",
+   "matrixed": true,
+   "behind": "acc_tails_bats_b",
+   "front": "acc_tails_bats_f"
+  },
+  {
+   "id": "tails_hyper",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Bee (Hyper)",
+   "matrixed": true,
+   "behind": "acc_tails_hyper_b",
+   "front": "acc_tails_hyper_f"
+  },
+  {
+   "id": "tails_bee2",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Bee w/ Stinger (Hyper)",
+   "matrixed": true,
+   "behind": "acc_tails_bee2_b",
+   "front": "acc_tails_bee2_f"
+  },
+  {
+   "id": "tails_blade",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Blade",
+   "matrixed": false,
+   "behind": "acc_tails_blade_b",
+   "front": "acc_tails_blade_f"
+  },
+  {
+   "id": "tails_fish_alt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fish alt",
+   "matrixed": true,
+   "behind": "acc_tails_fish_alt_b",
+   "front": "acc_tails_fish_alt_f"
+  },
+  {
+   "id": "tails_fox2",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fox two",
+   "matrixed": true,
+   "behind": "acc_tails_fox2_b",
+   "front": "acc_tails_fox2_f"
+  },
+  {
+   "id": "tails_fox3",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fox three",
+   "matrixed": true,
+   "behind": "acc_tails_fox3_b",
+   "front": "acc_tails_fox3_f"
+  },
+  {
+   "id": "tails_fox_alt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fox alt",
+   "matrixed": true,
+   "behind": "acc_tails_fox_alt_b",
+   "front": "acc_tails_fox_alt_f"
+  },
+  {
+   "id": "tails_shark_tipped",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shark tipped",
+   "matrixed": true,
+   "behind": "acc_tails_shark_tipped_b",
+   "front": "acc_tails_shark_tipped_f"
+  },
+  {
+   "id": "tails_bug2tone",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Insect - 2-tone (Hyper)",
+   "matrixed": true,
+   "behind": "acc_tails_bug2tone_b",
+   "front": "acc_tails_bug2tone_f"
+  },
+  {
+   "id": "tails_chemlight",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "RadDog",
+   "matrixed": true,
+   "behind": "acc_tails_chemlight_b",
+   "front": "acc_tails_chemlight_f"
+  },
+  {
+   "id": "tails_corvid",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Corvid",
+   "matrixed": true,
+   "behind": "acc_tails_corvid_b",
+   "front": "acc_tails_corvid_f"
+  },
+  {
+   "id": "tails_demon_spade",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Demon Spade",
+   "matrixed": true,
+   "behind": "acc_tails_demon_spade_b",
+   "front": "acc_tails_demon_spade_f"
+  },
+  {
+   "id": "tails_easterndragon",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Dragon Eastern",
+   "matrixed": true,
+   "behind": "acc_tails_easterndragon_b",
+   "front": "acc_tails_easterndragon_f"
+  },
+  {
+   "id": "tails_fluffy",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fluffy tail",
+   "matrixed": false,
+   "behind": "acc_tails_fluffy_b",
+   "front": "acc_tails_fluffy_f"
+  },
+  {
+   "id": "tails_hawk",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Hawk",
+   "matrixed": true,
+   "behind": "acc_tails_hawk_b",
+   "front": "acc_tails_hawk_f"
+  },
+  {
+   "id": "tails_kangaroo",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "kangaroo",
+   "matrixed": true,
+   "behind": "acc_tails_kangaroo_b",
+   "front": "acc_tails_kangaroo_f"
+  },
+  {
+   "id": "tails_alt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "kangaroo (alt)",
+   "matrixed": false,
+   "behind": "acc_tails_alt_b",
+   "front": "acc_tails_alt_f"
+  },
+  {
+   "id": "tails_lab",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Lab",
+   "matrixed": true,
+   "behind": "acc_tails_lab_b",
+   "front": "acc_tails_lab_f"
+  },
+  {
+   "id": "tails_longpigeon",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Pigeon - Long",
+   "matrixed": true,
+   "behind": "acc_tails_longpigeon_b",
+   "front": "acc_tails_longpigeon_f"
+  },
+  {
+   "id": "tails_lunasune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "lunasune",
+   "matrixed": true,
+   "behind": "acc_tails_lunasune_b",
+   "front": "acc_tails_lunasune_f"
+  },
+  {
+   "id": "tails_orca",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Orca",
+   "matrixed": true,
+   "behind": "acc_tails_orca_b",
+   "front": "acc_tails_orca_f"
+  },
+  {
+   "id": "tails_otiea",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Otie (Alt)",
+   "matrixed": true,
+   "behind": "acc_tails_otiea_b",
+   "front": "acc_tails_otiea_f"
+  },
+  {
+   "id": "tails_sabresune",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Sabresune",
+   "matrixed": true,
+   "behind": "acc_tails_sabresune_b",
+   "front": "acc_tails_sabresune_f"
+  },
+  {
+   "id": "tails_plug",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Scorpid Plug",
+   "matrixed": true,
+   "behind": "acc_tails_plug_b",
+   "front": "acc_tails_plug_f"
+  },
+  {
+   "id": "tails_sting",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Scorpid Sting",
+   "matrixed": true,
+   "behind": "acc_tails_sting_b",
+   "front": "acc_tails_sting_f"
+  },
+  {
+   "id": "tails_shadekin",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shadekin",
+   "matrixed": false,
+   "behind": "acc_tails_shadekin_b",
+   "front": "acc_tails_shadekin_f"
+  },
+  {
+   "id": "tails_shadekinshort",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shadekin Short",
+   "matrixed": false,
+   "behind": "acc_tails_shadekinshort_b",
+   "front": "acc_tails_shadekinshort_f"
+  },
+  {
+   "id": "tails_shepherd",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shepherd",
+   "matrixed": true,
+   "behind": "acc_tails_shepherd_b",
+   "front": "acc_tails_shepherd_f"
+  },
+  {
+   "id": "tails_shorthawk",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Hawk - Short",
+   "matrixed": true,
+   "behind": "acc_tails_shorthawk_b",
+   "front": "acc_tails_shorthawk_f"
+  },
+  {
+   "id": "tails_shortpigeon",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Pigeon - Short",
+   "matrixed": true,
+   "behind": "acc_tails_shortpigeon_b",
+   "front": "acc_tails_shortpigeon_f"
+  },
+  {
+   "id": "tails_straighttail",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Straight Tail",
+   "matrixed": true,
+   "behind": "acc_tails_straighttail_b",
+   "front": "acc_tails_straighttail_f"
+  },
+  {
+   "id": "tails_swallow",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Swallow",
+   "matrixed": true,
+   "behind": "acc_tails_swallow_b",
+   "front": "acc_tails_swallow_f"
+  },
+  {
+   "id": "tails_swallowstripped",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Swallow - Striped",
+   "matrixed": true,
+   "behind": "acc_tails_swallowstripped_b",
+   "front": "acc_tails_swallowstripped_f"
+  },
+  {
+   "id": "tails_synthliz",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Synthetic Lizard",
+   "matrixed": false,
+   "behind": "acc_tails_synthliz_b",
+   "front": "acc_tails_synthliz_f"
+  },
+  {
+   "id": "tails_teshari",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Teshari",
+   "matrixed": true,
+   "behind": "acc_tails_teshari_b",
+   "front": "acc_tails_teshari_f"
+  },
+  {
+   "id": "tails_tesharitailfeatheredhc",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "teshari tail w/ feathers, colorable",
+   "matrixed": true,
+   "behind": "acc_tails_tesharitailfeatheredhc_b",
+   "front": "acc_tails_tesharitailfeatheredhc_f"
+  },
+  {
+   "id": "tails_tesharitailhc",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "teshari tail, colorable",
+   "matrixed": true,
+   "behind": "acc_tails_tesharitailhc_b",
+   "front": "acc_tails_tesharitailhc_f"
+  },
+  {
+   "id": "tails_westerndragon",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Dragon western",
+   "matrixed": true,
+   "behind": "acc_tails_westerndragon_b",
+   "front": "acc_tails_westerndragon_f"
+  },
+  {
+   "id": "tails_zorgoia",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Zorgoia",
+   "matrixed": true,
+   "behind": "acc_tails_zorgoia_b",
+   "front": "acc_tails_zorgoia_f"
+  },
+  {
+   "id": "snouts_gator",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Gator",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_gator_f"
+  },
+  {
+   "id": "snouts_acrador",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 1 (Short)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_acrador_f"
+  },
+  {
+   "id": "snouts_alt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 1 (Short) (Noseless)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_alt_f"
+  },
+  {
+   "id": "snouts_fifth",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 5 (Normal) (Noseless)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fifth_f"
+  },
+  {
+   "id": "snouts_fourth",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 4 (Normal) (Noseless)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fourth_f"
+  },
+  {
+   "id": "snouts_second",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 2 (Normal) (Noseless)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_second_f"
+  },
+  {
+   "id": "snouts_third",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Acrador 3 (Normal) (Noseless)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_third_f"
+  },
+  {
+   "id": "snouts_beaktiny",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Tiny beak",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_beaktiny_f"
+  },
+  {
+   "id": "snouts_bigbeak",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Big Beak",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_bigbeak_f"
+  },
+  {
+   "id": "snouts_bigmandible",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Big Mandibles (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_bigmandible_f"
+  },
+  {
+   "id": "snouts_bird",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Beak",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_bird_f"
+  },
+  {
+   "id": "snouts_bug",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Bug",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_bug_f"
+  },
+  {
+   "id": "snouts_chemlight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "RadDog",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_chemlight_f"
+  },
+  {
+   "id": "snouts_corvidbeak",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Corvid Beak",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_corvidbeak_f"
+  },
+  {
+   "id": "snouts_deer",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Deer",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_deer_f"
+  },
+  {
+   "id": "snouts_deoxys",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Deoxys",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_deoxys_f"
+  },
+  {
+   "id": "snouts_duck",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Duck",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_duck_f"
+  },
+  {
+   "id": "snouts_easterndragon",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Eastern Dragon",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_easterndragon_f"
+  },
+  {
+   "id": "snouts_no_whiskers",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Eastern Dragon - No Whiskers",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_no_whiskers_f"
+  },
+  {
+   "id": "snouts_elephant",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Elephant",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_elephant_f"
+  },
+  {
+   "id": "snouts_fbigbeak",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Big Beak (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fbigbeak_f"
+  },
+  {
+   "id": "snouts_fbird",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Beak (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fbird_f"
+  },
+  {
+   "id": "snouts_fbug",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Bug (Top)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_fbug_f"
+  },
+  {
+   "id": "snouts_fchemlight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "RadDog (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fchemlight_f"
+  },
+  {
+   "id": "snouts_feasterndragon",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Eastern Dragon (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_feasterndragon_f"
+  },
+  {
+   "id": "snouts_felephant",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Elephant (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_felephant_f"
+  },
+  {
+   "id": "snouts_fhusky",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Husky (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fhusky_f"
+  },
+  {
+   "id": "snouts_flcanid",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Long (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_flcanid_f"
+  },
+  {
+   "id": "snouts_flcanidalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Long ALT (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_flcanidalt_f"
+  },
+  {
+   "id": "snouts_fotie",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Otie (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fotie_f"
+  },
+  {
+   "id": "snouts_fox",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Fox",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fox_f"
+  },
+  {
+   "id": "snouts_foxalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Fox Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_foxalt_f"
+  },
+  {
+   "id": "snouts_fpede",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Scolipede (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fpede_f"
+  },
+  {
+   "id": "snouts_fredpanda",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "WahCoon (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fredpanda_f"
+  },
+  {
+   "id": "snouts_frhino",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Horn (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_frhino_f"
+  },
+  {
+   "id": "snouts_frodent",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Rodent (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_frodent_f"
+  },
+  {
+   "id": "snouts_fround",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Round (Top)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_fround_f"
+  },
+  {
+   "id": "snouts_froundlight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Round + Light (Top)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_froundlight_f"
+  },
+  {
+   "id": "snouts_fscanid",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fscanid_f"
+  },
+  {
+   "id": "snouts_fscanidalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short ALT (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fscanidalt_f"
+  },
+  {
+   "id": "snouts_fscanidalt2",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short ALT 2 (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fscanidalt2_f"
+  },
+  {
+   "id": "snouts_fsergal",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sergal (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fsergal_f"
+  },
+  {
+   "id": "snouts_fshark",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Shark (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fshark_f"
+  },
+  {
+   "id": "snouts_fsharp",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sharp (Top)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_fsharp_f"
+  },
+  {
+   "id": "snouts_fsharplight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sharp + Light (Top)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_fsharplight_f"
+  },
+  {
+   "id": "snouts_ftoucan",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Toucan (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_ftoucan_f"
+  },
+  {
+   "id": "snouts_fwolf",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Thick (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fwolf_f"
+  },
+  {
+   "id": "snouts_fwolfalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Thick ALT (Top)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_fwolfalt_f"
+  },
+  {
+   "id": "snouts_goose",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Goose",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_goose_f"
+  },
+  {
+   "id": "snouts_hanubus",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Anubus",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hanubus_f"
+  },
+  {
+   "id": "snouts_haydee_medical",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Haydee",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_haydee_medical_f"
+  },
+  {
+   "id": "snouts_hhorse",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Horse",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hhorse_f"
+  },
+  {
+   "id": "snouts_hjackal",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Jackal",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hjackal_f"
+  },
+  {
+   "id": "snouts_hpanda",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Panda",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hpanda_f"
+  },
+  {
+   "id": "snouts_hshark",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "hShark",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hshark_f"
+  },
+  {
+   "id": "snouts_hshark_eyes",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "hShark with eyes",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hshark_eyes_f"
+  },
+  {
+   "id": "snouts_hshort",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Small",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hshort_f"
+  },
+  {
+   "id": "snouts_hspots",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Hyena",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hspots_f"
+  },
+  {
+   "id": "snouts_husky",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Husky",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_husky_f"
+  },
+  {
+   "id": "snouts_husky_JAW",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Husky Jaw",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_husky_JAW_f"
+  },
+  {
+   "id": "snouts_huskyalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Husky ALT",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_huskyalt_f"
+  },
+  {
+   "id": "snouts_hzebra",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Zebra",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_hzebra_f"
+  },
+  {
+   "id": "snouts_lcanid",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Long",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_lcanid_f"
+  },
+  {
+   "id": "snouts_lcanidalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Long ALT",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_lcanidalt_f"
+  },
+  {
+   "id": "snouts_lcanidalt2",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Fox ALT2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_lcanidalt2_f"
+  },
+  {
+   "id": "snouts_leporid",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Leporid",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_leporid_f"
+  },
+  {
+   "id": "snouts_magus",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Magus",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_magus_f"
+  },
+  {
+   "id": "snouts_mouse_cool",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mouse Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_mouse_cool_f"
+  },
+  {
+   "id": "snouts_noodle",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Noodle",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_noodle_f"
+  },
+  {
+   "id": "snouts_orca",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Orca",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_orca_f"
+  },
+  {
+   "id": "snouts_otie",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Otie",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_otie_f"
+  },
+  {
+   "id": "snouts_owl",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Owl",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_owl_f"
+  },
+  {
+   "id": "snouts_pede",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Scolipede",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_pede_f"
+  },
+  {
+   "id": "snouts_proboscis",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Proboscis (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_proboscis_f"
+  },
+  {
+   "id": "snouts_rabbit",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Rabbit",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_rabbit_f"
+  },
+  {
+   "id": "snouts_redpanda",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "WahCoon",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_redpanda_f"
+  },
+  {
+   "id": "snouts_redpandaalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "WahCoon ALT",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_redpandaalt_f"
+  },
+  {
+   "id": "snouts_renamon",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Renamon",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_renamon_f"
+  },
+  {
+   "id": "snouts_rhino",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Horn",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_rhino_f"
+  },
+  {
+   "id": "snouts_rhinobeetle",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Rhino Beetle (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_rhinobeetle_f"
+  },
+  {
+   "id": "snouts_rodent",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Rodent",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_rodent_f"
+  },
+  {
+   "id": "snouts_rodent_thick",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Rodent (Thick)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_rodent_thick_f"
+  },
+  {
+   "id": "snouts_round",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Round",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_round_f"
+  },
+  {
+   "id": "snouts_roundlight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Round + Light",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_roundlight_f"
+  },
+  {
+   "id": "snouts_scanid",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_scanid_f"
+  },
+  {
+   "id": "snouts_scanidalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short ALT",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_scanidalt_f"
+  },
+  {
+   "id": "snouts_scanidalt2",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Short ALT 2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_scanidalt2_f"
+  },
+  {
+   "id": "snouts_scarab",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Scarab Beetle (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_scarab_f"
+  },
+  {
+   "id": "snouts_sergal",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sergal",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_sergal_f"
+  },
+  {
+   "id": "snouts_sergal_alt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sergal (Alt)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_sergal_alt_f"
+  },
+  {
+   "id": "snouts_shark",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Shark",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_shark_f"
+  },
+  {
+   "id": "snouts_sharp",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sharp",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_sharp_f"
+  },
+  {
+   "id": "snouts_sharplight",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sharp + Light",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_sharplight_f"
+  },
+  {
+   "id": "snouts_skullbird",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Skullbird",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_skullbird_f"
+  },
+  {
+   "id": "snouts_skulldog",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Skulldog",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_skulldog_f"
+  },
+  {
+   "id": "snouts_skulldogalt2",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Skulldog ALT2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_skulldogalt2_f"
+  },
+  {
+   "id": "snouts_sloog",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sloog",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_sloog_f"
+  },
+  {
+   "id": "snouts_lips",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Sloog (lips)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_lips_f"
+  },
+  {
+   "id": "snouts_smallmandible",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Small Mandibles (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_smallmandible_f"
+  },
+  {
+   "id": "snouts_snub",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Snub",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_snub_f"
+  },
+  {
+   "id": "snouts_spider",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Spider (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_spider_f"
+  },
+  {
+   "id": "snouts_stubby",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Stubby",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_stubby_f"
+  },
+  {
+   "id": "snouts_synth_catcrin",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic catcrin snout 1",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synth_catcrin_f"
+  },
+  {
+   "id": "snouts_three",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic catcrin snout 3",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_three_f"
+  },
+  {
+   "id": "snouts_two",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic catcrin snout 2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_two_f"
+  },
+  {
+   "id": "snouts_synthliz",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Snout",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_synthliz_f"
+  },
+  {
+   "id": "snouts_synthliz_tert",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Snout Tertiary",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthliz_tert_f"
+  },
+  {
+   "id": "snouts_synthliz_tertunder",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Snout Tertiary Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthliz_tertunder_f"
+  },
+  {
+   "id": "snouts_synthliz_under",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Snout Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthliz_under_f"
+  },
+  {
+   "id": "snouts_synthlizalt_basic",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Alt - Snout",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_synthlizalt_basic_f"
+  },
+  {
+   "id": "snouts_synthlizalt_over",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Alt - Snout Over",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizalt_over_f"
+  },
+  {
+   "id": "snouts_synthlizalt_tert",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Alt - Snout Tertiary",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizalt_tert_f"
+  },
+  {
+   "id": "snouts_synthlizalt_tertunder",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Alt - Snout Tertiary Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizalt_tertunder_f"
+  },
+  {
+   "id": "snouts_synthlizalt_under",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Alt - Snout Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizalt_under_f"
+  },
+  {
+   "id": "snouts_synthlizaxon",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - AXON",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizaxon_f"
+  },
+  {
+   "id": "snouts_synthlizaxon_alt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - AXON Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizaxon_alt_f"
+  },
+  {
+   "id": "snouts_synthlizaxon_tert",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - AXON Tertiary",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizaxon_tert_f"
+  },
+  {
+   "id": "snouts_synthlizbarlessalt_basic",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Barless Alt - Snout",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_snouts_synthlizbarlessalt_basic_f"
+  },
+  {
+   "id": "snouts_synthlizbarlessalt_over",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Barless Alt - Snout Over",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizbarlessalt_over_f"
+  },
+  {
+   "id": "snouts_synthlizbarlessalt_tert",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Barless Alt - Snout Tertiary",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizbarlessalt_tert_f"
+  },
+  {
+   "id": "snouts_synthlizbarlessalt_tertunder",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Barless Alt - Snout Tertiary Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizbarlessalt_tertunder_f"
+  },
+  {
+   "id": "snouts_synthlizbarlessalt_under",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard Barless Alt - Snout Under",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizbarlessalt_under_f"
+  },
+  {
+   "id": "snouts_synthlizproto1",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Prototype Visor 1",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizproto1_f"
+  },
+  {
+   "id": "snouts_synthlizproto2",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Prototype Visor 2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizproto2_f"
+  },
+  {
+   "id": "snouts_synthlizspectre",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - Spectre",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizspectre_f"
+  },
+  {
+   "id": "snouts_synthlizvenom",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Synthetic Lizard - V3/NM",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_synthlizvenom_f"
+  },
+  {
+   "id": "snouts_tajaran",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Tajaran",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_tajaran_f"
+  },
+  {
+   "id": "snouts_tajaran_short",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Tajaran (Short)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_tajaran_short_f"
+  },
+  {
+   "id": "snouts_tarantula",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Tarantula (Hyper)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_tarantula_f"
+  },
+  {
+   "id": "snouts_toucan",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Toucan",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_toucan_f"
+  },
+  {
+   "id": "snouts_vulp",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Vulp",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_vulp_f"
+  },
+  {
+   "id": "snouts_vulp_alt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Vulp Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_vulp_alt_f"
+  },
+  {
+   "id": "snouts_wolf",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Thick",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_wolf_f"
+  },
+  {
+   "id": "snouts_wolfalt",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Mammal, Thick ALT",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_wolfalt_f"
+  },
+  {
+   "id": "horns_albedo_horns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Succ horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_albedo_horns_f"
+  },
+  {
+   "id": "horns_alienbobbers",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Alien Bobbers",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_alienbobbers_f"
+  },
+  {
+   "id": "horns_analyticalantlers",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Analytical Antlers",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_analyticalantlers_f"
+  },
+  {
+   "id": "horns_angler",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Angeler",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_angler_f"
+  },
+  {
+   "id": "horns_antler",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Deer Antlers",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_antler_f"
+  },
+  {
+   "id": "horns_highrisehorns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "High-rise Horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_highrisehorns_f"
+  },
+  {
+   "id": "horns_paintedpoints",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Painted Points",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_paintedpoints_f"
+  },
+  {
+   "id": "horns_whoshorns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Who's Horns?",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_whoshorns_f"
+  },
+  {
+   "id": "horns_broadcurls",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Broad Curls",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_broadcurls_f"
+  },
+  {
+   "id": "horns_broken",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Broken",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_broken_f"
+  },
+  {
+   "id": "horns_broken_left",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Broken (Left)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_broken_left_f"
+  },
+  {
+   "id": "horns_broken_right",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Broken (Right)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_broken_right_f"
+  },
+  {
+   "id": "horns_cow",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Spiked horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_cow_f"
+  },
+  {
+   "id": "horns_crippledbull",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Crippled Bull",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_crippledbull_f"
+  },
+  {
+   "id": "horns_curled",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Curled",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_curled_f"
+  },
+  {
+   "id": "horns_demon",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Demon",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_demon_f"
+  },
+  {
+   "id": "horns_dragonlong",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Long Dragon",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_dragonlong_f"
+  },
+  {
+   "id": "horns_guilmon",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Guilmon",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_guilmon_f"
+  },
+  {
+   "id": "horns_halo",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Halo",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_halo_f"
+  },
+  {
+   "id": "horns_hollowpoint",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Hollow-Points",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_hollowpoint_f"
+  },
+  {
+   "id": "horns_hopefulhorns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Hopeful Horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_hopefulhorns_f"
+  },
+  {
+   "id": "horns_ram",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Ram",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_ram_f"
+  },
+  {
+   "id": "horns_scolo_antennae",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Centipede Antennae",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_scolo_antennae_f"
+  },
+  {
+   "id": "horns_short",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Short",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_short_f"
+  },
+  {
+   "id": "horns_simple",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Simple",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_simple_f"
+  },
+  {
+   "id": "horns_sloogbobbers",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Sloog Bobbers",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_horns_sloogbobbers_f"
+  },
+  {
+   "id": "horns_spidersspikes",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Spiders Spikes",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_spidersspikes_f"
+  },
+  {
+   "id": "horns_stag",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Stag (Tall)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_stag_f"
+  },
+  {
+   "id": "horns_sylveon",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Sylveon Bow",
+   "matrixed": true,
+   "behind": "acc_horns_sylveon_b",
+   "front": "acc_horns_sylveon_f"
+  },
+  {
+   "id": "horns_teppy",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Teppy (Tall)",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_teppy_f"
+  },
+  {
+   "id": "horns_ticketrack",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Ticket Rack",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_ticketrack_f"
+  },
+  {
+   "id": "frills_aquatic",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Aquatic",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_aquatic_f"
+  },
+  {
+   "id": "frills_cobrahood",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Cobra Hood",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_frills_cobrahood_f"
+  },
+  {
+   "id": "frills_cobrahood_alt",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Cobra Hood - Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_frills_cobrahood_alt_f"
+  },
+  {
+   "id": "frills_cobrahood_alttwo",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Cobra Hood - Alt 2",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_frills_cobrahood_alttwo_f"
+  },
+  {
+   "id": "frills_cobrahoodears",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Cobra Hood (Ears)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_frills_cobrahoodears_f"
+  },
+  {
+   "id": "frills_cobraslim",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Narrow Cobra Hood",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_frills_cobraslim_f"
+  },
+  {
+   "id": "frills_full",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Full",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_full_f"
+  },
+  {
+   "id": "frills_long",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Long",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_long_f"
+  },
+  {
+   "id": "frills_short",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Short",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_short_f"
+  },
+  {
+   "id": "frills_simple",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Simple",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_simple_f"
+  },
+  {
+   "id": "frills_split",
+   "group": "frills",
+   "groupName": "Гребень",
+   "name": "Split",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_frills_split_f"
+  },
+  {
+   "id": "wings_angel",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Angel",
+   "matrixed": false,
+   "behind": "acc_wings_angel_b",
+   "front": "acc_wings_angel_f"
+  },
+  {
+   "id": "wings_dragon",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Dragon",
+   "matrixed": false,
+   "behind": "acc_wings_dragon_b",
+   "front": "acc_wings_dragon_f"
+  },
+  {
+   "id": "wings_fly",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Fly",
+   "matrixed": false,
+   "behind": "acc_wings_fly_b",
+   "front": "acc_wings_fly_f"
+  },
+  {
+   "id": "wings_megamoth",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Megamoth",
+   "matrixed": false,
+   "behind": "acc_wings_megamoth_b",
+   "front": "acc_wings_megamoth_f"
+  },
+  {
+   "id": "wings_mothra",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Mothra",
+   "matrixed": false,
+   "behind": "acc_wings_mothra_b",
+   "front": "acc_wings_mothra_f"
+  },
+  {
+   "id": "wings_robotic",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Robotic",
+   "matrixed": false,
+   "behind": "acc_wings_robotic_b",
+   "front": "acc_wings_robotic_f"
+  },
+  {
+   "id": "wings_skeleton",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Skeleton",
+   "matrixed": false,
+   "behind": "acc_wings_skeleton_b",
+   "front": ""
+  },
+  {
+   "id": "wings_wyvern",
+   "group": "wings",
+   "groupName": "Крылья",
+   "name": "Wyvern",
+   "matrixed": true,
+   "behind": "acc_wings_wyvern_b",
+   "front": "acc_wings_wyvern_f"
+  }
+ ]
+}

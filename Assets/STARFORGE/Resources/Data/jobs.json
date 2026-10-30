@@ -1,0 +1,1372 @@
+{
+ "jobs": [
+  {
+   "id": "assistant",
+   "title": "Assistant",
+   "name": "Ассистент",
+   "department": "civilian",
+   "slots": 50,
+   "spawnSlots": 50,
+   "head": false,
+   "supervisors": "абсолютно всем",
+   "color": "#dddddd",
+   "access": [],
+   "uniform": "worn_uniform_grey",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": []
+  },
+  {
+   "id": "atmos",
+   "title": "Atmospheric Technician",
+   "name": "Атмосферный техник",
+   "department": "engineering",
+   "slots": 3,
+   "spawnSlots": 3,
+   "head": false,
+   "supervisors": "старшему инженеру",
+   "color": "#ff9b3d",
+   "access": [
+    10,
+    11,
+    12,
+    13,
+    23,
+    24,
+    32,
+    64
+   ],
+   "uniform": "worn_uniform_atmos",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "engineering",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "bartender",
+   "title": "Bartender",
+   "name": "Бармен",
+   "department": "service",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#bbe291",
+   "access": [
+    6,
+    25,
+    28,
+    35,
+    64,
+    66
+   ],
+   "uniform": "worn_uniform_barman",
+   "shoes": "worn_feet_laceups",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "blueshield",
+   "title": "Blueshield",
+   "name": "Блюшилд",
+   "department": "command",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "Центральному командованию",
+   "color": "#aac1ee",
+   "access": [
+    1,
+    5,
+    6,
+    10,
+    12,
+    19,
+    30,
+    31,
+    40,
+    41,
+    42,
+    47,
+    50,
+    56,
+    58,
+    63,
+    64,
+    66,
+    69,
+    70,
+    72
+   ],
+   "uniform": "worn_uniform_hosalt_blue",
+   "shoes": "worn_feet_jackboots",
+   "hat": "worn_head_barney_helm",
+   "skills": [
+    {
+     "id": "social",
+     "value": 60
+    },
+    {
+     "id": "combat",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "bouncer",
+   "title": "Bouncer",
+   "name": "Вышибала",
+   "department": "service",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#bbe291",
+   "access": [
+    6,
+    25,
+    28,
+    35,
+    64,
+    66
+   ],
+   "uniform": "worn_uniform_tactifool",
+   "shoes": "worn_feet_jackboots",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "bridgeofficer",
+   "title": "Bridge Officer",
+   "name": "Офицер мостика",
+   "department": "command",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "капитану",
+   "color": "#aac1ee",
+   "access": [
+    1,
+    5,
+    6,
+    10,
+    12,
+    15,
+    19,
+    21,
+    22,
+    25,
+    26,
+    27,
+    28,
+    31,
+    32,
+    35,
+    37,
+    38,
+    42,
+    46,
+    47,
+    50,
+    53,
+    57,
+    59,
+    60,
+    63,
+    66,
+    73
+   ],
+   "uniform": "worn_uniform_bridgesec",
+   "shoes": "worn_feet_laceups",
+   "hat": "worn_head_bridgeseccap",
+   "skills": [
+    {
+     "id": "social",
+     "value": 60
+    },
+    {
+     "id": "combat",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "brigdoc",
+   "title": "Brig Physician",
+   "name": "Врач брига",
+   "department": "security",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе СБ и главе отдела, к которому вы приписаны",
+   "color": "#c02f2f",
+   "access": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    12,
+    42,
+    45,
+    63,
+    64,
+    66,
+    69,
+    70,
+    71
+   ],
+   "uniform": "worn_uniform_security_medic_turtleneck",
+   "shoes": "worn_feet_jackboots",
+   "hat": "",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "captain",
+   "title": "Captain",
+   "name": "Капитан",
+   "department": "command",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "представителям NanoTrasen и космическому закону",
+   "color": "#aac1ee",
+   "access": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    76,
+    77,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    109,
+    110,
+    150,
+    151,
+    152,
+    153,
+    154,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    250,
+    251
+   ],
+   "uniform": "worn_uniform_captain",
+   "shoes": "worn_feet_laceups",
+   "hat": "worn_head_captain",
+   "skills": [
+    {
+     "id": "social",
+     "value": 60
+    },
+    {
+     "id": "combat",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "cargo_tech",
+   "title": "Cargo Technician",
+   "name": "Грузчик",
+   "department": "supply",
+   "slots": 3,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "квартирмейстеру",
+   "color": "#ca8f55",
+   "access": [
+    12,
+    31,
+    34,
+    48,
+    50,
+    54,
+    64
+   ],
+   "uniform": "worn_uniform_cargo",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "logistics",
+     "value": 60
+    },
+    {
+     "id": "piloting",
+     "value": 25
+    }
+   ]
+  },
+  {
+   "id": "chaplain",
+   "title": "Chaplain",
+   "name": "Священник",
+   "department": "service",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#dddddd",
+   "access": [
+    6,
+    22,
+    27,
+    46
+   ],
+   "uniform": "worn_uniform_chaplain",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "chemist",
+   "title": "Chemist",
+   "name": "Химик",
+   "department": "medical",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главному врачу",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    9,
+    33,
+    39,
+    45,
+    64,
+    68
+   ],
+   "uniform": "worn_under_chemistry",
+   "shoes": "worn_feet_white",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "chief_engineer",
+   "title": "Chief Engineer",
+   "name": "Старший инженер",
+   "department": "engineering",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#ee7400",
+   "access": [
+    10,
+    11,
+    12,
+    13,
+    18,
+    19,
+    23,
+    24,
+    32,
+    56,
+    59,
+    60,
+    61,
+    63,
+    64,
+    65
+   ],
+   "uniform": "worn_uniform_chiefengineer",
+   "shoes": "worn_feet_brown",
+   "hat": "worn_head_hardhat0_white",
+   "skills": [
+    {
+     "id": "engineering",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "clown",
+   "title": "Clown",
+   "name": "Клоун",
+   "department": "service",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#dddddd",
+   "access": [
+    46
+   ],
+   "uniform": "worn_uniform_clown",
+   "shoes": "worn_feet_clown_shoes",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "cmo",
+   "title": "Chief Medical Officer",
+   "name": "Главный врач",
+   "department": "medical",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#509ed1",
+   "access": [
+    5,
+    6,
+    9,
+    12,
+    19,
+    33,
+    39,
+    40,
+    45,
+    59,
+    60,
+    63,
+    64,
+    68
+   ],
+   "uniform": "worn_under_cmo",
+   "shoes": "worn_feet_brown",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "cook",
+   "title": "Cook",
+   "name": "Повар",
+   "department": "service",
+   "slots": 3,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#bbe291",
+   "access": [
+    6,
+    25,
+    28,
+    35,
+    64
+   ],
+   "uniform": "worn_uniform_chef",
+   "shoes": "worn_feet_black",
+   "hat": "worn_head_chef",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "curator",
+   "title": "Curator",
+   "name": "Библиотекарь",
+   "department": "service",
+   "slots": 3,
+   "spawnSlots": 3,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#dddddd",
+   "access": [
+    37
+   ],
+   "uniform": "worn_uniform_red_suit",
+   "shoes": "worn_feet_laceups",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "detective",
+   "title": "Detective",
+   "name": "Детектив",
+   "department": "security",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главе службы безопасности",
+   "color": "#c02f2f",
+   "access": [
+    1,
+    2,
+    4,
+    6,
+    12,
+    42,
+    63,
+    64,
+    66
+   ],
+   "uniform": "worn_uniform_detective",
+   "shoes": "worn_feet_brown",
+   "hat": "worn_head_detective",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "doctor",
+   "title": "Medical Doctor",
+   "name": "Врач",
+   "department": "medical",
+   "slots": 5,
+   "spawnSlots": 3,
+   "head": false,
+   "supervisors": "главному врачу",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    9,
+    33,
+    39,
+    45,
+    64,
+    68
+   ],
+   "uniform": "worn_under_medical",
+   "shoes": "worn_feet_white",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "engineer",
+   "title": "Station Engineer",
+   "name": "Инженер",
+   "department": "engineering",
+   "slots": 5,
+   "spawnSlots": 5,
+   "head": false,
+   "supervisors": "старшему инженеру",
+   "color": "#ff9b3d",
+   "access": [
+    10,
+    11,
+    12,
+    13,
+    23,
+    24,
+    32,
+    61,
+    64
+   ],
+   "uniform": "worn_uniform_engine",
+   "shoes": "worn_feet_workboots",
+   "hat": "worn_head_hardhat0_yellow",
+   "skills": [
+    {
+     "id": "engineering",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "geneticist",
+   "title": "Geneticist",
+   "name": "Генетик",
+   "department": "medical",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главному врачу и директору исследований",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    9,
+    23,
+    29,
+    33,
+    47,
+    55,
+    64,
+    68
+   ],
+   "uniform": "worn_uniform_genetics",
+   "shoes": "worn_feet_white",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "hop",
+   "title": "Head of Personnel",
+   "name": "Глава персонала",
+   "department": "command",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#3a8529",
+   "access": [
+    1,
+    5,
+    6,
+    10,
+    12,
+    15,
+    16,
+    18,
+    19,
+    21,
+    22,
+    25,
+    26,
+    27,
+    28,
+    32,
+    35,
+    37,
+    38,
+    42,
+    46,
+    47,
+    53,
+    57,
+    59,
+    60,
+    62,
+    63,
+    66
+   ],
+   "uniform": "worn_uniform_hop",
+   "shoes": "worn_feet_brown",
+   "hat": "worn_head_hopcap",
+   "skills": [
+    {
+     "id": "social",
+     "value": 60
+    },
+    {
+     "id": "combat",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "hos",
+   "title": "Head of Security",
+   "name": "Глава службы безопасности",
+   "department": "security",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#b90000",
+   "access": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    10,
+    12,
+    19,
+    21,
+    32,
+    42,
+    47,
+    48,
+    50,
+    58,
+    59,
+    60,
+    62,
+    63,
+    64,
+    66,
+    69,
+    70,
+    71
+   ],
+   "uniform": "worn_uniform_rhos",
+   "shoes": "worn_feet_jackboots_sec",
+   "hat": "worn_head_hosberetblack",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "hydro",
+   "title": "Botanist",
+   "name": "Ботаник",
+   "department": "service",
+   "slots": 3,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#bbe291",
+   "access": [
+    6,
+    25,
+    28,
+    35,
+    64
+   ],
+   "uniform": "worn_uniform_hydroponics",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "janitor",
+   "title": "Janitor",
+   "name": "Уборщик",
+   "department": "service",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#bbe291",
+   "access": [
+    12,
+    26,
+    64
+   ],
+   "uniform": "worn_uniform_janitor",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "mime",
+   "title": "Mime",
+   "name": "Мим",
+   "department": "service",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе персонала",
+   "color": "#dddddd",
+   "access": [
+    46
+   ],
+   "uniform": "worn_uniform_mime",
+   "shoes": "worn_feet_black",
+   "hat": "worn_head_beretblack",
+   "skills": [
+    {
+     "id": "cooking",
+     "value": 40
+    },
+    {
+     "id": "botany",
+     "value": 40
+    },
+    {
+     "id": "social",
+     "value": 40
+    }
+   ]
+  },
+  {
+   "id": "mining",
+   "title": "Shaft Miner",
+   "name": "Шахтёр",
+   "department": "supply",
+   "slots": 6,
+   "spawnSlots": 6,
+   "head": false,
+   "supervisors": "квартирмейстеру",
+   "color": "#ca8f55",
+   "access": [
+    12,
+    31,
+    34,
+    48,
+    50,
+    54,
+    64
+   ],
+   "uniform": "worn_uniform_explorer",
+   "shoes": "worn_feet_explorer",
+   "hat": "",
+   "skills": [
+    {
+     "id": "logistics",
+     "value": 60
+    },
+    {
+     "id": "piloting",
+     "value": 25
+    }
+   ]
+  },
+  {
+   "id": "officer",
+   "title": "Security Officer",
+   "name": "Офицер СБ",
+   "department": "security",
+   "slots": 5,
+   "spawnSlots": 5,
+   "head": false,
+   "supervisors": "главе СБ и главе отдела, к которому вы приписаны",
+   "color": "#c02f2f",
+   "access": [
+    1,
+    2,
+    4,
+    6,
+    12,
+    42,
+    63,
+    64,
+    66,
+    69,
+    70
+   ],
+   "uniform": "worn_uniform_rsecurity",
+   "shoes": "worn_feet_jackboots_sec",
+   "hat": "worn_head_helmet",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "paramedic",
+   "title": "Paramedic",
+   "name": "Парамедик",
+   "department": "medical",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главному врачу",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    9,
+    12,
+    13,
+    18,
+    31,
+    32,
+    45,
+    47,
+    48,
+    50,
+    54,
+    64,
+    68
+   ],
+   "uniform": "worn_under_paramedic-dark",
+   "shoes": "worn_feet_jackboots",
+   "hat": "worn_head_emtsoft",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "peacekeeper",
+   "title": "Peacekeeper",
+   "name": "Миротворец",
+   "department": "security",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "главе СБ и главе персонала",
+   "color": "#c02f2f",
+   "access": [
+    1,
+    2,
+    12,
+    42,
+    63,
+    66,
+    69,
+    70,
+    77
+   ],
+   "uniform": "worn_uniform_policecadetalt",
+   "shoes": "worn_feet_jackboots",
+   "hat": "worn_head_peacekeeper",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "psychologist",
+   "title": "Psychologist",
+   "name": "Психолог",
+   "department": "medical",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главному врачу и главе персонала",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    64,
+    68,
+    76
+   ],
+   "uniform": "worn_uniform_really_black_suit",
+   "shoes": "worn_feet_laceups",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "qm",
+   "title": "Quartermaster",
+   "name": "Квартирмейстер",
+   "department": "supply",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#a06121",
+   "access": [
+    12,
+    19,
+    31,
+    34,
+    41,
+    48,
+    50,
+    54,
+    59,
+    60,
+    63,
+    64
+   ],
+   "uniform": "worn_uniform_qm",
+   "shoes": "worn_feet_brown",
+   "hat": "",
+   "skills": [
+    {
+     "id": "logistics",
+     "value": 60
+    },
+    {
+     "id": "piloting",
+     "value": 25
+    }
+   ]
+  },
+  {
+   "id": "rd",
+   "title": "Research Director",
+   "name": "Директор исследований",
+   "department": "science",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": true,
+   "supervisors": "капитану",
+   "color": "#7544cc",
+   "access": [
+    6,
+    7,
+    8,
+    9,
+    12,
+    16,
+    17,
+    19,
+    23,
+    29,
+    30,
+    47,
+    55,
+    59,
+    60,
+    62,
+    63,
+    64,
+    65,
+    67
+   ],
+   "uniform": "worn_uniform_director",
+   "shoes": "worn_feet_brown",
+   "hat": "",
+   "skills": [
+    {
+     "id": "science",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "roboticist",
+   "title": "Roboticist",
+   "name": "Робототехник",
+   "department": "robotics",
+   "slots": 2,
+   "spawnSlots": 2,
+   "head": false,
+   "supervisors": "директору исследований",
+   "color": "#9574cd",
+   "access": [
+    6,
+    7,
+    8,
+    9,
+    23,
+    29,
+    47,
+    55,
+    64
+   ],
+   "uniform": "worn_uniform_robotics",
+   "shoes": "worn_feet_black",
+   "hat": "",
+   "skills": [
+    {
+     "id": "robotics",
+     "value": 65
+    },
+    {
+     "id": "engineering",
+     "value": 30
+    }
+   ]
+  },
+  {
+   "id": "scientist",
+   "title": "Scientist",
+   "name": "Учёный",
+   "department": "science",
+   "slots": 5,
+   "spawnSlots": 3,
+   "head": false,
+   "supervisors": "директору исследований",
+   "color": "#9574cd",
+   "access": [
+    7,
+    8,
+    9,
+    23,
+    29,
+    47,
+    55,
+    64
+   ],
+   "uniform": "worn_under_science",
+   "shoes": "worn_feet_white",
+   "hat": "",
+   "skills": [
+    {
+     "id": "science",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "virologist",
+   "title": "Virologist",
+   "name": "Вирусолог",
+   "department": "medical",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главному врачу",
+   "color": "#74b5e0",
+   "access": [
+    5,
+    6,
+    9,
+    33,
+    39,
+    45,
+    64,
+    68
+   ],
+   "uniform": "worn_uniform_virology",
+   "shoes": "worn_feet_white",
+   "hat": "",
+   "skills": [
+    {
+     "id": "medicine",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "id": "warden",
+   "title": "Warden",
+   "name": "Смотритель",
+   "department": "security",
+   "slots": 1,
+   "spawnSlots": 1,
+   "head": false,
+   "supervisors": "главе службы безопасности",
+   "color": "#c02f2f",
+   "access": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    12,
+    42,
+    63,
+    64,
+    66,
+    69,
+    70,
+    71
+   ],
+   "uniform": "worn_uniform_rwarden",
+   "shoes": "worn_feet_jackboots_sec",
+   "hat": "worn_head_policehelm",
+   "skills": [
+    {
+     "id": "combat",
+     "value": 60
+    },
+    {
+     "id": "social",
+     "value": 30
+    }
+   ]
+  }
+ ]
+}

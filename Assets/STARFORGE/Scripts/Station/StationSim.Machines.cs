@@ -1,0 +1,548 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public class FabJob
+    {
+        public DesignDef Design;
+        public float Time;
+        public float Total;
+        public CrewMember For;
+    }
+
+    /// <summary>An interactive machine from the map (lathe, console, APC, SMES, vent, ...).</summary>
+    public class Machine
+    {
+        public int Id;
+        public string Cls;
+        public string Type;
+        public int X, Y;
+        public string Name;
+        public string Dept;
+        public int Area;
+        public int ObjIndex;
+        public bool Broken;
+        public bool On = true;
+        public float Charge, Capacity;
+        public float Heat;
+        public readonly List<FabJob> Queue = new List<FabJob>();
+        public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
+        public Int2 Cell { get { return new Int2(X, Y); } }
+    }
+
+    public class LightSource
+    {
+        public StationLight Info;
+        public int Area;
+        public bool Broken;
+    }
+
+    public class CargoPack
+    {
+        public string Name;
+        public int Cost;
+        public string[] Items;
+        public string Material;
+        public int MaterialAmount;
+    }
+
+    /// <summary>Machines, power, research, fabrication, robotics, cargo.</summary>
+    public partial class StationSim
+    {
+        public readonly List<Machine> Machines = new List<Machine>();
+        readonly Dictionary<string, List<Machine>> byClass = new Dictionary<string, List<Machine>>();
+        readonly Dictionary<int, Machine> machineAt = new Dictionary<int, Machine>();
+        public readonly List<LightSource> Lights = new List<LightSource>();
+        public bool[] AreaHasApc;
+        public bool[] AreaPower;
+        public bool PowerDirty = true;
+
+        // Power grid
+        public float SmesCharge, SmesCapacity, Generation, Demand;
+        public bool EmittersOn;
+        public float EngineHeat;
+        public bool EngineDestroyed;
+        public bool SolarsAligned;
+
+        // Research
+        public float ResearchPoints = 2000f;
+        public readonly HashSet<string> Researched = new HashSet<string>();
+        public readonly HashSet<string> KnownDesigns = new HashSet<string>();
+        public readonly Dictionary<string, int> Silo = new Dictionary<string, int>();
+        public float ResearchRate;
+
+        // Cargo
+        public int CargoBudget = 6000;
+        public readonly List<CargoPack> CargoPacks = new List<CargoPack>();
+        readonly List<KeyValuePair<CargoPack, float>> deliveries = new List<KeyValuePair<CargoPack, float>>();
+
+        static readonly string[] SiloStart = { "iron", "200000", "glass", "100000", "silver", "30000", "gold", "30000", "plasma", "30000",
+                                               "titanium", "30000", "uranium", "15000", "diamond", "6000", "bluespace", "3000", "plastic", "30000" };
+
+        List<Machine> machinesByClass(string cls)
+        {
+            List<Machine> l;
+            return byClass.TryGetValue(cls, out l) ? l : new List<Machine>();
+        }
+
+        public List<Machine> MachinesOf(string cls) { return machinesByClass(cls); }
+
+        public Machine MachineAt(Int2 cell)
+        {
+            Machine m;
+            return machineAt.TryGetValue(cell.x + cell.y * Map.Width, out m) ? m : null;
+        }
+
+        void InitMachines()
+        {
+            StationFile f = Map.File;
+            AreaHasApc = new bool[f.areas.Length];
+            AreaPower = new bool[f.areas.Length];
+            int id = 1;
+            foreach (StationMachine sm in f.machines)
+            {
+                Machine m = new Machine();
+                m.Id = id++;
+                m.Cls = sm.cls;
+                m.Type = sm.type;
+                m.X = sm.x;
+                m.Y = sm.y;
+                m.Name = sm.name;
+                m.Dept = DeptFromTag(sm.dept);
+                m.Area = f.area[sm.x + sm.y * f.width];
+                m.ObjIndex = sm.obj;
+                Machines.Add(m);
+                List<Machine> l;
+                if (!byClass.TryGetValue(m.Cls, out l)) { l = new List<Machine>(); byClass[m.Cls] = l; }
+                l.Add(m);
+                int key = m.X + m.Y * Map.Width;
+                if (!machineAt.ContainsKey(key) || machineAt[key].Cls == "camera" || machineAt[key].Cls == "light_switch") machineAt[key] = m;
+                if (m.Cls == "apc") AreaHasApc[m.Area] = true;
+                if (m.Cls == "smes") { m.Capacity = 60000f; m.Charge = m.Capacity * 0.35f; }
+            }
+            foreach (StationLight l in f.lights)
+            {
+                LightSource s = new LightSource();
+                s.Info = l;
+                s.Area = f.area[l.x + l.y * f.width];
+                Lights.Add(s);
+            }
+            for (int i = 0; i < SiloStart.Length; i += 2) Silo[SiloStart[i]] = int.Parse(SiloStart[i + 1]);
+            BuildCargoPacks();
+            RecalcSmes();
+            UpdateAreaPower();
+        }
+
+        static string DeptFromTag(string tag)
+        {
+            if (string.IsNullOrEmpty(tag)) return "";
+            string t = tag.ToLowerInvariant();
+            if (t.Contains("sci")) return "science";
+            if (t.Contains("eng")) return "engineering";
+            if (t.Contains("med")) return "medical";
+            if (t.Contains("sec")) return "security";
+            if (t.Contains("cargo") || t.Contains("supply")) return "supply";
+            if (t.Contains("serv")) return "service";
+            return "";
+        }
+
+        public bool AreaPowered(int area) { return area >= 0 && area < AreaPower.Length && AreaPower[area]; }
+        public bool Powered(Machine m) { return !m.Broken && AreaPowered(m.Area); }
+
+        void RecalcSmes()
+        {
+            SmesCharge = 0f;
+            SmesCapacity = 0f;
+            foreach (Machine m in machinesByClass("smes")) { SmesCharge += m.Charge; SmesCapacity += m.Capacity; }
+        }
+
+        // ------------------------------------------------------------ power
+
+        void TickPower(float dt)
+        {
+            Machine sm = machinesByClass("supermatter").Count > 0 ? machinesByClass("supermatter")[0] : null;
+            float engine = 0f;
+            if (sm != null && !EngineDestroyed && EmittersOn)
+            {
+                engine = 420f * Mathf.Clamp01(1.2f - EngineHeat / 120f);
+                EngineHeat += dt * 0.02f;   // slowly needs maintenance
+                if (EngineHeat >= 100f) Delaminate(sm);
+            }
+            Generation = engine + (SolarsAligned ? 60f : 0f);
+            int poweredAreas = 0;
+            foreach (bool b in AreaPower) if (b) poweredAreas++;
+            Demand = 40f + poweredAreas * 3.2f;
+            float delta = (Generation - Demand) * dt;
+            List<Machine> smes = machinesByClass("smes");
+            if (smes.Count > 0)
+            {
+                float per = delta / smes.Count;
+                foreach (Machine m in smes) if (!m.Broken) m.Charge = Mathf.Clamp(m.Charge + per, 0f, m.Capacity);
+            }
+            RecalcSmes();
+            UpdateAreaPower();
+        }
+
+        public bool GridHasPower { get { return SmesCharge > 1f || Generation >= Demand; } }
+
+        public void UpdateAreaPower()
+        {
+            bool grid = GridHasPower;
+            bool changed = false;
+            for (int a = 0; a < AreaPower.Length; a++)
+            {
+                bool p = grid && AreaHasApc[a];
+                if (p)
+                    foreach (Machine apc in machinesByClass("apc"))
+                        if (apc.Area == a && (apc.Broken || !apc.On)) { p = false; break; }
+                if (AreaPower[a] != p) { AreaPower[a] = p; changed = true; }
+            }
+            if (changed) PowerDirty = true;
+        }
+
+        public void SetEmitters(bool on, CrewMember who)
+        {
+            if (EngineDestroyed) return;
+            EmittersOn = on;
+            if (on) Announce("Двигатель: эмиттеры включены, суперматерия даёт энергию." + (who != null ? " (" + who.Name + ")" : ""));
+            else Announce("Двигатель: эмиттеры отключены.");
+        }
+
+        public void MaintainEngine(CrewMember who, float amount)
+        {
+            EngineHeat = Mathf.Max(0f, EngineHeat - amount);
+        }
+
+        void Delaminate(Machine sm)
+        {
+            EngineDestroyed = true;
+            EmittersOn = false;
+            Announce("ВНИМАНИЕ: расслоение кристалла суперматерии! Взрыв в двигательном отсеке.");
+            Alert = AlertLevel.Red;
+            for (int dy = -3; dy <= 3; dy++)
+                for (int dx = -3; dx <= 3; dx++)
+                    if (dx * dx + dy * dy <= 9 && Random01 < 0.6f) Breach(new Int2(sm.X + dx, sm.Y + dy), "взрыв");
+            foreach (CrewMember c in Crew)
+            {
+                float d = (c.Position - sm.Center).magnitude;
+                if (d < 7f) c.Brute += (7f - d) * 18f;
+            }
+        }
+
+        // ------------------------------------------------------------ machines tick
+
+        void TickMachines(float dt)
+        {
+            float rate = 0f;
+            foreach (Machine s in machinesByClass("rd_server")) if (Powered(s)) rate += 25f;
+            foreach (CrewMember c in Crew)
+                if (!c.Dead && c.Department == "science" && c.Activity == CrewActivity.Working && Map.AreaAt(c.Cell.x, c.Cell.y) != null
+                    && Map.AreaAt(c.Cell.x, c.Cell.y).department == "science") rate += 5f;
+            ResearchRate = rate;
+            ResearchPoints += rate * dt;
+
+            foreach (string cls in Lathes)
+                foreach (Machine m in machinesByClass(cls))
+                {
+                    if (m.Queue.Count == 0 || !Powered(m)) continue;
+                    FabJob job = m.Queue[0];
+                    job.Time -= dt;
+                    if (job.Time > 0f) continue;
+                    m.Queue.RemoveAt(0);
+                    ItemDef def = Content.Item(job.Design.path);
+                    if (def == null) continue;
+                    ItemEntity e = SpawnItem(def, OutputPos(m), true);
+                    if (job.For != null && job.For.IsPlayer) Notice(m.Name + ": готово — " + def.name + ".");
+                    else if (job.For != null && (job.For.Position - e.Pos).magnitude < 3f) Give(job.For, e);
+                }
+
+            for (int i = deliveries.Count - 1; i >= 0; i--)
+            {
+                float t = deliveries[i].Value - dt;
+                if (t > 0f) { deliveries[i] = new KeyValuePair<CargoPack, float>(deliveries[i].Key, t); continue; }
+                Deliver(deliveries[i].Key);
+                deliveries.RemoveAt(i);
+            }
+
+            foreach (Machine st in machinesByClass("recharge_station"))
+                foreach (CrewMember c in Crew)
+                    if (c.IsSilicon && (c.Position - st.Center).magnitude < 1.2f && Powered(st)) c.Charge = Mathf.Min(100f, c.Charge + dt * 8f);
+        }
+
+        public static readonly string[] Lathes = { "protolathe", "autolathe", "imprinter", "mechfab" };
+
+        Vector2 OutputPos(Machine m)
+        {
+            for (int d = 3; d >= 0; d--)
+            {
+                Int2 p = new Int2(m.X + Dirs.Vec(d).x, m.Y + Dirs.Vec(d).y);
+                if (!Map.IsSolid(p.x, p.y) && Map.DoorAt(p.x, p.y) == null) return new Vector2(p.x + 0.5f, p.y + 0.5f);
+            }
+            return m.Center;
+        }
+
+        // ------------------------------------------------------------ research
+
+        void InitResearch()
+        {
+            foreach (TechNode n in Content.Nodes) if (n.starting) Unlock(n);
+        }
+
+        void Unlock(TechNode n)
+        {
+            Researched.Add(n.id);
+            foreach (string d in n.designs) KnownDesigns.Add(d);
+        }
+
+        public bool CanResearch(TechNode n)
+        {
+            if (Researched.Contains(n.id)) return false;
+            foreach (string p in n.prereqs) if (!Researched.Contains(p)) return false;
+            return true;
+        }
+
+        public bool Research(TechNode n, CrewMember who)
+        {
+            if (!CanResearch(n) || ResearchPoints < n.cost) return false;
+            ResearchPoints -= n.cost;
+            Unlock(n);
+            CrewMember rd = who ?? Crew.Find(c => c.Department == "science" && !c.Dead);
+            Color col = CrewCatalog.Department("science").Color;
+            if (rd != null) Transmit(rd, "Наука", col, "Изучена технология «" + n.name + "». Новых чертежей: " + n.designs.Length + ".");
+            return true;
+        }
+
+        public int AnalyzeItem(ItemEntity e, CrewMember who)
+        {
+            int points = 250 + e.Def.rating * 400 + e.Def.force * 10 + (e.Def.kind == "robotics" ? 400 : 0);
+            ResearchPoints += points;
+            Destroy(e);
+            return points;
+        }
+
+        // ------------------------------------------------------------ fabrication
+
+        public List<DesignDef> DesignsFor(Machine m)
+        {
+            List<DesignDef> list = new List<DesignDef>();
+            foreach (DesignDef d in Content.Designs)
+            {
+                if (!d.BuiltBy(m.Cls) || !KnownDesigns.Contains(d.id)) continue;
+                if (m.Cls == "protolathe" && !string.IsNullOrEmpty(m.Dept) && !d.ForDepartment(m.Dept)) continue;
+                list.Add(d);
+            }
+            return list;
+        }
+
+        public bool CanAfford(DesignDef d)
+        {
+            foreach (MaterialAmount a in d.materials)
+            {
+                int have;
+                if (!Silo.TryGetValue(a.id, out have) || have < a.amount) return false;
+            }
+            return true;
+        }
+
+        public string Fabricate(Machine m, DesignDef d, CrewMember who)
+        {
+            if (m.Broken) return "Машина сломана.";
+            if (!AreaPowered(m.Area)) return "Нет питания.";
+            if (m.Queue.Count >= 8) return "Очередь заполнена.";
+            if (!CanAfford(d)) return "Не хватает материалов в рудном силосе.";
+            foreach (MaterialAmount a in d.materials) Silo[a.id] -= a.amount;
+            FabJob j = new FabJob();
+            j.Design = d;
+            j.Total = j.Time = d.time > 0f ? d.time : Mathf.Clamp(d.TotalMaterial / 4000f, 2f, 20f);
+            j.For = who;
+            m.Queue.Add(j);
+            return null;
+        }
+
+        /// <summary>Feeds material sheets into the shared ore silo.</summary>
+        public bool InsertSheets(ItemEntity e)
+        {
+            if (e == null || e.Def.kind != "sheet" || string.IsNullOrEmpty(e.Def.material)) return false;
+            string mat = e.Def.material == "plasteel" ? "iron" : e.Def.material;
+            int have;
+            Silo.TryGetValue(mat, out have);
+            Silo[mat] = have + e.Amount * 2000;
+            Destroy(e);
+            return true;
+        }
+
+        // ------------------------------------------------------------ robotics
+
+        public class Assembly
+        {
+            public string Id, Name, Result;
+            public string[] Parts;
+        }
+
+        public static readonly Assembly[] Assemblies =
+        {
+            new Assembly { Id = "cyborg", Name = "Киборг", Result = "cyborg", Parts = new[] { "/obj/item/robot_suit", "/obj/item/bodypart/chest/robot", "/obj/item/bodypart/head/robot",
+                "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot", "/obj/item/stock_parts/cell", "/obj/item/mmi" } },
+            new Assembly { Id = "modsuit", Name = "MODsuit (скафандр)", Result = "modsuit", Parts = new[] { "/obj/item/mod/construction/shell", "/obj/item/mod/construction/helmet",
+                "/obj/item/mod/construction/chestplate", "/obj/item/mod/construction/gauntlets", "/obj/item/mod/construction/boots", "/obj/item/mod/construction/armor" } },
+            new Assembly { Id = "ripley", Name = "АПЛУ «Рипли»", Result = "ripley", Parts = new[] { "/obj/item/mecha_parts/chassis/ripley", "/obj/item/mecha_parts/part/ripley_torso",
+                "/obj/item/mecha_parts/part/ripley_left_arm", "/obj/item/mecha_parts/part/ripley_right_arm", "/obj/item/mecha_parts/part/ripley_left_leg",
+                "/obj/item/mecha_parts/part/ripley_right_leg", "/obj/item/circuitboard/mecha/ripley/main", "/obj/item/circuitboard/mecha/ripley/peripherals" } },
+        };
+
+        /// <summary>Parts found near the machine and on the builder for an assembly: part prefix → item (or null).</summary>
+        public Dictionary<string, ItemEntity> FindParts(Assembly a, Machine at, CrewMember who)
+        {
+            Dictionary<string, ItemEntity> found = new Dictionary<string, ItemEntity>();
+            List<ItemEntity> pool = new List<ItemEntity>();
+            if (who != null) { foreach (ItemEntity i in who.Hands) if (i != null) pool.Add(i); pool.AddRange(who.Backpack); }
+            Vector2 center = at != null ? at.Center : who.Position;
+            foreach (ItemEntity i in Items) if (i.Holder == null && (i.Pos - center).magnitude < 2.6f) pool.Add(i);
+            foreach (string part in a.Parts)
+            {
+                found[part] = null;
+                foreach (ItemEntity i in pool)
+                    if ((i.Def.type == part || i.Def.type.StartsWith(part + "/")) && !found.ContainsValue(i)) { found[part] = i; break; }
+            }
+            return found;
+        }
+
+        public string Assemble(Assembly a, Machine at, CrewMember who)
+        {
+            Dictionary<string, ItemEntity> parts = FindParts(a, at, who);
+            foreach (KeyValuePair<string, ItemEntity> kv in parts) if (kv.Value == null) return "Не хватает: " + PartName(kv.Key);
+            Vector2 pos = at != null ? OutputPos(at) : who.Position;
+            foreach (ItemEntity e in parts.Values) Destroy(e);
+            if (a.Result == "cyborg")
+            {
+                string module = Random01 < 0.4f ? "engineering" : (Random01 < 0.5f ? "medical" : "standard");
+                AddCyborg(pos, module);
+            }
+            else if (a.Result == "modsuit") SpawnItem(ModsuitDef(), pos, true);
+            else if (a.Result == "ripley") SpawnItem(MechDef(), pos, true);
+            if (who != null) who.Remember("собрал " + a.Name);
+            return null;
+        }
+
+        public string PartName(string type)
+        {
+            ItemDef d = Content.ItemLike(type);
+            return d != null ? d.name : type.Substring(type.LastIndexOf('/') + 1);
+        }
+
+        ItemDef modsuit, mech;
+
+        ItemDef ModsuitDef()
+        {
+            if (modsuit != null) return modsuit;
+            ItemDef shell = Content.ItemLike("/obj/item/mod/construction/shell");
+            modsuit = new ItemDef();
+            modsuit.type = "/obj/item/mod/control/starforge";
+            modsuit.name = "MODsuit (модульный скафандр)";
+            modsuit.desc = "Собран в робототехнике. Защищает от вакуума и холода, когда надет.";
+            modsuit.s = shell != null ? shell.s : -1;
+            modsuit.kind = "clothing";
+            modsuit.slot = "suit";
+            modsuit.pressureProof = true;
+            modsuit.wclass = 4;
+            return modsuit;
+        }
+
+        public ItemDef MechDef()
+        {
+            if (mech != null) return mech;
+            ItemDef chassis = Content.ItemLike("/obj/item/mecha_parts/chassis/ripley");
+            mech = new ItemDef();
+            mech.type = "/obj/vehicle/sealed/mecha/ripley";
+            mech.name = "АПЛУ «Рипли»";
+            mech.desc = "Рабочий экзокостюм. Нажмите «Сесть», чтобы управлять. Герметичен.";
+            mech.s = chassis != null ? chassis.s : -1;
+            mech.kind = "mech";
+            mech.wclass = 6;
+            return mech;
+        }
+
+        public void EnterMech(CrewMember c, ItemEntity mechItem)
+        {
+            if (mechItem == null || mechItem.Def.kind != "mech" || c.BodySprite != null) return;
+            Destroy(mechItem);
+            c.BodySprite = "mech_ripley";
+        }
+
+        public void ExitMech(CrewMember c)
+        {
+            if (c.BodySprite != "mech_ripley") return;
+            c.BodySprite = null;
+            SpawnItem(MechDef(), c.Position, true);
+        }
+
+        public void RepairBorg(CrewMember borg)
+        {
+            borg.Integrity = 100f;
+            borg.Charge = Mathf.Max(borg.Charge, 50f);
+            borg.Brute = borg.Burn = 0f;
+            borg.Dead = false;
+        }
+
+        // ------------------------------------------------------------ cargo
+
+        void BuildCargoPacks()
+        {
+            CargoPacks.Add(new CargoPack { Name = "Металл (50 листов)", Cost = 800, Material = "iron", MaterialAmount = 100000 });
+            CargoPacks.Add(new CargoPack { Name = "Стекло (50 листов)", Cost = 600, Material = "glass", MaterialAmount = 100000 });
+            CargoPacks.Add(new CargoPack { Name = "Плазма (10 листов)", Cost = 1200, Material = "plasma", MaterialAmount = 20000 });
+            CargoPacks.Add(new CargoPack { Name = "Набор инструментов", Cost = 500, Items = new[] { "/obj/item/storage/toolbox/mechanical", "/obj/item/weldingtool", "/obj/item/multitool", "/obj/item/stack/cable_coil" } });
+            CargoPacks.Add(new CargoPack { Name = "Медикаменты", Cost = 700, Items = new[] { "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/ointment" } });
+            CargoPacks.Add(new CargoPack { Name = "Снаряжение СБ", Cost = 1500, Items = new[] { "/obj/item/restraints/handcuffs", "/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler" } });
+            CargoPacks.Add(new CargoPack { Name = "Скафандры (2)", Cost = 1600, Items = new[] { "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/tank/internals/oxygen" } });
+            CargoPacks.Add(new CargoPack { Name = "Батареи и детали", Cost = 900, Items = new[] { "/obj/item/stock_parts/cell/high", "/obj/item/stock_parts/cell/high", "/obj/item/mmi" } });
+        }
+
+        public string OrderCargo(CargoPack p, CrewMember who)
+        {
+            if (CargoBudget < p.Cost) return "Недостаточно средств на счёте карго.";
+            CargoBudget -= p.Cost;
+            deliveries.Add(new KeyValuePair<CargoPack, float>(p, 45f));
+            CrewMember qm = Crew.Find(c => c.Department == "supply" && !c.Dead && !c.IsPlayer);
+            if (qm != null) TransmitDept(qm, "Заказ «" + p.Name + "» принят, шаттл снабжения прибудет через минуту.");
+            return null;
+        }
+
+        public int PendingDeliveries { get { return deliveries.Count; } }
+
+        void Deliver(CargoPack p)
+        {
+            List<Int2> bay = Map.RoleSpots("cargo") ?? Map.Hallway;
+            Int2 cell = bay[rng.Next(bay.Count)];
+            Vector2 pos = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if (p.Material != null)
+            {
+                int have;
+                Silo.TryGetValue(p.Material, out have);
+                Silo[p.Material] = have + p.MaterialAmount;
+            }
+            if (p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
+            Announce("Карго: груз «" + p.Name + "» доставлен на склад снабжения.");
+        }
+
+        // ------------------------------------------------------------ command
+
+        public string SetAlert(AlertLevel level, CrewMember who)
+        {
+            if (who != null && !who.Access.Has(19) && (who.Job == null || !who.Job.head)) return "Нужен доступ глав отделов.";
+            Alert = level;
+            string text = level == AlertLevel.Green ? "Угроза устранена. Код ЗЕЛЁНЫЙ: обыск и арест только по ордеру."
+                        : level == AlertLevel.Blue ? "Код СИНИЙ: на станции возможна угроза. СБ может задерживать без ордера."
+                        : "Код КРАСНЫЙ: прямая угроза станции! Всем следовать указаниям СБ и командования.";
+            Announce(text + (who != null ? " (" + who.Name + ")" : ""));
+            return null;
+        }
+
+        public void PaySalaries()
+        {
+            foreach (CrewMember c in Crew)
+                if (!c.Dead && !c.IsSilicon) c.Credits += c.Job != null && c.Job.head ? 120 : 60;
+        }
+    }
+}

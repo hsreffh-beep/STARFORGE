@@ -1,0 +1,203 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public enum CrewActivity { Idle, Working, Eating, Resting, Wandering, Socializing, Listening, Duty, Order, Emergency, Mischief, Detained }
+
+    /// <summary>What a bot is doing right now (Barotrauma-style objective with stages).</summary>
+    public enum ObjKind
+    {
+        None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date
+    }
+
+    public class Objective
+    {
+        public ObjKind Kind;
+        public Int2 Goal;
+        public CrewMember Target;
+        public StationTask Task;
+        public Machine Machine;
+        public SecurityIncident Incident;
+        public float Timer;
+        public float Age;
+        public float Stuck;          // seconds without a path to the goal
+        public float Search;         // officers: time until the next camera / sensor check
+        public int Stage;
+        public string Text = "";
+        public bool FromOrder;
+        public CrewMember OrderedBy;
+        public string Mischief;
+    }
+
+    public class ItemEntity
+    {
+        public int Id;
+        public ItemDef Def;
+        public Vector2 Pos;
+        public CrewMember Holder;
+        public int Amount = 1;
+        public float Charge = 1000f;
+        public string Origin;   // department the item belongs to (for theft)
+    }
+
+    /// <summary>One person on the station: the player, a bot or a cyborg.</summary>
+    public class CrewMember
+    {
+        public int Id;
+        public CharacterProfile Profile;
+        public JobDef Job;
+        public Personality Traits;
+        public AccessSet Access;
+        public bool IsPlayer;
+        public bool IsSilicon;
+        public string BodySprite;   // cyborg / mech body instead of a composed human
+        public int Credits;
+
+        public Vector2 Position;
+        public Vector2 Velocity;
+        /// <summary>0 = south, 1 = north, 2 = east, 3 = west (DMI order).</summary>
+        public int Facing;
+
+        // Health (SS13 damage types). 100 total = critical, 200 = dead.
+        public float Brute, Burn, Oxy, Tox;
+        public bool Dead;
+        public float Stun;
+        public bool Cuffed;
+        public CrewMember EscortedBy;
+        public CrewMember LastAttacker;
+        public float LastAttackTime;
+        public float BrigTimer;
+        public float Integrity = 100f;   // silicons
+        public float Charge = 100f;      // silicons
+
+        public readonly ItemEntity[] Hands = new ItemEntity[2];
+        public int ActiveHand;
+        public readonly List<ItemEntity> Backpack = new List<ItemEntity>();
+        public readonly Dictionary<string, ItemEntity> Worn = new Dictionary<string, ItemEntity>();
+
+        // Needs, 0..100 (higher = more urgent).
+        public float Hunger;
+        public float Fatigue;
+        public float Boredom;
+        public float MoodBonus;
+
+        public readonly Dictionary<int, float> Opinion = new Dictionary<int, float>();
+        public readonly Dictionary<int, float> Romance = new Dictionary<int, float>();
+        public int PartnerId;
+        public readonly List<string> Memory = new List<string>();
+
+        public CrewActivity Activity = CrewActivity.Idle;
+        public string ActivityText = "";
+        public Objective Obj = new Objective();
+        public Objective Order;
+        public float StayTimer;
+        public bool Travelling;
+        public readonly List<Int2> Path = new List<Int2>();
+        public int PathIndex;
+        public float ThinkTimer;
+        public CrewMember Partner;
+        public int TalkStep;
+        public float TalkTimer;
+        public Conversation Talk;
+        public float RadioCooldown;
+        public float MischiefCooldown;
+
+        public string Bubble;
+        public float BubbleTimer;
+
+        public string Name { get { return Profile.name; } }
+        public string FirstName { get { return Profile.name.Split(' ')[0]; } }
+        public string JobName { get { return Job != null ? Job.name : "Без должности"; } }
+        public string Department { get { return Job != null ? Job.department : "civilian"; } }
+        public Int2 Cell { get { return new Int2(Mathf.FloorToInt(Position.x), Mathf.FloorToInt(Position.y)); } }
+        public float Damage { get { return Brute + Burn + Oxy + Tox; } }
+        public bool Critical { get { return !Dead && Damage >= 100f; } }
+        public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
+        public bool CanMove { get { return CanAct && EscortedBy == null; } }
+        public float Mood
+        {
+            get
+            {
+                float m = 60f - Hunger * 0.25f - Fatigue * 0.2f - Boredom * 0.15f - Damage * 0.3f + MoodBonus;
+                return Mathf.Clamp(m, 0f, 100f);
+            }
+        }
+
+        public ItemEntity HeldItem { get { return Hands[ActiveHand]; } }
+        public ItemEntity OtherHand { get { return Hands[1 - ActiveHand]; } }
+
+        public bool HasTool(string tool)
+        {
+            foreach (ItemEntity i in Hands) if (i != null && i.Def.tool == tool) return true;
+            foreach (ItemEntity i in Backpack) if (i.Def.tool == tool) return true;
+            return false;
+        }
+
+        public ItemEntity FindItem(System.Predicate<ItemDef> pred)
+        {
+            foreach (ItemEntity i in Hands) if (i != null && pred(i.Def)) return i;
+            foreach (ItemEntity i in Backpack) if (pred(i.Def)) return i;
+            return null;
+        }
+
+        public bool PressureProof
+        {
+            get
+            {
+                if (IsSilicon || BodySprite == "mech_ripley") return true;
+                ItemEntity suit, head;
+                Worn.TryGetValue("suit", out suit);
+                if (suit != null && suit.Def.type.StartsWith("/obj/item/mod/control")) return true;
+                Worn.TryGetValue("head", out head);
+                return suit != null && suit.Def.pressureProof && head != null && head.Def.pressureProof;
+            }
+        }
+
+        public float OpinionOf(CrewMember other)
+        {
+            float v;
+            return other != null && Opinion.TryGetValue(other.Id, out v) ? v : 0f;
+        }
+
+        public void ChangeOpinion(CrewMember other, float delta)
+        {
+            if (other == null || other == this) return;
+            Opinion[other.Id] = Mathf.Clamp(OpinionOf(other) + delta, -100f, 100f);
+        }
+
+        public float RomanceWith(CrewMember other)
+        {
+            float v;
+            return other != null && Romance.TryGetValue(other.Id, out v) ? v : 0f;
+        }
+
+        public void ChangeRomance(CrewMember other, float delta)
+        {
+            if (other == null || other == this) return;
+            Romance[other.Id] = Mathf.Clamp(RomanceWith(other) + delta, 0f, 100f);
+        }
+
+        public void Remember(string fact)
+        {
+            Memory.Add(fact);
+            if (Memory.Count > 12) Memory.RemoveAt(0);
+        }
+
+        public void SetFacing(Vector2 dir)
+        {
+            if (dir.sqrMagnitude < 0.0001f) return;
+            if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y)) Facing = dir.x > 0 ? 2 : 3;
+            else Facing = dir.y > 0 ? 1 : 0;
+        }
+
+        public void Heal(float amount)
+        {
+            float b = Mathf.Min(Brute, amount); Brute -= b; amount -= b;
+            float u = Mathf.Min(Burn, amount); Burn -= u; amount -= u;
+            float t = Mathf.Min(Tox, amount); Tox -= t; amount -= t;
+            Oxy = Mathf.Max(0f, Oxy - amount);
+        }
+    }
+}

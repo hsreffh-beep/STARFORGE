@@ -1,0 +1,103 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public class ChatMessage
+    {
+        public string Time;
+        public string Channel;
+        public Color Color;
+        public string Speaker;
+        public string Job;
+        public string Text;
+        public bool Local;
+        public bool System;
+    }
+
+    /// <summary>
+    /// Radio channels as in SS13 headsets: ";" general, ":e" engineering, ":s" security, ":m" medical,
+    /// ":n" (or ":r") science, ":u" supply, ":v" service, ":c" command. No prefix = say out loud.
+    /// </summary>
+    public class RadioSystem
+    {
+        public const int MaxLog = 200;
+        public readonly List<ChatMessage> Log = new List<ChatMessage>();
+        public event Action<ChatMessage> Received;
+
+        public static readonly Color GeneralColor = new Color(0.45f, 0.95f, 0.45f);
+        public static readonly Color LocalColor = new Color(0.90f, 0.92f, 0.95f);
+        public static readonly Color SystemColor = new Color(1f, 0.75f, 0.30f);
+
+        /// <summary>Splits a typed line into channel and text. Returns null channel for local speech.</summary>
+        public static string ParseChannel(string input, out string text, out Color color)
+        {
+            text = input.Trim();
+            color = LocalColor;
+            if (text.StartsWith(";"))
+            {
+                text = text.Substring(1).Trim();
+                color = GeneralColor;
+                return "Общий";
+            }
+            if (text.Length >= 2 && text[0] == ':')
+            {
+                string key = ":" + char.ToLowerInvariant(text[1]);
+                if (key == ":r") key = ":n";
+                foreach (DepartmentInfo d in CrewCatalog.Departments)
+                {
+                    if (d.RadioKey != key) continue;
+                    text = text.Substring(2).Trim();
+                    color = d.Color;
+                    return d.Channel;
+                }
+            }
+            return null;
+        }
+
+        public static string ChannelOf(string department, out Color color)
+        {
+            DepartmentInfo d = CrewCatalog.Department(department);
+            if (d.RadioKey == ";") { color = GeneralColor; return "Общий"; }
+            color = d.Color;
+            return d.Channel;
+        }
+
+        public void Post(ChatMessage m)
+        {
+            Log.Add(m);
+            if (Log.Count > MaxLog) Log.RemoveAt(0);
+            if (Received != null) Received(m);
+        }
+    }
+
+    [Serializable] class DialogueGroup { public string key; public string[] lines = new string[0]; }
+    [Serializable] class DialogueFile { public DialogueGroup[] groups = new DialogueGroup[0]; }
+
+    /// <summary>Line templates from Resources/Data/dialogue.json with {player}, {job}, {other}, {area}.</summary>
+    public class DialogueBank
+    {
+        readonly Dictionary<string, string[]> groups = new Dictionary<string, string[]>();
+
+        public static DialogueBank Load()
+        {
+            DialogueBank b = new DialogueBank();
+            TextAsset t = Resources.Load<TextAsset>("Data/dialogue");
+            if (t == null) return b;
+            DialogueFile f = JsonUtility.FromJson<DialogueFile>(t.text);
+            foreach (DialogueGroup g in f.groups) if (g != null && !string.IsNullOrEmpty(g.key)) b.groups[g.key] = g.lines;
+            return b;
+        }
+
+        public bool Has(string key) { return groups.ContainsKey(key); }
+
+        public string Pick(string key, System.Random rng, string player, string job, string other, string area)
+        {
+            string[] lines;
+            if (!groups.TryGetValue(key, out lines) || lines.Length == 0) return null;
+            string s = lines[rng.Next(lines.Length)];
+            return s.Replace("{player}", player ?? "").Replace("{job}", job ?? "").Replace("{other}", other ?? "").Replace("{area}", area ?? "станции");
+        }
+    }
+}

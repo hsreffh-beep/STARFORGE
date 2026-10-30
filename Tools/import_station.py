@@ -1,0 +1,642 @@
+"""Converts a BlueMoon/tgstation .dmm station map into STARFORGE station data.
+
+Usage:
+  python -E Tools/import_station.py <BlueMoon root> <map .dmm> <out dir> <station name>
+
+Output (out dir):
+  station.json   tiles, areas, objects, doors, spawn points (JsonUtility friendly)
+  atlas_N.png    sprite atlases (32 px cells, larger sprites packed on shelves)
+The output is generated from the user's own BlueMoon checkout: code AGPL v3, art CC BY-SA 3.0.
+"""
+import json, os, re, sys
+from collections import defaultdict
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dm_types import DMTypes
+import dmi as dmi_reader
+
+ROOT, MAP, OUT, STATION_NAME = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+os.makedirs(OUT, exist_ok=True)
+db = DMTypes.load(ROOT)
+print("types:", len(db.types))
+
+# ---------------------------------------------------------------- DMM parsing
+
+def split_top(s, sep):
+    parts, depth, cur, q = [], 0, [], None
+    for ch in s:
+        if q:
+            cur.append(ch)
+            if ch == q:
+                q = None
+            continue
+        if ch in "\"'":
+            q = ch
+        elif ch in "({[":
+            depth += 1
+        elif ch in ")}]":
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    if cur:
+        parts.append("".join(cur))
+    return parts
+
+
+def parse_dmm(path):
+    text = open(path, encoding="utf-8", errors="replace").read()
+    grid_at = text.find("\n(1,1,1)")
+    header, grid = text[:grid_at], text[grid_at:]
+    keys = {}
+    for m in re.finditer(r'^"(\w+)" = \((.*?)\)\n(?="|\n|$)', header, re.S | re.M):
+        objs = []
+        for item in split_top(m.group(2).replace("\n", " "), ","):
+            item = item.strip()
+            if not item:
+                continue
+            brace = item.find("{")
+            path = item if brace < 0 else item[:brace]
+            vars_ = {}
+            if brace >= 0:
+                for part in split_top(item[brace + 1:item.rfind("}")], ";"):
+                    if "=" in part:
+                        k, v = part.split("=", 1)
+                        vars_[k.strip()] = v.strip()
+            objs.append((path.strip(), vars_))
+        keys[m.group(1)] = objs
+    columns = {}
+    keylen = len(next(iter(keys)))
+    for m in re.finditer(r'\((\d+),1,1\) = \{"\n(.*?)\n"\}', grid, re.S):
+        columns[int(m.group(1))] = [row.strip() for row in m.group(2).split("\n")]
+    width = max(columns)
+    height = len(columns[1])
+    tiles = [[None] * height for _ in range(width)]
+    for x, rows in columns.items():
+        for i, key in enumerate(rows):
+            tiles[x - 1][height - 1 - i] = keys[key[:keylen]]
+    return width, height, tiles
+
+
+W, H, TILES = parse_dmm(MAP)
+print("map", W, "x", H)
+
+# Rooms that DM loads from templates at round start (landmark → template file, bottom-left at the landmark).
+STATION_ROOMS = {
+    "/obj/effect/landmark/stationroom/box/engine": "_maps/RandomRuins/StationRuins/Box/Engine/engine_sm.dmm",
+    "/obj/effect/landmark/stationroom/box/cargo_shuttle_shuttters": "modular_bluemoon/_maps/RandomRuins/StationRuins/maint/box/cargo_shuttle_shuttters/good.dmm",
+}
+
+
+def stamp_rooms():
+    marks = [(x, y, p) for x in range(W) for y in range(H) for p, _ in TILES[x][y] if p in STATION_ROOMS]
+    for lx, ly, mark in marks:
+        tw, th, tt = parse_dmm(os.path.join(ROOT, STATION_ROOMS[mark]))
+        for tx in range(tw):
+            for ty in range(th):
+                x, y = lx + tx, ly + ty
+                if not (0 <= x < W and 0 <= y < H):
+                    continue
+                base = [o for o in TILES[x][y] if o[0] != mark]
+                new = [o for o in tt[tx][ty] if not o[0].startswith("/turf") and not o[0].startswith("/area")]
+                turf = next((o for o in tt[tx][ty] if o[0].startswith("/turf")), None)
+                area = next((o for o in tt[tx][ty] if o[0].startswith("/area")), None)
+                if turf is None or turf[0] == "/turf/template_noop":
+                    turf = next((o for o in base if o[0].startswith("/turf")), turf)
+                if area is None or area[0] == "/area/template_noop":
+                    area = next((o for o in base if o[0].startswith("/area")), area)
+                keep = [o for o in base if not o[0].startswith("/turf") and not o[0].startswith("/area")]
+                TILES[x][y] = keep + new + [o for o in (turf, area) if o is not None]
+        print("station room:", mark.split("/")[-1], "->", STATION_ROOMS[mark].split("/")[-1], tw, "x", th, "at", lx, ly)
+
+
+stamp_rooms()
+
+
+def expand_spawners(objs):
+    """Structure spawners (windows) create their spawn_list at round start in DM; do it here."""
+    out = []
+    for p, ov in objs:
+        if p.startswith("/obj/effect/spawner/structure"):
+            for t in re.findall(r'/[\w/]+', db.var(p, "spawn_list") or ""):
+                if "firedoor" not in t:
+                    out.append((t, dict(ov)))
+            continue
+        out.append((p, ov))
+    return out
+
+
+expanded = 0
+for _x in range(W):
+    for _y in range(H):
+        before = len(TILES[_x][_y])
+        TILES[_x][_y] = expand_spawners(TILES[_x][_y])
+        expanded += len(TILES[_x][_y]) != before
+print("expanded spawner tiles:", expanded)
+
+# ---------------------------------------------------------------- sprites
+
+DIR_INDEX = {2: 0, 1: 1, 4: 2, 8: 3, 6: 4, 10: 5, 5: 6, 9: 7}
+_dmi_cache = {}
+
+
+def load_dmi(icon):
+    if icon in _dmi_cache:
+        return _dmi_cache[icon]
+    path = os.path.join(ROOT, icon)
+    res = None
+    if os.path.isfile(path):
+        try:
+            im, w, h, states = dmi_reader.read_meta(path)
+            res = (im.convert("RGBA"), w, h, {s["name"]: s for s in states})
+        except Exception as e:
+            print("bad dmi", icon, e)
+    _dmi_cache[icon] = res
+    return res
+
+
+def frame_of(icon, state, direction=2):
+    d = load_dmi(icon)
+    if d is None:
+        return None
+    im, w, h, states = d
+    s = states.get(state)
+    if s is None:
+        return None
+    di = DIR_INDEX.get(direction, 0)
+    if di >= s["dirs"]:
+        di = 0
+    return dmi_reader.frame(im, w, h, s["index"] + di)
+
+
+def has_state(icon, state):
+    d = load_dmi(icon)
+    return d is not None and state in d[3]
+
+
+class Atlas:
+    """Packs sprites into 2048² sheets: 32×32 cells first, bigger sprites on shelves."""
+    SIZE = 2048
+
+    def __init__(self):
+        self.sheets = []
+        self.sprites = []          # (sheet, x, y, w, h)
+        self.index = {}
+        self.cursor = None
+
+    def _new_sheet(self):
+        self.sheets.append(Image.new("RGBA", (self.SIZE, self.SIZE)))
+        self.cursor = [0, 0, 0]   # x, y, shelf height
+
+    def add(self, key, image):
+        if key in self.index:
+            return self.index[key]
+        if image is None:
+            self.index[key] = -1
+            return -1
+        bbox = image.getbbox()
+        if bbox is None:
+            self.index[key] = -1
+            return -1
+        w, h = image.size
+        if not self.sheets:
+            self._new_sheet()
+        x, y, shelf = self.cursor
+        if x + w > self.SIZE:
+            x, y, shelf = 0, y + shelf, 0
+        if y + h > self.SIZE:
+            self._new_sheet()
+            x, y, shelf = 0, 0, 0
+        self.sheets[-1].paste(image, (x, y))
+        sid = len(self.sprites)
+        self.sprites.append((len(self.sheets) - 1, x, y, w, h))
+        self.cursor = [x + w, y, max(shelf, h)]
+        self.index[key] = sid
+        return sid
+
+
+ATLAS = Atlas()
+
+# ---------------------------------------------------------------- helpers
+
+def s_(raw):
+    return db.string(raw) if raw is not None else None
+
+
+def var(t, name, overrides=None, default=None):
+    if overrides and name in overrides:
+        return overrides[name]
+    return db.var(t, name, default)
+
+
+def icon_of(t, ov):
+    return s_(var(t, "icon", ov))
+
+
+def state_of(t, ov):
+    v = var(t, "icon_state", ov)
+    return s_(v) if v is not None else ""
+
+
+def num(t, name, ov, default=0.0):
+    return db.number(var(t, name, ov), default)
+
+
+SMOOTH_CORNERS = ((1, (0, 1), (-1, 0), (-1, 1), "n", "w", "nw"),
+                  (2, (0, 1), (1, 0), (1, 1), "n", "e", "ne"),
+                  (3, (0, -1), (-1, 0), (-1, -1), "s", "w", "sw"),
+                  (4, (0, -1), (1, 0), (1, -1), "s", "e", "se"))
+
+
+def smooth_image(icon, connected):
+    """connected(dx, dy) -> bool. Builds the corner-smoothed tile from the 1-i..4-f states."""
+    out = None
+    for corner, v, h, d, vn, hn, dn in SMOOTH_CORNERS:
+        cv, ch, cd = connected(*v), connected(*h), connected(*d)
+        if cv and ch:
+            suffix = "f" if cd else dn
+        elif cv:
+            suffix = vn
+        elif ch:
+            suffix = hn
+        else:
+            suffix = "i"
+        img = frame_of(icon, "%d-%s" % (corner, suffix))
+        if img is None:
+            return None
+        out = img.copy() if out is None else Image.alpha_composite(out, img)
+    return out
+
+
+def tint(img, color, alpha):
+    r = g = b = 255
+    if color and re.match(r'^#[0-9a-fA-F]{6}', color):
+        r, g, b = int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16)
+    out = img.copy()
+    px = out.load()
+    for yy in range(out.height):
+        for xx in range(out.width):
+            pr, pg, pb, pa = px[xx, yy]
+            if pa:
+                px[xx, yy] = (pr * r // 255, pg * g // 255, pb * b // 255, int(pa * alpha / 255))
+    return out
+
+
+def can_smooth(icon):
+    return icon is not None and has_state(icon, "1-i") and has_state(icon, "4-f")
+
+
+# ---------------------------------------------------------------- classification
+
+DEPARTMENTS = [
+    ("security", ("/area/security", "/area/brig", "/area/prison", "/area/ai_monitored/security")),
+    ("command", ("/area/bridge", "/area/crew_quarters/heads", "/area/command", "/area/teleporter", "/area/ai_monitored/turret_protected", "/area/ai_monitored/command", "/area/ai_monitored/storage/eva", "/area/tcommsat")),
+    ("robotics", ("/area/science/robotics", "/area/science/mechbay", "/area/assembly")),
+    ("science", ("/area/science", "/area/toxins", "/area/research")),
+    ("medical", ("/area/medical",)),
+    ("engineering", ("/area/engine", "/area/engineering", "/area/construction", "/area/storage/tech", "/area/solar", "/area/maintenance/solars")),
+    ("supply", ("/area/cargo", "/area/quartermaster", "/area/mining")),
+    ("service", ("/area/service", "/area/crew_quarters/kitchen", "/area/crew_quarters/bar", "/area/hydroponics", "/area/janitor", "/area/chapel", "/area/library", "/area/crew_quarters/theatre", "/area/crew_quarters/cafeteria", "/area/service", "/area/lawoffice")),
+    ("living", ("/area/crew_quarters", "/area/commons", "/area/holodeck")),
+    ("maintenance", ("/area/maintenance",)),
+    ("hallway", ("/area/hallway", "/area/storage", "/area/gateway", "/area/hydroponics/garden", "/area/router")),
+    ("space", ("/area/space", "/area/shuttle", "/area/mine", "/area/lavaland")),
+]
+ROLES = [("kitchen", "/area/crew_quarters/kitchen"), ("bar", "/area/crew_quarters/bar"), ("cafeteria", "/area/crew_quarters/cafeteria"),
+         ("kitchen", "/area/service/kitchen"), ("bar", "/area/service/bar"), ("cafeteria", "/area/service/cafeteria"),
+         ("dorms", "/area/crew_quarters/dorms"), ("dorms", "/area/commons/dorms"), ("toilet", "/area/commons/toilet"),
+         ("fitness", "/area/commons/fitness"), ("park", "/area/service/park"),
+         ("brig", "/area/security/brig"), ("arrivals", "/area/hallway/secondary/entry"), ("bridge", "/area/command/bridge"),
+         ("hydroponics", "/area/service/hydroponics"), ("medbay", "/area/medical/medbay"), ("rnd", "/area/science/research"),
+         ("robotics", "/area/science/robotics"), ("cargo", "/area/cargo/storage"), ("engine", "/area/engineering/main"),
+         ("security_office", "/area/security/office")]
+
+
+def department(area):
+    for dept, prefixes in DEPARTMENTS:
+        if any(area == p or area.startswith(p + "/") for p in prefixes):
+            return dept
+    return "other"
+
+
+def role(area):
+    for r, p in ROLES:
+        if area == p or area.startswith(p + "/"):
+            return r
+    return ""
+
+
+SKIP_PREFIXES = ("/obj/structure/cable", "/obj/machinery/atmospherics/pipe", "/obj/structure/disposalpipe",
+                 "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark", "/obj/machinery/door/firedoor",
+                 "/obj/effect/baseturf_helper", "/obj/machinery/navbeacon", "/obj/docking_port",
+                 "/mob/", "/obj/machinery/atmospherics/components/unary/portables_connector")
+DECAL_PREFIXES = ("/obj/effect/turf_decal", "/obj/effect/decal")
+
+
+def access_list(t, ov):
+    out = []
+    for name in ("req_access_txt", "req_one_access_txt"):
+        raw = s_(var(t, name, ov))
+        if raw and raw != "0":
+            nums = [int(x) for x in re.findall(r'\d+', raw) if int(x) > 0]
+            out.append(nums)
+        else:
+            out.append([])
+    return out
+
+
+def layer_of(t, ov):
+    return num(t, "layer", ov, 3.0)
+
+
+def object_sprite(t, ov, direction):
+    icon, state = icon_of(t, ov), state_of(t, ov)
+    if not icon:
+        return -1, 32, 32
+    key = (icon, state, direction, t)
+    img = frame_of(icon, state, direction)
+    if img is None and state:
+        img = frame_of(icon, "", direction)
+    if img is None:
+        return -1, 32, 32
+    color = s_(var(t, "color", ov))
+    alpha = num(t, "alpha", ov, 255)
+    if (color and re.match(r'^#[0-9a-fA-F]{6}', color)) or alpha < 255:
+        img = tint(img, color, alpha)
+        key = key + (color, alpha)
+    # Computer screens and keyboards are overlays in DM.
+    if t.startswith("/obj/machinery/computer"):
+        for v in ("icon_keyboard", "icon_screen"):
+            ov_state = s_(var(t, v, ov))
+            if ov_state:
+                o = frame_of(icon, ov_state, direction)
+                if o is not None and o.size == img.size:
+                    img = Image.alpha_composite(img.copy(), o)
+    return ATLAS.add(key, img), img.size[0], img.size[1]
+
+
+# ---------------------------------------------------------------- conversion
+
+def bbox():
+    xs, ys = [], []
+    for x in range(W):
+        for y in range(H):
+            objs = TILES[x][y]
+            turf = next((p for p, _ in objs if p.startswith("/turf")), "")
+            if not turf.startswith("/turf/open/space") or any(p.startswith("/obj/structure/lattice") for p, _ in objs):
+                xs.append(x)
+                ys.append(y)
+    m = 3
+    return max(0, min(xs) - m), max(0, min(ys) - m), min(W - 1, max(xs) + m), min(H - 1, max(ys) + m)
+
+
+X0, Y0, X1, Y1 = bbox()
+OW, OH = X1 - X0 + 1, Y1 - Y0 + 1
+print("cropped to", OW, "x", OH, "offset", X0, Y0)
+
+
+def tile(x, y):
+    if 0 <= x < W and 0 <= y < H:
+        return TILES[x][y]
+    return []
+
+
+def turf_of(x, y):
+    for p, ov in tile(x, y):
+        if p.startswith("/turf"):
+            return p, ov
+    return "/turf/open/space", {}
+
+
+def smooth_group(t, icon):
+    if t.startswith("/turf/closed/wall") or t.startswith("/obj/structure/falsewall"):
+        return "wall"
+    if t.startswith("/obj/structure/window") and "fulltile" in t:
+        return "window"
+    return icon
+
+
+def groups_at(x, y):
+    g = set()
+    for p, ov in tile(x, y):
+        if p.startswith("/area"):
+            continue
+        icon = icon_of(p, ov)
+        if can_smooth(icon) or p.startswith("/turf/closed/wall"):
+            g.add(smooth_group(p, icon))
+        if p.startswith("/turf/closed/wall"):
+            g.add("window")  # fulltile windows connect to walls
+    return g
+
+
+MACHINES = [
+    ("rnd_console", "/obj/machinery/computer/rdconsole"), ("rd_server", "/obj/machinery/rnd/server"),
+    ("protolathe", "/obj/machinery/rnd/production/protolathe"), ("imprinter", "/obj/machinery/rnd/production/circuit_imprinter"),
+    ("analyzer", "/obj/machinery/rnd/destructive_analyzer"), ("autolathe", "/obj/machinery/autolathe"),
+    ("mechfab", "/obj/machinery/mecha_part_fabricator"), ("security_records", "/obj/machinery/computer/secure_data"),
+    ("security_records", "/obj/machinery/computer/records/security"), ("crew_monitor", "/obj/machinery/computer/crew"),
+    ("med_records", "/obj/machinery/computer/med_data"), ("cargo", "/obj/machinery/computer/cargo"),
+    ("comms", "/obj/machinery/computer/communications"), ("id_console", "/obj/machinery/computer/card"),
+    ("robotics", "/obj/machinery/computer/robotics"), ("mech_console", "/obj/machinery/computer/mecha"),
+    ("power_monitor", "/obj/machinery/computer/monitor"), ("atmos_console", "/obj/machinery/computer/atmos_control"),
+    ("camera_console", "/obj/machinery/computer/security"), ("apc", "/obj/machinery/power/apc"), ("smes", "/obj/machinery/power/smes"),
+    ("supermatter", "/obj/machinery/power/supermatter_crystal"), ("emitter", "/obj/machinery/power/emitter"),
+    ("generator", "/obj/machinery/power/port_gen"), ("solar", "/obj/machinery/power/solar"),
+    ("vent", "/obj/machinery/atmospherics/components/unary/vent_pump"), ("scrubber", "/obj/machinery/atmospherics/components/unary/vent_scrubber"),
+    ("air_alarm", "/obj/machinery/airalarm"), ("fire_alarm", "/obj/machinery/firealarm"),
+    ("canister", "/obj/machinery/portable_atmospherics/canister"), ("vending", "/obj/machinery/vending"),
+    ("recharge_station", "/obj/machinery/recharge_station"), ("mech_bay", "/obj/machinery/mech_bay_recharge_port"),
+    ("cell_charger", "/obj/machinery/cell_charger"), ("recharger", "/obj/machinery/recharger"),
+    ("camera", "/obj/machinery/camera"), ("sleeper", "/obj/machinery/sleeper"), ("cryo", "/obj/machinery/atmospherics/components/unary/cryo_cell"),
+    ("chem_dispenser", "/obj/machinery/chem_dispenser"), ("microwave", "/obj/machinery/microwave"), ("grill", "/obj/machinery/grill"),
+    ("hydro_tray", "/obj/machinery/hydroponics"), ("ore_silo", "/obj/machinery/ore_silo"), ("holopad", "/obj/machinery/holopad"),
+    ("teleporter", "/obj/machinery/teleport"), ("gravity", "/obj/machinery/gravity_generator"), ("light_switch", "/obj/machinery/light_switch"),
+    ("closet", "/obj/structure/closet"), ("rack", "/obj/structure/rack"),
+]
+
+
+def machine_class(p):
+    for cls, prefix in MACHINES:
+        if p == prefix or p.startswith(prefix + "/"):
+            return cls
+    return None
+
+
+def resolve_string(raw, depth=0):
+    if raw is None or depth > 6:
+        return None
+    s = s_(raw)
+    if s is not None:
+        return s
+    return resolve_string(db.defines.get(raw.strip()), depth + 1)
+
+
+def light_of(p, ov):
+    if p.startswith("/obj/machinery/light") and not p.startswith(("/obj/machinery/light_switch", "/obj/machinery/light/built")):
+        rng = num(p, "brightness", ov, 6)
+        color = resolve_string(var(p, "bulb_colour", ov)) or "#ffffff"
+        return {"range": rng, "color": color, "power": num(p, "bulb_power", ov, 1), "fixture": True}
+    rng = num(p, "light_range", ov, 0)
+    if rng and rng > 0:
+        color = resolve_string(var(p, "light_color", ov)) or "#ffffff"
+        return {"range": rng, "color": color, "power": num(p, "light_power", ov, 1), "fixture": False}
+    return None
+
+
+items, machines, lights = [], [], []
+turf_kind = [0] * (OW * OH)
+turf_sprite = [-1] * (OW * OH)
+area_index = [0] * (OW * OH)
+areas, area_ids = [], {}
+objects, doors, spawns, latejoin = [], [], [], []
+TURF_SPACE, TURF_FLOOR, TURF_WALL = 0, 1, 2
+
+for x in range(X0, X1 + 1):
+    for y in range(Y0, Y1 + 1):
+        i = (x - X0) + (y - Y0) * OW
+        objs = tile(x, y)
+        t, tov = turf_of(x, y)
+        area = next((p for p, _ in objs if p.startswith("/area")), "/area/space")
+        if area not in area_ids:
+            area_ids[area] = len(areas)
+            areas.append({"path": area, "name": s_(db.var(area, "name")) or area.split("/")[-1],
+                          "department": department(area), "role": role(area)})
+        area_index[i] = area_ids[area]
+
+        if t.startswith("/turf/open/space"):
+            turf_kind[i] = TURF_SPACE
+        else:
+            turf_kind[i] = TURF_WALL if t.startswith("/turf/closed") else TURF_FLOOR
+            icon, state = icon_of(t, tov), state_of(t, tov)
+            img = None
+            if can_smooth(icon):
+                grp = smooth_group(t, icon)
+                img = smooth_image(icon, lambda dx, dy: grp in groups_at(x + dx, y + dy))
+                key = ("smooth", icon, tuple(grp in groups_at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+            else:
+                key = (icon, state, num(t, "dir", tov, 2))
+            if img is None:
+                img = frame_of(icon, state, int(num(t, "dir", tov, 2))) if icon else None
+                key = (icon, state, num(t, "dir", tov, 2))
+            turf_sprite[i] = ATLAS.add(key, img)
+
+        for p, ov in objs:
+            if p.startswith("/turf") or p.startswith("/area"):
+                continue
+            if p.startswith("/obj/effect/landmark/start"):
+                job = s_(db.var(p, "name")) or p.split("/")[-1]
+                spawns.append({"job": job, "x": x - X0, "y": y - Y0})
+                continue
+            if p.startswith("/obj/effect/landmark/latejoin") or p.startswith("/obj/effect/landmark/start/new_player"):
+                latejoin.append({"x": x - X0, "y": y - Y0})
+                continue
+            if p.startswith(SKIP_PREFIXES):
+                continue
+            if p.startswith("/obj/effect") and not p.startswith(DECAL_PREFIXES):
+                continue
+            direction = int(num(p, "dir", ov, 2))
+            px, py = num(p, "pixel_x", ov, 0), num(p, "pixel_y", ov, 0)
+            name = s_(var(p, "name", ov)) or p.split("/")[-1]
+            if p.startswith("/obj/machinery/door/airlock") or p.startswith("/obj/machinery/door/window"):
+                icon = icon_of(p, ov)
+                windoor = p.startswith("/obj/machinery/door/window")
+                glass = num(p, "glass", ov, 0) > 0 or "glass" in p
+                if windoor:
+                    st = state_of(p, ov) or "left"
+                    closed = frame_of(icon, st, direction)
+                    opened = frame_of(icon, st + "open", direction)
+                else:
+                    closed = frame_of(icon, "closed")
+                    opened = frame_of(icon, "open")
+                    if closed is not None and not glass:
+                        fill = frame_of(icon, "fill_closed")
+                        if fill is not None:
+                            closed = Image.alpha_composite(closed.copy(), fill)
+                acc = access_list(p, ov)
+                doors.append({"x": x - X0, "y": y - Y0, "name": name, "type": p,
+                              "closed": ATLAS.add(("door", icon, "closed", glass, direction, windoor), closed),
+                              "open": ATLAS.add(("door", icon, "open", direction, windoor), opened),
+                              "access": acc[0], "oneAccess": acc[1], "windoor": windoor, "dir": direction})
+                continue
+            if p.startswith("/obj/machinery/door/password"):
+                continue
+            if p.startswith("/obj/item"):
+                items.append({"type": p, "x": x - X0, "y": y - Y0, "px": px, "py": py, "dir": direction})
+                continue
+            light = light_of(p, ov)
+            if light:
+                light.update({"x": x - X0, "y": y - Y0, "dir": direction})
+                lights.append(light)
+            icon = icon_of(p, ov)
+            if p.startswith(DECAL_PREFIXES):
+                sid, w, h = object_sprite(p, ov, direction)
+                if sid >= 0:
+                    objects.append({"x": x - X0, "y": y - Y0, "s": sid, "px": px, "py": py, "layer": min(2.4, num(p, "layer", ov, 2.03)), "dense": False,
+                                    "kind": "decal", "type": p, "name": name})
+                continue
+            if can_smooth(icon):
+                grp = smooth_group(p, icon)
+                img = smooth_image(icon, lambda dx, dy: grp in groups_at(x + dx, y + dy))
+                key = ("smooth", icon, p, tuple(grp in groups_at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+                sid = ATLAS.add(key, img) if img is not None else object_sprite(p, ov, direction)[0]
+            else:
+                sid = object_sprite(p, ov, direction)[0]
+            if sid < 0:
+                continue
+            dense = num(p, "density", ov, 0) > 0
+            kind = "object"
+            if p.startswith("/obj/machinery/door/poddoor"):
+                kind = "blastdoor"
+                dense = True
+            elif p.startswith("/obj/structure/plasticflaps"):
+                kind = "flaps"
+                dense = False
+            elif p.startswith("/obj/structure/window"):
+                kind = "window"
+                dense = "fulltile" in p
+            elif p.startswith("/obj/structure/grille"):
+                kind = "grille"
+            elif p.startswith("/obj/item"):
+                kind = "item"
+                dense = False
+            elif p.startswith("/obj/machinery/computer"):
+                kind = "computer"
+            elif p.startswith("/obj/machinery"):
+                kind = "machine"
+            elif p.startswith("/obj/structure/table"):
+                kind = "table"
+            elif p.startswith("/obj/structure/chair") or p.startswith("/obj/structure/bed"):
+                kind = "seat"
+            elif p.startswith("/obj/structure/lattice"):
+                kind = "lattice"
+            objects.append({"x": x - X0, "y": y - Y0, "s": sid, "px": px, "py": py, "layer": layer_of(p, ov),
+                            "dense": dense, "kind": kind, "type": p, "name": name, "dir": direction})
+            cls = machine_class(p)
+            if cls:
+                machines.append({"x": x - X0, "y": y - Y0, "cls": cls, "type": p, "name": name, "obj": len(objects) - 1,
+                                 "dept": s_(var(p, "department_tag", ov)) or ""})
+
+missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
+print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
+      "spawns", len(spawns), "sprites", len(ATLAS.sprites), "sheets", len(ATLAS.sheets), "turfs without sprite", missing_turfs)
+
+for n, sheet in enumerate(ATLAS.sheets):
+    sheet.save(os.path.join(OUT, "atlas_%d.png" % n))
+
+data = {
+    "version": 1,
+    "name": STATION_NAME,
+    "source": os.path.relpath(MAP, ROOT).replace("\\", "/"),
+    "width": OW, "height": OH,
+    "turfKind": turf_kind, "turfSprite": turf_sprite, "area": area_index,
+    "areas": areas,
+    "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
+    "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
+    "items": items, "machines": machines, "lights": lights,
+}
+with open(os.path.join(OUT, "station.json"), "w", encoding="utf-8") as f:
+    json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+print("done:", os.path.join(OUT, "station.json"))

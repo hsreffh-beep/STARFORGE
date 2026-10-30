@@ -1,0 +1,121 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    [Serializable] public class StationArea { public string path; public string name; public string department; public string role; }
+    [Serializable] public class StationSprite { public int sheet; public int x; public int y; public int w; public int h; }
+    [Serializable] public class StationPoint { public int x; public int y; }
+    [Serializable] public class StationSpawn { public string job; public int x; public int y; }
+    [Serializable] public class StationItemSpawn { public string type; public int x; public int y; public float px; public float py; public int dir; }
+    [Serializable] public class StationMachine { public int x; public int y; public string cls; public string type; public string name; public int obj; public string dept; }
+    [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
+
+    [Serializable]
+    public class StationObject
+    {
+        public int x;
+        public int y;
+        public int s;
+        public float px;
+        public float py;
+        public float layer;
+        public bool dense;
+        public string kind;
+        public string type;
+        public string name;
+        public int dir;
+    }
+
+    [Serializable]
+    public class StationDoor
+    {
+        public int x;
+        public int y;
+        public string name;
+        public string type;
+        public int closed;
+        public int open;
+        public int[] access = new int[0];
+        public int[] oneAccess = new int[0];
+        public bool windoor;
+        public int dir;
+    }
+
+    /// <summary>Station converted from a BlueMoon map by Tools/import_station.py.</summary>
+    [Serializable]
+    public class StationFile
+    {
+        public int version;
+        public string name;
+        public string source;
+        public int width;
+        public int height;
+        public int[] turfKind = new int[0];
+        public int[] turfSprite = new int[0];
+        public int[] area = new int[0];
+        public StationArea[] areas = new StationArea[0];
+        public StationSprite[] sprites = new StationSprite[0];
+        public StationObject[] objects = new StationObject[0];
+        public StationDoor[] doors = new StationDoor[0];
+        public StationSpawn[] spawns = new StationSpawn[0];
+        public StationPoint[] latejoin = new StationPoint[0];
+        public StationItemSpawn[] items = new StationItemSpawn[0];
+        public StationMachine[] machines = new StationMachine[0];
+        public StationLight[] lights = new StationLight[0];
+
+        public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
+
+        public static StationFile Load(string stationId)
+        {
+            TextAsset text = Resources.Load<TextAsset>("Stations/" + stationId + "/station");
+            if (text == null) throw new Exception("Нет данных станции Resources/Stations/" + stationId + "/station.json. Запустите Tools/import_station.py.");
+            StationFile f = JsonUtility.FromJson<StationFile>(text.text);
+            int n = f.width * f.height;
+            if (f.turfKind.Length != n || f.turfSprite.Length != n || f.area.Length != n)
+                throw new Exception("Повреждены данные станции " + stationId);
+            return f;
+        }
+    }
+
+    /// <summary>Sprites of a converted station, cut from its atlas sheets on demand.</summary>
+    public class StationAtlas
+    {
+        readonly StationFile file;
+        readonly Texture2D[] sheets;
+        readonly Dictionary<int, Sprite> cache = new Dictionary<int, Sprite>();
+
+        public StationAtlas(StationFile file, string stationId)
+        {
+            this.file = file;
+            List<Texture2D> list = new List<Texture2D>();
+            for (int i = 0; ; i++)
+            {
+                Texture2D t = Resources.Load<Texture2D>("Stations/" + stationId + "/atlas_" + i);
+                if (t == null) break;
+                t.filterMode = FilterMode.Point;
+                t.wrapMode = TextureWrapMode.Clamp;
+                list.Add(t);
+            }
+            sheets = list.ToArray();
+        }
+
+        public int SheetCount { get { return sheets.Length; } }
+        public Texture2D Sheet(int i) { return sheets[i]; }
+
+        public bool Valid(int id) { return id >= 0 && id < file.sprites.Length && file.sprites[id].sheet < sheets.Length; }
+        public StationSprite Rect(int id) { return file.sprites[id]; }
+
+        public Sprite Get(int id)
+        {
+            if (!Valid(id)) return null;
+            Sprite s;
+            if (cache.TryGetValue(id, out s)) return s;
+            StationSprite r = file.sprites[id];
+            s = Sprite.Create(sheets[r.sheet], new Rect(r.x, r.y, r.w, r.h), Vector2.zero, 32f, 0, SpriteMeshType.FullRect);
+            cache[id] = s;
+            return s;
+        }
+    }
+}

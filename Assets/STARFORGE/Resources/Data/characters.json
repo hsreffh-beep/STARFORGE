@@ -1,0 +1,1993 @@
+{
+ "species": [
+  {
+   "id": "human",
+   "name": "Человек",
+   "greyscale": true
+  },
+  {
+   "id": "lizard",
+   "name": "Ящер",
+   "greyscale": true
+  },
+  {
+   "id": "moth",
+   "name": "Мотылёк",
+   "greyscale": true
+  }
+ ],
+ "hair": [
+  {
+   "id": "hair_thick_(curly)",
+   "name": "Thick (Curly)",
+   "sprite": "hair_hair_thick_(curly)"
+  },
+  {
+   "id": "hair_thick_(long)",
+   "name": "Thick (Long)",
+   "sprite": "hair_hair_thick_(long)"
+  },
+  {
+   "id": "hair_thick_(long alt)",
+   "name": "Thick (Long Alt)",
+   "sprite": "hair_hair_thick_(long alt)"
+  },
+  {
+   "id": "hair_thick_(short)",
+   "name": "Thick (Short)",
+   "sprite": "hair_hair_thick_(short)"
+  },
+  {
+   "id": "hair_adhara",
+   "name": "Adhara",
+   "sprite": "hair_hair_adhara"
+  },
+  {
+   "id": "hair_africanpigtails",
+   "name": "African Pig Tails",
+   "sprite": "hair_hair_africanpigtails"
+  },
+  {
+   "id": "hair_afro",
+   "name": "Afro",
+   "sprite": "hair_hair_afro"
+  },
+  {
+   "id": "hair_afro2",
+   "name": "Afro 2",
+   "sprite": "hair_hair_afro2"
+  },
+  {
+   "id": "hair_afro2alt",
+   "name": "Afro 2 (Alt)",
+   "sprite": "hair_hair_afro2alt"
+  },
+  {
+   "id": "hair_bigafro",
+   "name": "Afro (Large)",
+   "sprite": "hair_hair_bigafro"
+  },
+  {
+   "id": "hair_afropuffdouble",
+   "name": "Afropuff (Double)",
+   "sprite": "hair_hair_afropuffdouble"
+  },
+  {
+   "id": "hair_afropuffleft",
+   "name": "Afropuff (Left)",
+   "sprite": "hair_hair_afropuffleft"
+  },
+  {
+   "id": "hair_afropuffright",
+   "name": "Afropuff (Right)",
+   "sprite": "hair_hair_afropuffright"
+  },
+  {
+   "id": "hair_amazon",
+   "name": "Amazon",
+   "sprite": "hair_hair_amazon"
+  },
+  {
+   "id": "hair_anita",
+   "name": "Anita",
+   "sprite": "hair_hair_anita"
+  },
+  {
+   "id": "hair_antenna",
+   "name": "Ahoge",
+   "sprite": "hair_hair_antenna"
+  },
+  {
+   "id": "hair_astolfo",
+   "name": "Astolfo",
+   "sprite": "hair_hair_astolfo"
+  },
+  {
+   "id": "hair_aviancrest",
+   "name": "Avian Crest",
+   "sprite": "hair_hair_aviancrest"
+  },
+  {
+   "id": "hair_b_alt",
+   "name": "Bee",
+   "sprite": "hair_hair_b_alt"
+  },
+  {
+   "id": "bald",
+   "name": "Bald",
+   "sprite": "hair_bald"
+  },
+  {
+   "id": "hair_baldfade",
+   "name": "Fade (Bald)",
+   "sprite": "hair_hair_baldfade"
+  },
+  {
+   "id": "hair_e",
+   "name": "Balding Hair",
+   "sprite": "hair_hair_e"
+  },
+  {
+   "id": "hair_shortbangs",
+   "name": "Short Bangs",
+   "sprite": "hair_hair_shortbangs"
+  },
+  {
+   "id": "hair_baum",
+   "name": "Baum",
+   "sprite": "hair_hair_baum"
+  },
+  {
+   "id": "hair_bedhead",
+   "name": "Bedhead",
+   "sprite": "hair_hair_bedhead"
+  },
+  {
+   "id": "hair_bedheadv2",
+   "name": "Bedhead 2",
+   "sprite": "hair_hair_bedheadv2"
+  },
+  {
+   "id": "hair_bedheadv3",
+   "name": "Bedhead 3",
+   "sprite": "hair_hair_bedheadv3"
+  },
+  {
+   "id": "hair_long_bedhead",
+   "name": "Bedhead (Long)",
+   "sprite": "hair_hair_long_bedhead"
+  },
+  {
+   "id": "hair_longer_bedhead",
+   "name": "Bedhead (Longer)",
+   "sprite": "hair_hair_longer_bedhead"
+  },
+  {
+   "id": "hair_short_bedhead",
+   "name": "Bedhead (short)",
+   "sprite": "hair_hair_short_bedhead"
+  },
+  {
+   "id": "hair_beehive",
+   "name": "Beehive",
+   "sprite": "hair_hair_beehive"
+  },
+  {
+   "id": "hair_beehive2",
+   "name": "Beehive 2",
+   "sprite": "hair_hair_beehive2"
+  },
+  {
+   "id": "hair_belenko",
+   "name": "Beleneko",
+   "sprite": "hair_hair_belenko"
+  },
+  {
+   "id": "hair_belenkotied",
+   "name": "Belenko (Tied)",
+   "sprite": "hair_hair_belenkotied"
+  },
+  {
+   "id": "hair_belle",
+   "name": "Belle",
+   "sprite": "hair_hair_belle"
+  },
+  {
+   "id": "hair_bigflattop",
+   "name": "Flat Top (Big)",
+   "sprite": "hair_hair_bigflattop"
+  },
+  {
+   "id": "hair_bigpompadour",
+   "name": "Pompadour (Big)",
+   "sprite": "hair_hair_bigpompadour"
+  },
+  {
+   "id": "hair_bigpompadouralt",
+   "name": "Pompadour (Big) (Alt)",
+   "sprite": "hair_hair_bigpompadouralt"
+  },
+  {
+   "id": "hair_bluntbangs",
+   "name": "Bluntbangs",
+   "sprite": "hair_hair_bluntbangs"
+  },
+  {
+   "id": "hair_bluntbangsalt",
+   "name": "Bluntbangs (Alt)",
+   "sprite": "hair_hair_bluntbangsalt"
+  },
+  {
+   "id": "hair_bob",
+   "name": "Bob Hair",
+   "sprite": "hair_hair_bob"
+  },
+  {
+   "id": "hair_bob2",
+   "name": "Bob Hair 2",
+   "sprite": "hair_hair_bob2"
+  },
+  {
+   "id": "hair_bobcut",
+   "name": "Bob Hair 3",
+   "sprite": "hair_hair_bobcut"
+  },
+  {
+   "id": "hair_bobcurl",
+   "name": "Bobcurl",
+   "sprite": "hair_hair_bobcurl"
+  },
+  {
+   "id": "hair_bobcut",
+   "name": "Bobcut",
+   "sprite": "hair_hair_bobcut"
+  },
+  {
+   "id": "hair_bobcut_over_eye_1",
+   "name": "Bobcut Over Eye (Short)",
+   "sprite": "hair_hair_bobcut_over_eye_1"
+  },
+  {
+   "id": "hair_bobcut_over_eye_2",
+   "name": "Bobcut Over Eye",
+   "sprite": "hair_hair_bobcut_over_eye_2"
+  },
+  {
+   "id": "hair_bobcut_over_eye_3",
+   "name": "Bobcut Over Eye (Long)",
+   "sprite": "hair_hair_bobcut_over_eye_3"
+  },
+  {
+   "id": "hair_bobcutalt",
+   "name": "Bobcut (Alt)",
+   "sprite": "hair_hair_bobcutalt"
+  },
+  {
+   "id": "hair_bobcutalt2",
+   "name": "Bobcut (Alt) 2",
+   "sprite": "hair_hair_bobcutalt2"
+  },
+  {
+   "id": "hair_boddicker",
+   "name": "Boddicker",
+   "sprite": "hair_hair_boddicker"
+  },
+  {
+   "id": "hair_bonnie",
+   "name": "Bonnie",
+   "sprite": "hair_hair_bonnie"
+  },
+  {
+   "id": "hair_bonnie_long",
+   "name": "Bonnie Long",
+   "sprite": "hair_hair_bonnie_long"
+  },
+  {
+   "id": "hair_bonnie_short",
+   "name": "Bonnie Short",
+   "sprite": "hair_hair_bonnie_short"
+  },
+  {
+   "id": "hair_bowlcut",
+   "name": "Bowl",
+   "sprite": "hair_hair_bowlcut"
+  },
+  {
+   "id": "hair_bowlcut2",
+   "name": "Bowl 2",
+   "sprite": "hair_hair_bowlcut2"
+  },
+  {
+   "id": "hair_braid",
+   "name": "Braid (Floorlength)",
+   "sprite": "hair_hair_braid"
+  },
+  {
+   "id": "hair_braided",
+   "name": "Braided",
+   "sprite": "hair_hair_braided"
+  },
+  {
+   "id": "hair_braidtail",
+   "name": "Braided Tail",
+   "sprite": "hair_hair_braidtail"
+  },
+  {
+   "id": "hair_bun",
+   "name": "Bun Head",
+   "sprite": "hair_hair_bun"
+  },
+  {
+   "id": "hair_bunhead2",
+   "name": "Bun Head 2",
+   "sprite": "hair_hair_bunhead2"
+  },
+  {
+   "id": "hair_bunhead3",
+   "name": "Bun Head 3",
+   "sprite": "hair_hair_bunhead3"
+  },
+  {
+   "id": "hair_bunhead4",
+   "name": "Bun Head 4",
+   "sprite": "hair_hair_bunhead4"
+  },
+  {
+   "id": "hair_business",
+   "name": "Business Hair",
+   "sprite": "hair_hair_business"
+  },
+  {
+   "id": "hair_business2",
+   "name": "Business Hair 2",
+   "sprite": "hair_hair_business2"
+  },
+  {
+   "id": "hair_business3",
+   "name": "Business Hair 3",
+   "sprite": "hair_hair_business3"
+  },
+  {
+   "id": "hair_business4",
+   "name": "Business Hair 4",
+   "sprite": "hair_hair_business4"
+  },
+  {
+   "id": "hair_buzzcut",
+   "name": "Buzzcut",
+   "sprite": "hair_hair_buzzcut"
+  },
+  {
+   "id": "pod_hair_cabbage",
+   "name": "Cabbage",
+   "sprite": "hair_pod_hair_cabbage"
+  },
+  {
+   "id": "forelock",
+   "name": "Forelock (Chub)",
+   "sprite": "hair_forelock"
+  },
+  {
+   "id": "hair_cia",
+   "name": "CIA",
+   "sprite": "hair_hair_cia"
+  },
+  {
+   "id": "hair_coffeehouse",
+   "name": "Coffee House",
+   "sprite": "hair_hair_coffeehouse"
+  },
+  {
+   "id": "hair_combedback",
+   "name": "Combed Back",
+   "sprite": "hair_hair_combedback"
+  },
+  {
+   "id": "hair_combedbob",
+   "name": "Combed Bob",
+   "sprite": "hair_hair_combedbob"
+  },
+  {
+   "id": "hair_combover",
+   "name": "Combover",
+   "sprite": "hair_hair_combover"
+  },
+  {
+   "id": "hair_comet",
+   "name": "Comet",
+   "sprite": "hair_hair_comet"
+  },
+  {
+   "id": "hair_cornrowbraid",
+   "name": "Cornrow Braid",
+   "sprite": "hair_hair_cornrowbraid"
+  },
+  {
+   "id": "hair_cornrowbun",
+   "name": "Cornrow Bun",
+   "sprite": "hair_hair_cornrowbun"
+  },
+  {
+   "id": "hair_cornrowtail",
+   "name": "Cornrow Tail",
+   "sprite": "hair_hair_cornrowtail"
+  },
+  {
+   "id": "hair_cornrows",
+   "name": "Cornrows",
+   "sprite": "hair_hair_cornrows"
+  },
+  {
+   "id": "hair_cornrows2",
+   "name": "Cornrows 2",
+   "sprite": "hair_hair_cornrows2"
+  },
+  {
+   "id": "hair_cotton",
+   "name": "Cotton",
+   "sprite": "hair_hair_cotton"
+  },
+  {
+   "id": "hair_cottonalt",
+   "name": "Cotton (Alt)",
+   "sprite": "hair_hair_cottonalt"
+  },
+  {
+   "id": "hair_country",
+   "name": "Country",
+   "sprite": "hair_hair_country"
+  },
+  {
+   "id": "hair_country_alt",
+   "name": "Country Alt",
+   "sprite": "hair_hair_country_alt"
+  },
+  {
+   "id": "m_hollyH",
+   "name": "Cowlick",
+   "sprite": "hair_m_hollyH"
+  },
+  {
+   "id": "hair_crewcut",
+   "name": "Crewcut",
+   "sprite": "hair_hair_crewcut"
+  },
+  {
+   "id": "hair_curls",
+   "name": "Curls",
+   "sprite": "hair_hair_curls"
+  },
+  {
+   "id": "hair_curly",
+   "name": "Curly",
+   "sprite": "hair_hair_curly"
+  },
+  {
+   "id": "hair_curtains",
+   "name": "Curtains",
+   "sprite": "hair_hair_curtains"
+  },
+  {
+   "id": "hair_c",
+   "name": "Cut Hair",
+   "sprite": "hair_hair_c"
+  },
+  {
+   "id": "hair_damsel",
+   "name": "Damsel",
+   "sprite": "hair_hair_damsel"
+  },
+  {
+   "id": "hair_dave",
+   "name": "Dave",
+   "sprite": "hair_hair_dave"
+  },
+  {
+   "id": "hair_dave2",
+   "name": "Dave 2",
+   "sprite": "hair_hair_dave2"
+  },
+  {
+   "id": "hair_dawn",
+   "name": "Dawn",
+   "sprite": "hair_hair_dawn"
+  },
+  {
+   "id": "hair_deathhawk",
+   "name": "Deathhawk",
+   "sprite": "hair_hair_deathhawk"
+  },
+  {
+   "id": "hair_devillock",
+   "name": "Devil Lock",
+   "sprite": "hair_hair_devillock"
+  },
+  {
+   "id": "hair_diagonalbangs",
+   "name": "Diagonal Bangs",
+   "sprite": "hair_hair_diagonalbangs"
+  },
+  {
+   "id": "hair_doublebun",
+   "name": "Bun Head (Double)",
+   "sprite": "hair_hair_doublebun"
+  },
+  {
+   "id": "hair_dreads",
+   "name": "Dreadlocks",
+   "sprite": "hair_hair_dreads"
+  },
+  {
+   "id": "hair_dreadlocks_long",
+   "name": "Dreadlocks Long",
+   "sprite": "hair_hair_dreadlocks_long"
+  },
+  {
+   "id": "hair_dreads_alt",
+   "name": "Dreads",
+   "sprite": "hair_hair_dreads_alt"
+  },
+  {
+   "id": "hair_drillhair",
+   "name": "Drill Hair",
+   "sprite": "hair_hair_drillhair"
+  },
+  {
+   "id": "hair_drillhairextended",
+   "name": "Drill Hair (Extended)",
+   "sprite": "hair_hair_drillhairextended"
+  },
+  {
+   "id": "hair_elegantbun",
+   "name": "Elegant Bun",
+   "sprite": "hair_hair_elegantbun"
+  },
+  {
+   "id": "hair_emma",
+   "name": "Emma",
+   "sprite": "hair_hair_emma"
+  },
+  {
+   "id": "hair_emo",
+   "name": "Emo",
+   "sprite": "hair_hair_emo"
+  },
+  {
+   "id": "hair_emo2",
+   "name": "Emo 2",
+   "sprite": "hair_hair_emo2"
+  },
+  {
+   "id": "hair_emofringe",
+   "name": "Emo (Fringe)",
+   "sprite": "hair_hair_emofringe"
+  },
+  {
+   "id": "hair_emolong",
+   "name": "Emo (Long)",
+   "sprite": "hair_hair_emolong"
+  },
+  {
+   "id": "hair_emolong_alt",
+   "name": "Emolong Alt",
+   "sprite": "hair_hair_emolong_alt"
+  },
+  {
+   "id": "hair_father",
+   "name": "Father",
+   "sprite": "hair_hair_father"
+  },
+  {
+   "id": "hair_feather",
+   "name": "Feather",
+   "sprite": "hair_hair_feather"
+  },
+  {
+   "id": "pod_hair_fig",
+   "name": "Fig",
+   "sprite": "hair_pod_hair_fig"
+  },
+  {
+   "id": "hair_flair",
+   "name": "Flair",
+   "sprite": "hair_hair_flair"
+  },
+  {
+   "id": "hair_f",
+   "name": "Flow Hair",
+   "sprite": "hair_hair_f"
+  },
+  {
+   "id": "hair_fluffball",
+   "name": "Fluffball",
+   "sprite": "hair_hair_fluffball"
+  },
+  {
+   "id": "hair_fluffy",
+   "name": "Fluffy",
+   "sprite": "hair_hair_fluffy"
+  },
+  {
+   "id": "hair_fluffy_long",
+   "name": "Fluffy Long",
+   "sprite": "hair_hair_fluffy_long"
+  },
+  {
+   "id": "hair_fluffy_short",
+   "name": "Fluffy",
+   "sprite": "hair_hair_fluffy_short"
+  },
+  {
+   "id": "hair_fortuneteller",
+   "name": "Fortune Teller",
+   "sprite": "hair_hair_fortuneteller"
+  },
+  {
+   "id": "hair_fringetail",
+   "name": "Fringe Tail",
+   "sprite": "hair_hair_fringetail"
+  },
+  {
+   "id": "hair_braidfront",
+   "name": "Braided Front",
+   "sprite": "hair_hair_braidfront"
+  },
+  {
+   "id": "hair_froofy",
+   "name": "Froofy",
+   "sprite": "hair_hair_froofy"
+  },
+  {
+   "id": "hair_geisha",
+   "name": "Geisha",
+   "sprite": "hair_hair_geisha"
+  },
+  {
+   "id": "hair_gelled",
+   "name": "Gelled Back",
+   "sprite": "hair_hair_gelled"
+  },
+  {
+   "id": "hair_gentle",
+   "name": "Gentle",
+   "sprite": "hair_hair_gentle"
+  },
+  {
+   "id": "hair_gentle_alt",
+   "name": "Gentle Alt",
+   "sprite": "hair_hair_gentle_alt"
+  },
+  {
+   "id": "hair_glammetal",
+   "name": "Glam Metal",
+   "sprite": "hair_hair_glammetal"
+  },
+  {
+   "id": "hair_glamourh",
+   "name": "Glamour",
+   "sprite": "hair_hair_glamourh"
+  },
+  {
+   "id": "hair_gloomy",
+   "name": "Gloomy",
+   "sprite": "hair_hair_gloomy"
+  },
+  {
+   "id": "hair_gloomylong",
+   "name": "Gloomy (Long)",
+   "sprite": "hair_hair_gloomylong"
+  },
+  {
+   "id": "hair_grande",
+   "name": "Braid (Grande)",
+   "sprite": "hair_hair_grande"
+  },
+  {
+   "id": "hair_ponytail_11",
+   "name": "Ponytail 11",
+   "sprite": "hair_hair_ponytail_11"
+  },
+  {
+   "id": "hair_hajime",
+   "name": "Hajime",
+   "sprite": "hair_hair_hajime"
+  },
+  {
+   "id": "hair_hajimealt",
+   "name": "Hajime (Alt)",
+   "sprite": "hair_hair_hajimealt"
+  },
+  {
+   "id": "hair_halfbang",
+   "name": "Half-banged Hair",
+   "sprite": "hair_hair_halfbang"
+  },
+  {
+   "id": "hair_halfbang2",
+   "name": "Half-banged Hair 2",
+   "sprite": "hair_hair_halfbang2"
+  },
+  {
+   "id": "hair_halfbang2_alt",
+   "name": "Halfbangs Alt",
+   "sprite": "hair_hair_halfbang2_alt"
+  },
+  {
+   "id": "hair_halfbang_alt",
+   "name": "Half-banged Hair (Alt)",
+   "sprite": "hair_hair_halfbang_alt"
+  },
+  {
+   "id": "hair_halfshave_glamorous",
+   "name": "Half-Shave Glamorous",
+   "sprite": "hair_hair_halfshave_glamorous"
+  },
+  {
+   "id": "hair_halfshave_glamorous_alt",
+   "name": "Half-Shave Glamorous Alt",
+   "sprite": "hair_hair_halfshave_glamorous_alt"
+  },
+  {
+   "id": "hair_halfshave_long",
+   "name": "Half-Shave Long",
+   "sprite": "hair_hair_halfshave_long"
+  },
+  {
+   "id": "hair_halfshave_long_alt",
+   "name": "Half-Shave Long Alt",
+   "sprite": "hair_hair_halfshave_long_alt"
+  },
+  {
+   "id": "hair_halfshave_messy",
+   "name": "Half-Shave Messy",
+   "sprite": "hair_hair_halfshave_messy"
+  },
+  {
+   "id": "hair_halfshave_messy_alt",
+   "name": "Half-Shave Messy Alt",
+   "sprite": "hair_hair_halfshave_messy_alt"
+  },
+  {
+   "id": "hair_halfshave_messylong",
+   "name": "Half-Shave Messy Long",
+   "sprite": "hair_hair_halfshave_messylong"
+  },
+  {
+   "id": "hair_halfshave_messylong_alt",
+   "name": "Half-Shave Messy Long Alt",
+   "sprite": "hair_hair_halfshave_messylong_alt"
+  },
+  {
+   "id": "hair_halfshaved",
+   "name": "Half-shaved Hair",
+   "sprite": "hair_hair_halfshaved"
+  },
+  {
+   "id": "hair_harold",
+   "name": "Harold",
+   "sprite": "hair_hair_harold"
+  },
+  {
+   "id": "hair_hedgehog",
+   "name": "Hedgehog Hair",
+   "sprite": "hair_hair_hedgehog"
+  },
+  {
+   "id": "pod_hair_hibiscus",
+   "name": "Hibiscus",
+   "sprite": "hair_pod_hair_hibiscus"
+  },
+  {
+   "id": "hair_hiddeneyes",
+   "name": "Hidden Eyes",
+   "sprite": "hair_hair_hiddeneyes"
+  },
+  {
+   "id": "hair_hiddeneyes_alt",
+   "name": "Hidden Eyes (Alt)",
+   "sprite": "hair_hair_hiddeneyes_alt"
+  },
+  {
+   "id": "hair_hiddeneyes_alt2",
+   "name": "Hidden Eyes (Alt 2)",
+   "sprite": "hair_hair_hiddeneyes_alt2"
+  },
+  {
+   "id": "hair_highfade",
+   "name": "Fade (High)",
+   "sprite": "hair_hair_highfade"
+  },
+  {
+   "id": "hair_highponytail",
+   "name": "Ponytail (High)",
+   "sprite": "hair_hair_highponytail"
+  },
+  {
+   "id": "hair_hightight",
+   "name": "High and Tight",
+   "sprite": "hair_hair_hightight"
+  },
+  {
+   "id": "hair_himecut",
+   "name": "Hime Cut",
+   "sprite": "hair_hair_himecut"
+  },
+  {
+   "id": "hair_himecut2",
+   "name": "Hime Cut 2",
+   "sprite": "hair_hair_himecut2"
+  },
+  {
+   "id": "hair_himeup",
+   "name": "Hime Updo",
+   "sprite": "hair_hair_himeup"
+  },
+  {
+   "id": "hair_hitop",
+   "name": "Hitop",
+   "sprite": "hair_hair_hitop"
+  },
+  {
+   "id": "hair_holo_tuber",
+   "name": "Holo Tuber",
+   "sprite": "hair_hair_holo_tuber"
+  },
+  {
+   "id": "hair_hyenamane",
+   "name": "Hyena Mane",
+   "sprite": "hair_hair_hyenamane"
+  },
+  {
+   "id": "hair_immovable",
+   "name": "Ozen",
+   "sprite": "hair_hair_immovable"
+  },
+  {
+   "id": "hair_inari",
+   "name": "Inari",
+   "sprite": "hair_hair_inari"
+  },
+  {
+   "id": "hair_inkling",
+   "name": "Inkling",
+   "sprite": "hair_hair_inkling"
+  },
+  {
+   "id": "pod_hair_ivy",
+   "name": "Ivy",
+   "sprite": "hair_pod_hair_ivy"
+  },
+  {
+   "id": "hair_jade",
+   "name": "Jade",
+   "sprite": "hair_hair_jade"
+  },
+  {
+   "id": "hair_jensen",
+   "name": "Jensen",
+   "sprite": "hair_hair_jensen"
+  },
+  {
+   "id": "hair_jensen_alt",
+   "name": "Jensen Alt",
+   "sprite": "hair_hair_jensen_alt"
+  },
+  {
+   "id": "hair_jessica",
+   "name": "Jessica",
+   "sprite": "hair_hair_jessica"
+  },
+  {
+   "id": "hair_jessica_alt",
+   "name": "Jessica Alt",
+   "sprite": "hair_hair_jessica_alt"
+  },
+  {
+   "id": "hair_joestar",
+   "name": "Joestar",
+   "sprite": "hair_hair_joestar"
+  },
+  {
+   "id": "hair_judgement",
+   "name": "Judgement",
+   "sprite": "hair_hair_judgement"
+  },
+  {
+   "id": "hair_judgement_alt",
+   "name": "Judgement (Alt)",
+   "sprite": "hair_hair_judgement_alt"
+  },
+  {
+   "id": "hair_judgement_alt_cowlick",
+   "name": "Judgement (Cowlick)",
+   "sprite": "hair_hair_judgement_alt_cowlick"
+  },
+  {
+   "id": "hair_kagami",
+   "name": "Pigtails",
+   "sprite": "hair_hair_kagami"
+  },
+  {
+   "id": "hair_keanu",
+   "name": "Keanu",
+   "sprite": "hair_hair_keanu"
+  },
+  {
+   "id": "hair_khmuro",
+   "name": "Khmuro",
+   "sprite": "hair_hair_khmuro"
+  },
+  {
+   "id": "hair_kisaragi",
+   "name": "Kisaragi",
+   "sprite": "hair_hair_kisaragi"
+  },
+  {
+   "id": "hair_kleeia",
+   "name": "Kleeia",
+   "sprite": "hair_hair_kleeia"
+  },
+  {
+   "id": "hair_kobeni_1",
+   "name": "Kobeni",
+   "sprite": "hair_hair_kobeni_1"
+  },
+  {
+   "id": "hair_kobeni_2",
+   "name": "Kobeni (Alt)",
+   "sprite": "hair_hair_kobeni_2"
+  },
+  {
+   "id": "hair_kusanagi_alt",
+   "name": "Kusanagi Alt",
+   "sprite": "hair_hair_kusanagi_alt"
+  },
+  {
+   "id": "hair_kusanagi",
+   "name": "Kusanagi",
+   "sprite": "hair_hair_kusanagi"
+  },
+  {
+   "id": "hair_largebun",
+   "name": "Bun Head (Large)",
+   "sprite": "hair_hair_largebun"
+  },
+  {
+   "id": "hair_long",
+   "name": "Long Hair 1",
+   "sprite": "hair_hair_long"
+  },
+  {
+   "id": "hair_long2",
+   "name": "Long Hair 2",
+   "sprite": "hair_hair_long2"
+  },
+  {
+   "id": "hair_long3",
+   "name": "Long Hair 3",
+   "sprite": "hair_hair_long3"
+  },
+  {
+   "id": "hair_longovereye",
+   "name": "Long Over Eye",
+   "sprite": "hair_hair_longovereye"
+  },
+  {
+   "id": "hair_longovereyealt",
+   "name": "Long Over Eye (Alt)",
+   "sprite": "hair_hair_longovereyealt"
+  },
+  {
+   "id": "hair_longeralt",
+   "name": "Long Hair (Alt)",
+   "sprite": "hair_hair_longeralt"
+  },
+  {
+   "id": "hair_lbangs",
+   "name": "Long Bangs",
+   "sprite": "hair_hair_lbangs"
+  },
+  {
+   "id": "hair_longemo",
+   "name": "Long Emo",
+   "sprite": "hair_hair_longemo"
+  },
+  {
+   "id": "hair_vlong",
+   "name": "Very Long Hair",
+   "sprite": "hair_hair_vlong"
+  },
+  {
+   "id": "hair_longest",
+   "name": "Very Long Hair 2",
+   "sprite": "hair_hair_longest"
+  },
+  {
+   "id": "hair_longest2",
+   "name": "Very Long Over Eye",
+   "sprite": "hair_hair_longest2"
+  },
+  {
+   "id": "hair_vlongfringe",
+   "name": "Very Long with Fringe",
+   "sprite": "hair_hair_vlongfringe"
+  },
+  {
+   "id": "hair_longfringe",
+   "name": "Long Fringe",
+   "sprite": "hair_hair_longfringe"
+  },
+  {
+   "id": "hair_longovereye_alt",
+   "name": "Long Over Eye Alt",
+   "sprite": "hair_hair_longovereye_alt"
+  },
+  {
+   "id": "hair_longstraightponytail",
+   "name": "Ponytail (Long)",
+   "sprite": "hair_hair_longstraightponytail"
+  },
+  {
+   "id": "hair_longsidepart_alt",
+   "name": "Long Side Part Alt",
+   "sprite": "hair_hair_longsidepart_alt"
+  },
+  {
+   "id": "hair_longstraighttwintails",
+   "name": "Twintails (Long)",
+   "sprite": "hair_hair_longstraighttwintails"
+  },
+  {
+   "id": "hair_low_bun",
+   "name": "Low Bun",
+   "sprite": "hair_hair_low_bun"
+  },
+  {
+   "id": "hair_low_ponytail",
+   "name": "Low Ponytail",
+   "sprite": "hair_hair_low_ponytail"
+  },
+  {
+   "id": "hair_hbraid",
+   "name": "Braid (Low)",
+   "sprite": "hair_hair_hbraid"
+  },
+  {
+   "id": "hair_lowfade",
+   "name": "Fade (Low)",
+   "sprite": "hair_hair_lowfade"
+  },
+  {
+   "id": "hair_manbun",
+   "name": "Manbun",
+   "sprite": "hair_hair_manbun"
+  },
+  {
+   "id": "hair_medfade",
+   "name": "Fade (Medium)",
+   "sprite": "hair_hair_medfade"
+  },
+  {
+   "id": "hair_mediumbraid",
+   "name": "Medium Braid",
+   "sprite": "hair_hair_mediumbraid"
+  },
+  {
+   "id": "hair_megaeyebrows",
+   "name": "Mega Eyebrows",
+   "sprite": "hair_hair_megaeyebrows"
+  },
+  {
+   "id": "hair_mermaid",
+   "name": "Mermaid",
+   "sprite": "hair_hair_mermaid"
+  },
+  {
+   "id": "hair_messy",
+   "name": "Messy",
+   "sprite": "hair_hair_messy"
+  },
+  {
+   "id": "hair_messy2",
+   "name": "Messy2",
+   "sprite": "hair_hair_messy2"
+  },
+  {
+   "id": "hair_modern",
+   "name": "Modern",
+   "sprite": "hair_hair_modern"
+  },
+  {
+   "id": "hair_d",
+   "name": "Mohawk",
+   "sprite": "hair_hair_d"
+  },
+  {
+   "id": "hair_unshaven_mohawk",
+   "name": "Mohawk (Unshaven)",
+   "sprite": "hair_hair_unshaven_mohawk"
+  },
+  {
+   "id": "hair_mulder",
+   "name": "Mulder",
+   "sprite": "hair_hair_mulder"
+  },
+  {
+   "id": "hair_newyou",
+   "name": "New You",
+   "sprite": "hair_hair_newyou"
+  },
+  {
+   "id": "hair_nia",
+   "name": "Nia",
+   "sprite": "hair_hair_nia"
+  },
+  {
+   "id": "hair_nitori",
+   "name": "Nitori",
+   "sprite": "hair_hair_nitori"
+  },
+  {
+   "id": "hair_nofade",
+   "name": "Fade (None)",
+   "sprite": "hair_hair_nofade"
+  },
+  {
+   "id": "hair_braid2",
+   "name": "Braid (High)",
+   "sprite": "hair_hair_braid2"
+  },
+  {
+   "id": "crystal_s",
+   "name": "Nucleation Hair 1",
+   "sprite": "hair_crystal_s"
+  },
+  {
+   "id": "hair_odango",
+   "name": "Odango",
+   "sprite": "hair_hair_odango"
+  },
+  {
+   "id": "hair_ombre",
+   "name": "Ombre",
+   "sprite": "hair_hair_ombre"
+  },
+  {
+   "id": "hair_oneshoulder",
+   "name": "One Shoulder",
+   "sprite": "hair_hair_oneshoulder"
+  },
+  {
+   "id": "pod_hair_orchid",
+   "name": "Orchid",
+   "sprite": "hair_pod_hair_orchid"
+  },
+  {
+   "id": "hair_over_ear_1",
+   "name": "Over Ear",
+   "sprite": "hair_hair_over_ear_1"
+  },
+  {
+   "id": "hair_over_ear_2",
+   "name": "Over Ear (Alt)",
+   "sprite": "hair_hair_over_ear_2"
+  },
+  {
+   "id": "hair_shortovereye",
+   "name": "Over Eye",
+   "sprite": "hair_hair_shortovereye"
+  },
+  {
+   "id": "hair_shortovereye_1f",
+   "name": "Over Eye (fract)",
+   "sprite": "hair_hair_shortovereye_1f"
+  },
+  {
+   "id": "hair_oxton",
+   "name": "Oxton",
+   "sprite": "hair_hair_oxton"
+  },
+  {
+   "id": "hair_parted",
+   "name": "Parted",
+   "sprite": "hair_hair_parted"
+  },
+  {
+   "id": "hair_part",
+   "name": "Parted (Side)",
+   "sprite": "hair_hair_part"
+  },
+  {
+   "id": "hair_phoebe",
+   "name": "Phoebe",
+   "sprite": "hair_hair_phoebe"
+  },
+  {
+   "id": "hair_pigtails",
+   "name": "Pigtails 2",
+   "sprite": "hair_hair_pigtails"
+  },
+  {
+   "id": "hair_pigtails2",
+   "name": "Pigtails 3",
+   "sprite": "hair_hair_pigtails2"
+  },
+  {
+   "id": "hair_pigtails_alt",
+   "name": "Pigtails Alt",
+   "sprite": "hair_hair_pigtails_alt"
+  },
+  {
+   "id": "hair_pixie",
+   "name": "Pixie Cut",
+   "sprite": "hair_hair_pixie"
+  },
+  {
+   "id": "hair_plait",
+   "name": "Plait",
+   "sprite": "hair_hair_plait"
+  },
+  {
+   "id": "pod_hair_f",
+   "name": "Pod Female",
+   "sprite": "hair_pod_hair_f"
+  },
+  {
+   "id": "pod_hair_m",
+   "name": "Pod Male",
+   "sprite": "hair_pod_hair_m"
+  },
+  {
+   "id": "hair_pompadour",
+   "name": "Pompadour",
+   "sprite": "hair_hair_pompadour"
+  },
+  {
+   "id": "hair_ponytail",
+   "name": "Ponytail",
+   "sprite": "hair_hair_ponytail"
+  },
+  {
+   "id": "hair_ponytailalt",
+   "name": "Ponytail (Alt)",
+   "sprite": "hair_hair_ponytailalt"
+  },
+  {
+   "id": "hair_ponytail2",
+   "name": "Ponytail 2",
+   "sprite": "hair_hair_ponytail2"
+  },
+  {
+   "id": "hair_ponytail3",
+   "name": "Ponytail 3",
+   "sprite": "hair_hair_ponytail3"
+  },
+  {
+   "id": "hair_ponytail3alt",
+   "name": "Ponytail 3 (Alt)",
+   "sprite": "hair_hair_ponytail3alt"
+  },
+  {
+   "id": "hair_ponytail4",
+   "name": "Ponytail 4",
+   "sprite": "hair_hair_ponytail4"
+  },
+  {
+   "id": "hair_ponytail4alt",
+   "name": "Ponytail 4 (Alt)",
+   "sprite": "hair_hair_ponytail4alt"
+  },
+  {
+   "id": "hair_ponytail5",
+   "name": "Ponytail 5",
+   "sprite": "hair_hair_ponytail5"
+  },
+  {
+   "id": "hair_ponytail6",
+   "name": "Ponytail 6",
+   "sprite": "hair_hair_ponytail6"
+  },
+  {
+   "id": "hair_ponytail7",
+   "name": "Ponytail 7",
+   "sprite": "hair_hair_ponytail7"
+  },
+  {
+   "id": "hair_ponytail_10",
+   "name": "Ponytail 10",
+   "sprite": "hair_hair_ponytail_10"
+  },
+  {
+   "id": "hair_ponytail_12",
+   "name": "Ponytail 12",
+   "sprite": "hair_hair_ponytail_12"
+  },
+  {
+   "id": "hair_ponytail_8",
+   "name": "Ponytail 8",
+   "sprite": "hair_hair_ponytail_8"
+  },
+  {
+   "id": "hair_ponytail_9",
+   "name": "Ponytail 9",
+   "sprite": "hair_hair_ponytail_9"
+  },
+  {
+   "id": "hair_poofy",
+   "name": "Poofy",
+   "sprite": "hair_hair_poofy"
+  },
+  {
+   "id": "hair_poofy2",
+   "name": "Poofy 2",
+   "sprite": "hair_hair_poofy2"
+  },
+  {
+   "id": "pod_hair_prayer",
+   "name": "Prayer",
+   "sprite": "hair_pod_hair_prayer"
+  },
+  {
+   "id": "hair_protagonist",
+   "name": "Slightly Long Hair",
+   "sprite": "hair_hair_protagonist"
+  },
+  {
+   "id": "hair_quadcurls",
+   "name": "Quad Curls",
+   "sprite": "hair_hair_quadcurls"
+  },
+  {
+   "id": "hair_quiff",
+   "name": "Quiff",
+   "sprite": "hair_hair_quiff"
+  },
+  {
+   "id": "hair_reversemohawk",
+   "name": "Mohawk (Reverse)",
+   "sprite": "hair_hair_reversemohawk"
+  },
+  {
+   "id": "hair_ring_tails",
+   "name": "Ring Tails",
+   "sprite": "hair_hair_ring_tails"
+  },
+  {
+   "id": "hair_rockstar",
+   "name": "Rockstar",
+   "sprite": "hair_hair_rockstar"
+  },
+  {
+   "id": "hair_ronin",
+   "name": "Ronin",
+   "sprite": "hair_hair_ronin"
+  },
+  {
+   "id": "pod_hair_rose",
+   "name": "Rose",
+   "sprite": "hair_pod_hair_rose"
+  },
+  {
+   "id": "hair_rows1",
+   "name": "Rows",
+   "sprite": "hair_hair_rows1"
+  },
+  {
+   "id": "hair_rows2",
+   "name": "Rows 2",
+   "sprite": "hair_hair_rows2"
+  },
+  {
+   "id": "hair_rowbraid",
+   "name": "Rows (Braid)",
+   "sprite": "hair_hair_rowbraid"
+  },
+  {
+   "id": "hair_rowbun",
+   "name": "Rows (Bun)",
+   "sprite": "hair_hair_rowbun"
+  },
+  {
+   "id": "hair_rowdualtail",
+   "name": "Rows (Pigtails)",
+   "sprite": "hair_hair_rowdualtail"
+  },
+  {
+   "id": "hair_royalcurls",
+   "name": "Royal Curls",
+   "sprite": "hair_hair_royalcurls"
+  },
+  {
+   "id": "hair_runner",
+   "name": "Runner",
+   "sprite": "hair_hair_runner"
+  },
+  {
+   "id": "s_hair_longfringe",
+   "name": "Smooth Long Fringe",
+   "sprite": "hair_s_hair_longfringe"
+  },
+  {
+   "id": "hair_sergeant",
+   "name": "Flat Top",
+   "sprite": "hair_hair_sergeant"
+  },
+  {
+   "id": "hair_scully",
+   "name": "Scully",
+   "sprite": "hair_hair_scully"
+  },
+  {
+   "id": "hair_shaggy",
+   "name": "Shaggy",
+   "sprite": "hair_hair_shaggy"
+  },
+  {
+   "id": "hair_sharptail",
+   "name": "Ponytail (Sharp)",
+   "sprite": "hair_hair_sharptail"
+  },
+  {
+   "id": "hair_shaved",
+   "name": "Shaved",
+   "sprite": "hair_hair_shaved"
+  },
+  {
+   "id": "hair_shavedmohawk",
+   "name": "Mohawk (Shaved)",
+   "sprite": "hair_hair_shavedmohawk"
+  },
+  {
+   "id": "hair_shavedpart",
+   "name": "Shaved (Part)",
+   "sprite": "hair_hair_shavedpart"
+  },
+  {
+   "id": "hair_a",
+   "name": "Short Hair",
+   "sprite": "hair_hair_a"
+  },
+  {
+   "id": "hair_veryshortovereye",
+   "name": "Very Short Over Eye",
+   "sprite": "hair_hair_veryshortovereye"
+  },
+  {
+   "id": "hair_veryshortovereyealternate",
+   "name": "Very Short Over Eye (Alt)",
+   "sprite": "hair_hair_veryshortovereyealternate"
+  },
+  {
+   "id": "hair_short_tassles",
+   "name": "Tassles",
+   "sprite": "hair_hair_short_tassles"
+  },
+  {
+   "id": "hair_shortbraid",
+   "name": "Braid (Short)",
+   "sprite": "hair_hair_shortbraid"
+  },
+  {
+   "id": "hair_shorthair2",
+   "name": "Short Hair 2",
+   "sprite": "hair_hair_shorthair2"
+  },
+  {
+   "id": "hair_shorthair3",
+   "name": "Short Hair 3",
+   "sprite": "hair_hair_shorthair3"
+  },
+  {
+   "id": "hair_shorthair4",
+   "name": "Short Hair 4",
+   "sprite": "hair_hair_shorthair4"
+  },
+  {
+   "id": "hair_80s",
+   "name": "Short Hair 80s",
+   "sprite": "hair_hair_80s"
+  },
+  {
+   "id": "hair_rosa",
+   "name": "Short Hair Rosa",
+   "sprite": "hair_hair_rosa"
+  },
+  {
+   "id": "hair_shorthime",
+   "name": "Hime Cut (Short)",
+   "sprite": "hair_hair_shorthime"
+  },
+  {
+   "id": "hair_b",
+   "name": "Shoulder-length Hair",
+   "sprite": "hair_hair_b"
+  },
+  {
+   "id": "pod_hair_shrub",
+   "name": "Shrub",
+   "sprite": "hair_pod_hair_shrub"
+  },
+  {
+   "id": "hair_shy",
+   "name": "Shy",
+   "sprite": "hair_hair_shy"
+  },
+  {
+   "id": "hair_sidecut",
+   "name": "Sidecut",
+   "sprite": "hair_hair_sidecut"
+  },
+  {
+   "id": "hair_tailhair2",
+   "name": "Side Hair",
+   "sprite": "hair_hair_tailhair2"
+  },
+  {
+   "id": "hair_longsidepart",
+   "name": "Long Side Part",
+   "sprite": "hair_hair_longsidepart"
+  },
+  {
+   "id": "hair_sidetail",
+   "name": "Ponytail (Side)",
+   "sprite": "hair_hair_sidetail"
+  },
+  {
+   "id": "hair_sidetail2",
+   "name": "Ponytail (Side) 2",
+   "sprite": "hair_hair_sidetail2"
+  },
+  {
+   "id": "hair_sidetail3",
+   "name": "Ponytail (Side) 3",
+   "sprite": "hair_hair_sidetail3"
+  },
+  {
+   "id": "hair_sidetail4",
+   "name": "Ponytail (Side) 4",
+   "sprite": "hair_hair_sidetail4"
+  },
+  {
+   "id": "hair_sidetail5",
+   "name": "Ponytail (Side) 5",
+   "sprite": "hair_hair_sidetail5"
+  },
+  {
+   "id": "hair_sideways_ponytail",
+   "name": "Sideways Ponytail",
+   "sprite": "hair_hair_sideways_ponytail"
+  },
+  {
+   "id": "hair_simple",
+   "name": "Simple",
+   "sprite": "hair_hair_simple"
+  },
+  {
+   "id": "hair_skinhead",
+   "name": "Skinhead",
+   "sprite": "hair_hair_skinhead"
+  },
+  {
+   "id": "hair_skrell",
+   "name": "Skrell Replicant (Average)",
+   "sprite": "hair_hair_skrell"
+  },
+  {
+   "id": "hair_skrelllong",
+   "name": "Skrell Replicant (Long)",
+   "sprite": "hair_hair_skrelllong"
+  },
+  {
+   "id": "hair_skrellshort",
+   "name": "Skrell Replicant (Short)",
+   "sprite": "hair_hair_skrellshort"
+  },
+  {
+   "id": "hair_skrellvshort",
+   "name": "Skrell Replicant (Very Short)",
+   "sprite": "hair_hair_skrellvshort"
+  },
+  {
+   "id": "hair_sleaze",
+   "name": "Sleaze",
+   "sprite": "hair_hair_sleaze"
+  },
+  {
+   "id": "hair_sleeper",
+   "name": "Sleeper",
+   "sprite": "hair_hair_sleeper"
+  },
+  {
+   "id": "hair_sleeper_alt",
+   "name": "Sleeper (Alt)",
+   "sprite": "hair_hair_sleeper_alt"
+  },
+  {
+   "id": "hair_slightlymessy",
+   "name": "Slightly Messy Hair",
+   "sprite": "hair_hair_slightlymessy"
+  },
+  {
+   "id": "hair_slimedroplet",
+   "name": "Slime Droplet",
+   "sprite": "hair_hair_slimedroplet"
+  },
+  {
+   "id": "hair_slimedropletalt",
+   "name": "Slime Droplet (Alt)",
+   "sprite": "hair_hair_slimedropletalt"
+  },
+  {
+   "id": "hair_slimespikes",
+   "name": "Slime Spikes",
+   "sprite": "hair_hair_slimespikes"
+  },
+  {
+   "id": "hair_slimetendrils",
+   "name": "Slime Tendrils",
+   "sprite": "hair_hair_slimetendrils"
+  },
+  {
+   "id": "hair_slimetendrilsalt",
+   "name": "Slime Tendrils (Alt)",
+   "sprite": "hair_hair_slimetendrilsalt"
+  },
+  {
+   "id": "hair_spikey",
+   "name": "Spiky",
+   "sprite": "hair_hair_spikey"
+  },
+  {
+   "id": "hair_spiky",
+   "name": "Spiky 2",
+   "sprite": "hair_hair_spiky"
+  },
+  {
+   "id": "hair_spiky2",
+   "name": "Spiky 3",
+   "sprite": "hair_hair_spiky2"
+  },
+  {
+   "id": "hair_spikyponytail",
+   "name": "Ponytail (Spiky)",
+   "sprite": "hair_hair_spikyponytail"
+  },
+  {
+   "id": "hair_spikyponytail_alt",
+   "name": "Ponytail (Spiky) ALT",
+   "sprite": "hair_hair_spikyponytail_alt"
+  },
+  {
+   "id": "pod_hair_spinach",
+   "name": "Spinach",
+   "sprite": "hair_pod_hair_spinach"
+  },
+  {
+   "id": "hair_stacy",
+   "name": "Stacy",
+   "sprite": "hair_hair_stacy"
+  },
+  {
+   "id": "hair_stacy_bun",
+   "name": "Stacy Bun",
+   "sprite": "hair_hair_stacy_bun"
+  },
+  {
+   "id": "hair_stail",
+   "name": "Short Tail",
+   "sprite": "hair_hair_stail"
+  },
+  {
+   "id": "hair_straightfloorlength",
+   "name": "Straight Long (Very)",
+   "sprite": "hair_hair_straightfloorlength"
+  },
+  {
+   "id": "hair_straightlong",
+   "name": "Straight Long",
+   "sprite": "hair_hair_straightlong"
+  },
+  {
+   "id": "hair_straightovereye",
+   "name": "Straight over eye",
+   "sprite": "hair_hair_straightovereye"
+  },
+  {
+   "id": "hair_straightshort",
+   "name": "Straight Long",
+   "sprite": "hair_hair_straightshort"
+  },
+  {
+   "id": "hair_straightside",
+   "name": "Side Straight",
+   "sprite": "hair_hair_straightside"
+  },
+  {
+   "id": "hair_strict",
+   "name": "Strict",
+   "sprite": "hair_hair_strict"
+  },
+  {
+   "id": "hair_strict_long",
+   "name": "Strict Long",
+   "sprite": "hair_hair_strict_long"
+  },
+  {
+   "id": "hair_over_eye",
+   "name": "Sunny",
+   "sprite": "hair_hair_over_eye"
+  },
+  {
+   "id": "hair_supernova",
+   "name": "Supernova",
+   "sprite": "hair_hair_supernova"
+  },
+  {
+   "id": "hair_swept",
+   "name": "Swept Back Hair",
+   "sprite": "hair_hair_swept"
+  },
+  {
+   "id": "hair_swept2",
+   "name": "Swept Back Hair 2",
+   "sprite": "hair_hair_swept2"
+  },
+  {
+   "id": "hair_tailhair",
+   "name": "Tail Hair",
+   "sprite": "hair_hair_tailhair"
+  },
+  {
+   "id": "teshari_default",
+   "name": "Teshari Default",
+   "sprite": "hair_teshari_default"
+  },
+  {
+   "id": "hair_thickponytail",
+   "name": "Thick Ponytail",
+   "sprite": "hair_hair_thickponytail"
+  },
+  {
+   "id": "hair_thin_ponytail",
+   "name": "Thin Ponytail",
+   "sprite": "hair_hair_thin_ponytail"
+  },
+  {
+   "id": "hair_thin_ponytail_long",
+   "name": "Thin Ponytail Long",
+   "sprite": "hair_hair_thin_ponytail_long"
+  },
+  {
+   "id": "hair_thinning",
+   "name": "Thinning",
+   "sprite": "hair_hair_thinning"
+  },
+  {
+   "id": "hair_thinningfront",
+   "name": "Thinning (Front)",
+   "sprite": "hair_hair_thinningfront"
+  },
+  {
+   "id": "hair_thinningrear",
+   "name": "Thinning (Rear)",
+   "sprite": "hair_hair_thinningrear"
+  },
+  {
+   "id": "hair_tightbun",
+   "name": "Bun Head (Tight)",
+   "sprite": "hair_hair_tightbun"
+  },
+  {
+   "id": "hair_topknot",
+   "name": "Topknot",
+   "sprite": "hair_hair_topknot"
+  },
+  {
+   "id": "hair_toriyama",
+   "name": "Toriyama",
+   "sprite": "hair_hair_toriyama"
+  },
+  {
+   "id": "hair_toriyama2",
+   "name": "Toriyama 2",
+   "sprite": "hair_hair_toriyama2"
+  },
+  {
+   "id": "hair_tressshoulder",
+   "name": "Tress Shoulder",
+   "sprite": "hair_hair_tressshoulder"
+  },
+  {
+   "id": "hair_trimflat",
+   "name": "Trimmed (Flat)",
+   "sprite": "hair_hair_trimflat"
+  },
+  {
+   "id": "hair_trimmed",
+   "name": "Trimmed",
+   "sprite": "hair_hair_trimmed"
+  },
+  {
+   "id": "hair_twincurls",
+   "name": "Twincurls",
+   "sprite": "hair_hair_twincurls"
+  },
+  {
+   "id": "hair_twintail",
+   "name": "Twintails",
+   "sprite": "hair_hair_twintail"
+  },
+  {
+   "id": "hair_twintails_alt",
+   "name": "Twintails (Alt)",
+   "sprite": "hair_hair_twintails_alt"
+  },
+  {
+   "id": "hair_twintails_alt_long",
+   "name": "Twintails Long (Alt)",
+   "sprite": "hair_hair_twintails_alt_long"
+  },
+  {
+   "id": "hair_undercut",
+   "name": "Undercut",
+   "sprite": "hair_hair_undercut"
+  },
+  {
+   "id": "hair_unique_fluffy",
+   "name": "Unique Fluffy",
+   "sprite": "hair_hair_unique_fluffy"
+  },
+  {
+   "id": "hair_unique_fluffy_alt",
+   "name": "Unique Fluffy (Alt)",
+   "sprite": "hair_hair_unique_fluffy_alt"
+  },
+  {
+   "id": "hair_unique_fluffy_tail",
+   "name": "Unique Fluffy (Alt 2)",
+   "sprite": "hair_hair_unique_fluffy_tail"
+  },
+  {
+   "id": "hair_unique_spiky",
+   "name": "Unique Spiky",
+   "sprite": "hair_hair_unique_spiky"
+  },
+  {
+   "id": "hair_unique_spiky_cowlick_alt",
+   "name": "Unique Spiky (Alt 2 Cowlick)",
+   "sprite": "hair_hair_unique_spiky_cowlick_alt"
+  },
+  {
+   "id": "hair_unkempt",
+   "name": "Unkempt",
+   "sprite": "hair_hair_unkempt"
+  },
+  {
+   "id": "hair_updo",
+   "name": "Updo",
+   "sprite": "hair_hair_updo"
+  },
+  {
+   "id": "hair_upwards",
+   "name": "Upwards",
+   "sprite": "hair_hair_upwards"
+  },
+  {
+   "id": "hair_shorter",
+   "name": "Very short",
+   "sprite": "hair_hair_shorter"
+  },
+  {
+   "id": "pod_hair_vine",
+   "name": "Vine",
+   "sprite": "hair_pod_hair_vine"
+  },
+  {
+   "id": "hair_violet",
+   "name": "Violet",
+   "sprite": "hair_hair_violet"
+  },
+  {
+   "id": "hair_violet_ponytail",
+   "name": "Violet Ponytail",
+   "sprite": "hair_hair_violet_ponytail"
+  },
+  {
+   "id": "hair_vivi",
+   "name": "Vivi",
+   "sprite": "hair_hair_vivi"
+  },
+  {
+   "id": "hair_vlong_alt",
+   "name": "Very Long Hair (Alt)",
+   "sprite": "hair_hair_vlong_alt"
+  },
+  {
+   "id": "hair_volaju",
+   "name": "Volaju",
+   "sprite": "hair_hair_volaju"
+  },
+  {
+   "id": "hair_volajupompless",
+   "name": "Volaju (Alt)",
+   "sprite": "hair_hair_volajupompless"
+  },
+  {
+   "id": "hair_vox_afro",
+   "name": "Vox Afro",
+   "sprite": "hair_hair_vox_afro"
+  },
+  {
+   "id": "hair_wavylong",
+   "name": "Long Wavy",
+   "sprite": "hair_hair_wavylong"
+  },
+  {
+   "id": "hair_wavyovereye",
+   "name": "Wavy over eye",
+   "sprite": "hair_hair_wavyovereye"
+  },
+  {
+   "id": "hair_hairfre",
+   "name": "((((((Hairfre))))))",
+   "sprite": "hair_hair_hairfre"
+  },
+  {
+   "id": "hair_wisp",
+   "name": "Wisp",
+   "sprite": "hair_hair_wisp"
+  },
+  {
+   "id": "hair_ziegler",
+   "name": "Ziegler",
+   "sprite": "hair_hair_ziegler"
+  },
+  {
+   "id": "hair_zoey",
+   "name": "Zoey",
+   "sprite": "hair_hair_zoey"
+  },
+  {
+   "id": "hair_zone",
+   "name": "Zone",
+   "sprite": "hair_hair_zone"
+  }
+ ],
+ "bodies": [
+  {
+   "id": "cyborg_standard",
+   "name": "Стандартный киборг",
+   "sprite": "cyborg_standard"
+  },
+  {
+   "id": "cyborg_medical",
+   "name": "Медицинский киборг",
+   "sprite": "cyborg_medical"
+  },
+  {
+   "id": "cyborg_engineering",
+   "name": "Инженерный киборг",
+   "sprite": "cyborg_engineering"
+  },
+  {
+   "id": "cyborg_security",
+   "name": "Охранный киборг",
+   "sprite": "cyborg_security"
+  },
+  {
+   "id": "cyborg_service",
+   "name": "Сервисный киборг",
+   "sprite": "cyborg_service"
+  },
+  {
+   "id": "mech_ripley",
+   "name": "АПЛУ «Рипли»",
+   "sprite": "mech_ripley"
+  },
+  {
+   "id": "mech_ripley_empty",
+   "name": "АПЛУ «Рипли» (пустой)",
+   "sprite": "mech_ripley_empty"
+  }
+ ]
+}

@@ -1,0 +1,344 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Starforge;
+
+/// <summary>Creates the Station scene (main menu → character → job → BoxStation) and tests the station simulation.</summary>
+public static class StarforgeStationTools
+{
+    public const string ScenePath = "Assets/Scenes/Station.unity";
+
+    [MenuItem("STARFORGE/Создать сцену Station (станция и экипаж)")]
+    public static void CreateSceneInteractive()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (System.IO.File.Exists(ScenePath) &&
+            !EditorUtility.DisplayDialog("STARFORGE", "Сцена " + ScenePath + " уже существует. Пересоздать её?", "Пересоздать", "Отмена"))
+            return;
+        CreateScene();
+    }
+
+    /// <summary>Re-imports sprite strips that an older import left unreadable (characters are composed on the CPU).</summary>
+    public static void EnsureReadableSprites()
+    {
+        int fixedCount = 0;
+        foreach (string folder in new[] { "Assets/STARFORGE/Resources/Characters", "Assets/STARFORGE/Resources/Sprites" })
+            foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                TextureImporter ti = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (ti == null || ti.isReadable) continue;
+                ti.isReadable = true;
+                ti.SaveAndReimport();
+                fixedCount++;
+            }
+        if (fixedCount > 0) Debug.Log("STARFORGE: made " + fixedCount + " sprite strips readable");
+    }
+
+    public static void CreateScene()
+    {
+        EnsureReadableSprites();
+        if (!AssetDatabase.IsValidFolder("Assets/Scenes")) AssetDatabase.CreateFolder("Assets", "Scenes");
+        Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        GameObject cam = new GameObject("Main Camera");
+        cam.tag = "MainCamera";
+        Camera c = cam.AddComponent<Camera>();
+        c.orthographic = true;
+        c.clearFlags = CameraClearFlags.SolidColor;
+        c.backgroundColor = new Color(0.02f, 0.025f, 0.05f);
+        c.transform.position = new Vector3(0f, 0f, -10f);
+        cam.AddComponent<AudioListener>();
+        new GameObject("STARFORGE Station").AddComponent<StationGame>();
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene, ScenePath);
+
+        List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+        list.RemoveAll(s => s.path == ScenePath);
+        list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
+        EditorBuildSettings.scenes = list.ToArray();
+        AssetDatabase.SaveAssets();
+        Debug.Log("STARFORGE: Station scene created at " + ScenePath);
+    }
+
+    // ------------------------------------------------------------------ tests
+
+    static readonly List<string> failures = new List<string>();
+    static readonly List<string> log = new List<string>();
+
+    static void Check(bool ok, string what)
+    {
+        log.Add((ok ? "OK   " : "FAIL ") + what);
+        if (!ok) failures.Add(what);
+    }
+
+    [MenuItem("STARFORGE/Самопроверка станции")]
+    public static void RunMenu()
+    {
+        bool ok = Run();
+        EditorUtility.DisplayDialog("STARFORGE", (ok ? "Все проверки пройдены.\n\n" : "Есть ошибки.\n\n") + string.Join("\n", log.ToArray()), "OK");
+    }
+
+    public static void RunBatch()
+    {
+        bool ok = Run();
+        EditorApplication.Exit(ok ? 0 : 1);
+    }
+
+    public static bool Run()
+    {
+        failures.Clear();
+        log.Clear();
+        EnsureReadableSprites();
+        StationFile file = StationFile.Load(StationGame.StationId);
+        CrewCatalog cat = CrewCatalog.Instance;
+        Check(file.width > 100 && file.height > 100, "station loaded " + file.width + "x" + file.height);
+        Check(cat.Jobs.Count >= 30, "jobs imported: " + cat.Jobs.Count);
+        Check(cat.Species.Count >= 1 && cat.Hair.Count > 50, "species " + cat.Species.Count + ", hair " + cat.Hair.Count);
+        CheckCharacterSprites(cat);
+
+        StationSim sim = new StationSim(file, cat, 12345);
+        StationMap map = sim.Map;
+        Check(map.Doors.Length > 300, "doors: " + map.Doors.Length);
+        JobDef engineer = cat.Job("engineer"), captain = cat.Job("captain");
+        Check(engineer != null && map.SpawnsFor(engineer.title) != null, "engineer spawn points exist");
+        Check(map.RoleSpots("cafeteria") != null || map.RoleSpots("bar") != null, "canteen or bar area found");
+        Check(map.DepartmentSpots("engineering") != null && map.DepartmentSpots("medical") != null, "department work spots found");
+
+        // Access: the armory (ACCESS_ARMORY = 3) is closed for engineers and open for the captain.
+        AccessSet eng = new AccessSet(engineer.access), cap = new AccessSet(captain.access);
+        DoorState armory = null;
+        foreach (DoorState d in map.Doors)
+            foreach (int a in d.Info.access) if (a == 3) armory = d;
+        Check(armory != null, "armory door found");
+        if (armory != null)
+        {
+            Check(!map.Passable(armory.Info.x, armory.Info.y, eng), "engineer cannot open the armory");
+            Check(map.Passable(armory.Info.x, armory.Info.y, cap), "captain can open the armory");
+        }
+
+        // Paths across the station.
+        List<Int2> path = new List<Int2>();
+        Int2 from = map.SpawnsFor(engineer.title)[0];
+        List<Int2> canteen = map.RoleSpots("cafeteria") ?? map.RoleSpots("bar");
+        bool found = false;
+        foreach (Int2 goal in canteen) if (sim.Paths.Find(from, goal, eng, path)) { found = true; break; }
+        Check(found && path.Count > 10, "engineer can walk to the canteen (" + path.Count + " steps)");
+
+        // Crew generation respects job slots.
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Тестов";
+        sim.AddMember(me, engineer, true);
+        sim.GenerateCrew(30);
+        Check(sim.Crew.Count == 31, "player + 30 bots (" + sim.Crew.Count + ")");
+        bool slotsOk = true;
+        foreach (JobDef j in cat.Jobs)
+        {
+            int n = 0;
+            foreach (CrewMember c in sim.Crew) if (c.Job == j) n++;
+            if (n > j.slots) { slotsOk = false; log.Add("     " + j.id + " " + n + "/" + j.slots); }
+        }
+        Check(slotsOk, "no job has more people than slots");
+        int heads = 0;
+        foreach (CrewMember c in sim.Crew) if (c.Job.head) heads++;
+        Check(heads >= 5, "heads of departments present: " + heads);
+
+        // Two minutes of station life.
+        Dictionary<CrewMember, Vector2> start = new Dictionary<CrewMember, Vector2>();
+        foreach (CrewMember c in sim.Crew) start[c] = c.Position;
+        HashSet<CrewActivity> seen = new HashSet<CrewActivity>();
+        for (int i = 0; i < 2400; i++)
+        {
+            sim.Tick(0.05f);
+            foreach (CrewMember c in sim.Crew) seen.Add(c.Activity);
+        }
+        int unsafeTiles = 0, floorTiles = 0;
+        Dictionary<string, int> unsafeAreas = new Dictionary<string, int>();
+        for (int i = 0; i < map.Width * map.Height; i++)
+        {
+            if (file.turfKind[i] != StationFile.TurfFloor || sim.Atmos.IsBlocked(i)) continue;
+            StationArea ar = file.areas[file.area[i]];
+            if (ar.department == "space" || ar.department == "other") continue;
+            floorTiles++;
+            if (sim.Atmos.Pressure(i) < 70f) { unsafeTiles++; int n; unsafeAreas.TryGetValue(ar.path, out n); unsafeAreas[ar.path] = n + 1; }
+        }
+        string worst = "";
+        foreach (KeyValuePair<string, int> kv in unsafeAreas) if (kv.Value > 5) worst += kv.Key + "=" + kv.Value + " ";
+        log.Add("     atmos: unsafe floor tiles " + unsafeTiles + "/" + floorTiles + ", active " + sim.Atmos.ActiveCount + ", breaches " + sim.Breaches.Count + " :: " + worst);
+        int moved = 0, insideWalls = 0;
+        foreach (CrewMember c in sim.Crew)
+        {
+            if (c.IsPlayer) continue;
+            if ((c.Position - start[c]).magnitude > 3f) moved++;
+            if (map.IsSolid(c.Cell.x, c.Cell.y)) insideWalls++;
+        }
+        Check(moved >= 20, "bots moved around: " + moved + "/30");
+        Check(insideWalls == 0, "no bot inside walls (" + insideWalls + ")");
+        Check(seen.Contains(CrewActivity.Working) && seen.Contains(CrewActivity.Socializing), "bots work and talk (" + string.Join(",", new List<CrewActivity>(seen).ConvertAll(a => a.ToString()).ToArray()) + ")");
+        Check(sim.Radio.Log.Count > 0, "radio traffic: " + sim.Radio.Log.Count + " messages");
+
+        // Player collision.
+        CrewMember p = sim.Player;
+        Vector2 before = p.Position;
+        for (int i = 0; i < 200; i++) sim.MovePlayer(new Vector2(0f, 1f), 0.05f, null);
+        Check(!map.IsSolid(p.Cell.x, p.Cell.y) && (p.Position - before).magnitude > 0.1f, "player walks and stops at walls");
+
+        // Camera keeps up with a walking player (60 fps frames, no teleports).
+        GameObject camGo = new GameObject("test camera");
+        FollowCamera rig = new FollowCamera(camGo.AddComponent<Camera>());
+        rig.Target = p;
+        rig.SnapTo(p.Position);
+        // Walk along a real route down the hallways, steering with player input like the keyboard does.
+        List<Int2> route = new List<Int2>();
+        Int2 far = map.Hallway[(map.Hallway.IndexOf(p.Cell) + map.Hallway.Count / 2) % map.Hallway.Count];
+        sim.Paths.Find(p.Cell, far, p.Access, route);
+        Vector2 walkStart = p.Position;
+        float worstGap = 0f;
+        int node = 0;
+        for (int f = 0; f < 600 && node < route.Count; f++)
+        {
+            Vector2 to = new Vector2(route[node].x + 0.5f, route[node].y + 0.5f) - p.Position;
+            if (to.magnitude < 0.2f) { node++; continue; }
+            sim.MovePlayer(new Vector2(Mathf.Abs(to.x) > 0.1f ? Mathf.Sign(to.x) : 0f, Mathf.Abs(to.y) > 0.1f ? Mathf.Sign(to.y) : 0f), 1f / 60f, null);
+            rig.Step(1f / 60f);
+            worstGap = Mathf.Max(worstGap, ((Vector2)rig.Position - p.Position).magnitude);
+        }
+        for (int f = 0; f < 120; f++) { sim.MovePlayer(Vector2.zero, 1f / 60f, null); rig.Step(1f / 60f); }
+        float restGap = ((Vector2)rig.Position - p.Position).magnitude;
+        Object.DestroyImmediate(camGo);
+        Check(restGap < 0.2f && worstGap < 2.5f && (p.Position - walkStart).magnitude > 5f, "camera follows the walking player (walked " + (p.Position - walkStart).magnitude.ToString("0.0")
+              + ", worst gap " + worstGap.ToString("0.00") + ", at rest " + restGap.ToString("0.00") + ")");
+
+        // Player chat gets an answer.
+        int beforeLog = sim.Radio.Log.Count;
+        sim.PlayerSpeaks("; Привет, станция!");
+        for (int i = 0; i < 100; i++) sim.Tick(0.05f);
+        Check(sim.Radio.Log.Count >= beforeLog + 2, "someone answers a greeting on the radio");
+
+        RunSystems(sim);
+        foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
+        Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
+        return failures.Count == 0;
+    }
+    static void Tick(StationSim sim, float seconds) { for (float t = 0f; t < seconds; t += 0.1f) sim.Tick(0.1f); }
+
+    /// <summary>R&D, fabrication, robotics, security, atmos and engineering tasks.</summary>
+    static void RunSystems(StationSim sim)
+    {
+        ContentDB db = ContentDB.Instance;
+        Check(db.Items.Count > 1000 && db.Designs.Count > 800 && db.Nodes.Count > 100, "content: items " + db.Items.Count + ", designs " + db.Designs.Count + ", nodes " + db.Nodes.Count);
+        Check(sim.Items.Count > 1500, "items on the map: " + sim.Items.Count);
+        Check(sim.MachinesOf("protolathe").Count > 0 && sim.MachinesOf("rnd_console").Count > 0 && sim.MachinesOf("mechfab").Count > 0, "R&D machines on the map");
+
+        // Research
+        sim.ResearchPoints = 50000f;
+        int before = sim.Researched.Count, designs = sim.KnownDesigns.Count;
+        TechNode pick = null;
+        foreach (TechNode n in db.Nodes) if (sim.CanResearch(n) && (pick == null || n.cost < pick.cost)) pick = n;
+        Check(pick != null && sim.Research(pick, null) && sim.Researched.Count == before + 1 && sim.KnownDesigns.Count >= designs, "research a node (" + (pick != null ? pick.name : "-") + ")");
+
+        // Fabrication
+        Machine lathe = sim.MachinesOf("protolathe")[0];
+        lathe.Broken = false;
+        sim.UpdateAreaPower();
+        List<DesignDef> available = sim.DesignsFor(lathe);
+        DesignDef d = available.Find(x => sim.CanAfford(x));
+        string err = d != null ? sim.Fabricate(lathe, d, null) : "no design";
+        int itemsBefore = sim.Items.Count;
+        Tick(sim, 25f);
+        Check(err == null && sim.Items.Exists(i => i.Def.type == d.path && i.Holder == null && (i.Pos - lathe.Center).magnitude < 2f), "protolathe prints '" + (d != null ? d.name : "-") + "' (" + available.Count + " designs, err " + (err ?? "none") + ")");
+
+        // Robotics
+        Machine fab = sim.MachinesOf("mechfab")[0];
+        foreach (string part in StationSim.Assemblies[0].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.4f, -0.5f));
+        int borgs = sim.Crew.FindAll(c => c.IsSilicon).Count;
+        string aerr = sim.Assemble(StationSim.Assemblies[0], fab, null);
+        Check(aerr == null && sim.Crew.FindAll(c => c.IsSilicon).Count == borgs + 1, "cyborg assembled from exofab parts (" + (aerr ?? "ok") + ")");
+        foreach (string part in StationSim.Assemblies[2].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.4f, -0.5f));
+        Check(sim.Assemble(StationSim.Assemblies[2], fab, null) == null && sim.Items.Exists(i => i.Def.kind == "mech"), "Ripley mech assembled");
+
+        // Security: a crime in front of an officer
+        CrewMember officer = sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct && c.Job.id == "officer") ?? sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct);
+        CrewMember perp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && !c.Job.head);
+        if (officer != null && perp != null)
+        {
+            perp.Position = officer.Position + new Vector2(1f, 0f);
+            perp.Traits.temper = 1f;
+            perp.Traits.tag = "rude";
+            sim.ReportCrime(perp, CrimeKind.Vandalism, "тест", 1);
+            Check(sim.RecordOf(perp).Crimes.Count > 0, "crime recorded with witnesses");
+            bool warned = false;
+            string trace = "";
+            SecurityIncident inc = sim.Incidents.Find(x => x.Perp == perp && !x.Resolved);
+            for (int i = 0; i < 1800 && sim.RecordOf(perp).Status != WantedStatus.Incarcerated; i++)
+            {
+                sim.Tick(0.1f);
+                if (sim.Crew.Exists(c => c.Obj.Kind == ObjKind.Warn && c.Obj.Target == perp)) warned = true;
+                if (i % 100 == 0 && inc != null)
+                    trace += " [" + (i / 10) + "s " + (inc.Officer != null ? inc.Officer.FirstName + ":" + inc.Officer.Obj.Kind + " d=" + (inc.Officer.Position - perp.Position).magnitude.ToString("0") : "-") + (inc.Resolved ? " resolved" : "") + "]";
+                if (inc != null && inc.Resolved && sim.RecordOf(perp).Status != WantedStatus.Detained && perp.EscortedBy == null) break;
+            }
+            SecurityRecord r = sim.RecordOf(perp);
+            log.Add("     security: warned=" + warned + " status=" + r.Status + " warrant=" + r.Warrant + " cuffed=" + perp.Cuffed + " warnings=" + r.Warnings + trace);
+            Check(warned, "officer warns the culprit first (green code)");
+            Check(r.Status == WantedStatus.Incarcerated || r.Status == WantedStatus.Watch, "culprit ends in the brig or under watch (" + r.Status + ")");
+        }
+        else Check(false, "officer and culprit exist");
+
+        // Atmos: breach vents a room, sealing lets vents refill it
+        Int2 cell = sim.Map.Hallway[sim.Map.Hallway.Count / 2];
+        int ci = sim.Map.Index(cell.x, cell.y);
+        Int2 probe = new Int2(cell.x + 1, cell.y);
+        int pi = sim.Map.Index(probe.x, probe.y);
+        float p0 = sim.Atmos.Pressure(pi);
+        sim.Breach(cell, "тест");
+        Tick(sim, 4f);
+        float p1 = sim.Atmos.Pressure(pi);
+        Check(p1 < p0 - 20f, "breach vents air: " + p0.ToString("0") + " -> " + p1.ToString("0") + " kPa");
+        Check(sim.Tasks.Exists(t => !t.Done && t.Kind == TaskKind.SealBreach), "breach creates an engineering task");
+        sim.SealBreach(cell);
+        Tick(sim, 40f);
+        Check(sim.Atmos.Pressure(pi) > 60f, "vents refill after sealing: " + sim.Atmos.Pressure(pi).ToString("0") + " kPa");
+
+        // Engineering: a broken APC is fixed by bots
+        Machine apc = sim.MachinesOf("apc").Find(a => sim.Map.File.areas[a.Area].department == "hallway");
+        apc.Broken = true;
+        sim.UpdateAreaPower();
+        StationTask task = sim.CreateTask(TaskKind.FixPower, "engineering", apc.Cell, null, "тест APC", 3);
+        Check(!sim.AreaPowered(apc.Area), "broken APC cuts area power");
+        Tick(sim, 150f);
+        Check(task.Done && !apc.Broken && sim.AreaPowered(apc.Area), "engineer bot repairs the APC (assignee " + (task.Assignee != null ? task.Assignee.Name : "-") + ")");
+        int done = sim.Tasks.FindAll(t => t.Done).Count;
+        log.Add("     tasks done " + done + "/" + sim.Tasks.Count + ", engine " + sim.EmittersOn + ", smes " + sim.SmesCharge.ToString("0") + ", radio " + sim.Radio.Log.Count);
+        Check(sim.EmittersOn, "engineers started the engine");
+    }
+
+    /// <summary>Composes a few crew sprites, checks legs and uniforms are there and writes Build/characters_test.png.</summary>
+    static void CheckCharacterSprites(CrewCatalog cat)
+    {
+        System.Random rng = new System.Random(7);
+        string[] jobs = { "assistant", "scientist", "engineer", "officer", "doctor", "captain" };
+        Texture2D sheet = new Texture2D(32 * 4, 32 * jobs.Length * 2, TextureFormat.RGBA32, false);
+        sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
+        int legs = 0;
+        for (int j = 0; j < jobs.Length; j++)
+            for (int u = 0; u < 2; u++)
+            {
+                CharacterProfile p = CharacterProfile.Random(rng, cat);
+                p.jobId = jobs[j];
+                Sprite[] s = CharacterSprites.Get(p, cat.Job(jobs[j]), u == 0);
+                Texture2D tex = s[0].texture;
+                Color32[] px = tex.GetPixels32();
+                sheet.SetPixels32(0, (j * 2 + u) * 32, 128, 32, px);
+                // legs: something opaque in the bottom rows of the front frame
+                bool hasLegs = false;
+                for (int y = 0; y < 6 && !hasLegs; y++) for (int x = 8; x < 24; x++) if (px[y * 128 + x].a > 0) { hasLegs = true; break; }
+                if (hasLegs) legs++;
+            }
+        sheet.Apply();
+        System.IO.Directory.CreateDirectory("Build");
+        System.IO.File.WriteAllBytes("Build/characters_test.png", sheet.EncodeToPNG());
+        Check(legs == jobs.Length * 2, "character sprites have legs (" + legs + "/" + jobs.Length * 2 + ")");
+    }
+}

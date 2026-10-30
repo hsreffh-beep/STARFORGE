@@ -1,0 +1,564 @@
+{
+ "sprites": [
+  {
+   "name": "space_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "space_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "space_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "space_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "space_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "asteroid",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "asteroid_dug",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "deposit_iron",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "deposit_plasma",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "rock",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "lattice",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "plating",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "deck",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "deck_dark",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "deck_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "wall",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "wall_reinforced",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "door_closed",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "door_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "airlock_closed",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "airlock_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "conveyor_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8,
+   "source": "ss13"
+  },
+  {
+   "name": "conveyor_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8,
+   "source": "ss13"
+  },
+  {
+   "name": "conveyor_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8,
+   "source": "ss13"
+  },
+  {
+   "name": "conveyor_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8,
+   "source": "ss13"
+  },
+  {
+   "name": "crate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "smelter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 6,
+   "source": "ss13"
+  },
+  {
+   "name": "assembler",
+   "frameWidth": 64,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "assembler_work",
+   "frameWidth": 64,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 8,
+   "source": "ss13"
+  },
+  {
+   "name": "protolathe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "protolathe_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 13,
+   "fps": 10,
+   "source": "ss13"
+  },
+  {
+   "name": "lab",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "lab_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 6,
+   "source": "ss13"
+  },
+  {
+   "name": "rtg",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "generator",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "generator_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 21,
+   "fps": 12,
+   "source": "ss13"
+  },
+  {
+   "name": "battery",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "battery_charge",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "battery_output",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 6,
+   "source": "ss13"
+  },
+  {
+   "name": "cable_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "cable_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "cable_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "cable_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_iron_ore",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_plasma_ore",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_iron_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_plasma_sheet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_gear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_capacitor",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "item_circuit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_fire",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_blood_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_blood_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_blood_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_dirt",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_smoke",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 6,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_graffiti_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_graffiti_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_graffiti_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "fx_graffiti_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "ss13"
+  },
+  {
+   "name": "glow",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "disc",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "drill",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 4,
+   "fps": 8,
+   "source": "original"
+  },
+  {
+   "name": "core",
+   "frameWidth": 96,
+   "frameHeight": 96,
+   "frames": 4,
+   "fps": 4,
+   "source": "original"
+  },
+  {
+   "name": "arrow",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "cell",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "white",
+   "frameWidth": 4,
+   "frameHeight": 4,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "status_nopower",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "status_noinput",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  },
+  {
+   "name": "status_full",
+   "frameWidth": 16,
+   "frameHeight": 16,
+   "frames": 1,
+   "fps": 0,
+   "source": "original"
+  }
+ ]
+}
