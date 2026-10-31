@@ -476,6 +476,18 @@ namespace Starforge
             // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
             if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
             if (who != null && who != p) { ClickPerson(who, left); return; }
+            if (left)
+            {
+                // a secway, a wheelchair, the janicart: get on, or get off the one you ride
+                Vehicle veh = Sim.VehicleAt(w, 0.45f);
+                if (veh != null)
+                {
+                    if (p.Vehicle == veh) UI.Toast(Sim.Dismount(p));
+                    else if ((veh.Pos - p.Position).magnitude > 1.5f) UI.Toast("Слишком далеко.");
+                    else UI.Toast(Sim.Mount(p, veh));
+                    return;
+                }
+            }
             if (ClickCreature(w, left)) return;
             if (left && ClickXenoMachine(cell)) return;
             if (left && ClickKitchenObject(cell)) return;

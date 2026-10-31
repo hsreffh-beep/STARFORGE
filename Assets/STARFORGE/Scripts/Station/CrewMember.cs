@@ -147,6 +147,7 @@ namespace Starforge
         public int BuckledTo = -1;      // object index of the seat / bed / operating table
         public bool BuckledLying;
         public CrewMember Carrying, CarriedBy;
+        public Vehicle Vehicle;          // riding a secway, a wheelchair, the janicart
         public bool Piggyback;               // CarriedBy is a piggyback ride (upright), not a fireman carry
         public Machine InMachine;            // inside a sleeper, cryo cell, closet, morgue tray or disposal bin
         public bool Blocking;                // holding the block key (BM active block)

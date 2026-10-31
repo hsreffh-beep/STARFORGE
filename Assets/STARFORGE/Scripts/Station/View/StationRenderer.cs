@@ -102,6 +102,7 @@ namespace Starforge
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
+            vehicles = new VehicleView(sim, root);
             BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
@@ -435,6 +436,7 @@ namespace Starforge
         CreatureView creatures;
         PlantView plants;
         MineralView minerals;
+        VehicleView vehicles;
 
         void RefreshContainersAndMechs()
         {
@@ -442,6 +444,7 @@ namespace Starforge
             if (creatures != null) creatures.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
+            if (vehicles != null) vehicles.Refresh();
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;

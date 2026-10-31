@@ -4671,6 +4671,110 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "veh_atv",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowmobile",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowcurity",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_bicycle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_pussywagon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_scooter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_hoverboard_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_secway",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_overlay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_motorized",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
   }
  ]
 }

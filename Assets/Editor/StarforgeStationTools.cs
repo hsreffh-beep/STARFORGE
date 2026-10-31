@@ -727,6 +727,57 @@ public static class StarforgeStationTools
             sim.FlyMiningShuttle(p);
             Check(!sim.InCave(p.Position) && (p.Position - sim.MiningDock).magnitude < 0.1f, "the shuttle brings the miner back to the dock");
         }
+        // Vehicles (BM ridden vehicles: riding vehicle_move_delay, keycheck, wheelchair relaymove, legs_required, handle_ride)
+        {
+            VehicleDef veSec = Vehicles.Def("/obj/vehicle/ridden/secway"), veChair = Vehicles.Def("/obj/vehicle/ridden/wheelchair"), veCart = Vehicles.Def("/obj/vehicle/ridden/janicart");
+            Check(veSec != null && veSec.delay == 2f && veSec.key == "/obj/item/key/security" && veSec.sprintDelay == 1f && veCart != null && veCart.key == "/obj/item/key/janitor"
+                  && veChair != null && veChair.legs == 0 && veChair.armDelay == 10f,
+                  "BM vehicles: secway 2 ds a tile (sprint 1) with the security key, janicart with the janitor key, wheelchair run_delay × 4 / arms with no legs");
+            int veSecways = sim.VehicleList.FindAll(v => v.Def == veSec).Count, veChairs = sim.VehicleList.FindAll(v => v.Def == veChair).Count, veCarts = sim.VehicleList.FindAll(v => v.Def == veCart).Count;
+            Check(veSecways == 3 && veChairs == 2 && veCarts == 1, "BoxStation's vehicles: " + veSecways + " secways, " + veChairs + " wheelchairs, " + veCarts + " janicart");
+            StationRect veRoom = sim.Map.File.thunderhome;
+            Vehicle veV = sim.VehicleList.Find(v => v.Def == veSec);
+            sim.Rejuvenate(p);
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);
+            veV.Pos = new Vector2(veRoom.x + 3.5f, veRoom.y + 9.5f);
+            p.Position = veV.Pos + new Vector2(-0.8f, 0f);
+            string veMount = sim.Mount(p, veV);
+            Vector2 veStart = p.Position;
+            for (int i = 0; i < 30; i++) sim.MovePlayer(Vector2.right, 1f / 30f, null);
+            float veNoKey = (p.Position - veStart).magnitude;
+            ItemEntity veKey = sim.SpawnItem(sim.Content.Item("/obj/item/key/security"), p.Position, true);
+            sim.Give(p, veKey);
+            veStart = p.Position;
+            for (int i = 0; i < 30; i++) sim.MovePlayer(Vector2.right, 1f / 30f, null);
+            float veRode = (p.Position - veStart).magnitude;
+            sim.Tick(0.05f);
+            float veWant = StationSim.PlayerSpeed * StationSim.RunDelay / 2f;
+            Check(p.Vehicle == veV && veNoKey < 0.01f && Mathf.Abs(veRode - veWant) < 0.3f && (veV.Pos - p.Position).magnitude < 0.01f,
+                  "secway: no key, no ride; with the key it rolls " + veRode.ToString("0.00") + " tiles a second (BM 2 ds vs a runner's 2.5: " + veWant.ToString("0.00") + ") and carries its rider (" + veMount + ")");
+            p.Stun = 2f;
+            sim.Tick(0.05f);
+            Check(p.Vehicle == null && veV.Rider == null, "a stunned rider falls off (handle_ride → Unbuckle)");
+            sim.Rejuvenate(p);
+            // the wheelchair: no legs needed, pushed with the arms
+            p.LimbMissing[4] = true; p.LimbMissing[5] = true;
+            string veNoLegs = sim.Mount(p, veV);
+            Vehicle veW = sim.VehicleList.Find(v => v.Def == veChair);
+            veW.Pos = new Vector2(veRoom.x + 3.5f, veRoom.y + 11.5f);
+            p.Position = veW.Pos;
+            string veSit = sim.Mount(p, veW);
+            veStart = p.Position;
+            for (int i = 0; i < 30; i++) sim.MovePlayer(Vector2.right, 1f / 30f, null);
+            float veTwo = (p.Position - veStart).magnitude;
+            p.LimbMissing[2] = true;
+            veStart = p.Position;
+            for (int i = 0; i < 30; i++) sim.MovePlayer(Vector2.right, 1f / 30f, null);
+            float veOne = (p.Position - veStart).magnitude;
+            Check(veNoLegs.Contains("ног") && p.Vehicle == veW && Mathf.Abs(veTwo - StationSim.PlayerSpeed * 2.5f / 5f) < 0.2f && Mathf.Abs(veOne - veTwo / 2f) < 0.15f,
+                  "no legs: no secway, but a wheelchair rolls " + veTwo.ToString("0.00") + " tiles/s with two arms and " + veOne.ToString("0.00") + " with one (" + veSit + ")");
+            sim.Dismount(p);
+            sim.Rejuvenate(p);
+            sim.Destroy(veKey);
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");

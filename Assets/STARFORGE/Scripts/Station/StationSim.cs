@@ -77,6 +77,7 @@ namespace Starforge
             InitXenobio();
             InitBotany();
             InitMining();
+            InitVehicles();
             InitFixtures();
             InitResearch();
         }
@@ -250,7 +251,7 @@ namespace Starforge
             slowTimer += dt;
             bool slow = slowTimer >= 0.5f;
             if (slow) slowTimer = 0f;
-            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); });
+            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); });
             if (slow) Measure("Энергия", () => TickPower(0.5f));
             Measure("ИИ", () =>
             {
@@ -426,9 +427,20 @@ namespace Starforge
             CrewMember p = Player;
             if (p == null) return;
             if (p.BuckledTo >= 0 && input.sqrMagnitude > 0.01f && p.CanAct && !p.Cuffed) { Unbuckle(p, null); Notice(p.FirstName + " встаёт.", p); }
-            if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
+            if (p.Vehicle != null)
+            {
+                // riding: the vehicle moves at its own delay, a wheelchair even without legs; a keyed one needs its key in hand
+                if (!p.CanAct) { p.Velocity = Vector2.zero; return; }
+                if (input.sqrMagnitude > 0.01f && !HasVehicleKey(p, p.Vehicle))
+                {
+                    if (denied != null) denied("Нужен ключ от " + p.Vehicle.Def.name + " в руке.");
+                    p.Velocity = Vector2.zero;
+                    return;
+                }
+            }
+            else if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
-            float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
+            float speed = p.Vehicle != null ? VehicleSpeed(p, p.Vehicle) : PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
                           * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + Slowdown(p) * 0.5f);
             Vector2 vel = input * speed;
             if (!Gravity && !Magboots(p))
