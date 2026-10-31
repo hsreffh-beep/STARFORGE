@@ -670,6 +670,89 @@ public static class StarforgeStationTools
             hurt.Brute = 60f;
             Check(none == 0f && Mathf.Abs(StationSim.DamageSlowdown(hurt) - 0.8f) < 0.001f, "damage slowdown as in BM: 30 brute → 0, 60 brute → " + StationSim.DamageSlowdown(hurt).ToString("0.00"));
         }
+        // Kitchen (BM food_and_drinks: microwave_act, slice, rolling pin, processor, gibber, table recipes, food mixtures, bites)
+        {
+            Check(Kitchen.Recipes.Length > 300 && Kitchen.Processor.Length >= 8 && Kitchen.Mixtures.Length >= 5 && Kitchen.Cooked("/obj/item/reagent_containers/food/snacks/meat/slab") == "/obj/item/reagent_containers/food/snacks/meat/steak/plain",
+                  "BM kitchen data: " + Kitchen.Recipes.Length + " table recipes, " + Kitchen.Processor.Length + " processor recipes, " + Kitchen.Mixtures.Length + " food mixtures, slab → plain steak");
+            Machine mw = sim.MachinesOf("microwave")[0];
+            Vector2 at = mw.Center + new Vector2(0f, -1f);
+            p.Position = at;
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);
+            ItemEntity slab = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/meat/slab"), at, true);
+            ItemEntity rock = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/badrecipe"), at, true);
+            sim.Give(p, slab);
+            string ins = sim.MicrowaveInsert(p, mw, slab);
+            sim.Give(p, rock);
+            sim.MicrowaveInsert(p, mw, rock);
+            mw.Dirty = 0;
+            mw.Broken = false;
+            string st = sim.MicrowaveStart(p, mw);
+            for (int i = 0; i < 120 && mw.Cooking > 0f; i++) sim.Tick(0.1f);
+            ItemEntity steak = sim.Items.Find(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/meat/steak/plain" && (e.Pos - mw.Center).magnitude < 1f);
+            Check(steak != null && mw.Contents.Count == 0 && mw.Dirty == 3 && steak.Chem != null && steak.Chem.Amount("/datum/reagent/consumable/nutriment") > 0f,
+                  "microwave: 10 s, slab → steak with the slab's nutriment, a snack without cooked_type burns; dirt +1 per dish, +1 more for the mess (" + ins + " / " + st + ", dirt " + mw.Dirty + ")");
+            mw.Dirty = StationSim.MicrowaveMaxDirt;
+            ItemEntity again = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/meat/slab"), at, true);
+            sim.Give(p, again);
+            string dirty = sim.MicrowaveInsert(p, mw, again);
+            ItemEntity soap = sim.SpawnItem(sim.Content.ItemLike("/obj/item/soap"), at, true);
+            sim.Give(p, soap);
+            sim.MicrowaveInsert(p, mw, soap);
+            Check(again.Container == null && mw.Dirty == 0, "a filthy microwave takes nothing until it is washed with soap (" + dirty + ")");
+            sim.Destroy(again); sim.Destroy(soap);
+            // knife on a pizza on a table, rolling pin on dough
+            Int2 table = new Int2(-1, -1);
+            for (int dy = -6; dy <= 6 && table.x < 0; dy++)
+                for (int dx = -6; dx <= 6 && table.x < 0; dx++)
+                    if (sim.Map.IsTable(mw.X + dx, mw.Y + dy)) table = new Int2(mw.X + dx, mw.Y + dy);
+            Vector2 tp = new Vector2(table.x + 0.5f, table.y + 0.5f);
+            p.Position = tp + new Vector2(0f, -0.9f);
+            ItemEntity pizza = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/pizza/margherita"), tp, true);
+            float pizzaNutri = pizza.Chem.Amount("/datum/reagent/consumable/nutriment");
+            ItemEntity knife = sim.SpawnItem(sim.Content.Item("/obj/item/kitchen/knife"), p.Position, true);
+            sim.Give(p, knife);
+            string cut = sim.KitchenUse(p, knife, pizza);
+            List<ItemEntity> slices = sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/pizzaslice/margherita");
+            Check(slices.Count == 6 && Mathf.Abs(slices[0].Chem.Amount("/datum/reagent/consumable/nutriment") - pizzaNutri / 6f) < 0.01f, "a knife slices a margherita on the table into 6 slices sharing its reagents (" + cut + ")");
+            ItemEntity dough = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/dough"), tp, true);
+            ItemEntity pin = sim.SpawnItem(sim.Content.Item("/obj/item/kitchen/rollingpin"), p.Position, true);
+            sim.Give(p, pin);
+            string rolled = sim.KitchenUse(p, pin, dough);
+            Check(sim.Items.Exists(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/flatdough"), "a rolling pin flattens dough (" + rolled + ")");
+            // food mixture: flour + water in a beaker = dough
+            ItemEntity bk = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/glass/beaker/large"), p.Position, true);
+            StationSim.HolderOf(bk).Add("/datum/reagent/consumable/flour", 30f, 293f);
+            int doughs = sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/dough").Count;
+            string mix = sim.FillWith(bk, "вода", p.Position);
+            Check(sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/dough").Count == doughs + 2, "flour 30 + water in a beaker → 2 dough (BM dough reaction 15 + 10): " + mix);
+            // table recipe: steak + bun → burger, with their reagents and the burger's bonus
+            ItemEntity bun = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/bun"), tp, true);
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);   // knife and rolling pin away: crafting reaches hands and tiles, not the backpack
+            sim.Give(p, steak);
+            FoodRecipe burger = System.Array.Find(Kitchen.Recipes, r => r.id == "burger");
+            List<string> miss = sim.RecipeMissing(burger, sim.Surroundings(p));
+            string made = miss.Count == 0 ? sim.CraftFood(p, burger) : string.Join(", ", miss.ToArray());
+            ItemEntity bg = sim.Items.Find(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/burger/plain");
+            Check(bg != null && bun.Def != null && !sim.Items.Contains(bun) && bg.Chem.Amount("/datum/reagent/consumable/nutriment/vitamin") >= 1f, "table recipe: plain steak + bun → burger with their reagents and its bonus vitamin (" + made + ")");
+            // eating bite by bite
+            if (bg != null)
+            {
+                foreach (ItemEntity h in p.Hands) if (h != null && h != bg) sim.Destroy(h);
+                if (bg.Holder != p) sim.Give(p, bg);
+                float biteBefore = bg.Chem.Total;
+                sim.Consume(p, bg);
+                Check(sim.Items.Contains(bg) && Mathf.Abs(biteBefore - bg.Chem.Total - bg.Def.bite) < 0.01f, "food is eaten in bites of bitesize (" + bg.Def.bite + " of " + biteBefore.ToString("0.#") + " units)");
+                for (int i = 0; i < 40 && sim.Items.Contains(bg); i++) sim.Consume(p, bg);
+                Check(!sim.Items.Contains(bg), "the last bite finishes the burger");
+            }
+            // processor: slab → raw meatball; gibber: monkey → monkey slab
+            ItemEntity slab2 = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/meat/slab"), p.Position, true);
+            string pr = sim.ProcessFood(p, slab2, p.Position);
+            Check(sim.Items.Exists(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/rawmeatball"), "the food processor turns a slab into a raw meatball (" + pr + ")");
+            sim.SpawnCreature("monkey", p.Position + new Vector2(0.5f, 0f), null);
+            string gib = sim.GibMonkey(p.Position);
+            Check(sim.Items.Exists(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/meat/slab/monkey"), "the gibber makes monkey meat (" + gib + ")");
+        }
         // Xenobiology (BM simple_animal/slime, slime_extracts.dm)
         Check(sim.Creatures.Exists(c => c.Kind == "slime" && c.Colour == "grey"), "grey slimes in the xenobiology pens (" + sim.Creatures.Count + " creatures)");
         Check(StationSim.ColourDef("grey") != null && StationSim.ColourDef("grey").mutations.Length == 4 && StationSim.SlimeReactionCount > 30, "BM mutation table and " + StationSim.SlimeReactionCount + " extract reactions");

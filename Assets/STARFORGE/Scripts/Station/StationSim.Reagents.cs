@@ -54,7 +54,8 @@ namespace Starforge
             if (h.Free <= 0.01f) return e.Def.name + ": полно.";
             h.Add(ReagentIdOf(what), h.Free, AtmosGrid.T20C);
             Sfx("hiss", at);
-            return e.Def.name + ": " + VolumeText(e).ToLower() + "." + (h.LastReaction != null ? " " + h.LastReaction : "");
+            string fm = FoodMixtures(e);
+            return e.Def.name + ": " + VolumeText(e).ToLower() + "." + (h.LastReaction != null ? " " + h.LastReaction : "") + (fm != null ? " " + fm : "");
         }
 
         /// <summary>Pour one portion (the source's transfer amount) from the held container into another (they may react).</summary>
@@ -69,6 +70,8 @@ namespace Starforge
             Sfx("drink", c.Position);
             if (IsSlimeExtract(to.Def)) { string sx = SlimeExtractReact(c, to); if (sx != null) return sx; }
             string s = "Вы переливаете " + moved.ToString("0.#") + " ед. в " + to.Def.name + " (" + Mathf.RoundToInt(b.Total) + "/" + Mathf.RoundToInt(b.Volume) + ").";
+            string fm = IsSnack(to.Def) ? null : FoodMixtures(to);
+            if (fm != null) s += " " + fm;
             return b.LastReaction != null ? s + " " + b.LastReaction : s;
         }
 

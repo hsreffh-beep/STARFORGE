@@ -219,6 +219,7 @@ namespace Starforge
             if (e.Def.kind == "food")
             {
                 if (c.OrganMissing[Stomach]) return "Вы не можете есть: нет желудка.";
+                if (e.Chem != null && e.Chem.Total > 0.01f) return EatBite(c, e);
                 c.Hunger = Mathf.Max(0f, c.Hunger - 40f);
                 c.MoodBonus += 5f;
                 Sfx("eat", c.Position);

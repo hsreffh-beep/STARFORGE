@@ -478,6 +478,7 @@ namespace Starforge
             if (who != null && who != p) { ClickPerson(who, left); return; }
             if (ClickCreature(w, left)) return;
             if (left && ClickXenoMachine(cell)) return;
+            if (left && ClickKitchenObject(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -488,6 +489,12 @@ namespace Starforge
             if (p.BodySprite == "mech_ripley")
             {
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
+            }
+            // A knife or a rolling pin on food (BM snacks attackby: slice on a table, roll the dough out).
+            if (items.Count > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            {
+                string kr = Sim.KitchenUse(p, p.HeldItem, items[0]);
+                if (kr != null) { UI.Toast(kr); return; }
             }
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
@@ -645,6 +652,31 @@ namespace Starforge
                 if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 StartAction(proc ? "Процессор перерабатывает слаймов" : "Переработчик перемалывает обезьян", 3f, () => UI.Toast(Sim.ProcessCreatures(at, proc)));
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>The food processor (food in hand) and the gibber (a monkey next to it): BM kitchen machinery on the map.</summary>
+        bool ClickKitchenObject(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            foreach (int k in Sim.TouchableObjects(cell))
+            {
+                string t = Sim.Map.File.objects[k].type;
+                bool proc = t.StartsWith("/obj/machinery/processor") && !t.StartsWith("/obj/machinery/processor/slime"), gib = t.StartsWith("/obj/machinery/gibber");
+                if (!proc && !gib) continue;
+                Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+                if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (proc)
+                {
+                    ItemEntity held = p.HeldItem;
+                    ProcessorRule r = Sim.ProcessorRuleFor(held);
+                    if (r == null) { UI.Toast(held == null ? "Процессор: положите в него еду (мясо, картофель, морковь, тесто…)." : "Процессор не берёт " + held.Def.name + "."); return true; }
+                    StartAction("Процессор перерабатывает " + held.Def.name, r.time / 10f, () => UI.Toast(Sim.ProcessFood(p, held, at)));
+                    return true;
+                }
+                StartAction("Мясорубка работает", 3.5f, () => UI.Toast(Sim.GibMonkey(at)));   // gibtime 40 - 5 x manipulator rating
                 return true;
             }
             return false;
@@ -815,6 +847,11 @@ namespace Starforge
                 if (m.Opened && p.HeldItem != null) { Sim.PutInto(p, m, p.HeldItem); Sound.Click(); return; }
                 string r = Sim.ToggleCloset(p, m);
                 if (r != null) UI.Toast(r); else Sound.Click();
+                return;
+            }
+            if (m.Cls == "microwave" && p.HeldItem != null)
+            {
+                UI.Toast(Sim.MicrowaveInsert(p, m, p.HeldItem));
                 return;
             }
             if (m.Cls == "door_button")

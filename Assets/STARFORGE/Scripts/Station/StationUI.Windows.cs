@@ -54,6 +54,7 @@ namespace Starforge
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
                 case "chem_dispenser": DrawChemDispenser(m, b); break;
+                case "microwave": DrawMicrowave(m, b); break;
                 case "air_alarm": DrawAtmos(m, b); break;
                 case "atmos_console": DrawAtmosConsole(b); break;
                 case "pump": case "valve": case "filter": case "mixer": case "vent": case "scrubber": case "injector":
@@ -78,7 +79,8 @@ namespace Starforge
                 case "mech_bay": return "Порт зарядки мехов.";
                 case "closet": return "Шкаф: ЛКМ — открыть/закрыть, с предметом в руке — положить внутрь, ПКМ — замок.";
                 case "hydro_tray": return "Гидропонный лоток. Ботаники выращивают урожай для кухни.";
-                case "microwave": case "grill": return "Кухонное оборудование. Повара готовят еду для столовой.";
+                case "microwave": return "Микроволновка: положите еду (клик с едой в руке) и запустите — сырое станет готовым, остальное подгорит. Грязнеет с каждым блюдом.";
+                case "grill": return "Кухонное оборудование. Повара готовят еду для столовой.";
                 default: return "Машина работает.";
             }
         }

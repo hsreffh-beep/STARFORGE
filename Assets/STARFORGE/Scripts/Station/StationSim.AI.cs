@@ -518,7 +518,7 @@ namespace Starforge
             if (c.Job == null) return;
             switch (c.Job.id)
             {
-                case "cook": if (Random01 < dt * 0.15f && Produce > 0) { FoodStock++; Produce--; } else if (Random01 < dt * 0.05f) FoodStock++; break;
+                case "cook": if (Random01 < dt * 0.15f && Produce > 0) { FoodStock++; Produce--; } else if (Random01 < dt * 0.05f) FoodStock++; if (Random01 < dt * 0.02f) CookServes(c); break;
                 case "hydro": if (Random01 < dt * 0.2f) Produce++; break;
                 case "janitor":
                     if (Messes.Count > 0 && Random01 < dt * 0.1f)

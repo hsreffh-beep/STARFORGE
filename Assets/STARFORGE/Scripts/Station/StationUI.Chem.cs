@@ -38,6 +38,8 @@ namespace Starforge
                     float put = h.Add(d.id, DispenseSteps[dispenseStep], AtmosGrid.T20C);
                     Sim.Sfx("tap", m.Center);
                     chemNote = "+" + put.ToString("0.#") + " " + d.name + (h.LastReaction != null ? " — " + h.LastReaction : "");
+                    string fm = Sim.FoodMixtures(beaker);
+                    if (fm != null) chemNote += " — " + fm;
                 }
                 GUI.enabled = true;
             }

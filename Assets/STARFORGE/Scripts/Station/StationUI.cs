@@ -192,6 +192,7 @@ namespace Starforge
             if (DebugAi) DrawDebugAi();
             if (!MinimalHud) DrawTopBar(sim);
             DrawInteQButton(sim);
+            if (!MinimalHud) DrawRecipesButton(sim);
             DrawHotbar(sim);
             DrawChat(sim);
             if (game.CurrentAction != null) DrawAction();
@@ -207,6 +208,7 @@ namespace Starforge
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
+            if (ShowRecipes) DrawRecipes(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();

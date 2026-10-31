@@ -304,6 +304,8 @@ import import_antag   # traitor steal targets and uplink items (BM objective_ite
 EXTRA += sorted(import_antag.ANTAG_ITEMS(db))
 import import_slimes   # xenobiology: extracts, monkey cubes, what extracts make
 EXTRA += sorted(import_slimes.EXTRA_ITEMS(ROOT))
+import import_cooking   # kitchen: recipe ingredients and dishes, cooked, sliced, rolled and processed food
+EXTRA += sorted(import_cooking.EXTRA_ITEMS(db, ROOT))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -523,7 +525,9 @@ for t in types:
                   "contents": storage_contents(t) if t.startswith("/obj/item/storage") else [],
                   "wornAlt": worn_rolled(t, slot),
                   "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3],
-                  "reagents": reagent_contents(t)})
+                  "reagents": reagent_contents(t),
+                  "bite": float(num(t, "bitesize", 2) or 2) if kind == "food" else 0.0,
+                  "trash": (db.var(t, "trash") or "").strip() if kind == "food" and (db.var(t, "trash") or "").strip().startswith("/obj/item") else ""})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}
