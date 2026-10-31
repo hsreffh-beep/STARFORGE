@@ -154,7 +154,7 @@ namespace Starforge
         void ProjectileImpact(Projectile p, Vector2 at, Int2 cell)
         {
             if (!Map.InBounds(cell.x, cell.y)) return;
-            float dmg = p.Kind == "bullet" ? 14f : p.Kind == "laser" ? 10f : 0f;
+            float dmg = p.Kind == "bullet" ? 3f : p.Kind == "laser" ? 2f : 0f;   // BM: a stray shot marks a wall, it takes a lot to bring one down
             if (dmg <= 0f) return;   // disabler bolts only fizzle
             int i = Map.Index(cell.x, cell.y);
             if (Map.File.turfKind[i] == StationFile.TurfWall) { DamageWall(cell, dmg, p.Owner, p.Kind == "bullet" ? "bullet" : "laser", at); return; }
@@ -163,7 +163,8 @@ namespace Starforge
                 if (Map.Removed[k] || !Breakable(Map.File.objects[k])) continue;
                 StationObject o = Map.File.objects[k];
                 if (o.kind == "window" && p.Kind == "laser" && !o.type.Contains("reinforced") && Random01 < 0.5f) continue;   // lasers partly pass glass
-                float left = Integrity(k) - dmg * (o.kind == "window" ? 1.3f : 1f);
+                float glass = o.type.Contains("plasma") ? 0.25f : o.type.Contains("reinforced") ? 0.5f : 1.5f;
+                float left = Integrity(k) - dmg * (o.kind == "window" ? glass : 1f);
                 objIntegrity[k] = left;
                 Sfx(o.kind == "window" ? "glasshit" : o.kind == "grille" ? "grillehit" : "woodhit", at);
                 if (objIntegrity[k] <= 0f) Break(k, p.Owner);

@@ -137,7 +137,9 @@ namespace Starforge
                 case "lever": return PullLever(c, m);
                 case "ext_cabinet":
                     // BM extinguisher cabinet: the glass door opens first (Alt+click opens or shuts it).
-                    if (!m.Opened) { m.Opened = true; Sfx("closet_open", m.Center); return null; }
+                    // BM attack_hand: an empty hand takes the extinguisher and the cabinet opens; with nothing inside it opens or shuts.
+                    if (!m.Opened && (held != null || m.Contents.Count == 0)) { m.Opened = true; Sfx("closet_open", m.Center); return null; }
+                    m.Opened = true;
                     if (held != null && held.Def.type.StartsWith("/obj/item/extinguisher") && m.Contents.Count == 0)
                     {
                         c.Hands[c.ActiveHand] = null;
