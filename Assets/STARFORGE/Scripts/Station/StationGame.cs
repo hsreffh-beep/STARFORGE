@@ -25,6 +25,11 @@ namespace Starforge
         public const string StationId = "BoxStation";
 
         public GamePhase Phase = GamePhase.MainMenu;
+        [NonSerialized] public CrewMember DragPerson;
+        [NonSerialized] public bool Dragging;
+        [NonSerialized] public string DragHint;
+        Vector3 dragStart;
+        bool replayLeft;
         float wheelAcc;
         public CharacterProfile Profile = new CharacterProfile();
         [NonSerialized] public JobDef SelectedJob;   // Unity would otherwise fill it with an empty job
@@ -299,6 +304,7 @@ namespace Starforge
             CrewMember p = Sim.Player;
             if (p.BodySprite == "mech_ripley" && p.MechCargo.Count > 0) { Sim.UnloadMech(p); UI.Toast("Груз выгружен."); return; }
             if (p.HeldItem != null) { Sim.Drop(p, p.HeldItem); Sound.Click(); return; }
+            if (p.Carrying != null) { Sim.PutDown(p); return; }
             if (p.Grabbing != null) { UI.Toast("Вы отпускаете " + p.Grabbing.FirstName + "."); Sim.ReleaseGrab(p); }
         }
 
@@ -329,8 +335,36 @@ namespace Starforge
             Vector2 w = MouseWorld();
             Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
             CrewMember who = CrewUnderMouse();
-            bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
+            // Dragging a person (BM MouseDrop): hold the button on yourself or on someone you hold, release over a chair,
+            // a bed, a table, the floor or yourself. Without movement it is an ordinary click.
+            if (DragPerson != null)
+            {
+                if (Input.GetMouseButton(0))
+                {
+                    if ((Input.mousePosition - dragStart).magnitude > 10f) Dragging = true;
+                    DragHint = Dragging ? Sim.DropHint(p, DragPerson, cell, who == p) : null;
+                    return;
+                }
+                CrewMember dragged = DragPerson;
+                bool wasDrag = Dragging;
+                DragPerson = null; Dragging = false; DragHint = null;
+                if (!wasDrag) { replayLeft = true; return; }
+                if (who == p && dragged != p)
+                    StartAction("Взваливаете " + dragged.FirstName + " на плечи", 2f, () => { string cr = Sim.DropPersonOn(p, dragged, cell, true); if (cr != null) UI.Toast(cr); });
+                else { string dr = Sim.DropPersonOn(p, dragged, cell, false); if (dr != null) UI.Toast(dr); else Sound.Click(); }
+                return;
+            }
+            bool replay = replayLeft;
+            replayLeft = false;
+            bool left = Input.GetMouseButtonDown(0) || replay, right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
+            if (left && !replay && who != null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt)
+                && (who == p || p.Grabbing == who || p.PullPerson == who || p.Carrying == who || (who.Lying && (who.Position - p.Position).magnitude < 1.7f && p.Intent == StationSim.IntentHelp)))
+            {
+                DragPerson = who;
+                dragStart = Input.mousePosition;
+                return;
+            }
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (left && UI.TryVVPick(Pick(w), cell)) return;
             if (HandleModifierClick(left, right, w, cell, who)) return;
@@ -356,6 +390,7 @@ namespace Starforge
             if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
+            if (ClickBuild(cell)) return;
             if (ClickStructure(cell)) return;
             if (ClickAirlock(cell)) return;
             if (ClickCable(cell)) return;
@@ -380,6 +415,18 @@ namespace Starforge
             if (Sim.Breaches.Contains(bi) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2f) { WorkOnTaskAt(cell); return; }
             StationTask task = Sim.Tasks.Find(t => !t.Done && t.Cell == cell);
             if (task != null && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2.2f) { WorkOnTaskAt(cell); return; }
+        }
+
+        /// <summary>Rods, tiles, a crowbar or wirecutters on a tile: lattice, plating, floor, pry, take apart.</summary>
+        bool ClickBuild(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            float secs;
+            string label = Sim.BuildLabel(p, cell, p.HeldItem, out secs);
+            if (label == null) return false;
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+            StartAction(label, secs, () => { UI.Toast(Sim.Build(p, cell, p.HeldItem)); Sound.Build(); });
+            return true;
         }
 
         /// <summary>Window or grille on the tile: knock with an empty hand, bang it with the harm intent, cut a grille with wirecutters.</summary>
@@ -674,6 +721,15 @@ namespace Starforge
             if (p.BodySprite == "mech_ripley") { Sim.ExitMech(p); UI.Toast("Вы вышли из меха."); return; }
             ItemEntity h = p.HeldItem;
             if (h == null) return;
+            // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
+            ItemEntity other = p.OtherHand;
+            if (h.Def.kind == "ammo" && other != null)
+            {
+                string lr = Sim.LoadAmmo(p, other, h);
+                if (lr != null) { UI.Toast(lr); return; }
+            }
+            if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
+            if (StationSim.IsMetalSheet(h.Def)) { UI.OpenCraft(h); return; }
             bool openStorage;
             string used = Sim.UseInHand(p, h, out openStorage);
             if (openStorage) { UI.OpenStorage(h); return; }

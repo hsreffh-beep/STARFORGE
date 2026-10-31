@@ -579,7 +579,7 @@ namespace Starforge
         bool CarryToMedbay(CrewMember medic, CrewMember p)
         {
             if (medic.IsSilicon || medic.Department != "medical" || !p.Lying || InMedbay(p.Cell)) return false;
-            if (StartPull(medic, p, null, null) != null) return false;
+            if (Carry(medic, p) != null && StartPull(medic, p, null, null) != null) return false;
             Int2 goal = new Int2(-1, -1);
             float bd = float.MaxValue;
             foreach (Int2 t in OperatingTables)
@@ -597,7 +597,7 @@ namespace Starforge
         {
             CrewMember p = o.Target;
             o.Timer -= dt;
-            if (p == null || c.PullPerson != p || o.Timer <= 0f) { StopPull(c); Finish(c); return; }
+            if (p == null || (c.PullPerson != p && c.Carrying != p) || o.Timer <= 0f) { StopPull(c); PutDown(c); Finish(c); return; }
             if (o.Stage == 0)
             {
                 o.Stage = 1;
@@ -608,7 +608,11 @@ namespace Starforge
             }
             if (c.Travelling) { if (FollowPath(c, BotSpeed * 0.7f, dt)) c.Travelling = false; return; }
             StopPull(c);
-            p.Position = new Vector2(o.Goal.x + 0.5f, o.Goal.y + 0.5f);
+            PutDown(c);
+            string seatKind;
+            int seat = SeatAt(o.Goal, out seatKind);
+            if (seat >= 0 && (seatKind == "optable" || seatKind == "bed")) Buckle(p, seat, true);
+            else p.Position = new Vector2(o.Goal.x + 0.5f, o.Goal.y + 0.5f);
             p.Knockdown = Mathf.Max(p.Knockdown, 3f);
             TreatPatient(c, p);
             Finish(c);

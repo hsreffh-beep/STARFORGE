@@ -12,6 +12,9 @@ namespace Starforge
         public string desc;
         public int s;
         public string kind;
+        public string caliber = "", magType = "";
+        public int maxAmmo;
+        public bool internalMag;
         public string tool;
         public int force;
         public int wclass;

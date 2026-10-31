@@ -57,6 +57,77 @@ namespace Starforge
             sim.Player.Position = m.Center;
         }
 
+        /// <summary>Lattice, plating and floor over space, the craft window, a seated crewman and a fireman carry.</summary>
+        IEnumerator BuildingDemo()
+        {
+            StationSim sim = game.Sim;
+            CrewMember p = sim.Player;
+            StationMap map = sim.Map;
+            Vector2 home = p.Position;
+            Int2 space = new Int2(-1, -1), stand = new Int2(-1, -1);
+            float best = float.MaxValue;
+            for (int y = 3; y < map.Height - 3; y++)
+                for (int x = 3; x < map.Width - 4; x++)
+                {
+                    if (map.File.turfKind[map.Index(x, y)] != StationFile.TurfSpace || map.File.turfKind[map.Index(x + 1, y)] != StationFile.TurfSpace
+                        || map.File.turfKind[map.Index(x + 2, y)] != StationFile.TurfSpace || sim.HasLattice(map.Index(x, y))) continue;
+                    if (map.IsSolid(x - 1, y) || map.File.turfKind[map.Index(x - 1, y)] != StationFile.TurfFloor || map.DoorAt(x - 1, y) != null) continue;
+                    float d = (new Vector2(x, y) - home).sqrMagnitude;
+                    if (d < best) { best = d; space = new Int2(x, y); stand = new Int2(x - 1, y); }
+                }
+            if (space.x < 0) { Log("building: no space tile"); yield break; }
+            p.Position = new Vector2(stand.x + 0.5f, stand.y + 0.5f);
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+            ItemEntity rods = sim.SpawnItem("/obj/item/stack/rods/fifty", p.Position); sim.Give(p, rods);
+            ItemEntity tiles = sim.SpawnItem("/obj/item/stack/tile/plasteel", p.Position); tiles.Amount = 20; sim.Give(p, tiles);
+            // Three tiles of lattice, the first two covered with plating, the first with a floor tile.
+            for (int i = 0; i < 3; i++) { p.Position = new Vector2(space.x + i - 0.5f, space.y + 0.5f); sim.Build(p, new Int2(space.x + i, space.y), rods); }
+            for (int i = 0; i < 2; i++) { p.Position = new Vector2(space.x + i - 0.5f, space.y + 0.5f); sim.Build(p, new Int2(space.x + i, space.y), tiles); }
+            sim.Build(p, space, tiles);
+            p.Position = new Vector2(stand.x + 0.5f, stand.y + 0.5f);
+            p.Brute = p.Oxy = 0f;
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+            ItemEntity metal = sim.SpawnItem("/obj/item/stack/sheet/metal/fifty", p.Position); sim.Give(p, metal);
+            game.UI.OpenCraft(metal);
+            yield return Wait(1.2f);
+            Log("building: lattice=" + map.Lattice.Count + " sealed=" + !sim.Atmos.IsSpace(map.Index(space.x, space.y)));
+            yield return Shot("27_building_craft");
+            game.UI.CloseCraft();
+            sim.Drop(p, metal);
+            p.Position = new Vector2(stand.x + 0.5f, stand.y + 0.5f);
+
+            // A chair: someone sits on it; the player carries another person on the shoulders.
+            int seat = -1;
+            float sd = float.MaxValue;
+            for (int k = 0; k < map.File.objects.Length; k++)
+            {
+                StationObject o = map.File.objects[k];
+                if (o.kind != "seat" || map.Removed[k] || sim.Crew.Exists(c => c.BuckledTo == k)) continue;
+                float d = (new Vector2(o.x, o.y) - home).sqrMagnitude;
+                if (d < sd) { sd = d; seat = k; }
+            }
+            if (seat >= 0)
+            {
+                StationObject so = map.File.objects[seat];
+                CrewMember sitter = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+                CrewMember carried = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != sitter);
+                p.Position = new Vector2(so.x + 1.5f, so.y + 0.5f);
+                if (map.IsSolid(so.x + 1, so.y)) p.Position = new Vector2(so.x - 0.5f, so.y + 0.5f);
+                sitter.Position = p.Position; sitter.Obj = new Objective();
+                sim.Grab(p, sitter);
+                Log("seat: " + (sim.DropPersonOn(p, sitter, new Int2(so.x, so.y), false) ?? "ok"));
+                carried.Position = p.Position + new Vector2(0f, -0.6f); carried.Obj = new Objective();
+                sim.Grab(p, carried); sim.Grab(p, carried);
+                Log("carry: " + (sim.DropPersonOn(p, carried, p.Cell, true) ?? "ok"));
+                yield return Wait(1.2f);
+                yield return Shot("28_seat_carry");
+                sim.PutDown(p);
+                sim.Unbuckle(sitter, null);
+            }
+            p.Position = home;
+            yield return Wait(0.5f);
+        }
+
         IEnumerator Run()
         {
             yield return Wait(2.5f);
@@ -94,6 +165,7 @@ namespace Starforge
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
             yield return Shot("04_station");
+            yield return BuildingDemo();
 
             // Walk like a player would (no teleport) and check that the camera keeps up.
             Vector2[] dirs = { Vector2.right, Vector2.up, Vector2.left, Vector2.down };

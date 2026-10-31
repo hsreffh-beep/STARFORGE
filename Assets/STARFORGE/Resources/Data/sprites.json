@@ -1735,6 +1735,14 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_alert_buckled",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
   }
  ]
 }

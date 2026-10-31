@@ -39,6 +39,8 @@ namespace Starforge
         public CrewMember Holder;
         public int Amount = 1;
         public float Charge = 1000f;
+        public int Rounds;              // ballistic guns, magazines, ammo boxes, casings
+        public bool HasMag;             // detachable magazine in the gun
         public string Origin;   // department the item belongs to (for theft)
         public Machine Container;   // inside a closed closet or suit storage
         public int Mode;            // energy guns: 0 disable, 1 kill (e-gun)
@@ -135,6 +137,11 @@ namespace Starforge
         public Surgery Surgery;
         public float LastClinic = -999f;
 
+        // Seats, beds, tables (buckled) and fireman carry.
+        public int BuckledTo = -1;      // object index of the seat / bed / operating table
+        public bool BuckledLying;
+        public CrewMember Carrying, CarriedBy;
+
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
         public ItemEntity PullItem;
@@ -225,8 +232,8 @@ namespace Starforge
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f; } }
         public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
-        public bool CanMove { get { return CanAct && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
-        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]); } }
+        public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
+        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || CarriedBy != null; } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {

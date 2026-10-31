@@ -177,6 +177,7 @@ namespace Starforge
         {
             if (c.Obj.Task != null && c.Obj.Task.Assignee == c && !c.Obj.Task.Done) c.Obj.Task.Assignee = null;
             if (c.Partner != null) EndTalk(c);
+            if (c.BuckledTo >= 0 && !c.BuckledLying && c.CanAct && !c.Cuffed) Unbuckle(c, null);
             c.Obj = new Objective();
             c.Activity = CrewActivity.Idle;
             c.ActivityText = "";
@@ -401,6 +402,18 @@ namespace Starforge
             if (o.Kind == ObjKind.Task) return;
             if (o.Kind == ObjKind.Work) MaybeRadio(c, "work_" + c.Department, 0.1f + c.Traits.sociability * 0.2f, false);
             if (o.Kind == ObjKind.Wander && c.Boredom > 60f) MaybeRadio(c, "bored", 0.12f, true);
+            if (o.Kind == ObjKind.Eat || o.Kind == ObjKind.Rest)
+            {
+                // Sit down at a free chair nearby to eat; rest on a free bed.
+                for (int dy = -1; dy <= 1 && c.BuckledTo < 0; dy++)
+                    for (int dx = -1; dx <= 1 && c.BuckledTo < 0; dx++)
+                    {
+                        string kind;
+                        int k = SeatAt(new Int2(c.Cell.x + dx, c.Cell.y + dy), out kind);
+                        if (k < 0 || (o.Kind == ObjKind.Eat ? kind != "seat" : kind != "bed") || Crew.Exists(x => x.BuckledTo == k)) continue;
+                        Buckle(c, k, kind == "bed");
+                    }
+            }
             if (o.Kind == ObjKind.SeekHealing && HasSymptoms(c))
             {
                 // At the medbay the patient asks the doctors to look at them (BM: walk in, wait at the front desk).

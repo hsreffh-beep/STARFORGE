@@ -95,6 +95,11 @@ namespace Starforge
                 {
                     int h = slot == "hand0" ? 0 : 1;
                     SlotBox(r, me.Hands[h], h == me.ActiveHand ? UITheme.Teal : UITheme.Line, h == 0 ? "Л" : "П");
+                    ItemEntity hi = me.Hands[h];
+                    if (hi != null && (StationSim.IsBallistic(hi) || hi.Def.kind == "ammo"))
+                        GUI.Label(new Rect(r.x, r.yMax - 15, r.width - 3, 14), UITheme.Colored(StationSim.IsBallistic(hi) && !hi.Def.internalMag && !hi.HasMag ? "—" : hi.Rounds.ToString(), hi.Rounds > 0 ? UITheme.Amber : UITheme.Red), theme.Right);
+                    else if (hi != null && hi.Amount > 1)
+                        GUI.Label(new Rect(r.x, r.yMax - 15, r.width - 3, 14), UITheme.Colored(hi.Amount.ToString(), UITheme.Text), theme.Right);
                     if (h == me.ActiveHand) theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Teal);
                     if (GUI.Button(r, "", GUIStyle.none))
                     {

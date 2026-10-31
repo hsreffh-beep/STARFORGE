@@ -241,6 +241,9 @@ namespace Starforge
                     if (t.Hands[h] != null) s.Append("\nВ " + (h == 0 ? "правой" : "левой") + " руке: " + t.Hands[h].Def.name + ".");
             }
             if (t.Cuffed) s.Append("\n" + UITheme.Colored(he + (self ? " скованы" : " скован(а)") + " наручниками!", UITheme.Amber));
+            if (t.BuckledTo >= 0) { string sk; SeatAt(t.Cell, out sk); s.Append("\n" + he + (sk == "seat" ? (self ? " сидите." : " сидит.") : sk == "optable" ? " на операционном столе." : (self ? " лежите." : " лежит."))); }
+            if (t.CarriedBy != null) s.Append("\n" + UITheme.Colored(he + " на плечах у " + t.CarriedBy.FirstName + ".", UITheme.Amber));
+            if (t.Carrying != null) s.Append("\n" + (self ? "Вы несёте " : he + " несёт ") + t.Carrying.FirstName + " на плечах.");
             if (!t.IsSilicon)
             {
                 for (int z = 0; z < 6; z++)
@@ -443,6 +446,7 @@ namespace Starforge
             string kind = GunKind(gun);
             float cost = kind == "disabler" ? 50f : kind == "laser" ? 100f : 0f;
             if (gun.Charge < cost) { Sfx("denied", c.Position); return gun.Def.name + ": батарея разряжена."; }
+            if (!UseRound(c, gun)) return gun.Def.name + ": пусто. Z — извлечь магазин; магазин или патроны в другой руке + Z — зарядить.";
             gun.Charge -= cost;
             ReadyWeapon(c, gun);
             Vector2 dir = (target - c.Position);

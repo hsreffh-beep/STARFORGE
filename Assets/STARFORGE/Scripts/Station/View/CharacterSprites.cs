@@ -258,7 +258,7 @@ namespace Starforge
     {
         public CrewMember Member;
         public StationSim Sim;
-        SpriteRenderer body, shadow, held, status, wanted;
+        SpriteRenderer body, shadow, held, status, wanted, alert;
         Sprite[] frames;
         string appearance;
         float bob;
@@ -280,6 +280,10 @@ namespace Starforge
             wanted = StationRenderer.NewSprite(transform, "Wanted", new Vector3(-0.35f, 0.95f, 0f), StationRenderer.OrderMarkers);
             wanted.sprite = SpriteLibrary.Get("status_full");
             wanted.transform.localScale = new Vector3(0.7f, 0.7f, 1f);
+            // BM alert: buckled to a chair, bed or table, or carried on someone's shoulders.
+            alert = StationRenderer.NewSprite(transform, "Alert", new Vector3(0.42f, 0.95f, 0f), StationRenderer.OrderMarkers);
+            alert.sprite = SpriteLibrary.Get("fx_alert_buckled");
+            alert.transform.localScale = new Vector3(0.42f, 0.42f, 1f);
             Refresh();
         }
 
@@ -300,7 +304,13 @@ namespace Starforge
             if (Member == null) return;
             Refresh();
             float dt = Time.deltaTime;
-            transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
+            CrewMember carrier = Member.CarriedBy;
+            if (carrier != null) transform.position = new Vector3(carrier.Position.x, carrier.Position.y + 0.25f, carrier.Position.y * 0.01f - 0.02f);
+            else transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
+            body.sortingOrder = carrier != null ? StationRenderer.OrderPawns + 2 : StationRenderer.OrderPawns;
+            shadow.enabled = carrier == null;
+            alert.enabled = Member.BuckledTo >= 0 || carrier != null;
+            if (alert.enabled) alert.color = carrier != null ? new Color(1f, 0.8f, 0.4f) : Color.white;
             bool down = Member.Lying && !Member.IsSilicon && Member.BodySprite == null;
             if (down && fall <= 0f) fallSide = Member.HitDir.x < -0.1f ? -1 : 1;   // fall away from the blow
             fall = Mathf.MoveTowards(fall, down ? 1f : 0f, dt / (down ? 0.32f : 0.22f));

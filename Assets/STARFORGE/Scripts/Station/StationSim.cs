@@ -56,7 +56,8 @@ namespace Starforge
         public StationSim(StationFile file, CrewCatalog catalog, int seed)
         {
             Seed = seed;
-            Map = new StationMap(file);
+            Map = new StationMap(file.CloneForShift());
+            foreach (StationObject lo in Map.File.objects) if (lo.kind == "lattice") Map.RecomputeCell(lo.x, lo.y);
             Paths = new Pathfinder(Map);
             Catalog = catalog;
             Content = ContentDB.Instance;
@@ -292,6 +293,8 @@ namespace Starforge
                 if (c.BrigTimer <= 0f) Release(c);
             }
             if (c.IsPlayer) return;
+            // Carried on someone's shoulders or strapped to a seat, bed or table: no walking off on their own.
+            if (c.CarriedBy != null || (c.BuckledTo >= 0 && (c.BuckledLying || (c.Obj.Kind != ObjKind.Eat && c.Obj.Kind != ObjKind.Rest)))) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
             if (c.IsSilicon)
             {
                 c.Charge = Mathf.Max(0f, c.Charge - dt * 0.05f);
@@ -409,6 +412,7 @@ namespace Starforge
         {
             CrewMember p = Player;
             if (p == null) return;
+            if (p.BuckledTo >= 0 && input.sqrMagnitude > 0.01f && p.CanAct && !p.Cuffed) { Unbuckle(p, null); Notice(p.FirstName + " встаёт.", p); }
             if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
             float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)

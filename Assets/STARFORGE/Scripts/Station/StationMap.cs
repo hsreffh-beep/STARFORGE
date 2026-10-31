@@ -185,10 +185,14 @@ namespace Starforge
             RecomputeCell(o.x, o.y);
         }
 
+        /// <summary>Lattice built during the shift over space (rods): walkable, still open to space.</summary>
+        public readonly HashSet<int> Lattice = new HashSet<int>();
+
         public void RecomputeCell(int x, int y)
         {
             int i = Index(x, y);
             bool s = File.turfKind[i] != StationFile.TurfFloor, tb = false;
+            if (File.turfKind[i] == StationFile.TurfSpace && (Lattice.Contains(i) || ObjectsAt(x, y).Exists(j => !Removed[j] && File.objects[j].kind == "lattice"))) s = false;   // walkable lattice
             foreach (int j in ObjectsAt(x, y))
             {
                 if (Removed[j]) continue;

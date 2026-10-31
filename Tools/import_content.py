@@ -29,6 +29,32 @@ def num(t, name, default=0):
     return db.number(db.var(t, name), default)
 
 
+def caliber_of(t):
+    """Caliber of a magazine, ammo box or casing (BM caliber var, or the caliber of its ammo_type)."""
+    raw = db.var(t, "caliber") or ""
+    m = re.search(r'"([^"]+)"', raw)
+    if m:
+        return m.group(1)
+    at = (db.var(t, "ammo_type") or "").strip()
+    if at.startswith("/obj/item/ammo_casing") and at != t:
+        return caliber_of(at)
+    return ""
+
+
+def ammo_info(t):
+    """(caliber, capacity, magazine type, internal) for guns, magazines, boxes and loose casings."""
+    if t.startswith("/obj/item/gun/ballistic"):
+        mag = (db.var(t, "mag_type") or "").strip()
+        if not mag.startswith("/obj/item/ammo_box"):
+            return "", 0, "", False
+        return caliber_of(mag), int(num(mag, "max_ammo", 7)), mag, "/internal" in mag
+    if t.startswith("/obj/item/ammo_box"):
+        return caliber_of(t), int(num(t, "max_ammo", 7)), "", False
+    if t.startswith("/obj/item/ammo_casing"):
+        return caliber_of(t), 1, "", False
+    return "", 0, "", False
+
+
 def flags(raw):
     return set(re.findall(r'[A-Z_][A-Z0-9_]+', raw or ""))
 
@@ -162,6 +188,13 @@ EXTRA += ["/obj/item/organ/brain", "/obj/item/organ/heart", "/obj/item/organ/lun
           "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/cautery", "/obj/item/surgicaldrill"]
 EXTRA += ["/obj/item/bonesetter", "/obj/item/shard", "/obj/item/stack/medical/bone_gel", "/obj/item/stack/medical/gauze",
           "/obj/item/stack/medical/splint", "/obj/item/surgical_drapes"]
+EXTRA += ["/obj/item/stack/rods", "/obj/item/stack/rods/fifty", "/obj/item/stack/tile/plasteel", "/obj/item/stack/sheet/metal/fifty",
+          "/obj/item/stack/sheet/glass/fifty", "/obj/item/ammo_box/c38", "/obj/item/ammo_box/c38/lethal", "/obj/item/ammo_box/magazine/wt550m9",
+          "/obj/item/ammo_box/magazine/m10mm", "/obj/item/ammo_box/magazine/pistolm9mm", "/obj/item/ammo_box/magazine/m45",
+          "/obj/item/ammo_casing/shotgun", "/obj/item/ammo_casing/shotgun/beanbag", "/obj/item/ammo_casing/shotgun/buckshot",
+          "/obj/item/ammo_box/a357", "/obj/item/gun/ballistic/revolver/detective", "/obj/item/gun/ballistic/automatic/wt550",
+          "/obj/item/gun/ballistic/shotgun/riot", "/obj/item/gun/ballistic/automatic/pistol", "/obj/item/storage/box/lethalshot",
+          "/obj/item/storage/box/rubbershot", "/obj/item/storage/box/beanbag"]
 outfit_items = set()
 jobs_path = os.path.join(RES, "Data", "jobs.json")
 if os.path.isfile(jobs_path):                         # run import_characters.py first: every job's outfit and backpack
@@ -400,6 +433,8 @@ for t in types:
         kind = "gun"
     elif t.startswith("/obj/item/restraints/handcuffs"):
         kind = "cuffs"
+    elif t.startswith(("/obj/item/ammo_box", "/obj/item/ammo_casing")):
+        kind = "ammo"
     elif t.startswith("/obj/item/stack/sheet") or t in SHEETS:
         kind = "sheet"
     elif t.startswith("/obj/item/stack/medical"):
@@ -431,7 +466,8 @@ for t in types:
     items.append({"type": t, "name": name, "desc": (S(db.var(t, "desc")) or "")[:240], "s": atlas.add(img), "kind": kind,
                   "tool": tool, "force": int(num(t, "force", 0)), "wclass": int(num(t, "w_class", 3)), "slot": slot,
                   "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
-                  "stack": int(num(t, "amount", 1)) if kind == "sheet" else 1,
+                  "stack": int(num(t, "amount", 1)) if kind == "sheet" or t.startswith(("/obj/item/stack/rods", "/obj/item/stack/tile")) else 1,
+                  "caliber": ammo_info(t)[0], "maxAmmo": ammo_info(t)[1], "magType": ammo_info(t)[2], "internalMag": ammo_info(t)[3],
                   "rating": int(num(t, "rating", 1)) if kind == "part" else 0,
                   "anchored": num(t, "anchored", 0) > 0 or t.startswith("/obj/item/hilbertshotel"),
                   "worn": worn_sprite(t, slot),

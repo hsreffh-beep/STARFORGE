@@ -158,6 +158,8 @@ namespace Starforge
                 {
                     int s = f.turfSprite[x + y * f.width];
                     if (atlas.Valid(s)) Quad(turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
+                    if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
+                        Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
                 }
             List<int> list = chunkObjects[c];
             if (list != null)
@@ -200,6 +202,7 @@ namespace Starforge
 
         void OnObjectsChanged(Int2 cell)
         {
+            platingTile = null;   // building may have laid or pried tiles
             if (map.InBounds(cell.x, cell.y)) BuildStaticChunk(cell.x / Chunk + cell.y / Chunk * ChunksX);
         }
 

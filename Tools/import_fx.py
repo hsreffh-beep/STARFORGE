@@ -113,6 +113,11 @@ for st, name in (("conveyor1", "fwd"), ("conveyor-1", "rev")):
 for st in ("switch-off", "switch-fwd", "switch-rev"):
     save("fx_lever_" + st.split("-")[1], [frame(st)])
 
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/mob/screen_alert.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+save("fx_alert_buckled", [frame("buckled")])
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

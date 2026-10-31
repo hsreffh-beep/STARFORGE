@@ -40,6 +40,7 @@ namespace Starforge
             attacker.AttackAnim = 0.22f;
             attacker.AttackDir = dir;
             attacker.AttackRanged = shot;
+            if (shot && !UseRound(attacker, weapon)) return;
             if (shot)
             {
                 bool disabler = weapon.Def.type.Contains("disabler");
@@ -263,6 +264,18 @@ namespace Starforge
                 Notice(c.FirstName + " пытается вырваться.", c);
                 return false;
             }
+            if (c.BuckledTo >= 0)
+            {
+                if (!c.Cuffed || Random01 < 0.3f) { Unbuckle(c, null); Notice(c.FirstName + (c.BuckledLying ? " поднимается." : " встаёт."), c); return true; }
+                Notice(c.FirstName + " пытается освободиться.", c);
+                return false;
+            }
+            if (c.CarriedBy != null)
+            {
+                if (Random01 < 0.4f) { Notice(c.FirstName + " вырывается!", c); PutDown(c.CarriedBy); return true; }
+                Notice(c.FirstName + " дёргается на плечах у " + c.CarriedBy.FirstName + ".", c);
+                return false;
+            }
             if (c.Resting) { c.Resting = false; return true; }
             if (c.Cuffed && c.IsPlayer) { PlayerResist(); return true; }
             return false;
@@ -302,7 +315,9 @@ namespace Starforge
             {
                 ItemEntity bt = c.FindItem(d => d.kind == "baton");
                 if (bt != null && bt.Charge < 1000f) bt.Charge = Mathf.Min(1000f, bt.Charge + dt * 6f);
+                BotReload(c);
             }
+            TickBuckle(c, dt);
             TickFeedback(c, dt);
             TickLines(c, dt);
             TickBlood(c, dt);

@@ -169,6 +169,8 @@ namespace Starforge
             if (showTasks) DrawTasks(sim);
             if (showInventory) DrawInventory(sim);
             if (wheelTarget == null && openMachine == null) DrawHover();
+            if (game.Dragging && game.DragPerson != null) DrawDragGhost();
+            if (craftItem != null) DrawCraft(sim);
             if (showOrders) DrawOrders(sim);
             if (wheelTarget != null) DrawWheel();
             if (openMachine != null) DrawMachine(openMachine);

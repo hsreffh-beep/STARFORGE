@@ -226,6 +226,7 @@ public static class StarforgeStationTools
         Check(sim.Radio.Log.Count >= beforeLog + 2, "someone answers a greeting on the radio");
 
         RunSystems(sim);
+        RunBuilding(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -233,6 +234,107 @@ public static class StarforgeStationTools
     static void Tick(StationSim sim, float seconds) { for (float t = 0f; t < seconds; t += 0.1f) sim.Tick(0.1f); }
 
     /// <summary>R&D, fabrication, robotics, security, atmos and engineering tasks.</summary>
+    /// <summary>Lattice, plating, floor and prying; crafting rods and tiles; magazines and rounds; seats and fireman carry.</summary>
+    static void RunBuilding(StationSim sim)
+    {
+        CrewMember p = sim.Player;
+        p.Brute = p.Burn = p.Oxy = p.Tox = 0f; p.Knockdown = p.Stun = p.StamCrit = 0f; p.Cuffed = false; p.Resting = false;
+        p.BuckledTo = -1; p.CarriedBy = null; p.Carrying = null;
+        StationMap map = sim.Map;
+        // A space tile next to open floor.
+        Int2 space = new Int2(-1, -1), stand = new Int2(-1, -1);
+        for (int y = 2; y < map.Height - 2 && space.x < 0; y++)
+            for (int x = 2; x < map.Width - 2 && space.x < 0; x++)
+            {
+                int i = map.Index(x, y);
+                if (map.File.turfKind[i] != StationFile.TurfSpace || sim.HasLattice(i) || map.ObjectsAt(x, y).Count > 0) continue;
+                foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                {
+                    int j = map.Index(x + d.x, y + d.y);
+                    if (map.File.turfKind[j] == StationFile.TurfFloor && !map.IsSolid(x + d.x, y + d.y) && map.DoorAt(x + d.x, y + d.y) == null) { space = new Int2(x, y); stand = new Int2(x + d.x, y + d.y); break; }
+                }
+            }
+        Check(space.x >= 0, "a space tile beside the hull for building");
+        if (space.x < 0) return;
+        p.Position = new Vector2(stand.x + 0.5f, stand.y + 0.5f);
+        foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+        ItemEntity metal = sim.SpawnItem("/obj/item/stack/sheet/metal/ten", p.Position);
+        sim.Give(p, metal);
+        string cr = sim.Craft(p, metal, StationSim.MetalRecipes[0], 3);
+        ItemEntity rods = p.Hands[0] != null && StationSim.IsRods(p.Hands[0].Def) ? p.Hands[0] : p.Hands[1];
+        Check(rods != null && StationSim.IsRods(rods.Def) && rods.Amount == 6 && metal.Amount == 7, "craft: 3 sheets → 6 rods (" + cr + ")");
+        string ct = sim.Craft(p, metal, StationSim.MetalRecipes[1], 2);
+        ItemEntity tiles = null;
+        foreach (ItemEntity h in p.Hands) if (h != null && StationSim.IsFloorTile(h.Def)) tiles = h;
+        if (tiles == null) tiles = p.Backpack.Find(e => StationSim.IsFloorTile(e.Def));
+        Check(tiles != null && tiles.Amount == 8 && metal.Amount == 5, "craft: 2 sheets → 8 floor tiles (" + ct + ")");
+        int si = map.Index(space.x, space.y);
+        bool solidBefore = map.IsSolid(space.x, space.y);
+        string r1 = sim.Build(p, space, rods);
+        Check(solidBefore && map.Lattice.Contains(si) && !map.IsSolid(space.x, space.y) && rods.Amount == 5, "rods over space: walkable lattice (" + r1 + ")");
+        string r2 = sim.Build(p, space, tiles);
+        Check(map.File.turfKind[si] == StationFile.TurfFloor && !sim.Atmos.IsSpace(si) && System.Array.IndexOf(map.File.plating, si) >= 0 && tiles.Amount == 7, "tile on lattice: sealed plating (" + r2 + ")");
+        int plateSprite = map.File.turfSprite[si];
+        string r3 = sim.Build(p, space, tiles);
+        Check(System.Array.IndexOf(map.File.plating, si) < 0 && map.File.turfSprite[si] != plateSprite && tiles.Amount == 6, "tile on plating: floor (" + r3 + ")");
+        ItemEntity bar = sim.SpawnItem("/obj/item/crowbar", p.Position);
+        int itemsBefore = sim.Items.Count;
+        string r4 = sim.Build(p, space, bar);
+        Check(System.Array.IndexOf(map.File.plating, si) >= 0 && sim.Items.Count == itemsBefore + 1, "crowbar pries the tile back up (" + r4 + ")");
+        StationFile fresh = StationFile.Load("BoxStation");
+        Check(fresh.turfKind[si] == StationFile.TurfSpace, "building does not change the cached station file");
+
+        // Ammunition.
+        foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+        ItemEntity wt = sim.SpawnItem("/obj/item/gun/ballistic/automatic/wt550", p.Position);
+        sim.Give(p, wt);
+        p.ActiveHand = System.Array.IndexOf(p.Hands, wt);
+        Check(wt.Rounds == 32 && wt.HasMag, "WT-550 spawns with a full magazine (" + wt.Rounds + ")");
+        for (int i = 0; i < 3; i++) { sim.Fire(p, wt, p.Position + Vector2.right * 3f); p.Recoil = 0f; }
+        Check(wt.Rounds == 29, "three shots use three rounds (" + wt.Rounds + ")");
+        string ej = sim.EjectMag(p, wt);
+        ItemEntity mag = p.OtherHand;
+        Check(!wt.HasMag && wt.Rounds == 0 && mag != null && mag.Def.kind == "ammo" && mag.Rounds == 29, "magazine ejected into the other hand (" + ej + ")");
+        Check(sim.Fire(p, wt, p.Position + Vector2.right * 3f) != null, "empty gun does not fire");
+        string ld = sim.LoadAmmo(p, wt, mag);
+        Check(wt.HasMag && wt.Rounds == 29, "magazine back in (" + ld + ")");
+        foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+        ItemEntity rev = sim.SpawnItem("/obj/item/gun/ballistic/revolver/detective", p.Position);
+        sim.Give(p, rev);
+        for (int i = 0; i < 6; i++) { sim.Fire(p, rev, p.Position + Vector2.right * 3f); p.Recoil = 0f; }
+        ItemEntity box = sim.SpawnItem("/obj/item/ammo_box/c38", p.Position);
+        sim.Give(p, box);
+        string lr = sim.LoadAmmo(p, rev, box);
+        Check(rev.Rounds == 6, "revolver emptied and reloaded from a speed loader (" + lr + ")");
+
+        // Seats and carrying.
+        foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+        int seat = -1;
+        for (int k = 0; k < map.File.objects.Length && seat < 0; k++)
+            if (map.File.objects[k].kind == "seat" && !map.Removed[k] && !sim.Crew.Exists(c => c.BuckledTo == k)) seat = k;
+        Check(seat >= 0, "a chair on the map");
+        if (seat < 0) return;
+        StationObject so = map.File.objects[seat];
+        p.Position = new Vector2(so.x + 0.5f, so.y + 0.5f);
+        string sit = sim.DropPersonOn(p, p, new Int2(so.x, so.y), false);
+        Check(p.BuckledTo == seat && !p.CanMove, "drag yourself onto a chair: seated (" + (sit ?? "ok") + ")");
+        sim.MovePlayer(Vector2.right, 0.1f, null);
+        Check(p.BuckledTo < 0, "moving gets up from the chair");
+        CrewMember bot = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CarriedBy == null && c.BuckledTo < 0);
+        bot.Position = p.Position + new Vector2(0.6f, 0f);
+        bot.Obj = new Objective();
+        sim.Grab(p, bot); sim.Grab(p, bot);
+        string ca = sim.DropPersonOn(p, bot, p.Cell, true);
+        sim.Tick(0.05f);
+        Check(bot.CarriedBy == p && p.Carrying == bot && bot.Lying && (bot.Position - p.Position).magnitude < 0.01f, "aggressive grab + drag onto yourself: fireman carry (" + (ca ?? "ok") + ")");
+        sim.PutDown(p);
+        Check(bot.CarriedBy == null && p.Carrying == null, "put the carried person down");
+        sim.Grab(p, bot);
+        string seatDrop = sim.DropPersonOn(p, bot, new Int2(so.x, so.y), false);
+        Check(bot.BuckledTo == seat, "drag a grabbed person onto a chair: seated (" + (seatDrop ?? "ok") + ")");
+        sim.Unbuckle(bot, p);
+    }
+
     static void RunSystems(StationSim sim)
     {
         ContentDB db = ContentDB.Instance;
