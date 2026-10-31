@@ -35,7 +35,15 @@ namespace Starforge
         }
     }
 
-    [Serializable] public class SpeciesDef { public string id; public string name; public bool greyscale; }
+    /// <summary>A BM species (Tools/import_characters.py from /datum/species and config ROUNDSTART_RACES).</summary>
+    [Serializable]
+    public class SpeciesDef
+    {
+        public string id, name, body, breath = "o2", blood = "", say = "says";
+        public bool greyscale;
+        public float speedmod, brutemod = 1f, burnmod = 1f, coldmod = 1f, heatmod = 1f, stunmod = 1f, siemens = 1f, punchLow = 1f, punchHigh = 10f;
+        public string[] traits = new string[0];
+    }
     [Serializable] public class HairDef { public string id; public string name; public string sprite; }
 
     [Serializable] class JobFile { public JobDef[] jobs = new JobDef[0]; }
@@ -83,6 +91,13 @@ namespace Starforge
                 if (instance == null) instance = Load();
                 return instance;
             }
+        }
+
+        /// <summary>The sprite set a species is drawn with (its own BM limbs, or human ones).</summary>
+        public static string BodyOf(string species)
+        {
+            SpeciesDef s = Instance.Species.Find(x => x.id == species);
+            return s != null && !string.IsNullOrEmpty(s.body) ? s.body : species;
         }
 
         static CrewCatalog Load()

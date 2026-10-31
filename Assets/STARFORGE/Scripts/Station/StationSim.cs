@@ -321,7 +321,8 @@ namespace Starforge
             int i = Map.Index(c.Cell.x, c.Cell.y);
             if (!Map.InBounds(c.Cell.x, c.Cell.y)) return;
             float p = Atmos.Pressure(i), o2 = Atmos.PartialO2(i), t = Atmos.Temp[i];
-            if (!c.PressureProof)
+            bool species = SpeciesEnvironment(c, i, dt);   // plasmamen, robots and others who breathe differently
+            if (!c.PressureProof && !species)
             {
                 if (p < 20f) c.Brute += 2.5f * dt;
                 if (!c.IsSilicon && o2 < 16f) c.Oxy += (16f - o2) / 16f * 3f * dt;

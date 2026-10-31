@@ -98,7 +98,7 @@ namespace Starforge
         /// <summary>Opens a wound on a zone: bleeding in units per second (BM bleed_rate).</summary>
         public void Wound(CrewMember t, string zone, float bleed)
         {
-            if (t.IsSilicon || bleed <= 0f) return;
+            if (t.IsSilicon || bleed <= 0f || HasTrait(t, "NOBLOOD")) return;
             int z = System.Array.IndexOf(Zones, zone);
             if (z < 0) z = 1;
             t.Bleed[z] = Mathf.Min(4f, t.Bleed[z] + bleed);

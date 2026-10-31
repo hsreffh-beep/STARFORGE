@@ -155,7 +155,7 @@ namespace Starforge
             if (cache.TryGetValue(key, out s)) return s;
 
             Color32[] px = new Color32[W * H];
-            string sp = p.species;
+            string sp = CrewCatalog.BodyOf(p.species);
             string g = p.female ? "f" : "m";
             string[] accs = { p.wings, p.tail, p.ears, p.snout, p.horns, p.frills };
             foreach (string a in accs) Accessory(px, p, a, false);

@@ -65,7 +65,13 @@ namespace Starforge
         {
             CharacterProfile p = new CharacterProfile();
             double roll = rng.NextDouble();
-            p.species = roll < 0.72 || catalog.Species.Count < 2 ? "human" : (roll < 0.88 ? "lizard" : "moth");
+            // Mostly humans, then the other BM roundstart species (plasmamen only with their envirosuit, so not at random).
+            p.species = "human";
+            if (roll >= 0.5 && catalog.Species.Count > 1)
+            {
+                List<SpeciesDef> pool = catalog.Species.FindAll(s => s.id != "human" && s.breath != "plasma" && s.breath != "tox");
+                if (pool.Count > 0) p.species = pool[rng.Next(pool.Count)].id;
+            }
             if (catalog.Species.Find(s => s.id == p.species) == null) p.species = "human";
             p.female = rng.NextDouble() < 0.5;
             p.skin = p.species == "human" ? SkinTones[rng.Next(SkinTones.Length)] : ScaleTones[rng.Next(ScaleTones.Length)];

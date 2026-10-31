@@ -96,7 +96,7 @@ namespace Starforge
             {
                 int hand = attacker.ActiveHand;
                 bool brokenHand = attacker.BrokenArm[hand];
-                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : 9f + Random01 * 2f + (attacker.Traits.tag == "tough" ? 1.5f : 0f);
+                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : PunchDamage(attacker, Random01) + (attacker.Traits.tag == "tough" ? 1.5f : 0f);
                 if (brokenHand) dmg *= 0.3f;                    // punching with a broken arm hurts the puncher most
                 if (zone == "head") dmg *= 1.15f;
                 if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
@@ -325,6 +325,7 @@ namespace Starforge
                 if (bt != null && bt.Charge < 1000f) bt.Charge = Mathf.Min(1000f, bt.Charge + dt * 6f);
                 BotReload(c);
             }
+            TickSpecies(c, dt);
             TickBuckle(c, dt);
             TickOccupant(c, dt);
             TickMetabolism(c, dt);

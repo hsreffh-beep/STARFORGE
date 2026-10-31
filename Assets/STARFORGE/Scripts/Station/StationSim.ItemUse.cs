@@ -229,7 +229,8 @@ namespace Starforge
             foreach (ItemEntity e in c.Worn.Values) if (e != null && !(e.Def.type.Contains("magboots") && Gravity)) s += e.Def.slowdown;
             s += LegsMissing(c) * 1.5f;
             if (c.Carrying != null) s += 1f;   // a body on your shoulders   // hopping on one leg, crawling on none
-            return Mathf.Clamp(s, 0f, 3.5f);
+            s += SpeciesSlowdown(c);
+            return Mathf.Clamp(s, -0.5f, 3.5f);
         }
     }
 }

@@ -38,27 +38,115 @@ def save(name, img):
     return name
 
 
-# ---------------- bodies ----------------
-SPECIES = [("human", "Человек", True), ("lizard", "Ящер", True), ("moth", "Мотылёк", True)]
+# ---------------- bodies: every roundstart species of BlueMoon (config ROUNDSTART_RACES) ----------------
+SPECIES_RU = {
+    "human": "Человек", "lizard": "Ящер", "synthliz": "Синтетический ящер", "plasmaman": "Плазмамен", "felinid": "Фелинид",
+    "ethereal": "Эфириал", "mammal": "Антропоморф", "avian": "Птицеподобный", "aquatic": "Акватик", "insect": "Инсектоид",
+    "xeno": "Ксеногибрид", "slimeperson": "Слаймолюд", "guilmon": "Гилмон", "ipc": "КПБ (IPC)", "arachnid": "Арахнид",
+    "mammal_synthetic": "Синтетический антропоморф", "dullahan": "Дуллахан", "spectre_bot": "Спектр-бот",
+    "vampire_roundstart": "Вампир", "shadekin": "Шейдкин", "teshari": "Тешари", "xenochimera": "Ксенохимера",
+    "undead_mammal": "Нежить-антропоморф", "undead_insect": "Нежить-инсектоид", "ghoul_lizard": "Гуль-ящер", "podweak": "Подолюд",
+    "vox": "Вокс", "nucleation": "Нуклеация", "moth": "Мотылёк",
+}
+defines = {}
+for base in ("code/__DEFINES", "modular_citadel/code/__DEFINES", "modular_splurt/code/__DEFINES", "modular_bluemoon/code/__DEFINES", "modular_sand/code/__DEFINES"):
+    for r_, _, fs in os.walk(os.path.join(ROOT, base)):
+        for f_ in fs:
+            if f_.endswith(".dm"):
+                for m in re.finditer(r'#define\s+(\w+)\s+("[^"]*"|\'[^\']*\')', open(os.path.join(r_, f_), encoding="utf-8", errors="ignore").read()):
+                    defines[m.group(1)] = m.group(2).strip("\"'")
+
+
+def resolve(v):
+    v = (v or "").strip()
+    if v in defines:
+        return defines[v]
+    return v.strip("\"'")
+
+
+roundstart = []
+cfg = os.path.join(ROOT, "config", "entries", "general.txt")
+if os.path.isfile(cfg):
+    roundstart = [l.split()[1] for l in open(cfg, encoding="utf-8", errors="ignore") if l.startswith("ROUNDSTART_RACES ")]
+if "human" not in roundstart:
+    roundstart.insert(0, "human")
+if "moth" not in roundstart:
+    roundstart.append("moth")
+by_id = {}
+for t_ in sorted(db.types):
+    if t_.startswith("/datum/species/"):
+        sid = resolve(db.var(t_, "id"))
+        if sid and sid not in by_id:
+            by_id[sid] = t_
+TRAITS_KEEP = ("NOBREATH", "RESISTCOLD", "RESISTHEAT", "RESISTLOWPRESSURE", "RESISTHIGHPRESSURE", "NOHUNGER", "TOXINLOVER", "RADIMMUNE",
+               "VIRUSIMMUNE", "NOBLOOD", "PIERCEIMMUNE", "NOLIMBDISABLE", "NOCRITDAMAGE", "NOFIRE", "NOGUNS", "EASYDISMEMBER", "NODISMEMBER",
+               "ROBOTIC_LIMBS", "NOZOMBIE", "NOTRANSSTING", "LIMBATTACHMENT", "NOSLIPALL", "STRONG_GRABBER", "NIGHT_VISION")
+
+
+def trait_list(raw):
+    out = []
+    for name in re.findall(r"(TRAIT_\w+|[A-Z_]{4,})", raw or ""):
+        n = name.replace("TRAIT_", "")
+        if n in TRAITS_KEEP and n not in out:
+            out.append(n)
+    return out
+
+
 PARTS = ["r_leg_front", "l_leg_front", "chest", "r_arm", "l_arm", "r_hand", "l_hand", "head"]
-species_out = []
-for sp, ru, greyscale in SPECIES:
-    ok = True
+
+
+def export_body(prefix, icon):
+    """Body strips for a sprite prefix from an icon; False when a part is missing."""
+    if not icon or not os.path.isfile(os.path.join(ROOT, icon)):
+        return False
+    imgs = {}
     for g in ("m", "f"):
         for part in PARTS:
-            state = "%s_%s_%s" % (sp, part, g) if part in ("chest", "head") else "%s_%s" % (sp, part)
-            img = strip("icons/mob/human_parts_greyscale.dmi", state)
+            state = "%s_%s_%s" % (prefix, part, g) if part in ("chest", "head") else "%s_%s" % (prefix, part)
+            img = strip(icon, state)
+            if img is None and part in ("chest", "head"):
+                img = strip(icon, "%s_%s" % (prefix, part))   # unsexed species
             if img is not None and part.endswith("_leg_front"):
-                # BM splits a leg into a front and a behind layer; together they make the whole leg in every direction
-                behind = strip("icons/mob/human_parts_greyscale.dmi", state.replace("_front", "_behind"))
+                behind = strip(icon, state.replace("_front", "_behind"))
                 if behind is not None:
                     img = Image.alpha_composite(behind, img)
             if img is None:
-                ok = False
-                break
-            save("body_%s_%s_%s" % (sp, g, part) if part in ("chest", "head") else "body_%s_%s" % (sp, part), img)
-    if ok:
-        species_out.append({"id": sp, "name": ru, "greyscale": greyscale})
+                return False
+            imgs[(g, part)] = img
+    for (g, part), img in imgs.items():
+        save("body_%s_%s_%s" % (prefix, g, part) if part in ("chest", "head") else "body_%s_%s" % (prefix, part), img)
+    return True
+
+
+species_out = []
+for sid in roundstart:
+    st = by_id.get(sid)
+    if sid == "moth" and st is None:
+        st = by_id.get("insect")
+    if st is None:
+        print("species without a type:", sid)
+        continue
+    limbs = resolve(db.var(st, "limbs_id")) or sid
+    icon = resolve(db.var(st, "icon_limbs")) or "icons/mob/human_parts_greyscale.dmi"
+    if icon == "DEFAULT_BODYPART_ICON_ORGANIC":
+        icon = "icons/mob/human_parts_greyscale.dmi"
+    body = None
+    for pre, ic in ((limbs, icon), (sid, icon), (limbs, "icons/mob/human_parts_greyscale.dmi"), (limbs, "icons/mob/human_parts.dmi"), (sid, "icons/mob/human_parts.dmi")):
+        if export_body(pre, ic):
+            body = pre
+            break
+    traits_raw = (db.var(st, "species_traits") or "") + " " + (db.var(st, "inherent_traits") or "")
+    greyscale = "MUTCOLORS" in traits_raw or (db.var(st, "use_skintones") or "").strip() in ("1", "TRUE") or sid == "human"
+    num = lambda v, d: db.number(db.var(st, v), d)
+    species_out.append({
+        "id": sid, "name": SPECIES_RU.get(sid, resolve(db.var(st, "name")) or sid), "greyscale": greyscale, "body": body or "human",
+        "speedmod": num("speedmod", 0), "brutemod": num("brutemod", 1), "burnmod": num("burnmod", 1), "coldmod": num("coldmod", 1),
+        "heatmod": num("heatmod", 1), "stunmod": num("stunmod", 1), "siemens": num("siemens_coeff", 1),
+        "punchLow": num("punchdamagelow", 1), "punchHigh": num("punchdamagehigh", 10),
+        "breath": resolve(db.var(st, "breathid")) or "o2", "blood": resolve(db.var(st, "exotic_bloodtype")) or "",
+        "say": resolve(db.var(st, "say_mod")) or "says", "traits": trait_list(traits_raw),
+    })
+print("species:", len(species_out), [(s["id"], s["body"]) for s in species_out])
 
 eyes = strip("icons/mob/human_face.dmi", "normal_left_eye")
 eyes2 = strip("icons/mob/human_face.dmi", "normal_right_eye")

@@ -545,6 +545,40 @@ public static class StarforgeStationTools
                 pt.Alcohol = 0f;
             }
         }
+        // Species (BM /datum/species): modifiers and traits
+        Check(CrewCatalog.Instance.Species.Count >= 15, "BM roundstart species: " + CrewCatalog.Instance.Species.Count);
+        CrewMember sp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        if (sp != null)
+        {
+            string was = sp.Profile.species;
+            sim.Rejuvenate(sp);
+            sp.Profile.species = "ethereal";   // brutemod 1.25
+            sim.Tick(0.1f);
+            sp.Brute += 20f;
+            sim.Tick(0.1f);
+            Check(Mathf.Abs(sp.Brute - 25f) < 0.6f, "ethereal: brutemod 1.25 — 20 brute lands as 25 (" + sp.Brute.ToString("0.0") + ")");
+            sim.Rejuvenate(sp);
+            sp.Profile.species = "ipc";        // NOBREATH, RESISTLOWPRESSURE
+            int vac = -1;
+            for (int i = 0; i < sim.Map.Width * sim.Map.Height && vac < 0; i++) if (sim.Atmos.IsSpace(i) && sim.Map.File.turfKind[i] == StationFile.TurfSpace) vac = i;
+            Vector2 keep = sp.Position;
+            sp.Obj = new Objective();
+            sp.Position = new Vector2(vac % sim.Map.Width + 0.5f, vac / sim.Map.Width + 0.5f);
+            Tick(sim, 5f);
+            Check(sp.Oxy < 1f, "IPC in vacuum: NOBREATH, no suffocation (oxy " + sp.Oxy.ToString("0.0") + ")");
+            sp.Profile.species = "human";
+            sim.Rejuvenate(sp);
+            Tick(sim, 3f);
+            Check(sp.Oxy > 3f, "a human in vacuum suffocates (oxy " + sp.Oxy.ToString("0.0") + ")");
+            sp.Position = keep;
+            sim.Rejuvenate(sp);
+            sp.Profile.species = "plasmaman";
+            foreach (string slot in new[] { "head", "uniform" }) sp.Worn.Remove(slot);
+            Tick(sim, 3f);
+            Check(sp.Burn > 3f, "a plasmaman without the envirosuit catches fire in oxygen (burn " + sp.Burn.ToString("0.0") + ")");
+            sp.Profile.species = was;
+            sim.Rejuvenate(sp);
+        }
         // Command: go to a point, work priorities
         CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");
         if (worker != null)
@@ -729,7 +763,7 @@ public static class StarforgeStationTools
         int hits = 0;
         boxer.Zone = "chest";
         while (!dummy.Critical && hits < 40) { sim.Attack(boxer, dummy, null); hits++; }
-        Check(dummy.Critical && hits >= 8 && hits <= 14, "punches to critical condition: " + hits);
+        Check(dummy.Critical && hits >= 8 && hits <= 22, "punches to critical condition (BM punchdamagelow..high by species): " + hits);
         float oxy = dummy.Oxy;
         for (int i = 0; i < 30; i++) sim.Tick(0.1f);
         Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0.0") + " -> " + dummy.Oxy.ToString("0.0") + ", crit " + dummy.Critical + " dead " + dummy.Dead + " dmg " + dummy.Damage.ToString("0") + ")");
@@ -885,6 +919,10 @@ public static class StarforgeStationTools
             ItemEntity gun;
             shooter.Worn.TryGetValue("suit_storage", out gun);
             dummy.StaminaLoss = 0f; dummy.StamCrit = 0f; dummy.Knockdown = 0f; dummy.Resting = false;
+            sim.Unbuckle(dummy, null);
+            if (dummy.CarriedBy != null) sim.PutDown(dummy.CarriedBy);
+            if (dummy.InMachine != null) sim.EjectOccupant(dummy.InMachine, false);
+            dummy.Obj = new Objective();
             dummy.Position = new Vector2(30.5f, 30.5f);
             Vector2 spot = Vector2.zero;
             foreach (Int2 h in sim.Map.Hallway)

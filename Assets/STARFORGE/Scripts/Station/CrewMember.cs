@@ -152,7 +152,8 @@ namespace Starforge
         public bool CuffAnimOff, WasCuffed;
         public int[] WorkPriority;
         public ReagentHolder Chem;           // reagents in the blood
-        public float LifeTimer;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
+        public float LifeTimer;
+        public float PrevBrute, PrevBurn, PrevTox, PrevKnockdown, FireMsg;   // species damage modifiers           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;

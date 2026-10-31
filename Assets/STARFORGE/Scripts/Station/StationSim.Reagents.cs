@@ -115,13 +115,14 @@ namespace Starforge
             if (c.LifeTimer < LifeTick) return;
             c.LifeTimer -= LifeTick;
             bool liver = !c.OrganMissing[Liver];
+            bool toxinLover = HasTrait(c, "TOXINLOVER");   // BM slimepeople: toxins heal them, anti-toxins hurt
             foreach (ReagentAmount a in c.Chem.List.ToArray())
             {
                 ReagentDef d = Chem.Get(a.id);
                 if (d == null) { c.Chem.Remove(a.id, a.amount); continue; }
                 if (c.Dead) continue;
-                foreach (ReagentEffect fx in d.effects) Apply(c, fx);
-                if (d.od > 0f && a.amount >= d.od) foreach (ReagentEffect fx in d.odEffects) Apply(c, fx);
+                foreach (ReagentEffect fx in d.effects) Apply(c, fx, toxinLover);
+                if (d.od > 0f && a.amount >= d.od) foreach (ReagentEffect fx in d.odEffects) Apply(c, fx, toxinLover);
                 if (d.booze > 0f) c.Alcohol += Mathf.Sqrt(a.amount) * d.booze * 0.005f * 0.5f * LifeTick;   // BM: sqrt(volume) * boozepwr * ALCOHOL_RATE * REM * delta_time
                 if (d.nutri > 0f) c.Hunger = Mathf.Max(0f, c.Hunger - d.nutri * 0.5f * 0.25f);
                 if (d.id.StartsWith("/datum/reagent/consumable") || d.id == Chem.Water) c.Thirst = Mathf.Max(0f, c.Thirst - 0.6f);
@@ -129,9 +130,10 @@ namespace Starforge
             }
         }
 
-        static void Apply(CrewMember c, ReagentEffect fx)
+        static void Apply(CrewMember c, ReagentEffect fx, bool toxinLover)
         {
             float v = fx.v;
+            if (toxinLover && fx.s == "tox") v = -v;
             switch (fx.s)
             {
                 case "brute": c.Brute = Mathf.Max(0f, c.Brute + v); break;
