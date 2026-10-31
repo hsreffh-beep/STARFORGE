@@ -119,6 +119,8 @@ namespace Starforge
             foreach (Machine m in Machines)
             {
                 if (m.Cls == "apc" || m.Cls == "smes" || m.Cls == "closet" || m.Cls == "rack" || m.Cls == "solar" || m.Cls == "collector") continue;
+                if (m.Cls == "ext_cabinet" || m.Cls == "sink" || m.Cls == "watertank" || m.Cls == "fueltank" || m.Cls == "disposal_out" || m.Cls == "lever" || m.Cls == "morgue") continue;
+                if (m.Cls == "meter" || m.Cls == "status_display" || m.Cls == "conveyor") { areaLoad[m.Area] += 0.03f; continue; }
                 areaLoad[m.Area] += m.Cls == "vent" || m.Cls == "scrubber" ? 0.1f : m.Cls == "camera" || m.Cls == "light_switch" || m.Cls == "door_button" ? 0.02f : 0.25f;
             }
             foreach (DoorState d in Map.Doors) areaLoad[Map.File.area[Map.Index(d.Info.x, d.Info.y)]] += 0.03f;
@@ -228,7 +230,7 @@ namespace Starforge
             float engine = 0f;
             if (sm != null && !EngineDestroyed && EmittersOn && emitterPowered)
             {
-                engine = 420f * Mathf.Clamp01(1.2f - EngineHeat / 120f);
+                engine = 900f * Mathf.Clamp01(1.2f - EngineHeat / 120f);   // enough for the station and the SMES (BM engines run in MW)
                 EngineHeat += dt * 0.02f;
                 if (EngineHeat >= 100f) Delaminate(sm);
             }

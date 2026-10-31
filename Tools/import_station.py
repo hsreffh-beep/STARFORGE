@@ -345,7 +345,7 @@ def role(area):
 SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/structure/disposalpipe",
                  "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark", "/obj/machinery/door/firedoor",
                  "/obj/effect/baseturf_helper", "/obj/machinery/navbeacon", "/obj/docking_port",
-                 "/mob/", "/obj/machinery/atmospherics/components/unary/portables_connector")
+                 "/mob/")
 DECAL_PREFIXES = ("/obj/effect/turf_decal", "/obj/effect/decal")
 
 
@@ -472,6 +472,13 @@ MACHINES = [
     ("generator", "/obj/machinery/power/port_gen"), ("solar_control", "/obj/machinery/power/solar_control"),
     ("solar", "/obj/machinery/power/solar"), ("solar", "/obj/machinery/power/tracker"),
     ("collector", "/obj/machinery/power/rad_collector"),
+    ("conveyor", "/obj/machinery/conveyor"), ("lever", "/obj/machinery/conveyor_switch"),
+    ("ext_cabinet", "/obj/structure/extinguisher_cabinet"), ("disposal", "/obj/machinery/disposal/bin"),
+    ("disposal_out", "/obj/structure/disposaloutlet"), ("watertank", "/obj/structure/reagent_dispensers/watertank"),
+    ("fueltank", "/obj/structure/reagent_dispensers/fueltank"), ("shower", "/obj/machinery/shower"), ("sink", "/obj/structure/sink"),
+    ("status_display", "/obj/machinery/status_display"), ("requests", "/obj/machinery/requests_console"),
+    ("newscaster", "/obj/machinery/newscaster"), ("heater", "/obj/machinery/space_heater"), ("meter", "/obj/machinery/meter"),
+    ("morgue", "/obj/structure/bodycontainer/morgue"),
     ("pump", "/obj/machinery/atmospherics/components/binary/pump"), ("pump", "/obj/machinery/atmospherics/components/binary/volume_pump"),
     ("pump", "/obj/machinery/atmospherics/components/binary/passive_gate"), ("valve", "/obj/machinery/atmospherics/components/binary/valve"),
     ("filter", "/obj/machinery/atmospherics/components/trinary/filter"), ("mixer", "/obj/machinery/atmospherics/components/trinary/mixer"),
@@ -847,7 +854,103 @@ for x in range(X0, X1 + 1):
                                  "pressure": float(num(p, "target_pressure", ov, 0) or num(p, "external_pressure_bound", ov, 0) or 0),
                                  "gas": (resolve_string(var(p, "filter_type", ov)) or (var(p, "filter_type", ov) or "")).split("/")[-1].strip('"') if cls == "filter"
                                         else (var(p, "spawn_id", ov) or p.split("/")[-1]) if cls in ("miner", "canister") else "",
-                                 "flipped": num(p, "flipped", ov, 0) > 0 or "/flipped" in p})
+                                 "flipped": num(p, "flipped", ov, 0) > 0 or "/flipped" in p or "/inverted" in p})
+
+# ---------------------------------------------------------------- ThunderHome
+# An admin test room in empty space (not in BM): every kind of item, machines, a gas loop, lights; no APC needed.
+TH_W, TH_H = 26, 18
+TEST_ITEMS = ["/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/wirecutters", "/obj/item/weldingtool",
+              "/obj/item/multitool", "/obj/item/analyzer", "/obj/item/t_scanner", "/obj/item/stack/cable_coil", "/obj/item/storage/toolbox/mechanical",
+              "/obj/item/storage/toolbox/electrical", "/obj/item/storage/belt/utility", "/obj/item/storage/firstaid/regular", "/obj/item/storage/box",
+              "/obj/item/gun/energy/disabler", "/obj/item/gun/energy/laser", "/obj/item/gun/energy/e_gun", "/obj/item/melee/baton/loaded",
+              "/obj/item/restraints/handcuffs", "/obj/item/kitchen/knife", "/obj/item/flashlight", "/obj/item/defibrillator/loaded",
+              "/obj/item/bonesetter", "/obj/item/stack/medical/gauze", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment",
+              "/obj/item/clothing/gloves/color/yellow", "/obj/item/clothing/head/welding", "/obj/item/clothing/glasses/meson",
+              "/obj/item/clothing/shoes/magboots", "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space",
+              "/obj/item/tank/internals/oxygen", "/obj/item/clothing/mask/breath", "/obj/item/card/id", "/obj/item/stack/sheet/metal",
+              "/obj/item/stack/sheet/glass", "/obj/item/extinguisher", "/obj/item/clothing/under/color/grey", "/obj/item/radio/headset"]
+
+
+def find_empty(w, h):
+    for y0 in range(4, OH - h - 4, 2):
+        for x0 in range(4, OW - w - 4, 2):
+            ok = True
+            for yy in range(y0 - 3, y0 + h + 3):
+                for xx in range(x0 - 3, x0 + w + 3):
+                    if turf_kind[xx + yy * OW] != TURF_SPACE:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if ok:
+                return x0, y0
+    return None
+
+
+spot = find_empty(TH_W, TH_H)
+if spot:
+    tx, ty = spot
+    floor_sprite = max(set(s for i, s in enumerate(turf_sprite) if turf_kind[i] == TURF_FLOOR and s >= 0), key=lambda s: sum(1 for v in turf_sprite[:20000] if v == s))
+    wall_sprite = max(set(s for i, s in enumerate(turf_sprite) if turf_kind[i] == TURF_WALL and s >= 0), key=lambda s: sum(1 for v in turf_sprite[:20000] if v == s))
+    areas.append({"path": "/area/centcom/thunderhome", "name": "ThunderHome", "department": "admin", "role": "", "power": 1})
+    th_area = len(areas) - 1
+    for yy in range(ty, ty + TH_H):
+        for xx in range(tx, tx + TH_W):
+            i = xx + yy * OW
+            edge = xx in (tx, tx + TH_W - 1) or yy in (ty, ty + TH_H - 1)
+            turf_kind[i] = TURF_WALL if edge else TURF_FLOOR
+            turf_sprite[i] = wall_sprite if edge else floor_sprite
+            area_index[i] = th_area
+    # Lamps along the walls.
+    lamp = next((l for l in lights if l.get("fixture")), None)
+    for xx in range(tx + 3, tx + TH_W - 2, 5):
+        for yy in (ty + 1, ty + TH_H - 2):
+            if lamp:
+                nl = dict(lamp)
+                nl.update({"x": xx, "y": yy})
+                lights.append(nl)
+    # Items in rows on the left half.
+    for k, it in enumerate(TEST_ITEMS):
+        items.append({"type": it, "x": tx + 2 + (k % 10), "y": ty + TH_H - 4 - (k // 10) * 2, "px": 0, "py": 0, "dir": 2})
+
+    def clone_machine(cls, x, y, pick=lambda m: True, extra=None):
+        src = next((m for m in machines if m["cls"] == cls and pick(m)), None)
+        if not src or src["obj"] < 0:
+            return None
+        o = dict(objects[src["obj"]])
+        o.update({"x": x, "y": y})
+        objects.append(o)
+        m = dict(src)
+        m.update({"x": x, "y": y, "obj": len(objects) - 1, "areaPath": ""})
+        if extra:
+            m.update(extra)
+        machines.append(m)
+        return m
+
+    clone_machine("vending", tx + 14, ty + TH_H - 2, lambda m: m["name"] == "NanoMed Plus")
+    clone_machine("vending", tx + 16, ty + TH_H - 2, lambda m: m["name"] == "RoboDrobe")
+    clone_machine("closet", tx + 18, ty + TH_H - 2, lambda m: len(m.get("contents", [])) > 3)
+    clone_machine("comms", tx + 20, ty + TH_H - 2)
+    # Gas loop: air canister on a connector -> pipe -> vent (tests that gas enters and leaves pipes).
+    gy = ty + 3
+    clone_machine("canister", tx + 14, gy, lambda m: "air" in m["type"])
+    clone_machine("connector", tx + 14, gy, extra={"dir": 4, "layer": 2, "on": True})
+    for xx in range(tx + 15, tx + 20):
+        pipes.append({"x": xx, "y": gy, "dirs": 12, "layer": 2, "kind": "pipe", "color": "cyan", "visible": True})
+    clone_machine("vent", tx + 20, gy, lambda m: "siphon" not in m["type"], extra={"dir": 8, "layer": 2, "on": True, "pressure": 101.325})
+    # A second loop with a pump between two pipes and a pressure gauge point.
+    clone_machine("canister", tx + 14, gy + 3, lambda m: "toxins" in m["type"] or "plasma" in m["type"])
+    clone_machine("connector", tx + 14, gy + 3, extra={"dir": 4, "layer": 2, "on": True})
+    pipes.append({"x": tx + 15, "y": gy + 3, "dirs": 12, "layer": 2, "kind": "pipe", "color": "orange", "visible": True})
+    clone_machine("pump", tx + 16, gy + 3, extra={"dir": 4, "layer": 2, "on": False, "pressure": 101.325, "name": "ThunderHome test pump"})
+    pipes.append({"x": tx + 17, "y": gy + 3, "dirs": 12, "layer": 2, "kind": "pipe", "color": "orange", "visible": True})
+    clone_machine("injector", tx + 18, gy + 3, extra={"dir": 8, "layer": 2, "on": False})
+    plating.extend(xx + yy * OW for yy in range(gy, gy + 4) for xx in range(tx + 14, tx + 21))
+    thunderhome = {"x": tx, "y": ty, "w": TH_W, "h": TH_H}
+    print("ThunderHome at", tx, ty)
+else:
+    thunderhome = {"x": -1, "y": -1, "w": 0, "h": 0}
+    print("ThunderHome: no empty space found")
 
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
 print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating), "pipes", len(pipes), "tank turfs", len(tank_turfs))
@@ -867,6 +970,7 @@ data = {
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
     "items": items, "machines": machines, "lights": lights,
+    "thunderhome": thunderhome,
     "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}

@@ -47,6 +47,7 @@ namespace Starforge
             e.Amount = Mathf.Max(1, def.stack);
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
+            PopulateStorage(e);
             AddToCell(e);
             if (notify && ItemsChanged != null) ItemsChanged(new Int2(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y)));
             return e;
@@ -101,7 +102,8 @@ namespace Starforge
 
         public void Destroy(ItemEntity e)
         {
-            if (e.Holder != null) Unhold(e.Holder, e);
+            if (e.InItem != null) { e.InItem.Contents.Remove(e); e.InItem = null; }
+            else if (e.Holder != null) Unhold(e.Holder, e);
             else if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
             else { RemoveFromCell(e); if (ItemsChanged != null) ItemsChanged(Cell(e.Pos)); }
             Items.Remove(e);
@@ -122,7 +124,8 @@ namespace Starforge
         /// <summary>Puts an item into a free hand (or backpack). Returns false if there is no room.</summary>
         public bool Give(CrewMember c, ItemEntity e)
         {
-            if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
+            if (e.InItem != null) { e.InItem.Contents.Remove(e); e.InItem = null; }
+            else if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
             else if (e.Holder == null) { RemoveFromCell(e); if (ItemsChanged != null) ItemsChanged(Cell(e.Pos)); }
             else Unhold(e.Holder, e);
             if (c.Hands[c.ActiveHand] == null) c.Hands[c.ActiveHand] = e;

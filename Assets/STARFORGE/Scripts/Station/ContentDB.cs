@@ -22,6 +22,15 @@ namespace Starforge
         public int rating;
         public bool anchored;      // can't be picked up (Hilbert's hotel and the like)
         public string worn = "";   // Resources/Characters strip drawn on the body when worn
+        public string wornAlt = "";   // jumpsuits rolled down
+        public int throwforce;
+        public bool sharp;            // cuts: wounds bleed
+        public int[] armor = new int[3];   // melee, bullet, laser (percent)
+        public float slowdown;
+        public string verb = "";      // BM attack_verb, in Russian
+        public int storage;           // slots of a storage item
+        public int storageClass;      // largest w_class it takes
+        public string[] contents = new string[0];   // PopulateContents
 
         public bool Is(string prefix) { return type == prefix || type.StartsWith(prefix + "/"); }
     }

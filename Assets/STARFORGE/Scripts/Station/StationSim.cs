@@ -73,6 +73,7 @@ namespace Starforge
             InitPower();
             TickPower(0.01f);
             InitPipes();
+            InitFixtures();
             InitResearch();
         }
 
@@ -247,6 +248,8 @@ namespace Starforge
             if (slow) Measure("СБ", () => TickSecurity(0.5f));
             TickBrigCells(dt);
             TickEffects(dt);
+            TickFixtures(dt);
+            TickDisposals(dt);
             TickComms(dt);
             TickVacuum(dt);
             TickDoorPower(dt);
@@ -409,7 +412,7 @@ namespace Starforge
             if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
             float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
-                          * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f);
+                          * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + Slowdown(p) * 0.5f);
             Vector2 vel = input * speed;
             if (!Gravity && !Magboots(p))
             {
@@ -506,6 +509,8 @@ namespace Starforge
             m.Text = text;
             m.System = true;
             Radio.Post(m);
+            News.Add(TimeText + " — " + text);
+            if (News.Count > 40) News.RemoveAt(0);
         }
 
         public void Notice(string text)

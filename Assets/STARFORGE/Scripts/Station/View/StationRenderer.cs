@@ -66,6 +66,7 @@ namespace Starforge
             public readonly List<Vector3> v = new List<Vector3>();
             public readonly List<Vector2> uv = new List<Vector2>();
             public readonly List<int> tri = new List<int>();
+            public readonly List<Color> col = new List<Color>();
         }
 
         public void Build(StationSim s, StationAtlas stationAtlas)
@@ -108,7 +109,7 @@ namespace Starforge
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
-            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1; pipeViews.Clear(); ventViews.Clear(); pipeVersion = -1;
+            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1; pipeViews.Clear(); ventViews.Clear(); pipeVersion = -1; atmosViews.Clear(); fireGlows.Clear(); handLights.Clear();
             dirtyItemChunks.Clear();
         }
 
@@ -148,7 +149,7 @@ namespace Starforge
             if (chunkViews[c] != null) foreach (GameObject g in chunkViews[c]) if (g != null) Destroy(g);
             chunkViews[c] = new List<GameObject>();
             int cx = c % ChunksX, cy = c / ChunksX;
-            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
@@ -162,12 +163,25 @@ namespace Starforge
                 foreach (int k in list)
                 {
                     StationObject o = f.objects[k];
-                    if (!map.Removed[k] && atlas.Valid(o.s)) Quad(o.layer >= 4f ? high : objs, atlas.Rect(o.s), atlas.Sheet(atlas.Rect(o.s).sheet), o.x, o.y, o.px, o.py);
+                    if (map.Removed[k] || !atlas.Valid(o.s)) continue;
+                    StationSprite sr = atlas.Rect(o.s);
+                    if (CastsShadow(o)) Shadow(shadows, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
+                    Quad(o.layer >= 4f ? high : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c]);
             EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c]);
+        }
+
+        static bool CastsShadow(StationObject o)
+        {
+            switch (o.kind)
+            {
+                case "machine": case "computer": case "table": case "seat": case "bed": case "object": case "closet": return o.layer >= 2.5f;
+                default: return false;
+            }
         }
 
         void EmitAll(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, List<GameObject> into)
@@ -309,6 +323,19 @@ namespace Starforge
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
         {
+            Quad(batches, r, sheet, x, y, px, py, Color.white);
+        }
+
+        static readonly Color ShadowColor = new Color(0f, 0f, 0.02f, 0.32f);
+
+        /// <summary>A soft drop shadow: the sprite again, black and see-through, a little down and to the right.</summary>
+        static void Shadow(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
+        {
+            Quad(batches, r, sheet, x + 2f / 32f, y - 3f / 32f, px, py, ShadowColor);
+        }
+
+        static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py, Color color)
+        {
             Batch b;
             if (!batches.TryGetValue(r.sheet, out b)) { b = new Batch(); batches.Add(r.sheet, b); }
             float x0 = x + px / 32f, y0 = y + py / 32f, x1 = x0 + r.w / 32f, y1 = y0 + r.h / 32f;
@@ -319,6 +346,7 @@ namespace Starforge
             b.uv.Add(new Vector2(u0, v0)); b.uv.Add(new Vector2(u0, v1)); b.uv.Add(new Vector2(u1, v1)); b.uv.Add(new Vector2(u1, v0));
             b.tri.Add(i); b.tri.Add(i + 1); b.tri.Add(i + 2);
             b.tri.Add(i); b.tri.Add(i + 2); b.tri.Add(i + 3);
+            b.col.Add(color); b.col.Add(color); b.col.Add(color); b.col.Add(color);
         }
 
         static GameObject Emit(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, Material[] mats, Transform parent)
@@ -329,6 +357,7 @@ namespace Starforge
                 Mesh mesh = new Mesh();
                 mesh.SetVertices(kv.Value.v);
                 mesh.SetUVs(0, kv.Value.uv);
+                if (kv.Value.col.Count == kv.Value.v.Count) mesh.SetColors(kv.Value.col);
                 mesh.SetTriangles(kv.Value.tri, 0);
                 mesh.RecalculateBounds();
                 GameObject go = new GameObject(label + "_" + cx + "_" + cy);
@@ -371,6 +400,9 @@ namespace Starforge
                 StationObject o = map.File.objects[m.ObjIndex];
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
                 sr.sprite = atlas.Get(o.s);
+                SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
+                sh.sprite = sr.sprite;
+                sh.color = ShadowColor;
                 closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
             }
         }
@@ -417,6 +449,12 @@ namespace Starforge
                 {
                     List<ItemEntity> l = sim.ItemsAt(new Int2(x, y));
                     if (l == null) continue;
+                    foreach (ItemEntity e in l)
+                    {
+                        if (e.Def.kind == "mech") continue;
+                        StationSprite r = db.ItemRect(e.Def);
+                        if (r != null) Quad(batch, r, sheet, e.Pos.x - r.w / 64f + 1.5f / 32f, e.Pos.y - r.h / 64f - 2f / 32f, 0f, 0f, new Color(0f, 0f, 0.02f, 0.3f));
+                    }
                     foreach (ItemEntity e in l)
                     {
                         if (e.Def.kind == "mech") continue;   // drawn whole by RefreshContainersAndMechs
@@ -538,6 +576,7 @@ namespace Starforge
                 float amb = spaceTile ? 1f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
                 lr[i] = lg[i] = lb[i] = amb;
             }
+            int fireLights = 0;
             for (int k = 0; k < sim.Lights.Count; k++)
             {
                 LightSource l = sim.Lights[k];
@@ -549,7 +588,7 @@ namespace Starforge
             }
             for (int i = 0; i < n; i++)
             {
-                if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.9f; lg[i] += 0.45f; lb[i] += 0.1f; }
+                if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.5f; lg[i] += 0.25f; lb[i] += 0.05f; if (fireLights++ < 160) Spread(i % w, i / w, 3.5f, new Color(1f, 0.55f, 0.2f), 0.7f); }
             }
             for (int i = 0; i < n; i++)
             {
@@ -563,6 +602,16 @@ namespace Starforge
                     if (y > 0 && !opaque[i - w] && lr[i - w] + lg[i - w] > best) { best = lr[i - w] + lg[i - w]; bi = i - w; }
                     if (y < h - 1 && !opaque[i + w] && lr[i + w] + lg[i + w] > best) { best = lr[i + w] + lg[i + w]; bi = i + w; }
                     if (bi >= 0) { r = Mathf.Max(r, lr[bi] * 0.9f); g = Mathf.Max(g, lg[bi] * 0.9f); b = Mathf.Max(b, lb[bi] * 0.9f); }
+                }
+                if (!opaque[i] && map.File.turfKind[i] == StationFile.TurfFloor)
+                {
+                    int x2 = i % w, y2 = i / w, walls = 0;
+                    if (x2 > 0 && opaque[i - 1]) walls++;
+                    if (x2 < w - 1 && opaque[i + 1]) walls++;
+                    if (y2 > 0 && opaque[i - w]) walls++;
+                    if (y2 < h - 1 && opaque[i + w]) walls += 2;   // the wall above casts the deepest shade
+                    float ao = 1f - Mathf.Min(0.3f, walls * 0.07f);
+                    r *= ao; g *= ao; b *= ao;
                 }
                 lightPx[i] = new Color32((byte)(Mathf.Clamp(r, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(g, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(b, 0f, 1.6f) * 127f), 255);
             }
@@ -615,9 +664,7 @@ namespace Starforge
                 if (!a.IsBlocked(i) && !a.IsSpace(i) && map.File.turfKind[i] == StationFile.TurfFloor && GasOverlay)
                 {
                     float p = a.Pressure(i);
-                    if (a.Fire[i] > 0f) c = new Color32(255, 120, 30, 120);
-                    else if (a.Plasma[i] > 0.3f) c = new Color32(200, 60, 255, (byte)Mathf.Min(150f, a.Plasma[i] * 8f));
-                    else if (p < 70f) c = new Color32(120, 170, 255, (byte)Mathf.Min(110f, (70f - p) * 1.6f));
+                    if (p < 70f) c = new Color32(120, 170, 255, (byte)Mathf.Min(110f, (70f - p) * 1.6f));
                 }
                 gasPx[i] = c;
             }
@@ -653,6 +700,8 @@ namespace Starforge
             RefreshDoorLights();
             RefreshCables();
             RefreshPipes();
+            RefreshAtmosFx();
+            RefreshHandLights();
             RefreshVents();
             if (breachViews.Count != sim.Breaches.Count) RebuildBreaches();
 
@@ -723,6 +772,108 @@ namespace Starforge
                               || h.Def.tool == "wrench" || h.Def.tool == "analyzer")) return true;
             ItemEntity eyes;
             return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("meson");
+        }
+
+        // ------------------------------------------------------------ gases and fire
+
+        readonly List<SpriteRenderer> atmosViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> fireGlows = new List<SpriteRenderer>();
+
+        /// <summary>
+        /// Gas you can see (BM atmospherics.dmi: plasma, generic for heavy CO2), wind arrows where air rushes out
+        /// (space_wind), fire in three stages by temperature (fire.dmi) with a warm flickering glow.
+        /// </summary>
+        void RefreshAtmosFx()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector2 c = cam.transform.position;
+            float rx = cam.orthographicSize * cam.aspect + 1f, ry = cam.orthographicSize + 1f;
+            AtmosGrid a = sim.Atmos;
+            Sprite glow = SpriteLibrary.Get("glow");
+            int n = 0, g = 0;
+            float tm = Time.time;
+            for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry) + 1); y++)
+                for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx) + 1); x++)
+                {
+                    int i = x + y * map.Width;
+                    if (a.IsBlocked(i)) continue;
+                    if (a.Fire[i] > 0f)
+                    {
+                        float temp = a.Temp[i];
+                        string stage = temp > 1200f ? "fx_fire_3" : temp > 600f ? "fx_fire_2" : "fx_fire_1";
+                        Put(ref n, SpriteLibrary.Frame(stage, tm + i * 0.37f), x, y, new Color(1f, 1f, 1f, 0.95f), OrderHigh + 2);
+                        if (g >= fireGlows.Count) { SpriteRenderer gs = NewSprite(root, "FireGlow", Vector3.zero, OrderGlow); gs.sharedMaterial = additive; fireGlows.Add(gs); }
+                        SpriteRenderer fg = fireGlows[g++];
+                        fg.enabled = true;
+                        fg.sprite = glow;
+                        float flick = 0.75f + 0.25f * Mathf.PerlinNoise(tm * 6f, i * 0.13f);
+                        fg.color = new Color(1f, 0.5f, 0.15f, 0.45f * flick);
+                        fg.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                        fg.transform.localScale = Vector3.one * (2.2f + flick * 0.6f);
+                        continue;
+                    }
+                    if (a.Plasma[i] > 0.4f)
+                        Put(ref n, SpriteLibrary.Frame("fx_gas_plasma", tm + i * 0.21f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp(a.Plasma[i] / 25f, 0.2f, 0.85f)), OrderGas);
+                    else if (a.CO2[i] > 25f)
+                        Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(0.7f, 0.7f, 0.75f, Mathf.Clamp(a.CO2[i] / 120f, 0.15f, 0.6f)), OrderGas);
+                    Vector2 wind;
+                    float diff = sim.WindAt(new Int2(x, y), out wind);
+                    if (diff > 20f)
+                    {
+                        string d = wind.x > 0 ? "e" : wind.x < 0 ? "w" : wind.y > 0 ? "n" : "s";
+                        Put(ref n, SpriteLibrary.Frame("fx_space_wind_" + d, tm * 1.5f + i * 0.11f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(diff / 80f)), OrderGas + 1);
+                    }
+                }
+            for (int i = n; i < atmosViews.Count; i++) atmosViews[i].enabled = false;
+            for (int i = g; i < fireGlows.Count; i++) fireGlows[i].enabled = false;
+        }
+
+        readonly List<SpriteRenderer> handLights = new List<SpriteRenderer>();
+
+        /// <summary>Flashlights, PDA lights and lit welders: a soft pool of light around whoever carries them (or where they lie).</summary>
+        void RefreshHandLights()
+        {
+            Sprite glow = SpriteLibrary.Get("glow");
+            int n = 0;
+            foreach (CrewMember c in sim.Crew)
+                foreach (ItemEntity e in HeldAndWorn(c))
+                {
+                    float r = StationSim.ItemLight(e);
+                    if (r > 0f) HandLight(ref n, glow, c.Position + new Vector2(0f, 0.2f), r, e.Def.tool == "welder");
+                }
+            foreach (ItemEntity e in sim.Items)
+                if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false); }
+            for (int i = n; i < handLights.Count; i++) handLights[i].enabled = false;
+        }
+
+        static IEnumerable<ItemEntity> HeldAndWorn(CrewMember c)
+        {
+            foreach (ItemEntity e in c.Hands) if (e != null) yield return e;
+            foreach (ItemEntity e in c.Worn.Values) if (e != null) yield return e;
+        }
+
+        void HandLight(ref int n, Sprite glow, Vector2 at, float radius, bool welder)
+        {
+            if (n >= handLights.Count) { SpriteRenderer s = NewSprite(root, "HandLight", Vector3.zero, OrderGlow); s.sharedMaterial = additive; handLights.Add(s); }
+            SpriteRenderer v = handLights[n++];
+            v.enabled = true;
+            v.sprite = glow;
+            float flick = welder ? 0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 20f, at.x) : 1f;
+            v.color = welder ? new Color(0.6f, 0.8f, 1f, 0.55f * flick) : new Color(1f, 0.95f, 0.8f, 0.38f);
+            v.transform.position = new Vector3(at.x, at.y, 0f);
+            v.transform.localScale = Vector3.one * radius * 1.6f;
+        }
+
+        void Put(ref int n, Sprite s, int x, int y, Color col, int order)
+        {
+            if (n >= atmosViews.Count) atmosViews.Add(NewSprite(root, "Atmos", Vector3.zero, OrderGas));
+            SpriteRenderer v = atmosViews[n++];
+            v.enabled = true;
+            v.sprite = s;
+            v.color = col;
+            v.sortingOrder = order;
+            v.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
         }
 
         // ------------------------------------------------------------ pipes and vents
@@ -827,6 +978,26 @@ namespace Starforge
                     s.sprite = SpriteLibrary.Frame("fx_" + state + "_" + d, Time.time + m.Id * 0.13f);
                     s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
                 }
+            // Running conveyor belts roll (BM conveyor1 / conveyor-1); levers show their position.
+            foreach (Machine m in sim.MachinesOf("conveyor"))
+            {
+                if (m.Active <= 0f || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
+                bool rev = (m.Target < 0f) != m.Info.flipped;
+                if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer s = ventViews[n++];
+                s.enabled = true;
+                s.sprite = SpriteLibrary.Frame("fx_conveyor_" + (rev ? "rev" : "fwd") + "_" + m.Info.dir, Time.time);
+                s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+            }
+            foreach (Machine m in sim.MachinesOf("lever"))
+            {
+                if (m.Target == 0f || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
+                if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer s = ventViews[n++];
+                s.enabled = true;
+                s.sprite = SpriteLibrary.Get(m.Target > 0f ? "fx_lever_fwd" : "fx_lever_rev");
+                s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+            }
             for (int i = n; i < ventViews.Count; i++) ventViews[i].enabled = false;
         }
 

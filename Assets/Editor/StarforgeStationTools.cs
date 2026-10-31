@@ -24,7 +24,7 @@ public static class StarforgeStationTools
     public static void EnsureReadableSprites()
     {
         int fixedCount = 0;
-        foreach (string folder in new[] { "Assets/STARFORGE/Resources/Characters", "Assets/STARFORGE/Resources/Sprites" })
+        foreach (string folder in new[] { "Assets/STARFORGE/Resources/Characters", "Assets/STARFORGE/Resources/Sprites", "Assets/STARFORGE/Resources/Items", "Assets/STARFORGE/Resources/Stations" })
             foreach (string guid in AssetDatabase.FindAssets("t:Texture2D", new[] { folder }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);

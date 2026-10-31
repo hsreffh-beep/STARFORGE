@@ -74,6 +74,45 @@ for st in ("vent_out", "vent_in", "scrub_on", "scrub_wide", "vent_off", "scrub_o
     for di, dd in enumerate("snew"):
         save("fx_%s_%s" % (st, dd), [frame(st, di, f) for f in range(s["frames"])], 8.0 if s["frames"] > 1 else 0.0)
 
+# Gas overlays, decompression wind and fire (icons/effects/atmospherics.dmi, fire.dmi).
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/effects/atmospherics.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st, name in (("plasma", "fx_gas_plasma"), ("nitrous_oxide", "fx_gas_n2o"), ("generic", "fx_gas_generic"), ("miasma", "fx_gas_miasma")):
+    s = by[st]
+    save(name, [frame(st, 0, f) for f in range(s["frames"])], 12.0)
+s = by["space_wind"]
+for di, dd in enumerate("snew"):
+    save("fx_space_wind_" + dd, [frame("space_wind", di, f) for f in range(s["frames"])], 16.0)
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/effects/fire.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("1", "2", "3"):
+    s = by[st]
+    save("fx_fire_" + st, [frame(st, 0, f) for f in range(s["frames"])], 10.0)
+
+# Blood on worn clothes (blood.dmi overlays), as 4-direction strips for the body.
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/effects/blood.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("uniformblood", "suitblood", "shoeblood", "bloodyhands", "maskblood", "helmetblood"):
+    strip = Image.new("RGBA", (128, 32))
+    for di in range(4):
+        strip.paste(frame(st, di), (di * 32, 0))
+    strip.save(os.path.join(RES, "Characters", "fx_" + st + ".png"))
+
+# Conveyor belts running (recycling.dmi conveyor1 / conveyor-1, 8 directions) and the lever.
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/recycling.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+DIR8 = [2, 1, 4, 8, 6, 10, 5, 9]
+for st, name in (("conveyor1", "fwd"), ("conveyor-1", "rev")):
+    s = by[st]
+    for di, dm in enumerate(DIR8):
+        save("fx_conveyor_%s_%d" % (name, dm), [frame(st, di, f) for f in range(s["frames"])], 8.0)
+for st in ("switch-off", "switch-fwd", "switch-rev"):
+    save("fx_lever_" + st.split("-")[1], [frame(st)])
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

@@ -77,8 +77,8 @@ namespace Starforge
         }
 
         /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
-        static readonly string[] UnderHair = { "uniform", "feet", "gloves", "ears", "suit", "eyes", "belt", "back" };
-        static readonly string[] OverHair = { "mask", "head" };
+        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "back" };
+        static readonly string[] OverHair = { "mask", "head", "blood_head" };
 
         /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
         public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true)
@@ -99,7 +99,22 @@ namespace Starforge
         {
             Dictionary<string, string> worn = new Dictionary<string, string>();
             foreach (KeyValuePair<string, ItemEntity> kv in c.Worn)
-                if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn)) worn[kv.Key] = kv.Value.Def.worn;
+            {
+                ItemEntity e = kv.Value;
+                if (e == null || string.IsNullOrEmpty(e.Def.worn)) continue;
+                if (kv.Key == "mask" && e.On) continue;   // pushed down off the face
+                worn[kv.Key] = e.Rolled && !string.IsNullOrEmpty(e.Def.wornAlt) ? e.Def.wornAlt : e.Def.worn;
+                // Blood on clothes (BM blood overlays).
+                if (e.Bloody)
+                {
+                    if (kv.Key == "uniform") worn["blood_uniform"] = "fx_uniformblood";
+                    if (kv.Key == "suit") worn["blood_suit"] = "fx_suitblood";
+                    if (kv.Key == "feet") worn["blood_feet"] = "fx_shoeblood";
+                    if (kv.Key == "gloves") worn["blood_hands"] = "fx_bloodyhands";
+                    if (kv.Key == "head") worn["blood_head"] = "fx_helmetblood";
+                }
+            }
+            if (c.BloodyHands) worn["blood_hands"] = "fx_bloodyhands";
             return Compose(c.Profile, worn);
         }
 

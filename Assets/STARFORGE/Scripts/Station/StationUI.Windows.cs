@@ -41,7 +41,11 @@ namespace Starforge
             {
                 case "protolathe": case "autolathe": case "imprinter": case "mechfab": DrawLathe(m, b); break;
                 case "rnd_console": case "rd_server": case "analyzer": DrawResearch(m, b); break;
-                case "security_records": case "camera_console": DrawSecurity(b); break;
+                case "security_records": DrawSecurity(b); break;
+                case "camera_console": DrawCameraConsole(m, b); break;
+                case "requests": DrawRequests(b); break;
+                case "newscaster": DrawNewscaster(b); break;
+                case "status_display": DrawStatusWindow(m, b); break;
                 case "crew_monitor": case "med_records": DrawCrewMonitor(b); break;
                 case "cargo": DrawCargo(b); break;
                 case "comms": DrawComms(b); break;

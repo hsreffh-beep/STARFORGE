@@ -129,6 +129,7 @@ namespace Starforge
             if (c.Dead) bleed *= 0.2f;   // no heartbeat, only seeping
             if (bleed > 0f)
             {
+                if (bleed > 0.3f) Bloody(c, false);
                 c.BloodVolume = Mathf.Max(0f, c.BloodVolume - bleed * dt);
                 c.DripTimer -= dt;
                 bool moving = (c.Position - c.LastDripPos).magnitude > 0.7f;
@@ -306,6 +307,9 @@ namespace Starforge
                     }
                 }
         }
+
+        /// <summary>Where the air rushes on a tile and how hard (kPa difference), for the wind effect.</summary>
+        public float WindAt(Int2 cell, out Vector2 dir) { return PressureGradient(cell, out dir); }
 
         float PressureGradient(Int2 cell, out Vector2 dir)
         {
@@ -502,14 +506,14 @@ namespace Starforge
             }
             else if (p.Kind == "laser")
             {
-                t.Burn += 20f;
+                t.Burn += 20f * (1f - ArmorOf(t, zone, 2) / 100f);
                 Pain(t, 20f);
                 Notice((a != null ? a.FirstName : "Кто-то") + " попадает лазером в " + t.FirstName + " (" + ZoneName(zone) + ").", t);
             }
             else
             {
-                t.Brute += 25f;
-                Wound(t, zone, 1.2f);
+                t.Brute += 25f * (1f - ArmorOf(t, zone, 1) / 100f);
+                if (ArmorOf(t, zone, 1) < 30f) Wound(t, zone, 1.2f);
                 Splatter(t, p.Dir, 5);
                 Pain(t, 25f);
                 Notice((a != null ? a.FirstName : "Кто-то") + " попадает пулей в " + t.FirstName + " (" + ZoneName(zone) + ").", t);

@@ -1,6 +1,6 @@
 fileFormatVersion: 2
 guid: c57c0de9dfe7239479a9a2b77567b7ef
-timeCreated: 1793373935
+timeCreated: 1793421128
 licenseType: Free
 TextureImporter:
   fileIDToRecycleName: {}
@@ -19,7 +19,7 @@ TextureImporter:
     externalNormalMap: 0
     heightScale: 0.25
     normalMapFilter: 0
-  isReadable: 0
+  isReadable: 1
   grayScaleToAlpha: 0
   generateCubemap: 6
   cubemapConvolution: 0

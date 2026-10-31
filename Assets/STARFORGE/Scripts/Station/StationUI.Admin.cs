@@ -10,7 +10,7 @@ namespace Starforge
         int adminTab;
         string adminSearch = "";
         Vector2 adminScroll;
-        static readonly string[] AdminTabs = { "Предметы", "Экипаж", "События", "Игрок", "Станция", "MC" };
+        static readonly string[] AdminTabs = { "Предметы", "Экипаж", "События", "Игрок", "Станция", "MC", "Runtime", "VV" };
 
         void DrawAdmin()
         {
@@ -19,12 +19,14 @@ namespace Starforge
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { showAdmin = false; adminTyping = false; return; }
             for (int i = 0; i < AdminTabs.Length; i++)
-                if (GUI.Button(new Rect(r.x + 10 + i * 88, r.y + 44, 84, 26), AdminTabs[i], adminTab == i ? theme.TabActive : theme.Tab)) { adminTab = i; adminScroll = Vector2.zero; }
+                if (GUI.Button(new Rect(r.x + 10 + i * 66, r.y + 44, 63, 26), AdminTabs[i], adminTab == i ? theme.TabActive : theme.Tab)) { adminTab = i; adminScroll = Vector2.zero; }
             Rect b = new Rect(r.x + 10, r.y + 78, r.width - 20, r.height - 88);
             CrewMember p = Sim.Player;
             switch (adminTab)
             {
                 case 0: AdminItems(b); break;
+                case 6: AdminRuntime(b); break;
+                case 7: AdminVV(b); break;
                 case 1: AdminCrew(b); break;
                 case 2: AdminEvents(b); break;
                 case 3:
@@ -55,6 +57,7 @@ namespace Starforge
                 case 4:
                     {
                         float y = b.y;
+                        if (GUI.Button(new Rect(b.xMax - 200, y + 40, 200, 26), "Телепорт в ThunderHome", theme.ButtonPrimary)) TeleportToThunderHome();
                         GUI.Label(new Rect(b.x, y, b.width, 20), "Код угрозы:", theme.Label);
                         string[] names = { "Зелёный", "Синий", "Красный" };
                         for (int i = 0; i < 3; i++) if (GUI.Button(new Rect(b.x + 120 + i * 130, y - 2, 124, 26), names[i], theme.Button)) Sim.SetAlert((AlertLevel)i, null);

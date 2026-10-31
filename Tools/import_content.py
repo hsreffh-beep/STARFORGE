@@ -164,7 +164,71 @@ if os.path.isfile(jobs_path):                         # run import_characters.py
     for j in json.load(open(jobs_path, encoding="utf-8"))["jobs"]:
         outfit_items.update(k["type"] for k in j.get("outfit", []))
         outfit_items.update(j.get("backpack", []))
-types = sorted(station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types})
+# Storage items (BM /obj/item/storage PopulateContents): what a toolbox, box, belt or kit holds at round start.
+def _scan_storage():
+    out = {}
+    head = re.compile(r'^(/obj/item/storage[\w/]*)/PopulateContents\(\)')
+    for base in ("code", "modular_bluemoon", "modular_citadel", "modular_sand"):
+        root = os.path.join(ROOT, base)
+        for dirpath, _, files in os.walk(root):
+            for fn in files:
+                if not fn.endswith(".dm"):
+                    continue
+                lines = open(os.path.join(dirpath, fn), encoding="utf-8", errors="replace").read().split("\n")
+                for i, line in enumerate(lines):
+                    m = head.match(line)
+                    if not m:
+                        continue
+                    found, parent = [], False
+                    for body in lines[i + 1:]:
+                        if body.strip() and not body.startswith(("\t", " ")):
+                            break
+                        if "..()" in body:
+                            parent = True
+                        rn = re.search(r'for\s*\(var/\w+\s+in\s+1\s+to\s+(\d+)\)', body)
+                        for path in re.findall(r'new\s+(/obj/item[\w/]*)', body):
+                            found.extend([path] * (int(rn.group(1)) if rn else 1))
+                    out[m.group(1)] = (found, parent)
+    return out
+
+
+STORAGE_POP = _scan_storage()
+
+
+def storage_contents(p):
+    found, t2 = [], p
+    while t2 and t2.count("/") >= 3:
+        if t2 in STORAGE_POP:
+            own, parent = STORAGE_POP[t2]
+            found.extend(own)
+            if not parent:
+                break
+        t2 = t2.rsplit("/", 1)[0]
+    return [x for x in found if x in db.types and sfw(x)][:21]
+
+
+def storage_size(p):
+    """Slots and the largest item class (BM storage component defaults per family)."""
+    if p.startswith("/obj/item/storage/backpack"):
+        return 21, 3
+    if p.startswith("/obj/item/storage/toolbox"):
+        return 7, 3
+    if p.startswith("/obj/item/storage/belt"):
+        return 7, 3
+    if p.startswith("/obj/item/storage/pill_bottle"):
+        return 14, 1
+    if p.startswith(("/obj/item/storage/firstaid", "/obj/item/storage/box", "/obj/item/storage/fancy", "/obj/item/storage/lockbox", "/obj/item/storage/bag", "/obj/item/storage/ifak")):
+        return 7, 2
+    if p.startswith("/obj/item/storage"):
+        return 7, 2
+    return 0, 0
+
+
+base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
+for st in list(base_types):
+    if st.startswith("/obj/item/storage"):
+        base_types.update(storage_contents(st))
+types = sorted(base_types)
 
 SHEETS = {"/obj/item/stack/sheet/metal": "iron", "/obj/item/stack/sheet/iron": "iron", "/obj/item/stack/sheet/glass": "glass",
           "/obj/item/stack/sheet/mineral/silver": "silver", "/obj/item/stack/sheet/mineral/gold": "gold",
@@ -244,6 +308,55 @@ def worn_sprite(t, slot):
     return ""
 
 
+def armor_of(t):
+    raw = db.var(t, "armor") or ""
+    out = []
+    for key in ("MELEE", "BULLET", "LASER"):
+        m = re.search(r'["]?' + key + r'["]?\s*=\s*(-?\d+)', raw, re.I)
+        out.append(int(m.group(1)) if m else 0)
+    return out
+
+
+VERBS_RU = {"attacked": "бьёт", "bashed": "колотит", "battered": "лупит", "bludgeoned": "огревает", "whacked": "лупит", "stabbed": "колет",
+            "slashed": "режет", "sliced": "рубит", "cut": "режет", "poked": "тычет", "hit": "бьёт", "struck": "бьёт", "smashed": "крушит",
+            "beaten": "избивает", "robusted": "робастит", "pinched": "щиплет", "nipped": "щиплет", "slapped": "шлёпает", "chopped": "рубит",
+            "torn": "рвёт", "ripped": "рвёт", "diced": "кромсает", "lacerated": "рассекает", "sawed": "пилит", "shoved": "толкает"}
+
+
+def verb_of(t):
+    raw = db.var(t, "attack_verb") or db.var(t, "attack_verb_continuous") or ""
+    for v in re.findall(r'"([^"]+)"', raw):
+        if v in VERBS_RU:
+            return VERBS_RU[v]
+    return ""
+
+
+def worn_rolled(t, slot):
+    """Jumpsuits rolled down (BM rolldown: state + "_d"), as an alternative worn strip."""
+    if slot != "uniform":
+        return ""
+    st = S(db.var(t, "icon_state"))
+    if not st:
+        return ""
+    files = []
+    mo = S(db.var(t, "mob_overlay_icon"))
+    if mo and os.path.isfile(os.path.join(ROOT, mo)):
+        files.append(mo)
+    files.append(WORN_FILE["uniform"])
+    for icon in files:
+        frames = [frame(icon, st + "_d", d) for d in range(4)]
+        if frames[0] is None or any(f is None or f.size != (32, 32) for f in frames):
+            continue
+        img = Image.new("RGBA", (128, 32))
+        for d, f in enumerate(frames):
+            img.paste(f.convert("RGBA"), (d * 32, 0))
+        name = "worn/rolled_%d" % len(worn_done)
+        worn_done[(icon, st + "_d")] = name
+        img.save(os.path.join(RES, "Characters", name + ".png"))
+        return name
+    return ""
+
+
 atlas = Atlas()
 items = []
 for t in types:
@@ -299,7 +412,15 @@ for t in types:
                   "stack": int(num(t, "amount", 1)) if kind == "sheet" else 1,
                   "rating": int(num(t, "rating", 1)) if kind == "part" else 0,
                   "anchored": num(t, "anchored", 0) > 0 or t.startswith("/obj/item/hilbertshotel"),
-                  "worn": worn_sprite(t, slot)})
+                  "worn": worn_sprite(t, slot),
+                  "throwforce": int(num(t, "throwforce", 0)),
+                  "sharp": bool(re.search(r'SHARP_EDGED|SHARP_POINTY|IS_SHARP', db.var(t, "sharpness") or "")) and "NONE" not in (db.var(t, "sharpness") or ""),
+                  "armor": armor_of(t) if kind == "clothing" else [0, 0, 0],
+                  "slowdown": float(num(t, "slowdown", 0) or 0),
+                  "verb": verb_of(t),
+                  "storage": storage_size(t)[0], "storageClass": storage_size(t)[1],
+                  "contents": storage_contents(t) if t.startswith("/obj/item/storage") else [],
+                  "wornAlt": worn_rolled(t, slot)})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

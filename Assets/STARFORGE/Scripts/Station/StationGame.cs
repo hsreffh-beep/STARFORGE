@@ -52,6 +52,7 @@ namespace Starforge
 
         void Awake()
         {
+            RuntimeLog.Hook();
             Settings = GameSettings.Load();
             Settings.Apply();
             BotCount = Mathf.Clamp(PlayerPrefs.GetInt("sf.bots", 30), 0, 80);
@@ -239,6 +240,7 @@ namespace Starforge
             if (CameraRig == null) return;
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
+            if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             CameraRig.Step(Time.unscaledDeltaTime);
         }
 
@@ -322,6 +324,7 @@ namespace Starforge
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (left && UI.TryVVPick(Pick(w), cell)) return;
             if (HandleModifierClick(left, right, w, cell, who)) return;
             if (left && shift) { ExamineAt(cell, who, w); return; }
             if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
@@ -342,6 +345,8 @@ namespace Starforge
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
             if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && p.HeldItem == null) { ClickItem(items[0]); return; }
+            if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickStructure(cell)) return;
             if (ClickAirlock(cell)) return;
@@ -525,15 +530,7 @@ namespace Starforge
         public CrewMember CrewUnderMouse()
         {
             if (Sim == null) return null;
-            Vector2 w = MouseWorld();
-            CrewMember best = null;
-            float bd = 0.6f;
-            foreach (CrewMember c in Sim.Crew)
-            {
-                float d = (w - (c.Position + new Vector2(0f, 0.15f))).magnitude;
-                if (d < bd) { bd = d; best = c; }
-            }
-            return best;
+            return Picking.CrewAt(Sim, MouseWorld());
         }
 
         /// <summary>E: interact with the machine, item or task right next to the player.</summary>
@@ -562,6 +559,14 @@ namespace Starforge
         public void UseMachine(Machine m)
         {
             CrewMember p = Sim.Player;
+            if (StationSim.IsFixture(m.Cls))
+            {
+                bool window;
+                string res = Sim.UseFixture(p, m, out window);
+                if (window) { UI.OpenMachine(m); return; }
+                if (res != null) UI.Toast(res);
+                return;
+            }
             if (m.Cls == "closet")
             {
                 if (m.Opened && p.HeldItem != null) { Sim.PutInto(p, m, p.HeldItem); Sound.Click(); return; }
@@ -659,6 +664,10 @@ namespace Starforge
             if (p.BodySprite == "mech_ripley") { Sim.ExitMech(p); UI.Toast("Вы вышли из меха."); return; }
             ItemEntity h = p.HeldItem;
             if (h == null) return;
+            bool openStorage;
+            string used = Sim.UseInHand(p, h, out openStorage);
+            if (openStorage) { UI.OpenStorage(h); return; }
+            if (used != null) { UI.Toast(used); return; }
             switch (h.Def.kind)
             {
                 case "food":

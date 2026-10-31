@@ -166,6 +166,11 @@ namespace Starforge
             if (!string.IsNullOrEmpty(e.Def.desc)) s += "\n<i>" + e.Def.desc + "</i>";
             if (e.Def.force > 0) s += "\nУрон: " + e.Def.force + ".";
             if (!string.IsNullOrEmpty(e.Def.slot)) s += "\nНадевается: " + SlotName(e.Def.slot) + ".";
+            if (e.Def.kind == "baton" || e.Def.kind == "cell" || (e.Def.kind == "gun" && GunKind(e) != "bullet")) s += "\nЗаряд: " + Mathf.RoundToInt(e.Charge / 10f) + "%" + (e.Charge < 100f ? " — нужен зарядник." : ".");
+            if (e.Def.armor != null && e.Def.armor.Length >= 3 && (e.Def.armor[0] > 0 || e.Def.armor[1] > 0 || e.Def.armor[2] > 0)) s += "\nБроня: удар " + e.Def.armor[0] + "%, пули " + e.Def.armor[1] + "%, лазер " + e.Def.armor[2] + "%.";
+            if (e.Def.sharp) s += "\nОстрое: оставляет кровоточащие раны.";
+            if (e.Def.storage > 0) s += "\nВнутри: " + e.Contents.Count + " из " + e.Def.storage + " (Alt+клик — открыть).";
+            if (e.Bloody) s += "\nПерепачкано кровью.";
             return s;
         }
 

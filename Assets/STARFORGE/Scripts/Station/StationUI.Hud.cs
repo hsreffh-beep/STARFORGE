@@ -39,11 +39,14 @@ namespace Starforge
         {
             CrewMember me = sim.Player;
             DrawVignette(me);
+            DrawVisor(me);
             DrawCritWhiteout(me);
             DrawSlotBar(sim, me);
             DrawCluster(sim, me);
             if (chooserItems != null) DrawChooser(sim, me);
+            DrawCameraOverlay();
             DrawStatusPanel(sim, me);
+            DrawStorage();
             DrawTileMenu();
             DrawHoverLabel();
             DrawWires();

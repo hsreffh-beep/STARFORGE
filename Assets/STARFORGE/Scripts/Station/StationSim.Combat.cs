@@ -67,6 +67,11 @@ namespace Starforge
                 return;
             }
             float pain;
+            if (stamina && kind == "baton")
+            {
+                if (weapon.Charge < 100f) { Sfx("tap", target.Position); Notice(attacker.FirstName + " тычет разряженной дубинкой — без толку.", attacker); AfterScuffle(attacker, target, 1); return; }
+                weapon.Charge -= 100f;   // ten hits per cell, then the recharger
+            }
             if (stamina)
             {
                 // Stun prod / disabler: stamina damage only. At 100 the target collapses for ~5 s.
@@ -93,17 +98,20 @@ namespace Starforge
                 if (zone == "head") dmg *= 1.15f;
                 if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
                 if (attacker.BodySprite == "mech_ripley") dmg = 25f;
+                dmg *= 1f - ArmorOf(target, zone, 0) / 100f;   // armour (BM MELEE)
                 target.Brute += dmg;
                 DamageStamina(target, dmg * 0.6f);
                 pain = dmg;
                 Sfx(weapon != null ? "genhit" : "punch", target.Position);
                 int zi = System.Array.IndexOf(Zones, zone);
                 if (zi >= 0) target.Bruise[zi] += dmg;
-                bool sharp = weapon != null && weapon.Def.force >= 10;
+                bool sharp = weapon != null && (weapon.Def.sharp || weapon.Def.force >= 15);
                 if (sharp) Wound(target, zone, 0.25f + weapon.Def.force / 40f);
                 else if ((zone == "head" && Random01 < 0.25f) || (target.Lying && Random01 < 0.35f) || target.Brute > 60f && Random01 < 0.2f) Wound(target, zone, 0.15f + Random01 * 0.2f);
                 if (target.Lying || sharp || target.BleedTotal > 0f) Splatter(target, dir, target.Lying ? 4 : 2);
-                text = attacker.FirstName + (weapon != null ? " бьёт " + target.FirstName + " (" + weapon.Def.name + ")" : " бьёт " + target.FirstName) + " в " + ZoneName(zone);
+                string verb = weapon != null && !string.IsNullOrEmpty(weapon.Def.verb) ? weapon.Def.verb : "бьёт";
+                text = attacker.FirstName + " " + verb + " " + target.FirstName + (weapon != null ? " (" + weapon.Def.name + ")" : "") + " в " + ZoneName(zone);
+                if (weapon == null && target.BleedTotal > 0f) Bloody(attacker, true);
                 if (brokenHand) { text += " сломанной рукой — сам вскрикивает от боли"; Pain(attacker, 15f); }
                 // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
                 if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? weapon.Def.force / 500f : 0.01f))
@@ -287,6 +295,12 @@ namespace Starforge
         /// <summary>Per tick: stamina, knockdowns, grabs, choking, crit suffocation, thirst.</summary>
         void TickBody(CrewMember c, float dt)
         {
+            // Officers top their baton up at the brig rechargers between calls (bots only).
+            if (!c.IsPlayer && c.Obj.Kind != ObjKind.Arrest)
+            {
+                ItemEntity bt = c.FindItem(d => d.kind == "baton");
+                if (bt != null && bt.Charge < 1000f) bt.Charge = Mathf.Min(1000f, bt.Charge + dt * 6f);
+            }
             TickFeedback(c, dt);
             TickLines(c, dt);
             TickBlood(c, dt);

@@ -164,6 +164,7 @@ namespace Starforge
         {
             StationSim sim = Sim;
             if (sim == null || sim.Player == null) return;
+            DrawWorldReadouts(sim);
             DrawBubbles(sim);
             DrawTopBar(sim);
             DrawHotbar(sim);

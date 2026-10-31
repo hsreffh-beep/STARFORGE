@@ -24,7 +24,7 @@ namespace Starforge
         public PickResult Pick(Vector2 w)
         {
             PickResult r = new PickResult();
-            r.Crew = CrewUnderMouse();
+            r.Crew = Picking.CrewAt(Sim, w);
             if (r.Crew != null) { r.Name = r.Crew.Name; return r; }
             ContentDB db = ContentDB.Instance;
             int cx = Mathf.FloorToInt(w.x), cy = Mathf.FloorToInt(w.y);
@@ -34,11 +34,7 @@ namespace Starforge
                     List<ItemEntity> l = Sim.ItemsAt(new Int2(cx + dx, cy + dy));
                     if (l == null) continue;
                     for (int i = l.Count - 1; i >= 0; i--)
-                    {
-                        StationSprite rect = db.ItemRect(l[i].Def);
-                        float hw = rect != null ? Mathf.Max(0.18f, rect.w / 64f) : 0.3f, hh = rect != null ? Mathf.Max(0.18f, rect.h / 64f) : 0.3f;
-                        if (Mathf.Abs(w.x - l[i].Pos.x) <= hw && Mathf.Abs(w.y - l[i].Pos.y) <= hh) { r.Item = l[i]; break; }
-                    }
+                        if (Picking.ItemOpaque(l[i], w)) { r.Item = l[i]; break; }   // only on the item's own pixels
                 }
             if (r.Item != null) { r.Name = r.Item.Def.name; return r; }
             // Objects are hit by their drawn rectangle, so a fire alarm on a wall is picked where it is drawn.
@@ -51,9 +47,7 @@ namespace Starforge
                         if (Sim.Map.Removed[k]) continue;
                         StationObject o = f.objects[k];
                         if (o.kind == "decal" || o.kind == "lattice" || !atlas.Valid(o.s)) continue;
-                        StationSprite sr = atlas.Rect(o.s);
-                        float x0 = o.x + o.px / 32f, y0 = o.y + o.py / 32f;
-                        if (w.x < x0 || w.y < y0 || w.x > x0 + sr.w / 32f || w.y > y0 + sr.h / 32f) continue;
+                        if (!Picking.ObjectOpaque(atlas, o, w)) continue;
                         if (o.layer > best) { best = o.layer; r.Object = k; }
                     }
             if (r.Object >= 0)
@@ -128,8 +122,9 @@ namespace Starforge
                 if (res != null) UI.Toast(res);
                 return true;
             }
-            if (right && alt)
+            if ((right || left) && alt)
             {
+                // BM AltClick (alt + left click; alt + right click works too).
                 PickResult r = Pick(w);
                 AltClick(r);
                 return true;
@@ -156,6 +151,14 @@ namespace Starforge
         void AltClick(PickResult r)
         {
             CrewMember p = Sim.Player;
+            ItemEntity target = r.Item ?? (r.Crew == p ? p.HeldItem : null);
+            if (target != null && !(target.Def.kind == "gun" && target.Def.type.Contains("e_gun") && r.Item == null && false))
+            {
+                bool open;
+                string res = Sim.AltClickItem(p, target, out open);
+                if (open) { UI.OpenStorage(target); return; }
+                if (res != null) { UI.Toast(res); return; }
+            }
             if (r.Machine != null && r.Machine.Cls == "closet")
             {
                 if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }
@@ -172,7 +175,9 @@ namespace Starforge
                 return;
             }
             if (r.Door != null) { ExamineAt(new Int2(r.Door.Info.x, r.Door.Info.y), null, MouseWorld()); return; }
-            UI.Toast("Альтернативного действия нет.");
+            // On a tile: its contents (BM alt-click on a turf shows what is on it).
+            Vector2 mw = MouseWorld();
+            UI.OpenTileMenu(new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)), null);
         }
 
         /// <summary>Cable work on a tile: a coil lays cable toward you, wirecutters cut the top cable, a multitool reads the net.</summary>

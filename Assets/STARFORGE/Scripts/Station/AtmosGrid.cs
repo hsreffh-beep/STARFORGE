@@ -205,7 +205,8 @@ namespace Starforge
                 Fire[i] = Mathf.Max(0f, Fire[i] - 0.25f);
                 return;
             }
-            float burned = Mathf.Min(Plasma[i], Mathf.Min(O2[i] * 0.5f, 1.5f + Plasma[i] * 0.15f));
+            // A plasma fire burns for a while, not in a flash: a share of the fuel per step (BM plasma burn rate).
+            float burned = Mathf.Min(Plasma[i], Mathf.Min(O2[i] * 0.5f, 0.25f + Plasma[i] * 0.05f));
             Plasma[i] -= burned;
             O2[i] -= burned * 2f;
             if (O2[i] < 0f) O2[i] = 0f;

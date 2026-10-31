@@ -42,6 +42,11 @@ namespace Starforge
         public string Origin;   // department the item belongs to (for theft)
         public Machine Container;   // inside a closed closet or suit storage
         public int Mode;            // energy guns: 0 disable, 1 kill (e-gun)
+        public bool On;             // flashlights lit, welding visors down, headsets loud, masks pushed down
+        public bool Rolled;         // jumpsuit rolled down
+        public bool Bloody;         // clothes get blood on them
+        public ItemEntity InItem;   // inside a toolbox, box, belt...
+        public readonly List<ItemEntity> Contents = new List<ItemEntity>();
         public AccessSet Access;    // ID cards: the access written on the card
         public string Registered;   // ID cards: owner name and assignment
         public string Assignment;
@@ -126,7 +131,8 @@ namespace Starforge
         public Machine PullCloset;
         public Vector2 AimDir = Vector2.right;
         public Vector2 Drift;
-        public Vector2 LastStepPos;          // footsteps every ~0.8 tiles                // without gravity you keep floating the way you pushed off
+        public Vector2 LastStepPos;
+        public bool BloodyHands;          // footsteps every ~0.8 tiles                // without gravity you keep floating the way you pushed off
         public float AimTimer, Recoil;
 
         /// <summary>Runechat: the last lines said or emoted, drawn above the head.</summary>
@@ -232,8 +238,9 @@ namespace Starforge
             {
                 int h = 17;
                 foreach (KeyValuePair<string, ItemEntity> kv in Worn)
-                    if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn)) h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode();
-                return h;
+                    if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn))
+                        h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0);
+                return h + (BloodyHands ? 997 : 0);
             }
         }
 

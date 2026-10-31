@@ -282,6 +282,24 @@ namespace Starforge
                 yield return Shot("22_power_monitor");
                 game.UI.CloseMachine();
             }
+            // ThunderHome: the admin test room, with a plasma fire, smoke of gas and a flashlight.
+            StationRect th = sim.Map.File.thunderhome;
+            if (th != null && th.w > 0)
+            {
+                game.UI.TeleportToThunderHome();
+                ItemDef torch = ContentDB.Instance.ItemLike("/obj/item/flashlight");
+                if (torch != null) { ItemEntity fl = sim.SpawnItem(torch, sim.Player.Position, false); if (sim.Player.HeldItem != null) sim.StoreInBackpack(sim.Player); sim.PickUpActive(sim.Player, fl); fl.On = true; }
+                int fi = sim.Map.Index(th.x + 18, th.y + 13);
+                sim.Atmos.AddGas(fi, 40f, 0f, 0f, 40f, 300f);
+                sim.Atmos.Ignite(fi, 900f);
+                int pi2 = sim.Map.Index(th.x + 8, th.y + 4);
+                sim.Atmos.AddGas(pi2, 0f, 0f, 0f, 30f, 293f);
+                yield return Wait(2.5f);
+                yield return Shot("26_thunderhome_fire");
+                for (int y = th.y + 1; y < th.y + th.h - 1; y++)
+                    for (int x = th.x + 1; x < th.x + th.w - 1; x++) { int i = sim.Map.Index(x, y); sim.Atmos.Plasma[i] = 0f; sim.Atmos.Fire[i] = 0f; sim.Atmos.Temp[i] = AtmosGrid.T20C; }
+            }
+
             // Atmospherics: the pumps and pipes of the air chain, then the atmos console.
             Machine airPump = sim.MachinesOf("pump").Find(pp => pp.Name == "Air to Distro");
             if (airPump != null)

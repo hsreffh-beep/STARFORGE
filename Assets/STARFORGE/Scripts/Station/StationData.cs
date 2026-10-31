@@ -14,6 +14,7 @@ namespace Starforge
     [Serializable] public class StationCable { public int x; public int y; public int d1; public int d2; public string color; }
     [Serializable] public class StationTerminal { public int x; public int y; public int dir; }
     [Serializable] public class StationPipe { public int x; public int y; public int dirs; public int layer; public string kind; public string color; public bool visible; }
+    [Serializable] public class StationRect { public int x; public int y; public int w; public int h; }
     [Serializable] public class StationTankTurf { public int i; public float o2; public float n2; public float co2; public float pl; public float temp; }
 
     [Serializable]
@@ -106,6 +107,7 @@ namespace Starforge
         public StationTerminal[] terminals = new StationTerminal[0];
         public int[] plating = new int[0];        // tiles of bare plating: cables under them are visible
         public StationPipe[] pipes = new StationPipe[0];
+        public StationRect thunderhome = new StationRect { x = -1, y = -1 };
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;

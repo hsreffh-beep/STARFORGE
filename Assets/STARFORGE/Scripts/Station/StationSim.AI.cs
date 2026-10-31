@@ -894,7 +894,7 @@ namespace Starforge
             {
                 ItemEntity loot = null;
                 foreach (ItemEntity e in Items)
-                    if (e.Holder == null && e.Container == null && !string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin)
+                    if (e.Holder == null && e.Container == null && e.InItem == null && !string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin)
                         && (e.Pos - c.Position).magnitude < 30f && Map.Passable(Mathf.FloorToInt(e.Pos.x), Mathf.FloorToInt(e.Pos.y), c.Access)) { loot = e; break; }
                 if (loot == null) kind = ob.Mischief = "graffiti";
                 else ob.Goal = Cell(loot.Pos);
@@ -984,8 +984,18 @@ namespace Starforge
 
         // ------------------------------------------------------------ events director
 
+        float engineCheck = 90f;
+
         void TickEvents(float dt)
         {
+            // The engine stopped (or was never started): engineering gets the job again.
+            engineCheck -= dt;
+            if (engineCheck <= 0f)
+            {
+                engineCheck = 90f;
+                Machine smc = machinesByClass("supermatter").Count > 0 ? machinesByClass("supermatter")[0] : null;
+                if (smc != null && !EmittersOn && !EngineDestroyed) CreateTask(TaskKind.StartEngine, "engineering", smc.Cell, null, "двигатель стоит, станция на SMES", 3);
+            }
             if (!roundStarted)
             {
                 roundStarted = true;

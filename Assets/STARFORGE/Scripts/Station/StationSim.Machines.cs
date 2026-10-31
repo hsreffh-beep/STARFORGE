@@ -35,7 +35,7 @@ namespace Starforge
         // Power (BM powernets): the net under the machine, and for an SMES the net of its input terminal.
         public int Net = -1, NetIn = -1;
         public float Load;                       // APC: area load in kW
-        public float InputLevel = 100f, OutputLevel = 60f, InputNow, OutputNow;   // SMES, kW
+        public float InputLevel = 250f, OutputLevel = 150f, InputNow, OutputNow;   // SMES, kW
         public bool InputOn = true, OutputOn = true;
         public readonly int[] Channel = { 2, 2, 2 }; // APC equipment, lighting, environment: 0 off, 1 on, 2 auto
         public readonly bool[] ChannelPowered = { true, true, true };
@@ -46,6 +46,8 @@ namespace Starforge
         public GasMix Gas;
         public float Active;                    // seconds since it last moved gas (animation)
         public bool Welded;
+        public bool Flip;                       // levers: next direction
+        public float Timer;                     // disposal bins: flush countdown
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
@@ -375,7 +377,7 @@ namespace Starforge
             List<ItemEntity> pool = new List<ItemEntity>();
             if (who != null) { foreach (ItemEntity i in who.Hands) if (i != null) pool.Add(i); pool.AddRange(who.Backpack); }
             Vector2 center = at != null ? at.Center : who.Position;
-            foreach (ItemEntity i in Items) if (i.Holder == null && i.Container == null && (i.Pos - center).magnitude < 2.6f) pool.Add(i);
+            foreach (ItemEntity i in Items) if (i.Holder == null && i.Container == null && i.InItem == null && (i.Pos - center).magnitude < 2.6f) pool.Add(i);
             foreach (string part in a.Parts)
             {
                 found[part] = null;

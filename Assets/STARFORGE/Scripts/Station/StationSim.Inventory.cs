@@ -170,7 +170,11 @@ namespace Starforge
             Notice(c.FirstName + " бросает " + e.Def.name + (hit != null ? " в " + hit.FirstName + "!" : "."), c);
             if (hit != null && e.Def.force > 0)
             {
-                hit.Brute += e.Def.force * 0.6f;
+                float tf = Mathf.Max(e.Def.throwforce, e.Def.force * 0.6f);
+                hit.Brute += tf * (1f - ArmorOf(hit, "chest", 0) / 100f);
+                if (e.Def.sharp && tf >= 8f) Wound(hit, "chest", 0.4f);
+                hit.HitAnim = 0.3f;
+                Sfx(tf >= 8f ? "genhit" : "tap", hit.Position);
                 AfterScuffle(c, hit, e.Def.force > 10 ? 2 : 1);
             }
             return null;

@@ -31,7 +31,7 @@ public class StarforgePixelArtImporter : AssetPostprocessor
         ti.wrapMode = TextureWrapMode.Clamp;
         ti.textureCompression = TextureImporterCompression.Uncompressed;
         ti.alphaIsTransparency = true;
-        ti.isReadable = !stations; // station atlases are only drawn, never read on the CPU
+        ti.isReadable = true; // read on the CPU for pixel-exact picking under the cursor
         ti.maxTextureSize = 2048;
     }
 }
