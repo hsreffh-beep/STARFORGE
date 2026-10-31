@@ -345,6 +345,7 @@ namespace Starforge
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickStructure(cell)) return;
             if (ClickAirlock(cell)) return;
+            if (ClickCable(cell)) return;
             if (Sim.Map.IsTable(cell.x, cell.y) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.7f)
             {
                 // Help intent: put the item where the cursor is, or climb up. Other intents start breaking the table.

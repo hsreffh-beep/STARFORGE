@@ -45,7 +45,9 @@ namespace Starforge
                 case "crew_monitor": case "med_records": DrawCrewMonitor(b); break;
                 case "cargo": DrawCargo(b); break;
                 case "comms": DrawComms(b); break;
-                case "supermatter": case "emitter": case "power_monitor": case "smes": case "generator": DrawEngine(m, b); break;
+                case "supermatter": case "emitter": case "generator": DrawEngine(m, b); break;
+                case "smes": DrawSmes(m, b); break;
+                case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
                 case "air_alarm": case "atmos_console": case "canister": DrawAtmos(m, b); break;
                 case "vending": DrawVending(m, b); break;
@@ -527,15 +529,112 @@ namespace Starforge
             GUI.Label(new Rect(b.x, y, b.width, 60), UITheme.Colored("Эмиттеры питают кристалл, он даёт энергию станции. Кристалл постепенно греется: без обслуживания он расслоится и взорвётся. Без двигателя станция живёт на SMES, затем гаснет свет и встают машины.", UITheme.Dim), theme.Small);
         }
 
+        static readonly string[] ChannelNames = { "Оборудование", "Освещение", "Окружение (воздух, двери)" };
+        static readonly string[] ChannelModes = { "Выкл", "Вкл", "Авто" };
+
+        bool EngineerAccess { get { return HasAccess(11) || Sim.Player.Department == "engineering" || HasAccess(19); } }
+
+        /// <summary>APC (BM ui): the cell, the net it hangs on, the area load and the three channels.</summary>
         void DrawApc(Machine m, Rect b)
         {
             StationArea a = Sim.Map.File.areas[m.Area];
-            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Зона: <b>" + a.name + "</b>   Питание: " + (Sim.AreaPowered(m.Area) ? UITheme.Colored("есть", UITheme.Green) : UITheme.Colored("нет", UITheme.Red)), theme.Label);
-            GUI.Label(new Rect(b.x, b.y + 24, b.width, 20), "Сеть станции: " + (Sim.GridHasPower ? "в норме" : UITheme.Colored("обесточена", UITheme.Red)), theme.Small);
-            if (GUI.Button(new Rect(b.x, b.y + 52, 200, 30), m.On ? "Отключить зону" : "Включить зону", theme.Button))
+            PowerNet net = Sim.NetOf(m.Net);
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Зона: <b>" + a.name + "</b>", theme.Label);
+            y += 26;
+            string ext = net == null ? UITheme.Colored("не подключён к сети — кабель под щитком перерезан или не проложен", UITheme.Red)
+                       : m.Supplied >= 0.999f ? UITheme.Colored("сеть даёт полную мощность", UITheme.Green)
+                       : m.Supplied > 0f ? UITheme.Colored("сеть даёт " + Mathf.RoundToInt(m.Supplied * 100f) + "% — дефицит", UITheme.Amber)
+                       : UITheme.Colored("сеть обесточена", UITheme.Red);
+            GUI.Label(new Rect(b.x, y, b.width, 20), "Внешнее питание: " + ext, theme.Small);
+            y += 24;
+            float cell = m.Capacity > 0f ? m.Charge / m.Capacity : 0f;
+            GUI.Label(new Rect(b.x, y, 160, 20), "Батарея APC", theme.Dimmed);
+            theme.Bar(new Rect(b.x + 160, y + 6, b.width - 260, 8), cell, cell < 0.15f ? UITheme.Red : cell < 0.3f ? UITheme.Amber : UITheme.Green);
+            GUI.Label(new Rect(b.xMax - 96, y, 96, 20), Mathf.RoundToInt(cell * 100f) + "% " + (m.Supplied >= 0.999f && cell < 1f ? "▲" : m.Supplied < 0.999f ? "▼" : ""), theme.Right);
+            y += 24;
+            GUI.Label(new Rect(b.x, y, b.width, 20), "Нагрузка зоны: <b>" + m.Load.ToString("0.0") + " кВт</b>" + UITheme.Colored(cell < 1f && m.Supplied < 0.999f && m.Load > 0f ? "   батареи хватит на ~" + Mathf.RoundToInt(m.Charge / Mathf.Max(0.1f, m.Load * (1f - m.Supplied)) / 60f) + " мин" : "", UITheme.Dim), theme.Small);
+            y += 30;
+            bool eng = EngineerAccess;
+            for (int ch = 0; ch < 3; ch++)
             {
-                if (HasAccess(11) || Sim.Player.Department == "engineering") { m.On = !m.On; Sim.UpdateAreaPower(); }
-                else Toast("Нужен доступ инженеров.");
+                GUI.Label(new Rect(b.x, y + 4, 230, 20), ChannelNames[ch], theme.Label);
+                GUI.Label(new Rect(b.x + 232, y + 4, 90, 20), m.ChannelPowered[ch] ? UITheme.Colored("● есть", UITheme.Green) : UITheme.Colored("● нет", UITheme.Red), theme.Small);
+                GUI.enabled = eng;
+                for (int mode = 0; mode < 3; mode++)
+                    if (GUI.Button(new Rect(b.x + 330 + mode * 82, y, 78, 26), ChannelModes[mode], m.Channel[ch] == mode ? theme.TabActive : theme.Button)) { m.Channel[ch] = mode; Sim.Sfx("button", m.Center); }
+                GUI.enabled = true;
+                y += 32;
+            }
+            y += 6;
+            GUI.enabled = eng;
+            if (GUI.Button(new Rect(b.x, y, 220, 30), m.On ? "Главный рубильник: ВЫКЛ" : "Главный рубильник: ВКЛ", m.On ? theme.ButtonDanger : theme.ButtonPrimary)) { m.On = !m.On; Sim.Sfx("button", m.Center); Sim.UpdateAreaPower(); }
+            GUI.enabled = true;
+            if (!eng) GUI.Label(new Rect(b.x + 230, y + 6, b.width - 230, 20), UITheme.Colored("Интерфейс заблокирован: нужен доступ инженеров.", UITheme.Amber), theme.Small);
+            y += 40;
+            GUI.Label(new Rect(b.x, y, b.width, 60), UITheme.Colored("Авто: при нехватке сети батарея отключает сначала оборудование (30%), затем свет (15%), затем воздух и двери (5%). Без кабеля под щитком зона живёт только на батарее.", UITheme.Dim), theme.Small);
+        }
+
+        /// <summary>SMES: stored energy, input from the terminal net and output to the net under it.</summary>
+        void DrawSmes(Machine m, Rect b)
+        {
+            float y = b.y;
+            float f = m.Capacity > 0f ? m.Charge / m.Capacity : 0f;
+            GUI.Label(new Rect(b.x, y, 160, 20), "Заряд", theme.Dimmed);
+            theme.Bar(new Rect(b.x + 160, y + 6, b.width - 260, 8), f, UITheme.Amber);
+            GUI.Label(new Rect(b.xMax - 96, y, 96, 20), Mathf.RoundToInt(f * 100f) + "%", theme.Right);
+            y += 30;
+            bool eng = EngineerAccess;
+            PowerNet nin = Sim.NetOf(m.NetIn), nout = Sim.NetOf(m.Net);
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Вход</b> (терминал): " + (nin == null ? UITheme.Colored("не подключён", UITheme.Red) : "сеть #" + nin.Id + ", излишек " + nin.Surplus.ToString("0") + " кВт") + "   приём " + m.InputNow.ToString("0") + " кВт", theme.Small);
+            y += 24;
+            GUI.enabled = eng;
+            if (GUI.Button(new Rect(b.x, y, 120, 26), m.InputOn ? "Зарядка: ВКЛ" : "Зарядка: ВЫКЛ", m.InputOn ? theme.ButtonPrimary : theme.Button)) m.InputOn = !m.InputOn;
+            GUI.Label(new Rect(b.x + 130, y + 4, 140, 20), "Предел " + m.InputLevel.ToString("0") + " кВт", theme.Small);
+            m.InputLevel = Mathf.Round(theme.Slider(new Rect(b.x + 270, y + 6, b.width - 280, 16), m.InputLevel, 0f, 200f));
+            y += 36;
+            GUI.enabled = true;
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Выход</b>: " + (nout == null ? UITheme.Colored("не подключён", UITheme.Red) : "сеть #" + nout.Id + ", нагрузка " + nout.Demand.ToString("0") + " кВт") + "   отдача " + m.OutputNow.ToString("0") + " кВт", theme.Small);
+            y += 24;
+            GUI.enabled = eng;
+            if (GUI.Button(new Rect(b.x, y, 120, 26), m.OutputOn ? "Отдача: ВКЛ" : "Отдача: ВЫКЛ", m.OutputOn ? theme.ButtonPrimary : theme.Button)) m.OutputOn = !m.OutputOn;
+            GUI.Label(new Rect(b.x + 130, y + 4, 140, 20), "Предел " + m.OutputLevel.ToString("0") + " кВт", theme.Small);
+            m.OutputLevel = Mathf.Round(theme.Slider(new Rect(b.x + 270, y + 6, b.width - 280, 16), m.OutputLevel, 0f, 200f));
+            GUI.enabled = true;
+            y += 40;
+            if (!eng) GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("Управление доступно инженерам.", UITheme.Amber), theme.Small);
+            if (m.Charge > 0f && m.OutputNow > 0f) GUI.Label(new Rect(b.x, y + 22, b.width, 20), UITheme.Colored("При такой отдаче заряда хватит на ~" + Mathf.RoundToInt(m.Charge / m.OutputNow / 60f) + " мин.", UITheme.Dim), theme.Small);
+        }
+
+        /// <summary>Power monitor console: the main net, every SMES and the APCs that are starving.</summary>
+        void DrawPowerMonitor(Rect b)
+        {
+            PowerNet main = Sim.MainNet;
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Основная сеть: " + (main == null ? UITheme.Colored("нет", UITheme.Red) : "доступно <b>" + main.Supply.ToString("0") + " кВт</b>, нагрузка " + main.Demand.ToString("0") + " кВт" + (main.Ratio < 0.999f ? UITheme.Colored("  дефицит " + Mathf.RoundToInt((1f - main.Ratio) * 100f) + "%", UITheme.Red) : UITheme.Colored("  в норме", UITheme.Green))), theme.Label);
+            y += 26;
+            GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("Выработка всех источников " + Sim.Generation.ToString("0") + " кВт · двигатель " + (Sim.EmittersOn ? "работает" : "остановлен") + " · запас SMES " + Mathf.RoundToInt(Sim.SmesCapacity > 0f ? Sim.SmesCharge / Sim.SmesCapacity * 100f : 0f) + "%", UITheme.Dim), theme.Small);
+            y += 26;
+            List<Machine> apcs = Sim.MachinesOf("apc").FindAll(a => a.Broken || !a.On || a.Supplied < 0.999f || a.Charge < a.Capacity * 0.5f);
+            apcs.Sort((p, q) => (p.Charge / Mathf.Max(1f, p.Capacity)).CompareTo(q.Charge / Mathf.Max(1f, q.Capacity)));
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>SMES</b>", theme.H2);
+            y += 22;
+            foreach (Machine s in Sim.MachinesOf("smes"))
+            {
+                if (y > b.y + b.height * 0.5f) break;
+                StationArea sa = Sim.Map.File.areas[s.Area];
+                GUI.Label(new Rect(b.x, y, b.width, 18), sa.name + "  " + Mathf.RoundToInt(s.Charge / Mathf.Max(1f, s.Capacity) * 100f) + "%  " + UITheme.Colored("вход " + s.InputNow.ToString("0") + " · выход " + s.OutputNow.ToString("0") + " кВт" + (s.NetIn < 0 ? " · нет терминала" : ""), UITheme.Dim), theme.Small);
+                y += 19;
+            }
+            y += 6;
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Проблемные APC</b> (" + apcs.Count + ")", theme.H2);
+            y += 22;
+            foreach (Machine a in apcs)
+            {
+                if (y > b.yMax - 20) break;
+                string st = a.Broken ? UITheme.Colored("неисправен", UITheme.Red) : !a.On ? UITheme.Colored("выключен", UITheme.Amber) : a.Net < 0 ? UITheme.Colored("нет кабеля", UITheme.Red) : a.Supplied < 0.999f ? UITheme.Colored("дефицит", UITheme.Amber) : "заряжается";
+                GUI.Label(new Rect(b.x, y, b.width, 18), Sim.Map.File.areas[a.Area].name + "  " + Mathf.RoundToInt(a.Charge / Mathf.Max(1f, a.Capacity) * 100f) + "%  " + st, theme.Small);
+                y += 19;
             }
         }
 

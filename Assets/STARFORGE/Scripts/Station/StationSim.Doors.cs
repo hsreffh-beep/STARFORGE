@@ -44,7 +44,7 @@ namespace Starforge
                 if (d.ButtonOnly) continue;
                 StationArea a = Map.AreaAt(d.Info.x, d.Info.y);
                 int ai = Map.File.area[Map.Index(d.Info.x, d.Info.y)];
-                bool on = AreaPowered(ai) && !d.WireCut[WirePower] && Elapsed >= d.PowerOffUntil;
+                bool on = EnvPowered(ai) && !d.WireCut[WirePower] && Elapsed >= d.PowerOffUntil;
                 bool was = !d.Unpowered;
                 d.Unpowered = !on;
                 if (on && !was && d.Forced)

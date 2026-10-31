@@ -140,6 +140,19 @@ namespace Starforge
                 l.Add(e);
             }
 
+            List<Cable> cables = sim.CablesAt(cell);
+            if (cables != null)
+                foreach (Cable cb in cables.ToArray())
+                {
+                    Cable cab = cb;
+                    TileEntry e = new TileEntry { Label = "Кабель (" + StationSim.CableColorName(cab.Color) + ", " + StationSim.CableShape(cab) + ")", Icon = SpriteLibrary.Get("fx_cable_" + cab.D1 + "-" + cab.D2) };
+                    e.Add("Осмотреть", () => ExamineToChat("Это — <b>силовой кабель</b> (" + StationSim.CableColorName(cab.Color) + ", " + StationSim.CableShape(cab) + ").\nПередаёт энергию между SMES, генераторами и APC. Под напряжением бьёт током без изолированных перчаток."
+                        + (me.FindItem(d => d.tool == "multitool") != null ? "\n" + sim.ReadNet(cab.Net) : "")));
+                    if (me.FindItem(d => d.tool == "multitool") != null) e.Add("Проверить мультитулом", () => Toast(sim.ReadNet(cab.Net)));
+                    if (me.FindItem(d => d.tool == "wirecutter") != null) e.Add("Перекусить кусачками", () => { if (Near(center, 1.8f)) game.StartAction("Перекусываете кабель", 1f, () => Toast(sim.CutCable(me, cab))); }, true);
+                    l.Add(e);
+                }
+
             TileEntry floor = new TileEntry { Label = sim.Map.File.turfKind[sim.Map.Index(Mathf.Clamp(cell.x, 0, sim.Map.Width - 1), Mathf.Clamp(cell.y, 0, sim.Map.Height - 1))] == StationFile.TurfWall ? "Стена" : "Пол" };
             floor.Add("Осмотреть", () => ExamineToChat(sim.DescribeTurf(cell)));
             if (sim.Map.InBounds(cell.x, cell.y)) l.Add(floor);

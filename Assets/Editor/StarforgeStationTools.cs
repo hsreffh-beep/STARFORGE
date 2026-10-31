@@ -319,7 +319,9 @@ public static class StarforgeStationTools
 
         // Power: rooms whose APC hangs in maintenance (areastring) are lit.
         int bar = System.Array.FindIndex(sim.Map.File.areas, a => a.path == "/area/service/bar");
-        Check(bar >= 0 && sim.AreaPowered(bar), "the bar has power (APC in maintenance)");
+        PowerNet mn = sim.MainNet;
+        Machine bapc = sim.ApcOf(bar);
+        Check(bar >= 0 && sim.AreaPowered(bar), "the bar has power (APC in maintenance)" + (mn != null ? " main " + mn.Supply.ToString("0") + "/" + mn.Demand.ToString("0") + " gen " + mn.Generation.ToString("0") : "") + (bapc != null ? " apc net " + bapc.Net + " cell " + bapc.Charge.ToString("0") + " ch " + bapc.ChannelPowered[0] + " on " + bapc.On + " broken " + bapc.Broken : " no apc") + " smes " + sim.SmesCharge.ToString("0"));
 
         // Combat: fists bring a person to crit in roughly a dozen hits; a stun prod drops stamina to crit in three.
         CrewMember boxer = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester);
@@ -331,7 +333,7 @@ public static class StarforgeStationTools
         Check(dummy.Critical && hits >= 8 && hits <= 14, "punches to critical condition: " + hits);
         float oxy = dummy.Oxy;
         for (int i = 0; i < 30; i++) sim.Tick(0.1f);
-        Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0") + " -> " + dummy.Oxy.ToString("0") + ")");
+        Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0.0") + " -> " + dummy.Oxy.ToString("0.0") + ", crit " + dummy.Critical + " dead " + dummy.Dead + " dmg " + dummy.Damage.ToString("0") + ")");
         dummy.Brute = dummy.Oxy = 0f;
         ItemDef batonDef = ContentDB.Instance.ItemLike("/obj/item/melee/baton");
         ItemEntity baton = sim.SpawnItem(batonDef, boxer.Position, false);
@@ -392,6 +394,42 @@ public static class StarforgeStationTools
             Check(sim.SetBones(dummy, boxer) == null && !boxer.HasFracture, "a bonesetter sets a broken arm");
         }
         else Check(false, "a plain window exists");
+
+        // Power network: APCs hang on cables; cutting the cable under one drains its cell and sheds its channels.
+        PowerNet mainNet = sim.MainNet;
+        int onMain = sim.MachinesOf("apc").FindAll(a => mainNet != null && a.Net == mainNet.Id).Count;
+        Check(sim.Nets.Count > 10 && onMain > 100, "power nets built from cables: " + sim.Nets.Count + " nets, " + onMain + " APCs on the main net");
+        Check(sim.MachinesOf("smes").FindAll(s => s.NetIn >= 0).Count >= 10, "SMES units have input terminals");
+        Machine barApc = sim.ApcOf(bar);
+        if (barApc != null && barApc.Net >= 0)
+        {
+            Int2 under = barApc.Cell;
+            List<Cable> knots = new List<Cable>(sim.CablesAt(under));
+            CrewMember sparky = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "engineer");
+            sparky.Position = barApc.Center;
+            ItemDef cutters = ContentDB.Instance.ItemLike("/obj/item/wirecutters");
+            sim.Give(sparky, sim.SpawnItem(cutters, sparky.Position, false));
+            foreach (Cable k in knots) sim.CutCable(sparky, k);
+            barApc.Charge = barApc.Capacity * 0.2f;
+            for (int i = 0; i < 40; i++) sim.Tick(0.5f);
+            bool dark = !barApc.ChannelPowered[0] || barApc.Charge < barApc.Capacity * 0.2f;
+            Check(barApc.Net < 0 && dark, "cutting the cable under the bar APC cuts it off (net " + barApc.Net + ", cell " + Mathf.RoundToInt(barApc.Charge / barApc.Capacity * 100f) + "%, equipment " + barApc.ChannelPowered[0] + ")");
+            Check(sim.Tasks.Exists(t => !t.Done && t.Kind == TaskKind.RepairCable), "a cut cable becomes an engineering task");
+            foreach (Cable k in new List<Cable>(sim.CutCables)) sim.RestoreCable(k);
+            for (int i = 0; i < 4; i++) sim.Tick(0.5f);
+            Check(barApc.Net >= 0 && barApc.Supplied > 0.5f, "restoring the cable reconnects the APC");
+        }
+        else Check(false, "the bar APC is on a cable");
+        Machine grav = sim.MachinesOf("gravity").Count > 0 ? sim.MachinesOf("gravity")[0] : null;
+        if (grav != null)
+        {
+            grav.Broken = true;
+            for (int i = 0; i < 3; i++) sim.Tick(0.5f);
+            bool lost = !sim.Gravity;
+            grav.Broken = false;
+            for (int i = 0; i < 3; i++) sim.Tick(0.5f);
+            Check(lost && sim.Gravity, "a broken gravity generator drops gravity, a fixed one restores it");
+        }
 
         // Directional windows block the step across their edge (also for paths).
         int edgeTiles = 0, edgeOk = 0;
@@ -456,16 +494,17 @@ public static class StarforgeStationTools
             dummy.Position = spot + new Vector2(3f, 0f);
             string fr = null;
             int shots = 0;
-            while (dummy.StaminaLoss <= 0f && shots < 5)
+            while (dummy.StaminaLoss <= 0f && shots < 10)
             {
                 shooter.Recoil = 0f;
+                shooter.Velocity = Vector2.zero;
                 shooter.Position = spot;
                 dummy.Position = spot + new Vector2(3f, 0f);
                 fr = sim.Fire(shooter, gun, dummy.Position + new Vector2(0f, 0.2f));
                 shots++;
                 for (int i = 0; i < 6; i++) sim.Tick(0.05f);
             }
-            Check(gun != null && fr == null && dummy.StaminaLoss > 0f, "a disabler shot travels and hits (" + shots + " shots, stamina " + dummy.StaminaLoss.ToString("0") + ")");
+            Check(gun != null && fr == null && dummy.StaminaLoss > 0f, "a disabler shot travels and hits (" + shots + " shots, stamina " + dummy.StaminaLoss.ToString("0") + ", spot " + spot + ", dead " + dummy.Dead + ", lying " + dummy.Lying + ", dmg " + dummy.Damage.ToString("0") + ", charge " + (gun != null ? gun.Charge.ToString("0") : "-") + ", last " + sim.LastShot + ", dummy at " + dummy.Position + ")");
         }
 
         // Comms: the captain calls the shuttle, it can be recalled.

@@ -66,7 +66,7 @@ namespace Starforge
         {
             foreach (Machine m in machinesByClass("vent"))
             {
-                if (m.Broken || !AreaPowered(m.Area)) continue;
+                if (m.Broken || !EnvPowered(m.Area)) continue;
                 int i = m.X + m.Y * Map.Width;
                 if (Atmos.IsBlocked(i) || Atmos.IsSpace(i)) continue;
                 float p = Atmos.Pressure(i);
@@ -78,7 +78,7 @@ namespace Starforge
             }
             foreach (Machine m in machinesByClass("scrubber"))
             {
-                if (m.Broken || !AreaPowered(m.Area)) continue;
+                if (m.Broken || !EnvPowered(m.Area)) continue;
                 int i = m.X + m.Y * Map.Width;
                 if (Atmos.CO2[i] > 0.05f || Atmos.Plasma[i] > 0.05f)
                 {

@@ -469,7 +469,9 @@ MACHINES = [
     ("power_monitor", "/obj/machinery/computer/monitor"), ("atmos_console", "/obj/machinery/computer/atmos_control"),
     ("camera_console", "/obj/machinery/computer/security"), ("apc", "/obj/machinery/power/apc"), ("smes", "/obj/machinery/power/smes"),
     ("supermatter", "/obj/machinery/power/supermatter_crystal"), ("emitter", "/obj/machinery/power/emitter"),
-    ("generator", "/obj/machinery/power/port_gen"), ("solar", "/obj/machinery/power/solar"),
+    ("generator", "/obj/machinery/power/port_gen"), ("solar_control", "/obj/machinery/power/solar_control"),
+    ("solar", "/obj/machinery/power/solar"), ("solar", "/obj/machinery/power/tracker"),
+    ("collector", "/obj/machinery/power/rad_collector"),
     ("vent", "/obj/machinery/atmospherics/components/unary/vent_pump"), ("scrubber", "/obj/machinery/atmospherics/components/unary/vent_scrubber"),
     ("air_alarm", "/obj/machinery/airalarm"), ("fire_alarm", "/obj/machinery/firealarm"),
     ("canister", "/obj/machinery/portable_atmospherics/canister"), ("vending", "/obj/machinery/vending"),
@@ -642,6 +644,7 @@ turf_sprite = [-1] * (OW * OH)
 area_index = [0] * (OW * OH)
 areas, area_ids = [], {}
 objects, doors, spawns, latejoin = [], [], [], []
+cables, terminals, plating = [], [], []      # power network (BM /obj/structure/cable d1-d2, /obj/machinery/power/terminal)
 TURF_SPACE, TURF_FLOOR, TURF_WALL = 0, 1, 2
 
 for x in range(X0, X1 + 1):
@@ -662,6 +665,8 @@ for x in range(X0, X1 + 1):
             turf_kind[i] = TURF_SPACE
         else:
             turf_kind[i] = TURF_WALL if t.startswith("/turf/closed") else TURF_FLOOR
+            if t.startswith(("/turf/open/floor/plating", "/turf/open/floor/engine")) or t == "/turf/open/floor":
+                plating.append(i)     # bare floor: cables and pipes under it are visible
             icon, state = icon_of(t, tov), state_of(t, tov)
             img = None
             if can_smooth(icon):
@@ -684,6 +689,19 @@ for x in range(X0, X1 + 1):
                 continue
             if p.startswith("/obj/effect/landmark/latejoin") or p.startswith("/obj/effect/landmark/start/new_player"):
                 latejoin.append({"x": x - X0, "y": y - Y0})
+                continue
+            if p.startswith("/obj/structure/cable"):
+                st = s_(var(p, "icon_state", ov)) or "0-1"
+                if "-" in st:
+                    a, b = st.split("-", 1)
+                    try:
+                        d1, d2 = sorted((int(a), int(b)))
+                        cables.append({"x": x - X0, "y": y - Y0, "d1": d1, "d2": d2, "color": s_(var(p, "cable_color", ov)) or "red"})
+                    except ValueError:
+                        pass
+                continue
+            if p.startswith("/obj/machinery/power/terminal"):
+                terminals.append({"x": x - X0, "y": y - Y0, "dir": int(num(p, "dir", ov, 2))})
                 continue
             if p.startswith(SKIP_PREFIXES):
                 continue
@@ -768,6 +786,7 @@ for x in range(X0, X1 + 1):
                                  "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else ""})
 
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
+print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating))
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
       "spawns", len(spawns), "sprites", len(ATLAS.sprites), "sheets", len(ATLAS.sheets), "turfs without sprite", missing_turfs)
 
@@ -784,6 +803,7 @@ data = {
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
     "items": items, "machines": machines, "lights": lights,
+    "cables": cables, "terminals": terminals, "plating": plating,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}
               for ty in sorted({o["type"] for o in objects} | {d["type"] for d in doors} | {m["type"] for m in machines})

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars }
+    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable }
 
     /// <summary>A job on the department board (like Barotrauma reports): fire, breach, broken device, injured crew...</summary>
     public class StationTask
@@ -14,6 +14,7 @@ namespace Starforge
         public Int2 Cell;
         public Machine Machine;
         public LightSource Light;
+        public Cable Cable;
         public CrewMember Target;
         public string Text;
         public int Priority;
@@ -58,6 +59,7 @@ namespace Starforge
                 case TaskKind.MaintainEngine: return "Обслужить двигатель";
                 case TaskKind.StartEngine: return "Запустить двигатель";
                 case TaskKind.RepairBorg: return "Починить киборга";
+                case TaskKind.RepairCable: return "Восстановить кабель";
                 default: return "Выровнять солнечные панели";
             }
         }
@@ -443,6 +445,7 @@ namespace Starforge
                 case TaskKind.StartEngine: SetEmitters(true, c); break;
                 case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;
                 case TaskKind.AlignSolars: SolarsAligned = true; break;
+                case TaskKind.RepairCable: foreach (Cable cc in CutCables.FindAll(x => Mathf.Abs(x.X - t.Cell.x) + Mathf.Abs(x.Y - t.Cell.y) < 5)) RestoreCable(cc); break;
             }
             if (c != null)
             {

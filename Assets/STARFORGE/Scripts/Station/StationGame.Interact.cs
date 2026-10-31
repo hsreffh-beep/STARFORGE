@@ -175,6 +175,32 @@ namespace Starforge
             UI.Toast("Альтернативного действия нет.");
         }
 
+        /// <summary>Cable work on a tile: a coil lays cable toward you, wirecutters cut the top cable, a multitool reads the net.</summary>
+        bool ClickCable(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            ItemEntity h = p.HeldItem;
+            if (h == null) return false;
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if ((at - p.Position).magnitude > 1.8f) return false;
+            List<Cable> l = Sim.CablesAt(cell);
+            if (h.Def.type.StartsWith("/obj/item/stack/cable_coil"))
+            {
+                string r = Sim.LayCable(p, cell);
+                UI.Toast(r ?? "Кабель проложен (осталось " + (h.Amount) + ").");
+                return true;
+            }
+            if (l == null || l.Count == 0) return false;
+            if (h.Def.tool == "wirecutter")
+            {
+                Cable top = l[l.Count - 1];
+                StartAction("Перекусываете кабель", 1f, () => UI.Toast(Sim.CutCable(p, top)));
+                return true;
+            }
+            if (h.Def.tool == "multitool") { Sim.Sfx("multitool", at); UI.Toast(Sim.ReadNet(l[l.Count - 1].Net)); return true; }
+            return false;
+        }
+
         /// <summary>A click on an airlock: tools first (screwdriver, crowbar, wirecutters / multitool on the open panel), then open or buzz.</summary>
         bool ClickAirlock(Int2 cell)
         {

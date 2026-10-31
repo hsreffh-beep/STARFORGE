@@ -108,7 +108,7 @@ namespace Starforge
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
-            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear();
+            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1;
             dirtyItemChunks.Clear();
         }
 
@@ -541,7 +541,7 @@ namespace Starforge
             for (int k = 0; k < sim.Lights.Count; k++)
             {
                 LightSource l = sim.Lights[k];
-                bool powered = sim.AreaPowered(l.Area);
+                bool powered = sim.LightPowered(l.Area);
                 bool on = !l.Broken && powered;
                 if (k < glows.Count) glows[k].enabled = on;
                 if (on) Spread(l.Info.x, l.Info.y, l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range), ParseColor(l.Info.color), l.Info.fixture ? 1.05f * l.Info.power : 0.55f);
@@ -651,6 +651,7 @@ namespace Starforge
             messTimer -= Time.deltaTime;
             if (messesDirty || messTimer <= 0f) { messesDirty = false; messTimer = 5f; RebuildMesses(); }
             RefreshDoorLights();
+            RefreshCables();
             if (breachViews.Count != sim.Breaches.Count) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -700,6 +701,80 @@ namespace Starforge
         }
 
         float messTimer;
+
+        // ------------------------------------------------------------ cables
+
+        readonly List<SpriteRenderer> cableViews = new List<SpriteRenderer>();
+        bool[] platingTile;
+        int cableVersion = -1;
+        Vector2 cableCenter = new Vector2(-999f, -999f);
+        bool cableXray;
+        float cableTimer;
+
+        /// <summary>Is the engineering view on: a T-ray scanner, cable tools in hand or meson goggles show cables under the tiles.</summary>
+        bool XRay()
+        {
+            CrewMember p = sim.Player;
+            if (p == null) return false;
+            ItemEntity h = p.HeldItem;
+            if (h != null && (h.Def.type.StartsWith("/obj/item/t_scanner") || h.Def.type.StartsWith("/obj/item/stack/cable_coil") || h.Def.tool == "wirecutter" || h.Def.tool == "multitool")) return true;
+            ItemEntity eyes;
+            return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("meson");
+        }
+
+        /// <summary>Cables near the camera: always on bare plating, everywhere (dimmed) in the engineering view.</summary>
+        void RefreshCables()
+        {
+            if (platingTile == null)
+            {
+                platingTile = new bool[map.Width * map.Height];
+                foreach (int i in map.File.plating) if (i >= 0 && i < platingTile.Length) platingTile[i] = true;
+            }
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector2 c = cam.transform.position;
+            bool xray = XRay();
+            cableTimer -= Time.deltaTime;
+            if (cableVersion == sim.CableVersion && xray == cableXray && (c - cableCenter).magnitude < 6f && cableTimer > 0f) return;
+            cableTimer = 1f;
+            cableVersion = sim.CableVersion;
+            cableXray = xray;
+            cableCenter = c;
+            float rx = cam.orthographicSize * cam.aspect + 8f, ry = cam.orthographicSize + 8f;
+            int n = 0;
+            for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
+                for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
+                {
+                    List<Cable> l = sim.CablesAt(new Int2(x, y));
+                    if (l == null) continue;
+                    bool bare = platingTile[x + y * map.Width] || map.File.turfKind[x + y * map.Width] == StationFile.TurfSpace;
+                    if (!bare && !xray) continue;
+                    foreach (Cable cb in l)
+                    {
+                        if (n >= cableViews.Count) cableViews.Add(NewSprite(root, "Cable", Vector3.zero, OrderTurf + 1));
+                        SpriteRenderer v = cableViews[n++];
+                        v.enabled = true;
+                        v.sprite = SpriteLibrary.Get("fx_cable_" + cb.D1 + "-" + cb.D2);
+                        Color col = StationSim.CableTint(cb.Color);
+                        col.a = bare ? 1f : 0.55f;
+                        v.color = col;
+                        v.sortingOrder = bare ? OrderTurf + 1 : OrderItems + 2;   // under the tiles they show through in the scanner
+                        v.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+                    }
+                }
+            foreach (StationTerminal tm in map.File.terminals)
+            {
+                if (Mathf.Abs(tm.x - c.x) > rx || Mathf.Abs(tm.y - c.y) > ry) continue;
+                if (n >= cableViews.Count) cableViews.Add(NewSprite(root, "Cable", Vector3.zero, OrderTurf + 1));
+                SpriteRenderer v = cableViews[n++];
+                v.enabled = true;
+                v.sprite = SpriteLibrary.Get("fx_power_term");
+                v.color = Color.white;
+                v.sortingOrder = OrderTurf + 2;
+                v.transform.position = new Vector3(tm.x + 0.5f, tm.y + 0.5f, 0f);
+            }
+            for (int i = n; i < cableViews.Count; i++) cableViews[i].enabled = false;
+        }
         readonly List<SpriteRenderer> doorLights = new List<SpriteRenderer>();
 
         /// <summary>

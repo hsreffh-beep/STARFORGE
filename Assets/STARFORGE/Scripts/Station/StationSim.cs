@@ -70,6 +70,8 @@ namespace Starforge
             InitItems();
             InitMachines();
             InitContainers();
+            InitPower();
+            TickPower(0.01f);
             InitResearch();
         }
 
@@ -315,7 +317,7 @@ namespace Starforge
             {
                 if (p < 20f) c.Brute += 2.5f * dt;
                 if (!c.IsSilicon && o2 < 16f) c.Oxy += (16f - o2) / 16f * 3f * dt;
-                else if (c.Oxy > 0f) c.Oxy = Mathf.Max(0f, c.Oxy - 1.5f * dt);
+                else if (c.Oxy > 0f && !c.Critical) c.Oxy = Mathf.Max(0f, c.Oxy - 1.5f * dt);   // in crit you no longer breathe properly
                 if (t > 360f) c.Burn += (t - 360f) / 100f * 2f * dt;
                 if (Atmos.Plasma[i] > 0.5f && !c.IsSilicon) c.Tox += Atmos.Plasma[i] * 0.05f * dt;
             }
@@ -353,7 +355,7 @@ namespace Starforge
             }
             Vector2 target = new Vector2(next.x + 0.5f, next.y + 0.5f);
             Vector2 delta = target - c.Position;
-            float step = speed * dt;
+            float step = speed * dt * (Gravity || Magboots(c) ? 1f : 0.45f);
             if (delta.magnitude <= step)
             {
                 c.Position = target;
@@ -407,14 +409,21 @@ namespace Starforge
             if (input.sqrMagnitude > 1f) input.Normalize();
             float speed = PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
                           * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f);
-            Vector2 move = input * speed * dt;
-            p.Velocity = input * speed;
+            Vector2 vel = input * speed;
+            if (!Gravity && !Magboots(p))
+            {
+                // Weightless: you push off and keep drifting; changing course is slow.
+                p.Drift = Vector2.MoveTowards(p.Drift, input * speed * 0.6f, dt * (input.sqrMagnitude > 0f ? 1.6f : 0.05f));
+                vel = p.Drift;
+            }
+            Vector2 move = vel * dt;
+            p.Velocity = vel;
             p.SetFacing(input);
             Vector2 pos = p.Position;
             Vector2 nx = new Vector2(pos.x + move.x, pos.y);
-            if (NoClip || !Blocked(nx, p, denied)) pos = nx;
+            if (NoClip || !Blocked(nx, p, denied)) pos = nx; else p.Drift.x = -p.Drift.x * 0.3f;
             Vector2 ny = new Vector2(pos.x, pos.y + move.y);
-            if (NoClip || !Blocked(ny, p, denied)) pos = ny;
+            if (NoClip || !Blocked(ny, p, denied)) pos = ny; else p.Drift.y = -p.Drift.y * 0.3f;
             pos.x = Mathf.Clamp(pos.x, 0.5f, Map.Width - 0.5f);
             pos.y = Mathf.Clamp(pos.y, 0.5f, Map.Height - 0.5f);
             if (pos != p.Position) CheckTrespass(p, pos);

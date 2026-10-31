@@ -22,6 +22,7 @@ namespace Starforge
         public static readonly string[] BloodTypes = { "O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+" };
         public const float BloodNormal = 560f, BloodOkay = 500f, BloodBad = 336f, BloodDeath = 224f;
         public readonly List<Projectile> Projectiles = new List<Projectile>();
+        public string LastShot = "";   // where the last projectile ended (debug / tests)
 
         /// <summary>The player's own lines for critical condition and death (Settings); {name} is replaced.</summary>
         public string PlayerCritEmote = "задыхается!";
@@ -417,7 +418,7 @@ namespace Starforge
             if (dir.sqrMagnitude < 0.01f) dir = c.AimDir;
             dir.Normalize();
             float skill = c.Job != null ? c.Job.Skill("combat") : 10f;
-            float spread = Mathf.Lerp(9f, 2f, skill / 100f) + c.Recoil + (c.Velocity.sqrMagnitude > 0.1f ? 5f : 0f);
+            float spread = Mathf.Lerp(7f, 1.5f, skill / 100f) + c.Recoil + (c.Velocity.sqrMagnitude > 0.1f ? 5f : 0f);
             float ang = Mathf.Atan2(dir.y, dir.x) + (Random01 - 0.5f) * spread * Mathf.Deg2Rad * 2f;
             Vector2 shot = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
             c.Recoil = Mathf.Min(14f, c.Recoil + (kind == "bullet" ? 5f : 3f));
@@ -465,6 +466,7 @@ namespace Starforge
                     if (wall)
                     {
                         Effect("spark", prev, prev, p.Color, 0.2f);
+                        LastShot = "wall " + b.x + "," + b.y + (door != null ? " door" : "") + (Map.IsSolid(b.x, b.y) ? " solid" : "");
                         Sfx(p.Kind == "bullet" ? "genhit" : "tap", prev);
                         done = true;
                         break;
@@ -474,10 +476,11 @@ namespace Starforge
                         if (t == p.Owner || t.Dead || (t.Position + new Vector2(0f, 0.2f) - p.Pos).magnitude > 0.33f) continue;
                         if (t.Lying && Random01 < 0.6f) continue;   // shots fly over people on the floor
                         HitByProjectile(p, t);
+                        LastShot = "hit " + t.Name;
                         done = true;
                         break;
                     }
-                    if (p.Travelled > p.Range) done = true;
+                    if (p.Travelled > p.Range) { done = true; LastShot = "range"; }
                 }
                 if (done) Projectiles.RemoveAt(i);
             }

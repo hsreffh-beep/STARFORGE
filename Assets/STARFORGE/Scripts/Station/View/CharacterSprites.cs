@@ -237,6 +237,9 @@ namespace Starforge
                 offset += new Vector2(Mathf.Sin(Time.time * 90f), 0f) * 0.025f * hit;
             }
 
+            if (Sim != null && !Sim.Gravity && !StationSim.Magboots(Member) && !down)
+                offset += new Vector2(Mathf.Sin(Time.time * 0.9f + Member.Id) * 0.04f, 0.08f + Mathf.Sin(Time.time * 1.7f + Member.Id) * 0.06f);   // floating
+
             // Colour: red flash on a hit; darker and breathing slowly in critical condition; grey when dead.
             Color c = Color.white;
             if (Member.Dead) c = new Color(0.55f, 0.52f, 0.52f);

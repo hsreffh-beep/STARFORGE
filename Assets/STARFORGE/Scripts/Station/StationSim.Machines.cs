@@ -32,6 +32,14 @@ namespace Starforge
         public bool Opened;
         public bool Locked;
         public readonly List<VendProduct> Stock = new List<VendProduct>();    // vending machines
+        // Power (BM powernets): the net under the machine, and for an SMES the net of its input terminal.
+        public int Net = -1, NetIn = -1;
+        public float Load;                       // APC: area load in kW
+        public float InputLevel = 100f, OutputLevel = 60f, InputNow, OutputNow;   // SMES, kW
+        public bool InputOn = true, OutputOn = true;
+        public readonly int[] Channel = { 2, 2, 2 }; // APC equipment, lighting, environment: 0 off, 1 on, 2 auto
+        public readonly bool[] ChannelPowered = { true, true, true };
+        public float Supplied = 1f;             // share of the demand the net delivered last tick
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
@@ -163,59 +171,6 @@ namespace Starforge
 
         public bool AreaPowered(int area) { return area >= 0 && area < AreaPower.Length && AreaPower[area]; }
         public bool Powered(Machine m) { return !m.Broken && AreaPowered(m.Area); }
-
-        void RecalcSmes()
-        {
-            SmesCharge = 0f;
-            SmesCapacity = 0f;
-            foreach (Machine m in machinesByClass("smes")) { SmesCharge += m.Charge; SmesCapacity += m.Capacity; }
-        }
-
-        // ------------------------------------------------------------ power
-
-        void TickPower(float dt)
-        {
-            Machine sm = machinesByClass("supermatter").Count > 0 ? machinesByClass("supermatter")[0] : null;
-            float engine = 0f;
-            if (sm != null && !EngineDestroyed && EmittersOn)
-            {
-                engine = 420f * Mathf.Clamp01(1.2f - EngineHeat / 120f);
-                EngineHeat += dt * 0.02f;   // slowly needs maintenance
-                if (EngineHeat >= 100f) Delaminate(sm);
-            }
-            Generation = engine + (SolarsAligned ? 60f : 0f);
-            int poweredAreas = 0;
-            foreach (bool b in AreaPower) if (b) poweredAreas++;
-            Demand = 40f + poweredAreas * 3.2f;
-            float delta = (Generation - Demand) * dt;
-            List<Machine> smes = machinesByClass("smes");
-            if (smes.Count > 0)
-            {
-                float per = delta / smes.Count;
-                foreach (Machine m in smes) if (!m.Broken) m.Charge = Mathf.Clamp(m.Charge + per, 0f, m.Capacity);
-            }
-            RecalcSmes();
-            UpdateAreaPower();
-        }
-
-        public bool GridHasPower { get { return SmesCharge > 1f || Generation >= Demand; } }
-
-        public void UpdateAreaPower()
-        {
-            bool grid = GridHasPower;
-            bool changed = false;
-            for (int a = 0; a < AreaPower.Length; a++)
-            {
-                // No APC needed (solars), never powered (space), or fed by its APC; a room the map left without one shares the grid.
-                int need = Map.File.areas[a].power;
-                bool p = need == 1 || (need == 0 && grid);
-                if (p)
-                    foreach (Machine apc in machinesByClass("apc"))
-                        if (apc.Area == a && (apc.Broken || !apc.On)) { p = false; break; }
-                if (AreaPower[a] != p) { AreaPower[a] = p; changed = true; }
-            }
-            if (changed) PowerDirty = true;
-        }
 
         public void SetEmitters(bool on, CrewMember who)
         {

@@ -54,6 +54,17 @@ for st in ("lights_poweron", "lights_bolts", "lights_denied", "panel_open", "spa
     s = by[st]
     save("fx_airlock_" + st, [frame(st, 0, f) for f in range(s["frames"])], 10.0 if s["frames"] > 1 else 0.0)
 
+# Cables (greyscale, tinted by cable colour at runtime) and the power terminal.
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/power_cond/cables.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in by:
+    save("fx_cable_" + st, [frame(st)])
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/power.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+save("fx_power_term", [frame("term")])
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

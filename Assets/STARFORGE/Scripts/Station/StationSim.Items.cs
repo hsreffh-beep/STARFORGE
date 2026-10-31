@@ -14,7 +14,7 @@ namespace Starforge
 
         static readonly string[][] Kits =
         {
-            new[] { "engineering", "/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/weldingtool", "/obj/item/wirecutters", "/obj/item/multitool", "/obj/item/stack/cable_coil" },
+            new[] { "engineering", "/obj/item/t_scanner", "/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/weldingtool", "/obj/item/wirecutters", "/obj/item/multitool", "/obj/item/stack/cable_coil" },
             new[] { "security", "/obj/item/melee/baton/loaded", "/obj/item/restraints/handcuffs", "/obj/item/gun/energy/disabler", "/obj/item/flashlight" },
             new[] { "medical", "/obj/item/defibrillator/loaded", "/obj/item/stack/medical/gauze", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/bruise_pack", "/obj/item/bonesetter", "/obj/item/stack/medical/bone_gel" },
             new[] { "science", "/obj/item/analyzer", "/obj/item/screwdriver", "/obj/item/multitool" },
@@ -45,6 +45,7 @@ namespace Starforge
             e.Def = def;
             e.Pos = pos;
             e.Amount = Mathf.Max(1, def.stack);
+            if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             AddToCell(e);
             if (notify && ItemsChanged != null) ItemsChanged(new Int2(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y)));

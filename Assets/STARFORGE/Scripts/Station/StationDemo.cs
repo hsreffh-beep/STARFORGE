@@ -256,6 +256,34 @@ namespace Starforge
                 sim.RecallShuttle(sim.Player);
             }
 
+            // Engineering view: a T-ray scanner shows the cables under the floor; then an APC up close.
+            Machine apcShot = sim.MachinesOf("apc").Find(ap => ap.Net >= 0 && sim.Map.File.areas[ap.Area].department == "engineering") ?? sim.MachinesOf("apc")[0];
+            sim.Player.Position = FreeSpotNear(apcShot.Cell, sim.Player);
+            ItemDef scanner = ContentDB.Instance.ItemLike("/obj/item/t_scanner");
+            if (scanner != null)
+            {
+                ItemEntity ts = sim.SpawnItem(scanner, sim.Player.Position, false);
+                if (sim.Player.HeldItem != null) sim.StoreInBackpack(sim.Player);
+                sim.PickUpActive(sim.Player, ts);
+            }
+            yield return Wait(1.5f);
+            yield return Shot("20_cables");
+            game.UI.OpenMachine(apcShot);
+            yield return Wait(0.5f);
+            yield return Shot("21_apc");
+            game.UI.CloseMachine();
+            Machine pm = sim.MachinesOf("power_monitor").Count > 0 ? sim.MachinesOf("power_monitor")[0] : null;
+            if (pm != null)
+            {
+                sim.Player.Position = FreeSpotNear(pm.Cell, sim.Player);
+                yield return Wait(0.6f);
+                game.UI.OpenMachine(pm);
+                yield return Wait(0.5f);
+                yield return Shot("22_power_monitor");
+                game.UI.CloseMachine();
+            }
+            Log("power: main " + (sim.MainNet != null ? sim.MainNet.Supply.ToString("0") + "/" + sim.MainNet.Demand.ToString("0") : "-") + " nets " + sim.Nets.Count + " cables " + sim.Cables.Count + " gravity " + sim.Gravity);
+
             // Critical condition from the player's eyes: the white-out grows toward death.
             sim.Player.Brute = 150f;
             yield return Wait(4f);
