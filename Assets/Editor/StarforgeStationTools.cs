@@ -605,7 +605,8 @@ public static class StarforgeStationTools
             AntagObjective so = sim.MakeObjective(tr, "steal");
             so.Steal = target;
             st.Objectives.Add(so);
-            tr.Obj = new Objective();
+            tr.AntagGoal = so;
+            tr.Obj = new Objective { Kind = ObjKind.Antag, Timer = 90f };
             for (int i = 0; i < 600 && sim.HoldsSteal(tr, target) == null; i++) sim.Tick(0.1f);
             Check(sim.HoldsSteal(tr, target) != null, "a bot traitor goes and steals " + target.name + " (" + (loot.Holder != null ? loot.Holder.FirstName : "lies at " + loot.Pos) + ")");
             // Assassinate: alone with the victim, armed from the uplink
@@ -669,6 +670,79 @@ public static class StarforgeStationTools
             float none = StationSim.DamageSlowdown(hurt);
             hurt.Brute = 60f;
             Check(none == 0f && Mathf.Abs(StationSim.DamageSlowdown(hurt) - 0.8f) < 0.001f, "damage slowdown as in BM: 30 brute → 0, 60 brute → " + StationSim.DamageSlowdown(hurt).ToString("0.00"));
+        }
+        // Hydroponics (BM hydroponics.dm process, seeds.dm harvest/prepare_result, seed_extractor seedify, weedinvasion)
+        {
+            SeedDef hyTom = Botany.Seed("/obj/item/seeds/tomato");
+            Check(Botany.Seeds.Length > 100 && hyTom != null && hyTom.maturation == 8 && hyTom.production == 6 && hyTom.yield == 3 && hyTom.potency == 10 && System.Array.IndexOf(hyTom.traits, "repeated_harvest") >= 0,
+                  "BM seeds: " + Botany.Seeds.Length + ", tomato maturation 8, production 6, yield 3, potency 10, repeated harvest");
+            Machine hySeeds = sim.MachinesOf("vending").Find(m => m.Type.Contains("hydroseeds"));
+            Check(hySeeds != null && hySeeds.Stock.Count > 20, "MegaSeed Servitor stocked from BM product_categories (" + (hySeeds != null ? hySeeds.Stock.Count : 0) + " kinds)");
+            Machine hyTray = sim.MachinesOf("hydro_tray").Find(m => !m.Type.Contains("/soil") && sim.LightPowered(m.Area));
+            PlantTray hyT = hyTray.Plant;
+            hyT.Seed = null; hyT.Weeds = 0f; hyT.Pests = 0f; hyT.Toxic = 0f; hyT.Water = 100f;
+            p.Position = hyTray.Center + new Vector2(0f, -1f);
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);
+            ItemEntity hySeed = sim.SpawnItem(sim.Content.Item("/obj/item/seeds/tomato"), p.Position, true);
+            sim.Give(p, hySeed);
+            string hyPlanted = sim.TrayUse(p, hyTray, hySeed);
+            Check(hyT.Seed != null && hyT.Age == 1 && Mathf.Approximately(hyT.Health, hyTom.endurance) && !sim.Items.Contains(hySeed), "a tomato seed is planted: age 1, health = endurance (" + hyPlanted + ")");
+            hyT.Nutri.Add("/datum/reagent/plantnutriment/eznutriment", 10f, 293f);   // earlier tests ran the station long enough to drain the tray
+            float hyNutri0 = hyT.Nutri.Total;
+            sim.TrayCycle(hyTray);
+            Check(hyT.Age == 2 && hyT.Nutri.Total < hyNutri0 && hyT.Water < 100f, "a tray cycle ages the plant, drains a unit of nutrient and 1-6 water (water " + hyT.Water + ", nutrients " + hyT.Nutri.Total.ToString("0.#") + ")");
+            for (int i = 0; i < 40 && !hyT.Harvest && !hyT.Dead; i++) { hyT.Water = 100f; hyT.Weeds = 0f; hyT.Pests = 0f; if (hyT.Nutri.Total < 2f) hyT.Nutri.Add("/datum/reagent/plantnutriment/eznutriment", 10f, 293f); sim.TrayCycle(hyTray); }
+            Check(hyT.Harvest && hyT.Age > hyT.Seed.Production, "the tomato bears fruit after maturation and production (age " + hyT.Age + ", production " + hyT.Seed.Production + ")");
+            if (hyT.Harvest)
+            {
+                PlantSeed hyGrown = hyT.Seed;
+                int hyBefore = sim.Items.Count;
+                string hyHv = sim.TrayHand(p, hyTray);
+                List<ItemEntity> hyFruit = sim.Items.GetRange(hyBefore, sim.Items.Count - hyBefore).FindAll(e => e.Seed != null);
+                bool hyRightReagents = hyFruit.Count > 0 && hyFruit.TrueForAll(e => {
+                    SeedDef hyd = e.Seed.Def;
+                    foreach (ReagentAmount hyr in hyd.reagents) if (Mathf.Abs(e.Chem.Amount(hyr.id) - (1f + Mathf.Round(e.Seed.Potency * hyr.amount))) > 0.01f) return false;
+                    return true; });
+                Check(hyFruit.Count == hyGrown.Yield && hyRightReagents && hyT.Seed != null && !hyT.Harvest,
+                      "harvest: yield " + hyGrown.Yield + " products, each with 1 + round(potency × multiplier) of its reagents; the tomato keeps growing (" + hyHv + ")");
+                ItemEntity hyOne = hyFruit.Find(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/grown/tomato") ?? hyFruit[0];
+                int hySeedsBefore = sim.Items.FindAll(e => e.Def.type.StartsWith("/obj/item/seeds/")).Count;
+                string hyEx = sim.ExtractSeeds(p, hyOne, hyTray.Center);
+                int hyGot = sim.Items.FindAll(e => e.Def.type.StartsWith("/obj/item/seeds/")).Count - hySeedsBefore;
+                Check(hyGot >= 1 && hyGot <= 4 && !sim.Items.Contains(hyOne), "the seed extractor gives 1-4 seeds of the product (" + hyEx + ")");
+            }
+            // watering from a bucket, feeding from a bottle
+            hyT.Water = 20f;
+            ItemEntity hyBucket = sim.SpawnItem(sim.Content.ItemLike("/obj/item/reagent_containers/glass/bucket"), p.Position, true);
+            sim.FillWith(hyBucket, "вода", p.Position);
+            sim.Give(p, hyBucket);
+            string hyWet = sim.TrayUse(p, hyTray, hyBucket);
+            ItemEntity hyEz = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/glass/bottle/nutrient/ez"), p.Position, true);
+            sim.Give(p, hyEz);
+            float hyEz0 = hyT.Nutri.Amount("/datum/reagent/plantnutriment/eznutriment");
+            sim.TrayUse(p, hyTray, hyEz);
+            Check(hyT.Water > 20f && hyT.Nutri.Amount("/datum/reagent/plantnutriment/eznutriment") > hyEz0, "water from a bucket fills the tray, E-Z-Nutrient goes into its beaker (" + hyWet + ")");
+            // a dead plant and the weeds
+            hyT.Health = 0f; hyT.Water = 0f; hyT.Nutri.Clear();   // a watered, fed plant heals 1-2 in the same cycle (BM order)
+            sim.TrayCycle(hyTray);
+            Check(hyT.Dead, "a plant at 0 health dies");
+            sim.TrayHand(p, hyTray);
+            hyT.Weeds = 10f;
+            for (int i = 0; i < 30 && hyT.Seed == null; i++) { hyT.Weeds = 10f; sim.TrayCycle(hyTray); }
+            Check(hyT.Seed != null && System.Array.Exists(Botany.Weeds, w => w.seed == hyT.Seed.Def.type), "weeds at 10 overrun an empty tray (" + (hyT.Seed != null ? hyT.Seed.Name : "-") + ")");
+            // the botanist bot picks a ready crop for the kitchen
+            CrewMember hyBot = sim.Crew.Find(c => c.Job != null && c.Job.id == "hydro" && !c.IsPlayer && !c.Dead);
+            if (hyBot != null)
+            {
+                hyT.Seed = PlantSeed.Of(hyTom); hyT.Dead = false; hyT.Age = 10;
+                hyT.Harvest = true;
+                Vector2 hyHome = hyBot.Position;
+                hyBot.Position = hyTray.Center + new Vector2(0f, -0.9f);
+                int hyProduce = sim.Produce;
+                string hyDid = sim.TendTrays(hyBot);
+                hyBot.Position = hyHome;
+                Check(sim.Produce > hyProduce && !hyT.Harvest, "a botanist bot harvests a ready tray for the kitchen (" + hyDid + ")");
+            }
         }
         // Kitchen (BM food_and_drinks: microwave_act, slice, rolling pin, processor, gibber, table recipes, food mixtures, bites)
         {

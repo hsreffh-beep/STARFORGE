@@ -597,9 +597,10 @@ def closet_sprites(p, ov, direction):
 
 
 def products_of(p, ov):
-    """Vending stock from the type: products + premium (contraband stays hidden)."""
+    """Vending stock from the type: products + premium (contraband stays hidden); BM vendors list theirs by
+    product_categories (modular_bluemoon vending overrides)."""
     out = []
-    for v in ("products", "premium"):
+    for v in ("products", "premium", "product_categories"):
         for path, amount in re.findall(r'(/obj/item[\w/]*)\s*=\s*(\d+)', var(p, v, ov) or ""):
             out.append({"type": path, "amount": int(amount)})
     return out

@@ -152,6 +152,11 @@
    "count": 3
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/grown/melon",
+   "slice": "/obj/item/reagent_containers/food/snacks/melonslice",
+   "count": 5
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/grown/onion",
    "slice": "/obj/item/reagent_containers/food/snacks/onion_slice",
    "count": 2

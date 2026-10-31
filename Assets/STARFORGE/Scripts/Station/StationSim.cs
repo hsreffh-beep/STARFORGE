@@ -75,6 +75,7 @@ namespace Starforge
             TickPower(0.01f);
             InitPipes();
             InitXenobio();
+            InitBotany();
             InitFixtures();
             InitResearch();
         }
@@ -244,7 +245,7 @@ namespace Starforge
             slowTimer += dt;
             bool slow = slowTimer >= 0.5f;
             if (slow) slowTimer = 0f;
-            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); });
+            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); });
             if (slow) Measure("Энергия", () => TickPower(0.5f));
             Measure("ИИ", () =>
             {

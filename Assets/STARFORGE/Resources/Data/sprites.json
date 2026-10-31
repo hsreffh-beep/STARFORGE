@@ -3671,6 +3671,918 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/mob/monkey.dmi"
+  },
+  {
+   "name": "plant_aloe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_amanita",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_amauri_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosiavulgaris",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosiadeus",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosia_gaia",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_angel",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_apple",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bamboo",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_banana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_mimana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bee_balm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_honey_balm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_berry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_cabbage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_blackcannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_megacannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_ocannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_whitecannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_carbonrose",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_carrot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_parsnip",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_chanter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_jupitercup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_cherry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_chili",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cocoapod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bungotree",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_coffeea",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_coffeer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_corn",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cotton",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_durathread",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_eggplant",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_lime",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_garlic",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_gatfruit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_gelthi_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_glowshroom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_glowcap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_shadowshroom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_grape",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_grass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_fairygrass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_harebell",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_herbs",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_jurlmah_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_kudzu",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_cactus",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_ember",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_inocybe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_polypore",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_porcini",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_liberty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_matrigrass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_melon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_spacemelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_nettle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_deathnettle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_nofruit_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_onion",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_onion_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_peach",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_peanut",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_peas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_laughpeas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_worldpeas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_pineapple",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_plump",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_poppy",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_spacemanstrumpet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_potato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_pumpkin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_xpod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_redbeet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_reishi",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_rose",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_sanguintare",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_podrakovinik",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/moredrugs.dmi"
+  },
+  {
+   "name": "plant_shand_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_soybean",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_strawberry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_sugarcane",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_sunflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_moonflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_novaflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_surik_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_teaaspera",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_teaastra",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_catnip",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_telriis_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_thaadra_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_tobacco",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_stobacco",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_tomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bluetomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_killertomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_towercap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_steelcap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_vale_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_vaporsac_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_watermelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_holymelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_wheat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_meatwheat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_oat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_rice",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_whitebeet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "tray_lowwater",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_lownutri",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_lowhealth",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_alert",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_harvest",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
   }
  ]
 }

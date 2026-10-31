@@ -665,9 +665,17 @@ namespace Starforge
             {
                 string t = Sim.Map.File.objects[k].type;
                 bool proc = t.StartsWith("/obj/machinery/processor") && !t.StartsWith("/obj/machinery/processor/slime"), gib = t.StartsWith("/obj/machinery/gibber");
-                if (!proc && !gib) continue;
+                bool extractor = t.StartsWith("/obj/machinery/seed_extractor");
+                if (!proc && !gib && !extractor) continue;
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (extractor)
+                {
+                    ItemEntity held = p.HeldItem;
+                    if (held == null) { UI.Toast("Экстрактор семян: положите в него плод, и он выдаст пакетики семян."); return true; }
+                    UI.Toast(Sim.ExtractSeeds(p, held, at));
+                    return true;
+                }
                 if (proc)
                 {
                     ItemEntity held = p.HeldItem;
@@ -852,6 +860,12 @@ namespace Starforge
             if (m.Cls == "microwave" && p.HeldItem != null)
             {
                 UI.Toast(Sim.MicrowaveInsert(p, m, p.HeldItem));
+                return;
+            }
+            if (m.Cls == "hydro_tray" && m.Plant != null)
+            {
+                string r = p.HeldItem != null ? Sim.TrayUse(p, m, p.HeldItem) : null;
+                UI.Toast(r ?? Sim.TrayHand(p, m));
                 return;
             }
             if (m.Cls == "door_button")

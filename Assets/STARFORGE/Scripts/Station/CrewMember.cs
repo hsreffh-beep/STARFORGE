@@ -50,6 +50,7 @@ namespace Starforge
         public ItemEntity InItem;   // inside a toolbox, box, belt...
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
+        public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public float Units { get { return Chem != null ? Chem.Total : 0f; } set { if (Chem == null) { if (value <= 0f) return; Chem = new ReagentHolder(Mathf.Max(value, Def.volume)); } if (Chem.Total <= 0f && value > 0f) Chem.Add(Starforge.Chem.Water, value, AtmosGrid.T20C); else Chem.SetTotal(value); } }
         public string Reagent { get { return Chem != null ? Chem.Describe() : ""; } }
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();

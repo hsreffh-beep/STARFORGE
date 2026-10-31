@@ -306,6 +306,8 @@ import import_slimes   # xenobiology: extracts, monkey cubes, what extracts make
 EXTRA += sorted(import_slimes.EXTRA_ITEMS(ROOT))
 import import_cooking   # kitchen: recipe ingredients and dishes, cooked, sliced, rolled and processed food
 EXTRA += sorted(import_cooking.EXTRA_ITEMS(db, ROOT))
+import import_botany   # hydroponics: seeds, what they grow, the botanist's tools and nutrients
+EXTRA += sorted(import_botany.EXTRA_ITEMS(db))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):

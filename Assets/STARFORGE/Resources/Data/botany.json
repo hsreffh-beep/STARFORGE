@@ -1,0 +1,5726 @@
+{
+ "seeds": [
+  {
+   "type": "/obj/item/seeds/aloe",
+   "plantname": "Aloe",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/aloe",
+   "lifespan": 60,
+   "endurance": 25,
+   "maturation": 4,
+   "production": 4,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_aloe"
+  },
+  {
+   "type": "/obj/item/seeds/amanita",
+   "plantname": "Fly Amanitas",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita",
+   "lifespan": 50,
+   "endurance": 35,
+   "maturation": 10,
+   "production": 5,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/mushroomhallucinogen",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/toxin/amatoxin",
+     "amount": 0.35
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.0
+    },
+    {
+     "id": "/datum/reagent/growthserum",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/angel"
+   ],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_amanita"
+  },
+  {
+   "type": "/obj/item/seeds/amauri",
+   "plantname": "Amauri Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/amauri",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/mutationtoxin/shadow",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_amauri_stage"
+  },
+  {
+   "type": "/obj/item/seeds/ambrosia",
+   "plantname": "Ambrosia Vulgaris",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris",
+   "lifespan": 60,
+   "endurance": 25,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 5,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/medicine/bicaridine",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/medicine/kelotane",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/toxin",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/ambrosia/deus"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_ambrosiavulgaris"
+  },
+  {
+   "type": "/obj/item/seeds/ambrosia/deus",
+   "plantname": "Ambrosia Deus",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus",
+   "lifespan": 60,
+   "endurance": 25,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 5,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/omnizine",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/medicine/synaptizine",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/ambrosia/gaia"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_ambrosiadeus"
+  },
+  {
+   "type": "/obj/item/seeds/ambrosia/gaia",
+   "plantname": "Ambrosia Gaia",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/gaia",
+   "lifespan": 60,
+   "endurance": 25,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 5,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 4,
+   "weed_chance": 100,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/earthsblood",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.06
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/ambrosia/deus"
+   ],
+   "traits": [],
+   "sprite": "plant_ambrosia_gaia"
+  },
+  {
+   "type": "/obj/item/seeds/angel",
+   "plantname": "Destroying Angels",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/angel",
+   "lifespan": 50,
+   "endurance": 35,
+   "maturation": 12,
+   "production": 5,
+   "yield": 2,
+   "potency": 35,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/mushroomhallucinogen",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/toxin/amatoxin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.0
+    },
+    {
+     "id": "/datum/reagent/toxin/amanitin",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_angel"
+  },
+  {
+   "type": "/obj/item/seeds/apple",
+   "plantname": "Apple Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/apple",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/apple/gold"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_apple"
+  },
+  {
+   "type": "/obj/item/seeds/apple/gold",
+   "plantname": "Golden Apple Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/apple/gold",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 10,
+   "production": 10,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/gold",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_apple"
+  },
+  {
+   "type": "/obj/item/seeds/bamboo",
+   "plantname": "Bamboo",
+   "product": "/obj/item/grown/log/bamboo",
+   "lifespan": 80,
+   "endurance": 70,
+   "maturation": 15,
+   "production": 2,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [
+    "/obj/item/seeds/bamboo/oxyboo",
+    "/obj/item/seeds/bamboo/nitroboo",
+    "/obj/item/seeds/bamboo/plasboo"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_bamboo"
+  },
+  {
+   "type": "/obj/item/seeds/bamboo/nitroboo",
+   "plantname": "Nitroboo",
+   "product": "/obj/item/grown/log/bamboo",
+   "lifespan": 80,
+   "endurance": 70,
+   "maturation": 15,
+   "production": 2,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_bamboo"
+  },
+  {
+   "type": "/obj/item/seeds/bamboo/oxyboo",
+   "plantname": "Oxyboo",
+   "product": "/obj/item/grown/log/bamboo",
+   "lifespan": 80,
+   "endurance": 70,
+   "maturation": 15,
+   "production": 2,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_bamboo"
+  },
+  {
+   "type": "/obj/item/seeds/bamboo/plasboo",
+   "plantname": "Plasboo",
+   "product": "/obj/item/grown/log/bamboo",
+   "lifespan": 80,
+   "endurance": 70,
+   "maturation": 15,
+   "production": 2,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_bamboo"
+  },
+  {
+   "type": "/obj/item/seeds/banana",
+   "plantname": "Banana Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana",
+   "lifespan": 50,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/banana",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/potassium",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/banana/mime",
+    "/obj/item/seeds/banana/bluespace",
+    "/obj/item/seeds/banana/exotic_banana"
+   ],
+   "traits": [
+    "slip",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_banana"
+  },
+  {
+   "type": "/obj/item/seeds/banana/bluespace",
+   "plantname": "Bluespace Banana Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace",
+   "lifespan": 50,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/bluespace",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/banana",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "slip",
+    "teleport",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_banana"
+  },
+  {
+   "type": "/obj/item/seeds/banana/exotic_banana",
+   "plantname": "Exotic Banana Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/banana_spider_spawnable",
+   "lifespan": 50,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/banana",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/potassium",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "slip"
+   ],
+   "sprite": "plant_banana"
+  },
+  {
+   "type": "/obj/item/seeds/banana/mime",
+   "plantname": "Mimana Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/mime",
+   "lifespan": 50,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nothing",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/toxin/mutetoxin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "slip",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_mimana"
+  },
+  {
+   "type": "/obj/item/seeds/bee_balm",
+   "plantname": "Bee Balm Buds",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bee_balm",
+   "lifespan": 25,
+   "endurance": 10,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 30,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/spaceacillin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/space_cleaner/sterilizine",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/poppy/geranium",
+    "/obj/item/seeds/bee_balm/honey_balm"
+   ],
+   "traits": [],
+   "sprite": "plant_bee_balm"
+  },
+  {
+   "type": "/obj/item/seeds/bee_balm/honey_balm",
+   "plantname": "Honey Balm Pods",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bee_balm/honey",
+   "lifespan": 25,
+   "endurance": 1,
+   "maturation": 10,
+   "production": 6,
+   "yield": 1,
+   "potency": 1,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/honey",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/lye",
+     "amount": 0.3
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/poppy/geranium",
+    "/obj/item/seeds/bee_balm/honey_balm"
+   ],
+   "traits": [],
+   "sprite": "plant_honey_balm"
+  },
+  {
+   "type": "/obj/item/seeds/berry",
+   "plantname": "Berry Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/berry/glow",
+    "/obj/item/seeds/berry/poison"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_berry"
+  },
+  {
+   "type": "/obj/item/seeds/berry/death",
+   "plantname": "Death Berry Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/death",
+   "lifespan": 30,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 50,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/coniine",
+     "amount": 0.08
+    },
+    {
+     "id": "/datum/reagent/toxin/staminatoxin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_berry"
+  },
+  {
+   "type": "/obj/item/seeds/berry/glow",
+   "plantname": "Glow-Berry Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/glow",
+   "lifespan": 30,
+   "endurance": 25,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/uranium",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/iodine",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "white",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_berry"
+  },
+  {
+   "type": "/obj/item/seeds/berry/poison",
+   "plantname": "Poison-Berry Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/poison",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/cyanide",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/staminatoxin",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/berry/death"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_berry"
+  },
+  {
+   "type": "/obj/item/seeds/cabbage",
+   "plantname": "Cabbages",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cabbage",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 5,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 1,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/replicapod"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cabbage"
+  },
+  {
+   "type": "/obj/item/seeds/cannabis",
+   "plantname": "Cannabis Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 1,
+   "instability": 40,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/lipolicide",
+     "amount": 0.35
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/cannabis/rainbow",
+    "/obj/item/seeds/cannabis/death"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cannabis"
+  },
+  {
+   "type": "/obj/item/seeds/cannabis/death",
+   "plantname": "Deathweed",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/death",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 1,
+   "instability": 40,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/cyanide",
+     "amount": 0.35
+    },
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/lipolicide",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/cannabis/white"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_blackcannabis"
+  },
+  {
+   "type": "/obj/item/seeds/cannabis/rainbow",
+   "plantname": "Rainbow Weed",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/rainbow",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 1,
+   "instability": 40,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/mindbreaker",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/lipolicide",
+     "amount": 0.35
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/cannabis/ultimate"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_megacannabis"
+  },
+  {
+   "type": "/obj/item/seeds/cannabis/ultimate",
+   "plantname": "Omega Weed",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 1,
+   "instability": 40,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.3
+    },
+    {
+     "id": "/datum/reagent/toxin/mindbreaker",
+     "amount": 0.3
+    },
+    {
+     "id": "/datum/reagent/mercury",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/lithium",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/medicine/atropine",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/medicine/haloperidol",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/drug/methamphetamine",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/barbers_aid",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/drug/bath_salts",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/itching_powder",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/drug/crank",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/drug/krokodil",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/histamine",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/lipolicide",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest",
+    "green"
+   ],
+   "sprite": "plant_ocannabis"
+  },
+  {
+   "type": "/obj/item/seeds/cannabis/white",
+   "plantname": "Lifeweed",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 1,
+   "instability": 40,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/omnizine",
+     "amount": 0.35
+    },
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/toxin/lipolicide",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_whitecannabis"
+  },
+  {
+   "type": "/obj/item/seeds/carbon_rose",
+   "plantname": "Carbon Rose Flower",
+   "product": "/obj/item/grown/carbon_rose",
+   "lifespan": 25,
+   "endurance": 12,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plastic_polymers",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/carbon_rose"
+   ],
+   "traits": [],
+   "sprite": "plant_carbonrose"
+  },
+  {
+   "type": "/obj/item/seeds/carrot",
+   "plantname": "Carrots",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/carrot",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 10,
+   "production": 1,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/oculine",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/carrot/parsnip"
+   ],
+   "traits": [],
+   "sprite": "plant_carrot"
+  },
+  {
+   "type": "/obj/item/seeds/carrot/parsnip",
+   "plantname": "Parsnip",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/parsnip",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 10,
+   "production": 1,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_parsnip"
+  },
+  {
+   "type": "/obj/item/seeds/chanter",
+   "plantname": "Chanterelle Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle",
+   "lifespan": 35,
+   "endurance": 20,
+   "maturation": 7,
+   "production": 1,
+   "yield": 5,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/chanterelle/jupitercup"
+   ],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_chanter"
+  },
+  {
+   "type": "/obj/item/seeds/chanterelle/jupitercup",
+   "plantname": "Jupiter Cups",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/jupitercup",
+   "lifespan": 40,
+   "endurance": 8,
+   "maturation": 6,
+   "production": 4,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism",
+    "carnivory"
+   ],
+   "sprite": "plant_jupitercup"
+  },
+  {
+   "type": "/obj/item/seeds/cherry",
+   "plantname": "Cherry Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherries",
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 5,
+   "production": 5,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.07
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.07
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/cherry/blue",
+    "/obj/item/seeds/cherry/bulb"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cherry"
+  },
+  {
+   "type": "/obj/item/seeds/cherry/blue",
+   "plantname": "Blue Cherry Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bluecherries",
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 5,
+   "production": 5,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.07
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.07
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cherry"
+  },
+  {
+   "type": "/obj/item/seeds/cherry/bomb",
+   "plantname": "Cherry Bomb Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb",
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 5,
+   "production": 5,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/blackpowder",
+     "amount": 0.7
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cherry"
+  },
+  {
+   "type": "/obj/item/seeds/cherry/bulb",
+   "plantname": "Cherry Bulb Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherrybulbs",
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 5,
+   "production": 5,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.07
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.07
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest",
+    "pink"
+   ],
+   "sprite": "plant_cherry"
+  },
+  {
+   "type": "/obj/item/seeds/chili",
+   "plantname": "Chili Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/chili",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 4,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/chili/ice",
+    "/obj/item/seeds/chili/ghost"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_chili"
+  },
+  {
+   "type": "/obj/item/seeds/chili/ghost",
+   "plantname": "Ghost Chili Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ghost_chili",
+   "lifespan": 20,
+   "endurance": 10,
+   "maturation": 10,
+   "production": 10,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/condensedcapsaicin",
+     "amount": 0.3
+    },
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 0.55
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_chili"
+  },
+  {
+   "type": "/obj/item/seeds/chili/ice",
+   "plantname": "Ice Pepper Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/icepepper",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 4,
+   "production": 4,
+   "yield": 4,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/frostoil",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_chili"
+  },
+  {
+   "type": "/obj/item/seeds/cocoapod",
+   "plantname": "Cocao Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cocoapod",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/coco",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/cocoapod/vanillapod",
+    "/obj/item/seeds/cocoapod/bungotree"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cocoapod"
+  },
+  {
+   "type": "/obj/item/seeds/cocoapod/bungotree",
+   "plantname": "Bungo Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bungofruit",
+   "lifespan": 30,
+   "endurance": 15,
+   "maturation": 4,
+   "production": 7,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/enzyme",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_bungotree"
+  },
+  {
+   "type": "/obj/item/seeds/cocoapod/vanillapod",
+   "plantname": "Vanilla Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vanillapod",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/vanilla",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_cocoapod"
+  },
+  {
+   "type": "/obj/item/seeds/coffee",
+   "plantname": "Coffee Arabica Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coffee",
+   "lifespan": 30,
+   "endurance": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/toxin/coffeepowder",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/coffee/robusta"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_coffeea"
+  },
+  {
+   "type": "/obj/item/seeds/coffee/robusta",
+   "plantname": "Coffee Robusta Bush",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coffee/robusta",
+   "lifespan": 30,
+   "endurance": 20,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/ephedrine",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/toxin/coffeepowder",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_coffeer"
+  },
+  {
+   "type": "/obj/item/seeds/corn",
+   "plantname": "Corn Stalks",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/corn",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 3,
+   "instability": 50,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/cornoil",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/corn/snapcorn"
+   ],
+   "traits": [],
+   "sprite": "plant_corn"
+  },
+  {
+   "type": "/obj/item/seeds/corn/snapcorn",
+   "plantname": "Snapcorn Stalks",
+   "product": "/obj/item/grown/snapcorn",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 20,
+   "growthstages": 3,
+   "instability": 50,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/cornoil",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_corn"
+  },
+  {
+   "type": "/obj/item/seeds/cotton",
+   "plantname": "Cotton",
+   "product": "/obj/item/grown/cotton",
+   "lifespan": 35,
+   "endurance": 25,
+   "maturation": 15,
+   "production": 1,
+   "yield": 2,
+   "potency": 50,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [
+    "/obj/item/seeds/cotton/durathread"
+   ],
+   "traits": [],
+   "sprite": "plant_cotton"
+  },
+  {
+   "type": "/obj/item/seeds/cotton/durathread",
+   "plantname": "Durathread",
+   "product": "/obj/item/grown/cotton/durathread",
+   "lifespan": 80,
+   "endurance": 50,
+   "maturation": 15,
+   "production": 1,
+   "yield": 2,
+   "potency": 50,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [
+    "/obj/item/seeds/cotton/durathread"
+   ],
+   "traits": [],
+   "sprite": "plant_durathread"
+  },
+  {
+   "type": "/obj/item/seeds/eggplant",
+   "plantname": "Eggplants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/eggplant",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 2,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/eggplant/eggy"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_eggplant"
+  },
+  {
+   "type": "/obj/item/seeds/eggplant/eggy",
+   "plantname": "Egg-Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shell/eggy",
+   "lifespan": 75,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 12,
+   "yield": 2,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_eggplant"
+  },
+  {
+   "type": "/obj/item/seeds/firelemon",
+   "plantname": "Combustible Lemon Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/firelemon",
+   "lifespan": 55,
+   "endurance": 45,
+   "maturation": 6,
+   "production": 6,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/garlic",
+   "plantname": "Garlic Sprouts",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/garlic",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 25,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/garlic",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_garlic"
+  },
+  {
+   "type": "/obj/item/seeds/gatfruit",
+   "plantname": "Gatfruit Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shell/gatfruit",
+   "lifespan": 20,
+   "endurance": 20,
+   "maturation": 40,
+   "production": 10,
+   "yield": 2,
+   "potency": 60,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/sulfur",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/carbon",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/nitrogen",
+     "amount": 0.07
+    },
+    {
+     "id": "/datum/reagent/potassium",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_gatfruit"
+  },
+  {
+   "type": "/obj/item/seeds/gelthi",
+   "plantname": "Gelthi Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/gelthi",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/gold",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_gelthi_stage"
+  },
+  {
+   "type": "/obj/item/seeds/glowshroom",
+   "plantname": "Glowshrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom",
+   "lifespan": 100,
+   "endurance": 30,
+   "maturation": 15,
+   "production": 1,
+   "yield": 3,
+   "potency": 30,
+   "growthstages": 4,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/radium",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/phosphorus",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/glowshroom/glowcap",
+    "/obj/item/seeds/glowshroom/shadowshroom"
+   ],
+   "traits": [
+    "glow",
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_glowshroom"
+  },
+  {
+   "type": "/obj/item/seeds/glowshroom/glowcap",
+   "plantname": "Glowcaps",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap",
+   "lifespan": 100,
+   "endurance": 30,
+   "maturation": 15,
+   "production": 1,
+   "yield": 3,
+   "potency": 30,
+   "growthstages": 4,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/teslium",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "red",
+    "cell_charge",
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_glowcap"
+  },
+  {
+   "type": "/obj/item/seeds/glowshroom/shadowshroom",
+   "plantname": "Shadowshrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom",
+   "lifespan": 100,
+   "endurance": 30,
+   "maturation": 15,
+   "production": 1,
+   "yield": 3,
+   "potency": 30,
+   "growthstages": 4,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/radium",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "shadow",
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_shadowshroom"
+  },
+  {
+   "type": "/obj/item/seeds/grape",
+   "plantname": "Grape Vine",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grapes",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 5,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/grape/green"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_grape"
+  },
+  {
+   "type": "/obj/item/seeds/grape/green",
+   "plantname": "Green-Grape Vine",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grapes/green",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 5,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/kelotane",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_grape"
+  },
+  {
+   "type": "/obj/item/seeds/grass",
+   "plantname": "Grass",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass",
+   "lifespan": 40,
+   "endurance": 40,
+   "maturation": 2,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/hydrogen",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/grass/carpet",
+    "/obj/item/seeds/grass/fairy"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_grass"
+  },
+  {
+   "type": "/obj/item/seeds/grass/carpet",
+   "plantname": "Carpet",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass/carpet",
+   "lifespan": 40,
+   "endurance": 40,
+   "maturation": 2,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/hydrogen",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/grass/fairy"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_grass"
+  },
+  {
+   "type": "/obj/item/seeds/grass/fairy",
+   "plantname": "Fairygrass",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass/fairy",
+   "lifespan": 40,
+   "endurance": 40,
+   "maturation": 2,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/hydrogen",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/grass/carpet"
+   ],
+   "traits": [
+    "repeated_harvest",
+    "blue"
+   ],
+   "sprite": "plant_fairygrass"
+  },
+  {
+   "type": "/obj/item/seeds/harebell",
+   "plantname": "Harebells",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/harebell",
+   "lifespan": 100,
+   "endurance": 20,
+   "maturation": 7,
+   "production": 1,
+   "yield": 2,
+   "potency": 30,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "weed_hardy"
+   ],
+   "sprite": "plant_harebell"
+  },
+  {
+   "type": "/obj/item/seeds/herbs",
+   "plantname": "Herbs",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/herbs",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 20,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_herbs"
+  },
+  {
+   "type": "/obj/item/seeds/jurlmah",
+   "plantname": "Jurlmah Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/jurlmah",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/cryoxadone",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_jurlmah_stage"
+  },
+  {
+   "type": "/obj/item/seeds/kudzu",
+   "plantname": "Kudzu",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/kudzupod",
+   "lifespan": 20,
+   "endurance": 10,
+   "maturation": 6,
+   "production": 6,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 55,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/charcoal",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest",
+    "weed_hardy"
+   ],
+   "sprite": "plant_kudzu"
+  },
+  {
+   "type": "/obj/item/seeds/lavaland/cactus",
+   "plantname": "Fruiting Cactus",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 2,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/vitfro",
+     "amount": 0.08
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fire_resistance"
+   ],
+   "sprite": "plant_cactus"
+  },
+  {
+   "type": "/obj/item/seeds/lavaland/ember",
+   "plantname": "Embershroom Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/tinlux",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism",
+    "glow",
+    "fire_resistance"
+   ],
+   "sprite": "plant_ember"
+  },
+  {
+   "type": "/obj/item/seeds/lavaland/inocybe",
+   "plantname": "Inocybe Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/mindbreaker",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/entpoly",
+     "amount": 0.08
+    },
+    {
+     "id": "/datum/reagent/drug/mushroomhallucinogen",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism",
+    "fire_resistance"
+   ],
+   "sprite": "plant_inocybe"
+  },
+  {
+   "type": "/obj/item/seeds/lavaland/polypore",
+   "plantname": "Polypore Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.06
+    },
+    {
+     "id": "/datum/reagent/consumable/ethanol",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/stabilizing_agent",
+     "amount": 0.06
+    },
+    {
+     "id": "/datum/reagent/toxin/minttoxin",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism",
+    "fire_resistance"
+   ],
+   "sprite": "plant_polypore"
+  },
+  {
+   "type": "/obj/item/seeds/lavaland/porcini",
+   "plantname": "Porcini Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf",
+   "lifespan": 50,
+   "endurance": 25,
+   "maturation": 7,
+   "production": 4,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.06
+    },
+    {
+     "id": "/datum/reagent/consumable/vitfro",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/drug/nicotine",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism",
+    "fire_resistance"
+   ],
+   "sprite": "plant_porcini"
+  },
+  {
+   "type": "/obj/item/seeds/lemon",
+   "plantname": "Lemon Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon",
+   "lifespan": 55,
+   "endurance": 45,
+   "maturation": 6,
+   "production": 6,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/firelemon"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/liberty",
+   "plantname": "Liberty-Caps",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/libertycap",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 7,
+   "production": 1,
+   "yield": 5,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/mushroomhallucinogen",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/schizoshroom"
+   ],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_liberty"
+  },
+  {
+   "type": "/obj/item/seeds/lime",
+   "plantname": "Lime Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime",
+   "lifespan": 55,
+   "endurance": 50,
+   "maturation": 6,
+   "production": 6,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/orange"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/matrigrass",
+   "plantname": "Matrigrass",
+   "product": "/obj/item/grown/matrigrass",
+   "lifespan": 25,
+   "endurance": 45,
+   "maturation": 15,
+   "production": 1,
+   "yield": 6,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "invasive",
+    "weed_hardy"
+   ],
+   "sprite": "plant_matrigrass"
+  },
+  {
+   "type": "/obj/item/seeds/melon",
+   "plantname": "melon Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/melon",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/melon/space"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_melon"
+  },
+  {
+   "type": "/obj/item/seeds/melon/space",
+   "plantname": "Space Melon Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/melon/space",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/space_cleaner",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "blue"
+   ],
+   "sprite": "plant_spacemelon"
+  },
+  {
+   "type": "/obj/item/seeds/nettle",
+   "plantname": "Nettles",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nettle",
+   "lifespan": 30,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/acid",
+     "amount": 0.5
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/nettle/death"
+   ],
+   "traits": [
+    "repeated_harvest",
+    "weed_hardy"
+   ],
+   "sprite": "plant_nettle"
+  },
+  {
+   "type": "/obj/item/seeds/nettle/death",
+   "plantname": "Death Nettles",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nettle/death",
+   "lifespan": 30,
+   "endurance": 25,
+   "maturation": 8,
+   "production": 6,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/acid/fluacid",
+     "amount": 0.5
+    },
+    {
+     "id": "/datum/reagent/toxin/acid",
+     "amount": 0.5
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest",
+    "weed_hardy",
+    "stinging"
+   ],
+   "sprite": "plant_deathnettle"
+  },
+  {
+   "type": "/obj/item/seeds/nofruit",
+   "plantname": "Nofruit Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nofruit",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nothing",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/laughter",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_nofruit_stage"
+  },
+  {
+   "type": "/obj/item/seeds/onion",
+   "plantname": "Onion Sprouts",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/onion",
+   "lifespan": 20,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 4,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 3,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/onion/red",
+    "/obj/item/seeds/garlic"
+   ],
+   "traits": [],
+   "sprite": "plant_onion"
+  },
+  {
+   "type": "/obj/item/seeds/onion/red",
+   "plantname": "Red Onion Sprouts",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/onion/red",
+   "lifespan": 20,
+   "endurance": 25,
+   "maturation": 3,
+   "production": 4,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 1,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/tearjuice",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/onion/red",
+    "/obj/item/seeds/garlic"
+   ],
+   "traits": [],
+   "sprite": "plant_onion_red"
+  },
+  {
+   "type": "/obj/item/seeds/orange",
+   "plantname": "Orange Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange",
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/lime",
+    "/obj/item/seeds/orange_3d"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/orange_3d",
+   "plantname": "Extradimensional Orange Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange_3d",
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 20,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/medicine/haloperidol",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/peach",
+   "plantname": "Peach Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peach",
+   "lifespan": 65,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_peach"
+  },
+  {
+   "type": "/obj/item/seeds/peanutseed",
+   "plantname": "Peanut Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peanut",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/consumable/cooking_oil",
+     "amount": 0.03
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_peanut"
+  },
+  {
+   "type": "/obj/item/seeds/peas",
+   "plantname": "Pea Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peas",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 3,
+   "production": 6,
+   "yield": 3,
+   "potency": 25,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/water",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/peas/laugh"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_peas"
+  },
+  {
+   "type": "/obj/item/seeds/peas/laugh",
+   "plantname": "Laughin' Peas",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/laugh",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 7,
+   "production": 5,
+   "yield": 7,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/laughter",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.07
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/peas/laugh/peace"
+   ],
+   "traits": [
+    "repeated_harvest",
+    "purple"
+   ],
+   "sprite": "plant_laughpeas"
+  },
+  {
+   "type": "/obj/item/seeds/peas/laugh/peace",
+   "plantname": "World Peas",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peace",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 20,
+   "production": 10,
+   "yield": 1,
+   "potency": 75,
+   "growthstages": 3,
+   "instability": 45,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/pax",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/drug/happiness",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.15
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/peas/laugh/peace"
+   ],
+   "traits": [
+    "blue"
+   ],
+   "sprite": "plant_worldpeas"
+  },
+  {
+   "type": "/obj/item/seeds/pineapple",
+   "plantname": "Pineapple Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/pineapple",
+   "lifespan": 40,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/water",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/apple"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_pineapple"
+  },
+  {
+   "type": "/obj/item/seeds/plump",
+   "plantname": "Plump-Helmet Mushrooms",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_plump"
+  },
+  {
+   "type": "/obj/item/seeds/poppy",
+   "plantname": "Poppy Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy",
+   "lifespan": 25,
+   "endurance": 10,
+   "maturation": 8,
+   "production": 6,
+   "yield": 6,
+   "potency": 20,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/bicaridine",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/poppy/geranium",
+    "/obj/item/seeds/poppy/lily"
+   ],
+   "traits": [],
+   "sprite": "plant_poppy"
+  },
+  {
+   "type": "/obj/item/seeds/poppy/geranium",
+   "plantname": "Geranium Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium",
+   "lifespan": 25,
+   "endurance": 10,
+   "maturation": 8,
+   "production": 6,
+   "yield": 6,
+   "potency": 20,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/bicaridine",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_poppy"
+  },
+  {
+   "type": "/obj/item/seeds/poppy/lily",
+   "plantname": "Lily Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily",
+   "lifespan": 25,
+   "endurance": 10,
+   "maturation": 8,
+   "production": 6,
+   "yield": 6,
+   "potency": 20,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/bicaridine",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/bee_balm",
+    "/obj/item/seeds/poppy/lily/trumpet"
+   ],
+   "traits": [],
+   "sprite": "plant_poppy"
+  },
+  {
+   "type": "/obj/item/seeds/poppy/lily/trumpet",
+   "plantname": "Spaceman's Trumpet Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/trumpet",
+   "lifespan": 80,
+   "endurance": 10,
+   "maturation": 12,
+   "production": 5,
+   "yield": 4,
+   "potency": 20,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 2,
+   "weed_chance": 10,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_spacemanstrumpet"
+  },
+  {
+   "type": "/obj/item/seeds/potato",
+   "plantname": "Potato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/potato",
+   "lifespan": 30,
+   "endurance": 15,
+   "maturation": 10,
+   "production": 1,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/potato/sweet"
+   ],
+   "traits": [
+    "battery"
+   ],
+   "sprite": "plant_potato"
+  },
+  {
+   "type": "/obj/item/seeds/potato/sweet",
+   "plantname": "Sweet Potato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/potato/sweet",
+   "lifespan": 30,
+   "endurance": 15,
+   "maturation": 10,
+   "production": 1,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "battery"
+   ],
+   "sprite": "plant_potato"
+  },
+  {
+   "type": "/obj/item/seeds/pumpkin",
+   "plantname": "Pumpkin Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/pumpkin",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/pumpkin/blumpkin"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_pumpkin"
+  },
+  {
+   "type": "/obj/item/seeds/pumpkin/blumpkin",
+   "plantname": "Blumpkin Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/blumpkin",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/ammonia",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/chlorine",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_pumpkin"
+  },
+  {
+   "type": "/obj/item/seeds/random",
+   "plantname": "strange plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/random",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_xpod"
+  },
+  {
+   "type": "/obj/item/seeds/redbeet",
+   "plantname": "Red-Beet Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/redbeet",
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "maxchem"
+   ],
+   "sprite": "plant_redbeet"
+  },
+  {
+   "type": "/obj/item/seeds/reishi",
+   "plantname": "Reishi",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/reishi",
+   "lifespan": 35,
+   "endurance": 35,
+   "maturation": 10,
+   "production": 5,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 4,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/morphine",
+     "amount": 0.35
+    },
+    {
+     "id": "/datum/reagent/medicine/charcoal",
+     "amount": 0.35
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.0
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_reishi"
+  },
+  {
+   "type": "/obj/item/seeds/rose",
+   "plantname": "Rose Bush",
+   "product": "/obj/item/grown/rose",
+   "lifespan": 25,
+   "endurance": 12,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/medicine/tricordrazine",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/oil",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/carbon_rose"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_rose"
+  },
+  {
+   "type": "/obj/item/seeds/sanguintare",
+   "plantname": "Sanguintare",
+   "product": "/obj/item/grown/sanguintare",
+   "lifespan": 65,
+   "endurance": 15,
+   "maturation": 15,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 30,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "invasive",
+    "weed_hardy"
+   ],
+   "sprite": "plant_sanguintare"
+  },
+  {
+   "type": "/obj/item/seeds/schizoshroom",
+   "plantname": "podrakovinik",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/schizoshroom",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 7,
+   "production": 1,
+   "yield": 5,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/psyshillium",
+     "amount": 0.15
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_podrakovinik"
+  },
+  {
+   "type": "/obj/item/seeds/shand",
+   "plantname": "Shand Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shand",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/pax",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_shand_stage"
+  },
+  {
+   "type": "/obj/item/seeds/soya",
+   "plantname": "Soybean Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/soybeans",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 4,
+   "production": 4,
+   "yield": 3,
+   "potency": 15,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/consumable/cooking_oil",
+     "amount": 0.03
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/soya/koi"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_soybean"
+  },
+  {
+   "type": "/obj/item/seeds/soya/koi",
+   "plantname": "Koibean Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/koibeans",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 4,
+   "production": 4,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/carpotoxin",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_soybean"
+  },
+  {
+   "type": "/obj/item/seeds/strawberry",
+   "plantname": "Strawberry Vine",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/strawberry",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.07
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_strawberry"
+  },
+  {
+   "type": "/obj/item/seeds/sugarcane",
+   "plantname": "Sugarcane",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/sugarcane",
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 3,
+   "production": 6,
+   "yield": 4,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 15,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.25
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/bamboo"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_sugarcane"
+  },
+  {
+   "type": "/obj/item/seeds/sunflower",
+   "plantname": "Sunflowers",
+   "product": "/obj/item/grown/sunflower",
+   "lifespan": 25,
+   "endurance": 20,
+   "maturation": 6,
+   "production": 2,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/cooking_oil",
+     "amount": 0.08
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/sunflower/moonflower",
+    "/obj/item/seeds/sunflower/novaflower"
+   ],
+   "traits": [],
+   "sprite": "plant_sunflower"
+  },
+  {
+   "type": "/obj/item/seeds/sunflower/moonflower",
+   "plantname": "Moonflowers",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/moonflower",
+   "lifespan": 25,
+   "endurance": 20,
+   "maturation": 6,
+   "production": 2,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/ethanol/moonshine",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.02
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.02
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "purple"
+   ],
+   "sprite": "plant_moonflower"
+  },
+  {
+   "type": "/obj/item/seeds/sunflower/novaflower",
+   "plantname": "Novaflowers",
+   "product": "/obj/item/grown/novaflower",
+   "lifespan": 25,
+   "endurance": 20,
+   "maturation": 6,
+   "production": 2,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/condensedcapsaicin",
+     "amount": 0.25
+    },
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 0.3
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.0
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_novaflower"
+  },
+  {
+   "type": "/obj/item/seeds/surik",
+   "plantname": "Surik Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/surik",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/frostoil",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_surik_stage"
+  },
+  {
+   "type": "/obj/item/seeds/tea",
+   "plantname": "Tea Aspera Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/teapowder",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tea/astra"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_teaaspera"
+  },
+  {
+   "type": "/obj/item/seeds/tea/astra",
+   "plantname": "Tea Astra Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea/astra",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 5,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/synaptizine",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/toxin/teapowder",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tea/catnip"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_teaastra"
+  },
+  {
+   "type": "/obj/item/seeds/tea/catnip",
+   "plantname": "Catnip Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea/catnip",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/pax/catnip",
+     "amount": 0.1
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.06
+    },
+    {
+     "id": "/datum/reagent/toxin/teapowder",
+     "amount": 0.3
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tea/astra"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_catnip"
+  },
+  {
+   "type": "/obj/item/seeds/telriis",
+   "plantname": "Telriis Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/telriis",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/mutationtoxin/pod",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_telriis_stage"
+  },
+  {
+   "type": "/obj/item/seeds/thaadra",
+   "plantname": "Thaadra Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/thaadra",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/silver",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_thaadra_stage"
+  },
+  {
+   "type": "/obj/item/seeds/tobacco",
+   "plantname": "Tobacco Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tobacco",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 10,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/nicotine",
+     "amount": 0.03
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.03
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tobacco/space"
+   ],
+   "traits": [],
+   "sprite": "plant_tobacco"
+  },
+  {
+   "type": "/obj/item/seeds/tobacco/space",
+   "plantname": "Space Tobacco Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tobacco/space",
+   "lifespan": 20,
+   "endurance": 15,
+   "maturation": 5,
+   "production": 5,
+   "yield": 10,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/salbutamol",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/drug/nicotine",
+     "amount": 0.08
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.03
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "smoke"
+   ],
+   "sprite": "plant_stobacco"
+  },
+  {
+   "type": "/obj/item/seeds/tomato",
+   "plantname": "Tomato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tomato/blue",
+    "/obj/item/seeds/tomato/blood",
+    "/obj/item/seeds/tomato/killer"
+   ],
+   "traits": [
+    "squash",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_tomato"
+  },
+  {
+   "type": "/obj/item/seeds/tomato/blood",
+   "plantname": "Blood-Tomato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blood",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/blood/tomato",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "squash",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_tomato"
+  },
+  {
+   "type": "/obj/item/seeds/tomato/blue",
+   "plantname": "Blue-Tomato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/lube",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tomato/blue/bluespace"
+   ],
+   "traits": [
+    "slip",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_bluetomato"
+  },
+  {
+   "type": "/obj/item/seeds/tomato/blue/bluespace",
+   "plantname": "Bluespace Tomato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue/bluespace",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/lube",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/bluespace",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "squash",
+    "slip",
+    "teleport",
+    "repeated_harvest"
+   ],
+   "sprite": "plant_bluetomato"
+  },
+  {
+   "type": "/obj/item/seeds/tomato/killer",
+   "plantname": "Killer-Tomato Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/killer",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 8,
+   "production": 6,
+   "yield": 2,
+   "potency": 10,
+   "growthstages": 2,
+   "instability": 25,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "squash"
+   ],
+   "sprite": "plant_killertomato"
+  },
+  {
+   "type": "/obj/item/seeds/tower",
+   "plantname": "Tower Caps",
+   "product": "/obj/item/grown/log",
+   "lifespan": 80,
+   "endurance": 50,
+   "maturation": 15,
+   "production": 1,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/cellulose",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/tower/steel"
+   ],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_towercap"
+  },
+  {
+   "type": "/obj/item/seeds/tower/steel",
+   "plantname": "Steel Caps",
+   "product": "/obj/item/grown/log/steel",
+   "lifespan": 80,
+   "endurance": 50,
+   "maturation": 15,
+   "production": 1,
+   "yield": 5,
+   "potency": 50,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/cellulose",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/iron",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "fungal_metabolism"
+   ],
+   "sprite": "plant_steelcap"
+  },
+  {
+   "type": "/obj/item/seeds/vale",
+   "plantname": "Vale Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vale",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 4,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/slime_toxin",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_vale_stage"
+  },
+  {
+   "type": "/obj/item/seeds/vaporsac",
+   "plantname": "Vaporsac Plant",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vaporsac",
+   "lifespan": 55,
+   "endurance": 35,
+   "maturation": 6,
+   "production": 6,
+   "yield": 5,
+   "potency": 10,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/nitrous_oxide",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_vaporsac_stage"
+  },
+  {
+   "type": "/obj/item/seeds/watermelon",
+   "plantname": "Watermelon Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/watermelon",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.2
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/watermelon/holy"
+   ],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_watermelon"
+  },
+  {
+   "type": "/obj/item/seeds/watermelon/holy",
+   "plantname": "Holy Melon Vines",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/holymelon",
+   "lifespan": 50,
+   "endurance": 40,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/water/holywater",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "yellow"
+   ],
+   "sprite": "plant_holymelon"
+  },
+  {
+   "type": "/obj/item/seeds/wheat",
+   "plantname": "Wheat Stalks",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/wheat",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/wheat/oat",
+    "/obj/item/seeds/wheat/meat"
+   ],
+   "traits": [],
+   "sprite": "plant_wheat"
+  },
+  {
+   "type": "/obj/item/seeds/wheat/meat",
+   "plantname": "Meatwheat",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/meatwheat",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_meatwheat"
+  },
+  {
+   "type": "/obj/item/seeds/wheat/oat",
+   "plantname": "Oat Stalks",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/oat",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 6,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_oat"
+  },
+  {
+   "type": "/obj/item/seeds/wheat/rice",
+   "plantname": "Rice Stalks",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/rice",
+   "lifespan": 25,
+   "endurance": 15,
+   "maturation": 6,
+   "production": 1,
+   "yield": 4,
+   "potency": 15,
+   "growthstages": 3,
+   "instability": 20,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.04
+    }
+   ],
+   "mutates": [],
+   "traits": [],
+   "sprite": "plant_rice"
+  },
+  {
+   "type": "/obj/item/seeds/whitebeet",
+   "plantname": "White-Beet Plants",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/whitebeet",
+   "lifespan": 60,
+   "endurance": 50,
+   "maturation": 6,
+   "production": 6,
+   "yield": 6,
+   "potency": 10,
+   "growthstages": 6,
+   "instability": 10,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 0.04
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 0.2
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    }
+   ],
+   "mutates": [
+    "/obj/item/seeds/redbeet"
+   ],
+   "traits": [],
+   "sprite": "plant_whitebeet"
+  }
+ ],
+ "grown": [
+  {
+   "product": "/obj/item/grown/bananapeel",
+   "seed": "/obj/item/seeds/banana"
+  },
+  {
+   "product": "/obj/item/grown/bananapeel/mimanapeel",
+   "seed": "/obj/item/seeds/banana/mime"
+  },
+  {
+   "product": "/obj/item/grown/carbon_rose",
+   "seed": "/obj/item/seeds/carbon_rose"
+  },
+  {
+   "product": "/obj/item/grown/cotton",
+   "seed": "/obj/item/seeds/cotton"
+  },
+  {
+   "product": "/obj/item/grown/cotton/durathread",
+   "seed": "/obj/item/seeds/cotton/durathread"
+  },
+  {
+   "product": "/obj/item/grown/log",
+   "seed": "/obj/item/seeds/tower"
+  },
+  {
+   "product": "/obj/item/grown/log/bamboo",
+   "seed": "/obj/item/seeds/bamboo"
+  },
+  {
+   "product": "/obj/item/grown/log/steel",
+   "seed": "/obj/item/seeds/tower/steel"
+  },
+  {
+   "product": "/obj/item/grown/matrigrass",
+   "seed": "/obj/item/seeds/matrigrass"
+  },
+  {
+   "product": "/obj/item/grown/novaflower",
+   "seed": "/obj/item/seeds/sunflower/novaflower"
+  },
+  {
+   "product": "/obj/item/grown/rose",
+   "seed": "/obj/item/seeds/rose"
+  },
+  {
+   "product": "/obj/item/grown/sanguintare",
+   "seed": "/obj/item/seeds/sanguintare"
+  },
+  {
+   "product": "/obj/item/grown/snapcorn",
+   "seed": "/obj/item/seeds/corn/snapcorn"
+  },
+  {
+   "product": "/obj/item/grown/sunflower",
+   "seed": "/obj/item/seeds/sunflower"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/aloe",
+   "seed": "/obj/item/seeds/aloe"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/amauri",
+   "seed": "/obj/item/seeds/amauri"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia",
+   "seed": "/obj/item/seeds/ambrosia"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/deus",
+   "seed": "/obj/item/seeds/ambrosia/deus"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/gaia",
+   "seed": "/obj/item/seeds/ambrosia/gaia"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris",
+   "seed": "/obj/item/seeds/ambrosia"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/apple",
+   "seed": "/obj/item/seeds/apple"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/apple/gold",
+   "seed": "/obj/item/seeds/apple/gold"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit",
+   "seed": "/obj/item/seeds/lavaland/cactus"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_cap",
+   "seed": "/obj/item/seeds/lavaland/inocybe"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_leaf",
+   "seed": "/obj/item/seeds/lavaland/porcini"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/mushroom_stem",
+   "seed": "/obj/item/seeds/lavaland/ember"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings",
+   "seed": "/obj/item/seeds/lavaland/polypore"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana",
+   "seed": "/obj/item/seeds/banana"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/banana_spider_spawnable",
+   "seed": "/obj/item/seeds/banana/exotic_banana"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace",
+   "seed": "/obj/item/seeds/banana/bluespace"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/banana/mime",
+   "seed": "/obj/item/seeds/banana/mime"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bee_balm",
+   "seed": "/obj/item/seeds/bee_balm"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bee_balm/honey",
+   "seed": "/obj/item/seeds/bee_balm/honey_balm"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries",
+   "seed": "/obj/item/seeds/berry"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/death",
+   "seed": "/obj/item/seeds/berry/death"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/glow",
+   "seed": "/obj/item/seeds/berry/glow"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/berries/poison",
+   "seed": "/obj/item/seeds/berry/poison"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bluecherries",
+   "seed": "/obj/item/seeds/cherry/blue"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/blumpkin",
+   "seed": "/obj/item/seeds/pumpkin/blumpkin"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bungofruit",
+   "seed": "/obj/item/seeds/cocoapod/bungotree"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cabbage",
+   "seed": "/obj/item/seeds/cabbage"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis",
+   "seed": "/obj/item/seeds/cannabis"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/death",
+   "seed": "/obj/item/seeds/cannabis/death"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/rainbow",
+   "seed": "/obj/item/seeds/cannabis/rainbow"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate",
+   "seed": "/obj/item/seeds/cannabis/ultimate"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cannabis/white",
+   "seed": "/obj/item/seeds/cannabis/white"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/carrot",
+   "seed": "/obj/item/seeds/carrot"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherries",
+   "seed": "/obj/item/seeds/cherry"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherry_bomb",
+   "seed": "/obj/item/seeds/cherry/bomb"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cherrybulbs",
+   "seed": "/obj/item/seeds/cherry/bulb"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/chili",
+   "seed": "/obj/item/seeds/chili"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon",
+   "seed": "/obj/item/seeds/lemon"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/lime",
+   "seed": "/obj/item/seeds/lime"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange",
+   "seed": "/obj/item/seeds/orange"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange_3d",
+   "seed": "/obj/item/seeds/orange_3d"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/cocoapod",
+   "seed": "/obj/item/seeds/cocoapod"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coffee",
+   "seed": "/obj/item/seeds/coffee"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coffee/robusta",
+   "seed": "/obj/item/seeds/coffee/robusta"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/corn",
+   "seed": "/obj/item/seeds/corn"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/eggplant",
+   "seed": "/obj/item/seeds/eggplant"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/firelemon",
+   "seed": "/obj/item/seeds/firelemon"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/garlic",
+   "seed": "/obj/item/seeds/garlic"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/gelthi",
+   "seed": "/obj/item/seeds/gelthi"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ghost_chili",
+   "seed": "/obj/item/seeds/chili/ghost"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grapes",
+   "seed": "/obj/item/seeds/grape"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grapes/green",
+   "seed": "/obj/item/seeds/grape/green"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass",
+   "seed": "/obj/item/seeds/grass"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass/carpet",
+   "seed": "/obj/item/seeds/grass/carpet"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/grass/fairy",
+   "seed": "/obj/item/seeds/grass/fairy"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/harebell",
+   "seed": "/obj/item/seeds/harebell"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/herbs",
+   "seed": "/obj/item/seeds/herbs"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/holymelon",
+   "seed": "/obj/item/seeds/watermelon/holy"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/icepepper",
+   "seed": "/obj/item/seeds/chili/ice"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/jurlmah",
+   "seed": "/obj/item/seeds/jurlmah"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/koibeans",
+   "seed": "/obj/item/seeds/soya/koi"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/kudzupod",
+   "seed": "/obj/item/seeds/kudzu"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/laugh",
+   "seed": "/obj/item/seeds/peas/laugh"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/meatwheat",
+   "seed": "/obj/item/seeds/wheat/meat"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/melon",
+   "seed": "/obj/item/seeds/melon"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/melon/space",
+   "seed": "/obj/item/seeds/melon/space"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/moonflower",
+   "seed": "/obj/item/seeds/sunflower/moonflower"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/amanita",
+   "seed": "/obj/item/seeds/amanita"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/angel",
+   "seed": "/obj/item/seeds/angel"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/chanterelle",
+   "seed": "/obj/item/seeds/chanter"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom",
+   "seed": "/obj/item/seeds/glowshroom"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap",
+   "seed": "/obj/item/seeds/glowshroom/glowcap"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom",
+   "seed": "/obj/item/seeds/glowshroom/shadowshroom"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/jupitercup",
+   "seed": "/obj/item/seeds/chanterelle/jupitercup"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/libertycap",
+   "seed": "/obj/item/seeds/liberty"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/plumphelmet",
+   "seed": "/obj/item/seeds/plump"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/reishi",
+   "seed": "/obj/item/seeds/reishi"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/mushroom/schizoshroom",
+   "seed": "/obj/item/seeds/schizoshroom"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nettle",
+   "seed": "/obj/item/seeds/nettle"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nettle/death",
+   "seed": "/obj/item/seeds/nettle/death"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nofruit",
+   "seed": "/obj/item/seeds/nofruit"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/oat",
+   "seed": "/obj/item/seeds/wheat/oat"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/onion",
+   "seed": "/obj/item/seeds/onion"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/onion/red",
+   "seed": "/obj/item/seeds/onion/red"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/parsnip",
+   "seed": "/obj/item/seeds/carrot/parsnip"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peace",
+   "seed": "/obj/item/seeds/peas/laugh/peace"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peach",
+   "seed": "/obj/item/seeds/peach"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peanut",
+   "seed": "/obj/item/seeds/peanutseed"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/peas",
+   "seed": "/obj/item/seeds/peas"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/pineapple",
+   "seed": "/obj/item/seeds/pineapple"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy",
+   "seed": "/obj/item/seeds/poppy"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium",
+   "seed": "/obj/item/seeds/poppy/geranium"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily",
+   "seed": "/obj/item/seeds/poppy/lily"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/potato",
+   "seed": "/obj/item/seeds/potato"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/potato/sweet",
+   "seed": "/obj/item/seeds/potato/sweet"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/potato/wedges",
+   "seed": "/obj/item/seeds/potato"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/pumpkin",
+   "seed": "/obj/item/seeds/pumpkin"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/random",
+   "seed": "/obj/item/seeds/random"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/redbeet",
+   "seed": "/obj/item/seeds/redbeet"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/rice",
+   "seed": "/obj/item/seeds/wheat/rice"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shand",
+   "seed": "/obj/item/seeds/shand"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shell/eggy",
+   "seed": "/obj/item/seeds/eggplant/eggy"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/shell/gatfruit",
+   "seed": "/obj/item/seeds/gatfruit"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/soybeans",
+   "seed": "/obj/item/seeds/soya"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/strawberry",
+   "seed": "/obj/item/seeds/strawberry"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/sugarcane",
+   "seed": "/obj/item/seeds/sugarcane"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/surik",
+   "seed": "/obj/item/seeds/surik"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea",
+   "seed": "/obj/item/seeds/tea"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea/astra",
+   "seed": "/obj/item/seeds/tea/astra"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tea/catnip",
+   "seed": "/obj/item/seeds/tea/catnip"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/telriis",
+   "seed": "/obj/item/seeds/telriis"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/thaadra",
+   "seed": "/obj/item/seeds/thaadra"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tobacco",
+   "seed": "/obj/item/seeds/tobacco"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tobacco/space",
+   "seed": "/obj/item/seeds/tobacco/space"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato",
+   "seed": "/obj/item/seeds/tomato"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blood",
+   "seed": "/obj/item/seeds/tomato/blood"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue",
+   "seed": "/obj/item/seeds/tomato/blue"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/blue/bluespace",
+   "seed": "/obj/item/seeds/tomato/blue/bluespace"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/tomato/killer",
+   "seed": "/obj/item/seeds/tomato/killer"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/trumpet",
+   "seed": "/obj/item/seeds/poppy/lily/trumpet"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vale",
+   "seed": "/obj/item/seeds/vale"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vanillapod",
+   "seed": "/obj/item/seeds/cocoapod/vanillapod"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/vaporsac",
+   "seed": "/obj/item/seeds/vaporsac"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/watermelon",
+   "seed": "/obj/item/seeds/watermelon"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/wheat",
+   "seed": "/obj/item/seeds/wheat"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/whitebeet",
+   "seed": "/obj/item/seeds/whitebeet"
+  }
+ ],
+ "chems": [
+  {
+   "id": "/datum/reagent/ammonia",
+   "effects": [
+    {
+     "target": "health",
+     "k": 0.12,
+     "round": true
+    },
+    {
+     "target": "yield",
+     "c": 1.0
+    },
+    {
+     "target": "instability",
+     "c": 1.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/ash",
+   "effects": [
+    {
+     "target": "health",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "c": -1.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/blood",
+   "effects": [
+    {
+     "target": "pests",
+     "lo": 2.0,
+     "hi": 3.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/chlorine",
+   "effects": [
+    {
+     "target": "health",
+     "k": -1.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 1.5,
+     "round": true
+    },
+    {
+     "target": "water",
+     "k": -0.5,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -3.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/buzz_fuzz",
+   "effects": [
+    {
+     "target": "pests",
+     "lo": -2.0,
+     "hi": -5.0
+    },
+    {
+     "target": "health",
+     "k": 0.1,
+     "round": true
+    },
+    {
+     "target": "potency",
+     "k": 0.5,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/ethanol/beer",
+   "effects": [
+    {
+     "target": "health",
+     "k": -0.05,
+     "round": true
+    },
+    {
+     "target": "water",
+     "k": 0.7,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/kvass",
+   "effects": [
+    {
+     "target": "health",
+     "k": -0.05,
+     "round": true
+    },
+    {
+     "target": "water",
+     "k": 0.7,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/milk",
+   "effects": [
+    {
+     "target": "water",
+     "k": 0.3,
+     "round": true
+    },
+    {
+     "target": "potency",
+     "k": -0.5,
+     "round": false
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/nutriment",
+   "effects": [
+    {
+     "target": "health",
+     "k": 0.2,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/sodawater",
+   "effects": [
+    {
+     "target": "water",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "health",
+     "k": 0.1,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/sugar",
+   "effects": [
+    {
+     "target": "weeds",
+     "lo": 2.0,
+     "hi": 3.0
+    },
+    {
+     "target": "pests",
+     "lo": 1.0,
+     "hi": 2.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/consumable/virus_food",
+   "effects": [
+    {
+     "target": "health",
+     "k": -0.5,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/diethylamine",
+   "effects": [
+    {
+     "target": "health",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "pests",
+     "lo": -1.0,
+     "hi": -2.0
+    },
+    {
+     "target": "yield",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "instability",
+     "k": -1.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/drug/nicotine",
+   "effects": [
+    {
+     "target": "toxic",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "pests",
+     "lo": -1.0,
+     "hi": -2.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/fluorine",
+   "effects": [
+    {
+     "target": "health",
+     "k": -2.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 2.5,
+     "round": true
+    },
+    {
+     "target": "water",
+     "k": -0.5,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -4.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/medicine/adminordrazine",
+   "effects": [
+    {
+     "target": "water",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "health",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "pests",
+     "lo": -1.0,
+     "hi": -5.0
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -5.0
+    },
+    {
+     "target": "mutatespecie"
+    },
+    {
+     "target": "mutateweed"
+    },
+    {
+     "target": "mutatepest"
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/medicine/antitoxin",
+   "effects": [
+    {
+     "target": "toxic",
+     "k": -2.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/medicine/cryoxadone",
+   "effects": [
+    {
+     "target": "health",
+     "k": 3.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": -3.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/medicine/earthsblood",
+   "effects": [
+    {
+     "target": "health",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "pests",
+     "lo": -1.0,
+     "hi": -3.0
+    },
+    {
+     "target": "instability",
+     "k": -1.3,
+     "round": true
+    },
+    {
+     "target": "potency",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "yield",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "endurance",
+     "k": 0.5,
+     "round": true
+    },
+    {
+     "target": "production",
+     "k": -0.5,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/napalm",
+   "effects": [
+    {
+     "target": "health",
+     "k": -6.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 7.0,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -5.0,
+     "hi": -9.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/plantnutriment/endurogrow",
+   "effects": [
+    {
+     "target": "potency",
+     "k": -0.1,
+     "round": true
+    },
+    {
+     "target": "yield",
+     "k": -0.075,
+     "round": true
+    },
+    {
+     "target": "endurance",
+     "k": 0.35,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/plantnutriment/eznutriment",
+   "effects": [
+    {
+     "target": "instability",
+     "c": 0.2
+    },
+    {
+     "target": "potency",
+     "k": 0.3,
+     "round": true
+    },
+    {
+     "target": "yield",
+     "k": 0.1,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/plantnutriment/left4zednutriment",
+   "effects": [
+    {
+     "target": "health",
+     "k": 0.1,
+     "round": true
+    },
+    {
+     "target": "instability",
+     "k": 0.2,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/plantnutriment/liquidearthquake",
+   "effects": [
+    {
+     "target": "weed_rate",
+     "k": 0.1,
+     "round": true
+    },
+    {
+     "target": "weed_chance",
+     "k": 0.3,
+     "round": true
+    },
+    {
+     "target": "production",
+     "k": -0.075,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/plantnutriment/robustharvestnutriment",
+   "effects": [
+    {
+     "target": "instability",
+     "c": -0.25
+    },
+    {
+     "target": "potency",
+     "k": 0.1,
+     "round": true
+    },
+    {
+     "target": "yield",
+     "k": 0.2,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/radium",
+   "effects": [
+    {
+     "target": "health",
+     "k": -1.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 1.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/stabilizing_agent",
+   "effects": [
+    {
+     "target": "instability",
+     "c": -1.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin",
+   "effects": [
+    {
+     "target": "toxic",
+     "k": 2.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/acid",
+   "effects": [
+    {
+     "target": "health",
+     "k": -1.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 1.5,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -2.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/acid/fluacid",
+   "effects": [
+    {
+     "target": "health",
+     "k": -2.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 3.0,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -4.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/mutagen",
+   "effects": [
+    {
+     "target": "mutation_roll"
+    },
+    {
+     "target": "toxic",
+     "c": 1.5
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/pestkiller",
+   "effects": [
+    {
+     "target": "toxic",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "pests",
+     "lo": -1.0,
+     "hi": -2.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/plantbgone",
+   "effects": [
+    {
+     "target": "health",
+     "k": -10.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 6.0,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -4.0,
+     "hi": -8.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/toxin/plantbgone/weedkiller",
+   "effects": [
+    {
+     "target": "toxic",
+     "k": 0.5,
+     "round": true
+    },
+    {
+     "target": "weeds",
+     "lo": -1.0,
+     "hi": -2.0
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/uranium",
+   "effects": [
+    {
+     "target": "mutation_roll"
+    },
+    {
+     "target": "health",
+     "k": -1.0,
+     "round": true
+    },
+    {
+     "target": "toxic",
+     "k": 2.0,
+     "round": true
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/water",
+   "effects": [
+    {
+     "target": "water",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "consume"
+    }
+   ]
+  },
+  {
+   "id": "/datum/reagent/water/holywater",
+   "effects": [
+    {
+     "target": "water",
+     "k": 1.0,
+     "round": true
+    },
+    {
+     "target": "health",
+     "k": 0.1,
+     "round": true
+    },
+    {
+     "target": "instability",
+     "k": 0.15,
+     "round": true
+    }
+   ]
+  }
+ ],
+ "weeds": [
+  {
+   "seed": "/obj/item/seeds/reishi",
+   "weight": 3
+  },
+  {
+   "seed": "/obj/item/seeds/nettle",
+   "weight": 2
+  },
+  {
+   "seed": "/obj/item/seeds/harebell",
+   "weight": 2
+  },
+  {
+   "seed": "/obj/item/seeds/amanita",
+   "weight": 2
+  },
+  {
+   "seed": "/obj/item/seeds/chanter",
+   "weight": 2
+  },
+  {
+   "seed": "/obj/item/seeds/tower",
+   "weight": 2
+  },
+  {
+   "seed": "/obj/item/seeds/plump",
+   "weight": 2
+  }
+ ]
+}

@@ -136,6 +136,16 @@ namespace Starforge
             return add;
         }
 
+        /// <summary>BM remove_any: takes the amount from all reagents in proportion.</summary>
+        public float RemoveAny(float amount)
+        {
+            float total = Total;
+            if (total <= 0f || amount <= 0f) return 0f;
+            float part = Mathf.Min(1f, amount / total), removed = 0f;
+            foreach (ReagentAmount a in List.ToArray()) removed += Remove(a.id, a.amount * part);
+            return removed;
+        }
+
         public float Remove(string id, float amount)
         {
             ReagentAmount a = List.Find(x => x.id == id);
