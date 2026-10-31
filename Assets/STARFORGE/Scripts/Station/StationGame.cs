@@ -320,6 +320,7 @@ namespace Starforge
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (UI.BuildClick(left, right, w, cell)) return;
             if (left && UI.TryVVPick(Pick(w), cell)) return;
+            if (left && UI.TryCommandPick(cell)) return;
             if (!left) return;
             CrewMember who = CrewUnderMouse();
             if (who != null) UI.OpenPlayerPanel(who);

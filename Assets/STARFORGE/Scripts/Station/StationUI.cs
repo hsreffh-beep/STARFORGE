@@ -147,7 +147,7 @@ namespace Starforge
             else if (Keybinds.Down("manifest")) showManifest = !showManifest;
             else if (Keybinds.Down("tasks")) showTasks = !showTasks;
             else if (Keybinds.Down("inventory")) showInventory = !showInventory;
-            else if (Keybinds.Down("orders") && Sim.Player.Job != null && Sim.Player.Job.head) { showOrders = !showOrders; orderTarget = null; }
+            else if (Keybinds.Down("orders")) { showOrders = !showOrders; orderTarget = null; }
         }
 
         void OnGUI()
@@ -200,7 +200,7 @@ namespace Starforge
             if (wheelTarget == null && openMachine == null) DrawHover();
             if (game.Dragging && game.DragPerson != null) DrawDragGhost();
             if (craftItem != null) DrawCraft(sim);
-            if (showOrders) DrawOrders(sim);
+            if (showOrders || cmdPendingGoTo >= 0) DrawOrders(sim);
             if (wheelTarget != null) DrawWheel();
             if (openMachine != null) DrawMachine(openMachine);
             if (sim.PlayerDemand != null) DrawDemand(sim);
@@ -415,46 +415,148 @@ namespace Starforge
 
         // ------------------------------------------------------------ wheel
 
+        // ------------------------------------------------------------ interaction wheel (two rings, picked by direction)
+
+        int wheelCat;
+        static Texture2D wheelDisc;
+        static readonly string[] WheelCats = { "Общение", "Близость", "Помощь", "Приказы", "Специалист" };
+        static readonly Color[] WheelCatColors = { new Color(0.35f, 0.85f, 1f), new Color(1f, 0.45f, 0.7f), new Color(0.4f, 1f, 0.6f), new Color(1f, 0.72f, 0.26f), new Color(0.75f, 0.55f, 1f) };
+
+        static int WheelCatOf(StationSim.WheelOption o)
+        {
+            if (!string.IsNullOrEmpty(o.Group)) return 4;
+            switch (o.Id)
+            {
+                case "flirt": case "date": case "private": case "hug": return 1;
+                case "give": case "heal": case "follow": case "unfollow": case "access": case "repair_borg": return 2;
+                case "order": case "escort": case "unescort": case "brig": case "uncuff": return 3;
+                default: return 0;
+            }
+        }
+
+        static Texture2D WheelDisc()
+        {
+            if (wheelDisc != null) return wheelDisc;
+            const int S = 256;
+            wheelDisc = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            wheelDisc.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float d = new Vector2(x - S / 2f + 0.5f, y - S / 2f + 0.5f).magnitude / (S / 2f);
+                    float a = d < 0.97f ? Mathf.Lerp(0.92f, 0.78f, d) : Mathf.Clamp01((1f - d) / 0.03f) * 0.78f;
+                    Color c = new Color(0.02f, 0.035f, 0.055f, a);
+                    if (Mathf.Abs(d - 0.56f) < 0.006f || Mathf.Abs(d - 0.955f) < 0.006f) c = new Color(0.35f, 0.8f, 1f, 0.35f);   // the two rings
+                    px[x + y * S] = c;
+                }
+            wheelDisc.SetPixels(px);
+            wheelDisc.Apply();
+            return wheelDisc;
+        }
+
+        void WheelLine(Vector2 from, Vector2 to, Color col, float width)
+        {
+            Vector2 d = to - from;
+            Matrix4x4 m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, from);
+            theme.Fill(new Rect(from.x, from.y - width * 0.5f, d.magnitude, width), col);
+            GUI.matrix = m;
+        }
+
         void DrawWheel()
         {
             CrewMember t = wheelTarget;
             if (t == null || wheelOptions == null) return;
-            theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.02f, 0.35f));
-            int n = wheelOptions.Count;
-            // An ellipse: the buttons are wide, so they need more room left and right than up and down.
-            float rx = Mathf.Max(170f, n * 28f), ry = Mathf.Max(110f, n * 13f), radius = ry;
-            Vector2 c = new Vector2(Mathf.Clamp(wheelCenter.x, rx + 90, W - rx - 90), Mathf.Clamp(wheelCenter.y, ry + 30, H - ry - 30));
-            Rect center = new Rect(c.x - 72, c.y - 36, 144, 72);
-            theme.Box(center);
-            GUI.Label(new Rect(center.x, center.y + 8, 144, 20), "<b>" + t.FirstName + "</b>", theme.Center);
-            GUI.Label(new Rect(center.x, center.y + 28, 144, 18), UITheme.Colored(t.JobName, CrewCatalog.Department(t.Department).Color), Mini(theme.Center));
-            GUI.Label(new Rect(center.x, center.y + 46, 144, 18), "доверие " + Mathf.RoundToInt(t.OpinionOf(Sim.Player)) + "   ♥ " + Mathf.RoundToInt(t.RomanceWith(Sim.Player)), Mini(theme.Center));
-            string hint = null;
-            for (int i = 0; i < n; i++)
+            Event e = Event.current;
+            theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.02f, 0.4f));
+            const float R = 236f, inner = 132f;
+            Vector2 c = new Vector2(Mathf.Clamp(wheelCenter.x, R + 120, W - R - 120), Mathf.Clamp(wheelCenter.y, R + 20, H - R - 60));
+            GUI.DrawTexture(new Rect(c.x - R, c.y - R, R * 2, R * 2), WheelDisc());
+
+            // Categories that have something in them.
+            List<int> cats = new List<int>();
+            for (int k = 0; k < WheelCats.Length; k++) if (wheelOptions.Exists(o => WheelCatOf(o) == k)) cats.Add(k);
+            if (!cats.Contains(wheelCat)) wheelCat = cats.Count > 0 ? cats[0] : 0;
+            List<StationSim.WheelOption> items = wheelOptions.FindAll(o => WheelCatOf(o) == wheelCat);
+
+            Vector2 mv = e.mousePosition - c;
+            float md = mv.magnitude, mang = Mathf.Atan2(mv.y, mv.x);
+            int hoverCat = -1, hoverItem = -1;
+            // Inner ring: the categories; resting the mouse over one switches to it (Barotrauma-style).
+            for (int i = 0; i < cats.Count; i++)
             {
-                StationSim.WheelOption o = wheelOptions[i];
-                float ang = -Mathf.PI / 2f + i * Mathf.PI * 2f / n;
-                Vector2 p = c + new Vector2(Mathf.Cos(ang) * rx, Mathf.Sin(ang) * ry);
-                Rect r = new Rect(p.x - 80, p.y - 15, 160, 30);
-                string label = o.Locked ? UITheme.Colored("× " + o.Label, UITheme.Dim) : o.Label;
-                GUIStyle style = o.Id == "attack" ? theme.ButtonDanger : (o.Id == "private" || o.Id == "date" || o.Id == "flirt" ? theme.ButtonPrimary : theme.Button);
-                GUI.enabled = !o.Locked;
-                if (GUI.Button(r, label, style))
-                {
-                    if (o.Id == "order") { orderTarget = t; showOrders = true; wheelTarget = null; }
-                    else
-                    {
-                        string res = Sim.Interact(t, o.Id);
-                        if (!string.IsNullOrEmpty(res)) Toast(res);
-                        wheelTarget = null;
-                        game.Sound.Click();
-                    }
-                }
-                GUI.enabled = true;
-                if (o.Locked && r.Contains(Event.current.mousePosition)) hint = o.Hint;
+                float ang = -Mathf.PI / 2f + i * Mathf.PI * 2f / cats.Count;
+                Vector2 p = c + new Vector2(Mathf.Cos(ang) * 1.05f, Mathf.Sin(ang)) * (inner * 0.74f);
+                if (md > 40f && md < inner && Mathf.Abs(Mathf.DeltaAngle(mang * Mathf.Rad2Deg, ang * Mathf.Rad2Deg)) <= 180f / cats.Count) hoverCat = cats[i];
+                bool sel = cats[i] == wheelCat;
+                Color col = WheelCatColors[cats[i]];
+                Rect r = new Rect(p.x - 46, p.y - 13, 92, 26);
+                theme.Fill(r, new Color(col.r * 0.25f, col.g * 0.25f, col.b * 0.25f, sel ? 0.95f : 0.6f));
+                theme.Fill(new Rect(r.x, r.yMax - 2, r.width, 2), new Color(col.r, col.g, col.b, sel ? 1f : 0.4f));
+                GUI.Label(r, UITheme.Colored(WheelCats[cats[i]], sel ? Color.white : col), Mini(theme.Center));
             }
-            if (hint != null) GUI.Label(new Rect(c.x - 110, c.y + radius + 22, 220, 24), hint, theme.Tooltip);
-            if (Event.current.type == EventType.MouseDown && Event.current.button == 1) { wheelTarget = null; Event.current.Use(); }
+            if (hoverCat >= 0 && hoverCat != wheelCat) { wheelCat = hoverCat; game.Sound.Hover(); return; }
+
+            // Outer ring: what can be done in this category. The item is chosen by direction, not by hitting a button.
+            Color cc = WheelCatColors[wheelCat];
+            for (int i = 0; i < items.Count; i++)
+            {
+                float ang = -Mathf.PI / 2f + i * Mathf.PI * 2f / items.Count;
+                if (md >= inner && Mathf.Abs(Mathf.DeltaAngle(mang * Mathf.Rad2Deg, ang * Mathf.Rad2Deg)) <= 180f / items.Count) hoverItem = i;
+            }
+            for (int i = 0; i < items.Count; i++)
+            {
+                StationSim.WheelOption o = items[i];
+                float ang = -Mathf.PI / 2f + i * Mathf.PI * 2f / items.Count;
+                Vector2 dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                bool hov = i == hoverItem;
+                float rr = hov ? R * 0.76f : R * 0.73f;
+                Vector2 p = c + dir * rr;
+                if (hov) WheelLine(c + dir * inner, c + dir * (rr - 22f), new Color(cc.r, cc.g, cc.b, 0.7f), 2f);
+                float w = hov ? 176f : 160f;
+                Rect r = new Rect(p.x - w * 0.5f, p.y - 15, w, 30);
+                Color bg = o.Locked ? new Color(0.08f, 0.08f, 0.1f, 0.9f) : hov ? new Color(cc.r * 0.45f, cc.g * 0.45f, cc.b * 0.45f, 0.98f) : new Color(0.05f, 0.08f, 0.12f, 0.92f);
+                theme.Fill(r, bg);
+                theme.Fill(new Rect(r.x, r.y, 3, r.height), o.Locked ? UITheme.Dim : cc);
+                string num = i < 9 ? UITheme.Colored((i + 1) + " ", UITheme.Dim) : "";
+                GUI.Label(r, num + (o.Locked ? UITheme.Colored("× " + o.Label, UITheme.Dim) : (hov ? "<b>" + o.Label + "</b>" : o.Label)), theme.Center);
+            }
+
+            // Centre: who, how they feel about you, and what the highlighted choice needs.
+            DepartmentInfo dep = CrewCatalog.Department(t.Department);
+            GUI.Label(new Rect(c.x - 80, c.y - 34, 160, 20), "<b>" + t.FirstName + "</b>", theme.Center);
+            GUI.Label(new Rect(c.x - 80, c.y - 16, 160, 16), UITheme.Colored(t.JobName, dep.Color), Mini(theme.Center));
+            float trust = Mathf.Clamp(t.OpinionOf(Sim.Player), -100f, 100f), rom = Mathf.Clamp(t.RomanceWith(Sim.Player), 0f, 100f);
+            theme.Bar(new Rect(c.x - 50, c.y + 6, 100, 5), (trust + 100f) / 200f, trust >= 0f ? UITheme.Teal : UITheme.Red);
+            theme.Bar(new Rect(c.x - 50, c.y + 15, 100, 5), rom / 100f, new Color(1f, 0.45f, 0.7f));
+            GUI.Label(new Rect(c.x - 80, c.y + 22, 160, 16), UITheme.Colored("доверие " + Mathf.RoundToInt(trust) + " · ♥ " + Mathf.RoundToInt(rom), UITheme.Dim), Mini(theme.Center));
+            string hint = hoverItem >= 0 && items[hoverItem].Locked ? "Закрыто: " + items[hoverItem].Hint : hoverItem >= 0 ? items[hoverItem].Label : "Мышь — в сторону действия, клик — выбрать · 1–9 · Tab — категория · ПКМ/Esc — закрыть";
+            GUI.Label(new Rect(c.x - 260, c.y + R + 6, 520, 22), UITheme.Colored(hint, hoverItem >= 0 && items[hoverItem].Locked ? UITheme.Amber : UITheme.Text), theme.Center);
+
+            // Input: click picks the highlighted action, digits pick by number, Tab cycles categories.
+            int pick = -1;
+            if (e.type == EventType.MouseDown && e.button == 0 && hoverItem >= 0) { pick = hoverItem; e.Use(); }
+            if (e.type == EventType.KeyDown)
+            {
+                if (e.keyCode >= KeyCode.Alpha1 && e.keyCode <= KeyCode.Alpha9) { pick = e.keyCode - KeyCode.Alpha1; e.Use(); }
+                else if (e.keyCode == KeyCode.Tab && cats.Count > 0) { wheelCat = cats[(cats.IndexOf(wheelCat) + 1) % cats.Count]; e.Use(); }
+                else if (e.keyCode == KeyCode.Escape) { wheelTarget = null; e.Use(); return; }
+            }
+            if (pick >= 0 && pick < items.Count && !items[pick].Locked)
+            {
+                StationSim.WheelOption o = items[pick];
+                if (o.Id == "order") { orderTarget = t; showOrders = true; wheelTarget = null; }
+                else
+                {
+                    string res = Sim.Interact(t, o.Id);
+                    if (!string.IsNullOrEmpty(res)) Toast(res);
+                    wheelTarget = null;
+                }
+                game.Sound.Click();
+            }
+            else if (pick >= 0 && pick < items.Count) { Toast("Закрыто: " + items[pick].Hint); game.Sound.Error(); }
+            if (e.type == EventType.MouseDown && e.button == 1) { wheelTarget = null; e.Use(); }
         }
 
         // ------------------------------------------------------------ panels
@@ -545,46 +647,6 @@ namespace Starforge
                 me.Backpack.Add(me.HeldItem);
                 me.Hands[me.ActiveHand] = null;
             }
-        }
-
-        void DrawOrders(StationSim sim)
-        {
-            CrewMember me = sim.Player;
-            Rect r = new Rect((W - 520) * 0.5f, 110, 520, Mathf.Min(H - 220, 520));
-            theme.Panel(r, "Приказы", UITheme.Gold);
-            Block(r);
-            float x = r.x + 12, y = r.y + 46;
-            if (orderTarget == null)
-            {
-                List<CrewMember> subs = sim.Crew.FindAll(c => !c.IsPlayer && !c.Dead && (me.Job.id == "captain" || c.Department == me.Department || (c.IsSilicon && me.Department == "robotics")));
-                GUI.Label(new Rect(x, y, 480, 20), "Выберите подчинённого:", theme.Dimmed);
-                y += 22;
-                foreach (CrewMember c in subs)
-                {
-                    if (y > r.yMax - 40) break;
-                    if (GUI.Button(new Rect(x, y, 496, 26), c.Name + "  " + UITheme.Colored(c.JobName + " · " + c.ActivityText, UITheme.Dim), theme.ButtonGhost)) orderTarget = c;
-                    y += 28;
-                }
-            }
-            else
-            {
-                GUI.Label(new Rect(x, y, 480, 20), "Приказ для <b>" + orderTarget.Name + "</b>:", theme.Label);
-                y += 26;
-                for (int i = 0; i < 3; i++)
-                {
-                    if (GUI.Button(new Rect(x, y, 240, 28), StationSim.OrderNames[i], theme.Button)) { sim.GiveOrder(me, orderTarget, i, null); showOrders = false; }
-                    y += 32;
-                }
-                GUI.Label(new Rect(x, y + 4, 480, 20), "Поручить задачу:", theme.Dimmed);
-                y += 26;
-                foreach (StationTask t in sim.Tasks)
-                {
-                    if (t.Done || !sim.CanDoTask(orderTarget, t) || y > r.yMax - 40) continue;
-                    if (GUI.Button(new Rect(x, y, 496, 26), StationSim.TaskName(t.Kind) + " — " + UITheme.Colored(t.Text, UITheme.Dim), theme.ButtonGhost)) { sim.GiveOrder(me, orderTarget, 3, t); showOrders = false; }
-                    y += 28;
-                }
-            }
-            if (GUI.Button(new Rect(r.xMax - 110, r.y + 8, 96, 24), "Закрыть", theme.Button)) showOrders = false;
         }
 
         void DrawDemand(StationSim sim)

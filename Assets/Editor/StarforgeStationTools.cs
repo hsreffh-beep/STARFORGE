@@ -509,6 +509,27 @@ public static class StarforgeStationTools
             Check(beaker.Units == 50f && mug.Units == 10f, "pouring moves one portion (10) from the beaker into the mug");
             Check(StationSim.ThrowRange(mug) > StationSim.ThrowRange(sim.SpawnItem("/obj/item/storage/toolbox/mechanical", p.Position)), "a mug flies further than a toolbox");
         }
+        // Command: go to a point, work priorities
+        CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");
+        if (worker != null)
+        {
+            sim.Rejuvenate(worker);
+            worker.ChangeOpinion(p, 60f);
+            Int2 dest = worker.Cell;
+            foreach (Int2 h in sim.Map.Hallway) if ((new Vector2(h.x, h.y) - worker.Position).magnitude > 5f && (new Vector2(h.x, h.y) - worker.Position).magnitude < 12f) { dest = h; break; }
+            int took = sim.Command(p, new List<CrewMember> { worker }, 2, dest);
+            Check(took == 1 && worker.Obj.Kind == ObjKind.GoTo, "command «go to»: the person heads for the point");
+            for (int i = 0; i < 200 && worker.Obj.Kind == ObjKind.GoTo; i++) sim.Tick(0.1f);
+            Check(worker.Obj.Kind == ObjKind.Wait && (worker.Position - new Vector2(dest.x + 0.5f, dest.y + 0.5f)).magnitude < 2f, "…arrives and holds position (" + worker.Obj.Kind + ")");
+            sim.Command(p, new List<CrewMember> { worker }, 9, p.Cell);
+            StationTask clean = new StationTask { Kind = TaskKind.Clean, Dept = "service", Cell = worker.Cell };
+            Check(!sim.CanDoTask(worker, clean), "by department a non-janitor does not clean");
+            StationSim.SetWorkPriority(worker, TaskKind.Clean, 1);
+            Check(sim.CanDoTask(worker, clean), "work priority 1 on cleaning: now they clean too (RimWorld work tab)");
+            StationSim.SetWorkPriority(worker, TaskKind.Clean, 0);
+            Check(!sim.CanDoTask(worker, clean), "work switched off: never");
+            StationSim.SetWorkPriority(worker, TaskKind.Clean, -1);
+        }
         // Console
         StationUI ui = UnityEngine.Object.FindObjectOfType<StationUI>();
         if (ui != null) Check(ui.RunCommand("heal me") != null && p.Damage == 0f, "console: heal me");

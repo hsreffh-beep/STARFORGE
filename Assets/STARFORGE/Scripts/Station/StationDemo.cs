@@ -235,6 +235,21 @@ namespace Starforge
                 yield return Shot("36_protolathe_working");
             }
             p.Position = home;
+            yield return Wait(0.5f);
+            CrewMember near = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && (c.Position - p.Position).magnitude < 12f) ?? sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+            if (near != null)
+            {
+                near.Position = p.Position + new Vector2(1f, 0f);
+                near.Obj = new Objective();
+                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                yield return Wait(0.6f);
+                yield return Shot("37_wheel");
+                game.UI.CloseWheel();
+                game.UI.DemoCommand(near);
+                yield return Wait(0.6f);
+                yield return Shot("38_command");
+                game.UI.DemoCommand(null);
+            }
         }
 
         IEnumerator Run()

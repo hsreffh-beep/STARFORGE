@@ -91,6 +91,10 @@ namespace Starforge
         public bool CanDoTask(CrewMember c, StationTask t)
         {
             if (c.IsPlayer || !c.CanAct || c.Cuffed) return false;
+            int wp = WorkPriority(c, t.Kind);
+            if (wp == 0) return false;
+            if (wp > 0 && !c.IsSilicon && t.Kind != TaskKind.Clean) return true;   // a set priority takes work of any department
+            if (wp > 0 && t.Kind == TaskKind.Clean) return true;
             string d = c.Department;
             if (c.IsSilicon) return (t.Kind == TaskKind.Clean) || (d == "engineering" && TaskFor(t, "engineering")) || (d == "medical" && t.Kind == TaskKind.Medical);
             if (t.Dept == "atmos") return d == "engineering";
@@ -127,7 +131,8 @@ namespace Starforge
             foreach (CrewMember c in Crew)
             {
                 if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Incident != null || c.Order != null) continue;
-                float d = (c.Position - p).sqrMagnitude * (1.5f - c.Traits.diligence);
+                int wp = WorkPriority(c, task.Kind);
+                float d = (c.Position - p).sqrMagnitude * (1.5f - c.Traits.diligence) * (wp > 0 ? 0.35f + wp * 0.2f : 1f);
                 if (d < bd) { bd = d; best = c; }
             }
             return best;
@@ -208,7 +213,7 @@ namespace Starforge
             foreach (StationTask t in Tasks)
             {
                 if (t.Done || (t.Assignee != null && t.Assignee != c && t.Assignee.Obj.Task == t) || !CanDoTask(c, t)) continue;
-                float s = t.Priority * 30f - ((c.Position - new Vector2(t.Cell.x, t.Cell.y)).magnitude) * 0.5f + c.Traits.diligence * 20f;
+                float s = t.Priority * 30f - ((c.Position - new Vector2(t.Cell.x, t.Cell.y)).magnitude) * 0.5f + c.Traits.diligence * 20f + PriorityBonus(c, t.Kind);
                 if (s > bs) { bs = s; best = t; }
             }
             if (best != null && (best.Priority >= 2 || Random01 < 0.4f + c.Traits.diligence * 0.5f)) { Assign(c, best, null); return; }
@@ -330,6 +335,9 @@ namespace Starforge
                     return;
                 case ObjKind.Follow:
                     TickFollow(c, o, dt);
+                    return;
+                case ObjKind.GoTo:
+                    TickGoTo(c, o, dt);
                     return;
                 case ObjKind.Wait:
                     c.Velocity = Vector2.zero;

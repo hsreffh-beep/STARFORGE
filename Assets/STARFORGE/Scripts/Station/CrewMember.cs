@@ -149,6 +149,7 @@ namespace Starforge
         public float ParryTimer, ParryCooldown, JumpAnim, PointCooldown;
         public float CuffAnim;               // the cuffs snapping shut (seconds left), also when they come off
         public bool CuffAnimOff, WasCuffed;
+        public int[] WorkPriority;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
