@@ -21,6 +21,9 @@ namespace Starforge
                 case "r_arm": return "правую руку";
                 case "l_leg": return "левую ногу";
                 case "r_leg": return "правую ногу";
+                case "eyes": return "глаза";
+                case "mouth": return "рот";
+                case "groin": return "пах";
                 default: return "грудь";
             }
         }

@@ -1,0 +1,3832 @@
+{
+ "surgeries": [
+  {
+   "id": "advanced/bioware/ligament_hook",
+   "name": "Ligament Hook",
+   "desc": "",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "reshape_ligaments",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/bioware/ligament_reinforcement",
+   "name": "Ligament Reinforcement",
+   "desc": "",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "reinforce_ligaments",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/bioware/muscled_veins",
+   "name": "Vein Muscle Membrane",
+   "desc": "Хирургическая процедура, при которой кровеносным сосудам добавляется мышечная оболочка, позволяющая им перекачивать кровь без участия сердца.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "muscled_veins",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/bioware/nerve_grounding",
+   "name": "Nerve Grounding",
+   "desc": "Хирургическая процедура, при которой нервы пациента действуют как заземляющие стержни, защищая их от поражения электрическим током.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "ground_nerves",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/bioware/nerve_splicing",
+   "name": "Nerve Splicing",
+   "desc": "Хирургическая процедура, которая сращивает нервы пациента, делая их более устойчивыми к оглушению.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "splice_nerves",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/bioware/vein_threading",
+   "name": "Vein Threading",
+   "desc": "Хирургическая процедура, которая значительно уменьшает количество крови, теряемой в случае травмы.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "incise",
+    "thread_veins",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/brainwashing",
+   "name": "Brainwashing",
+   "desc": "Хирургическая процедура, которая непосредственно внедряет директиву в мозг пациента, делая ее абсолютным приоритетом. Ее можно устранить с помощью имплантата mindshield.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "brainwash",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "alien_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/lobotomy",
+   "name": "Lobotomy",
+   "desc": "Инвазивная хирургическая процедура, которая гарантирует устранение практически всех травм головного мозга. Может нанести поддающуюся восстановлению травму головного мозга.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "lobotomize",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "adv_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "advanced/necrotic_revival",
+   "name": "Necrotic Revival",
+   "desc": "Экспериментальная хирургическая процедура, которая стимулирует рост опухоли Romerol внутри мозга пациента. Требуется порошок зомби или резадон.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "bionecrosis",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "alien_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/pacify",
+   "name": "Pacification",
+   "desc": "Хирургическая процедура, которая навсегда подавляет центр агрессии в мозге, лишая пациента желания причинять прямой вред.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "pacify",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/revival",
+   "name": "Revival",
+   "desc": "Экспериментальная хирургическая процедура, которая включает в себя реконструкцию и реактивацию мозга пациента даже спустя долгое время после смерти. Организм должен оставаться в состоянии поддерживать",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "incise",
+    "revive",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "alien_bio",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "advanced/robot_brainwashing",
+   "name": "Reprogramming",
+   "desc": "Хирургическая процедура, при которой директивы жестко встраиваются в логические программы пациента, что делает их абсолютным приоритетом. Их можно удалить с помощью имплантата mindshield.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "prepare_electronics",
+    "reprogram",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": true,
+   "node": "alien_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "advanced/toxichealing",
+   "name": "Body Rejuvenation",
+   "desc": "Хирургическая процедура, которая помогает справиться с кислородным голоданием и лечит части тела, поврежденные из-за токсичных соединений. Работает как с трупами, так и с живыми.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "incise",
+    "retract_skin",
+    "toxichealing",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "adv_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "advanced/viral_bonding",
+   "name": "Viral Bonding",
+   "desc": "Хирургическая процедура, которая устанавливает симбиотические отношения между вирусом и его носителем. Пациенту необходимо ввести спейсациллин, вирусную пищу и формальдегид.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "viral_bond",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "amputation",
+   "name": "Amputation",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "sever_limb"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "l_leg",
+    "r_leg",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "amputation/robotic",
+   "name": "Robotic Amputation",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "mechanic_unwrench",
+    "pry_off_plating",
+    "prepare_electronics",
+    "cut_wires",
+    "detach_limb"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "l_leg",
+    "r_leg",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "augmentation",
+   "name": "Augmentation",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "replace_limb"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "augmentation/synth",
+   "name": "Augmentation",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "pry_off_plating",
+    "cut_wires",
+    "prepare_electronics",
+    "replace_limb"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "blood_filter",
+   "name": "Filter blood",
+   "desc": "Процедура, направленная на очистку крови пациента от посторонних веществ.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "filter_blood",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "brain_surgery",
+   "name": "Brain surgery",
+   "desc": "Хирургическая процедура, направленная на устранение повреждений или незначительных травм мозга пациента.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "fix_brain",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "cardioversion",
+   "name": "Emergency Cardioversion Induction",
+   "desc": "Хирургическая шоковая процедура, используемая для экстренного запуска сердца. Способна запустить, даже сердце пораженное некрозом. Разряд электричества так-же стимулирует мозг, заставляя его заработат",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "incise_heart",
+    "ventricular_electrotherapy",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "cavity_implant",
+   "name": "Имплантировать Предмет в Тело",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "incise",
+    "handle_cavity",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "coronary_bypass",
+   "name": "Coronary Bypass",
+   "desc": "Хирургическая процедура, при которой создаётся обходной путь для восстановления кровотока в артериях сердца. Способна исправить некроз, но необратимо изменяет сосуды сердца, не позволяя провести проце",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "incise_heart",
+    "coronary_bypass",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "debride",
+   "name": "Debride infected flesh",
+   "desc": "Хирургическая процедура, при которой удаляются инфицированные или обоженные ткани.",
+   "steps": [
+    "debride",
+    "dress"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "debride/biomech",
+   "name": "Debride infected synthetic flesh",
+   "desc": "Хирургическая процедура, при которой удаляются инфицированные или обоженные ткани.",
+   "steps": [
+    "debride",
+    "dress"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "dental_implant",
+   "name": "Имплантировать Таблетку в Зубы",
+   "desc": "surgery description",
+   "steps": [
+    "drill",
+    "insert_pill"
+   ],
+   "zones": [
+    "mouth"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "embalming",
+   "name": "Embalming",
+   "desc": "Хирургическая процедура, которая предотвращает выделение миазмов из трупа.",
+   "steps": [
+    "incise",
+    "embalming",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "embedded_removal",
+   "name": "Удаление застрявших объектов",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "remove_object"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "embedded_removal/robot",
+   "name": "Удаление застрявших объектов",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "remove_object"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "emergency_reboot",
+   "name": "Emergency Reboot",
+   "desc": "A surgery forcing the posibrain of a robot to begin it's reboot procedure, if their body can sustain its operation.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "force_reboot",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "eye_surgery",
+   "name": "Eye surgery",
+   "desc": "Хирургическая процедура, направленная на восстановление повреждений или коррекцию глаз пациента.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "fix_eyes",
+    "close"
+   ],
+   "zones": [
+    "eyes"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "gastrectomy",
+   "name": "Gastrectomy",
+   "desc": "Хирургическая процедура, для удаления доли пораженного некрозом желудка и дальнейшего заживления. Повторное проведение процедуры невозможно из-за значительного уменьшения доли желудка.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "gastrectomy",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "graft_synthtissue",
+   "name": "Graft synthtissue",
+   "desc": "Хирургическая процедура, по трансплантации синтетической ткани (Synthtissue). Восстанавливает внутренние органы пациента. При чистоте ткани более 80%, способна исцелить даже органы полностью пораженны",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "incise",
+    "graft_synthtissue",
+    "close"
+   ],
+   "zones": [
+    "chest",
+    "groin",
+    "eyes"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/brute/basic",
+   "name": "Tend Wounds (Bruises, Basic)",
+   "desc": "Хирургическая процедура, которая обеспечивает базовое лечение травмированных тканей пациента. При серьезных повреждениях заживление идет немного быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/brute/basic",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "healing/brute/upgraded",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/brute/upgraded",
+   "name": "Tend Wounds (Bruises, Adv.)",
+   "desc": "Хирургическая процедура, которая обеспечивает эффективное лечение травмированных тканей пациента. При серьезных повреждениях заживление происходит быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/brute/upgraded",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "imp_wt_surgery",
+   "replaced": "healing/brute/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/brute/upgraded/femto",
+   "name": "Tend Wounds (Bruises, Exp.)",
+   "desc": "Хирургическая процедура, которая обеспечивает экспериментальное лечение травмированных тканей пациента. При серьезных повреждениях заживление происходит значительно быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/brute/upgraded/femto",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "adv_surgery",
+   "replaced": "healing/combo/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/burn/basic",
+   "name": "Tend Wounds (Burn, Basic)",
+   "desc": "Хирургическая процедура, которая обеспечивает базовое лечение обожженных тканей пациента. При серьезных травмах заживление идет немного быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/burn/basic",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "healing/burn/upgraded",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/burn/upgraded",
+   "name": "Tend Wounds (Burn, Adv.)",
+   "desc": "Хирургическая процедура, которая обеспечивает эффективное обожженных тканей тканей пациента. При серьезных травмах заживление происходит быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/burn/upgraded",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "imp_wt_surgery",
+   "replaced": "healing/burn/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/burn/upgraded/femto",
+   "name": "Tend Wounds (Burn, Exp.)",
+   "desc": "Хирургическая процедура, которая обеспечивает экспериментальное обожженных тканей тканей пациента. При серьезных травмах заживление происходит значительно быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/burn/upgraded/femto",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "",
+   "replaced": "healing/combo/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/combo",
+   "name": "Tend Wounds (Mixture, Basic)",
+   "desc": "Хирургическая процедура, которая обеспечивает базовое лечение травмированных и обожженных тканей пациента. При серьезных травмах заживление идет немного быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/combo",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "adv_surgery",
+   "replaced": "healing/combo/upgraded",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/combo/upgraded",
+   "name": "Tend Wounds (Mixture, Adv.)",
+   "desc": "Хирургическая процедура, которая обеспечивает эффективное лечение травмированных и обожженных тканей пациента. При серьезных травмах заживление идет немного быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/combo/upgraded",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "healing/combo/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "healing/combo/upgraded/femto",
+   "name": "Tend Wounds (Mixture, Exp.)",
+   "desc": "Хирургическая процедура, которая обеспечивает экспериментальное лечение травмированных и обожженных тканей пациента. При серьезных травмах заживление идет немного быстрее.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "incise",
+    "clamp_bleeders",
+    "heal/combo/upgraded/femto",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": true,
+   "node": "alien_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "hepatectomy",
+   "name": "Hepatectomy",
+   "desc": "Хирургическая процедура, для удаления доли пораженной некрозом печени и дальнейшего заживления. Повторное проведение процедуры невозможно из-за значительного уменьшения доли печени.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "hepatectomy",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "implant_removal",
+   "name": "Implant removal",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "extract_implant",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "implant_removal/mechanic",
+   "name": "implant removal",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "extract_implant",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "lipoplasty",
+   "name": "Lipoplasty",
+   "desc": "Хирургическая процедура, при которой удаляются избыточные жировые отложения для восстановления нормальной формы тела.",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "cut_fat",
+    "remove_fat",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "lobectomy",
+   "name": "Lobectomy",
+   "desc": "Хирургическая процедура, для удаления доли пораженного некрозом лёгкого и дальнейшего заживления. Повторное проведение процедуры невозможно из-за значительного уменьшения доли легких.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "lobectomy",
+    "close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "organ_extraction",
+   "name": "Experimental organ replacement",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "incise",
+    "extract_organ",
+    "gland_insert"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "organ_extraction/mechanic",
+   "name": "Prosthesis experimental organ replacement",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "prepare_electronics",
+    "extract_organ",
+    "gland_insert"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "organ_manipulation",
+   "name": "Organ manipulation",
+   "desc": "Хирургическая процедура, выполняемая для имплантации, извлечения или лечения внутренних органов пациента.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "saw",
+    "clamp_bleeders",
+    "incise",
+    "manipulate_organs",
+    "close"
+   ],
+   "zones": [
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "organ_manipulation/mechanic",
+   "name": "Prosthesis organ manipulation",
+   "desc": "Хирургическая процедура, выполняемая для имплантации, извлечения или лечения внутренних органов пациента.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "prepare_electronics",
+    "manipulate_organs",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "organ_manipulation/mechanic/soft",
+   "name": "Prosthesis organ manipulation",
+   "desc": "Хирургическая процедура, выполняемая для имплантации, извлечения или лечения внутренних органов пациента.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "prepare_electronics",
+    "manipulate_organs",
+    "mechanic_close"
+   ],
+   "zones": [
+    "groin",
+    "eyes",
+    "mouth",
+    "l_arm",
+    "r_arm"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "organ_manipulation/soft",
+   "name": "Organ manipulation",
+   "desc": "Хирургическая процедура, выполняемая для имплантации, извлечения или лечения внутренних органов пациента.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "manipulate_organs",
+    "close"
+   ],
+   "zones": [
+    "groin",
+    "eyes",
+    "mouth",
+    "l_arm",
+    "r_arm"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": true,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "plastic_surgery",
+   "name": "Plastic surgery",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "reshape_face",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "prosthetic_replacement",
+   "name": "Prosthetic replacement",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "add_prosthetic"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "l_leg",
+    "r_leg",
+    "head"
+   ],
+   "bodypart": false,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "purge_corruption",
+   "name": "Purge corruption",
+   "desc": "A highly complex and time-consuming surgery used to purge any corruption currently present in a robot. Will knock out the patient for an amount of time proportional to corruption purged. It also remov",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "saw",
+    "clamp_bleeders",
+    "incise",
+    "clamp_bleeders",
+    "override_safeties",
+    "remove_corruption",
+    "close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "purge_corruption/robotic",
+   "name": "Purge corruption",
+   "desc": "A highly complex and time-consuming surgery used to purge any corruption currently present in a robot. Will knock out the patient for an amount of time proportional to corruption purged. It also remov",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "cut_wires",
+    "prepare_electronics",
+    "override_safeties",
+    "remove_corruption",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_bone_compound",
+   "name": "Repair Compound Fracture",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "clamp_bleeders",
+    "retract_skin",
+    "reset_compound_fracture",
+    "repair_bone_compound",
+    "close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_bone_compound/biomech",
+   "name": "Repair Compound Fracture",
+   "desc": "surgery description",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "pry_off_plating",
+    "reset_compound_fracture",
+    "repair_bone_compound",
+    "add_plating",
+    "mechanic_close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_bone_hairline",
+   "name": "Repair bone fracture (hairline)",
+   "desc": "Хирургическая процедура, позволяющая восстановить целостность кости при наличии тонкой трещины или надлома.",
+   "steps": [
+    "incise",
+    "repair_bone_hairline",
+    "close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_bone_hairline/biomech",
+   "name": "Repair bone fracture (hairline)",
+   "desc": "Хирургическая процедура, позволяющая восстановить целостность кости при наличии тонкой трещины или надлома.",
+   "steps": [
+    "mechanic_open",
+    "repair_bone_hairline",
+    "mechanic_close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_puncture",
+   "name": "Repair puncture",
+   "desc": "Хирургическая процедура, позволяющая устранить прокольные повреждения тканей и восстановить их целостность.",
+   "steps": [
+    "incise",
+    "repair_innards",
+    "seal_veins",
+    "close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "repair_puncture/biomech",
+   "name": "Repair puncture",
+   "desc": "Хирургическая процедура, позволяющая устранить прокольные повреждения тканей и восстановить их целостность.",
+   "steps": [
+    "mechanic_open",
+    "repair_innards",
+    "seal_veins",
+    "mechanic_close"
+   ],
+   "zones": [
+    "r_arm",
+    "l_arm",
+    "r_leg",
+    "l_leg",
+    "chest",
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "robot_brain_surgery",
+   "name": "Reset posibrain logic (Brain surgery)",
+   "desc": "A surgical procedure that restores the default behavior logic and personality matrix of an IPC posibrain.",
+   "steps": [
+    "mechanic_open",
+    "mechanic_unwrench",
+    "pry_off_plating",
+    "prepare_electronics",
+    "fix_robot_brain",
+    "mechanic_close"
+   ],
+   "zones": [
+    "head"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "robot_healing/basic",
+   "name": "Repair Robotic Limbs (Basic)",
+   "desc": "A surgical procedure that provides basic repairs and maintenance to a patient's robotic limbs. Heals slightly more when the patient is severely injured.",
+   "steps": [
+    "mechanic_open",
+    "pry_off_plating",
+    "cut_wires",
+    "robot_heal/basic",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "robot_healing/upgraded",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "robot_healing/upgraded",
+   "name": "Repair Robotic Limbs (Adv.)",
+   "desc": "A surgical procedure that provides advanced repairs and maintenance to a patient's robotic limbs. Heals more when the patient is severely injured.",
+   "steps": [
+    "mechanic_open",
+    "pry_off_plating",
+    "cut_wires",
+    "robot_heal/upgraded",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": true,
+   "node": "adv_surgery",
+   "replaced": "robot_healing/upgraded/femto",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "robot_healing/upgraded/femto",
+   "name": "Repair Robotic Limbs (Exp.)",
+   "desc": "A surgical procedure that provides experimental repairs and maintenance to a patient's robotic limbs. Heals considerably more when the patient is severely injured.",
+   "steps": [
+    "mechanic_open",
+    "pry_off_plating",
+    "cut_wires",
+    "robot_heal/upgraded/femto",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": true,
+   "node": "exp_surgery",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "robot_purge_reagents",
+   "name": "Emergency Reagents Disposal",
+   "desc": "Операция по удалению всех реагентов в системе робота на случай загрязнения инородными субстанциями.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "mechanic_unwrench",
+    "prepare_electronics",
+    "override_safeties",
+    "unscrew_liver_hatch",
+    "eject_reagents",
+    "mechanic_wrench",
+    "mechanic_close"
+   ],
+   "zones": [
+    "chest"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
+   "id": "sew_up_the_mouth",
+   "name": "Зашить Рот",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "incise",
+    "sew_up_the_mouth",
+    "close"
+   ],
+   "zones": [
+    "mouth"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "tattoo_removal",
+   "name": "Удаление татуировки",
+   "desc": "Хирургическая процедура по удалению татуировок с кожи.",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "remove_tattoo",
+    "close"
+   ],
+   "zones": [
+    "head",
+    "mouth",
+    "chest",
+    "groin",
+    "l_arm",
+    "r_arm",
+    "l_leg",
+    "r_leg"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": false
+  },
+  {
+   "id": "unsew_up_the_mouth",
+   "name": "Расшить Рот",
+   "desc": "surgery description",
+   "steps": [
+    "incise",
+    "retract_skin",
+    "clamp_bleeders",
+    "unsew_up_the_mouth",
+    "close"
+   ],
+   "zones": [
+    "mouth"
+   ],
+   "bodypart": true,
+   "robotic": false,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  }
+ ],
+ "steps": [
+  {
+   "id": "add_plating",
+   "name": "Добавить дополнительные панели",
+   "tools": [
+    {
+     "key": "/obj/item/stack/sheet/metal",
+     "pct": 100.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "add_prosthetic",
+   "name": "Добавить Конечность",
+   "tools": [
+    {
+     "key": "/obj/item/bodypart",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/organ_storage",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/chainsaw",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/synthetic_arm_blade",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "bionecrosis",
+   "name": "Запустить Бионекроз",
+   "tools": [
+    {
+     "key": "/obj/item/reagent_containers/syringe",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 30.0
+    }
+   ],
+   "time": 50.0,
+   "repeatable": false,
+   "chems": [
+    "/datum/reagent/toxin/zombiepowder",
+    "/datum/reagent/medicine/rezadone"
+   ],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "brainwash",
+   "name": "Промыть Мозги",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 85.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item/stack/packageWrap",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 15.0
+    }
+   ],
+   "time": 200.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "clamp_bleeders",
+   "name": "Остановить Кровотечение",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 60.0
+    },
+    {
+     "key": "/obj/item/stack/packageWrap",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 15.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "close",
+   "name": "Прижечь Разрез",
+   "tools": [
+    {
+     "key": "cautery",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/gun/energy/laser",
+     "pct": 90.0
+    },
+    {
+     "key": "welder",
+     "pct": 70.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "coronary_bypass",
+   "name": "Произвести Коронарное Шунтирование",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/stack/packageWrap",
+     "pct": 25.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 15.0
+    }
+   ],
+   "time": 90.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "cut_fat",
+   "name": "Вырезать Избыток Жира",
+   "tools": [
+    {
+     "key": "saw",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/hatchet",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife/butcher",
+     "pct": 25.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "cut_wires",
+   "name": "Обрезать Провода",
+   "tools": [
+    {
+     "key": "wirecutter",
+     "pct": 100.0
+    },
+    {
+     "key": "scalpel",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "debride",
+   "name": "Удалить Заражённую Плоть",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 85.0
+    },
+    {
+     "key": "saw",
+     "pct": 60.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 40.0
+    }
+   ],
+   "time": 30.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "detach_limb",
+   "name": "Отцепить конечность рукой",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "dress",
+   "name": "Перевязать Повреждённую Область",
+   "tools": [
+    {
+     "key": "/obj/item/stack/medical/gauze",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/surgical",
+     "pct": 100.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "drill",
+   "name": "Просверлить Кость",
+   "tools": [
+    {
+     "key": "drill",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/screwdriver/power",
+     "pct": 80.0
+    },
+    {
+     "key": "/obj/item/pickaxe/drill",
+     "pct": 60.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 20.0
+    }
+   ],
+   "time": 30.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "eject_reagents",
+   "name": "Открыть люк сброса реагентов",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 95.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 25.0
+    },
+    {
+     "key": "crowbar",
+     "pct": 25.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "embalming",
+   "name": "Бальмазировать Тело",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 35.0
+    }
+   ],
+   "time": 10.0,
+   "repeatable": false,
+   "chems": [
+    "/datum/reagent/space_cleaner/sterilizine",
+    "/datum/reagent/drying_agent"
+   ],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "extract_implant",
+   "name": "Изъять Импланты",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "crowbar",
+     "pct": 65.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "extract_organ",
+   "name": "Удалить сердце",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "filter_blood",
+   "name": "Фильтруйте кровь",
+   "tools": [
+    {
+     "key": "bloodfilter",
+     "pct": 95.0
+    }
+   ],
+   "time": 10.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "fix_brain",
+   "name": "Восстановить Мозг",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 85.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 15.0
+    }
+   ],
+   "time": 120.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "fix_eyes",
+   "name": "Исправить Глаза",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 25.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "fix_robot_brain",
+   "name": "Отремонтировать Пози-Мозг",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 100.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 35.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 15.0
+    }
+   ],
+   "time": 120.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "force_reboot",
+   "name": "Инициировать Перезагрузку Системы",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/borg/upgrade/restart",
+     "pct": 100.0
+    }
+   ],
+   "time": 100.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "gastrectomy",
+   "name": "Удалить часть желудка",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 35.0
+    }
+   ],
+   "time": 90.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "gland_insert",
+   "name": "Вставить Гланду",
+   "tools": [
+    {
+     "key": "/obj/item/organ/heart/gland",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "graft_synthtissue",
+   "name": "Трансплантировать Синтетическую Ткань",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 15.0
+    }
+   ],
+   "time": 75.0,
+   "repeatable": true,
+   "chems": [
+    "/datum/reagent/synthtissue"
+   ],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "ground_nerves",
+   "name": "Заземлить нервы",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 155.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "handle_cavity",
+   "name": "Имплантировать Предмет",
+   "tools": [
+    {
+     "key": "/obj/item",
+     "pct": 100.0
+    },
+    {
+     "key": "hand",
+     "pct": 100.0
+    },
+    {
+     "key": "any",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "heal/brute/basic",
+   "name": "tend bruises",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 0.0,
+   "bonus": 15.0
+  },
+  {
+   "id": "heal/brute/upgraded",
+   "name": "Лечить Повреждения",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 0.0,
+   "bonus": 10.0
+  },
+  {
+   "id": "heal/brute/upgraded/femto",
+   "name": "Лечить Повреждения",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 0.0,
+   "bonus": 5.0
+  },
+  {
+   "id": "heal/burn/basic",
+   "name": "tend burn wounds",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 10.0,
+   "bonus": 15.0
+  },
+  {
+   "id": "heal/burn/upgraded",
+   "name": "Лечить Повреждения",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 10.0,
+   "bonus": 10.0
+  },
+  {
+   "id": "heal/burn/upgraded/femto",
+   "name": "Лечить Повреждения",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 10.0,
+   "bonus": 5.0
+  },
+  {
+   "id": "heal/combo",
+   "name": "tend physical wounds",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 6.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 6.0,
+   "burn": 6.0,
+   "bonus": 15.0
+  },
+  {
+   "id": "heal/combo/upgraded",
+   "name": "tend physical wounds",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 6.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 6.0,
+   "burn": 6.0,
+   "bonus": 10.0
+  },
+  {
+   "id": "heal/combo/upgraded/femto",
+   "name": "tend physical wounds",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 55.0
+    }
+   ],
+   "time": 6.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 3.0,
+   "burn": 3.0,
+   "bonus": 2.5
+  },
+  {
+   "id": "hepatectomy",
+   "name": "Удалить часть печени",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 35.0
+    }
+   ],
+   "time": 90.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "incise",
+   "name": "Сделать Надрез",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 16.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "incise_heart",
+   "name": "Разрезать Сердце",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 90.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 25.0
+    }
+   ],
+   "time": 16.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "insert_pill",
+   "name": "Имплантировать Таблетку",
+   "tools": [
+    {
+     "key": "/obj/item/reagent_containers/pill",
+     "pct": 100.0
+    }
+   ],
+   "time": 16.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "lobectomy",
+   "name": "Удалить Поврежденный Узел Лёгкого",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 35.0
+    }
+   ],
+   "time": 90.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "lobotomize",
+   "name": "Провести Лоботомию",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 85.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 55.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 25.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 20.0
+    }
+   ],
+   "time": 100.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "manipulate_organs",
+   "name": "Манипулировать с Органами",
+   "tools": [
+    {
+     "key": "/obj/item/organ",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/organ_storage",
+     "pct": 100.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "mechanic_close",
+   "name": "Прикрутить Винты",
+   "tools": [
+    {
+     "key": "screwdriver",
+     "pct": 100.0
+    },
+    {
+     "key": "scalpell",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "mechanic_open",
+   "name": "Открутить Винты",
+   "tools": [
+    {
+     "key": "screwdriver",
+     "pct": 100.0
+    },
+    {
+     "key": "scalpel",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "mechanic_unwrench",
+   "name": "Выкрутить Болты",
+   "tools": [
+    {
+     "key": "wrench",
+     "pct": 100.0
+    },
+    {
+     "key": "retractor",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "mechanic_wrench",
+   "name": "Прикрутить Болты",
+   "tools": [
+    {
+     "key": "wrench",
+     "pct": 100.0
+    },
+    {
+     "key": "retractor",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "muscled_veins",
+   "name": "Сформировать мышцы вокруг сосудов",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 125.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "open_hatch",
+   "name": "Открыть люк",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 10.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "override_safeties",
+   "name": "Отменить Встроенные Защиты",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 100.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 20.0
+    }
+   ],
+   "time": 50.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "pacify",
+   "name": "Провести Пацификацию",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 15.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "prepare_electronics",
+   "name": "Подготовить Электронику",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 100.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "pry_off_plating",
+   "name": "Снять Панель",
+   "tools": [
+    {
+     "key": "crowbar",
+     "pct": 100.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 10.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "reinforce_ligaments",
+   "name": "Укрепить связки",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 125.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "remove_corruption",
+   "name": "Запустить Очистку Системы",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 95.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 10.0
+    }
+   ],
+   "time": 80.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "remove_fat",
+   "name": "Изъять Избыток Жира",
+   "tools": [
+    {
+     "key": "retractor",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 45.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 35.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "remove_object",
+   "name": "Удалить застрявшие объекты",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "remove_tattoo",
+   "name": "Удалить татуировку",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 65.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 40.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "repair_bone_compound",
+   "name": "Восстановить Сломанную Кость",
+   "tools": [
+    {
+     "key": "/obj/item/stack/medical/bone_gel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/surgical",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/super",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape",
+     "pct": 30.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "repair_bone_hairline",
+   "name": "Восстановить Сломанную Кость",
+   "tools": [
+    {
+     "key": "/obj/item/bonesetter",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/medical/bone_gel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/surgical",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/super",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape",
+     "pct": 30.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "repair_innards",
+   "name": "Выровнять Кровеносные Сосуды",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "scalpel",
+     "pct": 85.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 40.0
+    }
+   ],
+   "time": 10.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "replace_limb",
+   "name": "Заменить Конечность",
+   "tools": [
+    {
+     "key": "/obj/item/bodypart",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/organ_storage",
+     "pct": 100.0
+    }
+   ],
+   "time": 32.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "reprogram",
+   "name": "Перепрограммировать",
+   "tools": [
+    {
+     "key": "multitool",
+     "pct": 85.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 50.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/stack/packageWrap",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 15.0
+    },
+    {
+     "key": "/obj/item/card/emag",
+     "pct": 100.0
+    }
+   ],
+   "time": 200.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "reset_compound_fracture",
+   "name": "Восстановить Положение Кости",
+   "tools": [
+    {
+     "key": "/obj/item/bonesetter",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/surgical",
+     "pct": 60.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape/super",
+     "pct": 40.0
+    },
+    {
+     "key": "/obj/item/stack/sticky_tape",
+     "pct": 20.0
+    }
+   ],
+   "time": 40.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "reshape_face",
+   "name": "Изменение Формы Лица",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 50.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 35.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "reshape_ligaments",
+   "name": "Изменить форму связок",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 125.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "retract_skin",
+   "name": "Раскрыть Разрез",
+   "tools": [
+    {
+     "key": "retractor",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 45.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 35.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "revive",
+   "name": "Провести Электрическую Стимуляцию Мозга",
+   "tools": [
+    {
+     "key": "/obj/item/shockpaddles",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/abductor/gizmo",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/rod_of_asclepius",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/baton",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/organ/cyberimp/arm/baton",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/organ/cyberimp/arm/gun/taser",
+     "pct": 60.0
+    },
+    {
+     "key": "/obj/item/gun/energy/e_gun/advtaser",
+     "pct": 60.0
+    },
+    {
+     "key": "/obj/item/gun/energy/taser",
+     "pct": 60.0
+    }
+   ],
+   "time": 120.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "robot_heal/basic",
+   "name": "Починить повреждения",
+   "tools": [
+    {
+     "key": "welder",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 100.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 10.0,
+   "bonus": 15.0
+  },
+  {
+   "id": "robot_heal/upgraded",
+   "name": "Отремонтировать",
+   "tools": [
+    {
+     "key": "welder",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 100.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 10.0,
+   "bonus": 10.0
+  },
+  {
+   "id": "robot_heal/upgraded/femto",
+   "name": "Отремонтировать",
+   "tools": [
+    {
+     "key": "welder",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/stack/cable_coil",
+     "pct": 100.0
+    }
+   ],
+   "time": 15.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 10.0,
+   "burn": 10.0,
+   "bonus": 5.0
+  },
+  {
+   "id": "saw",
+   "name": "Разрезать Кость",
+   "tools": [
+    {
+     "key": "saw",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/arm_blade",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/fireaxe",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item/hatchet",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife/butcher",
+     "pct": 25.0
+    }
+   ],
+   "time": 54.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "seal_veins",
+   "name": "Прижечь Вены",
+   "tools": [
+    {
+     "key": "cautery",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/gun/energy/laser",
+     "pct": 90.0
+    },
+    {
+     "key": "welder",
+     "pct": 70.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 10.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "sever_limb",
+   "name": "Отделить Конечность",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "saw",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword/cyborg/saw",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/arm_blade",
+     "pct": 80.0
+    },
+    {
+     "key": "/obj/item/chainsaw",
+     "pct": 80.0
+    },
+    {
+     "key": "/obj/item/mounted_chainsaw",
+     "pct": 80.0
+    },
+    {
+     "key": "/obj/item/fireaxe",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item/hatchet",
+     "pct": 40.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife/butcher",
+     "pct": 25.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "sew_up_the_mouth",
+   "name": "Зашить или Прижечь Рот",
+   "tools": [
+    {
+     "key": "cautery",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/gun/energy/laser",
+     "pct": 90.0
+    },
+    {
+     "key": "/obj/item/stack/medical/suture",
+     "pct": 85.0
+    },
+    {
+     "key": "welder",
+     "pct": 70.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "splice_nerves",
+   "name": "Срастить нервы",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 155.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "thread_veins",
+   "name": "Сделать сетку на венах",
+   "tools": [
+    {
+     "key": "hand",
+     "pct": 100.0
+    }
+   ],
+   "time": 125.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "toxichealing",
+   "name": "Изъять Токсичную Субстанцию и Плоть",
+   "tools": [
+    {
+     "key": "hemostat",
+     "pct": 100.0
+    },
+    {
+     "key": "screwdriver",
+     "pct": 35.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 15.0
+    }
+   ],
+   "time": 25.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "unscrew_liver_hatch",
+   "name": "Открутить клапан процессора реагентов",
+   "tools": [
+    {
+     "key": "screwdriver",
+     "pct": 95.0
+    },
+    {
+     "key": "hemostat",
+     "pct": 35.0
+    },
+    {
+     "key": "wirecutter",
+     "pct": 30.0
+    },
+    {
+     "key": "/obj/item/pen",
+     "pct": 15.0
+    }
+   ],
+   "time": 25.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "unsew_up_the_mouth",
+   "name": "Расшить Рот",
+   "tools": [
+    {
+     "key": "scalpel",
+     "pct": 100.0
+    },
+    {
+     "key": "/obj/item/melee/transforming/energy/sword",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/kitchen/knife",
+     "pct": 65.0
+    },
+    {
+     "key": "/obj/item/shard",
+     "pct": 45.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 24.0,
+   "repeatable": false,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "ventricular_electrotherapy",
+   "name": "Желудочковая Электротерапия",
+   "tools": [
+    {
+     "key": "/obj/item/shockpaddles",
+     "pct": 90.0
+    },
+    {
+     "key": "/obj/item/defibrillator",
+     "pct": 75.0
+    },
+    {
+     "key": "/obj/item/inducer",
+     "pct": 55.0
+    },
+    {
+     "key": "/obj/item/stock_parts/cell",
+     "pct": 25.0
+    }
+   ],
+   "time": 50.0,
+   "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "viral_bond",
+   "name": "Закрепить Вирусную Связь",
+   "tools": [
+    {
+     "key": "cautery",
+     "pct": 100.0
+    },
+    {
+     "key": "welder",
+     "pct": 50.0
+    },
+    {
+     "key": "/obj/item",
+     "pct": 30.0
+    }
+   ],
+   "time": 100.0,
+   "repeatable": false,
+   "chems": [
+    "/datum/reagent/medicine/spaceacillin",
+    "/datum/reagent/consumable/virus_food",
+    "/datum/reagent/toxin/formaldehyde"
+   ],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  }
+ ]
+}

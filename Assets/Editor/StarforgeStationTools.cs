@@ -671,6 +671,89 @@ public static class StarforgeStationTools
             hurt.Brute = 60f;
             Check(none == 0f && Mathf.Abs(StationSim.DamageSlowdown(hurt) - 0.8f) < 0.001f, "damage slowdown as in BM: 30 brute → 0, 60 brute → " + StationSim.DamageSlowdown(hurt).ToString("0.00"));
         }
+        // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
+        {
+            SurgeryDef suTend = Surgeries.Get("healing/brute/basic");
+            SurgeryStepDef suHeal = Surgeries.Step("heal/brute/basic");
+            Check(Surgeries.All.Length >= 60 && Surgeries.Ported.Count >= 35 && suTend != null && string.Join(" ", suTend.steps) == "incise retract_skin incise clamp_bleeders heal/brute/basic close"
+                  && suHeal != null && suHeal.brute == 10f && suHeal.bonus == 15f && StationSim.ToolPercent(Surgeries.Step("incise"), sim.SpawnItem(sim.Content.Item("/obj/item/scalpel"), p.Position, true)) == 100f,
+                  "BM surgery data: " + Surgeries.All.Length + " operations (" + Surgeries.Ported.Count + " ported), tend bruises = incise, retract, incise, clamp, heal 10 + damage/15, close; scalpel 100 %");
+            CrewMember suP = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && !StationSim.RoboticBody(c) && c.Job != null && c.Job.department != "medical");
+            Int2 suOp = sim.OperatingTables[0];
+            sim.Rejuvenate(suP);
+            suP.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            suP.Position = new Vector2(suOp.x + 0.5f, suOp.y + 0.5f);
+            suP.Resting = true;
+            p.Position = suP.Position + new Vector2(0f, -1f);
+            ItemEntity suScalpel = sim.SpawnItem(sim.Content.Item("/obj/item/scalpel"), p.Position, true);
+            suP.Surgery = new Surgery { Def = suTend, Zone = "chest", Surgeon = p };
+            float suAwake = sim.StepChance(p, suP, suScalpel);
+            StationSim.Blood(suP).Add("/datum/reagent/medicine/morphine", 5f, 310f);
+            float suMorphine = sim.StepChance(p, suP, suScalpel);
+            suP.Position = new Vector2(suOp.x + 0.5f, suOp.y - 2.5f);
+            StationSim.Blood(suP).Clear();
+            float suFloor = sim.StepChance(p, suP, suScalpel);
+            suP.Position = new Vector2(suOp.x + 0.5f, suOp.y + 0.5f);
+            Check(Mathf.Abs(suAwake - 40f) < 0.01f && Mathf.Abs(suMorphine - 100f) < 0.01f && suFloor <= 0f,
+                  "step chance as BM: scalpel on an operating table, patient awake 40 %, on morphine 100 %, awake on the floor 0 % (" + suAwake + " / " + suMorphine + " / " + suFloor + ")");
+            // tend wounds on a sedated patient: every step at 100 %, the heal step repeats until the bruises are gone
+            StationSim.Blood(suP).Add("/datum/reagent/toxin/chloralhydrate", 10f, 310f);
+            suP.Brute = 60f;
+            suP.Surgery = null;
+            string suStart = sim.StartSurgery(p, suP, suTend, "chest");
+            string[] suTools = { "/obj/item/scalpel", "/obj/item/retractor", "/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery" };
+            string suLast = "";
+            for (int suJ = 0; suJ < suTools.Length && suP.Surgery != null; suJ++)
+            {
+                ItemEntity suTool = sim.SpawnItem(sim.Content.Item(suTools[suJ]), p.Position, true);
+                suLast = sim.SurgeryStep(p, suP, suTool);
+                sim.Destroy(suTool);
+            }
+            Check(suP.Surgery == null && suP.Brute < 1f, "tend wounds (bruises) on a sedated patient: 60 brute healed by the repeating heal step (" + suStart + " … " + suLast + ")");
+            // brain surgery: the saw deals 50 brute (BM apply_damage), fix_brain takes 60 off the brain
+            suP.Organ[StationSim.Brain] = 70f;
+            suP.Brute = 0f;
+            SurgeryDef suBrain = Surgeries.Get("brain_surgery");
+            bool suListed = sim.SurgeriesFor(suP, "head").Contains(suBrain);
+            sim.StartSurgery(p, suP, suBrain, "head");
+            string[] suBrainTools = { "/obj/item/scalpel", "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery" };
+            float suAfterSaw = -1f;
+            for (int suI = 0, suTries = 0; suI < suBrainTools.Length && suP.Surgery != null && suTries < 40; suTries++)
+            {
+                ItemEntity suTool = sim.SpawnItem(sim.Content.Item(suBrainTools[suI]), p.Position, true);
+                int suStep = suP.Surgery.Step;
+                sim.SurgeryStep(p, suP, suTool);
+                sim.Destroy(suTool);
+                if (suP.Surgery == null || suP.Surgery.Step != suStep) { if (suBrainTools[suI].Contains("saw")) suAfterSaw = suP.Brute; suI++; }
+            }
+            Check(suListed && suP.Surgery == null && Mathf.Abs(suP.Organ[StationSim.Brain] - 10f) < 0.01f && suAfterSaw >= 50f,
+                  "brain surgery: the saw deals 50 brute, fix_brain takes 60 off the brain (70 → " + suP.Organ[StationSim.Brain] + ", brute after the saw " + suAfterSaw + ")");
+            // advanced operations come with their techweb node; a researched one replaces the basic version
+            SurgeryDef suLobo = Surgeries.Get("advanced/lobotomy");
+            bool suHidden = !sim.SurgeriesFor(suP, "head").Contains(suLobo);
+            sim.Researched.Add("adv_surgery");
+            bool suShown = sim.SurgeriesFor(suP, "head").Contains(suLobo);
+            sim.Researched.Remove("adv_surgery");
+            sim.Researched.Add("imp_wt_surgery");
+            bool suReplaced = !sim.SurgeriesFor(suP, "chest").Contains(suTend) && sim.SurgeriesFor(suP, "chest").Contains(Surgeries.Get("healing/brute/upgraded"));
+            sim.Researched.Remove("imp_wt_surgery");
+            Check(suHidden && suShown && suReplaced, "lobotomy needs the adv_surgery node; with imp_wt_surgery the upgraded tend wounds replaces the basic one");
+            // a synthetic body gets the mechanic operations
+            string suSpecies = suP.Profile.species;
+            suP.Profile.species = "ipc";
+            bool suRobo = sim.SurgeriesFor(suP, "chest").Contains(Surgeries.Get("robot_healing/basic")) && !sim.SurgeriesFor(suP, "chest").Contains(suTend);
+            suP.Profile.species = suSpecies;
+            Check(suRobo, "an IPC (ROBOTIC_LIMBS) is repaired with the mechanic operations, not tend wounds");
+            // a bot doctor sets a broken rib
+            suP.Fractured = true;
+            CrewMember suDoc = sim.Crew.Find(c => c.Department == "medical" && !c.IsPlayer && !c.Dead) ?? p;
+            int suOps = sim.BotSurgery(suDoc, suP);
+            Check(!suP.Fractured && suOps > 0, "a bot doctor runs the needed operations: the broken rib is set (" + suOps + " operations)");
+            StationSim.Blood(suP).Clear();
+            suP.Resting = false;
+            suP.Obj = new Objective();
+            sim.Rejuvenate(suP);
+        }
         // Hydroponics (BM hydroponics.dm process, seeds.dm harvest/prepare_result, seed_extractor seedify, weedinvasion)
         {
             SeedDef hyTom = Botany.Seed("/obj/item/seeds/tomato");
