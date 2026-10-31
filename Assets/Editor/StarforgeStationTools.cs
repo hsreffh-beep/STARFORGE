@@ -165,6 +165,13 @@ public static class StarforgeStationTools
         }
         string worst = "";
         foreach (KeyValuePair<string, int> kv in unsafeAreas) if (kv.Value > 5) worst += kv.Key + "=" + kv.Value + " ";
+        foreach (Machine dv in sim.MachinesOf("vent"))
+        {
+            StationArea va = sim.Map.File.areas[dv.Area];
+            if (va.path != "/area/security/office" && va.path != "/area/security/prison/upper") continue;
+            GasMix vn = sim.PipeNet(dv.PipeA);
+            log.Add("     vent " + va.path + " net " + dv.PipeA + " " + (vn != null ? vn.Pressure.ToString("0") : "-") + " kPa env " + sim.EnvPowered(dv.Area) + " on " + dv.On + " tile " + sim.Atmos.Pressure(sim.Map.Index(dv.X, dv.Y)).ToString("0") + " blocked " + sim.Atmos.IsBlocked(sim.Map.Index(dv.X, dv.Y)));
+        }
         log.Add("     atmos: unsafe floor tiles " + unsafeTiles + "/" + floorTiles + ", active " + sim.Atmos.ActiveCount + ", breaches " + sim.Breaches.Count + " :: " + worst);
         int moved = 0, insideWalls = 0;
         foreach (CrewMember c in sim.Crew)
@@ -526,6 +533,37 @@ public static class StarforgeStationTools
         sim.SealBreach(cell);
         Tick(sim, 40f);
         Check(sim.Atmos.Pressure(pi) > 60f, "vents refill after sealing: " + sim.Atmos.Pressure(pi).ToString("0") + " kPa");
+
+        // Atmospherics: pipe nets carry the air; scrubbers take CO2 into the waste loop; a wrench takes a pipe off.
+        int ventsOn = sim.MachinesOf("vent").FindAll(v => v.PipeA >= 0).Count, scrubOn = sim.MachinesOf("scrubber").FindAll(s => s.PipeA >= 0).Count;
+        Check(sim.Pipes.Count > 5000 && ventsOn > 250 && scrubOn > 250, "pipe nets: " + sim.Pipes.Count + " pipes, " + sim.PipeNets.Count + " nets, vents connected " + ventsOn + ", scrubbers " + scrubOn);
+        GasMix distroNet = sim.DistroNet;
+        Check(distroNet != null && distroNet.Pressure > 100f, "the distribution loop holds air (" + (distroNet != null ? distroNet.Describe() : "-") + ")");
+        Machine scrub = sim.MachinesOf("scrubber").Find(s => s.PipeA >= 0 && sim.EnvPowered(s.Area) && !sim.Atmos.IsBlocked(sim.Map.Index(s.X, s.Y)));
+        if (scrub != null)
+        {
+            int si = sim.Map.Index(scrub.X, scrub.Y);
+            sim.Atmos.AddGas(si, 0f, 0f, 30f, 0f, AtmosGrid.T20C);
+            GasMix waste = sim.PipeNet(scrub.PipeA);
+            float co2Before = waste.CO2;
+            Tick(sim, 3f);
+            Check(waste.CO2 > co2Before, "a scrubber pulls CO2 into the waste loop (" + co2Before.ToString("0.0") + " -> " + waste.CO2.ToString("0.0") + " mol)");
+        }
+        else Check(false, "a working scrubber exists");
+        PipeSeg distroPipe = sim.Pipes.Find(pp => pp.Color == "supply" && distroNet != null && sim.PipeNet(pp.Net) == distroNet);
+        CrewMember fitter = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "atmos") ?? sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "engineer");
+        if (distroPipe != null && fitter != null)
+        {
+            fitter.Position = new Vector2(distroPipe.X + 0.5f, distroPipe.Y + 0.5f);
+            sim.Give(fitter, sim.SpawnItem(ContentDB.Instance.ItemLike("/obj/item/wrench"), fitter.Position, false));
+            int pipesBefore = sim.Pipes.Count;
+            string un = sim.UnwrenchPipe(fitter, distroPipe);
+            Tick(sim, 0.5f);
+            Check(un == null && sim.Pipes.Count == pipesBefore - 1 && sim.Tasks.Exists(t => !t.Done && t.Kind == TaskKind.RepairPipe), "a wrench takes a pipe off and engineers get a task");
+            sim.RestorePipe(distroPipe);
+            Tick(sim, 0.5f);
+            Check(sim.Pipes.Count == pipesBefore, "the pipe goes back");
+        }
 
         // Engineering: a broken APC is fixed by bots
         Machine apc = sim.MachinesOf("apc").Find(a => sim.Map.File.areas[a.Area].department == "hallway");

@@ -13,6 +13,8 @@ namespace Starforge
     [Serializable] public class TypeDesc { public string type; public string desc; }
     [Serializable] public class StationCable { public int x; public int y; public int d1; public int d2; public string color; }
     [Serializable] public class StationTerminal { public int x; public int y; public int dir; }
+    [Serializable] public class StationPipe { public int x; public int y; public int dirs; public int layer; public string kind; public string color; public bool visible; }
+    [Serializable] public class StationTankTurf { public int i; public float o2; public float n2; public float co2; public float pl; public float temp; }
 
     [Serializable]
     public class StationMachine
@@ -32,6 +34,12 @@ namespace Starforge
         public int spriteOpen = -1;
         public bool locked;
         public string areaPath = "";            // APCs: the area they power when it is not their own tile's (areastring)
+        public int dir = 2;                     // DM dir (atmospherics: where the nodes point)
+        public int layer;                       // piping layer 1..3
+        public bool on;
+        public float pressure;                  // target / external pressure bound, kPa
+        public string gas = "";                 // filters: filtered gas; canisters and miners: what they hold
+        public bool flipped;
     }
     [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
 
@@ -97,6 +105,8 @@ namespace Starforge
         public StationCable[] cables = new StationCable[0];
         public StationTerminal[] terminals = new StationTerminal[0];
         public int[] plating = new int[0];        // tiles of bare plating: cables under them are visible
+        public StationPipe[] pipes = new StationPipe[0];
+        public StationTankTurf[] tankTurfs = new StationTankTurf[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 

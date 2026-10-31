@@ -49,7 +49,10 @@ namespace Starforge
                 case "smes": DrawSmes(m, b); break;
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
-                case "air_alarm": case "atmos_console": case "canister": DrawAtmos(m, b); break;
+                case "air_alarm": DrawAtmos(m, b); break;
+                case "atmos_console": DrawAtmosConsole(b); break;
+                case "pump": case "valve": case "filter": case "mixer": case "vent": case "scrubber": case "injector":
+                case "connector": case "canister": case "miner": case "gas_tank": case "thermo": DrawAtmosDevice(m, b); break;
                 case "vending": DrawVending(m, b); break;
                 case "brig_timer": DrawBrigTimer(m, b); break;
                 case "id_console": DrawIdConsole(m, b); break;
@@ -635,6 +638,97 @@ namespace Starforge
                 string st = a.Broken ? UITheme.Colored("неисправен", UITheme.Red) : !a.On ? UITheme.Colored("выключен", UITheme.Amber) : a.Net < 0 ? UITheme.Colored("нет кабеля", UITheme.Red) : a.Supplied < 0.999f ? UITheme.Colored("дефицит", UITheme.Amber) : "заряжается";
                 GUI.Label(new Rect(b.x, y, b.width, 18), Sim.Map.File.areas[a.Area].name + "  " + Mathf.RoundToInt(a.Charge / Mathf.Max(1f, a.Capacity) * 100f) + "%  " + st, theme.Small);
                 y += 19;
+            }
+        }
+
+        static string GasLine(GasMix g) { return g == null ? UITheme.Colored("не подключено", UITheme.Red) : g.Describe(); }
+
+        /// <summary>One atmospherics device: what is on each node, on/off and the target pressure (BM tgui of pumps, vents, filters).</summary>
+        void DrawAtmosDevice(Machine m, Rect b)
+        {
+            float y = b.y;
+            bool atmos = HasAccess(24) || HasAccess(10) || Sim.Player.Department == "engineering";
+            string[] labels;
+            switch (m.Cls)
+            {
+                case "pump": labels = new[] { "Вход", "Выход", null }; break;
+                case "valve": labels = new[] { "Сторона 1", "Сторона 2", null }; break;
+                case "filter": labels = new[] { "Вход", "Остаток", "Отфильтровано (" + (m.Info.gas ?? "") + ")" }; break;
+                case "mixer": labels = new[] { "Вход 1", "Выход", "Вход 2" }; break;
+                default: labels = new[] { "Труба", null, null }; break;
+            }
+            GasMix[] nets = { Sim.PipeNet(m.PipeA), Sim.PipeNet(m.PipeB), Sim.PipeNet(m.PipeC) };
+            for (int k = 0; k < 3; k++)
+            {
+                if (labels[k] == null) continue;
+                GUI.Label(new Rect(b.x, y, b.width, 20), "<b>" + labels[k] + ":</b> " + GasLine(nets[k]), theme.Small);
+                y += 22;
+            }
+            if (m.Cls == "canister" && m.Gas != null) { GUI.Label(new Rect(b.x, y, b.width, 20), "<b>В канистре:</b> " + m.Gas.Describe(), theme.Small); y += 22; }
+            if (m.Cls == "vent" || m.Cls == "scrubber" || m.Cls == "injector" || m.Cls == "miner" || m.Cls == "canister")
+            {
+                int i = Sim.Map.Index(m.X, m.Y);
+                GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Воздух рядом:</b> " + Sim.Atmos.Pressure(i).ToString("0") + " кПа", theme.Small);
+                y += 22;
+            }
+            y += 8;
+            GUI.enabled = atmos;
+            string onLabel = m.Cls == "valve" ? (m.On ? "Вентиль: ОТКРЫТ" : "Вентиль: ЗАКРЫТ") : m.Cls == "canister" ? (m.Info.on ? "Выпуск: ОТКРЫТ" : "Выпуск: ЗАКРЫТ") : (m.On ? "Включено" : "Выключено");
+            if (GUI.Button(new Rect(b.x, y, 200, 30), onLabel, (m.Cls == "canister" ? m.Info.on : m.On) ? theme.ButtonPrimary : theme.Button))
+            {
+                if (m.Cls == "canister") m.Info.on = !m.Info.on; else m.On = !m.On;
+                Sim.Sfx("button", m.Center);
+            }
+            if (m.Cls == "pump" || m.Cls == "vent" || m.Cls == "canister")
+            {
+                GUI.Label(new Rect(b.x + 216, y + 6, 220, 20), (m.Cls == "vent" ? "Давление в комнате: " : m.Cls == "canister" ? "Выпускать до: " : "Целевое давление: ") + m.Target.ToString("0") + " кПа", theme.Small);
+                m.Target = Mathf.Round(theme.Slider(new Rect(b.x + 216, y + 26, b.width - 230, 16), m.Target, 0f, m.Cls == "pump" ? 4500f : 1000f));
+            }
+            GUI.enabled = true;
+            y += 56;
+            if (!atmos) GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("Управление доступно атмосферным техникам и инженерам.", UITheme.Amber), theme.Small);
+            GUI.Label(new Rect(b.x, y + 22, b.width, 60), UITheme.Colored(AtmosHelp(m.Cls), UITheme.Dim), theme.Small);
+        }
+
+        static string AtmosHelp(string cls)
+        {
+            switch (cls)
+            {
+                case "pump": return "Насос гонит газ со входа на выход, пока давление на выходе не дойдёт до целевого.";
+                case "valve": return "Открытый вентиль соединяет две трубы, давление выравнивается.";
+                case "filter": return "Фильтр отделяет один газ в боковую трубу, остальное проходит дальше.";
+                case "vent": return "Вентиляция берёт воздух из распределительной магистрали и держит давление в комнате. Сифон в баке, наоборот, тянет газ в трубу.";
+                case "scrubber": return "Скруббер вытягивает CO₂ и плазму из комнаты в трубу отходов.";
+                case "injector": return "Инжектор выпускает газ из трубы в клетку: в бак, в камеру сгорания или в космос.";
+                case "connector": return "Порт: поставьте канистру сверху, и газ выровняется с трубой.";
+                case "miner": return "Газовый майнер пополняет бак своим газом.";
+                default: return "";
+            }
+        }
+
+        /// <summary>Atmospherics control console: the loops and the main pumps of the air chain.</summary>
+        void DrawAtmosConsole(Rect b)
+        {
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Распределительная магистраль:</b> " + GasLine(Sim.DistroNet), theme.Small);
+            y += 22;
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Магистраль отходов:</b> " + GasLine(Sim.WasteNet), theme.Small);
+            y += 30;
+            bool atmos = HasAccess(24) || HasAccess(10) || Sim.Player.Department == "engineering";
+            GUI.Label(new Rect(b.x, y, b.width, 20), "<b>Насосы атмоса</b>", theme.H2);
+            y += 24;
+            foreach (Machine p in Sim.MachinesOf("pump"))
+            {
+                if (y > b.yMax - 30) break;
+                string n = p.Name;
+                if (!(n.Contains("Distro") || n.Contains("Air") || n.Contains("Waste") || n.Contains("Mix"))) continue;
+                GUI.Label(new Rect(b.x, y + 4, 230, 20), n, theme.Small);
+                GUI.enabled = atmos;
+                if (GUI.Button(new Rect(b.x + 236, y, 86, 24), p.On ? "Вкл" : "Выкл", p.On ? theme.ButtonPrimary : theme.Button)) { p.On = !p.On; Sim.Sfx("button", Sim.Player.Position); }
+                GUI.Label(new Rect(b.x + 330, y + 4, 90, 20), p.Target.ToString("0") + " кПа", theme.Small);
+                p.Target = Mathf.Round(theme.Slider(new Rect(b.x + 420, y + 6, b.width - 430, 14), p.Target, 0f, 4500f));
+                GUI.enabled = true;
+                y += 28;
             }
         }
 

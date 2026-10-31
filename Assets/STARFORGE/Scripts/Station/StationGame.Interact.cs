@@ -201,6 +201,30 @@ namespace Starforge
             return false;
         }
 
+        /// <summary>Pipes: a wrench unfastens the top pipe of the tile (watch the pressure), an analyzer reads tile, pipes and canisters.</summary>
+        bool ClickPipe(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            ItemEntity h = p.HeldItem;
+            if (h == null) return false;
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if (h.Def.tool == "analyzer")
+            {
+                if ((at - p.Position).magnitude > 6f) return false;
+                Sim.Sfx("multitool", at);
+                UI.ExamineToChat("<b>Газоанализатор</b>\n" + Sim.Analyze(cell));
+                return true;
+            }
+            if ((at - p.Position).magnitude > 1.8f) return false;
+            List<PipeSeg> l = Sim.PipesAt(cell);
+            if (h.Def.tool != "wrench" || l == null || l.Count == 0) return false;
+            PipeSeg top = l[l.Count - 1];
+            GasMix g = Sim.PipeNet(top.Net);
+            if (g != null && g.Pressure > 500f) UI.Toast("Осторожно: в трубе " + g.Pressure.ToString("0") + " кПа — её сорвёт!");
+            StartAction("Откручиваете трубу", 2f, () => UI.Toast(Sim.UnwrenchPipe(p, top)));
+            return true;
+        }
+
         /// <summary>A click on an airlock: tools first (screwdriver, crowbar, wirecutters / multitool on the open panel), then open or buzz.</summary>
         bool ClickAirlock(Int2 cell)
         {

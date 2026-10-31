@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable }
+    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable, RepairPipe }
 
     /// <summary>A job on the department board (like Barotrauma reports): fire, breach, broken device, injured crew...</summary>
     public class StationTask
@@ -60,6 +60,7 @@ namespace Starforge
                 case TaskKind.StartEngine: return "Запустить двигатель";
                 case TaskKind.RepairBorg: return "Починить киборга";
                 case TaskKind.RepairCable: return "Восстановить кабель";
+                case TaskKind.RepairPipe: return "Поставить трубу на место";
                 default: return "Выровнять солнечные панели";
             }
         }
@@ -424,6 +425,14 @@ namespace Starforge
                     }
                     break;
                 case TaskKind.Extinguish: case TaskKind.FixAtmos:
+                    if (t.Kind == TaskKind.FixAtmos && t.Machine != null && t.Machine.Cls == "pump")
+                    {
+                        // Distribution running dry: switch the air pump on and raise its target.
+                        t.Machine.On = true;
+                        t.Machine.Broken = false;
+                        t.Machine.Target = Mathf.Max(t.Machine.Target, 300f);
+                        break;
+                    }
                     for (int dy = -4; dy <= 4; dy++)
                         for (int dx = -4; dx <= 4; dx++)
                         {
@@ -445,6 +454,7 @@ namespace Starforge
                 case TaskKind.StartEngine: SetEmitters(true, c); break;
                 case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;
                 case TaskKind.AlignSolars: SolarsAligned = true; break;
+                case TaskKind.RepairPipe: foreach (PipeSeg ps in RemovedPipes.FindAll(x => Mathf.Abs(x.X - t.Cell.x) + Mathf.Abs(x.Y - t.Cell.y) < 5)) RestorePipe(ps); break;
                 case TaskKind.RepairCable: foreach (Cable cc in CutCables.FindAll(x => Mathf.Abs(x.X - t.Cell.x) + Mathf.Abs(x.Y - t.Cell.y) < 5)) RestoreCable(cc); break;
             }
             if (c != null)

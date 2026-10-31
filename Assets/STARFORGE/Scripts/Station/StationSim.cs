@@ -72,6 +72,7 @@ namespace Starforge
             InitContainers();
             InitPower();
             TickPower(0.01f);
+            InitPipes();
             InitResearch();
         }
 

@@ -40,6 +40,11 @@ SOUNDS = {
     "defib_ok": "machines/defib_success.ogg", "defib_fail": "machines/defib_failed.ogg", "combat_on": "misc/ui_toggle.ogg",
     "combat_off": "misc/ui_toggleoff.ogg", "wirecut": "items/wirecutter.ogg", "screwdriver": "items/screwdriver.ogg",
     "crowbar": "items/crowbar.ogg", "multitool": "machines/twobeep.ogg", "zap": "machines/defib_zap.ogg",
+    "step_floor1": "effects/footstep/floor1.ogg", "step_floor2": "effects/footstep/floor2.ogg", "step_floor3": "effects/footstep/floor3.ogg",
+    "step_floor4": "effects/footstep/floor4.ogg", "step_floor5": "effects/footstep/floor5.ogg",
+    "step_plating1": "effects/footstep/plating1.ogg", "step_plating2": "effects/footstep/plating2.ogg", "step_plating3": "effects/footstep/plating3.ogg",
+    "step_carpet1": "effects/footstep/carpet1.ogg", "step_carpet2": "effects/footstep/carpet2.ogg", "step_carpet3": "effects/footstep/carpet3.ogg",
+    "hiss": "machines/hiss.ogg", "ratchet": "items/Ratchet.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
 }

@@ -55,8 +55,28 @@ namespace Starforge
         }
 
         /// <summary>Per person: falls, crit and death cues. Called from TickBody.</summary>
+        bool[] platingTiles;
+
+        /// <summary>Footsteps (BM footstep sounds): running is heard, walking (shift) is quiet; plating clanks, floors tap.</summary>
+        void Footsteps(CrewMember c)
+        {
+            if ((c.Position - c.LastStepPos).magnitude < 0.85f) return;
+            c.LastStepPos = c.Position;
+            if (c.Walking || c.Lying || c.IsSilicon || c.BodySprite != null || Player == null || (c.Position - Player.Position).sqrMagnitude > 64f) return;
+            if (!Gravity && !Magboots(c)) return;
+            if (platingTiles == null)
+            {
+                platingTiles = new bool[Map.Width * Map.Height];
+                foreach (int i in Map.File.plating) if (i >= 0 && i < platingTiles.Length) platingTiles[i] = true;
+            }
+            Int2 cell = c.Cell;
+            if (!Map.InBounds(cell.x, cell.y)) return;
+            Sfx(platingTiles[Map.Index(cell.x, cell.y)] ? "step_plating" : "step_floor", c.Position);
+        }
+
         void TickFeedback(CrewMember c, float dt)
         {
+            Footsteps(c);
             if (c.AttackAnim > 0f) c.AttackAnim -= dt;
             if (c.HitAnim > 0f) c.HitAnim -= dt;
             if (c.PainCooldown > 0f) c.PainCooldown -= dt;

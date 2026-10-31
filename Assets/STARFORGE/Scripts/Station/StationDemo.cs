@@ -282,6 +282,29 @@ namespace Starforge
                 yield return Shot("22_power_monitor");
                 game.UI.CloseMachine();
             }
+            // Atmospherics: the pumps and pipes of the air chain, then the atmos console.
+            Machine airPump = sim.MachinesOf("pump").Find(pp => pp.Name == "Air to Distro");
+            if (airPump != null)
+            {
+                sim.Player.Position = FreeSpotNear(airPump.Cell, sim.Player);
+                yield return Wait(1.5f);
+                yield return Shot("23_pipes");
+                game.UI.OpenMachine(airPump);
+                yield return Wait(0.5f);
+                yield return Shot("24_pump");
+                game.UI.CloseMachine();
+            }
+            Machine ac = sim.MachinesOf("atmos_console").Count > 0 ? sim.MachinesOf("atmos_console")[0] : null;
+            if (ac != null)
+            {
+                sim.Player.Position = FreeSpotNear(ac.Cell, sim.Player);
+                yield return Wait(0.6f);
+                game.UI.OpenMachine(ac);
+                yield return Wait(0.5f);
+                yield return Shot("25_atmos_console");
+                game.UI.CloseMachine();
+            }
+            Log("atmos: distro " + (sim.DistroNet != null ? sim.DistroNet.Describe() : "-") + " waste " + (sim.WasteNet != null ? sim.WasteNet.Describe() : "-"));
             Log("power: main " + (sim.MainNet != null ? sim.MainNet.Supply.ToString("0") + "/" + sim.MainNet.Demand.ToString("0") : "-") + " nets " + sim.Nets.Count + " cables " + sim.Cables.Count + " gravity " + sim.Gravity);
 
             // Critical condition from the player's eyes: the white-out grows toward death.

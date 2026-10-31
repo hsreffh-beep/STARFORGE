@@ -8,15 +8,30 @@ namespace Starforge
     {
         readonly HashSet<int> windowAt = new HashSet<int>();
         readonly HashSet<int> brokenWalls = new HashSet<int>();
+        readonly HashSet<int> denseWindows = new HashSet<int>();   // panes, grilles, fans: hold air whatever the door over them does
+
+        /// <summary>Does something on the tile hold air besides a door (a window under a shutter, a fan at an airlock)?</summary>
+        bool PaneAt(int i)
+        {
+            if (!denseWindows.Contains(i)) return false;
+            Int2 c = Map.FromIndex(i);
+            foreach (int k in Map.ObjectsAt(c.x, c.y))
+            {
+                if (Map.Removed[k]) continue;
+                string kd = Map.File.objects[k].kind;
+                if (kd == "window" || kd == "grille" || kd == "fan" || kd == "flaps") return true;
+            }
+            return false;
+        }
         bool[] doorWasOpen;
         public readonly List<int> Breaches = new List<int>();
         readonly Dictionary<int, float> areaAlarm = new Dictionary<int, float>();   // area → seconds in alarm
-        float alarmScan;
+        float alarmScan, distroCheck = 20f;
 
         void InitAtmos()
         {
             StationFile f = Map.File;
-            HashSet<int> denseWindows = new HashSet<int>();
+            denseWindows.Clear();
             foreach (StationObject o in f.objects)
             {
                 int i = o.x + o.y * f.width;
@@ -37,7 +52,7 @@ namespace Starforge
                 doorWasOpen[d] = s.Open;
                 foreach (int di in DoorTiles(s))
                 {
-                    Atmos.InitTile(di, false, false);
+                    Atmos.InitTile(di, false, PaneAt(di));
                     if (!s.Info.windoor && !s.Open) Atmos.SetBlocked(di, true);
                 }
             }
@@ -58,33 +73,26 @@ namespace Starforge
                 DoorState s = Map.Doors[d];
                 if (s.Open == doorWasOpen[d] || s.Info.windoor) continue;
                 doorWasOpen[d] = s.Open;
-                foreach (int di in DoorTiles(s)) Atmos.SetBlocked(di, !s.Open);
+                foreach (int di in DoorTiles(s)) Atmos.SetBlocked(di, !s.Open || PaneAt(di));
             }
         }
 
         void TickVents()
         {
-            foreach (Machine m in machinesByClass("vent"))
+            // Vents and scrubbers work through the pipe nets now (StationSim.Pipes.cs).
+            TickPipes(0.2f);
+            distroCheck -= 0.2f;
+            if (distroCheck <= 0f)
             {
-                if (m.Broken || !EnvPowered(m.Area)) continue;
-                int i = m.X + m.Y * Map.Width;
-                if (Atmos.IsBlocked(i) || Atmos.IsSpace(i)) continue;
-                float p = Atmos.Pressure(i);
-                if (p < 101f)
+                distroCheck = 15f;
+                GasMix distro = DistroNet;
+                if (distro != null && distro.Pressure < 120f)
                 {
-                    float add = Mathf.Min(6f, (101.3f - p) * 0.25f);
-                    Atmos.AddGas(i, add * 0.21f, add * 0.79f, 0f, 0f, AtmosGrid.T20C);
-                }
-            }
-            foreach (Machine m in machinesByClass("scrubber"))
-            {
-                if (m.Broken || !EnvPowered(m.Area)) continue;
-                int i = m.X + m.Y * Map.Width;
-                if (Atmos.CO2[i] > 0.05f || Atmos.Plasma[i] > 0.05f)
-                {
-                    Atmos.CO2[i] *= 0.6f;
-                    Atmos.Plasma[i] *= 0.6f;
-                    Atmos.Activate(i);
+                    // Atmos techs: the distribution loop is running dry — check the pumps from the air tank.
+                    Machine pump = machinesByClass("pump").Find(p => p.Name.Contains("Distro") || p.Name.Contains("Air Out"));
+                    StationTask t = CreateTask(TaskKind.FixAtmos, "engineering", pump != null ? pump.Cell : new Int2(0, 0), null,
+                                               "давление в распределительной магистрали " + distro.Pressure.ToString("0") + " кПа", 2);
+                    if (t != null) t.Machine = pump;
                 }
             }
             alarmScan += 0.2f;

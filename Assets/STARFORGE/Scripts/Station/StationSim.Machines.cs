@@ -40,6 +40,12 @@ namespace Starforge
         public readonly int[] Channel = { 2, 2, 2 }; // APC equipment, lighting, environment: 0 off, 1 on, 2 auto
         public readonly bool[] ChannelPowered = { true, true, true };
         public float Supplied = 1f;             // share of the demand the net delivered last tick
+        // Atmospherics: pipe nets on the nodes (input, output, filter side), the gas inside canisters and tanks.
+        public int PipeA = -1, PipeB = -1, PipeC = -1;
+        public float Target;                    // kPa
+        public GasMix Gas;
+        public float Active;                    // seconds since it last moved gas (animation)
+        public bool Welded;
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }

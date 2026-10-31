@@ -125,7 +125,8 @@ namespace Starforge
         public ItemEntity PullItem;
         public Machine PullCloset;
         public Vector2 AimDir = Vector2.right;
-        public Vector2 Drift;                // without gravity you keep floating the way you pushed off
+        public Vector2 Drift;
+        public Vector2 LastStepPos;          // footsteps every ~0.8 tiles                // without gravity you keep floating the way you pushed off
         public float AimTimer, Recoil;
 
         /// <summary>Runechat: the last lines said or emoted, drawn above the head.</summary>

@@ -65,6 +65,15 @@ im = im.convert("RGBA")
 by = {s["name"]: s for s in states}
 save("fx_power_term", [frame("term")])
 
+# Vent and scrubber animations (icons/obj/atmospherics/components/unary_devices.dmi), per direction.
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/atmospherics/components/unary_devices.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("vent_out", "vent_in", "scrub_on", "scrub_wide", "vent_off", "scrub_off", "vent_welded"):
+    s = by[st]
+    for di, dd in enumerate("snew"):
+        save("fx_%s_%s" % (st, dd), [frame(st, di, f) for f in range(s["frames"])], 8.0 if s["frames"] > 1 else 0.0)
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

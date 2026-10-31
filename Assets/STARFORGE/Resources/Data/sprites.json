@@ -1271,6 +1271,230 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_out_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_out_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_out_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_out_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_in_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_in_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_in_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_in_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_on_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_on_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_on_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_on_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_wide_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_wide_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_wide_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_wide_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_off_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_off_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_off_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_off_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_off_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_off_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_off_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_scrub_off_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_welded_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_welded_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_welded_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_vent_welded_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
   }
  ]
 }

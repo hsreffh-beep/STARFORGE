@@ -108,7 +108,7 @@ namespace Starforge
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
-            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1;
+            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1; pipeViews.Clear(); ventViews.Clear(); pipeVersion = -1;
             dirtyItemChunks.Clear();
         }
 
@@ -652,6 +652,8 @@ namespace Starforge
             if (messesDirty || messTimer <= 0f) { messesDirty = false; messTimer = 5f; RebuildMesses(); }
             RefreshDoorLights();
             RefreshCables();
+            RefreshPipes();
+            RefreshVents();
             if (breachViews.Count != sim.Breaches.Count) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -717,9 +719,115 @@ namespace Starforge
             CrewMember p = sim.Player;
             if (p == null) return false;
             ItemEntity h = p.HeldItem;
-            if (h != null && (h.Def.type.StartsWith("/obj/item/t_scanner") || h.Def.type.StartsWith("/obj/item/stack/cable_coil") || h.Def.tool == "wirecutter" || h.Def.tool == "multitool")) return true;
+            if (h != null && (h.Def.type.StartsWith("/obj/item/t_scanner") || h.Def.type.StartsWith("/obj/item/stack/cable_coil") || h.Def.tool == "wirecutter" || h.Def.tool == "multitool"
+                              || h.Def.tool == "wrench" || h.Def.tool == "analyzer")) return true;
             ItemEntity eyes;
             return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("meson");
+        }
+
+        // ------------------------------------------------------------ pipes and vents
+
+        readonly List<SpriteRenderer> pipeViews = new List<SpriteRenderer>();
+        int pipeVersion = -1;
+        Vector2 pipeCenter = new Vector2(-999f, -999f);
+        bool pipeXray;
+        float pipeTimer;
+
+        public static Color PipeTint(PipeSeg p)
+        {
+            if (p.Kind == "he") return new Color(0.35f, 0.33f, 0.3f);
+            switch (p.Color)
+            {
+                case "supply": case "blue": return new Color(0.25f, 0.45f, 1f);
+                case "scrubbers": case "red": return new Color(0.9f, 0.2f, 0.2f);
+                case "cyan": return new Color(0.2f, 0.85f, 0.95f);
+                case "orange": return new Color(1f, 0.55f, 0.15f);
+                case "green": return new Color(0.25f, 0.8f, 0.3f);
+                case "yellow": return new Color(0.95f, 0.85f, 0.2f);
+                case "purple": case "violet": return new Color(0.65f, 0.35f, 0.9f);
+                case "brown": return new Color(0.55f, 0.35f, 0.2f);
+                case "dark": return new Color(0.25f, 0.25f, 0.28f);
+                default: return new Color(0.75f, 0.77f, 0.8f);
+            }
+        }
+
+        /// <summary>Pipes as thick strokes from the tile centre to each node; layers 1 and 3 are offset like in BM.</summary>
+        void RefreshPipes()
+        {
+            if (platingTile == null) return;
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector2 c = cam.transform.position;
+            bool xray = XRay();
+            pipeTimer -= Time.deltaTime;
+            if (pipeVersion == sim.PipeVersion && xray == pipeXray && (c - pipeCenter).magnitude < 6f && pipeTimer > 0f) return;
+            pipeTimer = 1f;
+            pipeVersion = sim.PipeVersion;
+            pipeXray = xray;
+            pipeCenter = c;
+            Sprite white = SpriteLibrary.Get("white");
+            float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+            float rx = cam.orthographicSize * cam.aspect + 8f, ry = cam.orthographicSize + 8f;
+            int n = 0;
+            for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
+                for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
+                {
+                    List<PipeSeg> l = sim.PipesAt(new Int2(x, y));
+                    if (l == null) continue;
+                    bool bare = platingTile[x + y * map.Width];
+                    foreach (PipeSeg p in l)
+                    {
+                        if (!bare && !xray && !p.Visible) continue;
+                        float off = (p.Layer - 2) * 5f / 32f;   // BM PIPING_LAYER_SHIFT
+                        Color col = PipeTint(p);
+                        col.a = bare || p.Visible ? 1f : 0.55f;
+                        int order = bare || p.Visible ? OrderTurf + 1 : OrderItems + 2;
+                        Vector2 mid = new Vector2(x + 0.5f + off, y + 0.5f + off);
+                        for (int k = 0; k < 4; k++)
+                        {
+                            int d = k == 0 ? 1 : k == 1 ? 2 : k == 2 ? 4 : 8;
+                            if ((p.Dirs & d) == 0) continue;
+                            Int2 v = StationSim.DirVec(d);
+                            if (n >= pipeViews.Count) pipeViews.Add(NewSprite(root, "Pipe", Vector3.zero, OrderTurf + 1));
+                            SpriteRenderer s = pipeViews[n++];
+                            s.enabled = true;
+                            s.sprite = white;
+                            s.color = col;
+                            s.sortingOrder = order;
+                            s.transform.position = new Vector3(mid.x + v.x * 0.25f, mid.y + v.y * 0.25f, 0f);
+                            s.transform.rotation = Quaternion.identity;
+                            float thick = p.Kind == "he" ? 0.1f : 0.13f;
+                            s.transform.localScale = v.x != 0 ? new Vector3(0.56f * ppu, thick * ppu, 1f) : new Vector3(thick * ppu, 0.56f * ppu, 1f);
+                        }
+                    }
+                }
+            for (int i = n; i < pipeViews.Count; i++) pipeViews[i].enabled = false;
+        }
+
+        readonly List<SpriteRenderer> ventViews = new List<SpriteRenderer>();
+
+        /// <summary>Working vents puff (vent_out / vent_in for siphons), scrubbers spin (scrub_on); BM animations.</summary>
+        void RefreshVents()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector2 c = cam.transform.position;
+            float rx = cam.orthographicSize * cam.aspect + 2f, ry = cam.orthographicSize + 2f;
+            int n = 0;
+            foreach (string cls in new[] { "vent", "scrubber" })
+                foreach (Machine m in sim.MachinesOf(cls))
+                {
+                    if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
+                    string d = m.Info.dir == 1 ? "n" : m.Info.dir == 4 ? "e" : m.Info.dir == 8 ? "w" : "s";
+                    string state = m.Welded ? "vent_welded" : cls == "vent" ? (m.Active > 0f ? (StationSim.IsSiphon(m) ? "vent_in" : "vent_out") : null) : (m.Active > 0f ? "scrub_on" : null);
+                    if (state == null) continue;
+                    if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                    SpriteRenderer s = ventViews[n++];
+                    s.enabled = true;
+                    s.sprite = SpriteLibrary.Frame("fx_" + state + "_" + d, Time.time + m.Id * 0.13f);
+                    s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+                }
+            for (int i = n; i < ventViews.Count; i++) ventViews[i].enabled = false;
         }
 
         /// <summary>Cables near the camera: always on bare plating, everywhere (dimmed) in the engineering view.</summary>

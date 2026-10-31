@@ -153,6 +153,22 @@ namespace Starforge
                     l.Add(e);
                 }
 
+            List<PipeSeg> pipes = sim.PipesAt(cell);
+            if (pipes != null)
+                foreach (PipeSeg ps in pipes.ToArray())
+                {
+                    PipeSeg pipe = ps;
+                    TileEntry e = new TileEntry { Label = StationSim.PipeTitle(pipe) + ", слой " + pipe.Layer };
+                    e.Add("Осмотреть", () =>
+                    {
+                        GasMix g = sim.PipeNet(pipe.Net);
+                        ExamineToChat("Это — <b>" + StationSim.PipeTitle(pipe) + "</b> (слой " + pipe.Layer + ").\nПо трубам газ идёт от баков атмоса к вентиляциям и от скрубберов к фильтрам. Гаечный ключ откручивает трубу — под давлением её сорвёт."
+                                      + (me.FindItem(d => d.tool == "analyzer") != null && g != null ? "\nВнутри: " + g.Describe() : ""));
+                    });
+                    if (me.FindItem(d => d.tool == "wrench") != null) e.Add("Открутить гаечным ключом", () => { if (Near(center, 1.8f)) game.StartAction("Откручиваете трубу", 2f, () => Toast(sim.UnwrenchPipe(me, pipe))); }, true);
+                    l.Add(e);
+                }
+
             TileEntry floor = new TileEntry { Label = sim.Map.File.turfKind[sim.Map.Index(Mathf.Clamp(cell.x, 0, sim.Map.Width - 1), Mathf.Clamp(cell.y, 0, sim.Map.Height - 1))] == StationFile.TurfWall ? "Стена" : "Пол" };
             floor.Add("Осмотреть", () => ExamineToChat(sim.DescribeTurf(cell)));
             if (sim.Map.InBounds(cell.x, cell.y)) l.Add(floor);

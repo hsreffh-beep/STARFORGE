@@ -88,6 +88,7 @@ namespace Starforge
             float d = (pos - listener).magnitude;
             if (d > HearingRange) return;
             float v = Volume * Mathf.Clamp01(1f - d / HearingRange) * (0.9f + Random.value * 0.1f);
+            if (id.StartsWith("step_")) v *= 0.3f;   // footsteps under everything else
             AudioSource s = pool[next];
             next = (next + 1) % pool.Length;
             s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);

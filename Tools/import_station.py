@@ -342,7 +342,7 @@ def role(area):
     return ""
 
 
-SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/machinery/atmospherics/pipe", "/obj/structure/disposalpipe",
+SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/structure/disposalpipe",
                  "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark", "/obj/machinery/door/firedoor",
                  "/obj/effect/baseturf_helper", "/obj/machinery/navbeacon", "/obj/docking_port",
                  "/mob/", "/obj/machinery/atmospherics/components/unary/portables_connector")
@@ -472,6 +472,13 @@ MACHINES = [
     ("generator", "/obj/machinery/power/port_gen"), ("solar_control", "/obj/machinery/power/solar_control"),
     ("solar", "/obj/machinery/power/solar"), ("solar", "/obj/machinery/power/tracker"),
     ("collector", "/obj/machinery/power/rad_collector"),
+    ("pump", "/obj/machinery/atmospherics/components/binary/pump"), ("pump", "/obj/machinery/atmospherics/components/binary/volume_pump"),
+    ("pump", "/obj/machinery/atmospherics/components/binary/passive_gate"), ("valve", "/obj/machinery/atmospherics/components/binary/valve"),
+    ("filter", "/obj/machinery/atmospherics/components/trinary/filter"), ("mixer", "/obj/machinery/atmospherics/components/trinary/mixer"),
+    ("injector", "/obj/machinery/atmospherics/components/unary/outlet_injector"),
+    ("connector", "/obj/machinery/atmospherics/components/unary/portables_connector"),
+    ("thermo", "/obj/machinery/atmospherics/components/unary/thermomachine"), ("miner", "/obj/machinery/atmospherics/miner"),
+    ("gas_tank", "/obj/machinery/atmospherics/components/unary/tank"),
     ("vent", "/obj/machinery/atmospherics/components/unary/vent_pump"), ("scrubber", "/obj/machinery/atmospherics/components/unary/vent_scrubber"),
     ("air_alarm", "/obj/machinery/airalarm"), ("fire_alarm", "/obj/machinery/firealarm"),
     ("canister", "/obj/machinery/portable_atmospherics/canister"), ("vending", "/obj/machinery/vending"),
@@ -644,7 +651,47 @@ turf_sprite = [-1] * (OW * OH)
 area_index = [0] * (OW * OH)
 areas, area_ids = [], {}
 objects, doors, spawns, latejoin = [], [], [], []
-cables, terminals, plating = [], [], []      # power network (BM /obj/structure/cable d1-d2, /obj/machinery/power/terminal)
+cables, terminals, plating = [], [], []
+pipes, tank_turfs = [], []                   # atmospherics: pipes with their node directions and layer, tank chambers' gas
+CARD = (1, 2, 4, 8)
+
+
+def pipe_layer(p, ov):
+    for n in (1, 2, 3):
+        if p.endswith("/layer%d" % n):
+            return n
+    return int(num(p, "piping_layer", ov, 2))
+
+
+def pipe_dirs(p, d):
+    """BM SetInitDirections: node directions as a DM dir bitmask."""
+    if "/pipe/manifold4w" in p or "/manifold4w/" in p:
+        return 15
+    if "/pipe/manifold" in p or "heat_exchanging/manifold" in p:
+        return 15 & ~d
+    if "/pipe/layer_manifold" in p:
+        return 3 if d in (1, 2) else 12
+    if d in (5, 6, 9, 10):
+        return d
+    return 3 if d in (1, 2) else 12
+
+
+def gas_mix(raw):
+    """BM initial_gas_mix string "o2=2644;n2=10580;TEMP=293.15" (or a define) into moles."""
+    s = resolve_string(raw) or ""
+    out = {"o2": 0.0, "n2": 0.0, "co2": 0.0, "pl": 0.0, "temp": 293.15}
+    keys = {"o2": "o2", "n2": "n2", "co2": "co2", "plasma": "pl", "n2o": "n2", "TEMP": "temp"}
+    for part in s.split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            k = k.strip()
+            try:
+                val = float(v)
+            except ValueError:
+                continue
+            if k in keys:
+                out[keys[k]] = val if keys[k] == "temp" else out[keys[k]] + val
+    return out      # power network (BM /obj/structure/cable d1-d2, /obj/machinery/power/terminal)
 TURF_SPACE, TURF_FLOOR, TURF_WALL = 0, 1, 2
 
 for x in range(X0, X1 + 1):
@@ -665,6 +712,10 @@ for x in range(X0, X1 + 1):
             turf_kind[i] = TURF_SPACE
         else:
             turf_kind[i] = TURF_WALL if t.startswith("/turf/closed") else TURF_FLOOR
+            if t.startswith("/turf/open/floor/engine/"):
+                mix = gas_mix(db.var(t, "initial_gas_mix"))
+                mix["i"] = i
+                tank_turfs.append(mix)
             if t.startswith(("/turf/open/floor/plating", "/turf/open/floor/engine")) or t == "/turf/open/floor":
                 plating.append(i)     # bare floor: cables and pipes under it are visible
             icon, state = icon_of(t, tov), state_of(t, tov)
@@ -699,6 +750,13 @@ for x in range(X0, X1 + 1):
                         cables.append({"x": x - X0, "y": y - Y0, "d1": d1, "d2": d2, "color": s_(var(p, "cable_color", ov)) or "red"})
                     except ValueError:
                         pass
+                continue
+            if p.startswith("/obj/machinery/atmospherics/pipe"):
+                d = int(num(p, "dir", ov, 2))
+                kind = "he" if "heat_exchanging" in p else "layer" if "layer_manifold" in p else "pipe"
+                color = "supply" if "/supply" in p else "scrubbers" if "/scrubbers" in p else (p.split("/")[6] if len(p.split("/")) > 6 and kind == "pipe" else "")
+                pipes.append({"x": x - X0, "y": y - Y0, "dirs": pipe_dirs(p, d), "layer": pipe_layer(p, ov), "kind": kind,
+                              "color": color, "visible": "/visible" in p})
                 continue
             if p.startswith("/obj/machinery/power/terminal"):
                 terminals.append({"x": x - X0, "y": y - Y0, "dir": int(num(p, "dir", ov, 2))})
@@ -783,10 +841,16 @@ for x in range(X0, X1 + 1):
                                  "contents": closet_contents(p) if cls in ("closet", "suit_storage") else [],
                                  "spriteOpen": ATLAS.add(("closet", p, "open"), closet_sprites(p, ov, direction)[1]) if cls == "closet" else -1,
                                  "locked": cls == "closet" and num(p, "locked", ov, 0) > 0,
-                                 "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else ""})
+                                 "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else "",
+                                 "dir": direction, "layer": pipe_layer(p, ov) if p.startswith("/obj/machinery/atmospherics") else 0,
+                                 "on": num(p, "on", ov, 0) > 0 or "/on" in p,
+                                 "pressure": float(num(p, "target_pressure", ov, 0) or num(p, "external_pressure_bound", ov, 0) or 0),
+                                 "gas": (resolve_string(var(p, "filter_type", ov)) or (var(p, "filter_type", ov) or "")).split("/")[-1].strip('"') if cls == "filter"
+                                        else (var(p, "spawn_id", ov) or p.split("/")[-1]) if cls in ("miner", "canister") else "",
+                                 "flipped": num(p, "flipped", ov, 0) > 0 or "/flipped" in p})
 
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
-print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating))
+print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating), "pipes", len(pipes), "tank turfs", len(tank_turfs))
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
       "spawns", len(spawns), "sprites", len(ATLAS.sprites), "sheets", len(ATLAS.sheets), "turfs without sprite", missing_turfs)
 
@@ -803,7 +867,7 @@ data = {
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
     "items": items, "machines": machines, "lights": lights,
-    "cables": cables, "terminals": terminals, "plating": plating,
+    "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}
               for ty in sorted({o["type"] for o in objects} | {d["type"] for d in doors} | {m["type"] for m in machines})
