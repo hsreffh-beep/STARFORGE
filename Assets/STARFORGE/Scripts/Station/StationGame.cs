@@ -479,6 +479,7 @@ namespace Starforge
             if (ClickCreature(w, left)) return;
             if (left && ClickXenoMachine(cell)) return;
             if (left && ClickKitchenObject(cell)) return;
+            if (left && ClickMiningObject(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -555,6 +556,16 @@ namespace Starforge
             if (!Sim.Map.InBounds(cell.x, cell.y) || Sim.Map.File.turfKind[Sim.Map.Index(cell.x, cell.y)] != StationFile.TurfWall) return false;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
             ItemEntity h = p.HeldItem;
+            int wi = Sim.Map.Index(cell.x, cell.y);
+            if (Sim.IsCaveEdge(wi)) { UI.Toast("Эта порода слишком прочная: дальше только космос."); return true; }
+            if (Sim.IsMineralRock(cell))
+            {
+                // BM mineral/attackby: a pick or drill digs in 40 ds × toolspeed
+                float dig = StationSim.DigSeconds(h);
+                if (dig < 0f) { UI.Toast("Породу берёт только кирка или бур."); return true; }
+                StartAction("Копаете породу", dig, () => { string dr = Sim.Dig(p, cell); if (dr != null) UI.Toast(dr); });
+                return true;
+            }
             if (h != null && h.Def.tool == "welder" && p.Intent != StationSim.IntentHarm)
             {
                 if (!h.On) { UI.Toast("Сначала зажгите сварку (Z)."); return true; }
@@ -652,6 +663,33 @@ namespace Starforge
                 if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 StartAction(proc ? "Процессор перерабатывает слаймов" : "Переработчик перемалывает обезьян", 3f, () => UI.Toast(Sim.ProcessCreatures(at, proc)));
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>The ore redemption machine, the mining vendor and the mining shuttle consoles (BM mining machinery on the map).</summary>
+        bool ClickMiningObject(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            foreach (int k in Sim.TouchableObjects(cell))
+            {
+                string t = Sim.Map.File.objects[k].type;
+                bool orm = t.StartsWith("/obj/machinery/mineral/ore_redemption"), vendor = t.StartsWith("/obj/machinery/mineral/equipment_vendor");
+                bool shuttle = t == "/obj/machinery/computer/shuttle/mining";
+                if (!orm && !vendor && !shuttle) continue;
+                Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+                if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (orm)
+                {
+                    List<ItemEntity> ores = Sim.OreOn(p);
+                    string r = ores.Count > 0 ? Sim.SmeltOre(p, ores) : null;
+                    string claim = Sim.ClaimPoints(p);
+                    UI.Toast((r != null ? r + " " : "") + claim);
+                    return true;
+                }
+                if (vendor) { UI.ShowMiningVendor = at; return true; }
+                StartAction(Sim.InCave(p.Position) ? "Шаттл летит к станции" : "Шаттл летит к астероиду", 6f, () => UI.Toast(Sim.FlyMiningShuttle(p)));
                 return true;
             }
             return false;

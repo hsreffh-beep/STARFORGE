@@ -15,6 +15,16 @@ namespace Starforge
     [Serializable] public class StationTerminal { public int x; public int y; public int dir; }
     [Serializable] public class StationPipe { public int x; public int y; public int dirs; public int layer; public string kind; public string color; public bool visible; }
     [Serializable] public class StationRect { public int x; public int y; public int w; public int h; }
+
+    /// <summary>The mining asteroid carved by import_station.py (BM CaveGenerator): its rock, the indestructible ring, the pad and the dock.</summary>
+    [Serializable]
+    public class StationAsteroid
+    {
+        public int x = -1, y = -1, w, h, padX = -1, padY = -1, dockX = -1, dockY = -1, rockSprite = -1;
+        public int[] floorSprites = new int[0];
+        public int[] rock = new int[0];
+        public int[] edge = new int[0];
+    }
     [Serializable] public class StationTankTurf { public int i; public float o2; public float n2; public float co2; public float pl; public float temp; }
 
     [Serializable]
@@ -108,6 +118,7 @@ namespace Starforge
         public int[] plating = new int[0];        // tiles of bare plating: cables under them are visible
         public StationPipe[] pipes = new StationPipe[0];
         public StationRect thunderhome = new StationRect { x = -1, y = -1 };
+        public StationAsteroid asteroid = new StationAsteroid();
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;

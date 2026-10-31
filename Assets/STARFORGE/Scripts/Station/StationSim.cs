@@ -76,12 +76,17 @@ namespace Starforge
             InitPipes();
             InitXenobio();
             InitBotany();
+            InitMining();
             InitFixtures();
             InitResearch();
         }
 
         public System.Random Rng { get { return rng; } }
         public float Random01 { get { return (float)rng.NextDouble(); } }
+        /// <summary>The simulation's own seeded random (never UnityEngine.Random, so a seed replays the same shift).</summary>
+        public int RandRange(int lo, int hiExclusive) { return rng.Next(lo, hiExclusive); }
+        public float RandRange(float lo, float hi) { return lo + (hi - lo) * Random01; }
+        public Vector2 RandInCircle() { float a = Random01 * Mathf.PI * 2f, r = Mathf.Sqrt(Random01); return new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r; }
 
         public string TimeText
         {

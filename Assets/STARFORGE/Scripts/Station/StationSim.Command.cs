@@ -99,7 +99,7 @@ namespace Starforge
                         {
                             List<Int2> spots = Map.RoleSpots("arrivals") ?? Map.Arrivals;
                             if (spots == null || spots.Count == 0) break;
-                            if (OrderGoTo(from, c, spots[Random.Range(0, spots.Count)])) n++;
+                            if (OrderGoTo(from, c, spots[RandRange(0, spots.Count)])) n++;
                             break;
                         }
                 }

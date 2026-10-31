@@ -308,6 +308,8 @@ import import_cooking   # kitchen: recipe ingredients and dishes, cooked, sliced
 EXTRA += sorted(import_cooking.EXTRA_ITEMS(db, ROOT))
 import import_botany   # hydroponics: seeds, what they grow, the botanist's tools and nutrients
 EXTRA += sorted(import_botany.EXTRA_ITEMS(db))
+import import_mining   # mining: ores and their sheets, picks and drills, scanners, the mining vendor prizes
+EXTRA += sorted(import_mining.EXTRA_ITEMS(db, ROOT))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):

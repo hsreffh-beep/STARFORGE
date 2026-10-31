@@ -351,6 +351,9 @@ namespace Starforge
                 case ObjKind.Antag:
                     TickAntag(c, o, dt);
                     return;
+                case ObjKind.Mining:
+                    TickMiningTrip(c, o, dt);
+                    return;
                 case ObjKind.Wait:
                     c.Velocity = Vector2.zero;
                     if (o.Timer > 0f) { o.Timer -= dt; if (o.Timer <= 0f) Finish(c); }
@@ -520,6 +523,7 @@ namespace Starforge
             {
                 case "cook": if (Random01 < dt * 0.15f && Produce > 0) { FoodStock++; Produce--; } else if (Random01 < dt * 0.05f) FoodStock++; if (Random01 < dt * 0.02f) CookServes(c); break;
                 case "hydro": if (Random01 < dt * 0.25f && TendTrays(c) == null && machinesByClass("hydro_tray").Count == 0) Produce++; break;
+                case "mining": MinerWork(c, dt); break;
                 case "janitor":
                     if (Messes.Count > 0 && Random01 < dt * 0.1f)
                     {

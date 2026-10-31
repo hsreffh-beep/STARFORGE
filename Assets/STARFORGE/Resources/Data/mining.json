@@ -1,0 +1,548 @@
+{
+ "ores": [
+  {
+   "type": "/obj/item/stack/ore/bananium",
+   "name": "bananium ore",
+   "points": 60.0,
+   "refined": "/obj/item/stack/sheet/mineral/bananium",
+   "material": "bananium",
+   "scan": "rock_Bananium",
+   "spread": 0.0
+  },
+  {
+   "type": "/obj/item/stack/ore/bluespace_crystal",
+   "name": "bluespace crystal",
+   "points": 50.0,
+   "refined": "/obj/item/stack/sheet/bluespace_crystal",
+   "material": "bluespace",
+   "scan": "rock_BScrystal",
+   "spread": 0.0
+  },
+  {
+   "type": "/obj/item/stack/ore/diamond",
+   "name": "diamond ore",
+   "points": 50.0,
+   "refined": "/obj/item/stack/sheet/mineral/diamond",
+   "material": "diamond",
+   "scan": "rock_Diamond",
+   "spread": 0.0
+  },
+  {
+   "type": "/obj/item/stack/ore/glass",
+   "name": "sand pile",
+   "points": 1.0,
+   "refined": "/obj/item/stack/sheet/glass",
+   "material": "glass",
+   "scan": "",
+   "spread": 0.0
+  },
+  {
+   "type": "/obj/item/stack/ore/gold",
+   "name": "gold ore",
+   "points": 18.0,
+   "refined": "/obj/item/stack/sheet/mineral/gold",
+   "material": "gold",
+   "scan": "rock_Gold",
+   "spread": 5.0
+  },
+  {
+   "type": "/obj/item/stack/ore/iron",
+   "name": "iron ore",
+   "points": 1.0,
+   "refined": "/obj/item/stack/sheet/metal",
+   "material": "iron",
+   "scan": "rock_Iron",
+   "spread": 20.0
+  },
+  {
+   "type": "/obj/item/stack/ore/plasma",
+   "name": "plasma ore",
+   "points": 15.0,
+   "refined": "/obj/item/stack/sheet/mineral/plasma",
+   "material": "plasma",
+   "scan": "rock_Plasma",
+   "spread": 8.0
+  },
+  {
+   "type": "/obj/item/stack/ore/silver",
+   "name": "silver ore",
+   "points": 16.0,
+   "refined": "/obj/item/stack/sheet/mineral/silver",
+   "material": "silver",
+   "scan": "rock_Silver",
+   "spread": 5.0
+  },
+  {
+   "type": "/obj/item/stack/ore/titanium",
+   "name": "titanium ore",
+   "points": 50.0,
+   "refined": "/obj/item/stack/sheet/mineral/titanium",
+   "material": "titanium",
+   "scan": "rock_Titanium",
+   "spread": 5.0
+  },
+  {
+   "type": "/obj/item/stack/ore/uranium",
+   "name": "uranium ore",
+   "points": 30.0,
+   "refined": "/obj/item/stack/sheet/mineral/uranium",
+   "material": "uranium",
+   "scan": "rock_Uranium",
+   "spread": 5.0
+  }
+ ],
+ "spawn": [
+  {
+   "ore": "/obj/item/stack/ore/uranium",
+   "weight": 5
+  },
+  {
+   "ore": "/obj/item/stack/ore/diamond",
+   "weight": 1
+  },
+  {
+   "ore": "/obj/item/stack/ore/gold",
+   "weight": 10
+  },
+  {
+   "ore": "/obj/item/stack/ore/silver",
+   "weight": 12
+  },
+  {
+   "ore": "/obj/item/stack/ore/plasma",
+   "weight": 20
+  },
+  {
+   "ore": "/obj/item/stack/ore/iron",
+   "weight": 40
+  },
+  {
+   "ore": "/obj/item/stack/ore/titanium",
+   "weight": 11
+  },
+  {
+   "ore": "/obj/item/stack/ore/bluespace_crystal",
+   "weight": 1
+  }
+ ],
+ "chance": 13,
+ "picks": [
+  {
+   "type": "/obj/item/pickaxe",
+   "speed": 1.0,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/diamond",
+   "speed": 0.3,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/drill",
+   "speed": 0.6,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/cyborg",
+   "speed": 0.5,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/cyborg/diamond",
+   "speed": 0.4,
+   "range": 2
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/diamonddrill",
+   "speed": 0.4,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/jackhammer",
+   "speed": 0.2,
+   "range": 2
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/jackhammer/angle_grinder",
+   "speed": 0.3,
+   "range": 2
+  },
+  {
+   "type": "/obj/item/pickaxe/drill/jackhammer/demonic",
+   "speed": 0.0,
+   "range": 2
+  },
+  {
+   "type": "/obj/item/pickaxe/emergency",
+   "speed": 1.0,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/mini",
+   "speed": 1.0,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/plasteel",
+   "speed": 0.5,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/rosegold",
+   "speed": 0.1,
+   "range": 3
+  },
+  {
+   "type": "/obj/item/pickaxe/silver",
+   "speed": 0.5,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/smithed",
+   "speed": 1.0,
+   "range": 1
+  },
+  {
+   "type": "/obj/item/pickaxe/titanium",
+   "speed": 0.3,
+   "range": 1
+  }
+ ],
+ "prizes": [
+  {
+   "name": "1 Marker Beacon",
+   "item": "/obj/item/stack/marker_beacon",
+   "cost": 10
+  },
+  {
+   "name": "50 Point Transfer Card",
+   "item": "/obj/item/card/mining_point_card/fifty",
+   "cost": 50
+  },
+  {
+   "name": "10 Marker Beacons",
+   "item": "/obj/item/stack/marker_beacon/ten",
+   "cost": 100
+  },
+  {
+   "name": "30 Marker Beacons",
+   "item": "/obj/item/stack/marker_beacon/thirty",
+   "cost": 300
+  },
+  {
+   "name": "Whiskey",
+   "item": "/obj/item/reagent_containers/food/drinks/bottle/whiskey",
+   "cost": 100
+  },
+  {
+   "name": "Absinthe",
+   "item": "/obj/item/reagent_containers/food/drinks/bottle/absinthe/premium",
+   "cost": 100
+  },
+  {
+   "name": "Cigar",
+   "item": "/obj/item/clothing/mask/cigarette/cigar/havana",
+   "cost": 150
+  },
+  {
+   "name": "Soap",
+   "item": "/obj/item/soap/nanotrasen",
+   "cost": 200
+  },
+  {
+   "name": "Laser Pointer",
+   "item": "/obj/item/laser_pointer",
+   "cost": 300
+  },
+  {
+   "name": "Alien Toy",
+   "item": "/obj/item/clothing/mask/facehugger/toy",
+   "cost": 300
+  },
+  {
+   "name": "Stabilizing Serum",
+   "item": "/obj/item/hivelordstabilizer",
+   "cost": 400
+  },
+  {
+   "name": "Fulton Beacon",
+   "item": "/obj/item/fulton_core",
+   "cost": 400
+  },
+  {
+   "name": "Shelter Capsule",
+   "item": "/obj/item/survivalcapsule",
+   "cost": 400
+  },
+  {
+   "name": "Survival Knife",
+   "item": "/obj/item/kitchen/knife/combat/survival",
+   "cost": 450
+  },
+  {
+   "name": "GAR Meson Scanners",
+   "item": "/obj/item/clothing/glasses/meson/gar",
+   "cost": 500
+  },
+  {
+   "name": "Explorer's Webbing",
+   "item": "/obj/item/storage/belt/mining",
+   "cost": 500
+  },
+  {
+   "name": "Larger Ore Bag",
+   "item": "/obj/item/storage/bag/ore/large",
+   "cost": 500
+  },
+  {
+   "name": "500 Point Transfer Card",
+   "item": "/obj/item/card/mining_point_card",
+   "cost": 500
+  },
+  {
+   "name": "Tracking Implant Kit",
+   "item": "/obj/item/storage/box/minertracker",
+   "cost": 600
+  },
+  {
+   "name": "Jaunter",
+   "item": "/obj/item/wormhole_jaunter",
+   "cost": 750
+  },
+  {
+   "name": "Kinetic Crusher",
+   "item": "/obj/item/kinetic_crusher",
+   "cost": 750
+  },
+  {
+   "name": "Kinetic Accelerator",
+   "item": "/obj/item/gun/energy/kinetic_accelerator",
+   "cost": 750
+  },
+  {
+   "name": "Survival Medipen",
+   "item": "/obj/item/reagent_containers/hypospray/medipen/survival",
+   "cost": 750
+  },
+  {
+   "name": "Brute First-Aid Kit",
+   "item": "/obj/item/storage/firstaid/brute",
+   "cost": 800
+  },
+  {
+   "name": "Burn First-Aid Kit",
+   "item": "/obj/item/storage/firstaid/fire",
+   "cost": 800
+  },
+  {
+   "name": "First-Aid Kit",
+   "item": "/obj/item/storage/firstaid/regular",
+   "cost": 800
+  },
+  {
+   "name": "Advanced Scanner",
+   "item": "/obj/item/t_scanner/adv_mining_scanner",
+   "cost": 800
+  },
+  {
+   "name": "Resonator",
+   "item": "/obj/item/resonator",
+   "cost": 800
+  },
+  {
+   "name": "Mini Extinguisher",
+   "item": "/obj/item/extinguisher/mini",
+   "cost": 1000
+  },
+  {
+   "name": "Fulton Pack",
+   "item": "/obj/item/extraction_pack",
+   "cost": 1000
+  },
+  {
+   "name": "Lazarus Injector",
+   "item": "/obj/item/lazarus_injector",
+   "cost": 1000
+  },
+  {
+   "name": "Silver Pickaxe",
+   "item": "/obj/item/pickaxe/silver",
+   "cost": 1000
+  },
+  {
+   "name": "Mining Conscription Kit",
+   "item": "/obj/item/storage/backpack/duffelbag/mining/conscript",
+   "cost": 1000
+  },
+  {
+   "name": "Jetpack Upgrade",
+   "item": "/obj/item/tank/jetpack/suit",
+   "cost": 2000
+  },
+  {
+   "name": "Space Cash",
+   "item": "/obj/item/stack/spacecash/c1000",
+   "cost": 2000
+  },
+  {
+   "name": "Diamond Pickaxe",
+   "item": "/obj/item/pickaxe/diamond",
+   "cost": 2000
+  },
+  {
+   "name": "Spare Suit Voucher",
+   "item": "/obj/item/suit_voucher",
+   "cost": 2000
+  },
+  {
+   "name": "Super Resonator",
+   "item": "/obj/item/resonator/upgraded",
+   "cost": 2500
+  },
+  {
+   "name": "Jump Boots",
+   "item": "/obj/item/clothing/shoes/bhop",
+   "cost": 2500
+  },
+  {
+   "name": "Ice hiking boots",
+   "item": "/obj/item/clothing/shoes/winterboots/ice_boots",
+   "cost": 2500
+  },
+  {
+   "name": "Mining Hardsuit",
+   "item": "/obj/item/clothing/suit/space/hardsuit/mining",
+   "cost": 2000
+  },
+  {
+   "name": "Improved Miner Suit",
+   "item": "/obj/item/clothing/suit/hooded/explorer/standard/improved",
+   "cost": 15000
+  },
+  {
+   "name": "Luxury Shelter Capsule",
+   "item": "/obj/item/survivalcapsule/luxury",
+   "cost": 3000
+  },
+  {
+   "name": "Luxury Bar Capsule",
+   "item": "/obj/item/survivalcapsule/luxury/elitebar",
+   "cost": 10000
+  },
+  {
+   "name": "Luxurious Penthouse Capsule",
+   "item": "/obj/item/survivalcapsule/luxury/elutepenthouse",
+   "cost": 15000
+  },
+  {
+   "name": "Empty Capsule",
+   "item": "/obj/item/survivalcapsule/luxury/empty",
+   "cost": 5000
+  },
+  {
+   "name": "Penthouse Capsule",
+   "item": "/obj/item/survivalcapsule/luxury/penthouse",
+   "cost": 7500
+  },
+  {
+   "name": "Garden & Kitchen Capsule",
+   "item": "/obj/item/survivalcapsule/luxury/garden",
+   "cost": 7500
+  },
+  {
+   "name": "Minebot Melee Upgrade",
+   "item": "/obj/item/mine_bot_upgrade",
+   "cost": 400
+  },
+  {
+   "name": "Minebot Armor Upgrade",
+   "item": "/obj/item/mine_bot_upgrade/health",
+   "cost": 400
+  },
+  {
+   "name": "Minebot Cooldown Upgrade",
+   "item": "/obj/item/borg/upgrade/modkit/cooldown/minebot",
+   "cost": 600
+  },
+  {
+   "name": "Minebot AI Upgrade",
+   "item": "/obj/item/slimepotion/slime/sentience/mining",
+   "cost": 1000
+  },
+  {
+   "name": "KA Minebot Passthrough",
+   "item": "/obj/item/borg/upgrade/modkit/minebot_passthrough",
+   "cost": 100
+  },
+  {
+   "name": "KA White Tracer Rounds",
+   "item": "/obj/item/borg/upgrade/modkit/tracer",
+   "cost": 100
+  },
+  {
+   "name": "KA Adjustable Tracer Rounds",
+   "item": "/obj/item/borg/upgrade/modkit/tracer/adjustable",
+   "cost": 150
+  },
+  {
+   "name": "KA Super Chassis",
+   "item": "/obj/item/borg/upgrade/modkit/chassis_mod",
+   "cost": 250
+  },
+  {
+   "name": "KA Hyper Chassis",
+   "item": "/obj/item/borg/upgrade/modkit/chassis_mod/orange",
+   "cost": 300
+  },
+  {
+   "name": "KA Range Increase",
+   "item": "/obj/item/borg/upgrade/modkit/range",
+   "cost": 1000
+  },
+  {
+   "name": "KA Damage Increase",
+   "item": "/obj/item/borg/upgrade/modkit/damage",
+   "cost": 1000
+  },
+  {
+   "name": "KA Cooldown Decrease",
+   "item": "/obj/item/borg/upgrade/modkit/cooldown",
+   "cost": 1000
+  },
+  {
+   "name": "KA AoE Damage",
+   "item": "/obj/item/borg/upgrade/modkit/aoe/mobs",
+   "cost": 2000
+  },
+  {
+   "name": "Miner Full Replacement",
+   "item": "/obj/item/storage/backpack/duffelbag/mining/cloned",
+   "cost": 3000
+  },
+  {
+   "name": "Premium Accelerator",
+   "item": "/obj/item/gun/energy/kinetic_accelerator/premiumka",
+   "cost": 8000
+  },
+  {
+   "name": "Premium Kinetic Melee Kit",
+   "item": "/obj/item/storage/backpack/duffelbag/mining/glaivekit",
+   "cost": 2250
+  },
+  {
+   "name": "Survival Dagger",
+   "item": "/obj/item/kitchen/knife/combat/survival/knuckledagger",
+   "cost": 550
+  },
+  {
+   "name": "Premium KA borg Upgrade",
+   "item": "/obj/item/borg/upgrade/premiumka",
+   "cost": 8000
+  },
+  {
+   "name": "Kinetic Destroyer",
+   "item": "/obj/item/kinetic_crusher/premiumcrusher",
+   "cost": 12000
+  }
+ ]
+}

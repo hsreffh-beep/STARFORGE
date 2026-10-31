@@ -209,6 +209,7 @@ namespace Starforge
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
             if (ShowRecipes) DrawRecipes(sim);
+            if (ShowMiningVendor != null) DrawMiningVendor(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();

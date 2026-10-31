@@ -4583,6 +4583,94 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "ore_Uranium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Gold",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Diamond",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Silver",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Plasma",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_BScrystal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Gibtonite",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Titanium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Coal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Bananium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Iron",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
   }
  ]
 }

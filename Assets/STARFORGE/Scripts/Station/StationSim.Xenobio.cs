@@ -146,17 +146,17 @@ namespace Starforge
                 bool done;
                 if (s.PreyAnimal != null)
                 {
-                    s.PreyAnimal.Health -= UnityEngine.Random.Range(2, 5) + UnityEngine.Random.Range(1, 3);
+                    s.PreyAnimal.Health -= RandRange(2, 5) + RandRange(1, 3);
                     done = s.PreyAnimal.Health <= 0f;
                     if (done) s.PreyAnimal.Dead = true;
                 }
                 else
                 {
                     CrewMember v = s.PreyCrew;
-                    if (!v.IsSilicon && !HasTrait(v, "ROBOTIC_LIMBS")) { v.Tox += UnityEngine.Random.Range(2, 5) + UnityEngine.Random.Range(1, 3); Pain(v, 5f); }
+                    if (!v.IsSilicon && !HasTrait(v, "ROBOTIC_LIMBS")) { v.Tox += RandRange(2, 5) + RandRange(1, 3); Pain(v, 5f); }
                     done = v.Dead || (v.Position - s.Position).magnitude > 1.5f;
                 }
-                s.Nutrition = Mathf.Min(SlimeMax(s), s.Nutrition + UnityEngine.Random.Range(7, 16));
+                s.Nutrition = Mathf.Min(SlimeMax(s), s.Nutrition + RandRange(7, 16));
                 s.Health = Mathf.Min(s.Adult ? 200f : 150f, s.Health + 3f);
                 if (done) { s.PreyAnimal = null; s.PreyCrew = null; }
                 return;
@@ -205,7 +205,7 @@ namespace Starforge
         void SlimeNutrition(Creature s)
         {
             if (Random01 < 0.15f) s.Nutrition -= 1f + (s.Adult ? 1f : 0f);
-            if (s.Nutrition <= 0f && Random01 < 0.75f) s.Health -= UnityEngine.Random.Range(0, 6);
+            if (s.Nutrition <= 0f && Random01 < 0.75f) s.Health -= RandRange(0, 6);
             else if (s.Nutrition >= SlimeGrow(s) && s.AmountGrown < 10) { s.Nutrition -= 20f; s.AmountGrown++; }
             if (s.AmountGrown >= 10)
             {
@@ -224,8 +224,8 @@ namespace Starforge
                 if (s.MutationChance >= 100f) colour = "rainbow";
                 else if (def != null && def.mutations.Length >= 4 && Random01 * 100f < s.MutationChance) colour = def.mutations[rng.Next(4)];
                 if (ColourDef(colour) == null) colour = s.Colour;
-                Creature b = SpawnCreature("slime", s.Position + (i == 0 ? Vector2.zero : UnityEngine.Random.insideUnitCircle * 0.6f), colour);
-                b.MutationChance = Mathf.Clamp(s.MutationChance + UnityEngine.Random.Range(-5, 6), 0f, 100f);
+                Creature b = SpawnCreature("slime", s.Position + (i == 0 ? Vector2.zero : RandInCircle() * 0.6f), colour);
+                b.MutationChance = Mathf.Clamp(s.MutationChance + RandRange(-5, 6), 0f, 100f);
                 babies.Add(b);
             }
             Creatures.Remove(s);
@@ -312,7 +312,7 @@ namespace Starforge
                 foreach (string it in r.items)
                 {
                     ItemDef d = Content.Item(it);
-                    for (int k = 0; k < Mathf.Max(1, r.count) && d != null; k++) SpawnItem(d, at + UnityEngine.Random.insideUnitCircle * 0.4f, true);
+                    for (int k = 0; k < Mathf.Max(1, r.count) && d != null; k++) SpawnItem(d, at + RandInCircle() * 0.4f, true);
                 }
                 if (r.slime) SpawnCreature("slime", at, colour == "grey" ? "grey" : r.colour);
                 if (r.monkey) SpawnCreature("monkey", at, null);

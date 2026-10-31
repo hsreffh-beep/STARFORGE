@@ -157,7 +157,7 @@ namespace Starforge
             {
                 m.Contents.Remove(e);
                 e.Container = null;
-                e.Pos = m.Center + new Vector2(UnityEngine.Random.Range(-0.25f, 0.25f), UnityEngine.Random.Range(-0.35f, -0.1f));
+                e.Pos = m.Center + new Vector2(RandRange(-0.25f, 0.25f), RandRange(-0.35f, -0.1f));
                 AddToCell(e);
                 if (ItemsChanged != null) ItemsChanged(Cell(e.Pos));
             }
@@ -205,7 +205,7 @@ namespace Starforge
                     e.Container = null;
                     Items.Remove(e);
                     if (rd == null) continue;
-                    ItemEntity r = SpawnItem(rd, m.Center + new Vector2(UnityEngine.Random.Range(-0.25f, 0.25f), -0.25f), true);
+                    ItemEntity r = SpawnItem(rd, m.Center + new Vector2(RandRange(-0.25f, 0.25f), -0.25f), true);
                     if (ct != null) MakeDish(r, new List<ItemEntity> { e }, null, MicrowaveEfficiency);
                     else m.Dirty++;
                     m.Dirty++;

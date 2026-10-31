@@ -99,7 +99,7 @@ namespace Starforge
             if (hull) SpawnItem("/obj/item/stack/rods", at + new Vector2(0.2f, -0.1f));
             if (violent)
             {
-                for (int n = 0; n < 3; n++) Effect("shards", at + Random.insideUnitCircle * 0.3f, at, WallChipColor, 0.7f);
+                for (int n = 0; n < 3; n++) Effect("shards", at + RandInCircle() * 0.3f, at, WallChipColor, 0.7f);
                 AddMess(cell, "fx_dirt");
                 Sfx("break_stone", at);
                 Shake(at, 0.55f);

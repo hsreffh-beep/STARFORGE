@@ -112,7 +112,7 @@ namespace Starforge
                     Explosion(at, 2, 0.5f, true, null);
                     break;
                 case "gib":
-                    for (int z = 1; z < 6; z++) if (!t.LimbMissing[z]) Dismember(t, z, Random.insideUnitCircle.normalized, null);
+                    for (int z = 1; z < 6; z++) if (!t.LimbMissing[z]) Dismember(t, z, RandInCircle().normalized, null);
                     Disembowel(t, Vector2.down, null);
                     Splatter(t, Vector2.zero, 14);
                     Kill(t);
@@ -187,7 +187,7 @@ namespace Starforge
         /// <summary>BM immovable rod: a line through the target that punches through floors (hull breaches) and people.</summary>
         void ImmovableRod(CrewMember t)
         {
-            Vector2 dir = Random.insideUnitCircle.normalized;
+            Vector2 dir = RandInCircle().normalized;
             if (Mathf.Abs(dir.x) > Mathf.Abs(dir.y)) dir = new Vector2(Mathf.Sign(dir.x), 0f); else dir = new Vector2(0f, Mathf.Sign(dir.y));
             Vector2 start = t.Position - dir * 12f;
             Effect("tracer", start, t.Position + dir * 12f, new Color(0.7f, 0.7f, 0.75f), 0.5f);
@@ -220,7 +220,7 @@ namespace Starforge
             radius = Mathf.Clamp(radius, 1, 12);
             Sfx(radius >= 4 ? "explosion2" : "explosion1", at);
             Effect("shards", at, at, new Color(1f, 0.7f, 0.3f), 0.8f);
-            for (int k = 0; k < 6; k++) Effect("spark", at + Random.insideUnitCircle * radius * 0.6f, at, new Color(1f, 0.55f, 0.2f), 0.5f + Random01 * 0.4f);
+            for (int k = 0; k < 6; k++) Effect("spark", at + RandInCircle() * radius * 0.6f, at, new Color(1f, 0.55f, 0.2f), 0.5f + Random01 * 0.4f);
             Shake(at, Mathf.Clamp01(0.25f + radius * 0.12f));
             Int2 c0 = Cell(at);
             foreach (CrewMember c in Crew)
@@ -235,7 +235,7 @@ namespace Starforge
                 c.HitDir = (c.Position - at).sqrMagnitude > 0.01f ? (c.Position - at).normalized : Vector2.up;
                 c.HitAnim = 0.3f;
                 c.Drift += c.HitDir * 6f * k;
-                if (k > 0.6f && power > 0.6f && Random01 < 0.4f) Dismember(c, 2 + Random.Range(0, 4), c.HitDir, by);
+                if (k > 0.6f && power > 0.6f && Random01 < 0.4f) Dismember(c, 2 + RandRange(0, 4), c.HitDir, by);
                 Pain(c, dmg);
             }
             for (int y = c0.y - radius; y <= c0.y + radius; y++)
@@ -318,7 +318,7 @@ namespace Starforge
             switch (i)
             {
                 case 0: RandomEvent(); break;
-                case 1: { List<Machine> apcs = MachinesOf("apc"); if (apcs.Count == 0) break; Machine a = apcs[Random.Range(0, apcs.Count)]; a.Broken = true; UpdateAreaPower(); CreateTask(TaskKind.FixPower, "engineering", a.Cell, null, "нет питания в " + Map.File.areas[a.Area].name, 2); break; }
+                case 1: { List<Machine> apcs = MachinesOf("apc"); if (apcs.Count == 0) break; Machine a = apcs[RandRange(0, apcs.Count)]; a.Broken = true; UpdateAreaPower(); CreateTask(TaskKind.FixPower, "engineering", a.Cell, null, "нет питания в " + Map.File.areas[a.Area].name, 2); break; }
                 case 2: { List<Machine> l = MachinesOf("protolathe"); if (l.Count > 0) { l[0].Broken = true; CreateTask(TaskKind.Repair, "engineering", l[0].Cell, null, l[0].Name + " неисправен", 2); } break; }
                 case 3: AddMess(cell, "fx_dirt"); CreateTask(TaskKind.Clean, "service", cell, null, "грязь", 1); break;
                 case 4: { CrewMember v = Crew.Find(x => !x.IsPlayer && !x.IsSilicon && !x.Dead); if (v != null) { v.Brute += 60f; CreateTask(TaskKind.Medical, "medical", v.Cell, v, v.Name + " ранен(а)", 2); } break; }

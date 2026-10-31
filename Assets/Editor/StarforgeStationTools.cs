@@ -228,6 +228,7 @@ public static class StarforgeStationTools
         RunSystems(sim);
         RunBuilding(sim);
         RunAtmosBM();
+        RunMinerTrip(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -376,11 +377,12 @@ public static class StarforgeStationTools
         p.Blocking = true;
         for (int i = 0; i < 4; i++) sim.Attack(bot, p, null);
         Check(p.Damage <= before + 0.01f && p.StaminaLoss > 0f, "F block: blows in front stopped, stamina spent");
-        p.Blocking = false; p.StaminaLoss = 0f;
+        p.Blocking = false; p.StaminaLoss = 0f; p.StamCrit = 0f; p.ParryCooldown = 0f;
+        bot.StaminaLoss = 0f; bot.StamCrit = 0f;
         sim.StartParry(p);
         float bs = bot.StaminaLoss;
         sim.Attack(bot, p, null);
-        Check(p.Damage <= before + 0.01f && bot.StaminaLoss > bs, "Insert parry turns the blow and staggers the attacker");
+        Check(p.Damage <= before + 0.01f && bot.StaminaLoss > bs, "Insert parry turns the blow and staggers the attacker (dmg " + p.Damage.ToString("0.#") + "/" + before.ToString("0.#") + ", attacker stamina " + bs.ToString("0") + " -> " + bot.StaminaLoss.ToString("0") + ", bot acts " + bot.CanAct + ", you act " + p.CanAct + ", parry " + p.ParryTimer.ToString("0.00") + ")");
         sim.Rejuvenate(p); sim.Rejuvenate(bot);
         // Crawling while lying
         p.Resting = true;
@@ -611,12 +613,10 @@ public static class StarforgeStationTools
             Check(sim.HoldsSteal(tr, target) != null, "a bot traitor goes and steals " + target.name + " (" + (loot.Holder != null ? loot.Holder.FirstName : "lies at " + loot.Pos) + ")");
             // Assassinate: alone with the victim, armed from the uplink
             sim.Rejuvenate(victim);
-            foreach (Int2 h in sim.Map.Hallway)
-            {
-                Vector2 hp = new Vector2(h.x + 0.5f, h.y + 0.5f);
-                if (!sim.Crew.Exists(c => c != tr && c != victim && !c.Dead && (c.Position - hp).magnitude < 14f) && sim.Map.Passable(h.x + 2, h.y, null)) { tr.Position = hp; break; }
-            }
+            StationRect trRoom = sim.Map.File.thunderhome;
+            tr.Position = new Vector2(trRoom.x + 4.5f, trRoom.y + 4.5f);   // ThunderHome: a closed room nobody wanders into
             victim.Position = tr.Position + new Vector2(2f, 0f);
+            foreach (CrewMember w in sim.Crew) if (w != tr && w != victim && (w.Position - tr.Position).magnitude < 12f) w.Position = sim.HasCave ? sim.MiningDock : w.Position + new Vector2(0f, 40f);
             victim.Obj = new Objective { Kind = ObjKind.Wait, Timer = 120f };
             st.Objectives.Clear();
             AntagObjective ko = sim.MakeObjective(tr, "assassinate");
@@ -671,9 +671,66 @@ public static class StarforgeStationTools
             hurt.Brute = 60f;
             Check(none == 0f && Mathf.Abs(StationSim.DamageSlowdown(hurt) - 0.8f) < 0.001f, "damage slowdown as in BM: 30 brute → 0, 60 brute → " + StationSim.DamageSlowdown(hurt).ToString("0.00"));
         }
+        // Mining (BM mineral/random, mineral/attackby + gets_drilled, ore_redemption smelt_ore, equipment_vendor, mining shuttle)
+        {
+            OreDef miIron = Mining.Ore("/obj/item/stack/ore/iron"), miPlasma = Mining.Ore("/obj/item/stack/ore/plasma");
+            int miWeights = 0;
+            foreach (OreSpawn s in Mining.Spawn) miWeights += s.weight;
+            Check(miIron != null && miIron.points == 1f && miPlasma != null && miPlasma.points == 15f && miIron.spread == 20f && Mining.Chance == 13 && miWeights == 100 && Mining.Prizes.Length > 40,
+                  "BM mining data: iron 1 point (vein spread 20 %), plasma 15, 13 % of rock holds ore, spawn weights " + miWeights + ", " + Mining.Prizes.Length + " vendor prizes");
+            StationAsteroid miCave = sim.Map.File.asteroid;
+            float miShare = sim.HasCave ? sim.Minerals.Count / (float)miCave.rock.Length : 0f;
+            Check(sim.HasCave && miShare > 0.08f && miShare < 0.45f, "the mining asteroid: " + miCave.rock.Length + " rock, " + sim.Minerals.Count + " with ore (" + (miShare * 100f).ToString("0") + " %, veins spread)");
+            ItemEntity miPick = sim.SpawnItem(sim.Content.Item("/obj/item/pickaxe"), p.Position, true);
+            ItemEntity miDrill = sim.SpawnItem(sim.Content.Item("/obj/item/pickaxe/drill/diamonddrill"), p.Position, true);
+            Check(Mathf.Abs(StationSim.DigSeconds(miPick) - 4f) < 0.01f && Mathf.Abs(StationSim.DigSeconds(miDrill) - 1.6f) < 0.01f && StationSim.DigSeconds(null) < 0f,
+                  "dig time 40 ds × toolspeed: pickaxe 4 s, diamond drill 1.6 s, bare hands can't");
+            sim.Destroy(miPick); sim.Destroy(miDrill);
+            // the shuttle to the asteroid and back
+            sim.Rejuvenate(p);
+            p.Position = sim.MiningDock;
+            string miOut = sim.FlyMiningShuttle(p);
+            bool miThere = sim.InCave(p.Position) && sim.SafeAir(p.Cell);
+            // dig an ore rock
+            int miKey = -1;
+            foreach (KeyValuePair<int, OreVein> kv in sim.Minerals) { miKey = kv.Key; break; }
+            OreVein miVein = sim.Minerals[miKey];
+            Int2 miCell = sim.Map.FromIndex(miKey);
+            string miDug = sim.Dig(p, miCell);
+            ItemEntity miOre = sim.Items.Find(e => e.Def.type == miVein.Ore.type && (e.Pos - new Vector2(miCell.x + 0.5f, miCell.y + 0.5f)).magnitude < 0.6f);
+            Check(miThere && miOre != null && miOre.Amount == miVein.Amount && !sim.IsMineralRock(miCell) && sim.Map.File.turfKind[miKey] == StationFile.TurfFloor && sim.Atmos.Pressure(miKey) > 90f,
+                  "the shuttle lands on the asteroid with air; digging an ore rock drops its " + miVein.Amount + " " + miVein.Ore.name + " and leaves asteroid floor (" + miOut + " / " + miDug + ")");
+            sim.Breach(sim.Map.FromIndex(miCave.edge[0]), "test");
+            Check(sim.Map.File.turfKind[miCave.edge[0]] == StationFile.TurfWall && !sim.Atmos.IsSpace(miCave.edge[0]), "the asteroid's outer rock does not breach into space");
+            // smelt, claim, spend
+            ItemEntity miPlasmaOre = sim.SpawnItem(sim.Content.Item("/obj/item/stack/ore/plasma"), p.Position, true);
+            miPlasmaOre.Amount = 4;
+            sim.Give(p, miPlasmaOre);
+            int miSilo0;
+            sim.Silo.TryGetValue("plasma", out miSilo0);
+            float miPts0 = sim.OrmPoints;
+            sim.SmeltOre(p, new List<ItemEntity> { miPlasmaOre });
+            int miSilo1;
+            sim.Silo.TryGetValue("plasma", out miSilo1);
+            Check(miSilo1 - miSilo0 == 8000 && Mathf.Abs(sim.OrmPoints - miPts0 - 60f) < 0.01f, "the redemption machine smelts 4 plasma ore into 8000 units of silo plasma and banks 4 × 15 points");
+            ItemEntity miId = p.IdCard;
+            if (miId != null)
+            {
+                int miCard0 = miId.MiningPoints;
+                string miClaim = sim.ClaimPoints(p);
+                MiningPrize miCheap = null;
+                foreach (MiningPrize pr in Mining.Prizes) if (pr.cost <= miId.MiningPoints && (miCheap == null || pr.cost < miCheap.cost)) miCheap = pr;
+                int miCard1 = miId.MiningPoints;
+                string miBuy = miCheap != null ? sim.BuyMiningPrize(p, miCheap, p.Position) : "-";
+                Check(miCard1 >= miCard0 + 60 && miCheap != null && miId.MiningPoints == miCard1 - miCheap.cost, "points go onto the ID card and buy from the mining vendor (" + miClaim + " / " + miBuy + ")");
+            }
+            sim.FlyMiningShuttle(p);
+            Check(!sim.InCave(p.Position) && (p.Position - sim.MiningDock).magnitude < 0.1f, "the shuttle brings the miner back to the dock");
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");
+            SurgeryDef suTendNow = suTend;
             SurgeryStepDef suHeal = Surgeries.Step("heal/brute/basic");
             Check(Surgeries.All.Length >= 60 && Surgeries.Ported.Count >= 35 && suTend != null && string.Join(" ", suTend.steps) == "incise retract_skin incise clamp_bleeders heal/brute/basic close"
                   && suHeal != null && suHeal.brute == 10f && suHeal.bonus == 15f && StationSim.ToolPercent(Surgeries.Step("incise"), sim.SpawnItem(sim.Content.Item("/obj/item/scalpel"), p.Position, true)) == 100f,
@@ -700,7 +757,8 @@ public static class StarforgeStationTools
             StationSim.Blood(suP).Add("/datum/reagent/toxin/chloralhydrate", 10f, 310f);
             suP.Brute = 60f;
             suP.Surgery = null;
-            string suStart = sim.StartSurgery(p, suP, suTend, "chest");
+            foreach (SurgeryDef sd in sim.SurgeriesFor(suP, "chest")) if (sd.id.StartsWith("healing/brute")) suTendNow = sd;   // the researched upgrade replaces the basic one
+            string suStart = sim.StartSurgery(p, suP, suTendNow, "chest");
             string[] suTools = { "/obj/item/scalpel", "/obj/item/retractor", "/obj/item/scalpel", "/obj/item/hemostat", "/obj/item/hemostat", "/obj/item/cautery" };
             string suLast = "";
             for (int suJ = 0; suJ < suTools.Length && suP.Surgery != null; suJ++)
@@ -730,6 +788,9 @@ public static class StarforgeStationTools
                   "brain surgery: the saw deals 50 brute, fix_brain takes 60 off the brain (70 → " + suP.Organ[StationSim.Brain] + ", brute after the saw " + suAfterSaw + ")");
             // advanced operations come with their techweb node; a researched one replaces the basic version
             SurgeryDef suLobo = Surgeries.Get("advanced/lobotomy");
+            bool suHadAdv = sim.Researched.Contains("adv_surgery"), suHadImp = sim.Researched.Contains("imp_wt_surgery");
+            sim.Researched.Remove("adv_surgery");
+            sim.Researched.Remove("imp_wt_surgery");
             bool suHidden = !sim.SurgeriesFor(suP, "head").Contains(suLobo);
             sim.Researched.Add("adv_surgery");
             bool suShown = sim.SurgeriesFor(suP, "head").Contains(suLobo);
@@ -737,11 +798,13 @@ public static class StarforgeStationTools
             sim.Researched.Add("imp_wt_surgery");
             bool suReplaced = !sim.SurgeriesFor(suP, "chest").Contains(suTend) && sim.SurgeriesFor(suP, "chest").Contains(Surgeries.Get("healing/brute/upgraded"));
             sim.Researched.Remove("imp_wt_surgery");
+            if (suHadAdv) sim.Researched.Add("adv_surgery");
+            if (suHadImp) sim.Researched.Add("imp_wt_surgery");
             Check(suHidden && suShown && suReplaced, "lobotomy needs the adv_surgery node; with imp_wt_surgery the upgraded tend wounds replaces the basic one");
             // a synthetic body gets the mechanic operations
             string suSpecies = suP.Profile.species;
             suP.Profile.species = "ipc";
-            bool suRobo = sim.SurgeriesFor(suP, "chest").Contains(Surgeries.Get("robot_healing/basic")) && !sim.SurgeriesFor(suP, "chest").Contains(suTend);
+            bool suRobo = sim.SurgeriesFor(suP, "chest").Exists(sd => sd.id.StartsWith("robot_healing")) && !sim.SurgeriesFor(suP, "chest").Exists(sd => sd.id.StartsWith("healing/"));
             suP.Profile.species = suSpecies;
             Check(suRobo, "an IPC (ROBOTIC_LIMBS) is repaired with the mechanic operations, not tend wounds");
             // a bot doctor sets a broken rib
@@ -969,6 +1032,26 @@ public static class StarforgeStationTools
     }
 
     /// <summary>The BM atmos port against BM's own numbers (gas_mixture share, auxmos generic fire, LINDA_fire, vent_pump, pump).</summary>
+    /// <summary>A bot shaft miner's whole trip, run last: it keeps the station going for minutes.</summary>
+    static void RunMinerTrip(StationSim sim)
+    {
+        // a bot miner's trip: out, dig towards the ore, back, smelt
+        CrewMember miBot = sim.Crew.Find(c => c.Job != null && c.Job.id == "mining" && !c.IsPlayer && !c.Dead);
+        if (miBot != null)
+        {
+            sim.Rejuvenate(miBot);
+            int miVeins0 = sim.Minerals.Count;
+            float miBank0 = sim.OrmPoints;
+            bool miPath = sim.PathTo(miBot, new Int2((int)sim.MiningDock.x, (int)sim.MiningDock.y));
+            miBot.Travelling = false;
+            miBot.Obj = new Objective { Kind = ObjKind.Mining, Timer = 400f };
+            bool miWent = false;
+            for (int i = 0; i < 1200 && miBot.Obj.Kind == ObjKind.Mining; i++) { sim.Tick(0.5f); if (sim.InCave(miBot.Position)) miWent = true; }
+            Check(miWent && sim.Minerals.Count < miVeins0 && miBot.Obj.Kind != ObjKind.Mining && !sim.InCave(miBot.Position),
+                  "a bot shaft miner flies out, digs " + (miVeins0 - sim.Minerals.Count) + " ore veins, comes back and smelts (bank " + miBank0.ToString("0") + " → " + sim.OrmPoints.ToString("0") + "; went " + miWent + ", path to dock " + miPath + ", now " + miBot.Obj.Kind + " at " + miBot.Cell + ")");
+        }
+    }
+
     static void RunAtmosBM()
     {
         // A sealed 5x1 corridor: one tile full, the rest empty.

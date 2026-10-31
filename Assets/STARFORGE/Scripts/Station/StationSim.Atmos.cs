@@ -147,7 +147,7 @@ namespace Starforge
         {
             if (!Map.InBounds(cell.x, cell.y)) return;
             int i = Map.Index(cell.x, cell.y);
-            if (Atmos.IsSpace(i)) return;
+            if (Atmos.IsSpace(i) || IsCaveEdge(i)) return;   // the asteroid's outer rock is indestructible
             Atmos.Breach(i);
             if (LogEvents) Debug.Log("STARFORGE BREACH " + cause + " at " + cell + " t=" + Elapsed.ToString("0"));
             brokenWalls.Add(i);

@@ -953,6 +953,71 @@ else:
     thunderhome = {"x": -1, "y": -1, "w": 0, "h": 0}
     print("ThunderHome: no empty space found")
 
+# ---------------------------------------------------------------- the mining asteroid
+# BM sends its miners down to Lavaland; STARFORGE keeps one map, so the mining shuttle flies to a rock carved in the
+# empty space with BM's CaveGenerator. Its outer ring is indestructible rock (no breach into space); the cave holds air.
+import import_mining
+CAVE_W, CAVE_H = 44, 34
+asteroid = {"x": -1, "y": -1, "w": 0, "h": 0, "padX": -1, "padY": -1, "dockX": -1, "dockY": -1, "rockSprite": -1,
+            "floorSprites": [], "rock": [], "edge": []}
+cave_spot = find_empty(CAVE_W, CAVE_H)
+dock_console = next((o for o in objects if o["type"] == "/obj/machinery/computer/shuttle/mining"
+                     and areas[area_index[o["x"] + o["y"] * OW]]["name"] == "Mining Dock"), None)
+if cave_spot and dock_console:
+    cx, cy = cave_spot
+    grid, (pdx, pdy) = import_mining.generate_cave(CAVE_W, CAVE_H)
+    rock_sprite, floor_sprites = import_mining.cave_sprites(ROOT, ATLAS)
+    areas.append({"path": "/area/mine/explored", "name": "Mining Asteroid", "department": "cargo", "role": "mining", "power": 1})
+    cave_area = len(areas) - 1
+    rnd = __import__("random").Random(7)
+    for yy in range(CAVE_H):
+        for xx in range(CAVE_W):
+            i = cx + xx + (cy + yy) * OW
+            area_index[i] = cave_area
+            if grid[xx][yy]:
+                turf_kind[i] = TURF_WALL
+                turf_sprite[i] = rock_sprite
+                (asteroid["edge"] if xx in (0, CAVE_W - 1) or yy in (0, CAVE_H - 1) else asteroid["rock"]).append(i)
+            else:
+                turf_kind[i] = TURF_FLOOR
+                turf_sprite[i] = floor_sprites[1 + rnd.randrange(len(floor_sprites) - 1)] if rnd.random() < 0.2 else floor_sprites[0]
+    # the return console on the landing pad, and a few lamps
+    pad_x, pad_y = cx + pdx, cy + pdy
+    console = dict(dock_console)
+    console.update({"x": pad_x, "y": pad_y + 2})
+    objects.append(console)
+    lamp = next((l for l in lights if l.get("fixture")), None)
+    for lx, ly in ((pad_x - 2, pad_y - 2), (pad_x + 2, pad_y + 2), (pad_x + 2, pad_y - 2)):
+        if lamp:
+            nl = dict(lamp)
+            nl.update({"x": lx, "y": ly})
+            lights.append(nl)
+    # where the shuttle sets down at the station: the floor next to the dock console
+    dense_at = {(o["x"], o["y"]) for o in objects if o.get("dense")}
+    door_at = {(d["x"], d["y"]) for d in doors}
+
+    def open_floor(x, y):
+        return turf_kind[x + y * OW] == TURF_FLOOR and (x, y) not in dense_at and (x, y) not in door_at
+
+    # a floor tile by the console that is not a dead end (two open neighbours at least), the nearest such
+    dock, dock_score = None, None
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            x, y = dock_console["x"] + dx, dock_console["y"] + dy
+            if not open_floor(x, y):
+                continue
+            ways = sum(1 for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)) if open_floor(x + ex, y + ey))
+            if ways < 2:
+                continue
+            score = abs(dx) + abs(dy)
+            if dock_score is None or score < dock_score:
+                dock, dock_score = (x, y), score
+    asteroid.update({"x": cx, "y": cy, "w": CAVE_W, "h": CAVE_H, "padX": pad_x, "padY": pad_y, "rockSprite": rock_sprite, "floorSprites": floor_sprites,
+                     "dockX": dock[0] if dock else -1, "dockY": dock[1] if dock else -1})
+    print("mining asteroid at", cx, cy, "rock", len(asteroid["rock"]), "pad", pad_x, pad_y, "dock", dock)
+else:
+    print("mining asteroid: no room or no mining dock console")
+
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
 print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating), "pipes", len(pipes), "tank turfs", len(tank_turfs))
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
@@ -972,6 +1037,7 @@ data = {
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
     "items": items, "machines": machines, "lights": lights,
     "thunderhome": thunderhome,
+    "asteroid": asteroid,
     "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}

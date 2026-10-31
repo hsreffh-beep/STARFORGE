@@ -9,7 +9,7 @@ namespace Starforge
     public enum ObjKind
     {
         None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
-        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag, Mining
     }
 
     public class Objective
@@ -51,6 +51,7 @@ namespace Starforge
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
+        public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
         public float Units { get { return Chem != null ? Chem.Total : 0f; } set { if (Chem == null) { if (value <= 0f) return; Chem = new ReagentHolder(Mathf.Max(value, Def.volume)); } if (Chem.Total <= 0f && value > 0f) Chem.Add(Starforge.Chem.Water, value, AtmosGrid.T20C); else Chem.SetTotal(value); } }
         public string Reagent { get { return Chem != null ? Chem.Describe() : ""; } }
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();
