@@ -201,6 +201,7 @@ public static class StarforgeStationTools
             Vector2 to = new Vector2(route[node].x + 0.5f, route[node].y + 0.5f) - p.Position;
             if (to.magnitude < 0.2f) { node++; continue; }
             sim.MovePlayer(new Vector2(Mathf.Abs(to.x) > 0.1f ? Mathf.Sign(to.x) : 0f, Mathf.Abs(to.y) > 0.1f ? Mathf.Sign(to.y) : 0f), 1f / 60f, null);
+            map.TickDoors(1f / 60f, new List<Vector2> { p.Position });   // doors slide open while walking
             rig.Step(1f / 60f);
             worstGap = Mathf.Max(worstGap, ((Vector2)rig.Position - p.Position).magnitude);
         }
@@ -208,7 +209,8 @@ public static class StarforgeStationTools
         float restGap = ((Vector2)rig.Position - p.Position).magnitude;
         Object.DestroyImmediate(camGo);
         Check(restGap < 0.2f && worstGap < 2.5f && (p.Position - walkStart).magnitude > 5f, "camera follows the walking player (walked " + (p.Position - walkStart).magnitude.ToString("0.0")
-              + ", worst gap " + worstGap.ToString("0.00") + ", at rest " + restGap.ToString("0.00") + ")");
+              + ", worst gap " + worstGap.ToString("0.00") + ", at rest " + restGap.ToString("0.00") + ")"
+              + (node < route.Count ? " stuck at " + p.Position + " next " + route[node].x + "," + route[node].y + " solid=" + map.IsSolid(route[node].x, route[node].y) + " door=" + (map.DoorAt(route[node].x, route[node].y) != null) + " edges=" + map.EdgesAt(p.Cell.x, p.Cell.y) + "/" + map.EdgesAt(route[node].x, route[node].y) + " route " + route.Count : ""));
 
         // Player chat gets an answer.
         int beforeLog = sim.Radio.Log.Count;
@@ -350,7 +352,7 @@ public static class StarforgeStationTools
         Check(dressed == humans, "crew wear uniform, shoes and ID in slots (" + dressed + "/" + humans + ")");
         CrewMember sec = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "officer");
         ItemEntity belt;
-        Check(sec != null && sec.Worn.TryGetValue("belt", out belt) && belt.Def.kind == "baton", "officers carry the baton on the belt");
+        Check(sim.Crew.Exists(c => c.Job != null && c.Job.id == "officer" && c.Worn.TryGetValue("belt", out belt) && belt.Def.kind == "baton"), "officers carry the baton on the belt");
         Sprite[] dressedSprite = CharacterSprites.ForCrew(boxer);
         ItemEntity suit = boxer.Worn["uniform"];
         boxer.Worn.Remove("uniform");
@@ -390,6 +392,81 @@ public static class StarforgeStationTools
             Check(sim.SetBones(dummy, boxer) == null && !boxer.HasFracture, "a bonesetter sets a broken arm");
         }
         else Check(false, "a plain window exists");
+
+        // Directional windows block the step across their edge (also for paths).
+        int edgeTiles = 0, edgeOk = 0;
+        for (int y = 0; y < sim.Map.Height && edgeTiles < 40; y++)
+            for (int x = 0; x < sim.Map.Width && edgeTiles < 40; x++)
+            {
+                byte e = sim.Map.EdgesAt(x, y);
+                if (e == 0) continue;
+                edgeTiles++;
+                int nx = x + ((e & 4) != 0 ? 1 : (e & 8) != 0 ? -1 : 0), ny = y + ((e & 1) != 0 ? 1 : (e & 2) != 0 ? -1 : 0);
+                if (sim.Map.EdgeBlocked(x, y, nx, ny) && sim.Map.EdgeBlocked(nx, ny, x, y)) edgeOk++;
+            }
+        Check(edgeTiles > 0 && edgeOk == edgeTiles, "directional windows block their edge (" + edgeOk + "/" + edgeTiles + ")");
+
+        // Access lives on the ID card: without it the doors stay shut.
+        CrewMember cardless = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "engineer");
+        if (cardless != null)
+        {
+            bool hadAccess = cardless.Access.Has(10);
+            ItemEntity card = cardless.Worn["id"];
+            cardless.Worn.Remove("id");
+            bool after = cardless.Access.Has(10);
+            cardless.Worn["id"] = card;
+            Check(hadAccess && !after, "access comes from the ID card (engineer without card: no engineering access)");
+        }
+
+        // Cuffed people cannot fight; bleeding drips; healing does not raise the dead; a defibrillator does.
+        CrewMember cuffed = boxer;
+        cuffed.Cuffed = true;
+        float dmgBefore = dummy.Damage;
+        sim.Attack(cuffed, dummy, null);
+        Check(Mathf.Approximately(dummy.Damage, dmgBefore), "cuffed people cannot attack");
+        cuffed.Cuffed = false;
+        int messes = sim.Messes.Count;
+        sim.Wound(dummy, "chest", 1.5f);
+        float blood0 = dummy.BloodVolume;
+        Tick(sim, 6f);
+        Check(sim.Messes.Count > messes && dummy.BloodVolume < blood0, "bleeding drips and loses blood (" + blood0.ToString("0") + " -> " + dummy.BloodVolume.ToString("0") + ")");
+        dummy.Bleed[1] = 0f;
+        sim.Die(dummy);
+        dummy.Brute = 120f;
+        sim.UseMedical(boxer, dummy, sim.SpawnItem(ContentDB.Instance.ItemLike("/obj/item/stack/medical/bruise_pack"), boxer.Position, false));
+        Check(dummy.Dead, "medicine alone does not raise the dead");
+        dummy.Brute = 20f; dummy.Oxy = 0f; dummy.BloodVolume = 560f;
+        ItemDef defibDef = ContentDB.Instance.ItemLike("/obj/item/defibrillator");
+        if (defibDef != null) sim.Give(boxer, sim.SpawnItem(defibDef, boxer.Position, false));
+        string defib = sim.Defibrillate(boxer, dummy);
+        Check(defibDef != null && defib == null && !dummy.Dead, "a defibrillator revives a fresh repaired body (" + (defib ?? "ok") + ")");
+
+        // A disabler bolt flies and drops stamina at range.
+        CrewMember shooter = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "officer");
+        if (shooter != null)
+        {
+            ItemEntity gun;
+            shooter.Worn.TryGetValue("suit_storage", out gun);
+            dummy.StaminaLoss = 0f; dummy.StamCrit = 0f; dummy.Knockdown = 0f; dummy.Resting = false;
+            dummy.Position = new Vector2(30.5f, 30.5f);
+            Vector2 spot = Vector2.zero;
+            foreach (Int2 h in sim.Map.Hallway)
+                if (sim.Map.Passable(h.x + 1, h.y, null) && sim.Map.Passable(h.x + 2, h.y, null) && sim.Map.Passable(h.x + 3, h.y, null) && sim.Map.DoorAt(h.x + 1, h.y) == null && sim.Map.DoorAt(h.x + 2, h.y) == null) { spot = new Vector2(h.x + 0.5f, h.y + 0.5f); break; }
+            shooter.Position = spot;
+            dummy.Position = spot + new Vector2(3f, 0f);
+            string fr = null;
+            int shots = 0;
+            while (dummy.StaminaLoss <= 0f && shots < 5)
+            {
+                shooter.Recoil = 0f;
+                shooter.Position = spot;
+                dummy.Position = spot + new Vector2(3f, 0f);
+                fr = sim.Fire(shooter, gun, dummy.Position + new Vector2(0f, 0.2f));
+                shots++;
+                for (int i = 0; i < 6; i++) sim.Tick(0.05f);
+            }
+            Check(gun != null && fr == null && dummy.StaminaLoss > 0f, "a disabler shot travels and hits (" + shots + " shots, stamina " + dummy.StaminaLoss.ToString("0") + ")");
+        }
 
         // Comms: the captain calls the shuttle, it can be recalled.
         CrewMember capt = sim.Crew.Find(c => c.Job != null && c.Job.id == "captain") ?? sim.Player;

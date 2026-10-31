@@ -36,6 +36,10 @@ SOUNDS = {
     "vend": "machines/machine_vend.ogg", "terminal1": "machines/terminal_button01.ogg", "terminal2": "machines/terminal_button02.ogg",
     "terminal3": "machines/terminal_button03.ogg", "terminal_alert": "machines/terminal_alert.ogg",
     "keyboard1": "machines/computer/keyboard_clicks_1.ogg", "keyboard2": "machines/computer/keyboard_clicks_2.ogg",
+    "bolts_down": "machines/BoltsDown.ogg", "bolts_up": "machines/BoltsUp.ogg", "defib": "machines/defib_zap.ogg",
+    "defib_ok": "machines/defib_success.ogg", "defib_fail": "machines/defib_failed.ogg", "combat_on": "misc/ui_toggle.ogg",
+    "combat_off": "misc/ui_toggleoff.ogg", "wirecut": "items/wirecutter.ogg", "screwdriver": "items/screwdriver.ogg",
+    "crowbar": "items/crowbar.ogg", "multitool": "machines/twobeep.ogg", "zap": "machines/defib_zap.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
 }

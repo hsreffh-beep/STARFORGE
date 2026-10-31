@@ -51,8 +51,11 @@ namespace Starforge
         class PendingReply { public CrewMember Bot; public string Channel; public Color Color; public string Text; public float Delay; }
         readonly List<PendingReply> pending = new List<PendingReply>();
 
+        public readonly int Seed;
+
         public StationSim(StationFile file, CrewCatalog catalog, int seed)
         {
+            Seed = seed;
             Map = new StationMap(file);
             Paths = new Pathfinder(Map);
             Catalog = catalog;
@@ -104,6 +107,7 @@ namespace Starforge
             c.Job = job;
             c.Traits = Personality.Random(rng);
             c.Access = new AccessSet(job != null ? job.access : null);
+            c.BloodType = BloodTypes[rng.Next(BloodTypes.Length)];
             c.IsPlayer = isPlayer;
             c.Hunger = Random01 * 30f;
             c.Fatigue = Random01 * 25f;
@@ -135,6 +139,9 @@ namespace Starforge
             p.jobId = "cyborg";
             CrewMember c = AddMember(p, job, false);
             c.IsSilicon = true;
+            c.Worn.Clear();
+            c.Backpack.Clear();
+            c.Access = new AccessSet(job.access);
             c.BodySprite = module == "engineering" ? "cyborg_engineering" : (module == "medical" ? "cyborg_medical" : "cyborg_standard");
             c.Position = pos;
             c.Traits.tag = "professional";
@@ -238,6 +245,9 @@ namespace Starforge
             TickBrigCells(dt);
             TickEffects(dt);
             TickComms(dt);
+            TickVacuum(dt);
+            TickDoorPower(dt);
+            TickProjectiles(dt);
             Measure("События", () => TickEvents(dt));
 
             for (int i = pending.Count - 1; i >= 0; i--)
@@ -311,12 +321,7 @@ namespace Starforge
             }
             if (Atmos.Fire[i] > 0f) c.Burn += (c.PressureProof ? 0.5f : 4f) * dt;
             if (c.IsSilicon && c.Integrity <= 0f) return;
-            if (!c.Dead && c.Damage >= 200f)
-            {
-                c.Dead = true;
-                c.Velocity = Vector2.zero;
-                OnDeath(c);
-            }
+            if (!c.Dead && c.Damage >= 200f) Die(c);
         }
 
         // ------------------------------------------------------------ movement
@@ -329,7 +334,7 @@ namespace Starforge
             DoorState door = Map.DoorAt(next.x, next.y);
             if (door != null && !door.Passing)
             {
-                if (!door.Open && (door.Bolted || door.ButtonOnly || !(door.Public || c.Access.Allows(door.Info))))
+                if (!door.Open && (door.Bolted || door.ButtonOnly || door.Unpowered || !(door.Public || ScannerCut(door) || c.Access.Allows(door.Info))))
                 {
                     c.Travelling = false;
                     return false;
@@ -338,6 +343,13 @@ namespace Starforge
                 door.CloseTimer = 1.2f;
                 // wait in front of the door while it slides open
                 if ((new Vector2(next.x + 0.5f, next.y + 0.5f) - c.Position).magnitude < 1.05f) { c.Velocity = Vector2.zero; return false; }
+            }
+            Int2 here = c.Cell;
+            if ((next != here && !Map.Passable(next.x, next.y, c.Access) && !(door != null && door.Passing)) || Map.EdgeBlocked(here.x, here.y, next.x, next.y))
+            {
+                c.Travelling = false;
+                c.Velocity = Vector2.zero;
+                return false;
             }
             Vector2 target = new Vector2(next.x + 0.5f, next.y + 0.5f);
             Vector2 delta = target - c.Position;
@@ -367,9 +379,23 @@ namespace Starforge
             if (e == null || e.Dead) { c.EscortedBy = null; return; }
             Vector2 behind = e.Position - (e.Velocity.sqrMagnitude > 0.01f ? e.Velocity.normalized * 0.9f : new Vector2(0f, 0.9f));
             Vector2 d = behind - c.Position;
-            if (d.magnitude > 0.05f) c.Position += d * Mathf.Min(1f, dt * 6f);
+            if (d.magnitude > 0.05f) DragTo(c, c.Position + d * Mathf.Min(1f, dt * 6f));
             c.Velocity = e.Velocity;
             c.SetFacing(e.Position - c.Position);
+        }
+
+        /// <summary>Moves someone being pulled or led, but never into a wall, a closed door or across a window.</summary>
+        public bool DragTo(CrewMember c, Vector2 to)
+        {
+            Int2 a = c.Cell, b = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
+            if (b != a)
+            {
+                if (!Map.InBounds(b.x, b.y) || (Map.IsSolid(b.x, b.y) && !Map.IsTable(b.x, b.y)) || Map.EdgeBlocked(a.x, a.y, b.x, b.y)) return false;
+                DoorState dr = Map.DoorAt(b.x, b.y);
+                if (dr != null && !dr.Open) return false;
+            }
+            c.Position = to;
+            return true;
         }
 
         /// <summary>Player movement with wall sliding and doors that open for the right ID card.</summary>
@@ -397,17 +423,21 @@ namespace Starforge
 
         bool Blocked(Vector2 pos, CrewMember who, System.Action<string> denied)
         {
+            if (Map.BoxHitsEdge(pos, Radius)) return true;
             int x0 = Mathf.FloorToInt(pos.x - Radius), x1 = Mathf.FloorToInt(pos.x + Radius);
             int y0 = Mathf.FloorToInt(pos.y - Radius), y1 = Mathf.FloorToInt(pos.y + Radius);
+            Int2 own = who.Cell;
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                 {
-                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y))) return true;
+                    bool ownCell = x == own.x && y == own.y;
+                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y))) return true;
                     DoorState d = Map.DoorAt(x, y);
-                    if (d == null || d.Passing) continue;
+                    if (d == null || d.Passing || ownCell) continue;
                     if (d.Open) { d.CloseTimer = 1.2f; return true; }   // still sliding open
                     if (d.ButtonOnly) { if (denied != null) denied(d.Info.name + ": закрыто, нужна кнопка управления."); return true; }
-                    if (!d.Bolted && (d.Public || who.Access.Allows(d.Info)))
+                    if (d.Unpowered && !d.Bolted && who.BodySprite != "mech_ripley") return true;   // no power: pry it with a crowbar
+                    if (!d.Bolted && (d.Public || ScannerCut(d) || who.Access.Allows(d.Info)))
                     {
                         d.Open = true;
                         d.CloseTimer = 1.2f;
@@ -422,7 +452,7 @@ namespace Starforge
                         else if (denied != null) denied("Зажим вскрывает шлюз…");
                         return true;
                     }
-                    if (denied != null) denied(d.Bolted ? "Шлюз заблокирован болтами." : "Доступ запрещён: " + d.Info.name);
+                    DenyAt(d);   // the lights blink red and it buzzes; no message needed
                     return true;
                 }
             return false;
@@ -435,8 +465,12 @@ namespace Starforge
             if (string.IsNullOrEmpty(text) || c.Dead) return;
             c.Bubble = text;
             c.BubbleTimer = 3.5f + text.Length * 0.04f;
-            if (Player == null || (Player.Position - c.Position).magnitude > 10f) return;
-            Radio.Post(Message(c, null, RadioSystem.LocalColor, text));
+            PushLine(c, text, false);
+            if (Player == null) return;
+            float dist = (Player.Position - c.Position).magnitude;
+            if (dist > 9f) return;
+            // Close by everything is clear; further away words break up (and runechat stays above the speaker).
+            Radio.Post(Message(c, null, RadioSystem.LocalColor, c == Player ? text : Garble(text, Mathf.Clamp01((dist - 4.5f) / 4.5f), rng)));
         }
 
         public void Transmit(CrewMember c, string channel, Color color, string text)

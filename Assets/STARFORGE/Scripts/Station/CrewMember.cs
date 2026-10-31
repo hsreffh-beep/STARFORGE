@@ -41,6 +41,17 @@ namespace Starforge
         public float Charge = 1000f;
         public string Origin;   // department the item belongs to (for theft)
         public Machine Container;   // inside a closed closet or suit storage
+        public int Mode;            // energy guns: 0 disable, 1 kill (e-gun)
+        public AccessSet Access;    // ID cards: the access written on the card
+        public string Registered;   // ID cards: owner name and assignment
+        public string Assignment;
+    }
+
+    public class ChatLine
+    {
+        public string Text;
+        public bool Emote;
+        public float Age, Life;
     }
 
     /// <summary>One person on the station: the player, a bot or a cyborg.</summary>
@@ -50,7 +61,6 @@ namespace Starforge
         public CharacterProfile Profile;
         public JobDef Job;
         public Personality Traits;
-        public AccessSet Access;
         public bool IsPlayer;
         public bool IsSilicon;
         public string BodySprite;   // cyborg / mech body instead of a composed human
@@ -100,6 +110,59 @@ namespace Starforge
         public float PainCooldown;       // pain sounds and moans
         public float GaspTimer;          // suffocating in crit
         public bool WasLying, WasCritical, WasDead;
+
+        // Blood (BM blood_volume 560 = normal, below 336 you pass out, below 224 you die).
+        public float BloodVolume = 560f;
+        public string BloodType = "O+";
+        public readonly float[] Bleed = new float[6];       // per zone (Zones order): units per second
+        public readonly float[] Bruise = new float[6];      // bruises fade over time; drawn on the body
+        public float DripTimer;
+        public Vector2 LastDripPos;
+        public float DeathTime = -1f;
+
+        // Pulling (ctrl + click), aiming and recoil for guns.
+        public CrewMember PullPerson;
+        public ItemEntity PullItem;
+        public Machine PullCloset;
+        public Vector2 AimDir = Vector2.right;
+        public float AimTimer, Recoil;
+
+        /// <summary>Runechat: the last lines said or emoted, drawn above the head.</summary>
+        public readonly List<ChatLine> Lines = new List<ChatLine>();
+
+        public float BleedTotal { get { float s = 0f; foreach (float b in Bleed) s += b; return s; } }
+
+        /// <summary>The ID card that opens doors: worn in the ID slot or held in a hand.</summary>
+        public ItemEntity IdCard
+        {
+            get
+            {
+                ItemEntity e;
+                if (Worn.TryGetValue("id", out e) && e != null && e.Def.kind == "id") return e;
+                foreach (ItemEntity h in Hands) if (h != null && h.Def.kind == "id") return h;
+                return null;
+            }
+        }
+
+        AccessSet ownAccess = new AccessSet(null);
+        static readonly AccessSet NoAccess = new AccessSet(null);
+
+        /// <summary>Access comes from the card (BM req_access checks the ID). Lose the card and the doors stay shut. Cyborgs keep their own.</summary>
+        public AccessSet Access
+        {
+            get
+            {
+                if (IsSilicon) return ownAccess;
+                ItemEntity id = IdCard;
+                return id != null ? id.Access ?? NoAccess : NoAccess;
+            }
+            set
+            {
+                ItemEntity id = IdCard;
+                if (id != null && !IsSilicon) id.Access = value;
+                else ownAccess = value;
+            }
+        }
 
         public readonly ItemEntity[] Hands = new ItemEntity[2];
         public int ActiveHand;

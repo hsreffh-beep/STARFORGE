@@ -243,21 +243,35 @@ namespace Starforge
             theme.Bar(new Rect(r.x + 10, r.y + 21, 240, 5), a.Elapsed / a.Duration, UITheme.Teal);
         }
 
+        /// <summary>
+        /// Runechat (BM): up to three recent lines float above the head, newest at the bottom, older ones rise and fade.
+        /// Emotes are italic and grey; speech is white with a dark outline box.
+        /// </summary>
         void DrawBubbles(StationSim sim)
         {
             Camera cam = game.CameraRig.Cam;
             foreach (CrewMember c in sim.Crew)
             {
-                if (string.IsNullOrEmpty(c.Bubble)) continue;
+                if (c.Lines.Count == 0) continue;
+                if (sim.Player != null && (c.Position - sim.Player.Position).magnitude > 11f) continue;
                 Vector3 sp = cam.WorldToScreenPoint(new Vector3(c.Position.x, c.Position.y + 0.95f, 0f));
                 if (sp.x < 0 || sp.x > Screen.width || sp.y < 0 || sp.y > Screen.height) continue;
-                GUIContent content = new GUIContent(c.Bubble);
-                float w = Mathf.Min(240f, theme.Tooltip.CalcSize(content).x);
-                float h = theme.Tooltip.CalcHeight(content, w);
-                Color oldc = GUI.color;
-                GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(c.BubbleTimer * 2f));
-                GUI.Label(new Rect(sp.x / Scale - w / 2, (Screen.height - sp.y) / Scale - h, w, h), content, theme.Tooltip);
-                GUI.color = oldc;
+                float y = (Screen.height - sp.y) / Scale;
+                for (int i = c.Lines.Count - 1; i >= 0; i--)
+                {
+                    ChatLine l = c.Lines[i];
+                    string text = l.Emote ? "<i>" + UITheme.Colored(c.FirstName + " " + l.Text, new Color(0.82f, 0.84f, 0.92f)) + "</i>" : l.Text;
+                    GUIContent content = new GUIContent(text);
+                    float w = Mathf.Min(220f, theme.Tooltip.CalcSize(content).x);
+                    float h = theme.Tooltip.CalcHeight(content, w);
+                    float rise = Mathf.Clamp01(l.Age / 0.25f);
+                    float alpha = Mathf.Clamp01((l.Life - l.Age) * 1.5f) * rise * (i == c.Lines.Count - 1 ? 1f : 0.8f);
+                    y -= h + 2f;
+                    Color oldc = GUI.color;
+                    GUI.color = new Color(1f, 1f, 1f, alpha);
+                    GUI.Label(new Rect(sp.x / Scale - w / 2, y + (1f - rise) * 8f, w, h), content, theme.Tooltip);
+                    GUI.color = oldc;
+                }
             }
         }
 

@@ -180,8 +180,7 @@ namespace Starforge
                     y += 32;
                     s.ShowOverlays = theme.Toggle(new Rect(x, y, w, 26), "Покачивание при ходьбе", s.ShowOverlays);
                     y += 40;
-                    GUI.Label(new Rect(x, y, w, 20), "Масштаб пикселей камеры: " + game.CameraRig.PixelScale + "×", theme.Label);
-                    game.CameraRig.PixelScale = Mathf.RoundToInt(theme.Slider(new Rect(x, y + 22, w, 20), game.CameraRig.PixelScale, 1f, 5f));
+                    GUI.Label(new Rect(x, y, w, 20), UITheme.Colored("Масштаб камеры фиксирован: 2×. Колёсико мыши выбирает часть тела.", UITheme.Dim), theme.Small);
                     break;
                 case 2:
                     GUI.Label(new Rect(x, y, w, 20), "Общая громкость: " + Mathf.RoundToInt(s.MasterVolume * 100f) + "%", theme.Label);
@@ -194,13 +193,17 @@ namespace Starforge
                     for (int i = 0; i < GameSettings.UiScales.Length; i++)
                         if (GUI.Button(new Rect(x + i * sw, y + 24, sw - 6, 30), (GameSettings.UiScales[i] * 100f).ToString("0") + "%",
                             Mathf.Approximately(s.UiScale, GameSettings.UiScales[i]) ? theme.ButtonPrimary : theme.Button)) s.UiScale = GameSettings.UiScales[i];
+                    GUI.Label(new Rect(x, y + 70, w, 20), "Эмоут вашего персонажа в критическом состоянии (над головой и в чате):", theme.Label);
+                    s.CritEmote = GUI.TextField(new Rect(x, y + 92, w, 28), s.CritEmote ?? "", 80, theme.Field);
+                    GUI.Label(new Rect(x, y + 128, w, 20), "Эмоут смерти (пусто — «Его тело застывает, а глаза мертвы и безжизненны.»):", theme.Label);
+                    s.DeathEmote = GUI.TextField(new Rect(x, y + 150, w, 28), s.DeathEmote ?? "", 120, theme.Field);
                     break;
                 case 4:
-                    string keys = "WASD — ходьба · 1–4 — интент: помощь, толчок, захват, удар · C — помощь/удар\n" +
-                                  "ЛКМ по человеку — действие интента (помощь: колесо, наручники/аптечка в руке, СЛР; толчок: обезоружить; захват; удар)\n" +
-                                  "ПКМ по человеку — помощь: осмотреть, толчок: оттолкнуть, удар: ударить\n" +
-                                  "ЛКМ по предмету — взять в активную руку · по шкафу — открыть/положить/закрыть · ПКМ по шкафу — замок\n" +
-                                  "ЛКМ по столу — положить предмет или забраться · E — действие рядом\n" +
+                    string keys = "WASD — ходьба · Shift — шаг/бег · 1–4 — интент: помощь, толчок, захват, удар · C — боевой режим · колесо — часть тела\n" +
+                                  "ЛКМ по человеку — действие интента · ЛКМ с оружием — выстрел в курсор · Shift+ЛКМ — осмотр · ПКМ — меню клетки\n" +
+                                  "Ctrl+ЛКМ — тащить (тело, предмет, шкаф) · Alt+ПКМ — альтернативное действие (замок шкафа, режим е-гана)\n" +
+                                  "ЛКМ по предмету — взять тот, что под курсором · по столу — положить в точку курсора (помощь) или ломать (другие интенты)\n" +
+                                  "Шлюз: отвёртка — панель, кусачки/мультитул — провода, лом — раздвинуть обесточенный · E — действие рядом\n" +
                                   "Z — использовать предмет в руке · Q — бросить/отпустить · X — сменить руку · G — кинуть · B — лечь/встать · R — сопротивляться\n" +
                                   "T / Enter — сказать, ; — общая рация · Tab — экипаж, J — задачи, O — приказы (главы)\nF2 или ` — панель администратора, Esc — меню";
                     GUI.Label(new Rect(x, y, w, 260), keys, theme.Label);

@@ -33,6 +33,15 @@ namespace Starforge
         public float Anim;
         public float ForceStart = -1f, ForceLast = -1f;   // a mech prying the door open
 
+        // Maintenance (BM airlock wires): panel, four wires, power, forced open with a crowbar.
+        public bool PanelOpen;
+        public readonly bool[] WireCut = new bool[4];      // power, bolts, id scanner, timing
+        public int[] WireColor;                            // colour index of each wire (shuffled per door)
+        public float PowerOffUntil;
+        public bool Unpowered;                             // no power: does not open by itself
+        public bool Forced;                                // pried open: stays open until power returns
+        public float DeniedFlash;
+
         public DoorState(StationDoor info)
         {
             Info = info;
@@ -61,6 +70,8 @@ namespace Starforge
         /// <summary>Objects on each tile (indices into File.objects), for examine menus and breakable structures.</summary>
         readonly Dictionary<int, List<int>> objectsAt = new Dictionary<int, List<int>>();
         public readonly bool[] Removed;
+        /// <summary>Thin walls on tile edges (directional windows): bits 1 N, 2 S, 4 E, 8 W like DM dirs.</summary>
+        readonly byte[] edges;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
         readonly Dictionary<string, List<Int2>> roleSpots = new Dictionary<string, List<Int2>>();
         readonly List<Int2> hallway = new List<Int2>();
@@ -83,6 +94,7 @@ namespace Starforge
             }
             HashSet<int> nearInteractive = new HashSet<int>();
             Removed = new bool[f.objects.Length];
+            edges = new byte[n];
             for (int k = 0; k < f.objects.Length; k++)
             {
                 StationObject o = f.objects[k];
@@ -91,6 +103,7 @@ namespace Starforge
                 if (!objectsAt.TryGetValue(i, out at)) { at = new List<int>(); objectsAt[i] = at; }
                 at.Add(k);
                 if (o.dense) solid[i] = true;
+                if (IsEdgeWindow(o)) edges[i] |= (byte)o.dir;
                 if (o.kind == "table") table[i] = true;
                 if (o.kind == "computer" || o.kind == "machine" || o.kind == "table" || o.kind == "seat")
                     for (int dy = -1; dy <= 1; dy++)
@@ -146,9 +159,37 @@ namespace Starforge
             if (k < 0 || k >= Removed.Length || Removed[k]) return;
             Removed[k] = true;
             StationObject o = File.objects[k];
-            int i = Index(o.x, o.y);
+            RecomputeCell(o.x, o.y);
+        }
+
+        /// <summary>Moves an object (a dragged closet) to another tile.</summary>
+        public void MoveObject(int k, int x, int y)
+        {
+            StationObject o = File.objects[k];
+            List<int> l;
+            if (objectsAt.TryGetValue(Index(o.x, o.y), out l)) l.Remove(k);
+            int ox = o.x, oy = o.y;
+            o.x = x; o.y = y;
+            if (!objectsAt.TryGetValue(Index(x, y), out l)) { l = new List<int>(); objectsAt[Index(x, y)] = l; }
+            l.Add(k);
+            RecomputeCell(ox, oy);
+            RecomputeCell(x, y);
+        }
+
+        /// <summary>Open lockers can be walked through, closed ones cannot.</summary>
+        public void SetDense(int k, bool dense)
+        {
+            StationObject o = File.objects[k];
+            if (o.dense == dense) return;
+            o.dense = dense;
+            RecomputeCell(o.x, o.y);
+        }
+
+        public void RecomputeCell(int x, int y)
+        {
+            int i = Index(x, y);
             bool s = File.turfKind[i] != StationFile.TurfFloor, tb = false;
-            foreach (int j in ObjectsAt(o.x, o.y))
+            foreach (int j in ObjectsAt(x, y))
             {
                 if (Removed[j]) continue;
                 if (File.objects[j].dense) s = true;
@@ -156,6 +197,50 @@ namespace Starforge
             }
             solid[i] = s;
             table[i] = tb;
+            byte e = 0;
+            foreach (int j in ObjectsAt(x, y)) if (!Removed[j] && IsEdgeWindow(File.objects[j])) e |= (byte)File.objects[j].dir;
+            edges[i] = e;
+        }
+
+        static bool IsEdgeWindow(StationObject o)
+        {
+            return o.kind == "window" && !o.dense && (o.dir == 1 || o.dir == 2 || o.dir == 4 || o.dir == 8);
+        }
+
+        public byte EdgesAt(int x, int y) { return InBounds(x, y) ? edges[Index(x, y)] : (byte)0; }
+
+        /// <summary>Is the step from one cell to a neighbouring one (also diagonal) crossing a directional window?</summary>
+        public bool EdgeBlocked(int x0, int y0, int x1, int y1)
+        {
+            int dx = x1 - x0, dy = y1 - y0;
+            if (dx != 0 && dy != 0)
+                return EdgeBlocked(x0, y0, x1, y0) || EdgeBlocked(x1, y0, x1, y1) || EdgeBlocked(x0, y0, x0, y1) || EdgeBlocked(x0, y1, x1, y1);
+            byte from = EdgesAt(x0, y0), to = EdgesAt(x1, y1);
+            if (dx > 0) return (from & 4) != 0 || (to & 8) != 0;
+            if (dx < 0) return (from & 8) != 0 || (to & 4) != 0;
+            if (dy > 0) return (from & 1) != 0 || (to & 2) != 0;
+            if (dy < 0) return (from & 2) != 0 || (to & 1) != 0;
+            return false;
+        }
+
+        /// <summary>Does a body box (centre, half size) touch a directional window line?</summary>
+        public bool BoxHitsEdge(Vector2 c, float r)
+        {
+            int x0 = Mathf.FloorToInt(c.x - r) - 1, x1 = Mathf.FloorToInt(c.x + r) + 1;
+            int y0 = Mathf.FloorToInt(c.y - r) - 1, y1 = Mathf.FloorToInt(c.y + r) + 1;
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    byte e = EdgesAt(x, y);
+                    if (e == 0) continue;
+                    // The thin wall spans its own column (or row); the body centre must be in it to bump into it.
+                    bool spanX = c.x >= x && c.x < x + 1, spanY = c.y >= y && c.y < y + 1;
+                    if ((e & 1) != 0 && spanX && c.y - r < y + 1 && c.y + r > y + 1) return true;
+                    if ((e & 2) != 0 && spanX && c.y - r < y && c.y + r > y) return true;
+                    if ((e & 4) != 0 && spanY && c.x - r < x + 1 && c.x + r > x + 1) return true;
+                    if ((e & 8) != 0 && spanY && c.x - r < x && c.x + r > x) return true;
+                }
+            return false;
         }
 
         public bool InBounds(int x, int y) { return x >= 0 && y >= 0 && x < Width && y < Height; }
@@ -185,7 +270,7 @@ namespace Starforge
             if (IsSolid(x, y)) return false;
             DoorState d = DoorAt(x, y);
             if (d == null) return true;
-            if (d.Bolted || d.ButtonOnly) return d.Open;
+            if (d.Bolted || d.ButtonOnly || d.Unpowered) return d.Open;
             return d.Open || d.Public || (access != null && access.Allows(d.Info));
         }
 
@@ -217,7 +302,8 @@ namespace Starforge
             foreach (DoorState d in Doors)
             {
                 d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly ? 0.9f : 0.45f));
-                if (!d.Open || d.ButtonOnly) continue;
+                if (d.DeniedFlash > 0f) d.DeniedFlash -= dt;
+                if (!d.Open || d.ButtonOnly || d.Forced || d.Unpowered) continue;
                 bool occupied = false;
                 foreach (Vector2 p in occupants)
                     if (Mathf.Abs(p.x - (d.Info.x + 0.5f + d.Info.spanX * 0.5f)) < 0.9f + d.Info.spanX * 0.5f
@@ -292,7 +378,7 @@ namespace Starforge
                 for (int k = 0; k < 8; k++)
                 {
                     int nx = cx + DX[k], ny = cy + DY[k];
-                    if (!map.InBounds(nx, ny) || !map.Passable(nx, ny, access)) continue;
+                    if (!map.InBounds(nx, ny) || !map.Passable(nx, ny, access) || map.EdgeBlocked(cx, cy, nx, ny)) continue;
                     if (k >= 4 && (!map.Passable(cx + DX[k], cy, access) || !map.Passable(cx, cy + DY[k], access)
                                    || map.DoorAt(nx, ny) != null || map.DoorAt(cx, cy) != null)) continue;
                     int ni = nx + ny * w;

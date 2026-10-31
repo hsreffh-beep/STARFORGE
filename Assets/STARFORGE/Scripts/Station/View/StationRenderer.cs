@@ -108,7 +108,7 @@ namespace Starforge
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
-            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear();
+            doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear();
             dirtyItemChunks.Clear();
         }
 
@@ -198,6 +198,7 @@ namespace Starforge
             Sprite glow = SpriteLibrary.Get("glow");
             foreach (VisualEffect e in sim.Effects)
             {
+                if (e.Kind == "drop" || e.Kind.StartsWith("anim:")) continue;
                 float t = e.Age / Mathf.Max(0.01f, e.Life);
                 int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : 1;
                 for (int p = 0; p < parts; p++)
@@ -236,8 +237,75 @@ namespace Starforge
                     }
                 }
             }
+            // Projectiles: a short glowing bolt with a halo.
+            foreach (Projectile pr in sim.Projectiles)
+            {
+                for (int part = 0; part < 2; part++)
+                {
+                    if (n >= effectViews.Count)
+                    {
+                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderMarkers - 1);
+                        sr.sharedMaterial = additive;
+                        effectViews.Add(sr);
+                    }
+                    SpriteRenderer v = effectViews[n++];
+                    v.enabled = true;
+                    Color c = pr.Color;
+                    if (part == 0)
+                    {
+                        float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+                        v.sprite = white;
+                        v.color = Color.Lerp(c, Color.white, 0.35f);
+                        v.transform.position = new Vector3(pr.Pos.x - pr.Dir.x * 0.2f, pr.Pos.y - pr.Dir.y * 0.2f, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(pr.Dir.y, pr.Dir.x) * Mathf.Rad2Deg);
+                        v.transform.localScale = new Vector3(0.45f * ppu, 0.08f * ppu, 1f);
+                    }
+                    else
+                    {
+                        v.sprite = glow;
+                        c.a = 0.7f;
+                        v.color = c;
+                        v.transform.position = new Vector3(pr.Pos.x, pr.Pos.y, 0f);
+                        v.transform.rotation = Quaternion.identity;
+                        v.transform.localScale = new Vector3(0.45f, 0.45f, 1f);
+                    }
+                }
+            }
             for (int i = n; i < effectViews.Count; i++) effectViews[i].enabled = false;
+
+            // Blood drops flying in an arc, and the animated hit splatter (normal blending, not glowing).
+            int m = 0;
+            foreach (VisualEffect e in sim.Effects)
+            {
+                bool drop = e.Kind == "drop";
+                if (!drop && !e.Kind.StartsWith("anim:")) continue;
+                if (m >= fxViews.Count) fxViews.Add(NewSprite(root, "FxN", Vector3.zero, OrderPawns + 2));
+                SpriteRenderer v = fxViews[m++];
+                v.enabled = true;
+                float t = Mathf.Clamp01(e.Age / Mathf.Max(0.01f, e.Life));
+                if (drop)
+                {
+                    v.sprite = white;
+                    v.color = e.Color;
+                    Vector2 p2 = Vector2.Lerp(e.From, e.To, t) + new Vector2(0f, Mathf.Sin(t * Mathf.PI) * 0.35f);
+                    v.transform.position = new Vector3(p2.x, p2.y, 0f);
+                    float s = 0.07f / (white.rect.width / white.pixelsPerUnit);
+                    v.transform.localScale = new Vector3(s, s, 1f);
+                    v.transform.rotation = Quaternion.identity;
+                }
+                else
+                {
+                    v.sprite = SpriteLibrary.Frame(e.Kind.Substring(5), e.Age);
+                    v.color = Color.white;
+                    v.transform.position = new Vector3(e.From.x, e.From.y, 0f);
+                    v.transform.localScale = Vector3.one;
+                    v.transform.rotation = Quaternion.identity;
+                }
+            }
+            for (int i = m; i < fxViews.Count; i++) fxViews[i].enabled = false;
         }
+
+        readonly List<SpriteRenderer> fxViews = new List<SpriteRenderer>();
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
         {
@@ -312,9 +380,12 @@ namespace Starforge
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;
-                int s = m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : map.File.objects[m.ObjIndex].s;
+                StationObject o = map.File.objects[m.ObjIndex];
+                int s = m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = atlas.Get(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
+                Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
+                kv.Value.transform.position = Vector3.MoveTowards(kv.Value.transform.position, want, Time.deltaTime * 6f);
             }
             // Parked mechs: the item is a whole APLU, not its chassis part.
             int n = 0;
@@ -577,7 +648,9 @@ namespace Starforge
                 foreach (int c in dirtyItemChunks) RebuildItemChunk(c);
                 dirtyItemChunks.Clear();
             }
-            if (messesDirty) { messesDirty = false; RebuildMesses(); }
+            messTimer -= Time.deltaTime;
+            if (messesDirty || messTimer <= 0f) { messesDirty = false; messTimer = 5f; RebuildMesses(); }
+            RefreshDoorLights();
             if (breachViews.Count != sim.Breaches.Count) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -603,16 +676,65 @@ namespace Starforge
             }
         }
 
+        /// <summary>Stains on the floor; blood darkens and after three minutes clots into the BM "-old" sprite.</summary>
         void RebuildMesses()
         {
-            foreach (SpriteRenderer s in messViews) if (s != null) Destroy(s.gameObject);
-            messViews.Clear();
+            int n = 0;
             foreach (Mess m in sim.Messes)
             {
-                SpriteRenderer s = NewSprite(root, "Mess", new Vector3(m.Cell.x + 0.5f, m.Cell.y + 0.5f, 0f), OrderItems - 1);
-                s.sprite = SpriteLibrary.Get(m.Sprite);
-                messViews.Add(s);
+                if (n >= messViews.Count) messViews.Add(NewSprite(root, "Mess", Vector3.zero, OrderItems - 1));
+                SpriteRenderer s = messViews[n++];
+                s.enabled = true;
+                float age = sim.Elapsed - m.Born;
+                bool blood = m.Sprite.StartsWith("fx_bm_");
+                string name = m.Sprite;
+                if (blood && age > 180f && name.StartsWith("fx_bm_floor")) name += "_old";
+                s.sprite = SpriteLibrary.Get(name);
+                float dry = blood ? Mathf.Clamp01(age / 180f) : 0f;
+                s.color = Color.Lerp(Color.white, new Color(0.55f, 0.42f, 0.4f), dry * 0.7f);
+                Vector2 at = m.Pos.sqrMagnitude > 0f ? m.Pos : new Vector2(m.Cell.x + 0.5f, m.Cell.y + 0.5f);
+                s.transform.position = new Vector3(at.x, at.y, 0f);
+                s.transform.rotation = Quaternion.Euler(0f, 0f, m.Rot);
             }
+            for (int i = n; i < messViews.Count; i++) messViews[i].enabled = false;
+        }
+
+        float messTimer;
+        readonly List<SpriteRenderer> doorLights = new List<SpriteRenderer>();
+
+        /// <summary>
+        /// Airlock status strips: soft blue while powered and working, red when bolted, a red blink when someone is
+        /// refused, dark without power. Only doors near the camera get a light.
+        /// </summary>
+        void RefreshDoorLights()
+        {
+            Camera cam = Camera.main;
+            Vector3 c = cam != null ? cam.transform.position : Vector3.zero;
+            float range = cam != null ? cam.orthographicSize * cam.aspect + 2f : 30f;
+            int n = 0;
+            foreach (DoorState d in map.Doors)
+            {
+                if (d.ButtonOnly || d.Info.kind == "windoor" || d.Info.spanX != 0 || d.Info.spanY != 0) continue;
+                if (Mathf.Abs(d.Info.x - c.x) > range || Mathf.Abs(d.Info.y - c.y) > range) continue;
+                // BM overlays: blue strips while powered, red when bolted, a red blink on a refused card, the open panel.
+                string light = null;
+                bool powered = sim.DoorPowered(d);
+                if (powered && d.Anim < 0.05f)
+                    light = d.Bolted ? "fx_airlock_lights_bolts" : d.DeniedFlash > 0f ? "fx_airlock_lights_denied" : "fx_airlock_lights_poweron";
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    string name = layer == 0 ? light : (d.PanelOpen && d.Anim < 0.05f ? "fx_airlock_panel_open" : null);
+                    if (name == null) continue;
+                    if (n >= doorLights.Count) doorLights.Add(NewSprite(root, "DoorLight", Vector3.zero, OrderDoors + 1));
+                    SpriteRenderer v = doorLights[n++];
+                    v.enabled = true;
+                    Sprite sp = SpriteLibrary.Frame(name, Time.time);
+                    v.sprite = sp;
+                    v.color = Color.white;
+                    v.transform.position = new Vector3(d.Info.x + 0.5f, d.Info.y + 0.5f, 0f);
+                }
+            }
+            for (int i = n; i < doorLights.Count; i++) doorLights[i].enabled = false;
         }
 
         void RebuildBreaches()

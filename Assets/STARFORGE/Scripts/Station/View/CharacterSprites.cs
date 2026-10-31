@@ -259,17 +259,35 @@ namespace Starforge
             if (held.enabled)
             {
                 held.sprite = ContentDB.Instance.ItemSprite(h.Def);
-                bool left = Member.Facing == 3;
-                held.transform.localPosition = new Vector3(left ? -0.28f : 0.28f, 0.1f, -0.001f);
-                held.sortingOrder = Member.Facing == 1 ? StationRenderer.OrderPawns - 1 : StationRenderer.OrderPawns + 1;
-                // Melee swing: the item sweeps through an arc; a gun kicks up with the recoil.
-                float swing = 0f;
-                if (Member.AttackAnim > 0f)
+                // In the hand, not floating beside the body: right hand when facing south, front hand sideways,
+                // behind the body when facing north; small and swinging a little with the step.
+                int f = Member.Facing;
+                bool left = f == 3;
+                bool gun = h.Def.kind == "gun";
+                float step = Mathf.Sin(bob) * 0.02f;
+                Vector3 hand = f == 0 ? new Vector3(-0.2f, -0.02f + step, -0.001f)
+                             : f == 1 ? new Vector3(0.2f, 0.02f + step, 0.001f)
+                             : new Vector3(left ? -0.14f : 0.14f, -0.0f + step, -0.001f);
+                held.transform.localPosition = hand;
+                held.transform.localScale = new Vector3(gun ? 0.55f : 0.5f, gun ? 0.55f : 0.5f, 1f);
+                held.flipX = left;
+                held.sortingOrder = f == 1 ? StationRenderer.OrderPawns - 1 : StationRenderer.OrderPawns + 1;
+                float rot = 0f;
+                if (gun && (Member.AimTimer > 0f || Member.AttackAnim > 0f))
                 {
-                    float k = Mathf.Clamp01(1f - Member.AttackAnim / 0.22f);
-                    swing = Member.AttackRanged ? Mathf.Sin(k * Mathf.PI) * 18f : Mathf.Lerp(70f, -60f, k);
+                    // Guns point where they are aimed; the barrel kicks with the recoil.
+                    Vector2 a = Member.AimDir;
+                    rot = Mathf.Atan2(a.y, Mathf.Abs(a.x)) * Mathf.Rad2Deg;
+                    if (left) rot = -rot;
+                    if (Member.AttackAnim > 0f) rot += (left ? -1f : 1f) * Mathf.Sin(Mathf.Clamp01(1f - Member.AttackAnim / 0.22f) * Mathf.PI) * 20f;
                 }
-                held.transform.localRotation = Quaternion.Euler(0f, 0f, left ? -swing : swing);
+                else if (Member.AttackAnim > 0f && !Member.AttackRanged)
+                {
+                    // Melee swing: the item sweeps through an arc.
+                    float k = Mathf.Clamp01(1f - Member.AttackAnim / 0.22f);
+                    rot = Mathf.Lerp(70f, -60f, k) * (left ? -1f : 1f);
+                }
+                held.transform.localRotation = Quaternion.Euler(0f, 0f, rot);
             }
 
             string icon = null;

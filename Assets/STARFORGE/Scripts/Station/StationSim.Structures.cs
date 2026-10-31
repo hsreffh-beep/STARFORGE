@@ -47,7 +47,7 @@ namespace Starforge
             return objIntegrity[k];
         }
 
-        public static bool Breakable(StationObject o) { return o.kind == "window" || o.kind == "grille"; }
+        public static bool Breakable(StationObject o) { return o.kind == "window" || o.kind == "grille" || o.kind == "table"; }
 
         /// <summary>Objects a person can point at on a tile, top first (decals last).</summary>
         public List<int> TouchableObjects(Int2 cell)
@@ -58,6 +58,7 @@ namespace Starforge
                 if (Map.Removed[k]) continue;
                 StationObject o = Map.File.objects[k];
                 if (o.kind == "closet" || o.kind == "machine" || o.kind == "computer") continue;   // listed as machines
+                if (o.kind == "decal" || o.kind == "lattice") continue;                            // floor markings are not things
                 l.Add(k);
             }
             l.Sort((a, b) =>
@@ -202,7 +203,7 @@ namespace Starforge
             if (weapon == null)
             {
                 dmg = c.BrokenArm[hand] ? 1f : 6f + Random01 * 3f;
-                float risk = o.kind == "grille" ? 0.06f : o.type.Contains("reinforced") || o.type.Contains("plasma") ? 0.22f : 0.14f;
+                float risk = o.kind != "window" ? 0.05f : o.type.Contains("reinforced") || o.type.Contains("plasma") ? 0.22f : 0.14f;
                 if (!c.BrokenArm[hand] && !c.IsSilicon && Random01 < risk) BreakArm(c, hand);
                 else if (c.BrokenArm[hand]) Pain(c, 15f);
                 c.Brute += 1f;
@@ -210,7 +211,7 @@ namespace Starforge
             else dmg = Mathf.Max(3f, weapon.Def.force) * (weapon.Def.kind == "gun" ? 0.5f : 1f);
             float left = Integrity(k) - dmg;
             objIntegrity[k] = left;
-            Sfx(o.kind == "window" ? "glasshit" : "grillehit", at);
+            Sfx(o.kind == "window" ? "glasshit" : o.kind == "table" ? (o.type.Contains("wood") ? "woodhit" : "genhit") : "grillehit", at);
             Effect("spark", at, at, o.kind == "window" ? new Color(0.7f, 0.9f, 1f) : new Color(1f, 0.8f, 0.4f), 0.15f);
             if (objIntegrity[k] <= 0f) Break(k, c);
             else Notice(c.FirstName + (weapon != null ? " бьёт " + ObjectTitle(k).ToLower() + " (" + weapon.Def.name + ")." : " бьёт кулаком " + ObjectTitle(k).ToLower() + "."), c);
@@ -238,6 +239,12 @@ namespace Starforge
                 int n = o.type.Contains("fulltile") ? 2 : 1;
                 for (int i = 0; i < n; i++) SpawnItem("/obj/item/shard", at + new Vector2((Random01 - 0.5f) * 0.6f, (Random01 - 0.5f) * 0.6f));
                 if (by != null) Notice(by.FirstName + " разбивает окно!", by);
+            }
+            else if (o.kind == "table")
+            {
+                Sfx("genhit", at);
+                SpawnItem(o.type.Contains("wood") ? "/obj/item/stack/sheet/mineral/wood" : "/obj/item/stack/sheet/metal", at);
+                if (by != null) Notice((o.type.Contains("rack") ? "Стеллаж" : "Стол") + " разваливается на части.", by);
             }
             else
             {

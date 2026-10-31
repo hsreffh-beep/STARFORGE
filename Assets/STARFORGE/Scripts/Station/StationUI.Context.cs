@@ -234,13 +234,9 @@ namespace Starforge
             Vector2 w = game.MouseWorld();
             Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
             if (!Sim.Map.InBounds(cell.x, cell.y)) return;
-            string label = null;
-            CrewMember who = game.CrewUnderMouse();
-            if (who != null) label = who.Name + (who.Dead ? " (мёртв)" : who.Critical ? " (без сознания)" : "");
-            if (label == null) { List<ItemEntity> it = Sim.ItemsAt(cell); if (it != null && it.Count > 0) label = it[it.Count - 1].Def.name + (it.Count > 1 ? " и ещё " + (it.Count - 1) : ""); }
-            if (label == null) { Machine m = Sim.MachineAt(cell); if (m != null) label = m.Name; }
-            if (label == null) { DoorState d = Sim.Map.DoorAt(cell.x, cell.y); if (d != null) label = d.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(d.Info.name) ? "Шлюз" : d.Info.name; }
-            if (label == null) { List<int> o = Sim.TouchableObjects(cell); if (o.Count > 0 && Sim.Map.File.objects[o[0]].kind != "decal") label = Sim.ObjectTitle(o[0]); }
+            StationGame.PickResult pk = game.Pick(w);
+            string label = pk.Name;
+            if (pk.Crew != null) label = pk.Crew.Name + (pk.Crew.Dead ? " (мёртв)" : pk.Crew.Critical ? " (без сознания)" : "");
             if (label == null) return;
             Vector2 mp = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
             Vector2 size = theme.Small.CalcSize(new GUIContent(label));
@@ -267,5 +263,41 @@ namespace Starforge
         }
 
         float critWhite;
+
+        DoorState wiresDoor;
+        public void OpenWires(DoorState d) { wiresDoor = d; }
+
+        /// <summary>Airlock maintenance panel: the wires, each cut / mended with wirecutters or pulsed with a multitool.</summary>
+        void DrawWires()
+        {
+            DoorState d = wiresDoor;
+            if (d == null) return;
+            CrewMember me = Sim.Player;
+            Vector2 at = new Vector2(d.Info.x + 0.5f, d.Info.y + 0.5f);
+            if (!d.PanelOpen || (at - me.Position).magnitude > 2f) { wiresDoor = null; return; }
+            int[] colors = Sim.WiresOf(d);
+            Rect r = new Rect((W - 420f) * 0.5f, H * 0.3f, 420f, 70f + colors.Length * 34f + 40f);
+            theme.Panel(r, "Панель шлюза: " + (string.IsNullOrEmpty(d.Info.name) ? "шлюз" : d.Info.name), UITheme.Amber);
+            Block(r);
+            if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { wiresDoor = null; return; }
+            float y = r.y + 46f;
+            bool cutters = me.FindItem(x => x.tool == "wirecutter") != null, multi = me.FindItem(x => x.tool == "multitool") != null;
+            for (int i = 0; i < colors.Length; i++)
+            {
+                Color c = StationSim.WireTints[colors[i]];
+                theme.Fill(new Rect(r.x + 14f, y + 12f, 150f, 5f), d.WireCut[i] ? new Color(c.r, c.g, c.b, 0.3f) : c);
+                if (d.WireCut[i]) GUI.Label(new Rect(r.x + 70f, y + 2f, 40f, 24f), UITheme.Colored("✂", UITheme.Red), theme.Label);
+                GUI.Label(new Rect(r.x + 170f, y + 4f, 80f, 20f), StationSim.WireColors[colors[i]], theme.Small);
+                GUI.enabled = cutters;
+                if (GUI.Button(new Rect(r.x + 250f, y, 74f, 26f), d.WireCut[i] ? "Срастить" : "Перерезать", theme.Button)) Toast(Sim.WorkWire(me, d, i, false));
+                GUI.enabled = multi && !d.WireCut[i];
+                if (GUI.Button(new Rect(r.x + 330f, y, 76f, 26f), "Импульс", theme.Button)) Toast(Sim.WorkWire(me, d, i, true));
+                GUI.enabled = true;
+                y += 34f;
+            }
+            string state = (d.Unpowered ? UITheme.Colored("● без питания", UITheme.Red) : UITheme.Colored("● питание", UITheme.Green)) + "   " + (d.Bolted ? UITheme.Colored("болты опущены", UITheme.Red) : "болты подняты") + (d.Forced ? "   " + UITheme.Colored("створки разжаты", UITheme.Amber) : "");
+            GUI.Label(new Rect(r.x + 14f, y + 4f, r.width - 28f, 20f), state, theme.Small);
+            GUI.Label(new Rect(r.x + 14f, y + 22f, r.width - 28f, 20f), UITheme.Colored("Какой провод за что отвечает — неизвестно: пробуйте мультитулом.", UITheme.Dim), theme.Small);
+        }
     }
 }

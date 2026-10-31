@@ -437,6 +437,11 @@ namespace Starforge
 
         public string Examine(CrewMember t)
         {
+            return ExamineBody(t, Player);
+        }
+
+        public string ExamineOld(CrewMember t)
+        {
             string s = t.Name + ", " + t.JobName.ToLower() + ".";
             if (t.Dead) return s + " Не дышит.";
             if (t.Damage > 60f) s += " Тяжело ранен(а).";

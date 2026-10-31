@@ -20,7 +20,7 @@ namespace Starforge
     /// Entry point of the Station scene: main menu (with the live station behind it) → character → job → shift.
     /// Owns the simulation, its views and player input; the interface lives in StationUI.
     /// </summary>
-    public class StationGame : MonoBehaviour
+    public partial class StationGame : MonoBehaviour
     {
         public const string StationId = "BoxStation";
 
@@ -166,6 +166,8 @@ namespace Starforge
                 Sim.AddMember(Profile.Clone(), job, true);
                 Sim.GenerateCrew(BotCount);
                 Sim.FadeRequested += t => { FadeTimer = 3.5f; FadeText = t; };
+                Sim.PlayerCritEmote = Settings.CritEmote;
+                Sim.PlayerDeathEmote = Settings.DeathEmote;
                 Sim.SoundAt += (id, pos) => { if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position); };
                 Renderer.Build(Sim, atlas);
                 SpawnPawns();
@@ -216,12 +218,7 @@ namespace Starforge
                 if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
                 if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
                 Sim.MovePlayer(input, dt, Denied);
-                if (!UI.PointerOverUI)
-                {
-                    float wheel = Input.GetAxis("Mouse ScrollWheel");
-                    if (wheel > 0.01f) CameraRig.Zoom(1);
-                    if (wheel < -0.01f) CameraRig.Zoom(-1);
-                }
+                HandleModifierKeys();
                 HandleKeys();
                 if (!UI.PointerOverUI) HandleMouse();
             }
@@ -265,12 +262,18 @@ namespace Starforge
             if (Sim.PlayerDemand == null)
                 for (int k = 0; k < 4; k++)
                     if (Input.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
+            if (Input.GetKeyDown(KeyCode.R)) Resist();
+            if (!StationSim.HandsFree(p))
+            {
+                // Cuffed, stunned or in crit: only resisting, talking and the radio are left.
+                if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.G))
+                    UI.Toast(p.Cuffed ? "Руки скованы." : "Вы не в состоянии.");
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.Q)) DropOrRelease();
             if (Input.GetKeyDown(KeyCode.X)) p.ActiveHand = 1 - p.ActiveHand;
             if (Input.GetKeyDown(KeyCode.Z)) UseHeld();
-            if (Input.GetKeyDown(KeyCode.C)) SetIntent(p.Intent == StationSim.IntentHarm ? StationSim.IntentHelp : StationSim.IntentHarm);
             if (Input.GetKeyDown(KeyCode.E)) InteractNearest();
-            if (Input.GetKeyDown(KeyCode.R)) Resist();
             if (Input.GetKeyDown(KeyCode.G)) ToggleThrow();
             if (Input.GetKeyDown(KeyCode.B)) ToggleRest();
         }
@@ -278,7 +281,6 @@ namespace Starforge
         public void SetIntent(int i)
         {
             Sim.Player.Intent = Mathf.Clamp(i, 0, 3);
-            CombatMode = Sim.Player.Intent == StationSim.IntentHarm;
             Sound.Click();
         }
 
@@ -320,30 +322,43 @@ namespace Starforge
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (HandleModifierClick(left, right, w, cell, who)) return;
             if (left && shift) { ExamineAt(cell, who, w); return; }
             if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
             // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
             if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
             if (who != null && who != p) { ClickPerson(who, left); return; }
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
-            List<ItemEntity> items = ItemsUnder(w);
-            Machine mach = Sim.MachineAt(cell);
+            // What the cursor is on (by sprite), not just the tile.
+            PickResult pick = Pick(w);
+            List<ItemEntity> items = new List<ItemEntity>();
+            if (pick.Item != null) items.Add(pick.Item);
+            Machine mach = pick.Machine ?? (pick.Object < 0 ? Sim.MachineAt(cell) : null);
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
             if (p.BodySprite == "mech_ripley")
             {
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
             }
-            // Several things on one tile: let the player choose instead of grabbing whichever is on top.
-            int candidates = items.Count + (mach != null && (mach.Center - p.Position).magnitude <= 1.9f ? 1 : 0);
-            if (candidates > 1 && p.HeldItem == null) { UI.OpenChooser(cell, items, mach); return; }
-            if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && (mach == null || p.HeldItem == null)) { ClickItem(items[0]); return; }
+            // The item under the cursor is taken; others on the tile are in the right-click menu.
+            if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
+            if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && p.HeldItem == null) { ClickItem(items[0]); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickStructure(cell)) return;
-            if (ClickDoor(cell)) return;
+            if (ClickAirlock(cell)) return;
             if (Sim.Map.IsTable(cell.x, cell.y) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.7f)
             {
-                if (p.HeldItem != null) { Sim.PlaceAt(p, cell); Sound.Click(); }
-                else StartAction("Забираетесь на стол", 1.5f, () => Sim.ClimbOnto(p, cell));
+                // Help intent: put the item where the cursor is, or climb up. Other intents start breaking the table.
+                int table = Sim.TouchableObjects(cell).Find(j => Sim.Map.File.objects[j].kind == "table");
+                bool hasTable = Sim.TouchableObjects(cell).Exists(j => Sim.Map.File.objects[j].kind == "table");
+                if (p.Intent != StationSim.IntentHelp && hasTable)
+                {
+                    if (attackCooldown > 0f) return;
+                    attackCooldown = 0.8f;
+                    UI.Toast(Sim.HitObject(p, table, p.HeldItem));
+                    return;
+                }
+                if (p.HeldItem != null) { Sim.PlaceAtPos(p, w); Sound.Click(); }
+                else StartAction("Забираетесь на стол", 1.5f, () => { if (!Sim.ClimbOnto(p, cell)) UI.Toast("Не получается забраться."); });
                 return;
             }
             int bi = Sim.Map.Index(cell.x, cell.y);
@@ -357,7 +372,7 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             List<int> objs = Sim.TouchableObjects(cell);
-            int idx = objs.FindIndex(j => StationSim.Breakable(Sim.Map.File.objects[j]));
+            int idx = objs.FindIndex(j => StationSim.Breakable(Sim.Map.File.objects[j]) && Sim.Map.File.objects[j].kind != "table");
             if (idx < 0) return false;
             int k = objs[idx];
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.8f) { UI.Toast("Слишком далеко."); return true; }
@@ -452,6 +467,8 @@ namespace Starforge
                     if (dist > 1.7f) { UI.OpenWheel(t); return; }
                     if (held != null && held.Def.kind == "cuffs" && !t.Cuffed)
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
+                    if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
+                    { Sim.Sfx("defib", p.Position); StartAction("Заряжаете дефибриллятор", 4f, () => { string r = Sim.Defibrillate(p, t); Sim.Sfx(r == null ? "defib_ok" : "defib_fail", t.Position); UI.Toast(r ?? t.FirstName + " снова дышит!"); }); return; }
                     if (held != null && held.Def.kind == "medical")
                     { StartAction("Обрабатываете раны " + t.FirstName, 2f, () => Sim.UseMedical(p, t, p.HeldItem)); return; }
                     if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
@@ -477,6 +494,8 @@ namespace Starforge
                     if (gr != null) UI.Toast(gr);
                     return;
                 default:
+                    if (held != null && held.Def.tool == "welder" && t.BleedTotal > 0f && dist <= 1.6f)
+                    { StartAction("Прижигаете рану", 3f, () => UI.Toast(Sim.StopBleeding(p, t, p.HeldItem))); return; }
                     AttackAt(t);
                     return;
             }
@@ -487,6 +506,7 @@ namespace Starforge
             CrewMember p = Sim.Player;
             ItemEntity weapon = p.HeldItem;
             bool ranged = weapon != null && (weapon.Def.kind == "gun");
+            if (ranged) { if (attackCooldown > 0f) return; attackCooldown = 0.35f; UI.Toast(Sim.Fire(p, weapon, who.Position)); return; }
             float dist = (who.Position - p.Position).magnitude;
             if (ranged ? (dist > 8f || !Sim.CanSee(p.Position, who.Position, 8f)) : dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
             if (attackCooldown > 0f) return;

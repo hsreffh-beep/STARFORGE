@@ -77,6 +77,8 @@ namespace Starforge
                 if (here != null) foreach (ItemEntity e in new List<ItemEntity>(here)) if (e.Def.kind != "mech") StoreIn(m, e);
             }
             Sfx(m.Opened ? "closet_open" : "closet_close", m.Center);
+            // Lockers: open ones can be walked into, closed ones block (crates stay solid, BM dense_when_open).
+            if (m.ObjIndex >= 0 && (m.Info.type == null || !m.Info.type.StartsWith("/obj/structure/closet/crate"))) Map.SetDense(m.ObjIndex, !m.Opened);
             if (ItemsChanged != null) ItemsChanged(m.Cell);
             if (ContainerChanged != null) ContainerChanged(m);
             return null;

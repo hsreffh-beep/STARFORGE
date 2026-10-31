@@ -26,6 +26,9 @@ namespace Starforge
     {
         public Int2 Cell;
         public string Sprite;
+        public Vector2 Pos;           // exact spot (blood lands anywhere on the tile)
+        public float Born;            // blood dries after a few minutes (BM "-old" states)
+        public float Rot;
     }
 
     /// <summary>Bot brains: Barotrauma-style objectives with priorities, department duties, orders, mischief and station events.</summary>
@@ -406,8 +409,14 @@ namespace Starforge
                 case TaskKind.Medical:
                     if (t.Target != null)
                     {
+                        // Treat wounds and bleeding; only a defibrillator on a fresh, repaired body brings it back.
                         t.Target.Heal(70f);
-                        if (t.Target.Dead && t.Target.Damage < 180f) t.Target.Dead = false;
+                        for (int z = 0; z < 6; z++) t.Target.Bleed[z] = 0f;
+                        if (t.Target.Dead)
+                        {
+                            string r = Defibrillate(c, t.Target);
+                            if (r != null) Say(c, r.Contains("остыло") ? "Поздно. Отвезу в морг." : r);
+                        }
                         if (t.Target.HasFracture && c.FindItem(d => d.tool == "boneset") != null) SetBones(c, t.Target);
                         t.Target.ChangeOpinion(c, 12f);
                     }
@@ -804,7 +813,7 @@ namespace Starforge
             {
                 // The last steps go straight at the target (paths end next to doorways, not inside them).
                 Vector2 next = c.Position + delta.normalized * Mathf.Min(delta.magnitude, BotSpeed * 1.15f * dt);
-                if (Map.Passable(Mathf.FloorToInt(next.x), Mathf.FloorToInt(next.y), c.Access))
+                if (Map.Passable(Mathf.FloorToInt(next.x), Mathf.FloorToInt(next.y), c.Access) && !Blocked(next, c, null))
                 {
                     c.Travelling = false;
                     c.Position = next;
@@ -954,6 +963,8 @@ namespace Starforge
             Mess m = new Mess();
             m.Cell = cell;
             m.Sprite = sprite;
+            m.Pos = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            m.Born = Elapsed;
             Messes.Add(m);
             if (MessesChanged != null) MessesChanged();
         }

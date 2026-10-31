@@ -569,6 +569,10 @@ def closet_sprites(p, ov, direction):
     body = frame_of(icon, base, direction) if icon else None
     if body is None:
         return None, None
+    if p.startswith("/obj/structure/closet/crate"):
+        # BM crate update_icon_state: icon_state + "open" (no door overlay)
+        opened = frame_of(icon, base + "open", direction)
+        return body, (opened if opened is not None else body)
     out = []
     for suffix in ("_door", "_open"):
         over = frame_of(icon, (door or "") + suffix, direction)

@@ -69,12 +69,13 @@ python -E Tools/import_station.py D:\BM\BlueMoon-Station D:\BM\BlueMoon-Station\
 python -E Tools/import_characters.py D:\BM\BlueMoon-Station Assets/STARFORGE/Resources
 python -E Tools/import_content.py D:\BM\BlueMoon-Station Assets/STARFORGE/Resources
 python -E Tools/import_sounds.py D:\BM\BlueMoon-Station Assets/STARFORGE/Resources
+python -E Tools/import_fx.py D:\BM\BlueMoon-Station Assets/STARFORGE/Resources
 python -E Tools/preview_station.py Assets/STARFORGE/Resources/Stations/BoxStation preview.png 0.15
 ```
 
 ## Проверка
 
-- **STARFORGE → Самопроверка станции** (или `-executeMethod StarforgeStationTools.RunBatch`): 60 проверок — доступы, пути, слоты,
+- **STARFORGE → Самопроверка станции** (или `-executeMethod StarforgeStationTools.RunBatch`): 68 проверок — доступы, пути, слоты,
   спрайты персонажей, утечки атмосферы, жизнь экипажа, рация, исследование, печать на протолате, сборка киборга и «Рипли»,
   полная цепочка СБ, пробоина и её заделка, ремонт APC ботом, запуск двигателя.
 - Сценарий в сборке: `STARFORGE.exe -sfstation -sfshotdir <папка> [-sfjob scientist] [-sfquit]` проходит меню, редактор, РНД,

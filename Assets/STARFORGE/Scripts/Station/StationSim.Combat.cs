@@ -28,7 +28,7 @@ namespace Starforge
         /// <summary>Harm intent: fists, a weapon, a stun baton (stamina) or a gun.</summary>
         public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
-            if (target == null || attacker == target || target.Dead) return;
+            if (target == null || attacker == target || target.Dead || !HandsFree(attacker)) return;
             ReadyWeapon(attacker, weapon);
             string kind = weapon != null ? weapon.Def.kind : "";
             bool shot = kind == "gun";
@@ -88,7 +88,7 @@ namespace Starforge
             {
                 int hand = attacker.ActiveHand;
                 bool brokenHand = attacker.BrokenArm[hand];
-                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : 6.5f + Random01 * 2.5f + (attacker.Traits.tag == "tough" ? 2f : 0f);
+                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : 9f + Random01 * 2f + (attacker.Traits.tag == "tough" ? 1.5f : 0f);
                 if (brokenHand) dmg *= 0.3f;                    // punching with a broken arm hurts the puncher most
                 if (zone == "head") dmg *= 1.15f;
                 if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
@@ -97,7 +97,12 @@ namespace Starforge
                 DamageStamina(target, dmg * 0.6f);
                 pain = dmg;
                 Sfx(weapon != null ? "genhit" : "punch", target.Position);
-                if (Random01 < 0.12f + dmg / 120f) AddMess(target.Cell, "fx_blood_" + (1 + rng.Next(3)));
+                int zi = System.Array.IndexOf(Zones, zone);
+                if (zi >= 0) target.Bruise[zi] += dmg;
+                bool sharp = weapon != null && weapon.Def.force >= 10;
+                if (sharp) Wound(target, zone, 0.25f + weapon.Def.force / 40f);
+                else if ((zone == "head" && Random01 < 0.25f) || (target.Lying && Random01 < 0.35f) || target.Brute > 60f && Random01 < 0.2f) Wound(target, zone, 0.15f + Random01 * 0.2f);
+                if (target.Lying || sharp || target.BleedTotal > 0f) Splatter(target, dir, target.Lying ? 4 : 2);
                 text = attacker.FirstName + (weapon != null ? " бьёт " + target.FirstName + " (" + weapon.Def.name + ")" : " бьёт " + target.FirstName) + " в " + ZoneName(zone);
                 if (brokenHand) { text += " сломанной рукой — сам вскрикивает от боли"; Pain(attacker, 15f); }
                 // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
@@ -150,7 +155,7 @@ namespace Starforge
         /// <summary>Disarm intent, left click: may knock the target down, or knocks the item out of their hand.</summary>
         public void Disarm(CrewMember a, CrewMember t)
         {
-            if (t == null || t == a || t.Dead) return;
+            if (t == null || t == a || t.Dead || !HandsFree(a)) return;
             Lunge(a, t);
             Sfx("swing", t.Position);
             float r = Random01;
@@ -172,7 +177,7 @@ namespace Starforge
         /// <summary>Disarm intent, right click: a shove. Into a wall, a table or another person — they fall.</summary>
         public void Shove(CrewMember a, CrewMember t)
         {
-            if (t == null || t == a || t.Dead) return;
+            if (t == null || t == a || t.Dead || !HandsFree(a)) return;
             Lunge(a, t);
             Sfx("swing", t.Position);
             Vector2 dir = (t.Position - a.Position).normalized;
@@ -188,6 +193,7 @@ namespace Starforge
         public string Grab(CrewMember a, CrewMember t)
         {
             if (t == null || t == a || t.Dead) return null;
+            if (!HandsFree(a)) return "Руки заняты: вы скованы или не в силах.";
             if ((t.Position - a.Position).magnitude > 1.6f) return "Слишком далеко.";
             if (a.Grabbing != t)
             {
@@ -210,6 +216,9 @@ namespace Starforge
             AfterScuffle(a, t, a.GrabLevel == 3 ? 3 : 1);
             return null;
         }
+
+        /// <summary>Hands can do things: conscious, not stunned, not cuffed (talking and the radio stay possible).</summary>
+        public static bool HandsFree(CrewMember c) { return c != null && c.CanAct && !c.Cuffed; }
 
         /// <summary>The attacker leans into the target; the target flinches away.</summary>
         void Lunge(CrewMember a, CrewMember t)
@@ -279,6 +288,9 @@ namespace Starforge
         void TickBody(CrewMember c, float dt)
         {
             TickFeedback(c, dt);
+            TickLines(c, dt);
+            TickBlood(c, dt);
+            TickPull(c, dt);
             if (c.ResistCooldown > 0f) c.ResistCooldown -= dt;
             if (c.Knockdown > 0f) c.Knockdown -= dt;
             if (c.StamCrit > 0f)
@@ -301,7 +313,7 @@ namespace Starforge
                 {
                     // Pull the grabbed person behind you.
                     Vector2 behind = c.Position - c.Velocity.normalized * 0.8f;
-                    t.Position = Vector2.Lerp(t.Position, behind, Mathf.Min(1f, dt * 8f));
+                    if (!DragTo(t, Vector2.Lerp(t.Position, behind, Mathf.Min(1f, dt * 8f))) && (t.Position - c.Position).magnitude > 1.6f) ReleaseGrab(c);
                 }
             }
             if (c.GrabbedBy != null && !c.IsPlayer && c.CanAct && Random01 < dt * 0.5f) Resist(c);

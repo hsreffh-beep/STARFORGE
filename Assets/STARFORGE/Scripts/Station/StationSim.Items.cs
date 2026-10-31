@@ -16,7 +16,7 @@ namespace Starforge
         {
             new[] { "engineering", "/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/weldingtool", "/obj/item/wirecutters", "/obj/item/multitool", "/obj/item/stack/cable_coil" },
             new[] { "security", "/obj/item/melee/baton/loaded", "/obj/item/restraints/handcuffs", "/obj/item/gun/energy/disabler", "/obj/item/flashlight" },
-            new[] { "medical", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/bruise_pack", "/obj/item/bonesetter", "/obj/item/stack/medical/bone_gel" },
+            new[] { "medical", "/obj/item/defibrillator/loaded", "/obj/item/stack/medical/gauze", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/bruise_pack", "/obj/item/bonesetter", "/obj/item/stack/medical/bone_gel" },
             new[] { "science", "/obj/item/analyzer", "/obj/item/screwdriver", "/obj/item/multitool" },
             new[] { "robotics", "/obj/item/screwdriver", "/obj/item/weldingtool", "/obj/item/multitool", "/obj/item/crowbar", "/obj/item/wrench" },
             new[] { "supply", "/obj/item/crowbar", "/obj/item/flashlight" },
@@ -231,6 +231,14 @@ namespace Starforge
             if (!c.Worn.ContainsKey("uniform")) WearNew(c, "/obj/item/clothing/under/color/grey", "uniform");
             if (!c.Worn.ContainsKey("id")) WearNew(c, "/obj/item/card/id", "id");
             if (!c.Worn.ContainsKey("back")) WearNew(c, "/obj/item/storage/backpack", "back");
+            ItemEntity card;
+            if (c.Worn.TryGetValue("id", out card) && card != null)
+            {
+                // The card carries the access (req_access is checked against it), the name and the assignment.
+                card.Access = new AccessSet(c.Job != null ? c.Job.access : null);
+                card.Registered = c.Name;
+                card.Assignment = c.JobName;
+            }
             foreach (string[] kit in Kits)
             {
                 if (kit[0] != c.Department) continue;
@@ -276,12 +284,8 @@ namespace Starforge
         {
             if (e == null || e.Def.kind != "medical" || (user.Position - patient.Position).magnitude > 1.8f) return false;
             float heal = 25f + (user.Job != null ? user.Job.Skill("medicine") * 0.3f : 0f);
-            patient.Heal(heal);
-            if (patient.Dead && patient.Damage < 180f && user.Department == "medical")
-            {
-                patient.Dead = false;
-                Say(user, "Есть пульс! Возвращайся, " + patient.FirstName + ".");
-            }
+            if (patient.BleedTotal > 0f && (e.Def.type.Contains("gauze") || e.Def.type.Contains("bruise_pack") || e.Def.type.Contains("suture"))) StopBleeding(user, patient, e);
+            else patient.Heal(heal);
             e.Amount--;
             if (e.Amount <= 0) Destroy(e);
             user.ChangeOpinion(patient, 1f);

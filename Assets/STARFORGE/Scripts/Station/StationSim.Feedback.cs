@@ -10,6 +10,7 @@ namespace Starforge
         public Vector2 From, To;
         public Color Color = Color.white;
         public float Age, Life = 0.25f;
+        public string Land;          // a blood drop leaves this stain where it lands
     }
 
     /// <summary>
@@ -72,9 +73,9 @@ namespace Starforge
             if (c.Critical && !c.IsSilicon)
             {
                 c.GaspTimer -= dt;
-                if (c.GaspTimer <= 0f) { c.GaspTimer = 4f + Random01 * 3f; Sfx(Voice(c, "gasp"), c.Position); }
+                if (c.GaspTimer <= 0f) { c.GaspTimer = 5f + Random01 * 4f; Sfx(Voice(c, "gasp"), c.Position); Emote(c, CritEmote(c)); }
             }
-            if (c.Dead && !c.WasDead && !c.IsSilicon) Sfx("deathgasp", c.Position);
+            if (c.Dead && !c.WasDead && !c.IsSilicon) { Sfx("deathgasp", c.Position); Emote(c, DeathEmote(c)); }
             c.WasDead = c.Dead;
         }
 
@@ -83,7 +84,9 @@ namespace Starforge
             for (int i = Effects.Count - 1; i >= 0; i--)
             {
                 Effects[i].Age += dt;
-                if (Effects[i].Age >= Effects[i].Life) Effects.RemoveAt(i);
+                if (Effects[i].Age < Effects[i].Life) continue;
+                if (Effects[i].Land != null) AddBlood(Effects[i].To, Effects[i].Land);
+                Effects.RemoveAt(i);
             }
             // Door motors: an airlock hisses, a blast door rumbles.
             if (doorSoundOpen == null || doorSoundOpen.Length != Map.Doors.Length)

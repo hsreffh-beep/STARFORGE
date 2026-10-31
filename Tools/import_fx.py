@@ -1,0 +1,63 @@
+"""Blood and vomit decals from BlueMoon icons/effects/blood.dmi into Resources/Sprites (+ manifest entries).
+
+Usage: python -E Tools/import_fx.py <BlueMoon root> <Unity Resources dir>
+Writes fx_bm_floorN (fresh) and fx_bm_floorN_old (dried, coagulated), drips, drag trails per direction,
+hit splatters (11-frame animations per direction) and vomit. Directions: s, n, e, w (DM order 2, 1, 4, 8).
+"""
+import json, os, sys
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dmi as dmi_reader
+
+ROOT, RES = sys.argv[1], sys.argv[2]
+OUT = os.path.join(RES, "Sprites")
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/effects/blood.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+entries = []
+
+
+def frame(state, d=0, f=0):
+    s = by[state]
+    return dmi_reader.frame(im, W, H, s["index"] + f * s["dirs"] + min(d, s["dirs"] - 1)).convert("RGBA")
+
+
+def save(name, frames, fps=0.0):
+    strip = Image.new("RGBA", (W * len(frames), H))
+    for i, f in enumerate(frames):
+        strip.paste(f, (i * W, 0))
+    strip.save(os.path.join(OUT, name + ".png"))
+    entries.append({"name": name, "frameWidth": W, "frameHeight": H, "frames": len(frames), "fps": fps, "source": "BlueMoon icons/effects/blood.dmi"})
+
+
+for n in range(1, 8):
+    save("fx_bm_floor%d" % n, [frame("floor%d" % n)])
+    save("fx_bm_floor%d_old" % n, [frame("floor%d-old" % n)])
+for n in range(1, 6):
+    save("fx_bm_drip%d" % n, [frame("drip%d" % n)])
+for n in range(1, 5):
+    save("fx_bm_vomit%d" % n, [frame("vomit_%d" % n)])
+for di, d in enumerate("snew"):
+    for t in ("trails_1", "trails_2"):
+        save("fx_bm_%s_%s" % (t, d), [frame(t, di)])
+    for n in range(1, 4):
+        s = by["hitsplatter%d" % n]
+        save("fx_bm_hit%d_%s" % (n, d), [frame("hitsplatter%d" % n, di, f) for f in range(s["frames"])], 20.0)
+    save("fx_bm_splatter_%s" % d, [frame("splatter3", di)])
+
+# Airlock overlays (icons/obj/doors/airlocks/station/overlays.dmi): status lights and the maintenance panel.
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/doors/airlocks/station/overlays.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("lights_poweron", "lights_bolts", "lights_denied", "panel_open", "sparks"):
+    s = by[st]
+    save("fx_airlock_" + st, [frame(st, 0, f) for f in range(s["frames"])], 10.0 if s["frames"] > 1 else 0.0)
+
+path = os.path.join(RES, "Data", "sprites.json")
+man = json.load(open(path, encoding="utf-8"))
+names = {e["name"] for e in entries}
+man["sprites"] = [e for e in man["sprites"] if e["name"] not in names] + entries
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(man, f, ensure_ascii=False, indent=1)
+print("fx sprites:", len(entries))

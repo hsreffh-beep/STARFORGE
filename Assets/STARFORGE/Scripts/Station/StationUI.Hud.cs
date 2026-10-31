@@ -43,8 +43,10 @@ namespace Starforge
             DrawSlotBar(sim, me);
             DrawCluster(sim, me);
             if (chooserItems != null) DrawChooser(sim, me);
+            DrawStatusPanel(sim, me);
             DrawTileMenu();
             DrawHoverLabel();
+            DrawWires();
         }
 
         // ------------------------------------------------------------ slots
@@ -69,7 +71,10 @@ namespace Starforge
             if (GUI.Button(toggle, "", GUIStyle.none)) showWardrobe = !showWardrobe;
             if (showWardrobe)
             {
-                Rect wr = new Rect(x - 4f, box.y - 4 * (s + g) - 14f, 2 * (s + g) + 6f, 4 * (s + g) + 8f);
+                Rect wr = new Rect(0f, 0f, 2 * (s + g) + 6f, 4 * (s + g) + 8f);
+                wr.x = box.x - wr.width - 6f;
+                wr.y = box.yMax - wr.height;
+                if (wr.x < ChatRight + 4f) { wr.x = ChatRight + 4f; wr.y = box.y - wr.height - 6f; }
                 theme.Box(wr);
                 Block(wr);
                 for (int i = 0; i < StationSim.BodySlots.Length; i++)
@@ -168,6 +173,13 @@ namespace Starforge
                 if (GUI.Button(c, "", GUIStyle.none)) game.SetIntent(i);
             }
 
+            if (game.CombatMode)
+            {
+                Rect cf = new Rect(r.x + 6f, r.y + 6f, 2 * it + 14f, 2 * it + 14f);
+                Outline(cf, new Color(1f, 0.25f, 0.2f, 0.6f + 0.4f * Mathf.Sin(Time.unscaledTime * 6f)));
+                GUI.Label(new Rect(r.x + 8f, r.y + 2 * it + 18f, 2 * it + 12f, 16f), UITheme.Colored("БОЕВОЙ РЕЖИМ", UITheme.Red), Mini(theme.Center));
+            }
+
             // Body-zone selector
             Rect doll = new Rect(r.x + 150f, r.y + 10f, 90f, 136f);
             Texture2D dt = Tex("doll");
@@ -216,11 +228,11 @@ namespace Starforge
 
             // Action buttons
             float bx = r.x + 10f, by = r.y + 160f, bw = 92f, bh = 26f;
-            string[] labels = { "Сопрот. (R)", me.Resting ? "Встать (B)" : "Лечь (B)", "Бросить (Q)", game.ThrowMode ? "● Кинуть (G)" : "Кинуть (G)", me.Walking ? "Шаг" : "Бег" };
-            for (int i = 0; i < 5; i++)
+            string[] labels = { "Сопрот. (R)", me.Resting ? "Встать (B)" : "Лечь (B)", "Бросить (Q)", game.ThrowMode ? "● Кинуть (G)" : "Кинуть (G)", me.Walking ? "Шаг (Shift)" : "Бег (Shift)", game.CombatMode ? "● Бой (C)" : "Бой (C)" };
+            for (int i = 0; i < 6; i++)
             {
                 Rect b = new Rect(bx + (i % 3) * (bw + 4f), by + (i / 3) * (bh + 4f), bw, bh);
-                GUIStyle st = (i == 0 && (me.GrabbedBy != null || me.Cuffed)) || (i == 3 && game.ThrowMode) ? theme.ButtonDanger : theme.Button;
+                GUIStyle st = (i == 0 && (me.GrabbedBy != null || me.Cuffed)) || (i == 3 && game.ThrowMode) || (i == 5 && game.CombatMode) ? theme.ButtonDanger : theme.Button;
                 if (!GUI.Button(b, labels[i], st)) continue;
                 switch (i)
                 {
@@ -229,6 +241,7 @@ namespace Starforge
                     case 2: game.DropOrRelease(); break;
                     case 3: game.ToggleThrow(); break;
                     case 4: me.Walking = !me.Walking; break;
+                    case 5: game.ToggleCombat(); break;
                 }
             }
             // Conditions line
@@ -239,6 +252,10 @@ namespace Starforge
             if (me.Grabbing != null) cond.Add(UITheme.Colored((me.GrabLevel >= 3 ? "Душите " : me.GrabLevel == 2 ? "Крепко держите " : "Держите ") + me.Grabbing.FirstName, UITheme.Amber));
             if (me.Cuffed) cond.Add(UITheme.Colored("В наручниках", UITheme.Amber));
             if (me.Fractured) cond.Add(UITheme.Colored("Сломаны рёбра", UITheme.Red));
+            if (me.BrokenArm[0] || me.BrokenArm[1]) cond.Add(UITheme.Colored("Перелом руки", UITheme.Red));
+            if (me.BleedTotal > 0f) cond.Add(UITheme.Colored("Кровотечение (" + StationSim.BleedLevel(me.BleedTotal) + ")", UITheme.Red));
+            if (me.BloodVolume < StationSim.BloodOkay) cond.Add(UITheme.Colored(me.BloodVolume < StationSim.BloodBad ? "Сильная кровопотеря" : "Головокружение", UITheme.Red));
+            if (me.PullPerson != null || me.PullItem != null || me.PullCloset != null) cond.Add(UITheme.Colored("Тащите (Ctrl+ЛКМ — отпустить)", UITheme.Teal));
             if (me.BrigTimer > 0f) cond.Add(UITheme.Colored("Срок " + Mathf.CeilToInt(me.BrigTimer) + " с", UITheme.Amber));
             if (me.BodySprite == "mech_ripley") cond.Add(UITheme.Colored("«Рипли» " + Mathf.RoundToInt(me.MechIntegrity / StationSim.MechMax * 100f) + "% · груз " + me.MechCargo.Count + "/15", UITheme.Teal));
             int ai = sim.Map.Index(me.Cell.x, me.Cell.y);
@@ -255,6 +272,44 @@ namespace Starforge
             value = Mathf.Clamp01(value);
             theme.Bar(new Rect(r.x + r.height + 4f, r.y + r.height * 0.5f - 3f, r.width - r.height - 4f, 6f), value, value < 0.25f ? UITheme.Red : color);
             if (r.Contains(Event.current.mousePosition)) tip = name + " " + Mathf.RoundToInt(value * 100f) + "%";
+            if (GUI.Button(r, "", GUIStyle.none)) { statusPanel = statusPanel == name ? null : name; game.Sound.Click(); }
+        }
+
+        string statusPanel;
+
+        /// <summary>A click on a status icon: how the character feels, in their own words (BM mood screen).</summary>
+        void DrawStatusPanel(StationSim sim, CrewMember me)
+        {
+            if (statusPanel == null) return;
+            List<string> lines = new List<string>();
+            float m = me.Mood;
+            string mood = m > 80f ? "Я чувствую себя прекрасно!" : m > 60f ? "Я в порядке." : m > 40f ? "Так себе денёк." : m > 25f ? "Я чувствую себя паршиво." : m > 10f ? "Я чувствую себя ужасно…" : "Я хочу умереть.";
+            lines.Add("<b>Моё состояние:</b> " + UITheme.Colored(mood, m > 40f ? UITheme.Green : m > 25f ? UITheme.Amber : UITheme.Red));
+            if (me.Hunger > 70f) lines.Add(UITheme.Colored("Я так хочу есть…", UITheme.Red));
+            else if (me.Hunger > 40f) lines.Add(UITheme.Colored("Неплохо бы перекусить.", UITheme.Amber));
+            if (me.Thirst > 70f) lines.Add(UITheme.Colored("Я так хочу пить…", UITheme.Red));
+            else if (me.Thirst > 40f) lines.Add(UITheme.Colored("Пересохло в горле.", UITheme.Amber));
+            if (me.Fatigue > 70f) lines.Add(UITheme.Colored("Глаза слипаются.", UITheme.Amber));
+            if (me.Boredom > 70f) lines.Add(UITheme.Colored("Скукотища.", UITheme.Amber));
+            if (me.StaminaLoss > 50f) lines.Add(UITheme.Colored("Я выдохся, нужно перевести дух.", UITheme.Amber));
+            if (me.Damage > 30f) lines.Add(UITheme.Colored("Всё тело болит.", UITheme.Red));
+            if (me.BleedTotal > 0f) lines.Add(UITheme.Colored("Я истекаю кровью!", UITheme.Red));
+            if (me.BloodVolume < StationSim.BloodOkay) lines.Add(UITheme.Colored("Кружится голова…", UITheme.Red));
+            if (me.BrokenArm[0] || me.BrokenArm[1]) lines.Add(UITheme.Colored("Рука сломана — пальцы не слушаются.", UITheme.Red));
+            if (me.Profile != null && me.Profile.quirks != null)
+                foreach (string q in me.Profile.quirks)
+                {
+                    QuirkDef qd = ContentDB.Instance.Quirk(q);
+                    if (qd != null) lines.Add(UITheme.Colored("Особенность: " + qd.name, UITheme.Dim));
+                }
+            lines.Add(UITheme.Colored("Сытость " + Mathf.RoundToInt(100f - me.Hunger) + "% · вода " + Mathf.RoundToInt(100f - me.Thirst) + "% · выносливость " + Mathf.RoundToInt(100f - Mathf.Min(100f, me.StaminaLoss)) + "% · кровь " + Mathf.RoundToInt(me.BloodVolume / StationSim.BloodNormal * 100f) + "% (" + me.BloodType + ")", UITheme.Dim));
+            float h = 34f + lines.Count * 20f;
+            Rect r = new Rect(W - ClusterWidth - 10f, H - 296f - h - 8f, ClusterWidth, h);
+            theme.Box(r);
+            Block(r);
+            float y = r.y + 8f;
+            foreach (string l in lines) { GUI.Label(new Rect(r.x + 10f, y, r.width - 20f, 20f), l, theme.Small); y += 20f; }
+            if (GUI.Button(new Rect(r.xMax - 30f, r.y + 4f, 24f, 20f), "×", theme.ButtonGhost)) statusPanel = null;
         }
 
         void Outline(Rect r, Color c)

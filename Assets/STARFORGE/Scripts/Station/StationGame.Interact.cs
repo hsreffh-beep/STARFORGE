@@ -1,0 +1,200 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// SS13 click modifiers and the finer input: what is under the cursor by its drawn sprite (not just the tile),
+    /// ctrl + click to pull, alt + right click for the alternate action, shift to walk, C for combat mode (face the
+    /// cursor), the mouse wheel to pick the body zone, guns that fire at the cursor in any intent, airlock tools.
+    /// </summary>
+    public partial class StationGame
+    {
+        public class PickResult
+        {
+            public CrewMember Crew;
+            public ItemEntity Item;
+            public Machine Machine;
+            public int Object = -1;
+            public DoorState Door;
+            public string Name;
+        }
+
+        /// <summary>The topmost thing whose sprite covers the point: people, then items, then objects by layer, then doors.</summary>
+        public PickResult Pick(Vector2 w)
+        {
+            PickResult r = new PickResult();
+            r.Crew = CrewUnderMouse();
+            if (r.Crew != null) { r.Name = r.Crew.Name; return r; }
+            ContentDB db = ContentDB.Instance;
+            int cx = Mathf.FloorToInt(w.x), cy = Mathf.FloorToInt(w.y);
+            for (int dy = 1; dy >= -1 && r.Item == null; dy--)
+                for (int dx = -1; dx <= 1 && r.Item == null; dx++)
+                {
+                    List<ItemEntity> l = Sim.ItemsAt(new Int2(cx + dx, cy + dy));
+                    if (l == null) continue;
+                    for (int i = l.Count - 1; i >= 0; i--)
+                    {
+                        StationSprite rect = db.ItemRect(l[i].Def);
+                        float hw = rect != null ? Mathf.Max(0.18f, rect.w / 64f) : 0.3f, hh = rect != null ? Mathf.Max(0.18f, rect.h / 64f) : 0.3f;
+                        if (Mathf.Abs(w.x - l[i].Pos.x) <= hw && Mathf.Abs(w.y - l[i].Pos.y) <= hh) { r.Item = l[i]; break; }
+                    }
+                }
+            if (r.Item != null) { r.Name = r.Item.Def.name; return r; }
+            // Objects are hit by their drawn rectangle, so a fire alarm on a wall is picked where it is drawn.
+            float best = -1f;
+            StationFile f = Sim.Map.File;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    foreach (int k in Sim.Map.ObjectsAt(cx + dx, cy + dy))
+                    {
+                        if (Sim.Map.Removed[k]) continue;
+                        StationObject o = f.objects[k];
+                        if (o.kind == "decal" || o.kind == "lattice" || !atlas.Valid(o.s)) continue;
+                        StationSprite sr = atlas.Rect(o.s);
+                        float x0 = o.x + o.px / 32f, y0 = o.y + o.py / 32f;
+                        if (w.x < x0 || w.y < y0 || w.x > x0 + sr.w / 32f || w.y > y0 + sr.h / 32f) continue;
+                        if (o.layer > best) { best = o.layer; r.Object = k; }
+                    }
+            if (r.Object >= 0)
+            {
+                StationObject o = f.objects[r.Object];
+                Machine m = Sim.MachineAt(new Int2(o.x, o.y));
+                if (m != null && m.ObjIndex == r.Object) { r.Machine = m; r.Name = m.Name; }
+                else r.Name = Sim.ObjectTitle(r.Object);
+                return r;
+            }
+            r.Door = Sim.Map.DoorAt(cx, cy);
+            if (r.Door != null) r.Name = r.Door.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(r.Door.Info.name) ? "Шлюз" : r.Door.Info.name;
+            r.Machine = r.Door == null ? Sim.MachineAt(new Int2(cx, cy)) : null;
+            if (r.Machine != null) r.Name = r.Machine.Name;
+            return r;
+        }
+
+        bool shiftUsed;
+
+        /// <summary>Keys and the wheel that do not depend on what is under the cursor.</summary>
+        void HandleModifierKeys()
+        {
+            CrewMember p = Sim.Player;
+            // Shift tapped alone toggles walk / run; held with a click it examines.
+            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) shiftUsed = false;
+            if ((Input.GetKeyUp(KeyCode.LeftShift) || Input.GetKeyUp(KeyCode.RightShift)) && !shiftUsed)
+            {
+                p.Walking = !p.Walking;
+                Sound.Click();
+            }
+            if (Input.GetKeyDown(KeyCode.C)) ToggleCombat();
+            if (!UI.PointerOverUI)
+            {
+                float wheel = Input.GetAxis("Mouse ScrollWheel");
+                if (Mathf.Abs(wheel) > 0.01f)
+                {
+                    int i = System.Array.IndexOf(StationSim.Zones, p.Zone);
+                    i = (i + (wheel < 0f ? 1 : StationSim.Zones.Length - 1)) % StationSim.Zones.Length;
+                    p.Zone = StationSim.Zones[i];
+                    Sound.Click();
+                }
+            }
+            if (CombatMode && p.CanAct)
+            {
+                Vector2 d = MouseWorld() - p.Position;
+                if (d.sqrMagnitude > 0.04f) { p.SetFacing(d); p.AimDir = d.normalized; }
+            }
+        }
+
+        public void ToggleCombat()
+        {
+            CombatMode = !CombatMode;
+            Sim.Sfx(CombatMode ? "combat_on" : "combat_off", Sim.Player.Position);
+            UI.Toast(CombatMode ? "Боевой режим: вы смотрите на курсор." : "Боевой режим выключен.");
+        }
+
+        /// <summary>Clicks with modifiers. Returns true when the click was used.</summary>
+        bool HandleModifierClick(bool left, bool right, Vector2 w, Int2 cell, CrewMember who)
+        {
+            CrewMember p = Sim.Player;
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (shift) shiftUsed = true;
+            if (left && ctrl)
+            {
+                PickResult r = Pick(w);
+                Machine closet = r.Machine != null && r.Machine.Cls == "closet" ? r.Machine : null;
+                if (r.Crew == p) { Sim.StopPull(p); return true; }
+                string res = Sim.StartPull(p, r.Crew, r.Item, closet);
+                if (r.Crew == null && r.Item == null && closet == null) { Sim.StopPull(p); res = null; }
+                if (res != null) UI.Toast(res);
+                return true;
+            }
+            if (right && alt)
+            {
+                PickResult r = Pick(w);
+                AltClick(r);
+                return true;
+            }
+            if (left && !StationSim.HandsFree(p) && !shift)
+            {
+                UI.Toast(p.Cuffed ? "Руки скованы. R — попытаться освободиться." : "Вы не можете действовать.");
+                return true;
+            }
+            // Guns fire at the cursor in any intent (BM: a ranged click), not only at a person.
+            ItemEntity held = p.HeldItem;
+            if (left && !shift && held != null && held.Def.kind == "gun" && who != p)
+            {
+                if (attackCooldown > 0f) return true;
+                attackCooldown = 0.35f;
+                string res = Sim.Fire(p, held, w);
+                if (res != null) UI.Toast(res);
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>Alt + right click: the alternate action (BM AltClick) — lock a closet, switch a gun's mode.</summary>
+        void AltClick(PickResult r)
+        {
+            CrewMember p = Sim.Player;
+            if (r.Machine != null && r.Machine.Cls == "closet")
+            {
+                if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }
+                string res = Sim.ToggleLock(p, r.Machine);
+                UI.Toast(res ?? (r.Machine.Locked ? r.Machine.Name + ": заперт." : r.Machine.Name + ": отперт."));
+                return;
+            }
+            ItemEntity it = r.Item ?? p.HeldItem;
+            if (it != null && it.Def.kind == "gun" && it.Def.type.Contains("e_gun"))
+            {
+                it.Mode = 1 - it.Mode;
+                Sim.Sfx("button", p.Position);
+                UI.Toast(it.Def.name + ": режим " + (it.Mode == 0 ? "оглушения (синий)" : "летальный (красный)") + ".");
+                return;
+            }
+            if (r.Door != null) { ExamineAt(new Int2(r.Door.Info.x, r.Door.Info.y), null, MouseWorld()); return; }
+            UI.Toast("Альтернативного действия нет.");
+        }
+
+        /// <summary>A click on an airlock: tools first (screwdriver, crowbar, wirecutters / multitool on the open panel), then open or buzz.</summary>
+        bool ClickAirlock(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
+            if (d == null) return false;
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if ((at - p.Position).magnitude > 1.8f) return false;
+            ItemEntity h = p.HeldItem;
+            string tool = h != null ? h.Def.tool : null;
+            if (tool == "screwdriver") { StartAction(d.PanelOpen ? "Закручиваете панель" : "Откручиваете панель", 1.5f, () => UI.Toast(Sim.TogglePanel(p, d))); return true; }
+            if (tool == "crowbar") { StartAction("Раздвигаете створки ломом", 2f, () => UI.Toast(Sim.PryDoor(p, d))); return true; }
+            if (d.PanelOpen && (h == null || tool == "wirecutter" || tool == "multitool")) { UI.OpenWires(d); return true; }
+            if (d.Open) return false;
+            if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
+            if (d.Unpowered) { UI.Toast("Шлюз обесточен: не реагирует. Можно раздвинуть ломом."); return true; }
+            if (d.Bolted) { Sim.DenyAt(d); return true; }
+            if (d.Public || StationSim.ScannerCut(d) || p.Access.Allows(d.Info) || Sim.GodMode) { d.Open = true; d.CloseTimer = 3f; return true; }
+            Sim.DenyAt(d);
+            return true;
+        }
+    }
+}

@@ -10,6 +10,8 @@ namespace Starforge
         public bool VSync = true;
         public int Quality = -1;
         public float UiScale = 1.15f;
+        public string CritEmote = "задыхается!";
+        public string DeathEmote = "";        // empty: the default "Его тело застывает..."
         public bool ShowOverlays = true;
 
         public static readonly float[] UiScales = { 0.85f, 1f, 1.15f, 1.3f };
@@ -26,6 +28,8 @@ namespace Starforge
             s.ResWidth = PlayerPrefs.GetInt("sf.resw", 0);
             s.ResHeight = PlayerPrefs.GetInt("sf.resh", 0);
             s.ShowOverlays = PlayerPrefs.GetInt("sf.overlays", 1) == 1;
+            s.CritEmote = PlayerPrefs.GetString("sf.critemote", s.CritEmote);
+            s.DeathEmote = PlayerPrefs.GetString("sf.deathemote", s.DeathEmote);
             return s;
         }
 
@@ -39,6 +43,8 @@ namespace Starforge
             PlayerPrefs.SetInt("sf.resw", ResWidth);
             PlayerPrefs.SetInt("sf.resh", ResHeight);
             PlayerPrefs.SetInt("sf.overlays", ShowOverlays ? 1 : 0);
+            PlayerPrefs.SetString("sf.critemote", CritEmote ?? "");
+            PlayerPrefs.SetString("sf.deathemote", DeathEmote ?? "");
             PlayerPrefs.Save();
         }
 

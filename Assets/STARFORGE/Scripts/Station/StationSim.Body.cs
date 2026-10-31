@@ -1,0 +1,523 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public class Projectile
+    {
+        public Vector2 Pos, Dir;
+        public float Speed = 22f, Range = 12f, Travelled;
+        public CrewMember Owner;
+        public string Kind;      // disabler, laser, bullet
+        public Color Color;
+    }
+
+    /// <summary>
+    /// The body after BlueMoon: blood volume and bleeding per zone (drips, drag trails, splatter that flies off a hit and
+    /// dries), bandages and cautery, death and the defibrillator, runechat and emotes, speech that blurs with distance,
+    /// decompression that pulls people and things, pulling with ctrl + click, and projectiles.
+    /// </summary>
+    public partial class StationSim
+    {
+        public static readonly string[] BloodTypes = { "O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+" };
+        public const float BloodNormal = 560f, BloodOkay = 500f, BloodBad = 336f, BloodDeath = 224f;
+        public readonly List<Projectile> Projectiles = new List<Projectile>();
+
+        /// <summary>The player's own lines for critical condition and death (Settings); {name} is replaced.</summary>
+        public string PlayerCritEmote = "задыхается!";
+        public string PlayerDeathEmote = "";
+
+        static string He(CrewMember c) { return c.Profile != null && c.Profile.female ? "Её" : "Его"; }
+
+        // ------------------------------------------------------------ speech, runechat, emotes
+
+        void PushLine(CrewMember c, string text, bool emote)
+        {
+            c.Lines.Add(new ChatLine { Text = text, Emote = emote, Life = 4f + text.Length * 0.05f });
+            if (c.Lines.Count > 3) c.Lines.RemoveAt(0);
+        }
+
+        public void Emote(CrewMember c, string text)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            PushLine(c, text, true);
+            if (Player == null || (Player.Position - c.Position).magnitude > 9f) return;
+            ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), text);
+            m.Text = "<i>" + text + "</i>";
+            Radio.Post(m);
+        }
+
+        /// <summary>Speech further than a few tiles away comes through broken: "Пр-***т".</summary>
+        public static string Garble(string text, float k, System.Random r)
+        {
+            if (k <= 0f) return text;
+            char[] ch = text.ToCharArray();
+            for (int i = 1; i < ch.Length; i++)
+                if (char.IsLetterOrDigit(ch[i]) && r.NextDouble() < k) ch[i] = r.Next(5) == 0 ? '#' : r.Next(3) == 0 ? '-' : '*';
+            return new string(ch);
+        }
+
+        void TickLines(CrewMember c, float dt)
+        {
+            for (int i = c.Lines.Count - 1; i >= 0; i--)
+            {
+                c.Lines[i].Age += dt;
+                if (c.Lines[i].Age > c.Lines[i].Life) c.Lines.RemoveAt(i);
+            }
+        }
+
+        public string CritEmote(CrewMember c) { return c.IsPlayer && !string.IsNullOrEmpty(PlayerCritEmote) ? PlayerCritEmote : "задыхается!"; }
+
+        public string DeathEmote(CrewMember c)
+        {
+            if (c.IsPlayer && !string.IsNullOrEmpty(PlayerDeathEmote)) return PlayerDeathEmote;
+            return He(c) + " тело застывает, а глаза мертвы и безжизненны.";
+        }
+
+        /// <summary>Death from any cause: the death rattle, the emote over the body, the clock for the defibrillator starts.</summary>
+        public void Die(CrewMember c)
+        {
+            if (c.Dead) return;
+            c.Dead = true;
+            c.DeathTime = Elapsed;
+            c.Velocity = Vector2.zero;
+            ReleaseGrab(c);
+            OnDeath(c);
+        }
+
+        // ------------------------------------------------------------ blood
+
+        /// <summary>Opens a wound on a zone: bleeding in units per second (BM bleed_rate).</summary>
+        public void Wound(CrewMember t, string zone, float bleed)
+        {
+            if (t.IsSilicon || bleed <= 0f) return;
+            int z = System.Array.IndexOf(Zones, zone);
+            if (z < 0) z = 1;
+            t.Bleed[z] = Mathf.Min(4f, t.Bleed[z] + bleed);
+        }
+
+        /// <summary>Blood flies off a hit: drops arc away from the attacker and land as stains a tile or two further.</summary>
+        public void Splatter(CrewMember t, Vector2 dir, int drops)
+        {
+            if (t.IsSilicon) return;
+            string d = Mathf.Abs(dir.x) > Mathf.Abs(dir.y) ? (dir.x > 0 ? "e" : "w") : (dir.y > 0 ? "n" : "s");
+            Effect("anim:fx_bm_hit" + (1 + rng.Next(3)) + "_" + d, t.Position + new Vector2(0f, 0.25f), t.Position, Color.white, 0.55f);
+            for (int i = 0; i < drops; i++)
+            {
+                float ang = Mathf.Atan2(dir.y, dir.x) + (Random01 - 0.5f) * 1.4f;
+                float dist = 0.6f + Random01 * (1.2f + drops * 0.15f);
+                Vector2 to = t.Position + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                Int2 c = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
+                if (Map.IsSolid(c.x, c.y) && !Map.IsTable(c.x, c.y)) to = t.Position + (to - t.Position) * 0.4f;
+                VisualEffect e = new VisualEffect { Kind = "drop", From = t.Position + new Vector2(0f, 0.3f), To = to, Color = new Color(0.55f, 0.02f, 0.02f), Life = 0.25f + dist * 0.12f };
+                e.Land = Random01 < 0.4f ? "fx_bm_floor" + (1 + rng.Next(7)) : "fx_bm_drip" + (1 + rng.Next(5));
+                Effects.Add(e);
+            }
+        }
+
+        /// <summary>Per tick: blood loss and its effects, drips and trails, clotting of small wounds, bruises fading.</summary>
+        void TickBlood(CrewMember c, float dt)
+        {
+            if (c.IsSilicon) return;
+            for (int z = 0; z < 6; z++)
+            {
+                c.Bruise[z] = Mathf.Max(0f, c.Bruise[z] - dt * 0.15f);
+                if (c.Bleed[z] > 0f && c.Bleed[z] < 0.35f) c.Bleed[z] = Mathf.Max(0f, c.Bleed[z] - dt * 0.006f);   // small cuts clot
+            }
+            float bleed = c.BleedTotal;
+            if (c.Dead) bleed *= 0.2f;   // no heartbeat, only seeping
+            if (bleed > 0f)
+            {
+                c.BloodVolume = Mathf.Max(0f, c.BloodVolume - bleed * dt);
+                c.DripTimer -= dt;
+                bool moving = (c.Position - c.LastDripPos).magnitude > 0.7f;
+                if (c.DripTimer <= 0f || (moving && bleed > 0.6f))
+                {
+                    c.DripTimer = Mathf.Clamp(1.4f / bleed, 0.4f, 6f);
+                    Vector2 v = c.Position - c.LastDripPos;
+                    if (moving && (c.Lying || bleed > 1.2f))
+                    {
+                        string d = Mathf.Abs(v.x) > Mathf.Abs(v.y) ? (v.x > 0 ? "e" : "w") : (v.y > 0 ? "n" : "s");
+                        AddBlood(c.Position, "fx_bm_trails_" + (bleed > 1.5f ? "2" : "1") + "_" + d);
+                    }
+                    else AddBlood(c.Position + new Vector2((Random01 - 0.5f) * 0.4f, (Random01 - 0.5f) * 0.3f), bleed > 1.5f && Random01 < 0.4f ? "fx_bm_floor" + (1 + rng.Next(7)) : "fx_bm_drip" + (1 + rng.Next(5)));
+                    c.LastDripPos = c.Position;
+                }
+            }
+            else if (!c.Dead && c.BloodVolume < BloodNormal) c.BloodVolume = Mathf.Min(BloodNormal, c.BloodVolume + dt * 0.12f);
+            if (c.Dead) return;
+            // BM handle_blood: dizzy, then oxygen loss, then fainting, then death.
+            if (c.BloodVolume < BloodOkay) c.StaminaRegenDelay = Mathf.Max(c.StaminaRegenDelay, 0.5f);
+            if (c.BloodVolume < 420f) c.Oxy += dt * (c.BloodVolume < BloodBad ? 2f : 0.4f);
+            if (c.BloodVolume < BloodBad && c.Knockdown <= 0f && Random01 < dt * 0.1f) { c.Knockdown = 4f; if (c.IsPlayer) Notice("В глазах темнеет, ноги подкашиваются…", c); }
+            if (c.BloodVolume < BloodDeath) Die(c);
+        }
+
+        void AddBlood(Vector2 pos, string sprite)
+        {
+            Int2 cell = new Int2(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y));
+            if (!Map.InBounds(cell.x, cell.y) || Map.File.turfKind[Map.Index(cell.x, cell.y)] != StationFile.TurfFloor) return;
+            Mess m = new Mess { Cell = cell, Sprite = sprite, Pos = pos, Born = Elapsed, Rot = sprite.Contains("trails") ? 0f : rng.Next(4) * 90f };
+            Messes.Add(m);
+            if (Messes.Count > 500) Messes.RemoveAt(0);
+            if (sprite.StartsWith("fx_bm_floor") && rng.Next(4) == 0) CreateTask(TaskKind.Clean, "service", cell, null, "кровь на полу", 1);
+            if (MessesChanged != null) MessesChanged();
+        }
+
+        /// <summary>Gauze, a bruise pack or sutures stop the bleeding of the worst zone; a welder cauterizes it (and burns).</summary>
+        public string StopBleeding(CrewMember user, CrewMember patient, ItemEntity tool)
+        {
+            int worst = -1;
+            for (int z = 0; z < 6; z++) if (patient.Bleed[z] > 0f && (worst < 0 || patient.Bleed[z] > patient.Bleed[worst])) worst = z;
+            if (worst < 0) return null;
+            if (tool != null && tool.Def.tool == "welder")
+            {
+                patient.Bleed[worst] = 0f;
+                patient.Burn += 6f;
+                Pain(patient, 15f);
+                Notice(user.FirstName + " прижигает рану " + (user == patient ? "себе" : patient.FirstName) + " (" + ZoneName(Zones[worst]) + ").", user);
+                return "Кровь остановлена прижиганием.";
+            }
+            patient.Bleed[worst] = 0f;
+            Notice(user.FirstName + " перевязывает " + (user == patient ? "себе " : patient.FirstName + " ") + ZoneName(Zones[worst]) + ".", user);
+            return "Кровотечение остановлено.";
+        }
+
+        public static string BleedLevel(float b) { return b > 1.5f ? "обильное" : b > 0.6f ? "умеренное" : "слабое"; }
+
+        // ------------------------------------------------------------ revival
+
+        /// <summary>
+        /// A defibrillator brings back a body only if it is still fresh (5 minutes), repaired below 180 damage
+        /// and has blood. Medics heal the wounds first; healing alone never raises the dead.
+        /// </summary>
+        public string Defibrillate(CrewMember medic, CrewMember patient)
+        {
+            if (!patient.Dead) return patient.FirstName + " жив(а) — дефибриллятор не нужен.";
+            if (medic.FindItem(d => d.type.StartsWith("/obj/item/defibrillator") || d.type.StartsWith("/obj/item/shockpaddles")) == null) return "Нужен дефибриллятор.";
+            Sfx("defib", patient.Position);
+            if (patient.DeathTime >= 0f && Elapsed - patient.DeathTime > 300f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
+            if (patient.Damage >= 180f) return "Слишком тяжёлые повреждения: сначала обработайте раны.";
+            if (patient.BloodVolume < BloodBad) return "Слишком мало крови: сначала переливание.";
+            patient.Dead = false;
+            patient.DeathTime = -1f;
+            patient.Oxy = Mathf.Min(patient.Oxy, 40f);
+            patient.Knockdown = 6f;
+            Notice(medic.FirstName + " разряжает дефибриллятор — " + patient.FirstName + " делает судорожный вдох!", medic);
+            patient.ChangeOpinion(medic, 25f);
+            return null;
+        }
+
+        // ------------------------------------------------------------ examine
+
+        /// <summary>SS13 examine of a person: clothes, hands, restraints, injuries, bleeding, fractures, blood loss.</summary>
+        public string ExamineBody(CrewMember t, CrewMember viewer)
+        {
+            bool self = t == viewer;
+            string he = self ? "Вы" : (t.Profile != null && t.Profile.female ? "Она" : "Он");
+            System.Text.StringBuilder s = new System.Text.StringBuilder();
+            s.Append("Это — <b>" + t.Name + "</b>" + (t.IsSilicon ? ", киборг." : ", " + t.JobName.ToLower() + "."));
+            if (!t.IsSilicon)
+            {
+                List<string> worn = new List<string>();
+                foreach (string slot in BodySlots) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
+                foreach (string slot in new[] { "belt", "back" }) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
+                s.Append("\n" + (worn.Count > 0 ? (self ? "На вас: " : "На " + (he == "Она" ? "ней" : "нём") + ": ") + string.Join(", ", worn.ToArray()) + "." : UITheme.Colored(he + (self ? " полностью раздеты." : " без одежды."), UITheme.Amber)));
+                ItemEntity card = t.IdCard;
+                if (card != null) s.Append("\nID-карта: " + (card.Registered ?? "без имени") + (string.IsNullOrEmpty(card.Assignment) ? "" : ", " + card.Assignment) + ".");
+                for (int h = 0; h < 2; h++)
+                    if (t.Hands[h] != null) s.Append("\nВ " + (h == 0 ? "правой" : "левой") + " руке: " + t.Hands[h].Def.name + ".");
+            }
+            if (t.Cuffed) s.Append("\n" + UITheme.Colored(he + (self ? " скованы" : " скован(а)") + " наручниками!", UITheme.Amber));
+            if (t.Dead) { s.Append("\n" + UITheme.Colored(DeathEmote(t), UITheme.Red)); return s.ToString(); }
+            if (t.Critical) s.Append("\n" + UITheme.Colored(he + (self ? " без сознания" : " без сознания и едва дышит") + ".", UITheme.Red));
+            else if (t.StamCrit > 0f || t.Knockdown > 0f) s.Append("\n" + he + " лежит на полу.");
+            if (t.Brute > 60f) s.Append("\n" + UITheme.Colored("Тяжёлые побои: тело в кровоподтёках.", UITheme.Red));
+            else if (t.Brute > 25f) s.Append("\n" + UITheme.Colored("Заметные синяки и ссадины.", UITheme.Amber));
+            else if (t.Brute > 5f) s.Append("\nНесколько ссадин.");
+            if (t.Burn > 40f) s.Append("\n" + UITheme.Colored("Сильные ожоги.", UITheme.Red));
+            else if (t.Burn > 10f) s.Append("\n" + UITheme.Colored("Ожоги.", UITheme.Amber));
+            for (int z = 0; z < 6; z++)
+                if (t.Bleed[z] > 0f) s.Append("\n" + UITheme.Colored(BleedLevel(t.Bleed[z]).Substring(0, 1).ToUpper() + BleedLevel(t.Bleed[z]).Substring(1) + " кровотечение: " + ZoneName(Zones[z]) + ".", UITheme.Red));
+            if (t.BrokenArm[0]) s.Append("\n" + UITheme.Colored("Правая рука неестественно согнута — перелом.", UITheme.Amber));
+            if (t.BrokenArm[1]) s.Append("\n" + UITheme.Colored("Левая рука неестественно согнута — перелом.", UITheme.Amber));
+            if (t.Fractured) s.Append("\n" + UITheme.Colored(self ? "Каждый вдох отдаётся болью в рёбрах." : "Дышит тяжело, держится за рёбра.", UITheme.Amber));
+            if (t.BloodVolume < BloodBad) s.Append("\n" + UITheme.Colored("Кожа белая как мел, губы синие.", UITheme.Red));
+            else if (t.BloodVolume < BloodOkay) s.Append("\nКожа бледная.");
+            if (self)
+            {
+                s.Append("\nГруппа крови: " + t.BloodType + ". Настроение: " + MoodText(t) + ".");
+            }
+            return s.ToString();
+        }
+
+        public static string MoodText(CrewMember c)
+        {
+            float m = c.Mood;
+            return m > 80f ? "прекрасно" : m > 60f ? "хорошо" : m > 40f ? "нормально" : m > 25f ? "так себе" : m > 10f ? "ужасно" : "хочется умереть";
+        }
+
+        // ------------------------------------------------------------ decompression
+
+        float vacuumTimer;
+
+        /// <summary>A pressure difference to a neighbouring tile drags people and loose things toward the breach.</summary>
+        void TickVacuum(float dt)
+        {
+            vacuumTimer -= dt;
+            if (vacuumTimer > 0f) return;
+            float step = 0.1f;
+            vacuumTimer = step;
+            foreach (CrewMember c in Crew)
+            {
+                if (c.IsSilicon || c.BodySprite == "mech_ripley" || c.Dead && c.GrabbedBy != null) continue;
+                Vector2 pull;
+                float diff = PressureGradient(c.Cell, out pull);
+                if (diff < 25f) continue;
+                float speed = Mathf.Min(7f, diff / 14f);
+                DragTo(c, c.Position + pull * speed * step);
+                if (diff > 60f && !c.Lying && Random01 < 0.25f) { c.Knockdown = 2f; if (c.IsPlayer) Notice("Воздушный поток сбивает вас с ног!", c); }
+            }
+            if (Player == null) return;
+            Int2 pc = Player.Cell;
+            for (int y = pc.y - 12; y <= pc.y + 12; y++)
+                for (int x = pc.x - 12; x <= pc.x + 12; x++)
+                {
+                    List<ItemEntity> l = ItemsAt(new Int2(x, y));
+                    if (l == null || l.Count == 0) continue;
+                    Vector2 pull;
+                    float diff = PressureGradient(new Int2(x, y), out pull);
+                    if (diff < 20f) continue;
+                    foreach (ItemEntity e in l.ToArray())
+                    {
+                        if (e.Def.anchored || e.Def.kind == "mech") continue;
+                        Vector2 to = e.Pos + pull * Mathf.Min(8f, diff / 10f) * step;
+                        Int2 tc = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
+                        if (tc.x != x || tc.y != y)
+                        {
+                            if (!Map.InBounds(tc.x, tc.y) || (Map.IsSolid(tc.x, tc.y) && !Map.IsTable(tc.x, tc.y)) || Map.EdgeBlocked(x, y, tc.x, tc.y)) continue;
+                            RemoveFromCell(e);
+                            e.Pos = to;
+                            AddToCell(e);
+                            if (ItemsChanged != null) { ItemsChanged(new Int2(x, y)); ItemsChanged(tc); }
+                        }
+                        else { e.Pos = to; if (ItemsChanged != null) ItemsChanged(tc); }
+                    }
+                }
+        }
+
+        float PressureGradient(Int2 cell, out Vector2 dir)
+        {
+            dir = Vector2.zero;
+            if (!Map.InBounds(cell.x, cell.y)) return 0f;
+            int i = Map.Index(cell.x, cell.y);
+            if (Atmos.IsBlocked(i)) return 0f;
+            float p = Atmos.Pressure(i), best = 0f;
+            for (int k = 0; k < 4; k++)
+            {
+                int nx = cell.x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = cell.y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                if (!Map.InBounds(nx, ny) || Map.EdgeBlocked(cell.x, cell.y, nx, ny)) continue;
+                int j = Map.Index(nx, ny);
+                if (Atmos.IsBlocked(j)) continue;
+                float d = p - (Atmos.IsSpace(j) ? 0f : Atmos.Pressure(j));
+                if (d > best) { best = d; dir = new Vector2(nx - cell.x, ny - cell.y); }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------ pulling
+
+        /// <summary>Ctrl + click: start pulling a person, a body, an item or a closet (again to let go).</summary>
+        public string StartPull(CrewMember c, CrewMember person, ItemEntity item, Machine closet)
+        {
+            if (!HandsFree(c)) return "Вы не можете тащить.";
+            Vector2 at = person != null ? person.Position : item != null ? item.Pos : closet != null ? closet.Center : c.Position;
+            if ((at - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            bool same = (person != null && c.PullPerson == person) || (item != null && c.PullItem == item) || (closet != null && c.PullCloset == closet);
+            StopPull(c);
+            if (same) return "Вы отпускаете.";
+            if (item != null && (item.Def.anchored || item.Holder != null)) return "Это не сдвинуть.";
+            if (closet != null && closet.Cls != "closet") return "Это не сдвинуть.";
+            c.PullPerson = person; c.PullItem = item; c.PullCloset = closet;
+            Sfx("swing", at);
+            string what = person != null ? person.FirstName : item != null ? item.Def.name : closet.Name;
+            Notice(c.FirstName + " тащит " + what + ".", c);
+            return null;
+        }
+
+        public void StopPull(CrewMember c) { c.PullPerson = null; c.PullItem = null; c.PullCloset = null; }
+
+        void TickPull(CrewMember c, float dt)
+        {
+            if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null) return;
+            if (!HandsFree(c)) { StopPull(c); return; }
+            Vector2 back = c.Velocity.sqrMagnitude > 0.01f ? -c.Velocity.normalized : Vector2.down;
+            if (c.PullPerson != null)
+            {
+                CrewMember t = c.PullPerson;
+                float d = (t.Position - c.Position).magnitude;
+                if (d > 2.6f) { StopPull(c); return; }
+                if (d > 1f) DragTo(t, Vector2.Lerp(t.Position, c.Position + back * 0.85f, Mathf.Min(1f, dt * 7f)));
+                if (t.Lying && c.Velocity.sqrMagnitude > 0.01f && t.BleedTotal > 0f) t.DripTimer -= dt * 2f;   // dragging a bleeding body smears it
+            }
+            else if (c.PullItem != null)
+            {
+                ItemEntity e = c.PullItem;
+                if (e.Holder != null || e.Container != null || (e.Pos - c.Position).magnitude > 2.6f) { StopPull(c); return; }
+                Vector2 to = Vector2.Lerp(e.Pos, c.Position + back * 0.7f, Mathf.Min(1f, dt * 7f));
+                Int2 a = Cell(e.Pos), b = Cell(to);
+                if (a != b && ((Map.IsSolid(b.x, b.y) && !Map.IsTable(b.x, b.y)) || Map.EdgeBlocked(a.x, a.y, b.x, b.y))) return;
+                RemoveFromCell(e);
+                e.Pos = to;
+                AddToCell(e);
+                if (ItemsChanged != null) { ItemsChanged(a); if (a != b) ItemsChanged(b); }
+            }
+            else
+            {
+                Machine m = c.PullCloset;
+                Int2 pc = c.Cell;
+                if (Mathf.Abs(pc.x - m.X) > 3 || Mathf.Abs(pc.y - m.Y) > 3) { StopPull(c); return; }
+                if (Mathf.Abs(pc.x - m.X) + Mathf.Abs(pc.y - m.Y) < 2) return;
+                int dx = System.Math.Sign(pc.x - m.X), dy = System.Math.Sign(pc.y - m.Y);
+                if (dx != 0 && dy != 0) { if (Mathf.Abs(pc.x - m.X) >= Mathf.Abs(pc.y - m.Y)) dy = 0; else dx = 0; }
+                MoveCloset(m, new Int2(m.X + dx, m.Y + dy));
+            }
+        }
+
+        /// <summary>Slides a closet one tile; its contents (or the items on its open tile) come with it.</summary>
+        public bool MoveCloset(Machine m, Int2 to)
+        {
+            if (!Map.InBounds(to.x, to.y) || Map.IsSolid(to.x, to.y) || Map.DoorAt(to.x, to.y) != null || MachineAt(to) != null) return false;
+            if (Crew.Exists(o => o.Cell == to)) return false;
+            Int2 from = m.Cell;
+            Map.MoveObject(m.ObjIndex, to.x, to.y);
+            machineAt.Remove(from.x + from.y * Map.Width);
+            m.X = to.x; m.Y = to.y;
+            machineAt[to.x + to.y * Map.Width] = m;
+            Sfx("swing", m.Center);
+            return true;
+        }
+
+        // ------------------------------------------------------------ guns
+
+        /// <summary>
+        /// A shot toward a point, in any intent. Spread grows with recoil and moving and shrinks with the combat skill;
+        /// energy guns use their cell (disabler 20 shots, laser 10).
+        /// </summary>
+        public string Fire(CrewMember c, ItemEntity gun, Vector2 target)
+        {
+            if (gun == null || gun.Def.kind != "gun") return null;
+            if (!HandsFree(c)) return "Вы не можете стрелять.";
+            string kind = GunKind(gun);
+            float cost = kind == "disabler" ? 50f : kind == "laser" ? 100f : 0f;
+            if (gun.Charge < cost) { Sfx("denied", c.Position); return gun.Def.name + ": батарея разряжена."; }
+            gun.Charge -= cost;
+            ReadyWeapon(c, gun);
+            Vector2 dir = (target - c.Position);
+            if (dir.sqrMagnitude < 0.01f) dir = c.AimDir;
+            dir.Normalize();
+            float skill = c.Job != null ? c.Job.Skill("combat") : 10f;
+            float spread = Mathf.Lerp(9f, 2f, skill / 100f) + c.Recoil + (c.Velocity.sqrMagnitude > 0.1f ? 5f : 0f);
+            float ang = Mathf.Atan2(dir.y, dir.x) + (Random01 - 0.5f) * spread * Mathf.Deg2Rad * 2f;
+            Vector2 shot = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+            c.Recoil = Mathf.Min(14f, c.Recoil + (kind == "bullet" ? 5f : 3f));
+            c.AimDir = dir;
+            c.AimTimer = 1.5f;
+            c.SetFacing(dir);
+            c.AttackAnim = 0.22f;
+            c.AttackDir = dir;
+            c.AttackRanged = true;
+            Color col = kind == "disabler" ? new Color(0.35f, 0.75f, 1f) : kind == "laser" ? new Color(1f, 0.2f, 0.15f) : new Color(1f, 0.9f, 0.5f);
+            Projectiles.Add(new Projectile { Pos = c.Position + new Vector2(0f, 0.25f) + shot * 0.35f, Dir = shot, Owner = c, Kind = kind, Color = col, Speed = kind == "bullet" ? 30f : 22f });
+            Sfx(kind == "disabler" ? "disabler" : kind == "laser" ? "laser" : "genhit", c.Position);
+            Effect("spark", c.Position + new Vector2(0f, 0.25f) + shot * 0.45f, c.Position, col, 0.12f);
+            return null;
+        }
+
+        public static string GunKind(ItemEntity gun)
+        {
+            string t = gun.Def.type;
+            if (t.Contains("disabler") || t.Contains("taser") || (t.Contains("e_gun") && gun.Mode == 0)) return "disabler";
+            if (t.Contains("energy") || t.Contains("laser")) return "laser";
+            return "bullet";
+        }
+
+        void TickProjectiles(float dt)
+        {
+            foreach (CrewMember c in Crew)
+            {
+                if (c.Recoil > 0f) c.Recoil = Mathf.Max(0f, c.Recoil - dt * 10f);
+                if (c.AimTimer > 0f) c.AimTimer -= dt;
+            }
+            for (int i = Projectiles.Count - 1; i >= 0; i--)
+            {
+                Projectile p = Projectiles[i];
+                float move = p.Speed * dt;
+                bool done = false;
+                for (float s = 0f; s < move && !done; s += 0.1f)
+                {
+                    Vector2 prev = p.Pos;
+                    p.Pos += p.Dir * 0.1f;
+                    p.Travelled += 0.1f;
+                    Int2 a = Cell(prev), b = Cell(p.Pos);
+                    DoorState door = Map.DoorAt(b.x, b.y);
+                    bool wall = (Map.IsSolid(b.x, b.y) && !Map.IsTable(b.x, b.y)) || (a != b && Map.EdgeBlocked(a.x, a.y, b.x, b.y)) || (door != null && !door.Open && !door.Info.windoor);
+                    if (wall)
+                    {
+                        Effect("spark", prev, prev, p.Color, 0.2f);
+                        Sfx(p.Kind == "bullet" ? "genhit" : "tap", prev);
+                        done = true;
+                        break;
+                    }
+                    foreach (CrewMember t in Crew)
+                    {
+                        if (t == p.Owner || t.Dead || (t.Position + new Vector2(0f, 0.2f) - p.Pos).magnitude > 0.33f) continue;
+                        if (t.Lying && Random01 < 0.6f) continue;   // shots fly over people on the floor
+                        HitByProjectile(p, t);
+                        done = true;
+                        break;
+                    }
+                    if (p.Travelled > p.Range) done = true;
+                }
+                if (done) Projectiles.RemoveAt(i);
+            }
+        }
+
+        void HitByProjectile(Projectile p, CrewMember t)
+        {
+            CrewMember a = p.Owner;
+            t.HitAnim = 0.3f;
+            t.HitDir = p.Dir;
+            Effect("spark", t.Position + new Vector2(0f, 0.25f), t.Position, p.Color, 0.22f);
+            string zone = a != null ? a.Zone ?? "chest" : "chest";
+            if (t.BodySprite == "mech_ripley") { t.MechIntegrity -= p.Kind == "disabler" ? 0f : 20f; if (t.MechIntegrity <= 0f) ExitMech(t, true); return; }
+            if (p.Kind == "disabler")
+            {
+                DamageStamina(t, 30f);
+                Sfx("taserhit", t.Position);
+                Notice((a != null ? a.FirstName : "Кто-то") + " попадает из дизейблера в " + t.FirstName + ".", t);
+            }
+            else if (p.Kind == "laser")
+            {
+                t.Burn += 20f;
+                Pain(t, 20f);
+                Notice((a != null ? a.FirstName : "Кто-то") + " попадает лазером в " + t.FirstName + " (" + ZoneName(zone) + ").", t);
+            }
+            else
+            {
+                t.Brute += 25f;
+                Wound(t, zone, 1.2f);
+                Splatter(t, p.Dir, 5);
+                Pain(t, 25f);
+                Notice((a != null ? a.FirstName : "Кто-то") + " попадает пулей в " + t.FirstName + " (" + ZoneName(zone) + ").", t);
+            }
+            if (a == null) return;
+            t.LastAttacker = a;
+            t.LastAttackTime = Elapsed;
+            bool lawful = IsSecurity(a) && ArrestJustified(a, t);
+            t.ChangeOpinion(a, p.Kind == "disabler" && lawful ? -3f : -25f);
+            if (!lawful) ReportCrime(a, CrimeKind.Assault, "стрельба в " + t.Name, p.Kind == "disabler" ? 2 : 3);
+            if (!t.IsPlayer && t.CanAct && !t.Cuffed) ReactToAttack(t, a);
+        }
+    }
+}

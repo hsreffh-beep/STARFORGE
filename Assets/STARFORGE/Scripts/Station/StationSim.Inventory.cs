@@ -48,6 +48,7 @@ namespace Starforge
         {
             ItemEntity e = c.HeldItem;
             if (e == null) return null;
+            if (!HandsFree(c)) return "Вы не можете этого сделать.";
             ItemEntity old;
             if (c.Worn.TryGetValue(slot, out old) && old != null) return SlotName(slot) + ": занято.";
             if (!Fits(c, e, slot)) return e.Def.name + " сюда не помещается.";
@@ -62,6 +63,7 @@ namespace Starforge
         {
             ItemEntity e;
             if (!c.Worn.TryGetValue(slot, out e) || e == null) return null;
+            if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (c.HeldItem != null) return "Рука занята.";
             c.Worn.Remove(slot);
             c.Hands[c.ActiveHand] = e;
@@ -82,7 +84,7 @@ namespace Starforge
             if (c.HeldItem != null) return "Рука занята: " + c.HeldItem.Def.name + ".";
             if (c.BrokenArm[c.ActiveHand]) { Pain(c, 15f); return "Рука сломана: пальцы не держат. Нужен костоправ (X — сменить руку)."; }
             if ((e.Pos - c.Position).magnitude > 1.6f) return "Слишком далеко.";
-            if (!c.CanAct) return "Вы не можете это сделать.";
+            if (!HandsFree(c)) return "Вы не можете это сделать.";
             if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
             else RemoveFromCell(e);
             if (ItemsChanged != null) ItemsChanged(Cell(e.Pos));
@@ -98,6 +100,7 @@ namespace Starforge
         {
             ItemEntity e = c.HeldItem;
             if (e == null) return null;
+            if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (e.Def.wclass > 3) return e.Def.name + " слишком большой для рюкзака.";
             if (c.Backpack.Count >= 12) return "Рюкзак полон.";
             c.Hands[c.ActiveHand] = null;
@@ -108,6 +111,7 @@ namespace Starforge
         public string TakeFromBackpack(CrewMember c, ItemEntity e)
         {
             if (!c.Backpack.Contains(e)) return null;
+            if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (c.HeldItem != null) return "Рука занята.";
             c.Backpack.Remove(e);
             c.Hands[c.ActiveHand] = e;
@@ -115,10 +119,23 @@ namespace Starforge
         }
 
         /// <summary>Puts the held item on a table (or the floor) at the cell.</summary>
+        /// <summary>Help intent: the item goes exactly where the cursor points on the table.</summary>
+        public bool PlaceAtPos(CrewMember c, Vector2 at)
+        {
+            Int2 cell = Cell(at);
+            ItemEntity e = c.HeldItem;
+            if (e == null || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            Unhold(c, e);
+            e.Pos = new Vector2(Mathf.Clamp(at.x, cell.x + 0.2f, cell.x + 0.8f), Mathf.Clamp(at.y, cell.y + 0.2f, cell.y + 0.85f));
+            AddToCell(e);
+            if (ItemsChanged != null) ItemsChanged(cell);
+            return true;
+        }
+
         public bool PlaceAt(CrewMember c, Int2 cell)
         {
             ItemEntity e = c.HeldItem;
-            if (e == null || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            if (e == null || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
             Unhold(c, e);
             e.Pos = new Vector2(cell.x + 0.5f + (Random01 - 0.5f) * 0.3f, cell.y + 0.55f + (Random01 - 0.5f) * 0.2f);
             AddToCell(e);
@@ -130,6 +147,7 @@ namespace Starforge
         public string Throw(CrewMember c, Vector2 target)
         {
             ItemEntity e = c.HeldItem;
+            if (e != null && !HandsFree(c)) return "Вы не можете этого сделать.";
             if (e == null) return "Нечего бросать.";
             if (e.Def.anchored) return null;
             Vector2 dir = target - c.Position;
@@ -161,7 +179,10 @@ namespace Starforge
         /// <summary>Climbing onto a table or counter (BM: drag yourself onto it), after a short action.</summary>
         public bool ClimbOnto(CrewMember c, Int2 cell)
         {
-            if (!Map.IsTable(cell.x, cell.y) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            if (!Map.IsTable(cell.x, cell.y) || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            DoorState shut = Map.DoorAt(cell.x, cell.y);
+            if (shut != null && !shut.Open) return false;   // a closed shutter or windoor over the counter
+            if (Map.EdgeBlocked(c.Cell.x, c.Cell.y, cell.x, cell.y)) return false;
             c.Position = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
             return true;
         }
