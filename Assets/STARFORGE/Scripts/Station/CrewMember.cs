@@ -91,6 +91,15 @@ namespace Starforge
         public bool Walking;
         public float MechIntegrity;      // APLU Ripley armour while piloting
         public readonly List<ItemEntity> MechCargo = new List<ItemEntity>();   // hydraulic clamp hold
+        public readonly bool[] BrokenArm = new bool[2];   // per hand (0 right, 1 left): weak punches, dropped items until set
+
+        // Animation cues for the view (set by the simulation, counted down by PawnView).
+        public float AttackAnim, HitAnim;
+        public Vector2 AttackDir, HitDir;
+        public bool AttackRanged;
+        public float PainCooldown;       // pain sounds and moans
+        public float GaspTimer;          // suffocating in crit
+        public bool WasLying, WasCritical, WasDead;
 
         public readonly ItemEntity[] Hands = new ItemEntity[2];
         public int ActiveHand;
@@ -144,6 +153,22 @@ namespace Starforge
             {
                 float m = 60f - Hunger * 0.25f - Thirst * 0.2f - Fatigue * 0.2f - Boredom * 0.15f - Damage * 0.3f + MoodBonus;
                 return Mathf.Clamp(m, 0f, 100f);
+            }
+        }
+
+        public bool HasFracture { get { return Fractured || BrokenArm[0] || BrokenArm[1]; } }
+        /// <summary>0..1 from entering critical condition (100) to death (200).</summary>
+        public float CritProgress { get { return Dead ? 1f : Mathf.Clamp01((Damage - 100f) / 100f); } }
+
+        /// <summary>Changes whenever worn clothing changes, so the view knows when to recompose the sprite.</summary>
+        public int WornHash
+        {
+            get
+            {
+                int h = 17;
+                foreach (KeyValuePair<string, ItemEntity> kv in Worn)
+                    if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn)) h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode();
+                return h;
             }
         }
 

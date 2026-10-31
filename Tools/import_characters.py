@@ -129,6 +129,10 @@ def worn(item_type, icon):
     return save("worn_" + os.path.basename(icon).split(".")[0] + "_" + state, img)
 
 
+OUTFIT_SLOTS = [("uniform", "uniform"), ("suit", "suit"), ("shoes", "feet"), ("gloves", "gloves"), ("ears", "ears"),
+                ("glasses", "eyes"), ("mask", "mask"), ("head", "head"), ("belt", "belt"), ("backpack", "back"), ("id", "id"),
+                ("l_pocket", "pocket_l"), ("r_pocket", "pocket_r"), ("suit_store", "suit_storage")]
+
 SUPERVISORS_RU = {
     "nanotrasen officials and space law": "представителям NanoTrasen и космическому закону",
     "the captain": "капитану",
@@ -161,6 +165,14 @@ for t in sorted(db.types):
         uniform = worn(db.var(outfit, "uniform"), "icons/mob/clothing/uniform.dmi")
         shoes = worn(db.var(outfit, "shoes"), "icons/mob/clothing/feet.dmi")
         head = worn(db.var(outfit, "head"), "icons/mob/clothing/head.dmi")
+    kit, contents = [], []
+    if outfit and outfit.startswith("/"):
+        # Every slot of the BM outfit; the department backpack replaces the generic one (DBACKPACK preference).
+        for var, slot in OUTFIT_SLOTS:
+            v = db.var(outfit, var)
+            if v and v.strip().startswith("/") and v.strip() in db.types:
+                kit.append({"slot": slot, "type": v.strip()})
+        contents = [c for c in re.findall(r'(/obj/[\w/]+)', db.var(outfit, "backpack_contents") or "") if c in db.types]
     ru, dept = RU[title]
     jobs.append({
         "id": t.split("/")[-1], "title": title, "name": ru, "department": dept,
@@ -171,6 +183,7 @@ for t in sorted(db.types):
         # Maintenance tunnels are open to the whole crew (BM config JOBS_HAVE_MAINT_ACCESS).
         "access": ALL_ACCESS if title == "Captain" else sorted(set(access_ids(db.var(t, "access")) + [int(db.number("ACCESS_MAINT_TUNNELS"))])),
         "uniform": uniform or "", "shoes": shoes or "", "hat": head or "",
+        "outfit": kit, "backpack": contents,
         "skills": [{"id": k, "value": v} for k, v in SKILLS.get(dept, {}).items()],
     })
 print("jobs:", len(jobs))

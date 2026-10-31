@@ -29,51 +29,86 @@ namespace Starforge
         public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
             if (target == null || attacker == target || target.Dead) return;
+            ReadyWeapon(attacker, weapon);
             string kind = weapon != null ? weapon.Def.kind : "";
+            bool shot = kind == "gun";
             bool stamina = kind == "baton" || (weapon != null && weapon.Def.type.Contains("disabler"));
             string zone = attacker.Zone ?? "chest";
-            if (!stamina && kind != "gun" && Random01 < (zone == "head" ? 0.2f : 0.08f) && !target.Lying)
+            Vector2 dir = (target.Position - attacker.Position).normalized;
+            attacker.SetFacing(dir);
+            attacker.AttackAnim = 0.22f;
+            attacker.AttackDir = dir;
+            attacker.AttackRanged = shot;
+            if (shot)
             {
+                bool disabler = weapon.Def.type.Contains("disabler");
+                Sfx(disabler ? "disabler" : "laser", attacker.Position);
+                Effect("tracer", attacker.Position + new Vector2(0f, 0.25f), target.Position + new Vector2(0f, 0.25f),
+                       disabler ? new Color(0.45f, 0.85f, 1f) : new Color(1f, 0.25f, 0.2f), 0.18f);
+            }
+            if (!stamina && !shot && Random01 < (zone == "head" ? 0.2f : 0.08f) && !target.Lying)
+            {
+                Sfx("punchmiss", attacker.Position);
                 Notice(attacker.FirstName + " промахивается по " + target.FirstName + ".", attacker);
                 return;
             }
+            target.HitAnim = 0.3f;
+            target.HitDir = dir;
             string text;
             if (target.BodySprite == "mech_ripley")
             {
-                float hit = stamina ? 0f : (weapon != null ? Mathf.Max(5f, weapon.Def.force) : 2f) * (kind == "gun" ? 1f : 0.6f);
+                float hit = stamina ? 0f : (weapon != null ? Mathf.Max(5f, weapon.Def.force) : 2f) * (shot ? 1f : 0.6f);
                 target.MechIntegrity -= hit;
+                Sfx("genhit", target.Position);
+                Effect("spark", target.Position, target.Position, new Color(1f, 0.85f, 0.4f), 0.2f);
                 Notice(attacker.FirstName + " бьёт по броне «Рипли»" + (hit < 3f ? " — без толку." : "."), attacker);
                 if (target.MechIntegrity <= 0f) ExitMech(target, true);
                 AfterScuffle(attacker, target, 1);
                 return;
             }
+            float pain;
             if (stamina)
             {
                 // Stun prod / disabler: stamina damage only. At 100 the target collapses for ~5 s.
-                DamageStamina(target, kind == "baton" ? 35f : 30f);
+                pain = kind == "baton" ? 35f : 30f;
+                DamageStamina(target, pain);
+                if (kind == "baton") Sfx("baton", target.Position); else Sfx("taserhit", target.Position);
+                Effect("spark", target.Position + new Vector2(0f, 0.3f), target.Position, new Color(0.6f, 0.9f, 1f), 0.2f);
                 text = attacker.FirstName + (kind == "baton" ? " бьёт дубинкой " : " стреляет из дизейблера в ") + target.FirstName;
+                pain *= 0.3f;
             }
-            else if (kind == "gun")
+            else if (shot)
             {
-                target.Burn += 20f;
+                pain = 20f;
+                target.Burn += pain;
+                Effect("spark", target.Position + new Vector2(0f, 0.3f), target.Position, new Color(1f, 0.5f, 0.2f), 0.25f);
                 text = attacker.FirstName + " стреляет в " + target.FirstName;
             }
             else
             {
+                int hand = attacker.ActiveHand;
+                bool brokenHand = attacker.BrokenArm[hand];
                 float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : 6.5f + Random01 * 2.5f + (attacker.Traits.tag == "tough" ? 2f : 0f);
+                if (brokenHand) dmg *= 0.3f;                    // punching with a broken arm hurts the puncher most
                 if (zone == "head") dmg *= 1.15f;
                 if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
                 if (attacker.BodySprite == "mech_ripley") dmg = 25f;
                 target.Brute += dmg;
                 DamageStamina(target, dmg * 0.6f);
+                pain = dmg;
+                Sfx(weapon != null ? "genhit" : "punch", target.Position);
+                if (Random01 < 0.12f + dmg / 120f) AddMess(target.Cell, "fx_blood_" + (1 + rng.Next(3)));
                 text = attacker.FirstName + (weapon != null ? " бьёт " + target.FirstName + " (" + weapon.Def.name + ")" : " бьёт " + target.FirstName) + " в " + ZoneName(zone);
+                if (brokenHand) { text += " сломанной рукой — сам вскрикивает от боли"; Pain(attacker, 15f); }
                 // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
                 if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? weapon.Def.force / 500f : 0.01f))
                 {
                     target.Fractured = true;
+                    Sfx("crack", target.Position);
                     text += ". Хруст рёбер!";
                 }
             }
+            Pain(target, pain);
             Notice(text + ".", attacker);
             target.LastAttacker = attacker;
             target.LastAttackTime = Elapsed;
@@ -116,6 +151,8 @@ namespace Starforge
         public void Disarm(CrewMember a, CrewMember t)
         {
             if (t == null || t == a || t.Dead) return;
+            Lunge(a, t);
+            Sfx("swing", t.Position);
             float r = Random01;
             if (r < 0.3f && !t.Lying)
             {
@@ -136,6 +173,8 @@ namespace Starforge
         public void Shove(CrewMember a, CrewMember t)
         {
             if (t == null || t == a || t.Dead) return;
+            Lunge(a, t);
+            Sfx("swing", t.Position);
             Vector2 dir = (t.Position - a.Position).normalized;
             Vector2 to = t.Position + dir;
             Int2 cell = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
@@ -157,15 +196,31 @@ namespace Starforge
                 a.Grabbing = t;
                 t.GrabbedBy = a;
                 a.GrabLevel = 1;
+                Lunge(a, t);
+                Sfx("swing", t.Position);
                 Notice(a.FirstName + " хватает " + t.FirstName + ".", a);
                 if (!t.IsPlayer) t.Velocity = Vector2.zero;
                 return null;
             }
             if (a.GrabLevel >= 3) return "Вы уже душите " + t.FirstName + ".";
             a.GrabLevel++;
+            Lunge(a, t);
+            if (a.GrabLevel == 3) Sfx(Voice(t, "gasp"), t.Position);
             Notice(a.GrabLevel == 2 ? a.FirstName + " крепко схватил " + t.FirstName + "!" : a.FirstName + " хватает " + t.FirstName + " за шею и душит!", a);
             AfterScuffle(a, t, a.GrabLevel == 3 ? 3 : 1);
             return null;
+        }
+
+        /// <summary>The attacker leans into the target; the target flinches away.</summary>
+        void Lunge(CrewMember a, CrewMember t)
+        {
+            Vector2 dir = (t.Position - a.Position).normalized;
+            a.SetFacing(dir);
+            a.AttackAnim = 0.22f;
+            a.AttackDir = dir;
+            a.AttackRanged = false;
+            t.HitAnim = 0.2f;
+            t.HitDir = dir;
         }
 
         public void ReleaseGrab(CrewMember a)
@@ -197,6 +252,7 @@ namespace Starforge
         /// <summary>Help intent on someone on the floor: help them up, or CPR when they are in critical condition.</summary>
         public string HelpPerson(CrewMember a, CrewMember t)
         {
+            Sfx("swing", t.Position);
             if (t.Critical || t.Dead)
             {
                 t.Oxy = Mathf.Max(0f, t.Oxy - 12f);
@@ -222,6 +278,7 @@ namespace Starforge
         /// <summary>Per tick: stamina, knockdowns, grabs, choking, crit suffocation, thirst.</summary>
         void TickBody(CrewMember c, float dt)
         {
+            TickFeedback(c, dt);
             if (c.ResistCooldown > 0f) c.ResistCooldown -= dt;
             if (c.Knockdown > 0f) c.Knockdown -= dt;
             if (c.StamCrit > 0f)

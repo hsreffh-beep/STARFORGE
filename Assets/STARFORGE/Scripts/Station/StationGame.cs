@@ -44,6 +44,7 @@ namespace Starforge
 
         StationFile file;
         StationAtlas atlas;
+        public StationAtlas Atlas { get { return atlas; } }
         readonly Dictionary<CrewMember, PawnView> pawns = new Dictionary<CrewMember, PawnView>();
         float deniedCooldown;
         readonly System.Random menuRng = new System.Random();
@@ -165,6 +166,7 @@ namespace Starforge
                 Sim.AddMember(Profile.Clone(), job, true);
                 Sim.GenerateCrew(BotCount);
                 Sim.FadeRequested += t => { FadeTimer = 3.5f; FadeText = t; };
+                Sim.SoundAt += (id, pos) => { if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position); };
                 Renderer.Build(Sim, atlas);
                 SpawnPawns();
                 CameraRig.Target = Sim.Player;
@@ -317,23 +319,15 @@ namespace Starforge
             CrewMember who = CrewUnderMouse();
             bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (left && shift) { ExamineAt(cell, who, w); return; }
             if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
+            // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
+            if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
             if (who != null && who != p) { ClickPerson(who, left); return; }
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
             List<ItemEntity> items = ItemsUnder(w);
             Machine mach = Sim.MachineAt(cell);
-            if (right)
-            {
-                if (mach != null && mach.Cls == "closet" && (mach.Center - p.Position).magnitude <= 1.9f)
-                {
-                    string res = Sim.ToggleLock(p, mach);
-                    UI.Toast(res ?? (mach.Locked ? mach.Name + ": заперт." : mach.Name + ": отперт."));
-                    return;
-                }
-                if (items.Count > 0) UI.Toast(items[0].Def.name + (string.IsNullOrEmpty(items[0].Def.desc) ? "" : " — " + items[0].Def.desc));
-                else if (mach != null) UI.Toast(mach.Name + (mach.Broken ? " (неисправен)" : "") + (Sim.AreaPowered(mach.Area) ? "" : " (нет питания)"));
-                return;
-            }
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
             if (p.BodySprite == "mech_ripley")
             {
@@ -344,6 +338,8 @@ namespace Starforge
             if (candidates > 1 && p.HeldItem == null) { UI.OpenChooser(cell, items, mach); return; }
             if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && (mach == null || p.HeldItem == null)) { ClickItem(items[0]); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
+            if (ClickStructure(cell)) return;
+            if (ClickDoor(cell)) return;
             if (Sim.Map.IsTable(cell.x, cell.y) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.7f)
             {
                 if (p.HeldItem != null) { Sim.PlaceAt(p, cell); Sound.Click(); }
@@ -354,6 +350,66 @@ namespace Starforge
             if (Sim.Breaches.Contains(bi) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2f) { WorkOnTaskAt(cell); return; }
             StationTask task = Sim.Tasks.Find(t => !t.Done && t.Cell == cell);
             if (task != null && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2.2f) { WorkOnTaskAt(cell); return; }
+        }
+
+        /// <summary>Window or grille on the tile: knock with an empty hand, bang it with the harm intent, cut a grille with wirecutters.</summary>
+        bool ClickStructure(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            List<int> objs = Sim.TouchableObjects(cell);
+            int idx = objs.FindIndex(j => StationSim.Breakable(Sim.Map.File.objects[j]));
+            if (idx < 0) return false;
+            int k = objs[idx];
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.8f) { UI.Toast("Слишком далеко."); return true; }
+            StationObject o = Sim.Map.File.objects[k];
+            ItemEntity h = p.HeldItem;
+            if (o.kind == "grille" && h != null && h.Def.tool == "wirecutter")
+            {
+                StartAction("Перекусываете решётку", 3f, () => Sim.HitObject(p, k, p.HeldItem));
+                return true;
+            }
+            if (p.Intent == StationSim.IntentHarm)
+            {
+                if (attackCooldown > 0f) return true;
+                attackCooldown = 0.8f;
+                UI.Toast(Sim.HitObject(p, k, h));
+                return true;
+            }
+            if (h == null) { Sim.KnockOn(p, new Vector2(cell.x + 0.5f, cell.y + 0.5f), o.kind == "window", o.kind == "window" ? "окно" : "решётку"); return true; }
+            return false;
+        }
+
+        /// <summary>A click on a closed door opens it when the ID allows, otherwise it buzzes.</summary>
+        bool ClickDoor(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
+            if (d == null || d.Open) return false;
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if ((at - p.Position).magnitude > 1.8f) return false;
+            if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
+            if (d.Bolted) { Sim.Sfx("denied", at); UI.Toast("Болты опущены."); return true; }
+            if (d.Public || p.Access.Allows(d.Info) || Sim.GodMode) { d.Open = true; d.CloseTimer = 3f; return true; }
+            Sim.Sfx("denied", at);
+            UI.Toast("Доступ запрещён.");
+            return true;
+        }
+
+        /// <summary>Shift + left click: SS13 examine of the topmost thing on the tile, printed to the chat.</summary>
+        public void ExamineAt(Int2 cell, CrewMember who, Vector2 w)
+        {
+            string text;
+            List<ItemEntity> items = ItemsUnder(w);
+            Machine m = Sim.MachineAt(cell);
+            DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
+            List<int> objs = Sim.TouchableObjects(cell);
+            if (who != null) text = Sim.Examine(who);
+            else if (items.Count > 0) text = Sim.DescribeItem(items[0]);
+            else if (m != null) text = Sim.DescribeMachine(m);
+            else if (d != null) text = Sim.DescribeDoor(d);
+            else if (objs.Count > 0) text = Sim.DescribeObject(objs[0]);
+            else text = Sim.DescribeTurf(cell);
+            UI.ExamineToChat(text);
         }
 
         /// <summary>Floor items under the cursor, nearest first.</summary>
@@ -436,7 +492,6 @@ namespace Starforge
             if (attackCooldown > 0f) return;
             attackCooldown = ranged ? 0.5f : 0.8f;   // BM click cooldown
             Sim.Attack(p, who, weapon);
-            Sound.Demolish();
         }
 
         public Vector2 MouseWorld()
@@ -480,6 +535,8 @@ namespace Starforge
             if (bi >= 0) WorkOnTaskAt(Sim.Map.FromIndex(bi));
         }
 
+        public void TryAttack(CrewMember who) { AttackAt(who); }
+
         public void UseMachine(Machine m)
         {
             CrewMember p = Sim.Player;
@@ -510,6 +567,7 @@ namespace Starforge
                 UI.Toast(m.Name + " неисправен.");
                 return;
             }
+            if (m.Cls != "vending" && m.Cls != "apc") Sim.Sfx("terminal", m.Center);
             UI.OpenMachine(m);
         }
 

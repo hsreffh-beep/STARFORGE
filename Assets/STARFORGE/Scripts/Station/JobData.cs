@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Starforge
 {
     [Serializable] public class SkillValue { public string id; public int value; }
+    [Serializable] public class OutfitItem { public string slot; public string type; }
 
     /// <summary>A station job imported from BlueMoon (Tools/import_characters.py → jobs.json).</summary>
     [Serializable]
@@ -24,6 +25,8 @@ namespace Starforge
         public string shoes;
         public string hat;
         public SkillValue[] skills = new SkillValue[0];
+        public OutfitItem[] outfit = new OutfitItem[0];   // BM /datum/outfit/job: what is worn at round start
+        public string[] backpack = new string[0];         // backpack_contents
 
         public int Skill(string skill)
         {

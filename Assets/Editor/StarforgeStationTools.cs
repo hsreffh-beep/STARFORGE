@@ -337,6 +337,65 @@ public static class StarforgeStationTools
         while (dummy.StamCrit <= 0f && prods < 10) { sim.Attack(boxer, dummy, baton); prods++; }
         Check(dummy.StamCrit > 0f && prods <= 4 && dummy.Brute < 1f, "stun prod: stamina crit after " + prods + " hits, no brute damage");
 
+        // Feedback: a hit plays sounds and animation cues.
+        List<string> sounds = new List<string>();
+        sim.SoundAt += (id, at) => sounds.Add(id);
+        dummy.StamCrit = 0f; dummy.StaminaLoss = 0f;
+        sim.Attack(boxer, dummy, null);
+        Check(sounds.Count > 0 && boxer.AttackAnim > 0f, "a punch plays a sound and animates (" + string.Join(",", sounds.ToArray()) + ")");
+
+        // Equipment: everyone is dressed in their job outfit; security carries weapons in slots.
+        int dressed = 0, humans = 0;
+        foreach (CrewMember c in sim.Crew) if (!c.IsSilicon) { humans++; if (c.Worn.ContainsKey("uniform") && c.Worn.ContainsKey("feet") && c.Worn.ContainsKey("id")) dressed++; }
+        Check(dressed == humans, "crew wear uniform, shoes and ID in slots (" + dressed + "/" + humans + ")");
+        CrewMember sec = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "officer");
+        ItemEntity belt;
+        Check(sec != null && sec.Worn.TryGetValue("belt", out belt) && belt.Def.kind == "baton", "officers carry the baton on the belt");
+        Sprite[] dressedSprite = CharacterSprites.ForCrew(boxer);
+        ItemEntity suit = boxer.Worn["uniform"];
+        boxer.Worn.Remove("uniform");
+        Sprite[] nakedSprite = CharacterSprites.ForCrew(boxer);
+        boxer.Worn["uniform"] = suit;
+        Check(dressedSprite != null && nakedSprite != null && dressedSprite[0] != nakedSprite[0], "taking the jumpsuit off changes the sprite");
+
+        // Windows: shutters keep their window solid; punching breaks the pane (shards, air) and maybe the hand.
+        int shutWin = 0, shutSolid = 0;
+        foreach (DoorState sd in sim.Map.Doors)
+        {
+            if (!sd.ButtonOnly) continue;
+            if (!sim.Map.ObjectsAt(sd.Info.x, sd.Info.y).Exists(k => sim.Map.File.objects[k].kind == "window")) continue;
+            shutWin++;
+            if (sim.Map.IsSolid(sd.Info.x, sd.Info.y) && !sim.Map.Passable(sd.Info.x, sd.Info.y, null)) shutSolid++;
+        }
+        Check(shutWin > 0 && shutSolid == shutWin, "windows under shutters stay solid (" + shutSolid + "/" + shutWin + ")");
+        int win = -1;
+        for (int k = 0; k < sim.Map.File.objects.Length && win < 0; k++)
+        {
+            StationObject o = sim.Map.File.objects[k];
+            if (o.kind == "window" && o.type.Contains("fulltile") && !o.type.Contains("reinforced") && sim.Map.DoorAt(o.x, o.y) == null) win = k;
+        }
+        if (win >= 0)
+        {
+            StationObject wo = sim.Map.File.objects[win];
+            boxer.Position = new Vector2(wo.x + 0.5f, wo.y - 0.5f);
+            boxer.BrokenArm[0] = boxer.BrokenArm[1] = false;
+            int shards = sim.Items.FindAll(i => i.Def.type == "/obj/item/shard").Count;
+            int punches = 0;
+            while (!sim.Map.Removed[win] && punches < 60) { boxer.ActiveHand = boxer.BrokenArm[0] ? 1 : 0; boxer.BrokenArm[1] = false; sim.HitObject(boxer, win, null); punches++; }
+            Check(sim.Map.Removed[win] && sim.Items.FindAll(i => i.Def.type == "/obj/item/shard").Count > shards, "fists break a window into shards (" + punches + " punches)");
+            Check(!sim.Atmos.IsBlocked(sim.Map.Index(wo.x, wo.y)) || sim.Map.ObjectsAt(wo.x, wo.y).Exists(k => !sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "window"), "a broken window lets the air through");
+            boxer.BrokenArm[0] = true;
+            ItemEntity setter = sim.SpawnItem(ContentDB.Instance.Item("/obj/item/bonesetter"), boxer.Position, false);
+            sim.Give(dummy, setter);
+            Check(sim.SetBones(dummy, boxer) == null && !boxer.HasFracture, "a bonesetter sets a broken arm");
+        }
+        else Check(false, "a plain window exists");
+
+        // Comms: the captain calls the shuttle, it can be recalled.
+        CrewMember capt = sim.Crew.Find(c => c.Job != null && c.Job.id == "captain") ?? sim.Player;
+        bool wasCmd = capt.Access.Has(19);
+        Check(!wasCmd || (sim.CallShuttle(capt, "тест") == null && sim.Shuttle == ShuttleState.Called && sim.RecallShuttle(capt) == null), "comms console calls and recalls the shuttle");
+
         // Atmos: breach vents a room, sealing lets vents refill it
         Int2 cell = sim.Map.Hallway[sim.Map.Hallway.Count / 2];
         int ci = sim.Map.Index(cell.x, cell.y);

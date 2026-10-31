@@ -10,6 +10,7 @@ namespace Starforge
     [Serializable] public class StationSpawn { public string job; public int x; public int y; }
     [Serializable] public class StationItemSpawn { public string type; public int x; public int y; public float px; public float py; public int dir; }
     [Serializable] public class VendProduct { public string type; public int amount; }
+    [Serializable] public class TypeDesc { public string type; public string desc; }
 
     [Serializable]
     public class StationMachine
@@ -90,6 +91,7 @@ namespace Starforge
         public StationItemSpawn[] items = new StationItemSpawn[0];
         public StationMachine[] machines = new StationMachine[0];
         public StationLight[] lights = new StationLight[0];
+        public TypeDesc[] descs = new TypeDesc[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 

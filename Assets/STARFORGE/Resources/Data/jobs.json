@@ -16,6 +16,33 @@
    "uniform": "worn_uniform_grey",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/color/grey"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [],
    "skills": []
   },
   {
@@ -41,6 +68,37 @@
    "uniform": "worn_uniform_atmos",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/engineering/atmospheric_technician"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_eng"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/atmospheric"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/atmos"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/analyzer"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "engineering",
@@ -70,6 +128,44 @@
    "uniform": "worn_uniform_barman",
    "shoes": "worn_feet_laceups",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/bartender"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/alt"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/sunglasses/reagent"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/bar"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/box/beanbag",
+    "/obj/item/book/granter/action/drink_fling"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -121,6 +217,64 @@
    "uniform": "worn_uniform_hosalt_blue",
    "shoes": "worn_feet_jackboots",
    "hat": "worn_head_barney_helm",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/blueshield"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/bluesheid"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/tackler/combat/insulated"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_blueshield"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/blueshield"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/helmet/sec/blueshield"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/security"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/blueshield"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/sensor_device_command"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/kitchen/knife/combat"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/firstaid/regular",
+    "/obj/item/storage/box/death_alert",
+    "/obj/item/storage/box/blue_shield_hs",
+    "/obj/item/storage/box/sec_kit",
+    "/obj/item/choice_beacon/hosgun",
+    "/obj/item/choice_beacon/bsbaton"
+   ],
    "skills": [
     {
      "id": "social",
@@ -154,6 +308,43 @@
    "uniform": "worn_uniform_tactifool",
    "shoes": "worn_feet_jackboots",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/syndicate/tacticool"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/sunglasses"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/bouncer"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/reagent_containers/spray/pepper",
+    "/obj/item/gun/energy/civilian",
+    "/obj/item/restraints/legcuffs/bola/energy",
+    "/obj/item/restraints/handcuffs/cable/zipties",
+    "/obj/item/choice_beacon/bouncer"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -213,6 +404,56 @@
    "uniform": "worn_uniform_bridgesec",
    "shoes": "worn_feet_laceups",
    "hat": "worn_head_bridgeseccap",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/bridgeofficer"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/command"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_bo/bowman"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/skills"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/bridgeofficer"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/clipboard"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/heads"
+    }
+   ],
+   "backpack": [
+    "/obj/item/stamp/command",
+    "/obj/item/gun/energy/civilian"
+   ],
    "skills": [
     {
      "id": "social",
@@ -253,6 +494,51 @@
    "uniform": "worn_uniform_security_medic_turtleneck",
    "shoes": "worn_feet_jackboots",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/syndicate/brigdoc"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/brigdoc"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/latex"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_brigdoc/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/health/sunglasses"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/security"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/security"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/hypospraykit/regular",
+    "/obj/item/storage/firstaid/regular",
+    "/obj/item/sensor_device_security",
+    "/obj/item/melee/classic_baton/telescopic",
+    "/obj/item/choice_beacon/copgun"
+   ],
    "skills": [
     {
      "id": "combat",
@@ -377,6 +663,52 @@
    "uniform": "worn_uniform_captain",
    "shoes": "worn_feet_laceups",
    "hat": "worn_head_captain",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/captain"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/capcarapace"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/captain"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/captain/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/caphat"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/captain"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/captain"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/gold"
+    }
+   ],
+   "backpack": [
+    "/obj/item/station_charter",
+    "/obj/item/stamp/command"
+   ],
    "skills": [
     {
      "id": "social",
@@ -410,6 +742,33 @@
    "uniform": "worn_uniform_cargo",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/cargo/tech"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_cargo"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/cargo"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "logistics",
@@ -441,6 +800,36 @@
    "uniform": "worn_uniform_chaplain",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/chaplain"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/chaplain"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/cultpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/briefcase/crafted/chap_stuff",
+    "/obj/item/stamp/chap"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -480,6 +869,43 @@
    "uniform": "worn_under_chemistry",
    "shoes": "worn_feet_white",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/chemist"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/chemist"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_med"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/science"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/chemist"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/chemistry"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/hypospraykit/regular"
+   ],
    "skills": [
     {
      "id": "medicine",
@@ -518,6 +944,41 @@
    "uniform": "worn_uniform_chiefengineer",
    "shoes": "worn_feet_brown",
    "hat": "worn_head_hardhat0_white",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/engineering/chief_engineer"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/ce"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/hardhat/white"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/industrial"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/heads/ce"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "engineering",
@@ -542,6 +1003,46 @@
    "uniform": "worn_uniform_clown",
    "shoes": "worn_feet_clown_shoes",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/clown"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/clown_shoes"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/gas/clown_hat"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/clown"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/clown"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/bikehorn"
+    }
+   ],
+   "backpack": [
+    "/obj/item/stamp/clown",
+    "/obj/item/reagent_containers/spray/waterflower",
+    "/obj/item/reagent_containers/food/snacks/grown/banana",
+    "/obj/item/instrument/bikehorn"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -586,6 +1087,45 @@
    "uniform": "worn_under_cmo",
    "shoes": "worn_feet_brown",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/chief_medical_officer"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/cmo"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/cmo"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/heads/cmo"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/medic"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pinpointer/crew"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen/paramedic"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "medicine",
@@ -614,6 +1154,48 @@
    "uniform": "worn_uniform_chef",
    "shoes": "worn_feet_black",
    "hat": "worn_head_chef",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/chef"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/chef"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/fakemoustache/italian"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/chefhat"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/cook"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/sharpener",
+    "/obj/item/choice_beacon/ingredients"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -646,6 +1228,45 @@
    "uniform": "worn_uniform_red_suit",
    "shoes": "worn_feet_laceups",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/curator"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/curator"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/laser_pointer"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/key/displaycase"
+    }
+   ],
+   "backpack": [
+    "/obj/item/choice_beacon/hero",
+    "/obj/item/soapstone",
+    "/obj/item/barcodescanner"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -685,6 +1306,62 @@
    "uniform": "worn_uniform_detective",
    "shoes": "worn_feet_brown",
    "hat": "worn_head_detective",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/security/detective"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/det_suit"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sec/alt"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/cigarette"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/fedora/det_hat"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/detective"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/detective"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/toy/crayon/white"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/lighter"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/box/evidence",
+    "/obj/item/detective_scanner",
+    "/obj/item/melee/classic_baton",
+    "/obj/item/stamp/security"
+   ],
    "skills": [
     {
      "id": "combat",
@@ -720,6 +1397,43 @@
    "uniform": "worn_under_medical",
    "shoes": "worn_feet_white",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/doctor"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_med"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/medical"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/medic"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/hypospraykit/regular"
+   ],
    "skills": [
     {
      "id": "medicine",
@@ -751,6 +1465,41 @@
    "uniform": "worn_uniform_engine",
    "shoes": "worn_feet_workboots",
    "hat": "worn_head_hardhat0_yellow",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/engineering/engineer"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/workboots"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_eng"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/hardhat"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/industrial"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/engineering"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/t_scanner"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "engineering",
@@ -784,6 +1533,45 @@
    "uniform": "worn_uniform_genetics",
    "shoes": "worn_feet_white",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/geneticist"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/genetics"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_medsci"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/geneticist"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/genetics"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/sequence_scanner"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "medicine",
@@ -835,6 +1623,43 @@
    "uniform": "worn_uniform_hop",
    "shoes": "worn_feet_brown",
    "hat": "worn_head_hopcap",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/hop"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/skills"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/hopcap"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/heads/hop"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/box/ids"
+   ],
    "skills": [
     {
      "id": "social",
@@ -886,6 +1711,56 @@
    "uniform": "worn_uniform_rhos",
    "shoes": "worn_feet_jackboots_sec",
    "hat": "worn_head_hosberetblack",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/security/head_of_security"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/hos/trenchcoat"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots/sec"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/combat"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/hos/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/HoS/beret"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/heads/hos"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/storage/bag/security"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/box/sec_kit",
+    "/obj/item/choice_beacon/hos_new_weapon"
+   ],
    "skills": [
     {
      "id": "combat",
@@ -918,6 +1793,45 @@
    "uniform": "worn_uniform_hydroponics",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/hydroponics"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/apron"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/botanic_leather"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/botanist"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/botany"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/plant_analyzer"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "cooking",
@@ -951,6 +1865,35 @@
    "uniform": "worn_uniform_janitor",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/janitor"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/janitor"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/access_key"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -983,6 +1926,51 @@
    "uniform": "worn_uniform_mime",
    "shoes": "worn_feet_black",
    "hat": "worn_head_beretblack",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/mime"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/suspenders"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_srv"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/gas/mime"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/frenchberet"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/mime"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/mime"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [
+    "/obj/item/reagent_containers/food/drinks/bottle/bottleofnothing"
+   ],
    "skills": [
     {
      "id": "cooking",
@@ -1020,6 +2008,51 @@
    "uniform": "worn_uniform_explorer",
    "shoes": "worn_feet_explorer",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/cargo/miner/lavaland"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/workboots/mining"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_cargo/mining"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/shaftminer"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/explorer"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/reagent_containers/hypospray/medipen/survival"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/storage/bag/ore"
+    }
+   ],
+   "backpack": [
+    "/obj/item/flashlight/seclite",
+    "/obj/item/kitchen/knife/combat/survival",
+    "/obj/item/mining_voucher",
+    "/obj/item/suit_voucher",
+    "/obj/item/stack/marker_beacon/ten"
+   ],
    "skills": [
     {
      "id": "logistics",
@@ -1057,6 +2090,52 @@
    "uniform": "worn_uniform_rsecurity",
    "shoes": "worn_feet_jackboots_sec",
    "hat": "worn_head_helmet",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/security/officer"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/alt"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots/sec"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sec/alt"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/helmet/sec"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/security"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/security"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/storage/bag/security"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/ifak",
+    "/obj/item/storage/box/sec_kit"
+   ],
    "skills": [
     {
      "id": "combat",
@@ -1098,6 +2177,64 @@
    "uniform": "worn_under_paramedic-dark",
    "shoes": "worn_feet_jackboots",
    "hat": "worn_head_emtsoft",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/paramedic"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/paramedic"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/latex/nitrile"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_med"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/surgical"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/soft/emt"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/storage/belt/medical"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/medic"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/medical"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/pinpointer/crew"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen/paramedic"
+    }
+   ],
+   "backpack": [
+    "/obj/item/roller",
+    "/obj/item/storage/hypospraykit/regular"
+   ],
    "skills": [
     {
      "id": "medicine",
@@ -1129,6 +2266,61 @@
    "uniform": "worn_uniform_policecadetalt",
    "shoes": "worn_feet_jackboots",
    "hat": "worn_head_peacekeeper",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/security/officer/peacekeeper"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/peacekeeper"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sec/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/helmet/blueshirt"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/security"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/security/pk"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/storage/bag/security"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/clothing/accessory/badge/deputy"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/ifak",
+    "/obj/item/choice_beacon/pkbaton",
+    "/obj/item/storage/box/sec_kit"
+   ],
    "skills": [
     {
      "id": "combat",
@@ -1161,6 +2353,47 @@
    "uniform": "worn_uniform_really_black_suit",
    "shoes": "worn_feet_laceups",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/civilian/lawyer/really_black"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/laceup"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_med"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/medical"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/medic"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/laser_pointer"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/hypospraykit/regular"
+   ],
    "skills": [
     {
      "id": "medicine",
@@ -1195,6 +2428,37 @@
    "uniform": "worn_uniform_qm",
    "shoes": "worn_feet_brown",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/cargo/qm"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/qm"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/sunglasses"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/quartermaster"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "logistics",
@@ -1241,6 +2505,43 @@
    "uniform": "worn_uniform_director",
    "shoes": "worn_feet_brown",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/rnd/research_director"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/rd"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/brown"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/heads/rd"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/heads/rd"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/science"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/laser_pointer"
+    }
+   ],
+   "backpack": [
+    "/obj/item/melee/classic_baton/telescopic"
+   ],
    "skills": [
     {
      "id": "science",
@@ -1273,6 +2574,37 @@
    "uniform": "worn_uniform_robotics",
    "shoes": "worn_feet_black",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/rnd/roboticist"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/roboticist"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sci"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/science"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/pda/roboticist"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "robotics",
@@ -1308,6 +2640,37 @@
    "uniform": "worn_under_science",
    "shoes": "worn_feet_white",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/rnd/scientist"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/science"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sci"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/toxins"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/science"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "science",
@@ -1339,6 +2702,45 @@
    "uniform": "worn_uniform_virology",
    "shoes": "worn_feet_white",
    "hat": "",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/medical/virologist"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/toggle/labcoat/virologist"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/sneakers/white"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_med"
+    },
+    {
+     "slot": "mask",
+     "type": "/obj/item/clothing/mask/surgical"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/viro"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/virology"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/flashlight/pen"
+    }
+   ],
+   "backpack": [],
    "skills": [
     {
      "id": "medicine",
@@ -1374,6 +2776,63 @@
    "uniform": "worn_uniform_rwarden",
    "shoes": "worn_feet_jackboots_sec",
    "hat": "worn_head_policehelm",
+   "outfit": [
+    {
+     "slot": "uniform",
+     "type": "/obj/item/clothing/under/rank/security/warden"
+    },
+    {
+     "slot": "suit",
+     "type": "/obj/item/clothing/suit/armor/vest/warden/alt"
+    },
+    {
+     "slot": "feet",
+     "type": "/obj/item/clothing/shoes/jackboots/sec"
+    },
+    {
+     "slot": "gloves",
+     "type": "/obj/item/clothing/gloves/color/black"
+    },
+    {
+     "slot": "ears",
+     "type": "/obj/item/radio/headset/headset_sec/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses"
+    },
+    {
+     "slot": "head",
+     "type": "/obj/item/clothing/head/warden"
+    },
+    {
+     "slot": "belt",
+     "type": "/obj/item/pda/warden"
+    },
+    {
+     "slot": "back",
+     "type": "/obj/item/storage/backpack/security"
+    },
+    {
+     "slot": "id",
+     "type": "/obj/item/card/id"
+    },
+    {
+     "slot": "pocket_l",
+     "type": "/obj/item/storage/bag/security"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/reagent_containers/peacehypo"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/gun/energy/pumpaction/defender"
+    }
+   ],
+   "backpack": [
+    "/obj/item/storage/box/sec_kit"
+   ],
    "skills": [
     {
      "id": "combat",

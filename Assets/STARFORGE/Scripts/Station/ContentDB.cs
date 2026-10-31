@@ -21,6 +21,7 @@ namespace Starforge
         public int stack;
         public int rating;
         public bool anchored;      // can't be picked up (Hilbert's hotel and the like)
+        public string worn = "";   // Resources/Characters strip drawn on the body when worn
 
         public bool Is(string prefix) { return type == prefix || type.StartsWith(prefix + "/"); }
     }

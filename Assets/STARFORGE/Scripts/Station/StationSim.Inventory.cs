@@ -80,6 +80,7 @@ namespace Starforge
             if (e == null) return null;
             if (e.Def.anchored) return e.Def.name + " не сдвинуть с места.";
             if (c.HeldItem != null) return "Рука занята: " + c.HeldItem.Def.name + ".";
+            if (c.BrokenArm[c.ActiveHand]) { Pain(c, 15f); return "Рука сломана: пальцы не держат. Нужен костоправ (X — сменить руку)."; }
             if ((e.Pos - c.Position).magnitude > 1.6f) return "Слишком далеко.";
             if (!c.CanAct) return "Вы не можете это сделать.";
             if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }

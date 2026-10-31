@@ -156,7 +156,15 @@ EXTRA = ["/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj
          "/obj/item/stack/medical/ointment", "/obj/item/stock_parts/cell/high", "/obj/item/tank/internals/oxygen",
          "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/extinguisher", "/obj/item/mop",
          "/obj/item/card/id", "/obj/item/flashlight", "/obj/item/storage/toolbox/mechanical", "/obj/item/mmi", "/obj/item/mmi/posibrain"]
-types = sorted(station_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types})
+EXTRA += ["/obj/item/bonesetter", "/obj/item/shard", "/obj/item/stack/medical/bone_gel", "/obj/item/stack/medical/gauze",
+          "/obj/item/stack/medical/splint", "/obj/item/surgical_drapes"]
+outfit_items = set()
+jobs_path = os.path.join(RES, "Data", "jobs.json")
+if os.path.isfile(jobs_path):                         # run import_characters.py first: every job's outfit and backpack
+    for j in json.load(open(jobs_path, encoding="utf-8"))["jobs"]:
+        outfit_items.update(k["type"] for k in j.get("outfit", []))
+        outfit_items.update(j.get("backpack", []))
+types = sorted(station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types})
 
 SHEETS = {"/obj/item/stack/sheet/metal": "iron", "/obj/item/stack/sheet/iron": "iron", "/obj/item/stack/sheet/glass": "glass",
           "/obj/item/stack/sheet/mineral/silver": "silver", "/obj/item/stack/sheet/mineral/gold": "gold",
@@ -190,6 +198,50 @@ class Atlas:
         self.cur = [x + w, y, max(sh, h)]
         self.rects.append((len(self.sheets) - 1, x, self.SIZE - y - h, w, h))
         return len(self.rects) - 1
+
+
+# Worn sprites (BM build_worn_icon): mob_overlay_icon or the slot's default file; belts, backs, gloves and ears
+# use item_state first. Written as 4-direction strips to Resources/Characters/worn/.
+WORN_FILE = {"uniform": "icons/mob/clothing/uniform.dmi", "suit": "icons/mob/clothing/suit.dmi", "feet": "icons/mob/clothing/feet.dmi",
+             "gloves": "icons/mob/clothing/hands.dmi", "eyes": "icons/mob/clothing/eyes.dmi", "mask": "icons/mob/clothing/mask.dmi",
+             "head": "icons/mob/clothing/head.dmi", "belt": "icons/mob/clothing/belt.dmi", "back": "icons/mob/clothing/back.dmi",
+             "ears": "icons/mob/clothing/ears.dmi"}
+ITEM_STATE_FIRST = {"belt", "back", "gloves", "ears"}
+os.makedirs(os.path.join(RES, "Characters", "worn"), exist_ok=True)
+worn_done = {}
+
+
+def worn_sprite(t, slot):
+    if slot not in WORN_FILE:
+        return ""
+    files = []
+    mo = S(db.var(t, "mob_overlay_icon"))
+    if mo and slot not in ("belt", "ears") and os.path.isfile(os.path.join(ROOT, mo)):
+        files.append(mo)
+    files.append(WORN_FILE[slot])
+    states = [S(db.var(t, "item_state")), S(db.var(t, "icon_state"))]
+    if slot not in ITEM_STATE_FIRST:
+        states.reverse()
+    for icon in files:
+        for st in states:
+            if not st:
+                continue
+            key = (icon, st)
+            if key in worn_done:
+                return worn_done[key]
+            frames = [frame(icon, st, d) for d in range(4)]
+            if frames[0] is None or any(f is None or f.size != (32, 32) for f in frames):
+                continue
+            img = Image.new("RGBA", (128, 32))
+            for d, f in enumerate(frames):
+                img.paste(f.convert("RGBA"), (d * 32, 0))
+            if img.getbbox() is None:
+                continue
+            name = "worn/%s_%d" % (slot, len(worn_done))
+            img.save(os.path.join(RES, "Characters", name + ".png"))
+            worn_done[key] = name
+            return name
+    return ""
 
 
 atlas = Atlas()
@@ -246,7 +298,8 @@ for t in types:
                   "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
                   "stack": int(num(t, "amount", 1)) if kind == "sheet" else 1,
                   "rating": int(num(t, "rating", 1)) if kind == "part" else 0,
-                  "anchored": num(t, "anchored", 0) > 0 or t.startswith("/obj/item/hilbertshotel")})
+                  "anchored": num(t, "anchored", 0) > 0 or t.startswith("/obj/item/hilbertshotel"),
+                  "worn": worn_sprite(t, slot)})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}
@@ -255,6 +308,7 @@ for d in list(designs.values()):
         del designs[d["id"]]
 for n in nodes:
     n["designs"] = [d for d in n["designs"] if d in designs]
+print("worn sprites", len(worn_done))
 print("items", len(items), "sheets", len(atlas.sheets), "designs with sprites", len(designs))
 
 with open(os.path.join(RES, "Data", "items.json"), "w", encoding="utf-8") as f:

@@ -1,0 +1,51 @@
+"""Copies the BlueMoon sound effects STARFORGE uses into Resources/Sounds (CC BY-SA 3.0, see ART_CREDITS_STATION.md).
+
+Usage: python -E Tools/import_sounds.py <BlueMoon root> <Unity Resources dir>
+A name ending in a digit is one variant of a group: the game picks punch1..punch4 at random for "punch".
+"""
+import os, shutil, sys
+
+ROOT, RES = sys.argv[1], sys.argv[2]
+OUT = os.path.join(RES, "Sounds")
+os.makedirs(OUT, exist_ok=True)
+
+SOUNDS = {
+    # combat
+    "punch1": "weapons/punch1.ogg", "punch2": "weapons/punch2.ogg", "punch3": "weapons/punch3.ogg", "punch4": "weapons/punch4.ogg",
+    "punchmiss": "weapons/punchmiss.ogg", "swing": "weapons/thudswoosh.ogg",
+    "genhit1": "weapons/genhit1.ogg", "genhit2": "weapons/genhit2.ogg", "genhit3": "weapons/genhit3.ogg",
+    "baton": "weapons/Egloves.ogg", "disabler": "weapons/taser2.ogg", "laser": "weapons/Laser.ogg", "taserhit": "weapons/taserhit.ogg",
+    "handcuffs": "weapons/handcuffs.ogg", "tap": "weapons/tap.ogg", "slap": "weapons/slap.ogg",
+    "bodyfall1": "effects/bodyfall1.ogg", "bodyfall2": "effects/bodyfall2.ogg", "bodyfall3": "effects/bodyfall3.ogg", "bodyfall4": "effects/bodyfall4.ogg",
+    "crack1": "effects/wounds/crack1.ogg", "crack2": "effects/wounds/crack2.ogg", "blood1": "effects/wounds/blood1.ogg", "blood2": "effects/wounds/blood2.ogg",
+    # voices
+    "oof": "voice/oof.ogg",
+    "gasp_m1": "voice/gasp_male1.ogg", "gasp_m2": "voice/gasp_male2.ogg", "gasp_m3": "voice/gasp_male3.ogg", "gasp_m4": "voice/gasp_male4.ogg",
+    "gasp_f1": "voice/gasp_female1.ogg", "gasp_f2": "voice/gasp_female2.ogg", "gasp_f3": "voice/gasp_female3.ogg", "gasp_f4": "voice/gasp_female4.ogg",
+    "scream_m1": "voice/scream/scream_m1.ogg", "scream_m2": "voice/scream/scream_m2.ogg",
+    "scream_f1": "voice/scream/scream_f1.ogg", "scream_f2": "voice/scream/scream_f2.ogg", "scream_f3": "voice/scream/scream_f3.ogg",
+    "deathgasp1": "voice/deathgasp1.ogg", "deathgasp2": "voice/deathgasp2.ogg",
+    # glass and structures
+    "glassknock": "effects/Glassknock.ogg", "glasshit": "effects/Glasshit.ogg",
+    "glassbreak1": "effects/Glassbr1.ogg", "glassbreak2": "effects/Glassbr2.ogg", "glassbreak3": "effects/Glassbr3.ogg",
+    "grillehit": "effects/grillehit.ogg", "woodhit": "effects/woodhit.ogg",
+    # machines
+    "airlock_open": "machines/airlock.ogg", "airlock_close": "machines/AirlockClose.ogg", "door_open": "machines/door_open.ogg",
+    "door_close": "machines/door_close.ogg", "denied": "machines/DeniedBeep.ogg", "blastdoor": "machines/blastdoor.ogg",
+    "button": "machines/button.ogg", "closet_open": "machines/closet_open.ogg", "closet_close": "machines/closet_close.ogg",
+    "vend": "machines/machine_vend.ogg", "terminal1": "machines/terminal_button01.ogg", "terminal2": "machines/terminal_button02.ogg",
+    "terminal3": "machines/terminal_button03.ogg", "terminal_alert": "machines/terminal_alert.ogg",
+    "keyboard1": "machines/computer/keyboard_clicks_1.ogg", "keyboard2": "machines/computer/keyboard_clicks_2.ogg",
+    # surgery
+    "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
+}
+
+n = 0
+for name, rel in SOUNDS.items():
+    src = os.path.join(ROOT, "sound", rel)
+    if not os.path.isfile(src):
+        print("missing", rel)
+        continue
+    shutil.copyfile(src, os.path.join(OUT, name + ".ogg"))
+    n += 1
+print("sounds:", n)

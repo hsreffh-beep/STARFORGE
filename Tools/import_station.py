@@ -780,6 +780,10 @@ data = {
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,
     "items": items, "machines": machines, "lights": lights,
+    # Descriptions for examine (BM desc of every object, door and machine type on the map).
+    "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}
+              for ty in sorted({o["type"] for o in objects} | {d["type"] for d in doors} | {m["type"] for m in machines})
+              if db.string(db.var(ty, "desc"))],
 }
 with open(os.path.join(OUT, "station.json"), "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

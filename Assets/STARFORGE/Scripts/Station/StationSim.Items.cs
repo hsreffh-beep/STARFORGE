@@ -16,7 +16,7 @@ namespace Starforge
         {
             new[] { "engineering", "/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/weldingtool", "/obj/item/wirecutters", "/obj/item/multitool", "/obj/item/stack/cable_coil" },
             new[] { "security", "/obj/item/melee/baton/loaded", "/obj/item/restraints/handcuffs", "/obj/item/gun/energy/disabler", "/obj/item/flashlight" },
-            new[] { "medical", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/bruise_pack" },
+            new[] { "medical", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/bruise_pack", "/obj/item/bonesetter", "/obj/item/stack/medical/bone_gel" },
             new[] { "science", "/obj/item/analyzer", "/obj/item/screwdriver", "/obj/item/multitool" },
             new[] { "robotics", "/obj/item/screwdriver", "/obj/item/weldingtool", "/obj/item/multitool", "/obj/item/crowbar", "/obj/item/wrench" },
             new[] { "supply", "/obj/item/crowbar", "/obj/item/flashlight" },
@@ -192,34 +192,68 @@ namespace Starforge
             Give(c, e);
         }
 
+        /// <summary>Spawns an item straight into a body slot (no floor event).</summary>
+        ItemEntity WearNew(CrewMember c, string type, string slot)
+        {
+            ItemDef d = Content.Item(type) ?? Content.ItemLike(type);
+            if (d == null || c.Worn.ContainsKey(slot)) return null;
+            ItemEntity e = SpawnItem(d, c.Position, false);
+            RemoveFromCell(e);
+            e.Holder = c;
+            c.Worn[slot] = e;
+            return e;
+        }
+
+        ItemEntity PackNew(CrewMember c, string type)
+        {
+            ItemDef d = Content.Item(type) ?? Content.ItemLike(type);
+            if (d == null) return null;
+            ItemEntity e = SpawnItem(d, c.Position, false);
+            RemoveFromCell(e);
+            e.Holder = c;
+            c.Backpack.Add(e);
+            return e;
+        }
+
+        /// <summary>
+        /// Round-start equipment, everyone alike (BM /datum/outfit/job): the job outfit goes into the body slots,
+        /// backpack_contents and the department tools into the backpack. Security carries the baton on the belt and the
+        /// disabler in the vest holster (suit storage), so weapons are drawn from a slot when needed.
+        /// </summary>
         void GiveStartingKit(CrewMember c)
         {
+            if (c.IsSilicon) return;
+            if (c.Job != null)
+            {
+                foreach (OutfitItem o in c.Job.outfit) WearNew(c, o.type, o.slot);
+                foreach (string type in c.Job.backpack) PackNew(c, type);
+            }
+            if (!c.Worn.ContainsKey("uniform")) WearNew(c, "/obj/item/clothing/under/color/grey", "uniform");
+            if (!c.Worn.ContainsKey("id")) WearNew(c, "/obj/item/card/id", "id");
+            if (!c.Worn.ContainsKey("back")) WearNew(c, "/obj/item/storage/backpack", "back");
             foreach (string[] kit in Kits)
             {
                 if (kit[0] != c.Department) continue;
-                for (int i = 1; i < kit.Length; i++)
-                {
-                    ItemDef d = Content.ItemLike(kit[i]);
-                    if (d == null) continue;
-                    ItemEntity e = SpawnItem(d, c.Position, false);
-                    Give(c, e);
-                }
+                for (int i = 1; i < kit.Length; i++) PackNew(c, kit[i]);
             }
+            if (c.Department == "security")
+            {
+                ItemEntity baton = c.Backpack.Find(e => e.Def.kind == "baton");
+                ItemEntity gun = c.Backpack.Find(e => e.Def.kind == "gun");
+                ItemEntity cuffs = c.Backpack.Find(e => e.Def.kind == "cuffs");
+                ItemEntity pda;
+                if (baton != null && c.Worn.TryGetValue("belt", out pda) && pda != null && !c.Worn.ContainsKey("pocket_r"))
+                {
+                    c.Worn.Remove("belt");
+                    c.Worn["pocket_r"] = pda;
+                }
+                if (baton != null && !c.Worn.ContainsKey("belt")) { c.Backpack.Remove(baton); c.Worn["belt"] = baton; }
+                if (gun != null && c.Worn.ContainsKey("suit") && !c.Worn.ContainsKey("suit_storage")) { c.Backpack.Remove(gun); c.Worn["suit_storage"] = gun; }
+                if (cuffs != null && !c.Worn.ContainsKey("pocket_l")) { c.Backpack.Remove(cuffs); c.Worn["pocket_l"] = cuffs; }
+            }
+            while (c.Backpack.Count > 12) { ItemEntity e = c.Backpack[c.Backpack.Count - 1]; c.Backpack.RemoveAt(c.Backpack.Count - 1); Items.Remove(e); }
             if (c.IsPlayer)
             {
-                // ID card and backpack are worn from the start (the job uniform is part of the body sprite).
-                foreach (string[] w in new[] { new[] { "id", "/obj/item/card/id" }, new[] { "back", "/obj/item/storage/backpack" } })
-                {
-                    ItemDef wd = Content.Item(w[1]) ?? Content.ItemLike(w[1]);
-                    if (wd == null || c.Worn.ContainsKey(w[0])) continue;
-                    ItemEntity we = SpawnItem(wd, c.Position, false);
-                    RemoveFromCell(we);
-                    we.Holder = c;
-                    c.Worn[w[0]] = we;
-                }
-                // The player starts with empty hands; tools go to the backpack.
-                for (int h = 0; h < 2; h++)
-                    if (c.Hands[h] != null) { c.Backpack.Add(c.Hands[h]); c.Hands[h] = null; }
                 foreach (string type in c.Profile.loadout)
                 {
                     ItemDef d = Content.Item(type);

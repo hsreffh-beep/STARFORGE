@@ -236,6 +236,8 @@ namespace Starforge
             });
             if (slow) Measure("СБ", () => TickSecurity(0.5f));
             TickBrigCells(dt);
+            TickEffects(dt);
+            TickComms(dt);
             Measure("События", () => TickEvents(dt));
 
             for (int i = pending.Count - 1; i >= 0; i--)

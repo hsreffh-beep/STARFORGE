@@ -41,7 +41,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || chooserItems != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI

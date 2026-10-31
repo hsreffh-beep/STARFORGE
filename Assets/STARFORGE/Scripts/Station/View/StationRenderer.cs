@@ -98,19 +98,21 @@ namespace Starforge
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
+            sim.ObjectsChanged += OnObjectsChanged;
             for (int c = 0; c < ChunksX * ChunksY; c++) dirtyItemChunks.Add(c);
         }
 
         void Clear()
         {
-            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; }
+            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; }
+            effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
             doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear();
             dirtyItemChunks.Clear();
         }
 
-        void OnDestroy() { if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; } }
+        void OnDestroy() { if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; } }
 
         void OnItemsChanged(Int2 cell) { if (map.InBounds(cell.x, cell.y)) dirtyItemChunks.Add(cell.x / Chunk + cell.y / Chunk * ChunksX); }
         void OnMessesChanged() { messesDirty = true; }
@@ -120,38 +122,121 @@ namespace Starforge
 
         // ------------------------------------------------------------ static geometry
 
+        List<int>[] chunkObjects;
+        List<GameObject>[] chunkViews;
+
         void BuildStatic()
         {
             StationFile f = map.File;
-            List<StationObject>[] perChunk = new List<StationObject>[ChunksX * ChunksY];
-            foreach (StationObject o in f.objects)
+            chunkObjects = new List<int>[ChunksX * ChunksY];
+            chunkViews = new List<GameObject>[ChunksX * ChunksY];
+            for (int k = 0; k < f.objects.Length; k++)
             {
+                StationObject o = f.objects[k];
                 if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
-                if (perChunk[c] == null) perChunk[c] = new List<StationObject>();
-                perChunk[c].Add(o);
+                if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
+                chunkObjects[c].Add(k);
             }
-            for (int cy = 0; cy < ChunksY; cy++)
-                for (int cx = 0; cx < ChunksX; cx++)
+            for (int c = 0; c < ChunksX * ChunksY; c++) BuildStaticChunk(c);
+        }
+
+        /// <summary>Turf and the objects still standing in one chunk (rebuilt when a window breaks).</summary>
+        void BuildStaticChunk(int c)
+        {
+            StationFile f = map.File;
+            if (chunkViews[c] != null) foreach (GameObject g in chunkViews[c]) if (g != null) Destroy(g);
+            chunkViews[c] = new List<GameObject>();
+            int cx = c % ChunksX, cy = c / ChunksX;
+            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>();
+            for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
+                for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
-                    Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>();
-                    for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
-                        for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
-                        {
-                            int s = f.turfSprite[x + y * f.width];
-                            if (atlas.Valid(s)) Quad(turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
-                        }
-                    List<StationObject> list = perChunk[cx + cy * ChunksX];
-                    if (list != null)
-                    {
-                        list.Sort((a, b) => a.layer != b.layer ? a.layer.CompareTo(b.layer) : b.y.CompareTo(a.y));
-                        foreach (StationObject o in list)
-                            if (atlas.Valid(o.s)) Quad(o.layer >= 4f ? high : objs, atlas.Rect(o.s), atlas.Sheet(atlas.Rect(o.s).sheet), o.x, o.y, o.px, o.py);
-                    }
-                    Emit(turf, "Turf", cx, cy, OrderTurf, materials, root);
-                    Emit(objs, "Objects", cx, cy, OrderObjects, materials, root);
-                    Emit(high, "High", cx, cy, OrderHigh, materials, root);
+                    int s = f.turfSprite[x + y * f.width];
+                    if (atlas.Valid(s)) Quad(turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
                 }
+            List<int> list = chunkObjects[c];
+            if (list != null)
+            {
+                list.Sort((a, b) => f.objects[a].layer != f.objects[b].layer ? f.objects[a].layer.CompareTo(f.objects[b].layer) : f.objects[b].y.CompareTo(f.objects[a].y));
+                foreach (int k in list)
+                {
+                    StationObject o = f.objects[k];
+                    if (!map.Removed[k] && atlas.Valid(o.s)) Quad(o.layer >= 4f ? high : objs, atlas.Rect(o.s), atlas.Sheet(atlas.Rect(o.s).sheet), o.x, o.y, o.px, o.py);
+                }
+            }
+            EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c]);
+            EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c]);
+        }
+
+        void EmitAll(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, List<GameObject> into)
+        {
+            foreach (KeyValuePair<int, Batch> kv in batches)
+            {
+                Dictionary<int, Batch> one = new Dictionary<int, Batch>();
+                one.Add(kv.Key, kv.Value);
+                GameObject g = Emit(one, label, cx, cy, order, materials, root);
+                if (g != null) into.Add(g);
+            }
+        }
+
+        void OnObjectsChanged(Int2 cell)
+        {
+            if (map.InBounds(cell.x, cell.y)) BuildStaticChunk(cell.x / Chunk + cell.y / Chunk * ChunksX);
+        }
+
+        // ------------------------------------------------------------ effects
+
+        readonly List<SpriteRenderer> effectViews = new List<SpriteRenderer>();
+
+        /// <summary>Shot tracers (a stretched glowing line), impact sparks and glass shards from the simulation.</summary>
+        void RefreshEffects()
+        {
+            int n = 0;
+            Sprite white = SpriteLibrary.Get("white");
+            Sprite glow = SpriteLibrary.Get("glow");
+            foreach (VisualEffect e in sim.Effects)
+            {
+                float t = e.Age / Mathf.Max(0.01f, e.Life);
+                int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : 1;
+                for (int p = 0; p < parts; p++)
+                {
+                    if (n >= effectViews.Count)
+                    {
+                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderMarkers - 1);
+                        sr.sharedMaterial = additive;
+                        effectViews.Add(sr);
+                    }
+                    SpriteRenderer v = effectViews[n++];
+                    v.enabled = true;
+                    Color c = e.Color;
+                    c.a = 1f - t;
+                    v.color = c;
+                    if (e.Kind == "tracer")
+                    {
+                        Vector2 d = e.To - e.From;
+                        v.sprite = white;
+                        float len = d.magnitude;
+                        float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+                        v.transform.position = new Vector3((e.From.x + e.To.x) * 0.5f, (e.From.y + e.To.y) * 0.5f, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                        v.transform.localScale = new Vector3(len * ppu, 0.07f * ppu * (1f - t * 0.5f), 1f);
+                    }
+                    else
+                    {
+                        // Particles fly out from the impact point and fade.
+                        float a = (p * 2.399f + e.From.x * 13f) % (Mathf.PI * 2f);
+                        float r = (e.Kind == "shards" ? 0.6f : 0.3f) * t;
+                        v.sprite = e.Kind == "shards" ? white : glow;
+                        v.transform.position = new Vector3(e.From.x + Mathf.Cos(a) * r, e.From.y + Mathf.Sin(a) * r - (e.Kind == "shards" ? t * t * 0.3f : 0f), 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, a * 57f + t * 200f);
+                        float s = e.Kind == "shards" ? 0.08f / (white.rect.width / white.pixelsPerUnit) : 0.35f * (1f - t);
+                        v.transform.localScale = new Vector3(s, s * (e.Kind == "shards" ? 0.6f : 1f), 1f);
+                    }
+                }
+            }
+            for (int i = n; i < effectViews.Count; i++) effectViews[i].enabled = false;
         }
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
@@ -486,6 +571,7 @@ namespace Starforge
                 doorViews[i].enabled = s != null;
             }
             RefreshContainersAndMechs();
+            RefreshEffects();
             if (dirtyItemChunks.Count > 0)
             {
                 foreach (int c in dirtyItemChunks) RebuildItemChunk(c);

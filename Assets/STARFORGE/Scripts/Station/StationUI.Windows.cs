@@ -31,6 +31,7 @@ namespace Starforge
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openMachine = null; return; }
             Rect b = new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56);
+            DrawConsoleStrip(m, ref b);
             if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter")
             {
                 GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Нет питания. Проверьте APC этой зоны или двигатель станции.", UITheme.Amber), theme.Label);
@@ -52,7 +53,9 @@ namespace Starforge
                 case "id_console": DrawIdConsole(m, b); break;
                 case "robotics": case "mech_console": DrawRoboticsConsole(b); break;
                 default:
-                    GUI.Label(new Rect(b.x, b.y, b.width, 60), UITheme.Colored(MachineDescription(m), UITheme.Dim), theme.Label);
+                    GUI.Label(new Rect(b.x, b.y, b.width, 44), MachineDescription(m), theme.Label);
+                    string bm = Sim.TypeDesc(m.Info.type);
+                    if (bm.Length > 0) GUI.Label(new Rect(b.x, b.y + 48, b.width, 60), UITheme.Colored("<i>" + bm + "</i>", UITheme.Dim), theme.Small);
                     break;
             }
         }
@@ -344,23 +347,153 @@ namespace Starforge
 
         string announcement = "";
 
+        string centcomText = "";
+        string shuttleReason = "";
+        Vector2 commsScroll;
+
+        /// <summary>
+        /// Communications console after BM: station status at a glance, the alert level with what it means,
+        /// announcements, the emergency shuttle and Central Command, with a log of everything sent and received.
+        /// </summary>
         void DrawComms(Rect b)
         {
-            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Текущий код угрозы: <b>" + Sim.AlertName + "</b>", theme.Label);
+            bool command = HasAccess(19) || (Sim.Player.Job != null && Sim.Player.Job.head);
+            float lw = Mathf.Floor(b.width * 0.48f);
+            Rect left = new Rect(b.x, b.y, lw, b.height), right = new Rect(b.x + lw + 12f, b.y, b.width - lw - 12f, b.height);
+
+            // --- alert level
+            Color[] alertColors = { UITheme.Green, new Color(0.35f, 0.6f, 1f), UITheme.Red };
+            string[] alertText =
+            {
+                "Угроз нет. Обыск и арест — только по ордеру, оружие в кобуре.",
+                "Возможна угроза. СБ задерживает без ордера, экипаж — по местам.",
+                "Прямая угроза станции. Экипаж следует указаниям СБ и командования.",
+            };
+            int al = (int)Sim.Alert;
+            Rect badge = new Rect(left.x, left.y, left.width, 58);
+            theme.Fill(badge, new Color(alertColors[al].r * 0.25f, alertColors[al].g * 0.25f, alertColors[al].b * 0.25f, 0.9f));
+            theme.Fill(new Rect(badge.x, badge.y, 4, badge.height), alertColors[al]);
+            GUI.Label(new Rect(badge.x + 12, badge.y + 4, badge.width - 16, 22), "Код угрозы: " + UITheme.Colored("<b>" + Sim.AlertName + "</b>", alertColors[al]), theme.Label);
+            GUI.Label(new Rect(badge.x + 12, badge.y + 26, badge.width - 16, 32), UITheme.Colored(alertText[al], UITheme.Dim), theme.Small);
             AlertLevel[] levels = { AlertLevel.Green, AlertLevel.Blue, AlertLevel.Red };
             string[] names = { "Зелёный", "Синий", "Красный" };
+            GUI.enabled = command;
+            float bw = (left.width - 12) / 3f;
             for (int i = 0; i < 3; i++)
-                if (GUI.Button(new Rect(b.x + i * 150, b.y + 28, 144, 30), names[i], i == 2 ? theme.ButtonDanger : theme.Button))
+                if (GUI.Button(new Rect(left.x + i * (bw + 6), left.y + 64, bw, 28), names[i], i == 2 ? theme.ButtonDanger : i == al ? theme.TabActive : theme.Button))
+                {
                     Toast(Sim.SetAlert(levels[i], Sim.Player) ?? "Код изменён.");
-            GUI.Label(new Rect(b.x, b.y + 74, b.width, 20), "Объявление по станции:", theme.Dimmed);
-            announcement = GUI.TextField(new Rect(b.x, b.y + 96, b.width - 140, 28), announcement, 200, theme.Field);
-            GUI.enabled = HasAccess(19) || (Sim.Player.Job != null && Sim.Player.Job.head);
-            if (GUI.Button(new Rect(b.xMax - 130, b.y + 96, 130, 28), "Объявить", theme.ButtonPrimary) && announcement.Trim().Length > 0)
+                    Sim.Sfx("terminal_alert", Sim.Player.Position);
+                }
+            GUI.enabled = true;
+
+            // --- station status
+            float y = left.y + 104;
+            GUI.Label(new Rect(left.x, y, left.width, 20), "<b>Состояние станции</b>", theme.H2);
+            y += 24;
+            int alive = 0, crit = 0, dead = 0;
+            foreach (CrewMember c in Sim.Crew) { if (c.IsSilicon) continue; if (c.Dead) dead++; else if (c.Critical) crit++; else alive++; }
+            StatusRow(left.x, ref y, left.width, "Экипаж", alive + " в строю" + (crit > 0 ? UITheme.Colored(" · " + crit + " в критическом", UITheme.Amber) : "") + (dead > 0 ? UITheme.Colored(" · " + dead + " погибли", UITheme.Red) : ""));
+            StatusRow(left.x, ref y, left.width, "Энергосеть", Sim.GridHasPower ? UITheme.Colored("в норме", UITheme.Green) + UITheme.Colored("  " + Sim.Generation.ToString("0") + " / " + Sim.Demand.ToString("0") + " кВт", UITheme.Dim) : UITheme.Colored("обесточена", UITheme.Red));
+            StatusRow(left.x, ref y, left.width, "SMES", Mathf.RoundToInt(Sim.SmesCapacity > 0f ? Sim.SmesCharge / Sim.SmesCapacity * 100f : 0f) + "%");
+            StatusRow(left.x, ref y, left.width, "Атмосфера", (Sim.Breaches.Count == 0 && Sim.Atmos.FireCount == 0) ? UITheme.Colored("утечек нет", UITheme.Green) : UITheme.Colored("пробоин " + Sim.Breaches.Count + ", пожаров " + Sim.Atmos.FireCount, UITheme.Red));
+            int open = Sim.Tasks.FindAll(t => !t.Done).Count;
+            StatusRow(left.x, ref y, left.width, "Открытых задач", open.ToString());
+            StatusRow(left.x, ref y, left.width, "Время смены", Sim.TimeText);
+
+            // --- emergency shuttle
+            y += 8;
+            GUI.Label(new Rect(left.x, y, left.width, 20), "<b>Эвакуационный шаттл</b>", theme.H2);
+            y += 24;
+            string st;
+            switch (Sim.Shuttle)
             {
-                Sim.Announce(Sim.Player.Name + ": " + announcement.Trim());
-                announcement = "";
+                case ShuttleState.Called: st = UITheme.Colored("в пути, прибытие через " + Clock(Sim.ShuttleTimer), UITheme.Amber); break;
+                case ShuttleState.Docked: st = UITheme.Colored("у станции, отбытие через " + Clock(Sim.ShuttleTimer), UITheme.Green); break;
+                case ShuttleState.Left: st = UITheme.Colored("отбыл", UITheme.Dim); break;
+                default: st = "на ЦентКоме"; break;
+            }
+            StatusRow(left.x, ref y, left.width, "Статус", st);
+            GUI.enabled = command;
+            if (Sim.Shuttle == ShuttleState.Idle)
+            {
+                shuttleReason = GUI.TextField(new Rect(left.x, y + 2, left.width - 130, 26), shuttleReason, 120, theme.Field);
+                if (GUI.Button(new Rect(left.xMax - 124, y + 2, 124, 26), "Вызвать", theme.ButtonDanger)) { Toast(Sim.CallShuttle(Sim.Player, shuttleReason) ?? "Шаттл вызван."); shuttleReason = ""; }
+                if (shuttleReason.Length == 0) GUI.Label(new Rect(left.x + 8, y + 5, 240, 20), UITheme.Colored("причина вызова…", UITheme.Dim), theme.Small);
+            }
+            else if (Sim.Shuttle == ShuttleState.Called && GUI.Button(new Rect(left.x, y + 2, 160, 26), "Отозвать шаттл", theme.Button)) Toast(Sim.RecallShuttle(Sim.Player) ?? "Шаттл отозван.");
+            GUI.enabled = true;
+            if (!command) GUI.Label(new Rect(left.x, left.yMax - 20, left.width, 20), UITheme.Colored("Управление доступно главам отделов (вставьте карту).", UITheme.Amber), theme.Small);
+
+            // --- announcements and Central Command
+            float ry = right.y;
+            GUI.Label(new Rect(right.x, ry, right.width, 20), "<b>Объявление по станции</b>" + (Sim.AnnounceCooldown > 0f ? UITheme.Colored("  перезарядка " + Mathf.CeilToInt(Sim.AnnounceCooldown) + " с", UITheme.Dim) : ""), theme.H2);
+            ry += 24;
+            announcement = GUI.TextField(new Rect(right.x, ry, right.width - 112, 28), announcement, 200, theme.Field);
+            GUI.enabled = command && Sim.AnnounceCooldown <= 0f;
+            if (GUI.Button(new Rect(right.xMax - 106, ry, 106, 28), "Объявить", theme.ButtonPrimary))
+            {
+                string r = Sim.StationAnnouncement(Sim.Player, announcement);
+                if (r != null) Toast(r); else { announcement = ""; Sim.Sfx("terminal", Sim.Player.Position); }
             }
             GUI.enabled = true;
+            ry += 38;
+            GUI.Label(new Rect(right.x, ry, right.width, 20), "<b>Сообщение ЦентКому</b>", theme.H2);
+            ry += 24;
+            centcomText = GUI.TextField(new Rect(right.x, ry, right.width - 112, 28), centcomText, 200, theme.Field);
+            GUI.enabled = command;
+            if (GUI.Button(new Rect(right.xMax - 106, ry, 106, 28), "Отправить", theme.Button))
+            {
+                string r = Sim.MessageCentcom(Sim.Player, centcomText);
+                if (r != null) Toast(r); else { centcomText = ""; Sim.Sfx("keyboard", Sim.Player.Position); Toast("Сообщение отправлено, ожидайте ответа."); }
+            }
+            GUI.enabled = true;
+            ry += 38;
+            GUI.Label(new Rect(right.x, ry, right.width, 20), "<b>Журнал связи</b>", theme.H2);
+            ry += 24;
+            Rect logR = new Rect(right.x, ry, right.width, right.yMax - ry);
+            theme.BoxLight(logR);
+            float lh = 0f;
+            lh = Sim.CommsLog.Count * 40f;
+            commsScroll = GUI.BeginScrollView(new Rect(logR.x + 4, logR.y + 4, logR.width - 8, logR.height - 8), commsScroll, new Rect(0, 0, logR.width - 28, Mathf.Max(lh, 10f)));
+            float ly = 0f;
+            if (Sim.CommsLog.Count == 0) GUI.Label(new Rect(4, 4, logR.width - 30, 20), UITheme.Colored("Записей нет.", UITheme.Dim), theme.Small);
+            for (int i = Sim.CommsLog.Count - 1; i >= 0; i--)
+            {
+                CommsEntry e = Sim.CommsLog[i];
+                GUI.Label(new Rect(4, ly, logR.width - 30, 18), UITheme.Colored(e.Time + "  " + e.From, e.Incoming ? UITheme.Teal : UITheme.Dim), theme.Small);
+                GUI.Label(new Rect(4, ly + 17, logR.width - 30, 20), e.Text, theme.Small);
+                ly += 40f;
+            }
+            GUI.EndScrollView();
+        }
+
+        void StatusRow(float x, ref float y, float w, string label, string value)
+        {
+            GUI.Label(new Rect(x, y, 130, 20), UITheme.Colored(label, UITheme.Dim), theme.Small);
+            GUI.Label(new Rect(x + 130, y, w - 130, 20), value, theme.Small);
+            y += 21;
+        }
+
+        static string Clock(float seconds)
+        {
+            int s = Mathf.Max(0, Mathf.CeilToInt(seconds));
+            return (s / 60) + ":" + (s % 60).ToString("00");
+        }
+
+        /// <summary>Top strip of every machine window: its sprite, area, power and whose card is in the reader.</summary>
+        void DrawConsoleStrip(Machine m, ref Rect b)
+        {
+            Rect strip = new Rect(b.x, b.y, b.width, 30);
+            theme.Fill(strip, new Color(0.03f, 0.06f, 0.1f, 0.85f));
+            Sprite icon = game.Atlas != null && m.ObjIndex >= 0 && m.ObjIndex < Sim.Map.File.objects.Length ? game.Atlas.Get(Sim.Map.File.objects[m.ObjIndex].s) : null;
+            if (icon != null) theme.Sprite(new Rect(strip.x + 4, strip.y + 3, 24, 24), icon);
+            StationArea a = m.Area >= 0 && m.Area < Sim.Map.File.areas.Length ? Sim.Map.File.areas[m.Area] : null;
+            bool powered = Sim.AreaPowered(m.Area);
+            GUI.Label(new Rect(strip.x + 34, strip.y + 6, strip.width * 0.5f, 20),
+                      UITheme.Colored(a != null ? a.name : "—", UITheme.Dim) + "   " + (powered ? UITheme.Colored("● питание", UITheme.Green) : UITheme.Colored("● нет питания", UITheme.Red)) + (m.Broken ? UITheme.Colored("   ● неисправно", UITheme.Amber) : ""), theme.Small);
+            GUI.Label(new Rect(strip.x, strip.y + 6, strip.width - 8, 20), UITheme.Colored("Карта: " + Sim.Player.Name + " · " + Sim.Player.JobName + " · " + Sim.TimeText, UITheme.Dim), theme.Right);
+            b = new Rect(b.x, b.y + 38, b.width, b.height - 38);
         }
 
         void DrawEngine(Machine m, Rect b)

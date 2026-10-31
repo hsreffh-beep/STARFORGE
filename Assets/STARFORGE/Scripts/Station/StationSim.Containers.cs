@@ -76,6 +76,7 @@ namespace Starforge
                 List<ItemEntity> here = ItemsAt(m.Cell);
                 if (here != null) foreach (ItemEntity e in new List<ItemEntity>(here)) if (e.Def.kind != "mech") StoreIn(m, e);
             }
+            Sfx(m.Opened ? "closet_open" : "closet_close", m.Center);
             if (ItemsChanged != null) ItemsChanged(m.Cell);
             if (ContainerChanged != null) ContainerChanged(m);
             return null;
@@ -87,6 +88,7 @@ namespace Starforge
             if (m.Info.access.Length == 0 && m.Info.oneAccess.Length == 0) return "У этого шкафа нет замка.";
             if (!AccessAllows(c.Access, m.Info.access, m.Info.oneAccess)) return "Доступ запрещён.";
             m.Locked = !m.Locked;
+            Sfx("button", m.Center);
             if (ContainerChanged != null) ContainerChanged(m);
             return null;
         }
@@ -123,6 +125,7 @@ namespace Starforge
             if (c.Credits < price) return "Недостаточно кредитов.";
             c.Credits -= price;
             p.amount--;
+            Sfx("vend", m.Center);
             ItemEntity e = SpawnItem(d, m.Center + new Vector2(0f, -0.6f), true);
             if (c.HeldItem == null) Give(c, e);
             return null;
@@ -143,6 +146,7 @@ namespace Starforge
         {
             if (!AccessAllows(c.Access, m.Info.access, m.Info.oneAccess)) return "Доступ запрещён.";
             if (!Powered(m)) return "Нет питания.";
+            Sfx("button", m.Center);
             List<DoorState> doors = DoorsWithId(m.Info.id);
             if (doors.Count == 0) return "Кнопка ни к чему не подключена.";
             bool open = !doors[0].Open;

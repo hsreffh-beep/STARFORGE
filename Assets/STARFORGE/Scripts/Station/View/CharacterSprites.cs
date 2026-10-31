@@ -76,10 +76,39 @@ namespace Starforge
             else Blend(px, Part(part), a.group == "horns" ? p.mutant3 : p.mutant1);
         }
 
-        /// <summary>Sprites facing S, N, E, W. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
+        /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
+        static readonly string[] UnderHair = { "uniform", "feet", "gloves", "ears", "suit", "eyes", "belt", "back" };
+        static readonly string[] OverHair = { "mask", "head" };
+
+        /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
         public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true)
         {
-            string key = p.AppearanceKey + (job != null ? job.id : "") + (uniform ? "u" : "c");
+            JobDef outfit = uniform ? job : CrewCatalog.Instance.Job("assistant");
+            Dictionary<string, string> worn = new Dictionary<string, string>();
+            if (outfit != null)
+                foreach (OutfitItem o in outfit.outfit)
+                {
+                    ItemDef d = ContentDB.Instance.Item(o.type);
+                    if (d != null && !string.IsNullOrEmpty(d.worn)) worn[o.slot] = d.worn;
+                }
+            return Compose(p, worn);
+        }
+
+        /// <summary>A crew member as they are dressed right now: take the jumpsuit off and the body shows.</summary>
+        public static Sprite[] ForCrew(CrewMember c)
+        {
+            Dictionary<string, string> worn = new Dictionary<string, string>();
+            foreach (KeyValuePair<string, ItemEntity> kv in c.Worn)
+                if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn)) worn[kv.Key] = kv.Value.Def.worn;
+            return Compose(c.Profile, worn);
+        }
+
+        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn)
+        {
+            System.Text.StringBuilder kb = new System.Text.StringBuilder(p.AppearanceKey);
+            foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
+            foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
+            string key = kb.ToString();
             Sprite[] s;
             if (cache.TryGetValue(key, out s)) return s;
 
@@ -95,13 +124,8 @@ namespace Starforge
                 "body_" + sp + "_" + g + "_head",
             };
             foreach (string b in body) Blend(px, Part(b), p.skin);
-            JobDef outfit = uniform ? job : CrewCatalog.Instance.Job("assistant");
-            if (outfit != null)
-            {
-                Blend(px, Part(outfit.uniform), Color.white);
-                Blend(px, Part(outfit.shoes), Color.white);
-            }
             Blend(px, Part("eyes"), p.eyes);
+            foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
             foreach (string a in new[] { p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             if (sp == "human" || p.hair != "bald")
             {
@@ -109,7 +133,7 @@ namespace Starforge
                 if (h != null) Blend(px, Part(h.sprite), p.hairColor);
             }
             Accessory(px, p, p.horns, true);
-            if (uniform && job != null) Blend(px, Part(job.hat), Color.white);
+            foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
             s = Make(px);
             cache[key] = s;
             return s;
@@ -175,35 +199,77 @@ namespace Starforge
 
         void Refresh()
         {
-            string key = (Member.BodySprite ?? "") + Member.Profile.AppearanceKey;
+            string key = (Member.BodySprite ?? "") + Member.Profile.AppearanceKey + Member.WornHash;
             if (key == appearance) return;
             frames = Member.BodySprite != null ? CharacterSprites.Body(Member.BodySprite) : null;
-            if (frames == null) frames = CharacterSprites.Get(Member.Profile, Member.Job);
+            if (frames == null) frames = CharacterSprites.ForCrew(Member);
             appearance = key;
         }
+
+        float fall;          // 0 standing, 1 on the floor: eased so people topple instead of snapping
+        int fallSide = 1;
 
         void LateUpdate()
         {
             if (Member == null) return;
             Refresh();
+            float dt = Time.deltaTime;
             transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
-            bool down = Member.Dead || Member.Critical || (Member.Stun > 0f && !Member.IsSilicon);
-            body.sprite = frames[down ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
-            body.transform.localRotation = down ? Quaternion.Euler(0f, 0f, 90f) : Quaternion.identity;
-            body.color = Member.Dead ? new Color(0.65f, 0.6f, 0.6f) : Color.white;
+            bool down = Member.Lying && !Member.IsSilicon && Member.BodySprite == null;
+            if (down && fall <= 0f) fallSide = Member.HitDir.x < -0.1f ? -1 : 1;   // fall away from the blow
+            fall = Mathf.MoveTowards(fall, down ? 1f : 0f, dt / (down ? 0.32f : 0.22f));
+            float eased = down ? 1f - (1f - fall) * (1f - fall) : fall * fall;
+            body.sprite = frames[fall > 0.5f ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
+            float bounce = down && fall >= 1f ? 0f : Mathf.Sin(fall * Mathf.PI) * 0.04f;
+            body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
+
+            // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.
+            Vector2 offset = Vector2.zero;
+            if (Member.AttackAnim > 0f)
+            {
+                float k = Mathf.Sin(Mathf.Clamp01(1f - Member.AttackAnim / 0.22f) * Mathf.PI);
+                offset += Member.AttackDir * (Member.AttackRanged ? -0.06f : 0.2f) * k;
+            }
+            float hit = Member.HitAnim > 0f ? Mathf.Clamp01(Member.HitAnim / 0.3f) : 0f;
+            if (hit > 0f)
+            {
+                offset += Member.HitDir * 0.12f * Mathf.Sin(hit * Mathf.PI);
+                offset += new Vector2(Mathf.Sin(Time.time * 90f), 0f) * 0.025f * hit;
+            }
+
+            // Colour: red flash on a hit; darker and breathing slowly in critical condition; grey when dead.
+            Color c = Color.white;
+            if (Member.Dead) c = new Color(0.55f, 0.52f, 0.52f);
+            else if (Member.Critical)
+            {
+                float breath = 0.5f + 0.5f * Mathf.Sin(Time.time * 2.2f);
+                float v = Mathf.Lerp(0.62f, 0.45f, Member.CritProgress) + breath * 0.05f;
+                c = new Color(v, v * 0.94f, v * 1.02f);
+            }
+            if (hit > 0f) c = Color.Lerp(c, new Color(1f, 0.35f, 0.32f), hit * 0.75f);
+            body.color = c;
+
             bool moving = Member.Velocity.sqrMagnitude > 0.01f;
-            if (moving && StepBob && !down) bob += Time.deltaTime * 11f;
-            else bob = Mathf.MoveTowards(bob, Mathf.Round(bob / Mathf.PI) * Mathf.PI, Time.deltaTime * 6f);
-            body.transform.localPosition = new Vector3(0f, down ? -0.1f : Mathf.Abs(Mathf.Sin(bob)) * 0.05f, 0f);
+            if (moving && StepBob && !down) bob += dt * 11f;
+            else bob = Mathf.MoveTowards(bob, Mathf.Round(bob / Mathf.PI) * Mathf.PI, dt * 6f);
+            body.transform.localPosition = new Vector3(offset.x, (fall > 0f ? -0.1f * eased + bounce : Mathf.Abs(Mathf.Sin(bob)) * 0.05f) + offset.y, 0f);
 
             ItemEntity h = Member.HeldItem ?? Member.OtherHand;
-            held.enabled = h != null && !down && Member.BodySprite == null;
+            held.enabled = h != null && fall < 0.3f && Member.BodySprite == null;
             if (held.enabled)
             {
                 held.sprite = ContentDB.Instance.ItemSprite(h.Def);
                 bool left = Member.Facing == 3;
                 held.transform.localPosition = new Vector3(left ? -0.28f : 0.28f, 0.1f, -0.001f);
                 held.sortingOrder = Member.Facing == 1 ? StationRenderer.OrderPawns - 1 : StationRenderer.OrderPawns + 1;
+                // Melee swing: the item sweeps through an arc; a gun kicks up with the recoil.
+                float swing = 0f;
+                if (Member.AttackAnim > 0f)
+                {
+                    float k = Mathf.Clamp01(1f - Member.AttackAnim / 0.22f);
+                    swing = Member.AttackRanged ? Mathf.Sin(k * Mathf.PI) * 18f : Mathf.Lerp(70f, -60f, k);
+                }
+                held.transform.localRotation = Quaternion.Euler(0f, 0f, left ? -swing : swing);
             }
 
             string icon = null;

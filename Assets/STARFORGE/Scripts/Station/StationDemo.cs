@@ -196,7 +196,72 @@ namespace Starforge
                 yield return Wait(0.4f);
                 yield return Shot("11_wheel");
                 game.UI.CloseWheel();
+
+                // A fist fight up close: swings, flinches, the fall into crit and the darker body.
+                CrewMember victim = sim.Nearest(near, 40f, false);
+                if (victim != null && victim != sim.Player)
+                {
+                    victim.Position = near.Position + new Vector2(1f, 0f);
+                    sim.Player.Position = near.Position + new Vector2(0.5f, -1.6f);
+                    int oldScale = game.CameraRig.PixelScale;
+                    game.CameraRig.PixelScale = Mathf.Min(5, oldScale + 1);
+                    near.Zone = "chest";
+                    for (int h = 0; h < 6; h++) { sim.Attack(near, victim, null); yield return Wait(0.35f); }
+                    sim.Attack(near, victim, null);
+                    yield return Wait(0.08f);
+                    yield return Shot("15_fight_hit");
+                    int guard = 0;
+                    while (!victim.Critical && guard++ < 30) { sim.Attack(near, victim, null); yield return Wait(0.3f); }
+                    yield return Wait(1.2f);
+                    yield return Shot("16_fight_crit");
+                    Log("fight: victim critical=" + victim.Critical + " damage=" + victim.Damage.ToString("0") + " fractured=" + victim.Fractured);
+                    victim.Heal(200f);
+                    game.CameraRig.PixelScale = oldScale;
+                }
             }
+
+            // Right click on a window tile: everything on it and what can be done.
+            int winObj = -1;
+            for (int k2 = 0; k2 < sim.Map.File.objects.Length && winObj < 0; k2++)
+            {
+                StationObject o = sim.Map.File.objects[k2];
+                if (o.kind != "window" || sim.Map.DoorAt(o.x, o.y) == null) continue;
+                if (sim.Map.Passable(o.x, o.y - 1, sim.Player.Access) && sim.SafeAir(new Int2(o.x, o.y - 1))) winObj = k2;
+            }
+            if (winObj >= 0)
+            {
+                StationObject wo = sim.Map.File.objects[winObj];
+                sim.Player.Position = new Vector2(wo.x + 0.5f, wo.y - 0.5f);
+                yield return Wait(0.8f);
+                game.UI.OpenTileMenu(new Int2(wo.x, wo.y), null);
+                yield return Wait(0.3f);
+                yield return Shot("17_tile_menu");
+                game.UI.CloseTileMenu();
+                sim.KnockOn(sim.Player, new Vector2(wo.x + 0.5f, wo.y + 0.5f), true, "окно");
+                game.UI.ExamineToChat(sim.DescribeObject(winObj));
+            }
+
+            // Communications console.
+            Machine comms = sim.MachinesOf("comms").Count > 0 ? sim.MachinesOf("comms")[0] : null;
+            if (comms != null)
+            {
+                sim.Player.Position = FreeSpotNear(comms.Cell, sim.Player);
+                yield return Wait(0.8f);
+                sim.CallShuttle(sim.Player, "демонстрация");
+                sim.MessageCentcom(sim.Player, "Проверка связи.");
+                game.UI.OpenMachine(comms);
+                yield return Wait(0.5f);
+                yield return Shot("18_comms");
+                game.UI.CloseMachine();
+                sim.RecallShuttle(sim.Player);
+            }
+
+            // Critical condition from the player's eyes: the white-out grows toward death.
+            sim.Player.Brute = 150f;
+            yield return Wait(4f);
+            yield return Shot("19_crit_white");
+            sim.Player.Heal(200f);
+            yield return Wait(0.5f);
 
             // Admin / MC
             game.UI.ToggleAdmin();

@@ -58,6 +58,9 @@ namespace Starforge
         readonly bool[] solid;
         readonly bool[] table;
         readonly int[] doorAt;
+        /// <summary>Objects on each tile (indices into File.objects), for examine menus and breakable structures.</summary>
+        readonly Dictionary<int, List<int>> objectsAt = new Dictionary<int, List<int>>();
+        public readonly bool[] Removed;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
         readonly Dictionary<string, List<Int2>> roleSpots = new Dictionary<string, List<Int2>>();
         readonly List<Int2> hallway = new List<Int2>();
@@ -79,9 +82,14 @@ namespace Starforge
                 solid[i] = f.turfKind[i] != StationFile.TurfFloor;
             }
             HashSet<int> nearInteractive = new HashSet<int>();
-            foreach (StationObject o in f.objects)
+            Removed = new bool[f.objects.Length];
+            for (int k = 0; k < f.objects.Length; k++)
             {
+                StationObject o = f.objects[k];
                 int i = o.x + o.y * Width;
+                List<int> at;
+                if (!objectsAt.TryGetValue(i, out at)) { at = new List<int>(); objectsAt[i] = at; }
+                at.Add(k);
                 if (o.dense) solid[i] = true;
                 if (o.kind == "table") table[i] = true;
                 if (o.kind == "computer" || o.kind == "machine" || o.kind == "table" || o.kind == "seat")
@@ -94,13 +102,11 @@ namespace Starforge
             {
                 Doors[d] = new DoorState(f.doors[d]);
                 int i = f.doors[d].x + f.doors[d].y * Width;
-                doorAt[i] = d;
-                solid[i] = false;
+                doorAt[i] = d;   // a shutter over a window or a counter stays as solid as what it covers
                 int sx = f.doors[d].x + f.doors[d].spanX, sy = f.doors[d].y + f.doors[d].spanY;
                 if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy) && doorAt[Index(sx, sy)] < 0)
                 {
                     doorAt[Index(sx, sy)] = d;
-                    solid[Index(sx, sy)] = false;
                 }
             }
 
@@ -123,6 +129,33 @@ namespace Starforge
             List<Int2> l;
             if (!d.TryGetValue(key, out l)) { l = new List<Int2>(); d.Add(key, l); }
             l.Add(p);
+        }
+
+        static readonly List<int> none = new List<int>();
+
+        /// <summary>Objects still standing on a tile (windows, grilles, tables, machines, decals...).</summary>
+        public List<int> ObjectsAt(int x, int y)
+        {
+            List<int> l;
+            return InBounds(x, y) && objectsAt.TryGetValue(Index(x, y), out l) ? l : none;
+        }
+
+        /// <summary>Removes a broken or dismantled object and recomputes its tile.</summary>
+        public void RemoveObject(int k)
+        {
+            if (k < 0 || k >= Removed.Length || Removed[k]) return;
+            Removed[k] = true;
+            StationObject o = File.objects[k];
+            int i = Index(o.x, o.y);
+            bool s = File.turfKind[i] != StationFile.TurfFloor, tb = false;
+            foreach (int j in ObjectsAt(o.x, o.y))
+            {
+                if (Removed[j]) continue;
+                if (File.objects[j].dense) s = true;
+                if (File.objects[j].kind == "table") tb = true;
+            }
+            solid[i] = s;
+            table[i] = tb;
         }
 
         public bool InBounds(int x, int y) { return x >= 0 && y >= 0 && x < Width && y < Height; }

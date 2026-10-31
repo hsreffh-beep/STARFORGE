@@ -39,9 +39,12 @@ namespace Starforge
         {
             CrewMember me = sim.Player;
             DrawVignette(me);
+            DrawCritWhiteout(me);
             DrawSlotBar(sim, me);
             DrawCluster(sim, me);
             if (chooserItems != null) DrawChooser(sim, me);
+            DrawTileMenu();
+            DrawHoverLabel();
         }
 
         // ------------------------------------------------------------ slots

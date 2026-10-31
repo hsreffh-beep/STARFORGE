@@ -408,6 +408,7 @@ namespace Starforge
                     {
                         t.Target.Heal(70f);
                         if (t.Target.Dead && t.Target.Damage < 180f) t.Target.Dead = false;
+                        if (t.Target.HasFracture && c.FindItem(d => d.tool == "boneset") != null) SetBones(c, t.Target);
                         t.Target.ChangeOpinion(c, 12f);
                     }
                     break;
@@ -982,10 +983,10 @@ namespace Starforge
                 foreach (CrewMember c in Crew)
                 {
                     // Suit sensors: medical staff see everyone badly hurt, the player included; a body that can still be saved is urgent.
-                    if (c.IsSilicon || !(c.Dead || c.Critical || c.Damage > 50f) || (c.Dead && c.Damage >= 180f)) continue;
+                    if (c.IsSilicon || !(c.Dead || c.Critical || c.Damage > 50f || c.HasFracture) || (c.Dead && c.Damage >= 180f)) continue;
                     bool known = Tasks.Exists(x => !x.Done && x.Kind == TaskKind.Medical && x.Target == c);
-                    if (!known) ReportBody(c);
-                    CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + (c.Dead ? " без признаков жизни" : c.Critical ? " в критическом состоянии" : " ранен(а)"), c.Dead || c.Critical ? 3 : 2);
+                    if (!known && (c.Dead || c.Critical || c.Damage > 50f)) ReportBody(c);
+                    CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + (c.Dead ? " без признаков жизни" : c.Critical ? " в критическом состоянии" : c.Damage > 50f ? " ранен(а)" : ": перелом"), c.Dead || c.Critical ? 3 : 2);
                 }
                 if (EngineHeat > 55f && !EngineDestroyed)
                 {

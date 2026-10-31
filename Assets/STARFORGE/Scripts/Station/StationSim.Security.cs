@@ -208,6 +208,7 @@ namespace Starforge
             if (t.Cuffed || cuffs == null || cuffs.Def.kind != "cuffs" || (c.Position - t.Position).magnitude > 1.8f) return false;
             Destroy(cuffs);   // the cuffs are now on the wrists
             t.Cuffed = true;
+            Sfx("handcuffs", t.Position);
             t.Velocity = Vector2.zero;
             ReleaseGrab(c);
             if (!t.IsPlayer) { Finish(t); t.Activity = CrewActivity.Detained; t.ActivityText = "в наручниках"; }
