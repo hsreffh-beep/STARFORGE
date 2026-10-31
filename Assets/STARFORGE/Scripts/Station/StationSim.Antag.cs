@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Starforge
 {
     [Serializable] public class StealTarget { public string id, name, item; public string[] alt = new string[0], exclude = new string[0]; public float difficulty; }
-    [Serializable] public class UplinkItem { public string id, name, desc, item, category; public int cost; }
+    [Serializable] public class UplinkItem { public string id, name, desc, item, category; public int cost; public string[] roles = new string[0]; public int stock = -1; }
     [Serializable] class AntagFile { public StealTarget[] steal = new StealTarget[0]; public UplinkItem[] uplink = new UplinkItem[0]; }
 
     /// <summary>BM traitor data (Tools/import_antag.py): steal targets and the InteQ uplink.</summary>
@@ -167,9 +167,24 @@ namespace Starforge
         }
 
         /// <summary>Buy from the InteQ uplink: telecrystals for the item, delivered into the hands (or at the feet).</summary>
+        /// <summary>BM restricted_roles: job gear shows up only in that job's uplink.</summary>
+        public static bool UplinkForJob(CrewMember c, UplinkItem u)
+        {
+            return u.roles == null || u.roles.Length == 0 || (c.Job != null && Array.IndexOf(u.roles, c.Job.title) >= 0);
+        }
+
+        /// <summary>BM limited_stock: how many more of this one traitor may buy (-1: no limit).</summary>
+        public static int UplinkLeft(CrewMember c, UplinkItem u)
+        {
+            if (u.stock < 0 || c.Antag == null) return -1;
+            return Mathf.Max(0, u.stock - c.Antag.Bought.FindAll(n => n == u.name).Count);
+        }
+
         public string BuyUplink(CrewMember c, UplinkItem u)
         {
             if (c.Antag == null) return "У вас нет аплинка.";
+            if (!UplinkForJob(c, u)) return "Это снаряжение только для: " + string.Join(", ", u.roles) + ".";
+            if (UplinkLeft(c, u) == 0) return "Больше не продаётся.";
             if (c.Antag.TC < u.cost) return "Не хватает телекристаллов: нужно " + u.cost + ", есть " + c.Antag.TC + ".";
             ItemDef d = Content.Item(u.item);
             if (d == null) return "Этот предмет недоступен.";
@@ -223,9 +238,14 @@ namespace Starforge
                         UplinkItem best = null;
                         foreach (UplinkItem u in Antags.Uplink)
                         {
-                            if (u.category != "Оружие" || u.cost > c.Antag.TC) continue;
+                            if (u.category != "Оружие" || u.cost > c.Antag.TC || !UplinkForJob(c, u) || UplinkLeft(c, u) == 0) continue;
                             ItemDef d = Content.Item(u.item);
-                            if (d != null && (d.force >= 10 || d.kind == "gun") && (best == null || u.cost < best.cost)) best = u;
+                            // a blade or an energy gun works at once; a ballistic gun from the uplink may come without rounds
+                            bool usable = d != null && ((d.kind != "gun" && d.force >= 15) || (d.kind == "gun" && !d.type.Contains("/ballistic") && d.force > 0));
+                            if (!usable) continue;
+                            ItemDef bd = best != null ? Content.Item(best.item) : null;
+                            // the hardest hitter they can afford, the cheaper one of equals
+                            if (best == null || d.force > bd.force || (d.force == bd.force && u.cost < best.cost)) best = u;
                         }
                         if (best != null) BuyUplink(c, best);
                         weapon = c.FindItem(d => d.force >= 10 || d.kind == "gun");
@@ -244,7 +264,7 @@ namespace Starforge
                     c.AttackCooldownAI -= dt;
                     if (c.AttackCooldownAI > 0f) return;
                     c.AttackCooldownAI = 0.9f;
-                    if (weapon != null && weapon.Def.kind == "gun") Fire(c, weapon, t.Position);
+                    if (weapon != null && weapon.Def.kind == "gun") { if (Fire(c, weapon, t.Position) != null) Attack(c, t, null); }   // empty or flat: fists
                     else Attack(c, t, weapon);
                     return;
                 }

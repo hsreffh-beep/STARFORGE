@@ -99,6 +99,7 @@ namespace Starforge
             BuildDoors();
             BuildClosets();
             objectAnims = new ObjectAnimView(sim, root);
+            creatures = new CreatureView(sim, root);
             BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
@@ -429,10 +430,12 @@ namespace Starforge
         }
 
         ObjectAnimView objectAnims;
+        CreatureView creatures;
 
         void RefreshContainersAndMechs()
         {
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
+            if (creatures != null) creatures.Refresh();
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;

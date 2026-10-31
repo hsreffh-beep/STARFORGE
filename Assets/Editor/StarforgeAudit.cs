@@ -26,6 +26,7 @@ public static class StarforgeAudit
 
     public static void RunBatch()
     {
+        StationSim.LogEvents = true;
         bool ok = false;
         try { ok = Run(); }
         catch (Exception e) { Debug.LogException(e); }
@@ -263,7 +264,10 @@ public static class StarforgeAudit
             md.AppendLine("| " + minute + " | " + on + "/" + areasWithLights + " | " + powered + "/" + sim.AreaPower.Length + " | " + (mn != null ? mn.Supply.ToString("0") + "/" + mn.Demand.ToString("0") + " кВт" : "-") + " | "
                           + Mathf.RoundToInt(sim.SmesCapacity > 0f ? sim.SmesCharge / sim.SmesCapacity * 100f : 0f) + "% | " + (dn != null ? dn.Pressure.ToString("0") : "-") + " кПа | " + (wn != null ? wn.Pressure.ToString("0") : "-") + " кПа | "
                           + unsafeTiles + " | " + dead + " | " + sim.Atmos.FireCount + " | " + done + "/" + open + " | " + RuntimeLog.Errors + " |");
-            Debug.Log("STARFORGE AUDIT      minute " + minute + " light " + on + "/" + areasWithLights + " distro " + (dn != null ? dn.Pressure.ToString("0") : "-") + " unsafe " + unsafeTiles);
+            Debug.Log("STARFORGE AUDIT      minute " + minute + " light " + on + "/" + areasWithLights + " distro " + (dn != null ? dn.Pressure.ToString("0") : "-") + " unsafe " + unsafeTiles
+                      + " engine " + sim.EngineHeat.ToString("0") + "% engineers " + string.Join(", ", sim.Crew.FindAll(c => c.Department == "engineering").ConvertAll(c => c.Name + (c.Dead ? " dead" : c.Antag != null ? " antag" : "") + " " + c.Activity + (c.Obj != null ? " " + c.Obj.Kind + (c.Obj.Task != null ? ":" + c.Obj.Task.Kind : "") : "") + " @" + c.Cell.x + "," + c.Cell.y
+                          + (sim.Map.AreaAt(c.Cell.x, c.Cell.y) != null ? " " + sim.Map.AreaAt(c.Cell.x, c.Cell.y).name : "")).ToArray())
+                      + " creatures " + sim.Creatures.Count);
         }
         md.AppendLine();
         md.AppendLine("Час симуляции занял " + (Time.realtimeSinceStartup - realStart).ToString("0") + " с реального времени.");

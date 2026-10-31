@@ -21,6 +21,14 @@ namespace Starforge
         public CrewMember Assignee;
         public bool Done;
         public float Created;
+        /// <summary>RimWorld's "cannot reach": who failed to path here, and until when they leave it to others.</summary>
+        public readonly Dictionary<CrewMember, float> Unreachable = new Dictionary<CrewMember, float>();
+
+        public bool ReachableFor(CrewMember c, float now)
+        {
+            float until;
+            return !Unreachable.TryGetValue(c, out until) || now >= until;
+        }
     }
 
     public class Mess
@@ -130,7 +138,7 @@ namespace Starforge
             Vector2 p = new Vector2(task.Cell.x + 0.5f, task.Cell.y + 0.5f);
             foreach (CrewMember c in Crew)
             {
-                if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Incident != null || c.Order != null) continue;
+                if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Incident != null || c.Order != null || !task.ReachableFor(c, Elapsed)) continue;
                 int wp = WorkPriority(c, task.Kind);
                 float d = (c.Position - p).sqrMagnitude * (1.5f - c.Traits.diligence) * (wp > 0 ? 0.35f + wp * 0.2f : 1f);
                 if (d < bd) { bd = d; best = c; }
@@ -213,7 +221,7 @@ namespace Starforge
             float bs = float.MinValue;
             foreach (StationTask t in Tasks)
             {
-                if (t.Done || (t.Assignee != null && t.Assignee != c && t.Assignee.Obj.Task == t) || !CanDoTask(c, t)) continue;
+                if (t.Done || (t.Assignee != null && t.Assignee != c && t.Assignee.Obj.Task == t) || !t.ReachableFor(c, Elapsed) || !CanDoTask(c, t)) continue;
                 float s = t.Priority * 30f - ((c.Position - new Vector2(t.Cell.x, t.Cell.y)).magnitude) * 0.5f + c.Traits.diligence * 20f + PriorityBonus(c, t.Kind);
                 if (s > bs) { bs = s; best = t; }
             }
@@ -403,6 +411,7 @@ namespace Starforge
             if (!PathTo(c, stand))
             {
                 t.Assignee = null;
+                t.Unreachable[c] = Elapsed + 60f;
                 return false;
             }
             return true;

@@ -230,7 +230,16 @@ namespace Starforge
             s += LegsMissing(c) * 1.5f;
             if (c.Carrying != null) s += 1f;   // a body on your shoulders   // hopping on one leg, crawling on none
             s += SpeciesSlowdown(c);
+            s += DamageSlowdown(c);
             return Mathf.Clamp(s, -0.5f, 3.5f);
+        }
+
+        /// <summary>BM human/updatehealth: from 40 points of missing health (or stamina loss over 39) the wounded slow down by deficiency / 75.</summary>
+        public static float DamageSlowdown(CrewMember c)
+        {
+            if (c.IsSilicon) return 0f;
+            float deficiency = Mathf.Max(c.Damage, Mathf.Max(0f, c.StaminaLoss - 39f));
+            return deficiency >= 40f ? deficiency / 75f : 0f;
         }
     }
 }

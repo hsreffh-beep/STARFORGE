@@ -581,6 +581,8 @@ public static class StarforgeStationTools
         }
         // Traitors (BM antagonists/traitor): objectives, uplink, bot behaviour
         Check(Antags.Steal.Length >= 15 && Antags.Uplink.Length >= 100, "BM traitor data: " + Antags.Steal.Length + " steal targets, " + Antags.Uplink.Length + " uplink items");
+        Check(!System.Array.Exists(Antags.Uplink, u => u.item.Contains("sword/bananium")) && System.Array.Exists(Antags.Uplink, u => u.roles.Length > 0) && System.Array.Exists(Antags.Uplink, u => u.stock > 0),
+              "the traitor uplink sells only purchasable_from & UPLINK_TRAITORS, with BM restricted_roles and limited_stock");
         CrewMember tr = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));
         CrewMember victim = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != tr && c.Antag == null);
         if (tr != null && victim != null)
@@ -608,15 +610,21 @@ public static class StarforgeStationTools
             Check(sim.HoldsSteal(tr, target) != null, "a bot traitor goes and steals " + target.name + " (" + (loot.Holder != null ? loot.Holder.FirstName : "lies at " + loot.Pos) + ")");
             // Assassinate: alone with the victim, armed from the uplink
             sim.Rejuvenate(victim);
+            foreach (Int2 h in sim.Map.Hallway)
+            {
+                Vector2 hp = new Vector2(h.x + 0.5f, h.y + 0.5f);
+                if (!sim.Crew.Exists(c => c != tr && c != victim && !c.Dead && (c.Position - hp).magnitude < 14f) && sim.Map.Passable(h.x + 2, h.y, null)) { tr.Position = hp; break; }
+            }
             victim.Position = tr.Position + new Vector2(2f, 0f);
             victim.Obj = new Objective { Kind = ObjKind.Wait, Timer = 120f };
             st.Objectives.Clear();
             AntagObjective ko = sim.MakeObjective(tr, "assassinate");
             ko.Target = victim;
             st.Objectives.Add(ko);
-            tr.Obj = new Objective();
+            tr.AntagGoal = ko;
+            tr.Obj = new Objective { Kind = ObjKind.Antag, Timer = 90f };
             for (int i = 0; i < 900 && !victim.Dead; i++) sim.Tick(0.1f);
-            Check(victim.Dead && sim.ObjectiveDone(tr, ko), "a bot traitor kills the target when nobody looks (TC left " + st.TC + ", bought: " + string.Join(", ", st.Bought.ToArray()) + ")");
+            Check(victim.Dead && sim.ObjectiveDone(tr, ko), "a bot traitor kills the target when nobody looks (victim dmg " + victim.Damage.ToString("0") + ", dist " + (victim.Position - tr.Position).magnitude.ToString("0.0") + ", TC left " + st.TC + ", bought: " + string.Join(", ", st.Bought.ToArray()) + ")");
             // Uplink purchase
             UplinkItem cheap = null;
             foreach (UplinkItem u in Antags.Uplink) if (u.cost <= st.TC && (cheap == null || u.cost < cheap.cost)) cheap = u;
@@ -625,6 +633,74 @@ public static class StarforgeStationTools
             Check(buy == null && st.TC == tcBefore - cheap.cost, "the uplink trades telecrystals for the item (" + (cheap != null ? cheap.name + " for " + cheap.cost : "-") + ")");
             tr.Antag = null; tr.AntagGoal = null;
             sim.Rejuvenate(victim);
+        }
+        // Engine upkeep: a hot crystal gets a MaintainEngine task and an engineer cools it
+        {
+            Machine smc = sim.MachinesOf("supermatter")[0];
+            sim.EngineHeat = 70f;
+            for (int i = 0; i < 1500 && sim.EngineHeat > 40f; i++) sim.Tick(0.1f);
+            string why = "";
+            foreach (CrewMember e in sim.Crew.FindAll(c => c.Department == "engineering" && !c.IsPlayer && !c.Dead))
+                why += e.FirstName + " " + e.Obj.Kind + (e.Obj.Task != null ? ":" + e.Obj.Task.Kind : "") + " d" + (e.Position - smc.Center).magnitude.ToString("0") + "; ";
+            Check(sim.EngineHeat <= 40f, "engineers maintain a hot supermatter (70% → " + sim.EngineHeat.ToString("0") + "%; " + why + ")");
+            sim.EngineHeat = 0f;
+        }
+        // RimWorld "cannot reach": a task nobody can path to is left alone for a minute instead of being retried every think
+        {
+            Int2 rock = new Int2(-1, -1);
+            for (int y = 3; y < sim.Map.Height - 3 && rock.x < 0; y++)
+                for (int x = 3; x < sim.Map.Width - 3 && rock.x < 0; x++)
+                {
+                    bool solid = true;
+                    for (int dy = -2; dy <= 2 && solid; dy++)
+                        for (int dx = -2; dx <= 2 && solid; dx++) solid = sim.Map.IsSolid(x + dx, y + dy);
+                    if (solid) rock = new Int2(x, y);
+                }
+            StationTask walled = sim.CreateTask(TaskKind.Repair, "engineering", rock, null, "test: walled off", 3);
+            for (int i = 0; i < 30; i++) sim.Tick(0.1f);
+            Check(rock.x >= 0 && walled.Unreachable.Count > 0 && !sim.Crew.Exists(c => c.Obj.Task == walled),
+                  "a task inside solid rock is marked unreachable for " + walled.Unreachable.Count + " who tried, and nobody keeps retrying it");
+            walled.Done = true;
+        }
+        // BM human/updatehealth damage slowdown: deficiency 40+ slows by deficiency / 75
+        {
+            CrewMember hurt = new CrewMember();
+            hurt.Brute = 30f;
+            float none = StationSim.DamageSlowdown(hurt);
+            hurt.Brute = 60f;
+            Check(none == 0f && Mathf.Abs(StationSim.DamageSlowdown(hurt) - 0.8f) < 0.001f, "damage slowdown as in BM: 30 brute → 0, 60 brute → " + StationSim.DamageSlowdown(hurt).ToString("0.00"));
+        }
+        // Xenobiology (BM simple_animal/slime, slime_extracts.dm)
+        Check(sim.Creatures.Exists(c => c.Kind == "slime" && c.Colour == "grey"), "grey slimes in the xenobiology pens (" + sim.Creatures.Count + " creatures)");
+        Check(StationSim.ColourDef("grey") != null && StationSim.ColourDef("grey").mutations.Length == 4 && StationSim.SlimeReactionCount > 30, "BM mutation table and " + StationSim.SlimeReactionCount + " extract reactions");
+        {
+            Vector2 pen = p.Position;
+            Creature baby = sim.SpawnCreature("slime", pen, "grey");
+            baby.Nutrition = 1000f;
+            for (int i = 0; i < 400 && !baby.Adult; i++) { baby.Nutrition = Mathf.Max(baby.Nutrition, 990f); sim.Tick(0.5f); }
+            Check(baby.Adult, "a well-fed baby slime grows up after 10 growth steps (" + baby.AmountGrown + ")");
+            baby.MutationChance = 99f;
+            baby.AmountGrown = 10;
+            List<Creature> kids = sim.SlimeSplit(baby);
+            Check(kids.Count == 4 && kids.Exists(k => k.Colour != "grey") && kids.TrueForAll(k => System.Array.IndexOf(StationSim.ColourDef("grey").mutations, k.Colour) >= 0 || k.Colour == "grey"), "an adult splits into 4 babies that mutate by the table (" + string.Join(", ", kids.ConvertAll(k => k.Colour).ToArray()) + ")");
+            Creature hungry = kids[0];
+            hungry.Nutrition = 100f;
+            for (int k = 1; k < kids.Count; k++) kids[k].Nutrition = 1000f;   // the siblings are fed, only this one hunts
+            Creature monkey = sim.SpawnCreature("monkey", hungry.Position + new Vector2(0.8f, 0f), null);
+            for (int i = 0; i < 300 && !monkey.Dead; i++) sim.Tick(0.2f);
+            Check(monkey.Dead && hungry.Nutrition > 150f, "a hungry slime eats a monkey (nutrition " + hungry.Nutrition.ToString("0") + ")");
+            hungry.Dead = true;
+            hungry.Position = pen;
+            int itemsBefore = sim.Items.Count;
+            string pr = sim.ProcessCreatures(pen, true);
+            ItemEntity ex = sim.Items.Find(e => e.Def.type == StationSim.ColourDef(hungry.Colour).extract);
+            Check(ex != null, "the slime processor gives the extract (" + pr + ")");
+            ItemEntity grey = sim.SpawnItem(sim.Content.Item("/obj/item/slime_extract/grey"), pen, true);
+            ItemEntity syr = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/glass/beaker"), pen, false);
+            StationSim.HolderOf(syr).Add("/datum/reagent/blood", 5f, 310f);
+            int cubes = sim.Items.FindAll(e => StationSim.IsMonkeyCube(e.Def)).Count;
+            string rx = sim.Pour(p, syr, grey);
+            Check(sim.Items.FindAll(e => StationSim.IsMonkeyCube(e.Def)).Count >= cubes + 3, "grey extract + blood → 3 monkey cubes (" + rx + ")");
         }
         // Command: go to a point, work priorities
         CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");

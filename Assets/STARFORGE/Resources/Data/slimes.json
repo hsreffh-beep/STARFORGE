@@ -1,0 +1,1063 @@
+{
+ "colours": [
+  {
+   "name": "grey",
+   "mutations": [
+    "orange",
+    "metal",
+    "blue",
+    "purple"
+   ],
+   "extract": "/obj/item/slime_extract/grey"
+  },
+  {
+   "name": "purple",
+   "mutations": [
+    "dark purple",
+    "dark blue",
+    "green",
+    "green"
+   ],
+   "extract": "/obj/item/slime_extract/purple"
+  },
+  {
+   "name": "metal",
+   "mutations": [
+    "silver",
+    "yellow",
+    "gold",
+    "gold"
+   ],
+   "extract": "/obj/item/slime_extract/metal"
+  },
+  {
+   "name": "orange",
+   "mutations": [
+    "dark purple",
+    "yellow",
+    "red",
+    "red"
+   ],
+   "extract": "/obj/item/slime_extract/orange"
+  },
+  {
+   "name": "blue",
+   "mutations": [
+    "dark blue",
+    "silver",
+    "pink",
+    "pink"
+   ],
+   "extract": "/obj/item/slime_extract/blue"
+  },
+  {
+   "name": "dark blue",
+   "mutations": [
+    "purple",
+    "blue",
+    "cerulean",
+    "cerulean"
+   ],
+   "extract": "/obj/item/slime_extract/darkblue"
+  },
+  {
+   "name": "dark purple",
+   "mutations": [
+    "purple",
+    "orange",
+    "sepia",
+    "sepia"
+   ],
+   "extract": "/obj/item/slime_extract/darkpurple"
+  },
+  {
+   "name": "yellow",
+   "mutations": [
+    "metal",
+    "orange",
+    "bluespace",
+    "bluespace"
+   ],
+   "extract": "/obj/item/slime_extract/yellow"
+  },
+  {
+   "name": "silver",
+   "mutations": [
+    "metal",
+    "blue",
+    "pyrite",
+    "pyrite"
+   ],
+   "extract": "/obj/item/slime_extract/silver"
+  },
+  {
+   "name": "pink",
+   "mutations": [
+    "pink",
+    "pink",
+    "light pink",
+    "light pink"
+   ],
+   "extract": "/obj/item/slime_extract/pink"
+  },
+  {
+   "name": "red",
+   "mutations": [
+    "red",
+    "red",
+    "oil",
+    "oil"
+   ],
+   "extract": "/obj/item/slime_extract/red"
+  },
+  {
+   "name": "gold",
+   "mutations": [
+    "gold",
+    "gold",
+    "adamantine",
+    "adamantine"
+   ],
+   "extract": "/obj/item/slime_extract/gold"
+  },
+  {
+   "name": "green",
+   "mutations": [
+    "green",
+    "green",
+    "black",
+    "black"
+   ],
+   "extract": "/obj/item/slime_extract/green"
+  }
+ ],
+ "reactions": [
+  {
+   "id": "slimespawn",
+   "name": "Slime Spawn",
+   "colour": "grey",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": true,
+   "monkey": false
+  },
+  {
+   "id": "slimeinaprov",
+   "name": "Slime epinephrine",
+   "colour": "grey",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 5.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/medicine/epinephrine",
+     "amount": 3.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemonkey",
+   "name": "Slime Monkey",
+   "colour": "grey",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/reagent_containers/food/snacks/cube/monkey"
+   ],
+   "count": 3,
+   "slime": false,
+   "monkey": true
+  },
+  {
+   "id": "slimemutate",
+   "name": "Mutation Toxin",
+   "colour": "green",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/slime_toxin",
+     "amount": 1.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimehuman",
+   "name": "Human Mutation Toxin",
+   "colour": "green",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/mutationtoxin",
+     "amount": 1.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimelizard",
+   "name": "Lizard Mutation Toxin",
+   "colour": "green",
+   "required": [
+    {
+     "id": "/datum/reagent/radium",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/mutationtoxin/lizard",
+     "amount": 1.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemammal",
+   "name": "Mammal Mutation Toxin",
+   "colour": "green",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/mutationtoxin/mammal",
+     "amount": 1.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemetal",
+   "name": "Slime Metal",
+   "colour": "metal",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/sheet/plasteel",
+    "/obj/item/stack/sheet/metal"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeglass",
+   "name": "Slime Glass",
+   "colour": "metal",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/sheet/rglass",
+    "/obj/item/stack/sheet/glass"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemobspawn",
+   "name": "Slime Crit",
+   "colour": "gold",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimebork",
+   "name": "Slime Bork",
+   "colour": "silver",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefrost",
+   "name": "Slime Frost Oil",
+   "colour": "blue",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/consumable/frostoil",
+     "amount": 10.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimestabilizer",
+   "name": "Slime Stabilizer",
+   "colour": "blue",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/stabilizer"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefoam",
+   "name": "Slime Foam",
+   "colour": "blue",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 5.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/fluorosurfactant",
+     "amount": 20.0
+    },
+    {
+     "id": "/datum/reagent/water",
+     "amount": 20.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefreeze",
+   "name": "Slime Freeze",
+   "colour": "darkblue",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefireproof",
+   "name": "Slime Fireproof",
+   "colour": "darkblue",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/fireproof"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecasp",
+   "name": "Slime Capsaicin Oil",
+   "colour": "orange",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 10.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefire",
+   "name": "Slime fire",
+   "colour": "orange",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimesmoke",
+   "name": "Slime Smoke",
+   "colour": "orange",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 5.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/phosphorus",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/potassium",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 10.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeoverload",
+   "name": "Slime EMP",
+   "colour": "yellow",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecell",
+   "name": "Slime Powercell",
+   "colour": "yellow",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stock_parts/cell/high/slime"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeglow",
+   "name": "Slime Glow",
+   "colour": "yellow",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/flashlight/slime"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimepsteroid",
+   "name": "Slime Steroid",
+   "colour": "purple",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/steroid"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeregen",
+   "name": "Slime Regen",
+   "colour": "purple",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/medicine/regen_jelly",
+     "amount": 5.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeplasma",
+   "name": "Slime Plasma",
+   "colour": "darkpurple",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/sheet/mineral/plasma"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemutator",
+   "name": "Slime Mutator",
+   "colour": "red",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/mutator"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimebloodlust",
+   "name": "Bloodlust",
+   "colour": "red",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": true,
+   "monkey": false
+  },
+  {
+   "id": "slimespeed",
+   "name": "Slime Speed",
+   "colour": "red",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/speed"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "docility",
+   "name": "Docility Potion",
+   "colour": "pink",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/docility"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "gender",
+   "name": "Gender Potion",
+   "colour": "pink",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/genderchange"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimemutate2",
+   "name": "Advanced Mutation Toxin",
+   "colour": "black",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/aslimetoxin",
+     "amount": 1.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeexplosion",
+   "name": "Slime Explosion",
+   "colour": "oil",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecornoil",
+   "name": "Slime Corn Oil",
+   "colour": "oil",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [
+    {
+     "id": "/datum/reagent/consumable/cornoil",
+     "amount": 10.0
+    }
+   ],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimepotion2",
+   "name": "Slime Potion 2",
+   "colour": "lightpink",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/sentience"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "renaming",
+   "name": "Renaming Potion",
+   "colour": "lightpink",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/renaming"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "adamantine",
+   "name": "Adamantine",
+   "colour": "adamantine",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/sheet/mineral/adamantine"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefloor2",
+   "name": "Bluespace Floor",
+   "colour": "bluespace",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/tile/bluespace"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecrystal",
+   "name": "Slime Crystal",
+   "colour": "bluespace",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeradio",
+   "name": "Slime Radio",
+   "colour": "bluespace",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/slime/slimeradio"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimepsteroid2",
+   "name": "Slime Steroid 2",
+   "colour": "cerulean",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/enhancer"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slime_territory",
+   "name": "Slime Territory",
+   "colour": "cerulean",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/areaeditor/blueprints/slime"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimestop",
+   "name": "Slime Stop",
+   "colour": "sepia",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecamera",
+   "name": "Slime Camera",
+   "colour": "sepia",
+   "required": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/camera",
+    "/obj/item/camera_film"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimefloor",
+   "name": "Sepia Floor",
+   "colour": "sepia",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/stack/tile/sepia"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimepaint",
+   "name": "Slime Paint",
+   "colour": "pyrite",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimecrayon",
+   "name": "Slime Crayon",
+   "colour": "pyrite",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slimeRNG",
+   "name": "Random Core",
+   "colour": "rainbow",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/plasma",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": true,
+   "monkey": false
+  },
+  {
+   "id": "slimebomb",
+   "name": "Clusterblorble",
+   "colour": "rainbow",
+   "required": [
+    {
+     "id": "/datum/reagent/toxin/slimejelly",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "slime_transfer",
+   "name": "Transfer Potion",
+   "colour": "rainbow",
+   "required": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 1.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/slimepotion/transference"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  },
+  {
+   "id": "flight_potion",
+   "name": "Flight Potion",
+   "colour": "rainbow",
+   "required": [
+    {
+     "id": "/datum/reagent/water/holywater",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/uranium",
+     "amount": 5.0
+    }
+   ],
+   "results": [],
+   "items": [
+    "/obj/item/reagent_containers/glass/bottle/potion/flight"
+   ],
+   "count": 1,
+   "slime": false,
+   "monkey": false
+  }
+ ]
+}

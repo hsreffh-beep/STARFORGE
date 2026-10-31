@@ -36,6 +36,7 @@ namespace Starforge
         public static ReagentHolder HolderOf(ItemEntity e)
         {
             if (e.Chem == null && e.Def.volume > 0f) e.Chem = new ReagentHolder(e.Def.volume);
+            if (e.Chem == null && IsSlimeExtract(e.Def)) e.Chem = new ReagentHolder(100f);   // BM slime_extract create_reagents(100)
             return e.Chem;
         }
 
@@ -66,6 +67,7 @@ namespace Starforge
             b.LastReaction = null;
             float moved = a.TransferTo(b, Mathf.Max(1f, from.Def.transfer));
             Sfx("drink", c.Position);
+            if (IsSlimeExtract(to.Def)) { string sx = SlimeExtractReact(c, to); if (sx != null) return sx; }
             string s = "Вы переливаете " + moved.ToString("0.#") + " ед. в " + to.Def.name + " (" + Mathf.RoundToInt(b.Total) + "/" + Mathf.RoundToInt(b.Volume) + ").";
             return b.LastReaction != null ? s + " " + b.LastReaction : s;
         }

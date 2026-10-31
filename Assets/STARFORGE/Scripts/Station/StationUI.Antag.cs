@@ -42,14 +42,14 @@ namespace Starforge
             float x = r.x + 450;
             GUI.Label(new Rect(x, r.y + 46, 420, 20), "<b>Телекристаллы: " + a.TC + "</b>", theme.Label);
             List<string> cats = new List<string>();
-            foreach (UplinkItem u in Antags.Uplink) if (!cats.Contains(u.category)) cats.Add(u.category);
+            foreach (UplinkItem u in Antags.Uplink) if (!cats.Contains(u.category) && StationSim.UplinkForJob(sim.Player, u)) cats.Add(u.category);
             if (uplinkCat == null && cats.Count > 0) uplinkCat = cats[0];
             float cy = r.y + 72;
             for (int i = 0; i < cats.Count; i++)
                 if (GUI.Button(new Rect(x + (i % 3) * 145, cy + (i / 3) * 28, 141, 25), cats[i], uplinkCat == cats[i] ? theme.TabActive : theme.Tab)) { uplinkCat = cats[i]; uplinkScroll = Vector2.zero; }
             cy += ((cats.Count + 2) / 3) * 28 + 6;
             List<UplinkItem> items = new List<UplinkItem>();
-            foreach (UplinkItem u in Antags.Uplink) if (u.category == uplinkCat) items.Add(u);
+            foreach (UplinkItem u in Antags.Uplink) if (u.category == uplinkCat && StationSim.UplinkForJob(sim.Player, u)) items.Add(u);
             Rect view = new Rect(x, cy, r.xMax - x - 12, r.yMax - cy - 40);
             uplinkScroll = GUI.BeginScrollView(view, uplinkScroll, new Rect(0, 0, view.width - 20, items.Count * 58));
             float iy = 0;
@@ -57,9 +57,10 @@ namespace Starforge
             {
                 ItemDef d = ContentDB.Instance.Item(u.item);
                 if (d != null) theme.Sprite(new Rect(2, iy + 4, 40, 40), ContentDB.Instance.ItemSprite(d));
-                GUI.Label(new Rect(48, iy + 2, view.width - 170, 20), "<b>" + u.name + "</b>", theme.Small);
+                int left = StationSim.UplinkLeft(sim.Player, u);
+                GUI.Label(new Rect(48, iy + 2, view.width - 170, 20), "<b>" + u.name + "</b>" + (left >= 0 ? UITheme.Colored("  осталось " + left, UITheme.Dim) : ""), theme.Small);
                 GUI.Label(new Rect(48, iy + 20, view.width - 170, 34), UITheme.Colored(u.desc, UITheme.Dim), Mini(theme.Small));
-                GUI.enabled = a.TC >= u.cost;
+                GUI.enabled = a.TC >= u.cost && left != 0;
                 if (GUI.Button(new Rect(view.width - 116, iy + 10, 92, 28), u.cost + " ТК", theme.ButtonDanger))
                 {
                     string res = sim.BuyUplink(sim.Player, u);

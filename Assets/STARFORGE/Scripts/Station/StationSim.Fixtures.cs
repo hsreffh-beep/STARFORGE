@@ -192,6 +192,7 @@ namespace Starforge
                     Sfx(m.On ? "hiss" : "button", m.Center);
                     return m.On ? "Вода пошла: кровь и грязь смываются." : "Душ выключен.";
                 case "sink":
+                    if (held != null && IsMonkeyCube(held.Def)) { Unhold(c, held); ExpandCube(held, m.Center + new Vector2(0f, -1f)); return "Кубик разбухает в воде — это обезьяна!"; }
                     if (held != null && held.Def.volume > 0f) return FillWith(held, "вода", m.Center);
                     if (held != null && held.Def.type.StartsWith("/obj/item/extinguisher")) { held.Charge = 1000f; Sfx("hiss", m.Center); return "Огнетушитель заправлен водой."; }
                     c.BloodyHands = false;

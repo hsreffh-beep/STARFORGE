@@ -476,6 +476,8 @@ namespace Starforge
             // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
             if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
             if (who != null && who != p) { ClickPerson(who, left); return; }
+            if (ClickCreature(w, left)) return;
+            if (left && ClickXenoMachine(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -490,7 +492,7 @@ namespace Starforge
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
             if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && p.HeldItem == null) { ClickItem(items[0]); return; }
-            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && items[0].Def.volume > 0f && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && (items[0].Pos - p.Position).magnitude <= 1.6f)
             { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
@@ -604,6 +606,50 @@ namespace Starforge
         }
 
         /// <summary>Shift + left click: SS13 examine of the topmost thing on the tile, printed to the chat.</summary>
+        /// <summary>Slimes and monkeys: a slime scanner reads them, harm intent or a weapon hits them.</summary>
+        bool ClickCreature(Vector2 w, bool left)
+        {
+            CrewMember p = Sim.Player;
+            Creature cr = Sim.CreatureAt(w, 0.5f);
+            if (cr == null || !left) return false;
+            ItemEntity h = p.HeldItem;
+            if (h != null && h.Def.type.StartsWith("/obj/item/slime_scanner")) { UI.Toast(DescribeCreature(cr)); Sound.Click(); return true; }
+            if (p.Intent == StationSim.IntentHarm || (h != null && h.Def.force >= 5))
+            {
+                if (attackCooldown > 0f) return true;
+                attackCooldown = 0.8f;
+                string r = Sim.HitCreature(p, cr, h);
+                if (r != null) UI.Toast(r);
+                return true;
+            }
+            UI.Toast(DescribeCreature(cr));
+            return true;
+        }
+
+        static string DescribeCreature(Creature c)
+        {
+            if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
+            if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
+            return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";
+        }
+
+        /// <summary>The slime processor and the monkey recycler (map objects).</summary>
+        bool ClickXenoMachine(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            foreach (int k in Sim.TouchableObjects(cell))
+            {
+                string t = Sim.Map.File.objects[k].type;
+                bool proc = t.StartsWith("/obj/machinery/processor/slime"), rec = t.StartsWith("/obj/machinery/monkey_recycler");
+                if (!proc && !rec) continue;
+                if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+                StartAction(proc ? "Процессор перерабатывает слаймов" : "Переработчик перемалывает обезьян", 3f, () => UI.Toast(Sim.ProcessCreatures(at, proc)));
+                return true;
+            }
+            return false;
+        }
+
         public void ExamineAt(Int2 cell, CrewMember who, Vector2 w)
         {
             string text;

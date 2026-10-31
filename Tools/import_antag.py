@@ -3,7 +3,8 @@
 Usage: python -E Tools/import_antag.py <BlueMoon root> <Unity Resources dir>
 Writes Resources/Data/antag.json:
   steal:  name (BM's own Russian text), item, alt items, difficulty, excluded jobs
-  uplink: name, desc, item, cost (telecrystals), category
+  uplink: name, desc, item, cost (telecrystals), category, restricted roles (BM job titles), limited stock (-1 unlimited);
+          only what a traitor uplink sells (purchasable_from has UPLINK_TRAITORS)
 Only items that STARFORGE imported (items.json) are kept, so everything bought can be spawned.
 Also importable as a module: ANTAG_ITEMS() lists every item path these need (import_content adds them to its export).
 """
@@ -17,6 +18,19 @@ CATEGORY_RU = {"dangerous": "Оружие", "stealthy_weapons": "Скрытно�
                "support": "Поддержка", "stealth": "Скрытность", "stealthy_tools": "Скрытность", "device_tools": "Устройства",
                "implants": "Импланты", "role_restricted": "Для профессий", "badass": "Особое", "bundles_TC": "Наборы", "suits": "Костюмы",
                "clothing": "Одежда", "cybernetics": "Кибернетика", "bundles_tc": "Наборы", "inteq": "InteQ", "mod": "MOD-модули"}
+
+
+UPLINK_FLAGS = {"UPLINK_TRAITORS": 1, "UPLINK_NUKE_OPS": 2, "UPLINK_CLOWN_OPS": 4, "UPLINK_SYNDICATE": 8, "ALL": 0xFFFFFF}
+
+
+def purchasable(raw):
+    """BM purchasable_from (code/__DEFINES/uplink.dm): a bit mask of uplinks; unset is ALL."""
+    e = (raw or "ALL").split("//")[0].strip()
+    for k, v in UPLINK_FLAGS.items():
+        e = re.sub(r"\b%s\b" % k, str(v), e)
+    if not re.fullmatch(r"[\d\s|&~()]+", e):
+        return UPLINK_FLAGS["ALL"]
+    return eval(e, {"__builtins__": {}}) & 0xFFFFFF
 
 
 def collect(db):
@@ -36,9 +50,13 @@ def collect(db):
             name = S(db.var(t, "name")) or ""
             if not item.startswith("/obj") or not name or ADULT.search(t + " " + name + " " + item):
                 continue
+            if not purchasable(db.var(t, "purchasable_from")) & UPLINK_FLAGS["UPLINK_TRAITORS"]:
+                continue   # a traitor's uplink is UPLINK_TRAITORS (uplink_devices.dm); nuke-op and clown-op gear stays out
             cat = t.split("/")[3]
+            roles = re.findall(r'"([^"]+)"', db.var(t, "restricted_roles") or "")
             uplink.append({"id": t.rsplit("/", 1)[-1], "name": name, "desc": re.sub(r"\s+", " ", S(db.var(t, "desc")) or "")[:220],
-                           "item": item, "cost": int(db.number(db.var(t, "cost"), 1)), "category": CATEGORY_RU.get(cat, cat)})
+                           "item": item, "cost": int(db.number(db.var(t, "cost"), 1)), "category": CATEGORY_RU.get(cat, cat),
+                           "roles": roles, "stock": int(db.number(db.var(t, "limited_stock"), -1))})
     return steal, uplink
 
 

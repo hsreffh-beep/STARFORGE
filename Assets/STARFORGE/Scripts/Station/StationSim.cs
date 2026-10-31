@@ -74,6 +74,7 @@ namespace Starforge
             InitPower();
             TickPower(0.01f);
             InitPipes();
+            InitXenobio();
             InitFixtures();
             InitResearch();
         }
@@ -248,6 +249,7 @@ namespace Starforge
             Measure("ИИ", () =>
             {
                 foreach (CrewMember c in Crew.ToArray()) TickCrew(c, dt, slow);
+                TickCreatures(dt);
             });
             if (slow) Measure("СБ", () => TickSecurity(0.5f));
             TickBrigCells(dt);
@@ -367,7 +369,7 @@ namespace Starforge
             }
             Vector2 target = new Vector2(next.x + 0.5f, next.y + 0.5f);
             Vector2 delta = target - c.Position;
-            float step = speed * dt * (Gravity || Magboots(c) ? 1f : 0.45f);
+            float step = speed * dt * (Gravity || Magboots(c) ? 1f : 0.45f) / (c.IsPlayer ? 1f : 1f + Slowdown(c) * 0.5f);
             if (delta.magnitude <= step)
             {
                 c.Position = target;

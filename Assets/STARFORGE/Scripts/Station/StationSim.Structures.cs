@@ -242,6 +242,7 @@ namespace Starforge
         {
             StationObject o = Map.File.objects[k];
             if (Map.Removed[k]) return;
+            if (LogEvents && o.kind == "window") Debug.Log("STARFORGE WINDOW BROKEN at " + o.x + "," + o.y + " by " + (by != null ? by.Name + " (" + by.JobName + ")" : "-") + " t=" + Elapsed.ToString("0"));
             Map.RemoveObject(k);
             Vector2 at = new Vector2(o.x + 0.5f, o.y + 0.5f);
             if (o.kind == "window")

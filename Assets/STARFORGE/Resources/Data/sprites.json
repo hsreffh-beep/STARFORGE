@@ -3239,6 +3239,438 @@
    "frames": 2,
    "fps": 2.0,
    "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "slime_grey_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "monkey",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/monkey.dmi"
+  },
+  {
+   "name": "monkey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/monkey.dmi"
   }
  ]
 }

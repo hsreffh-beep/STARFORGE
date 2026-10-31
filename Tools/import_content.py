@@ -302,6 +302,8 @@ def storage_size(p):
 
 import import_antag   # traitor steal targets and uplink items (BM objective_items, uplink_items)
 EXTRA += sorted(import_antag.ANTAG_ITEMS(db))
+import import_slimes   # xenobiology: extracts, monkey cubes, what extracts make
+EXTRA += sorted(import_slimes.EXTRA_ITEMS(ROOT))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -505,7 +507,7 @@ for t in types:
         kind = "robotics"
     material = next((m for p, m in SHEETS.items() if t == p or t.startswith(p + "/")), "")
     items.append({"type": t, "name": name, "desc": (S(db.var(t, "desc")) or "")[:240], "s": atlas.add(img), "kind": kind,
-                  "tool": tool, "force": int(num(t, "force", 0)), "wclass": int(num(t, "w_class", 3)), "slot": slot,
+                  "tool": tool, "force": int(max(num(t, "force", 0), num(t, "force_on", 0))), "wclass": int(num(t, "w_class", 3)), "slot": slot,
                   "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
                   "stack": int(num(t, "amount", 1)) if kind == "sheet" or t.startswith(("/obj/item/stack/rods", "/obj/item/stack/tile")) else 1,
                   "caliber": ammo_info(t)[0], "maxAmmo": ammo_info(t)[1], "magType": ammo_info(t)[2], "internalMag": ammo_info(t)[3],

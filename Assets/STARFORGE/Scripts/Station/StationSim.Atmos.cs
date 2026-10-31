@@ -6,6 +6,7 @@ namespace Starforge
     /// <summary>Atmosphere on the station: map → gas grid, doors and windows, vents, scrubbers, alarms, breaches.</summary>
     public partial class StationSim
     {
+        public static bool LogEvents;   // audits log breaches and broken windows with their cause
         readonly HashSet<int> windowAt = new HashSet<int>();
         readonly HashSet<int> brokenWalls = new HashSet<int>();
         readonly HashSet<int> denseWindows = new HashSet<int>();   // panes, grilles, fans: hold air whatever the door over them does
@@ -148,6 +149,7 @@ namespace Starforge
             int i = Map.Index(cell.x, cell.y);
             if (Atmos.IsSpace(i)) return;
             Atmos.Breach(i);
+            if (LogEvents) Debug.Log("STARFORGE BREACH " + cause + " at " + cell + " t=" + Elapsed.ToString("0"));
             brokenWalls.Add(i);
             if (!Breaches.Contains(i)) Breaches.Add(i);
             StationArea a = Map.AreaAt(cell.x, cell.y);
