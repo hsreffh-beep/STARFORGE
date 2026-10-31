@@ -52,6 +52,7 @@ namespace Starforge
             c.Integrity = 100f; c.Charge = 100f;
             c.Cuffed = false; c.EscortedBy = null;
             c.Surgery = null;
+            c.Chem = null;   // BM fully_heal purges the reagents
         }
 
         public void Kill(CrewMember c)

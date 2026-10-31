@@ -109,7 +109,7 @@ namespace Starforge
             {
                 if (!m.On) continue;
                 int i = m.X + m.Y * w;
-                if (Atmos.Fire[i] > 0f) Atmos.Fire[i] = 0f;
+                if (Atmos.Fire[i] > 0f) Atmos.Extinguish(i, 150f);
                 foreach (CrewMember c in Crew)
                     if ((c.Position - m.Center).magnitude < 0.8f)
                     {

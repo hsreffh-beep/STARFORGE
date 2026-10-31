@@ -873,6 +873,7 @@ namespace Starforge
             string used = Sim.UseInHand(p, h, out openStorage);
             if (openStorage) { UI.OpenStorage(h); return; }
             if (used != null) { UI.Toast(used); return; }
+            if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
             if (h.Def.volume > 0f && h.Def.type.Contains("/glass/")) { UI.Toast(Sim.Consume(p, h)); return; }
             switch (h.Def.kind)
             {

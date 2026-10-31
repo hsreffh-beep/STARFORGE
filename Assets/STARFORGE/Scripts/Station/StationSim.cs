@@ -231,7 +231,7 @@ namespace Starforge
             });
 
             atmosTimer += dt;
-            if (atmosTimer >= 0.2f)
+            if (atmosTimer >= 0.5f)   // BM SSair: one cycle every 0.5 s
             {
                 atmosTimer = 0f;
                 Measure("Атмос", () => { SyncDoorsToAtmos(); Atmos.Process(); TickVents(); });

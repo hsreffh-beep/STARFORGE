@@ -231,17 +231,14 @@ namespace Starforge
             {
                 // A sip is the container's transfer amount (BM amount_per_transfer_from_this); refilled with
                 // something else, it no longer holds what the label says.
-                if (e.Units <= 0.01f) return e.Def.name + ": пусто.";
-                bool original = e.Reagent == e.Def.reagent && e.Def.reagentAmount > 0f;
-                float sip = Mathf.Min(Mathf.Max(5f, e.Def.transfer), e.Units);
-                e.Units -= sip;
-                if (e.Units <= 0.01f) { e.Units = 0f; e.Reagent = ""; }
-                alc = original ? alc * sip / Mathf.Max(10f, e.Def.reagentAmount) : 0f;
+                ReagentHolder h = HolderOf(e);
+                if (h == null || h.Total <= 0.01f) return e.Def.name + ": пусто.";
+                // The sip goes into the body; what it does (booze, medicine, poison) happens as it metabolises.
+                float sip = h.TransferTo(Blood(c), Mathf.Max(5f, e.Def.transfer));
                 c.Thirst = Mathf.Max(0f, c.Thirst - sip * 1.5f);
-                c.Alcohol += alc;
-                c.MoodBonus += alc > 0f ? 1f : 0.5f;
+                c.MoodBonus += 0.5f;
                 Sfx("drink", c.Position);
-                if (e.Units <= 0f) return "Вы допиваете " + e.Def.name + ".";
+                if (h.Total <= 0.01f) return "Вы допиваете " + e.Def.name + ".";
                 return c.Alcohol > 90f ? "Комната плывёт перед глазами…" : c.Alcohol > 50f ? "Вы заметно пьяны." : null;
             }
             c.Thirst = Mathf.Max(0f, c.Thirst - 35f);

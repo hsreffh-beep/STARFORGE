@@ -126,6 +126,7 @@ public static class StarforgeAudit
                 {
                     int i = sim.Map.Index(x, y);
                     sim.Atmos.O2[i] = sim.Atmos.N2[i] = sim.Atmos.CO2[i] = sim.Atmos.Plasma[i] = 0f;
+                    sim.Atmos.N2[i] = 0.5f;   // BM vent_pump does nothing into a true vacuum (zero environment pressure): leave a trace of air
                     sim.Atmos.Activate(i);
                 }
             float canBefore = thCan.Gas.Moles;

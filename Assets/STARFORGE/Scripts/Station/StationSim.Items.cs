@@ -46,7 +46,14 @@ namespace Starforge
             e.Pos = pos;
             e.Amount = Mathf.Max(1, def.stack);
             InitAmmo(e);
-            if (def.volume > 0f) { e.Units = Mathf.Min(def.reagentAmount, def.volume); e.Reagent = e.Units > 0f ? def.reagent ?? "" : ""; }
+            if (def.volume > 0f || (def.reagents != null && def.reagents.Length > 0))
+            {
+                float sum = 0f;
+                if (def.reagents != null) foreach (ReagentAmount ra in def.reagents) sum += ra.amount;
+                e.Chem = new ReagentHolder(Mathf.Max(def.volume, sum));
+                if (def.reagents != null) foreach (ReagentAmount ra in def.reagents) e.Chem.Add(ra.id, ra.amount, AtmosGrid.T20C);
+                e.Chem.LastReaction = null;
+            }
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             PopulateStorage(e);
@@ -288,6 +295,7 @@ namespace Starforge
         /// <summary>Medical stacks heal brute or burn on a patient (or yourself).</summary>
         public bool UseMedical(CrewMember user, CrewMember patient, ItemEntity e)
         {
+            if (e != null && e.Chem != null && (IsPill(e) || IsInjector(e))) return Medicate(user, patient, e) == null;
             if (e == null || e.Def.kind != "medical" || (user.Position - patient.Position).magnitude > 1.8f) return false;
             float heal = 25f + (user.Job != null ? user.Job.Skill("medicine") * 0.3f : 0f);
             if (patient.BleedTotal > 0f && (e.Def.type.Contains("gauze") || e.Def.type.Contains("bruise_pack") || e.Def.type.Contains("suture"))) StopBleeding(user, patient, e);

@@ -3,33 +3,49 @@ using UnityEngine;
 
 namespace Starforge
 {
-    /// <summary>A gas mixture in a pipe net, a canister or a tank (moles, kelvin, litres).</summary>
+    /// <summary>A gas mixture in a pipe net, a canister or a tank (moles, kelvin, litres), BM gas_mixture.</summary>
     public class GasMix
     {
-        public float O2, N2, CO2, Pl, Temp = AtmosGrid.T20C, Volume = 70f;
-        public float Moles { get { return O2 + N2 + CO2 + Pl; } }
+        public float O2, N2, CO2, Pl, N2O, H2O, Trit, Temp = AtmosGrid.T20C, Volume = 70f;
+        public float Moles { get { return O2 + N2 + CO2 + Pl + N2O + H2O + Trit; } }
         public float Pressure { get { return Volume > 0f ? Moles * AtmosGrid.R * Temp / Volume : 0f; } }
+        public float HeatCapacity { get { return O2 * 20f + N2 * 20f + CO2 * 30f + Pl * 200f + N2O * 40f + H2O * 40f + Trit * 10f; } }
 
-        /// <summary>Removes the given number of moles with the mixture's composition.</summary>
+        /// <summary>BM remove(): the given number of moles with the mixture's composition.</summary>
         public GasMix Take(float moles)
         {
             GasMix g = new GasMix { Temp = Temp, Volume = 0f };
             float total = Moles;
             if (total <= 0f || moles <= 0f) return g;
-            float f = Mathf.Clamp01(moles / total);
-            g.O2 = O2 * f; g.N2 = N2 * f; g.CO2 = CO2 * f; g.Pl = Pl * f;
-            O2 -= g.O2; N2 -= g.N2; CO2 -= g.CO2; Pl -= g.Pl;
+            g.Scaled(this, Mathf.Clamp01(moles / total));
+            Sub(g);
             return g;
         }
 
-        public void Add(GasMix g)
+        /// <summary>BM remove_ratio().</summary>
+        public GasMix TakeRatio(float ratio)
         {
-            float a = Moles, b = g.Moles;
-            if (a + b > 0f) Temp = (Temp * a + g.Temp * b) / (a + b);
-            O2 += g.O2; N2 += g.N2; CO2 += g.CO2; Pl += g.Pl;
+            GasMix g = new GasMix { Temp = Temp, Volume = 0f };
+            if (ratio <= 0f) return g;
+            g.Scaled(this, Mathf.Clamp01(ratio));
+            Sub(g);
+            return g;
         }
 
-        public void Scale(float f) { O2 *= f; N2 *= f; CO2 *= f; Pl *= f; }
+        void Scaled(GasMix s, float f) { O2 = s.O2 * f; N2 = s.N2 * f; CO2 = s.CO2 * f; Pl = s.Pl * f; N2O = s.N2O * f; H2O = s.H2O * f; Trit = s.Trit * f; }
+        void Sub(GasMix g) { O2 -= g.O2; N2 -= g.N2; CO2 -= g.CO2; Pl -= g.Pl; N2O -= g.N2O; H2O -= g.H2O; Trit -= g.Trit; }
+
+        /// <summary>BM merge(): temperatures mix by heat capacity.</summary>
+        public void Add(GasMix g)
+        {
+            float a = HeatCapacity, b = g.HeatCapacity;
+            if (a + b > 0f && Mathf.Abs(Temp - g.Temp) > 0.5f) Temp = (Temp * a + g.Temp * b) / (a + b);
+            O2 += g.O2; N2 += g.N2; CO2 += g.CO2; Pl += g.Pl; N2O += g.N2O; H2O += g.H2O; Trit += g.Trit;
+        }
+
+        public void Scale(float f) { O2 *= f; N2 *= f; CO2 *= f; Pl *= f; N2O *= f; H2O *= f; Trit *= f; }
+
+        public GasMix Copy() { GasMix g = new GasMix { Temp = Temp, Volume = Volume }; g.Scaled(this, 1f); return g; }
 
         public static GasMix Air(float kpa, float volume)
         {
@@ -37,13 +53,30 @@ namespace Starforge
             return new GasMix { O2 = n * 0.21f, N2 = n * 0.79f, Volume = volume };
         }
 
+        /// <summary>Volume-weighted equalisation of two mixtures (an open valve, a connector: BM merges the pipelines).</summary>
+        public static void Equalize(GasMix a, GasMix b)
+        {
+            float vol = a.Volume + b.Volume;
+            if (vol <= 0f) return;
+            GasMix all = a.TakeRatio(1f);
+            all.Add(b.TakeRatio(1f));
+            all.Temp = all.Moles > 0f ? all.Temp : a.Temp;
+            a.Add(all.Take(all.Moles * a.Volume / vol));
+            a.Temp = all.Temp;
+            b.Add(all);
+            b.Temp = all.Temp;
+        }
+
         public string Describe()
         {
             float m = Moles;
             if (m <= 0.01f) return "пусто (вакуум)";
-            return Pressure.ToString("0") + " кПа, " + (Temp - 273.15f).ToString("0") + " °C · O₂ " + Mathf.RoundToInt(O2 / m * 100f) + "% · N₂ " + Mathf.RoundToInt(N2 / m * 100f)
-                   + "% · CO₂ " + Mathf.RoundToInt(CO2 / m * 100f) + "% · плазма " + Mathf.RoundToInt(Pl / m * 100f) + "%";
+            string s = Pressure.ToString("0") + " кПа, " + (Temp - 273.15f).ToString("0") + " °C";
+            s += Part(" · O₂ ", O2, m) + Part(" · N₂ ", N2, m) + Part(" · CO₂ ", CO2, m) + Part(" · плазма ", Pl, m) + Part(" · N₂O ", N2O, m) + Part(" · пар ", H2O, m) + Part(" · тритий ", Trit, m);
+            return s;
         }
+
+        static string Part(string name, float v, float m) { return v / m >= 0.005f ? name + Mathf.RoundToInt(v / m * 100f) + "%" : ""; }
     }
 
     public class PipeSeg
@@ -120,7 +153,10 @@ namespace Starforge
             GasMix g = new GasMix { Volume = CanisterVolume };
             if (k.Contains("empty")) return g;
             if (k.Contains("oxygen")) g.O2 = n;
-            else if (k.Contains("nitrogen") || k.Contains("nitrous")) g.N2 = n;
+            else if (k.Contains("nitrous")) g.N2O = n;
+            else if (k.Contains("tritium")) g.Trit = n;
+            else if (k.Contains("water_vapor")) g.H2O = n;
+            else if (k.Contains("nitrogen")) g.N2 = n;
             else if (k.Contains("carbon_dioxide")) g.CO2 = n;
             else if (k.Contains("toxins") || k.Contains("plasma")) g.Pl = n;
             else { g.O2 = n * 0.21f; g.N2 = n * 0.79f; }
@@ -229,6 +265,17 @@ namespace Starforge
 
         // ------------------------------------------------------------ tick
 
+        // ------------------------------------------------------------ tick (one SSair cycle, BM process_atmos)
+
+        const float ComponentVolume = 200f;   // every atmos component carries its own 200 L mixture (components_base.dm)
+        const float ScrubberRate = 200f;      // vent_scrubber volume_rate, L
+        const float InjectorRate = 50f;       // outlet_injector volume_rate, L
+        const float MinerMoles = 103.98f * 10f * 0.25f;   // MOLES_CELLSTANDARD * 10 per machine process (2 s), per 0.5 s cycle
+        const float MinerMaxKpa = 6500f;
+
+        /// <summary>The share of a net that sits in one device's own 200 L (what it can push in one cycle).</summary>
+        static float ComponentShare(GasMix net) { return net == null || net.Volume <= 0f ? 0f : Mathf.Min(1f, ComponentVolume / net.Volume); }
+
         GasMix TakeFromTile(int i, float moles, bool onlyWaste)
         {
             GasMix g = new GasMix { Temp = Atmos.Temp[i], Volume = 0f };
@@ -243,8 +290,22 @@ namespace Starforge
                 if (total <= 0f) return g;
                 float f = Mathf.Clamp01(moles / total);
                 g.O2 = Atmos.O2[i] * f; g.N2 = Atmos.N2[i] * f; g.CO2 = Atmos.CO2[i] * f; g.Pl = Atmos.Plasma[i] * f;
+                g.N2O = Atmos.N2O[i] * f; g.H2O = Atmos.H2O[i] * f; g.Trit = Atmos.Trit[i] * f;
                 Atmos.O2[i] -= g.O2; Atmos.N2[i] -= g.N2; Atmos.CO2[i] -= g.CO2; Atmos.Plasma[i] -= g.Pl;
+                Atmos.N2O[i] -= g.N2O; Atmos.H2O[i] -= g.H2O; Atmos.Trit[i] -= g.Trit;
             }
+            Atmos.Activate(i);
+            return g;
+        }
+
+        /// <summary>BM scrub_into: the filtered gases, ratio of the tile, into the scrubber (CO2 and the "chemicals" group).</summary>
+        GasMix ScrubTile(int i, float ratio)
+        {
+            GasMix g = new GasMix { Temp = Atmos.Temp[i], Volume = 0f };
+            g.CO2 = Atmos.CO2[i] * ratio; Atmos.CO2[i] -= g.CO2;
+            g.Pl = Atmos.Plasma[i] * ratio; Atmos.Plasma[i] -= g.Pl;
+            g.N2O = Atmos.N2O[i] * ratio; Atmos.N2O[i] -= g.N2O;
+            g.Trit = Atmos.Trit[i] * ratio; Atmos.Trit[i] -= g.Trit;
             Atmos.Activate(i);
             return g;
         }
@@ -253,11 +314,21 @@ namespace Starforge
         {
             if (g.Moles <= 0f) return;
             if (Atmos.IsSpace(i)) return;   // vented to space
-            Atmos.AddGas(i, g.O2, g.N2, g.CO2, g.Pl, g.Temp);
+            Atmos.AddMoles(i, AtmosGrid.GO2, g.O2, g.Temp); Atmos.AddMoles(i, AtmosGrid.GN2, g.N2, g.Temp); Atmos.AddMoles(i, AtmosGrid.GCO2, g.CO2, g.Temp);
+            Atmos.AddMoles(i, AtmosGrid.GPlasma, g.Pl, g.Temp); Atmos.AddMoles(i, AtmosGrid.GN2O, g.N2O, g.Temp); Atmos.AddMoles(i, AtmosGrid.GH2O, g.H2O, g.Temp);
+            Atmos.AddMoles(i, AtmosGrid.GTrit, g.Trit, g.Temp);
         }
 
-        /// <summary>Moles that bring the pressure of a volume from p to target at temperature t.</summary>
+        /// <summary>Moles that bring the pressure of a volume from p to target at temperature t (PV = nRT).</summary>
         static float MolesFor(float target, float p, float volume, float t) { return Mathf.Max(0f, (target - p) * volume / (AtmosGrid.R * Mathf.Max(2.7f, t))); }
+
+        /// <summary>BM release_gas_to(): never above the input pressure, needs 10 kPa of difference, half the gap per cycle.</summary>
+        static float ReleaseMoles(float inP, float inT, float outP, float outVolume, float target)
+        {
+            if (outP >= Mathf.Min(target, inP - 10f) || inT <= 0f) return 0f;
+            float delta = Mathf.Min(target - outP, (inP - outP) * 0.5f);
+            return delta * outVolume / (inT * AtmosGrid.R);
+        }
 
         void TickPipes(float dt)
         {
@@ -276,52 +347,61 @@ namespace Starforge
                         if (a == null || !EnvPowered(m.Area) || Atmos.IsBlocked(i)) break;
                         if (IsSiphon(m))
                         {
-                            // Tank outlet: draws the chamber's gas into the pipe.
+                            // Siphoning vent (tank outlet): pulls the chamber's air into its 200 L, up to the pipe limit.
                             if (a.Pressure >= MaxPipePressure) break;
-                            float mol = Mathf.Min(Atmos.Moles(i) * 0.25f, MolesFor(MaxPipePressure, a.Pressure, a.Volume, Atmos.Temp[i]));
+                            float mol = Mathf.Min(Atmos.Moles(i) * (ScrubberRate / AtmosGrid.TileVolume) * 4f, MolesFor(MaxPipePressure, a.Pressure, ComponentVolume, Atmos.Temp[i]));
                             if (mol > 0.01f) { a.Add(TakeFromTile(i, mol, false)); m.Active = 0.5f; }
                         }
                         else
                         {
+                            // vent_pump RELEASING with EXT_BOUND: up to one atmosphere; into a vacuum it does nothing (BM).
                             float tp = Atmos.Pressure(i);
-                            if (tp >= m.Target || a.Moles <= 0.01f || a.Pressure <= tp) break;
-                            float need = MolesFor(m.Target, tp, AtmosGrid.TileVolume, AtmosGrid.T20C);
-                            float give = Mathf.Min(need * 0.6f, a.Moles * 0.05f, 12f);
+                            if (tp <= 0f || Atmos.IsSpace(i)) break;
+                            float delta = m.Target - tp;
+                            if (delta <= 0f || a.Moles <= 0.01f) break;
+                            float want = delta * AtmosGrid.TileVolume / (a.Temp * AtmosGrid.R);
+                            float give = Mathf.Min(want, a.Moles * ComponentShare(a));
                             if (give > 0.01f) { PutToTile(i, a.Take(give)); m.Active = 0.5f; }
                         }
                         break;
                     }
                     case "scrubber":
-                        if (a == null || !EnvPowered(m.Area) || a.Pressure >= MaxPipePressure) break;
-                        if (Atmos.CO2[i] > 0.02f || Atmos.Plasma[i] > 0.02f) { a.Add(TakeFromTile(i, Mathf.Max(Atmos.CO2[i], Atmos.Plasma[i]) * 0.5f + 0.05f, true)); m.Active = 0.5f; }
+                    {
+                        if (a == null || !EnvPowered(m.Area) || a.Pressure >= 50f * 101.325f) break;
+                        float ratio = ScrubberRate / AtmosGrid.TileVolume;
+                        GasMix got = ScrubTile(i, ratio);
+                        if (got.Moles > 0.001f) { a.Add(got); m.Active = 0.5f; }
                         break;
+                    }
                     case "pump":
                     {
+                        // Pressure pump: fills its output to the target, as much as its 200 L can carry per cycle.
                         if (a == null || b == null || !AreaPowered(m.Area) || a.Moles <= 0.01f) break;
-                        if (b.Pressure >= m.Target) break;
-                        float mol = Mathf.Min(MolesFor(m.Target, b.Pressure, b.Volume, a.Temp) * 0.5f, a.Moles * 0.3f, 500f * dt);
-                        if (mol > 0.01f) { b.Add(a.Take(mol)); m.Active = 0.5f; }
+                        float pOut = b.Pressure;
+                        if (m.Target - pOut < 0.01f) break;
+                        float mol = Mathf.Min((m.Target - pOut) * ComponentVolume / (a.Temp * AtmosGrid.R), a.Moles * ComponentShare(a));
+                        if (mol > 0.001f) { b.Add(a.Take(mol)); m.Active = 0.5f; }
                         break;
                     }
                     case "valve":
-                    {
-                        if (a == null || b == null) break;
-                        float total = a.Moles + b.Moles, vol = a.Volume + b.Volume;
-                        if (vol <= 0f) break;
-                        float wantA = total * a.Volume / vol;
-                        if (a.Moles > wantA) b.Add(a.Take((a.Moles - wantA) * 0.5f)); else a.Add(b.Take((wantA - a.Moles) * 0.5f));
+                        // An open valve joins the two pipelines into one.
+                        if (a != null && b != null && a != b) GasMix.Equalize(a, b);
                         break;
-                    }
-                    case "filter": case "mixer":
+                    case "filter":
                     {
-                        if (a == null || b == null || !AreaPowered(m.Area) || a.Moles <= 0.01f || b.Pressure >= MaxPipePressure) break;
-                        GasMix chunk = a.Take(Mathf.Min(a.Moles * 0.2f, 300f * dt));
-                        if (m.Cls == "filter" && c != null)
+                        // Trinary filter: 200 L of the input per cycle; the chosen gas to the side, the rest straight on.
+                        if (a == null || b == null || !AreaPowered(m.Area) || a.Moles <= 0.01f) break;
+                        if (b.Pressure >= MaxPipePressure || (c != null && c.Pressure >= MaxPipePressure)) break;
+                        GasMix chunk = a.TakeRatio(ComponentShare(a));
+                        if (c != null)
                         {
                             GasMix f = new GasMix { Temp = chunk.Temp, Volume = 0f };
-                            string g = m.Info.gas ?? "";
+                            string g = (m.Info.gas ?? "").ToLowerInvariant();
                             if (g.Contains("plasma")) { f.Pl = chunk.Pl; chunk.Pl = 0f; }
                             else if (g.Contains("co2") || g.Contains("carbon")) { f.CO2 = chunk.CO2; chunk.CO2 = 0f; }
+                            else if (g.Contains("n2o") || g.Contains("nitrous")) { f.N2O = chunk.N2O; chunk.N2O = 0f; }
+                            else if (g.Contains("trit")) { f.Trit = chunk.Trit; chunk.Trit = 0f; }
+                            else if (g.Contains("water") || g.Contains("h2o")) { f.H2O = chunk.H2O; chunk.H2O = 0f; }
                             else if (g == "n2" || g.Contains("nitrogen")) { f.N2 = chunk.N2; chunk.N2 = 0f; }
                             else if (g == "o2" || g.Contains("oxygen")) { f.O2 = chunk.O2; chunk.O2 = 0f; }
                             c.Add(f);
@@ -330,40 +410,50 @@ namespace Starforge
                         m.Active = 0.5f;
                         break;
                     }
+                    case "mixer":
+                    {
+                        // Gas mixer: two inputs into the output up to the target pressure, half from each.
+                        if (b == null || !AreaPowered(m.Area)) break;
+                        float need = MolesFor(m.Target > 0f ? m.Target : 101.325f, b.Pressure, ComponentVolume, b.Temp);
+                        if (need <= 0.01f) break;
+                        if (a != null && a.Moles > 0.01f) b.Add(a.Take(Mathf.Min(need * 0.5f, a.Moles * ComponentShare(a))));
+                        if (c != null && c.Moles > 0.01f) b.Add(c.Take(Mathf.Min(need * 0.5f, c.Moles * ComponentShare(c))));
+                        m.Active = 0.5f;
+                        break;
+                    }
                     case "injector":
+                        // outlet_injector: 50 L of its 200 L into the tile each cycle (space included: that is venting).
                         if (a == null || a.Moles <= 0.01f || Atmos.IsBlocked(i)) break;
-                        if (!Atmos.IsSpace(i) && Atmos.Pressure(i) > MaxPipePressure) break;
-                        PutToTile(i, a.Take(Mathf.Min(a.Moles * 0.1f, 40f * dt)));
+                        PutToTile(i, a.TakeRatio(ComponentShare(a) * InjectorRate / ComponentVolume));
                         m.Active = 0.5f;
                         break;
                     case "connector":
                     {
+                        // A canister on a port is part of the pipeline.
                         Machine can = MachineAtClass(m.Cell, "canister");
                         if (a == null || can == null || can.Gas == null) break;
-                        GasMix g = can.Gas;
-                        float total = a.Moles + g.Moles, vol = a.Volume + g.Volume;
-                        float wantA = total * a.Volume / vol;
-                        if (a.Moles > wantA) g.Add(a.Take((a.Moles - wantA) * 0.3f)); else a.Add(g.Take((wantA - a.Moles) * 0.3f));
+                        GasMix.Equalize(a, can.Gas);
                         break;
                     }
                     case "miner":
                     {
-                        // Gas miners keep their chamber topped up (BM /obj/machinery/atmospherics/miner).
-                        if (Atmos.Pressure(i) > 5000f) break;
-                        float mol = 60f * dt;
+                        // Gas miner: MOLES_CELLSTANDARD * 10 per process while the chamber is below 6500 kPa.
+                        if (Atmos.IsBlocked(i) || Atmos.Pressure(i) > MinerMaxKpa - MinerMoles * 4f * AtmosGrid.T20C * AtmosGrid.R / AtmosGrid.TileVolume) break;
                         string t = m.Info.type ?? "";
-                        if (t.Contains("oxygen")) Atmos.AddGas(i, mol, 0f, 0f, 0f, AtmosGrid.T20C);
-                        else if (t.Contains("nitrogen") || t.Contains("n2o")) Atmos.AddGas(i, 0f, mol, 0f, 0f, AtmosGrid.T20C);
-                        else if (t.Contains("carbon")) Atmos.AddGas(i, 0f, 0f, mol, 0f, AtmosGrid.T20C);
-                        else if (t.Contains("toxins") || t.Contains("plasma")) Atmos.AddGas(i, 0f, 0f, 0f, mol, AtmosGrid.T20C);
+                        int gas = t.Contains("n2o") ? AtmosGrid.GN2O : t.Contains("nitrogen") ? AtmosGrid.GN2 : t.Contains("carbon") ? AtmosGrid.GCO2
+                                : t.Contains("toxins") || t.Contains("plasma") ? AtmosGrid.GPlasma : t.Contains("water") ? AtmosGrid.GH2O : t.Contains("trit") ? AtmosGrid.GTrit : AtmosGrid.GO2;
+                        Atmos.AddMoles(i, gas, MinerMoles, AtmosGrid.T20C);
                         m.Active = 0.5f;
                         break;
                     }
                     case "canister":
-                        // An open canister valve releases into the room.
-                        if (m.Target > 0f && m.Info.on && m.Gas != null && m.Gas.Moles > 0.01f && Atmos.Pressure(i) < m.Target)
-                            PutToTile(i, m.Gas.Take(Mathf.Min(m.Gas.Moles * 0.05f, 20f)));
+                    {
+                        // An open canister valve: release_gas_to the room at the release pressure.
+                        if (m.Target <= 0f || !m.Info.on || m.Gas == null || m.Gas.Moles <= 0.01f || Atmos.IsBlocked(i)) break;
+                        float mol = Atmos.IsSpace(i) ? m.Gas.Moles * 0.1f : ReleaseMoles(m.Gas.Pressure, m.Gas.Temp, Atmos.Pressure(i), AtmosGrid.TileVolume, m.Target);
+                        if (mol > 0.01f) PutToTile(i, m.Gas.Take(mol));
                         break;
+                    }
                 }
             }
         }

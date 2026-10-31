@@ -44,6 +44,8 @@ namespace Starforge
                 bool blocked = f.turfKind[i] == StationFile.TurfWall || denseWindows.Contains(i);
                 Atmos.InitTile(i, space, blocked);
             }
+            // Directional windows hold air across their edge only (BM CanAtmosPass by direction).
+            Atmos.EdgeBlocked = (a, b) => { Int2 ca = Map.FromIndex(a), cb = Map.FromIndex(b); return Map.EdgeBlocked(ca.x, ca.y, cb.x, cb.y); };
             doorWasOpen = new bool[Map.Doors.Length];
             for (int d = 0; d < Map.Doors.Length; d++)
             {
@@ -80,8 +82,8 @@ namespace Starforge
         void TickVents()
         {
             // Vents and scrubbers work through the pipe nets now (StationSim.Pipes.cs).
-            TickPipes(0.2f);
-            distroCheck -= 0.2f;
+            TickPipes(0.5f);
+            distroCheck -= 0.5f;
             if (distroCheck <= 0f)
             {
                 distroCheck = 15f;
@@ -95,7 +97,7 @@ namespace Starforge
                     if (t != null) t.Machine = pump;
                 }
             }
-            alarmScan += 0.2f;
+            alarmScan += 0.5f;
             if (alarmScan >= 2f) { alarmScan = 0f; ScanAlarms(); }
         }
 

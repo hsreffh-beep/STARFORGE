@@ -174,7 +174,7 @@ namespace Starforge
             if (IsMetalSheet(e.Def)) s += "\nZ — меню крафта: прутья, плитка.";
             if (IsRods(e.Def)) s += "\nЛКМ по космосу рядом — решётка, по которой можно ходить.";
             if (IsFloorTile(e.Def)) s += "\nЛКМ по решётке — покрытие, по покрытию — плитка, по пробоине — заделать.";
-            if (e.Def.volume > 0f) s += "\n" + VolumeText(e) + ".";
+            if (e.Chem != null) s += "\n" + VolumeText(e) + ".";
             if (e.Def.storage > 0) s += "\nВнутри: " + e.Contents.Count + " из " + e.Def.storage + " (Alt+клик — открыть).";
             if (e.Bloody) s += "\nПерепачкано кровью.";
             return s;

@@ -72,6 +72,14 @@ def reagent_info(t):
     return float(vol or 0), float(tr or 5), name, min(total, float(vol or total))
 
 
+def reagent_contents(t):
+    """Every starting reagent of a BM reagent container or pill (list_reagents), as {id, amount}."""
+    if not t.startswith("/obj/item/reagent_containers"):
+        return []
+    raw = db.var(t, "list_reagents") or ""
+    return [{"id": p, "amount": float(a)} for p, a in re.findall(r"(/datum/reagent[\w/]*)\s*=\s*([\d.]+)", raw)]
+
+
 def ammo_info(t):
     """(caliber, capacity, magazine type, internal) for guns, magazines, boxes and loose casings."""
     if t.startswith("/obj/item/gun/ballistic"):
@@ -510,7 +518,8 @@ for t in types:
                   "storage": storage_size(t)[0], "storageClass": storage_size(t)[1],
                   "contents": storage_contents(t) if t.startswith("/obj/item/storage") else [],
                   "wornAlt": worn_rolled(t, slot),
-                  "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3]})
+                  "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3],
+                  "reagents": reagent_contents(t)})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

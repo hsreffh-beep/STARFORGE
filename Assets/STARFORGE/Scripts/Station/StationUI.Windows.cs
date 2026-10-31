@@ -53,6 +53,7 @@ namespace Starforge
                 case "smes": DrawSmes(m, b); break;
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
+                case "chem_dispenser": DrawChemDispenser(m, b); break;
                 case "air_alarm": DrawAtmos(m, b); break;
                 case "atmos_console": DrawAtmosConsole(b); break;
                 case "pump": case "valve": case "filter": case "mixer": case "vent": case "scrubber": case "injector":

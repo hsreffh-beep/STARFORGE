@@ -48,8 +48,9 @@ namespace Starforge
         public bool Rolled;         // jumpsuit rolled down
         public bool Bloody;         // clothes get blood on them
         public ItemEntity InItem;   // inside a toolbox, box, belt...
-        public float Units;         // reagent containers: units inside (Def.volume is the capacity)
-        public string Reagent = ""; // what they are
+        public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
+        public float Units { get { return Chem != null ? Chem.Total : 0f; } set { if (Chem == null) { if (value <= 0f) return; Chem = new ReagentHolder(Mathf.Max(value, Def.volume)); } if (Chem.Total <= 0f && value > 0f) Chem.Add(Starforge.Chem.Water, value, AtmosGrid.T20C); else Chem.SetTotal(value); } }
+        public string Reagent { get { return Chem != null ? Chem.Describe() : ""; } }
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();
         public AccessSet Access;    // ID cards: the access written on the card
         public string Registered;   // ID cards: owner name and assignment
@@ -149,7 +150,9 @@ namespace Starforge
         public float ParryTimer, ParryCooldown, JumpAnim, PointCooldown;
         public float CuffAnim;               // the cuffs snapping shut (seconds left), also when they come off
         public bool CuffAnimOff, WasCuffed;
-        public int[] WorkPriority;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
+        public int[] WorkPriority;
+        public ReagentHolder Chem;           // reagents in the blood
+        public float LifeTimer;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;

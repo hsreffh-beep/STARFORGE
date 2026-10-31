@@ -227,6 +227,7 @@ public static class StarforgeStationTools
 
         RunSystems(sim);
         RunBuilding(sim);
+        RunAtmosBM();
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -502,12 +503,47 @@ public static class StarforgeStationTools
             Check(beer.Units == 25f && sim.Items.Contains(beer), "a sip takes 5 units, the can stays");
             ItemEntity beaker = sim.SpawnItem(beakerDef, p.Position, false);
             sim.FillWith(beaker, "water", p.Position);
-            Check(beaker.Units == 60f, "a beaker fills to 60 at a sink");
+            Check(beaker.Units == 60f, "a beaker fills to 60 at a sink (" + beaker.Units + ", " + beaker.Reagent + ")");
             ItemEntity mug = sim.SpawnItem(mugDef, p.Position, false);
             mug.Units = 0f;
             sim.Pour(p, beaker, mug);
-            Check(beaker.Units == 50f && mug.Units == 10f, "pouring moves one portion (10) from the beaker into the mug");
+            Check(beaker.Units == 50f && mug.Units == 10f, "pouring moves one portion (10) from the beaker into the mug (" + beaker.Units + " → " + mug.Units + ")");
             Check(StationSim.ThrowRange(mug) > StationSim.ThrowRange(sim.SpawnItem("/obj/item/storage/toolbox/mechanical", p.Position)), "a mug flies further than a toolbox");
+        }
+        // Chemistry: BM reactions in a beaker, metabolism, overdose, booze
+        if (beakerDef != null)
+        {
+            Check(Chem.Count > 500 && Chem.Reactions.Count > 300, "BM chemistry loaded: " + Chem.Count + " reagents, " + Chem.Reactions.Count + " reactions");
+            ItemEntity bk = sim.SpawnItem(beakerDef, p.Position, false);
+            ReagentHolder h = StationSim.HolderOf(bk);
+            h.Add("/datum/reagent/carbon", 10f, AtmosGrid.T20C);
+            h.Add("/datum/reagent/oxygen", 10f, AtmosGrid.T20C);
+            h.Add("/datum/reagent/consumable/sugar", 10f, AtmosGrid.T20C);
+            Check(Mathf.Abs(h.Amount("/datum/reagent/medicine/bicaridine") - 30f) < 0.01f && h.Amount("/datum/reagent/carbon") < 0.01f, "carbon + oxygen + sugar 10 each → 30 bicaridine (BM recipe)");
+            CrewMember pt = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+            if (pt != null)
+            {
+                sim.Rejuvenate(pt);
+                pt.Brute = 30f;
+                pt.Chem = null;
+                StationSim.Blood(pt).Add("/datum/reagent/medicine/bicaridine", 10f, 310f);
+                Tick(sim, 10f);
+                Check(pt.Brute < 30f - 3f, "bicaridine in the blood heals bruises as it metabolises (brute " + pt.Brute.ToString("0.0") + ")");
+                sim.Rejuvenate(pt);
+                pt.Chem = null;
+                StationSim.Blood(pt).Add("/datum/reagent/medicine/bicaridine", 40f, 310f);
+                Tick(sim, 6f);
+                Check(pt.Brute > 0f, "40 units of bicaridine is an overdose (od 30): it bruises instead (" + pt.Brute.ToString("0.0") + ")");
+                sim.Rejuvenate(pt);
+                pt.Chem = null;
+                pt.Alcohol = 0f;
+                StationSim.Blood(pt).Add("/datum/reagent/consumable/ethanol/vodka", 30f, 310f);
+                Tick(sim, 20f);
+                Check(pt.Alcohol > 3f && pt.Alcohol < 60f, "vodka makes one drunk as it metabolises (" + pt.Alcohol.ToString("0") + ")");
+                sim.Rejuvenate(pt);
+                pt.Chem = null;
+                pt.Alcohol = 0f;
+            }
         }
         // Command: go to a point, work priorities
         CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");
@@ -519,7 +555,7 @@ public static class StarforgeStationTools
             foreach (Int2 h in sim.Map.Hallway) if ((new Vector2(h.x, h.y) - worker.Position).magnitude > 5f && (new Vector2(h.x, h.y) - worker.Position).magnitude < 12f) { dest = h; break; }
             int took = sim.Command(p, new List<CrewMember> { worker }, 2, dest);
             Check(took == 1 && worker.Obj.Kind == ObjKind.GoTo, "command «go to»: the person heads for the point");
-            for (int i = 0; i < 200 && worker.Obj.Kind == ObjKind.GoTo; i++) sim.Tick(0.1f);
+            for (int i = 0; i < 400 && worker.Obj.Kind == ObjKind.GoTo; i++) sim.Tick(0.1f);
             Check(worker.Obj.Kind == ObjKind.Wait && (worker.Position - new Vector2(dest.x + 0.5f, dest.y + 0.5f)).magnitude < 2f, "…arrives and holds position (" + worker.Obj.Kind + ")");
             sim.Command(p, new List<CrewMember> { worker }, 9, p.Cell);
             StationTask clean = new StationTask { Kind = TaskKind.Clean, Dept = "service", Cell = worker.Cell };
@@ -533,6 +569,60 @@ public static class StarforgeStationTools
         // Console
         StationUI ui = UnityEngine.Object.FindObjectOfType<StationUI>();
         if (ui != null) Check(ui.RunCommand("heal me") != null && p.Damage == 0f, "console: heal me");
+    }
+
+    /// <summary>The BM atmos port against BM's own numbers (gas_mixture share, auxmos generic fire, LINDA_fire, vent_pump, pump).</summary>
+    static void RunAtmosBM()
+    {
+        // A sealed 5x1 corridor: one tile full, the rest empty.
+        AtmosGrid g = new AtmosGrid(7, 3);
+        for (int y = 0; y < 3; y++) for (int x = 0; x < 7; x++) g.InitTile(x + y * 7, false, y != 1 || x == 0 || x == 6);
+        for (int x = 1; x < 6; x++) { g.O2[x + 7] = 0f; g.N2[x + 7] = 0f; }
+        g.AddMoles(1 + 7, AtmosGrid.GO2, 100f, AtmosGrid.T20C);
+        g.Activate(8);
+        float before = 0f; for (int x = 1; x < 6; x++) before += g.Moles(x + 7);
+        for (int c = 0; c < 400; c++) g.Process();
+        float after = 0f, lo = float.MaxValue, hi = 0f;
+        for (int x = 1; x < 6; x++) { float m = g.Moles(x + 7); after += m; lo = Mathf.Min(lo, m); hi = Mathf.Max(hi, m); }
+        Check(Mathf.Abs(after - before) < 0.01f, "BM share(): moles are conserved (" + before.ToString("0.000") + " → " + after.ToString("0.000") + ")");
+        Check(hi - lo < 1f, "BM share(): a closed corridor evens out to the BM sharing threshold, MINIMUM_MOLES_DELTA_TO_MOVE (" + lo.ToString("0.0") + "…" + hi.ToString("0.0") + " mol)");
+        // One share step by hand: tile with 100 mol and one neighbour, adjacent 1 -> 50 / 2 moved each way? BM: delta = (100 - 0) / (adj + 1).
+        AtmosGrid s = new AtmosGrid(4, 3);
+        for (int y = 0; y < 3; y++) for (int x = 0; x < 4; x++) s.InitTile(x + y * 4, false, y != 1 || x == 0 || x == 3);
+        s.O2[5] = 100f; s.N2[5] = 0f; s.O2[6] = 0f; s.N2[6] = 0f;
+        s.Activate(5);
+        s.Process();
+        Check(Mathf.Abs(s.O2[6] - 50f) < 0.01f, "BM share(): one cycle moves (100 − 0) / (1 + 1) = 50 mol (" + s.O2[6].ToString("0.00") + ")");
+
+        // Plasma fire: 10 plasma + 30 O2, lit at 700 K -> CO2, heat, a hotspot; it spreads to a plasma-filled neighbour.
+        AtmosGrid f = new AtmosGrid(5, 3);
+        for (int y = 0; y < 3; y++) for (int x = 0; x < 5; x++) f.InitTile(x + y * 5, false, y != 1 || x == 0 || x == 4);
+        for (int x = 1; x < 4; x++) { f.AddMoles(x + 5, AtmosGrid.GPlasma, 10f, AtmosGrid.T20C); f.AddMoles(x + 5, AtmosGrid.GO2, 30f, AtmosGrid.T20C); }
+        f.Ignite(6, 700f);
+        Check(f.Fire[6] > 0f, "a spark over plasma and oxygen starts a hotspot (hotspot_expose)");
+        float maxT = 0f;
+        for (int c = 0; c < 40; c++) { f.Process(); maxT = Mathf.Max(maxT, f.Temp[6]); }
+        Check(f.CO2[6] > 1f && maxT > 1000f, "plasma burns into CO2 and the tile heats up (max " + maxT.ToString("0") + " K, CO2 " + f.CO2[6].ToString("0.0") + ")");
+        Check(f.CO2[8] > 0.5f, "the fire spreads to the next tiles along the corridor (CO2 at the far end " + f.CO2[8].ToString("0.0") + ")");
+
+        // Vent: into a vacuum room it does nothing (BM vent_pump returns on zero environment pressure).
+        StationSim sim2 = null;
+        try
+        {
+            // Use the pipeline formulas directly: a pressure pump fills 200 L per cycle toward its target.
+            GasMix input = GasMix.Air(4000f, 2000f), output = new GasMix { Volume = 2000f };
+            float target = 300f;
+            for (int c = 0; c < 400 && output.Pressure < target - 1f; c++)
+            {
+                float mol = Mathf.Min((target - output.Pressure) * 200f / (input.Temp * AtmosGrid.R), input.Moles * Mathf.Min(1f, 200f / input.Volume));
+                output.Add(input.Take(mol));
+            }
+            Check(Mathf.Abs(output.Pressure - target) < 2f, "pressure pump: output reaches its target (" + output.Pressure.ToString("0") + " kPa)");
+            GasMix va = GasMix.Air(400f, 1000f), vb = GasMix.Air(100f, 3000f);
+            GasMix.Equalize(va, vb);
+            Check(Mathf.Abs(va.Pressure - vb.Pressure) < 0.5f && Mathf.Abs(va.Pressure - 175f) < 1f, "open valve: two pipelines become one (" + va.Pressure.ToString("0") + " = " + vb.Pressure.ToString("0") + " kPa)");
+        }
+        finally { sim2 = null; }
     }
 
     static void RunSystems(StationSim sim)

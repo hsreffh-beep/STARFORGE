@@ -474,7 +474,7 @@ namespace Starforge
                             if (!Map.InBounds(x, y)) continue;
                             int i = Map.Index(x, y);
                             if (Breaches.Contains(i)) SealBreach(new Int2(x, y));
-                            Atmos.Fire[i] = 0f;
+                            Atmos.Extinguish(i, 150f);
                             Atmos.Plasma[i] *= 0.1f;
                             if (!Atmos.IsBlocked(i) && !Atmos.IsSpace(i))
                             {

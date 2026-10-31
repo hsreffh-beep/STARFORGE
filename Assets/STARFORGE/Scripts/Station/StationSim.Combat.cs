@@ -327,6 +327,7 @@ namespace Starforge
             }
             TickBuckle(c, dt);
             TickOccupant(c, dt);
+            TickMetabolism(c, dt);
             if (c.ParryTimer > 0f) c.ParryTimer -= dt;
             if (c.ParryCooldown > 0f) c.ParryCooldown -= dt;
             if (c.JumpAnim > 0f) c.JumpAnim -= dt;

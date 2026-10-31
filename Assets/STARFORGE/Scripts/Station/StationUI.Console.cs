@@ -147,6 +147,38 @@ namespace Starforge
                 Sim.Give(Sim.Player, Sim.SpawnItem(d, Sim.Player.Position, true));
                 return "В руках: " + d.name;
             });
+            Cmd("reagent", "<реагент> [единиц]", "добавить реагент в ёмкость в руке (или в кровь, если руки пусты)", 0, a =>
+            {
+                if (a.Length == 0) return "!reagent <название> [единиц]";
+                float amt = 10f;
+                int last = a.Length - 1;
+                bool num = float.TryParse(a[last], out amt);
+                if (!num) amt = 10f;
+                ReagentDef rd = Chem.Find(num ? Rest(a, 0).Substring(0, Rest(a, 0).Length - a[last].Length).Trim() : Rest(a, 0));
+                if (rd == null) return "!Нет такого реагента. chems <поиск>";
+                ItemEntity h = Sim.Player.HeldItem;
+                ReagentHolder target = h != null ? StationSim.HolderOf(h) : StationSim.Blood(Sim.Player);
+                if (target == null) return "!В руке не ёмкость.";
+                target.LastReaction = null;
+                float put = target.Add(rd.id, amt, AtmosGrid.T20C);
+                return "+" + put.ToString("0.#") + " ед. " + rd.name + (target.LastReaction != null ? " — " + target.LastReaction : "");
+            });
+            Cmd("chems", "<поиск>", "найти реагенты BM", 0, a =>
+            {
+                string q = Rest(a, 0).ToLowerInvariant();
+                List<string> l = new List<string>();
+                foreach (ReactionDef x in Chem.Reactions)
+                    foreach (ReagentAmount r in x.results)
+                    {
+                        ReagentDef rd = Chem.Get(r.id);
+                        if (rd == null || (q.Length > 0 && !rd.name.ToLowerInvariant().Contains(q))) continue;
+                        List<string> parts = new List<string>();
+                        foreach (ReagentAmount n in x.required) { ReagentDef nd = Chem.Get(n.id); parts.Add(n.amount + " " + (nd != null ? nd.name : n.id)); }
+                        l.Add(rd.name + " ← " + string.Join(" + ", parts.ToArray()) + (x.temp > 0f ? (x.cold ? " (холод " : " (нагрев ") + x.temp + " K)" : ""));
+                        if (l.Count >= 25) break;
+                    }
+                return l.Count == 0 ? "!Ничего." : string.Join("\n", l.ToArray());
+            });
             Cmd("items", "<поиск>", "найти предметы по имени или типу", 0, a =>
             {
                 string q = Rest(a, 0).ToLowerInvariant();
