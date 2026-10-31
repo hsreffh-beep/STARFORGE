@@ -9,7 +9,7 @@ namespace Starforge
     public enum ObjKind
     {
         None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
-        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag
     }
 
     public class Objective
@@ -153,7 +153,11 @@ namespace Starforge
         public int[] WorkPriority;
         public ReagentHolder Chem;           // reagents in the blood
         public float LifeTimer;
-        public float PrevBrute, PrevBurn, PrevTox, PrevKnockdown, FireMsg;   // species damage modifiers           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
+        public float PrevBrute, PrevBurn, PrevTox, PrevKnockdown, FireMsg;   // species damage modifiers
+        public AntagState Antag;             // InteQ traitor (BM antagonists/traitor)
+        public AntagObjective AntagGoal;
+        public bool DiedOnce;
+        public float AttackCooldownAI;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
@@ -281,6 +285,18 @@ namespace Starforge
         public bool HasTool(string tool)
         {
             return FindItem(d => d.tool == tool) != null;
+        }
+
+        /// <summary>Everything carried: hands, worn, backpack, and what is inside carried storages.</summary>
+        public IEnumerable<ItemEntity> AllItems()
+        {
+            List<ItemEntity> l = new List<ItemEntity>();
+            foreach (ItemEntity i in Hands) if (i != null) l.Add(i);
+            foreach (ItemEntity i in Worn.Values) if (i != null) l.Add(i);
+            l.AddRange(Backpack);
+            int n = l.Count;
+            for (int k = 0; k < n; k++) if (l[k].Contents != null) l.AddRange(l[k].Contents);
+            return l;
         }
 
         public ItemEntity FindItem(System.Predicate<ItemDef> pred)

@@ -179,6 +179,23 @@ namespace Starforge
                     }
                 return l.Count == 0 ? "!Ничего." : string.Join("\n", l.ToArray());
             });
+            Cmd("traitor", "[имя|me]", "сделать агентом InteQ (BM traitor): цели и 20 телекристаллов", 1, a =>
+            {
+                CrewMember c = Target(a, 0);
+                if (c == null) return "!Кто?";
+                if (c.Antag != null) return "!" + c.Name + " уже агент.";
+                Sim.MakeTraitor(c);
+                return c.Name + " — агент InteQ: " + string.Join(" ", c.Antag.Objectives.ConvertAll(o => o.Text).ToArray());
+            });
+            Cmd("objectives", "", "задания всех агентов", 0, a =>
+            {
+                List<string> l = new List<string>();
+                foreach (CrewMember c in Sim.Crew)
+                    if (c.Antag != null)
+                        foreach (AntagObjective o in c.Antag.Objectives) l.Add(c.Name + ": " + (o.Done ? "[+] " : "[ ] ") + o.Text);
+                return l.Count == 0 ? "!Агентов нет." : string.Join("\n", l.ToArray());
+            });
+            Cmd("tc", "<число>", "телекристаллы себе", 0, a => { if (Sim.Player.Antag == null) Sim.MakeTraitor(Sim.Player); int n = 20; if (a.Length > 0) int.TryParse(a[0], out n); Sim.Player.Antag.TC += n; return "ТК: " + Sim.Player.Antag.TC; });
             Cmd("items", "<поиск>", "найти предметы по имени или типу", 0, a =>
             {
                 string q = Rest(a, 0).ToLowerInvariant();

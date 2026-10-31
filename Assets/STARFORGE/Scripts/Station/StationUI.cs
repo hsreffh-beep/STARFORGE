@@ -191,6 +191,7 @@ namespace Starforge
             DrawBubbles(sim);
             if (DebugAi) DrawDebugAi();
             if (!MinimalHud) DrawTopBar(sim);
+            DrawInteQButton(sim);
             DrawHotbar(sim);
             DrawChat(sim);
             if (game.CurrentAction != null) DrawAction();
@@ -205,6 +206,7 @@ namespace Starforge
             if (openMachine != null) DrawMachine(openMachine);
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
+            if (ShowInteQ) DrawInteQ(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();

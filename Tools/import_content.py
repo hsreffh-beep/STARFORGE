@@ -300,6 +300,8 @@ def storage_size(p):
     return 0, 0
 
 
+import import_antag   # traitor steal targets and uplink items (BM objective_items, uplink_items)
+EXTRA += sorted(import_antag.ANTAG_ITEMS(db))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):

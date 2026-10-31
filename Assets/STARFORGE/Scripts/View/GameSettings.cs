@@ -147,6 +147,7 @@ namespace Starforge
         public int AiLevel = 1;               // 0 simple, 1 normal, 2 rich (more mischief and socialising)
         public int ShiftMinutes = 0;          // 0 = endless, else the evacuation shuttle is sent after this long
         public bool Threats = true;
+        public int PlayerAntag = 1;           // 0 never, 1 sometimes (20 %), 2 always an InteQ traitor
 
         public static readonly string[] LightNames = { "Выключено", "Плоское", "Мягкие тени", "Трассировка" };
         public static readonly string[] AiNames = { "Простое", "Обычное", "Живое" };
@@ -180,6 +181,7 @@ namespace Starforge
             s.MenuParallax = PlayerPrefs.GetInt("sf.parallax", 1) == 1;
             s.Bloom = PlayerPrefs.GetInt("sf.bloom", 1) == 1;
             s.ScreenShake = PlayerPrefs.GetInt("sf.shake", 1) == 1;
+            s.PlayerAntag = Mathf.Clamp(PlayerPrefs.GetInt("sf.antag", 1), 0, 2);
             s.EventRate = Mathf.Clamp(PlayerPrefs.GetFloat("sf.events", 1f), 0.25f, 3f);
             s.AiLevel = Mathf.Clamp(PlayerPrefs.GetInt("sf.ailevel", 1), 0, 2);
             s.ShiftMinutes = PlayerPrefs.GetInt("sf.shift", 0);
@@ -212,6 +214,7 @@ namespace Starforge
             PlayerPrefs.SetInt("sf.parallax", MenuParallax ? 1 : 0);
             PlayerPrefs.SetInt("sf.bloom", Bloom ? 1 : 0);
             PlayerPrefs.SetInt("sf.shake", ScreenShake ? 1 : 0);
+            PlayerPrefs.SetInt("sf.antag", PlayerAntag);
             PlayerPrefs.SetFloat("sf.events", EventRate);
             PlayerPrefs.SetInt("sf.ailevel", AiLevel);
             PlayerPrefs.SetInt("sf.shift", ShiftMinutes);

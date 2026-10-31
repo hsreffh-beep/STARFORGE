@@ -207,6 +207,7 @@ namespace Starforge
                 return;
             }
             if (c.Order != null) { Objective ord = c.Order; c.Order = null; SetObjective(c, ord, CrewActivity.Order); return; }
+            if (ChooseAntag(c)) return;
 
             StationTask best = null;
             float bs = float.MinValue;
@@ -338,6 +339,9 @@ namespace Starforge
                     return;
                 case ObjKind.GoTo:
                     TickGoTo(c, o, dt);
+                    return;
+                case ObjKind.Antag:
+                    TickAntag(c, o, dt);
                     return;
                 case ObjKind.Wait:
                     c.Velocity = Vector2.zero;

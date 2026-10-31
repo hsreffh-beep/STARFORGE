@@ -80,6 +80,7 @@ namespace Starforge
 
         public void Die(CrewMember c)
         {
+            c.DiedOnce = true;
             if (c.Dead) return;
             StationArea where = Map.AreaAt(c.Cell.x, c.Cell.y);
             int ti = Map.InBounds(c.Cell.x, c.Cell.y) ? Map.Index(c.Cell.x, c.Cell.y) : 0;

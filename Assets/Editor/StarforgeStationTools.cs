@@ -579,6 +579,53 @@ public static class StarforgeStationTools
             sp.Profile.species = was;
             sim.Rejuvenate(sp);
         }
+        // Traitors (BM antagonists/traitor): objectives, uplink, bot behaviour
+        Check(Antags.Steal.Length >= 15 && Antags.Uplink.Length >= 100, "BM traitor data: " + Antags.Steal.Length + " steal targets, " + Antags.Uplink.Length + " uplink items");
+        CrewMember tr = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));
+        CrewMember victim = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != tr && c.Antag == null);
+        if (tr != null && victim != null)
+        {
+            sim.Rejuvenate(tr); sim.Rejuvenate(victim);
+            AntagState st = sim.MakeTraitor(tr);
+            Check(st.Objectives.Count == StationSim.TraitorObjectives + 1 && st.Objectives[st.Objectives.Count - 1].Kind == "escape" && st.TC == 20, "a traitor gets " + StationSim.TraitorObjectives + " objectives + escape and 20 TC");
+            // Steal: the target item lies a few tiles away, nobody else around
+            StealTarget target = Antags.Steal[0];
+            Vector2 lonely = Vector2.zero;
+            foreach (Int2 h in sim.Map.Hallway)
+            {
+                Vector2 hp = new Vector2(h.x + 0.5f, h.y + 0.5f);
+                if (!sim.Crew.Exists(c => c != tr && c != victim && (c.Position - hp).magnitude < 10f) && sim.Map.Passable(h.x + 3, h.y, null)) { lonely = hp; break; }
+            }
+            tr.Position = lonely;
+            victim.Position = lonely + new Vector2(30f, 30f);
+            ItemEntity loot = sim.SpawnItem(sim.Content.Item(target.item), lonely + new Vector2(3f, 0f), true);
+            st.Objectives.Clear();
+            AntagObjective so = sim.MakeObjective(tr, "steal");
+            so.Steal = target;
+            st.Objectives.Add(so);
+            tr.Obj = new Objective();
+            for (int i = 0; i < 600 && sim.HoldsSteal(tr, target) == null; i++) sim.Tick(0.1f);
+            Check(sim.HoldsSteal(tr, target) != null, "a bot traitor goes and steals " + target.name + " (" + (loot.Holder != null ? loot.Holder.FirstName : "lies at " + loot.Pos) + ")");
+            // Assassinate: alone with the victim, armed from the uplink
+            sim.Rejuvenate(victim);
+            victim.Position = tr.Position + new Vector2(2f, 0f);
+            victim.Obj = new Objective { Kind = ObjKind.Wait, Timer = 120f };
+            st.Objectives.Clear();
+            AntagObjective ko = sim.MakeObjective(tr, "assassinate");
+            ko.Target = victim;
+            st.Objectives.Add(ko);
+            tr.Obj = new Objective();
+            for (int i = 0; i < 900 && !victim.Dead; i++) sim.Tick(0.1f);
+            Check(victim.Dead && sim.ObjectiveDone(tr, ko), "a bot traitor kills the target when nobody looks (TC left " + st.TC + ", bought: " + string.Join(", ", st.Bought.ToArray()) + ")");
+            // Uplink purchase
+            UplinkItem cheap = null;
+            foreach (UplinkItem u in Antags.Uplink) if (u.cost <= st.TC && (cheap == null || u.cost < cheap.cost)) cheap = u;
+            int tcBefore = st.TC;
+            string buy = cheap != null ? sim.BuyUplink(tr, cheap) : "nothing affordable";
+            Check(buy == null && st.TC == tcBefore - cheap.cost, "the uplink trades telecrystals for the item (" + (cheap != null ? cheap.name + " for " + cheap.cost : "-") + ")");
+            tr.Antag = null; tr.AntagGoal = null;
+            sim.Rejuvenate(victim);
+        }
         // Command: go to a point, work priorities
         CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");
         if (worker != null)

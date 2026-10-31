@@ -180,6 +180,7 @@ namespace Starforge
                 Sim.AiLevel = Settings.AiLevel;
                 Sim.ShiftMinutes = Settings.ShiftMinutes;
                 Sim.Threats = Settings.Threats;
+                Sim.PlayerAntagMode = Settings.PlayerAntag;
                 Sound.InMenu = false;
                 Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && Sim.Player != null && m.Speaker != Sim.Player.Name) Sound.RadioBeep(); };
                 Sim.SoundAt += (id, pos) => { if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position); };

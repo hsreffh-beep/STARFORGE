@@ -1271,8 +1271,11 @@ namespace Starforge
             int cur = Mathf.Max(0, Array.IndexOf(GameSettings.ShiftChoices, s.ShiftMinutes));
             s.ShiftMinutes = GameSettings.ShiftChoices[Segmented("w.shift", new Rect(c.x, y + 20, w, 30), opts, cur, acc)];
             y += 70;
-            s.Threats = HoloToggle("w.threats", new Rect(c.x, y, w, 28), "Угрозы: метеориты, пожары, поломки, утечки", s.Threats, acc);
-            y += 44;
+            s.Threats = HoloToggle("w.threats", new Rect(c.x, y, w, 28), "Угрозы: метеориты, пожары, поломки, утечки, агенты InteQ", s.Threats, acc);
+            y += 40;
+            Caption(new Rect(c.x, y, w, 18), "ВЫ — АГЕНТ InteQ (предатель BM)");
+            s.PlayerAntag = Segmented("w.antag", new Rect(c.x, y + 20, w, 30), new[] { "НИКОГДА", "ИНОГДА (20%)", "ВСЕГДА" }, s.PlayerAntag, acc);
+            y += 64;
             GUI.Label(new Rect(c.x, y, w, 60), UITheme.Colored("Автосохранение появится вместе с сохранением смены целиком — сейчас между запусками сохраняются персонажи и настройки.", UITheme.Dim), holoSmall);
         }
     }

@@ -46,7 +46,7 @@ namespace Starforge
         int nextId = 1;
         readonly List<Vector2> occupants = new List<Vector2>();
         readonly Stopwatch watch = new Stopwatch();
-        float atmosTimer, slowTimer;
+        float atmosTimer, slowTimer, antagCheck;
 
         class PendingReply { public CrewMember Bot; public string Channel; public Color Color; public string Text; public float Delay; }
         readonly List<PendingReply> pending = new List<PendingReply>();
@@ -222,6 +222,9 @@ namespace Starforge
         public void Tick(float dt)
         {
             Elapsed += dt;
+            if (!antagsRolled && Elapsed > 60f) RollAntags();
+            antagCheck -= dt;
+            if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }
             Clock += dt * ClockScale;
             Measure("Двери", () =>
             {
