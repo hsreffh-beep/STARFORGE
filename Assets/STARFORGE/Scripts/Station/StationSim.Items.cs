@@ -46,6 +46,7 @@ namespace Starforge
             e.Pos = pos;
             e.Amount = Mathf.Max(1, def.stack);
             InitAmmo(e);
+            if (def.volume > 0f) { e.Units = Mathf.Min(def.reagentAmount, def.volume); e.Reagent = e.Units > 0f ? def.reagent ?? "" : ""; }
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             PopulateStorage(e);

@@ -151,7 +151,7 @@ namespace Starforge
             if (e == null) return "Нечего бросать.";
             if (e.Def.anchored) return null;
             Vector2 dir = target - c.Position;
-            float dist = Mathf.Min(6f, dir.magnitude);
+            float dist = Mathf.Min(ThrowRange(e), dir.magnitude);
             dir.Normalize();
             Unhold(c, e);
             Vector2 p = c.Position;
@@ -159,13 +159,18 @@ namespace Starforge
             for (float t = 0.5f; t <= dist; t += 0.25f)
             {
                 Vector2 q = c.Position + dir * t;
-                if (Map.IsSolid(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y))) break;
+                if (Map.IsSolid(Mathf.FloorToInt(q.x), Mathf.FloorToInt(q.y)))
+                {
+                    ThrownInto(e, Cell(q), q, c);
+                    break;
+                }
                 p = q;
                 hit = Crew.Find(o => o != c && !o.Dead && (o.Position - q).magnitude < 0.45f);
                 if (hit != null) break;
             }
             e.Pos = p;
             AddToCell(e);
+            Splash(e, p);
             if (ItemsChanged != null) ItemsChanged(Cell(p));
             Notice(c.FirstName + " бросает " + e.Def.name + (hit != null ? " в " + hit.FirstName + "!" : "."), c);
             if (hit != null && e.Def.force > 0)
@@ -178,6 +183,33 @@ namespace Starforge
                 AfterScuffle(c, hit, e.Def.force > 10 ? 2 : 1);
             }
             return null;
+        }
+
+        /// <summary>How far an item flies: light things across the room, a toolbox a few tiles, a crate barely (BM throw_range by w_class).</summary>
+        public static float ThrowRange(ItemEntity e)
+        {
+            int w = e.Def.wclass;
+            float r = w <= 1 ? 7f : w == 2 ? 6.5f : w == 3 ? 5f : w == 4 ? 3.2f : 2f;
+            if (e.Def.kind == "sheet" || e.Amount > 10) r = Mathf.Min(r, 4f);
+            return r;
+        }
+
+        /// <summary>A thrown item hits something solid: windows, grilles and barricades take its throw force; heavy ones clang off walls.</summary>
+        void ThrownInto(ItemEntity e, Int2 cell, Vector2 at, CrewMember by)
+        {
+            float tf = Mathf.Max(e.Def.throwforce, e.Def.force * 0.6f) + (e.Def.wclass >= 4 ? 6f : 0f);
+            foreach (int k in Map.ObjectsAt(cell.x, cell.y).ToArray())
+            {
+                if (Map.Removed[k] || !Breakable(Map.File.objects[k])) continue;
+                if (tf < 3f) { Sfx("tap", at); return; }
+                float left = Integrity(k) - tf;
+                objIntegrity[k] = left;
+                Sfx(Map.File.objects[k].kind == "window" ? "glasshit" : "grillehit", at);
+                if (objIntegrity[k] <= 0f) Break(k, by);
+                return;
+            }
+            Sfx(tf >= 8f ? "clangsmall" : "tap", at);
+            if (Map.File.turfKind[Map.Index(cell.x, cell.y)] == StationFile.TurfWall && tf >= 12f) DamageWall(cell, tf * 0.3f, by, "blunt", at);
         }
 
         /// <summary>Climbing onto a table or counter (BM: drag yourself onto it), after a short action.</summary>

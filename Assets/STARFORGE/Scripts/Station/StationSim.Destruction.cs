@@ -163,7 +163,8 @@ namespace Starforge
                 if (Map.Removed[k] || !Breakable(Map.File.objects[k])) continue;
                 StationObject o = Map.File.objects[k];
                 if (o.kind == "window" && p.Kind == "laser" && !o.type.Contains("reinforced") && Random01 < 0.5f) continue;   // lasers partly pass glass
-                objIntegrity[k] = Integrity(k) - dmg * (o.kind == "window" ? 1.3f : 1f);
+                float left = Integrity(k) - dmg * (o.kind == "window" ? 1.3f : 1f);
+                objIntegrity[k] = left;
                 Sfx(o.kind == "window" ? "glasshit" : o.kind == "grille" ? "grillehit" : "woodhit", at);
                 if (objIntegrity[k] <= 0f) Break(k, p.Owner);
                 return;

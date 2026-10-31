@@ -169,6 +169,7 @@ namespace Starforge
                     Flush(m);
                     return "Вы смываете мусоропровод.";
                 case "watertank": case "fueltank":
+                    if (held != null && held.Def.volume > 0f) return FillWith(held, m.Cls == "watertank" ? "вода" : "сварочное топливо", m.Center);
                     if (held == null) return m.Cls == "watertank" ? "Бак с водой. Заправьте огнетушитель." : "Бак с топливом. Заправьте сварочный аппарат — не зажжённый!";
                     if (m.Cls == "fueltank" && held.Def.tool == "welder" && held.On)
                     {
@@ -187,6 +188,7 @@ namespace Starforge
                     Sfx(m.On ? "hiss" : "button", m.Center);
                     return m.On ? "Вода пошла: кровь и грязь смываются." : "Душ выключен.";
                 case "sink":
+                    if (held != null && held.Def.volume > 0f) return FillWith(held, "вода", m.Center);
                     if (held != null && held.Def.type.StartsWith("/obj/item/extinguisher")) { held.Charge = 1000f; Sfx("hiss", m.Center); return "Огнетушитель заправлен водой."; }
                     c.BloodyHands = false;
                     ItemEntity gl;

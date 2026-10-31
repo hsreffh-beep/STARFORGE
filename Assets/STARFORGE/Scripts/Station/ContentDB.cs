@@ -29,6 +29,8 @@ namespace Starforge
         public int throwforce;
         public bool sharp;            // cuts: wounds bleed
         public int[] armor = new int[3];   // melee, bullet, laser (percent)
+        public float volume, transfer, reagentAmount;   // BM reagent containers: capacity, units per sip or pour, what is inside at start
+        public string reagent = "";
         public float slowdown;
         public string verb = "";      // BM attack_verb, in Russian
         public int storage;           // slots of a storage item

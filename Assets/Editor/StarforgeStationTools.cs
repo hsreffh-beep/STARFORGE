@@ -486,6 +486,29 @@ public static class StarforgeStationTools
             for (int i = 0; i < 20; i++) sim.MovePlayer(Vector2.down, 0.05f, null);
             Check(up && p.Cell.y < tc.y && p.Position.y < tc.y - 0.35f, "climb on a table and walk off it again (y " + p.Position.y.ToString("0.00") + ")");
         }
+        // Reagent containers: own capacity and portion
+        ItemDef beakerDef = ContentDB.Instance.Items.Find(d => d.type == "/obj/item/reagent_containers/glass/beaker");
+        ItemDef beerDef = ContentDB.Instance.Items.Find(d => d.type == "/obj/item/reagent_containers/food/drinks/beer");
+        ItemDef mugDef = ContentDB.Instance.Items.Find(d => d.type == "/obj/item/reagent_containers/food/drinks/mug/tea");
+        Check(beakerDef != null && beakerDef.volume == 60f && beakerDef.transfer == 10f, "beaker: 60 units, poured by 10 (BM)");
+        if (beerDef != null && mugDef != null && beakerDef != null)
+        {
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+            ItemEntity beer = sim.SpawnItem(beerDef, p.Position, false);
+            Check(beer.Units == 30f && beerDef.volume == 50f, "a can of beer holds 30 of 50 units");
+            sim.Give(p, beer);
+            p.ActiveHand = System.Array.IndexOf(p.Hands, beer);
+            sim.Consume(p, beer);
+            Check(beer.Units == 25f && sim.Items.Contains(beer), "a sip takes 5 units, the can stays");
+            ItemEntity beaker = sim.SpawnItem(beakerDef, p.Position, false);
+            sim.FillWith(beaker, "water", p.Position);
+            Check(beaker.Units == 60f, "a beaker fills to 60 at a sink");
+            ItemEntity mug = sim.SpawnItem(mugDef, p.Position, false);
+            mug.Units = 0f;
+            sim.Pour(p, beaker, mug);
+            Check(beaker.Units == 50f && mug.Units == 10f, "pouring moves one portion (10) from the beaker into the mug");
+            Check(StationSim.ThrowRange(mug) > StationSim.ThrowRange(sim.SpawnItem("/obj/item/storage/toolbox/mechanical", p.Position)), "a mug flies further than a toolbox");
+        }
         // Console
         StationUI ui = UnityEngine.Object.FindObjectOfType<StationUI>();
         if (ui != null) Check(ui.RunCommand("heal me") != null && p.Damage == 0f, "console: heal me");

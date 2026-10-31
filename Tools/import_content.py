@@ -41,6 +41,37 @@ def caliber_of(t):
     return ""
 
 
+REAGENT_RU = {
+    "water": "вода", "beer": "пиво", "coffee": "кофе", "tea": "чай", "milk": "молоко", "cola": "кола", "vodka": "водка",
+    "whiskey": "виски", "wine": "вино", "rum": "ром", "gin": "джин", "tequila": "текила", "orangejuice": "апельсиновый сок",
+    "tomatojuice": "томатный сок", "limejuice": "лаймовый сок", "lemonjuice": "лимонный сок", "applejuice": "яблочный сок",
+    "ice": "лёд", "sugar": "сахар", "sodiumchloride": "соль", "blackpepper": "перец", "enzyme": "фермент", "soymilk": "соевое молоко",
+    "space_up": "Space-Up", "spacemountainwind": "Space Mountain Wind", "dr_gibb": "Dr. Gibb", "lemon_lime": "лимонад",
+    "hot_coco": "какао", "ethanol": "этанол", "kahlua": "кофейный ликёр", "cognac": "коньяк", "absinthe": "абсент",
+    "ale": "эль", "sake": "саке", "nothing": "ничего", "cooking_oil": "масло", "ketchup": "кетчуп", "mayonnaise": "майонез",
+    "capsaicin": "капсаицин", "frostoil": "морозное масло", "flour": "мука", "rice": "рис", "bicaridine": "бикаридин",
+    "kelotane": "келотан", "antitoxin": "антитоксин", "epinephrine": "эпинефрин", "salglu_solution": "физраствор",
+    "silver_sulfadiazine": "сульфадиазин серебра", "styptic_powder": "кровоостанавливающий порошок", "charcoal": "активированный уголь",
+    "morphine": "морфин", "fuel": "сварочное топливо", "blood": "кровь", "space_cleaner": "очиститель", "lube": "смазка",
+}
+
+
+def reagent_info(t):
+    """(volume, units per sip or transfer, starting reagent name, starting units) of a BM reagent container."""
+    if not t.startswith("/obj/item/reagent_containers"):
+        return 0, 0, "", 0
+    vol = num(t, "volume", 0)
+    tr = num(t, "amount_per_transfer_from_this", 5)
+    raw = db.var(t, "list_reagents") or ""
+    name, total = "", 0.0
+    for path, amount in re.findall(r"(/datum/reagent[\w/]*)\s*=\s*([\d.]+)", raw):
+        total += float(amount)
+        if not name:
+            key = path.rsplit("/", 1)[-1]
+            name = REAGENT_RU.get(key) or (S(db.var(path, "name")) or key).lower()
+    return float(vol or 0), float(tr or 5), name, min(total, float(vol or total))
+
+
 def ammo_info(t):
     """(caliber, capacity, magazine type, internal) for guns, magazines, boxes and loose casings."""
     if t.startswith("/obj/item/gun/ballistic"):
@@ -478,7 +509,8 @@ for t in types:
                   "verb": verb_of(t),
                   "storage": storage_size(t)[0], "storageClass": storage_size(t)[1],
                   "contents": storage_contents(t) if t.startswith("/obj/item/storage") else [],
-                  "wornAlt": worn_rolled(t, slot)})
+                  "wornAlt": worn_rolled(t, slot),
+                  "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3]})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

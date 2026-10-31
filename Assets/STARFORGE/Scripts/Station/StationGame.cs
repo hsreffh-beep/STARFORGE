@@ -488,6 +488,8 @@ namespace Starforge
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
             if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && p.HeldItem == null) { ClickItem(items[0]); return; }
+            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && items[0].Def.volume > 0f && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
@@ -870,6 +872,7 @@ namespace Starforge
             string used = Sim.UseInHand(p, h, out openStorage);
             if (openStorage) { UI.OpenStorage(h); return; }
             if (used != null) { UI.Toast(used); return; }
+            if (h.Def.volume > 0f && h.Def.type.Contains("/glass/")) { UI.Toast(Sim.Consume(p, h)); return; }
             switch (h.Def.kind)
             {
                 case "food": case "drink":

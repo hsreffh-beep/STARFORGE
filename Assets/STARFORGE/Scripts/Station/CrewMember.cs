@@ -48,6 +48,8 @@ namespace Starforge
         public bool Rolled;         // jumpsuit rolled down
         public bool Bloody;         // clothes get blood on them
         public ItemEntity InItem;   // inside a toolbox, box, belt...
+        public float Units;         // reagent containers: units inside (Def.volume is the capacity)
+        public string Reagent = ""; // what they are
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();
         public AccessSet Access;    // ID cards: the access written on the card
         public string Registered;   // ID cards: owner name and assignment

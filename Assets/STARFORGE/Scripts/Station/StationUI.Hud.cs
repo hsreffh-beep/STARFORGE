@@ -98,6 +98,8 @@ namespace Starforge
                     ItemEntity hi = me.Hands[h];
                     if (hi != null && (StationSim.IsBallistic(hi) || hi.Def.kind == "ammo"))
                         GUI.Label(new Rect(r.x, r.yMax - 15, r.width - 3, 14), UITheme.Colored(StationSim.IsBallistic(hi) && !hi.Def.internalMag && !hi.HasMag ? "—" : hi.Rounds.ToString(), hi.Rounds > 0 ? UITheme.Amber : UITheme.Red), theme.Right);
+                    else if (hi != null && hi.Def.volume > 0f)
+                        GUI.Label(new Rect(r.x, r.yMax - 15, r.width - 3, 14), UITheme.Colored(Mathf.RoundToInt(hi.Units) + "/" + Mathf.RoundToInt(hi.Def.volume), hi.Units > 0f ? UITheme.Teal : UITheme.Dim), theme.Right);
                     else if (hi != null && hi.Amount > 1)
                         GUI.Label(new Rect(r.x, r.yMax - 15, r.width - 3, 14), UITheme.Colored(hi.Amount.ToString(), UITheme.Text), theme.Right);
                     if (h == me.ActiveHand) theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Teal);

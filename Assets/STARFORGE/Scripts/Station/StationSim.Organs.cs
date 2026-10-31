@@ -225,8 +225,25 @@ namespace Starforge
                 Destroy(e);
                 return "Вы поели.";
             }
-            if (e.Def.kind != "drink") return null;
+            if (e.Def.kind != "drink" && !(e.Def.volume > 0f && e.Def.type.Contains("/glass/"))) return null;
             float alc = AlcoholOf(e.Def);
+            if (e.Def.volume > 0f)
+            {
+                // A sip is the container's transfer amount (BM amount_per_transfer_from_this); refilled with
+                // something else, it no longer holds what the label says.
+                if (e.Units <= 0.01f) return e.Def.name + ": пусто.";
+                bool original = e.Reagent == e.Def.reagent && e.Def.reagentAmount > 0f;
+                float sip = Mathf.Min(Mathf.Max(5f, e.Def.transfer), e.Units);
+                e.Units -= sip;
+                if (e.Units <= 0.01f) { e.Units = 0f; e.Reagent = ""; }
+                alc = original ? alc * sip / Mathf.Max(10f, e.Def.reagentAmount) : 0f;
+                c.Thirst = Mathf.Max(0f, c.Thirst - sip * 1.5f);
+                c.Alcohol += alc;
+                c.MoodBonus += alc > 0f ? 1f : 0.5f;
+                Sfx("drink", c.Position);
+                if (e.Units <= 0f) return "Вы допиваете " + e.Def.name + ".";
+                return c.Alcohol > 90f ? "Комната плывёт перед глазами…" : c.Alcohol > 50f ? "Вы заметно пьяны." : null;
+            }
             c.Thirst = Mathf.Max(0f, c.Thirst - 35f);
             c.Alcohol += alc;
             c.MoodBonus += alc > 0f ? 4f : 2f;
