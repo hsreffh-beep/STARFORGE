@@ -119,14 +119,12 @@ def frame(icon, state, d=0):
 
 
 # ------------------------------------------------------------------ NSFW filter
-NSFW = re.compile(r'(genital|arous|lewd|vore|breast|penis|vagina|testic|womb|cum|sex|fetish|pregnan|nympho|bondage|milk|lactat|'
-                  r'masoch|sadis|exhibit|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|crotch|nude|nsfw|erp|'
-                  r'генитал|секс|эрот|возбужд|оргазм|беремен|бондаж|лактац|груд|член|вагин|фетиш|нимфо|мастурб|похот|'
-                  r'изнасил|игрушк|пояс верности|нудист|сосок|сиськ|попа|задниц|интим)', re.I)
-
-
-EXCLUDED_IDS = {"asiat", "ukraine", "bluemoon_devourer", "incubus", "succubus", "estrous_detection", "sensitive_to_pheramones",
-                "nudist", "well_trained", "dominant_aura", "hydra"}
+# Short stems are matched as whole words: "cum" inside "documents", "erp" inside "interpreter", "milk" in a milk carton,
+# "член" in "членов экипажа" or "грудь" on armour are not adult content.
+NSFW = re.compile(r'(genital|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|femcum|cumshot|cumming|milker|milking|\bsex|fetish|pregnan|nympho|bondage|'
+                  r'breast milk|lactat|masoch|sadis|exhibitionis|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|'
+                  r'crotch|\bnude|nsfw|\berp\b|генитал|секс|эрот|возбужд|оргазм|беремен|бондаж|лактац|\bчлен\b|вагин|фетиш|'
+                  r'нимфо|мастурб|похот|изнасил|секс-игрушк|пояс верности|нудист|сосок|сиськ|\bпопа\b|задниц|интим)', re.I)
 
 
 def sfw(*texts):
@@ -285,6 +283,8 @@ def storage_contents(p):
 
 def storage_size(p):
     """Slots and the largest item class (BM storage component defaults per family)."""
+    if p.startswith(("/obj/item/folder", "/obj/item/clipboard")):
+        return 10, 1   # BM folders and clipboards hold papers and photos
     if p.startswith("/obj/item/storage/backpack"):
         return 21, 3
     if p.startswith("/obj/item/storage/toolbox"):
@@ -310,6 +310,8 @@ import import_botany   # hydroponics: seeds, what they grow, the botanist's tool
 EXTRA += sorted(import_botany.EXTRA_ITEMS(db))
 import import_mining   # mining: ores and their sheets, picks and drills, scanners, the mining vendor prizes
 EXTRA += sorted(import_mining.EXTRA_ITEMS(db, ROOT))
+import import_paperwork   # paperwork: paper, pens, stamps, folders, clipboards, toner
+EXTRA += sorted(import_paperwork.EXTRA_ITEMS(db))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -531,7 +533,8 @@ for t in types:
                   "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3],
                   "reagents": reagent_contents(t),
                   "bite": float(num(t, "bitesize", 2) or 2) if kind == "food" else 0.0,
-                  "trash": (db.var(t, "trash") or "").strip() if kind == "food" and (db.var(t, "trash") or "").strip().startswith("/obj/item") else ""})
+                  "trash": (db.var(t, "trash") or "").strip() if kind == "food" and (db.var(t, "trash") or "").strip().startswith("/obj/item") else "",
+                  "text": import_paperwork.paper_text(db, t), "ink": import_paperwork.ink(db, t), "stampMark": import_paperwork.stamp_mark(db, t)})
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

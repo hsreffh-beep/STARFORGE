@@ -322,6 +322,11 @@
    "count": 5
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/store/bread/tofu",
+   "slice": "/obj/item/reagent_containers/food/snacks/breadslice/tofu",
+   "count": 5
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/store/bread/xenomeat",
    "slice": "/obj/item/reagent_containers/food/snacks/breadslice/xenomeat",
    "count": 5
@@ -3280,6 +3285,26 @@
    "time": 15
   },
   {
+   "id": "choco",
+   "name": "Chocolate Donut",
+   "category": "Пончики",
+   "result": "/obj/item/reagent_containers/food/snacks/donut/choco",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/chocolatebar",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/donut/plain",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 15
+  },
+  {
    "id": "glaze",
    "name": "glaze donut",
    "category": "Пончики",
@@ -3422,6 +3447,26 @@
      "amount": 3.0
     }
    ],
+   "tools": [],
+   "catalysts": [],
+   "time": 15
+  },
+  {
+   "id": "choco",
+   "name": "Chocolate Jelly Donut",
+   "category": "Пончики",
+   "result": "/obj/item/reagent_containers/food/snacks/donut/jelly/choco",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/chocolatebar",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/donut/jelly/plain",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
    "tools": [],
    "catalysts": [],
    "time": 15
@@ -4013,6 +4058,47 @@
     }
    ],
    "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
+   "id": "facehuggerjambalayapot",
+   "name": "Facehugger jambalaya",
+   "category": "Супы",
+   "result": "/obj/item/reagent_containers/food/snacks/soup/facehuggerpot",
+   "items": [
+    {
+     "type": "/obj/item/organ/heart",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/clothing/mask/facehugger",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/egg",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/bluespace",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/consumable/ethanol/booger",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/consumable/blackpepper",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/toxin/acid",
+     "amount": 5.0
+    }
+   ],
    "tools": [],
    "catalysts": [],
    "time": 5
@@ -5354,6 +5440,31 @@
    "tools": [],
    "catalysts": [],
    "time": 40
+  },
+  {
+   "id": "mammi",
+   "name": "Mammi",
+   "category": "Выпечка",
+   "result": "/obj/item/reagent_containers/food/snacks/soup/mammi",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/store/bread/plain",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/chocolatebar",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/milk",
+     "amount": 5.0
+    }
+   ],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
   },
   {
    "id": "margheritapizza",
@@ -8695,6 +8806,30 @@
    "time": 5
   },
   {
+   "id": "tofubread",
+   "name": "Tofu bread",
+   "category": "Хлеб",
+   "result": "/obj/item/reagent_containers/food/snacks/store/bread/tofu",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/store/bread/plain",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/tofu",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/cheesewedge",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
    "id": "tofuburger",
    "name": "Tofu burger",
    "category": "Бургеры",
@@ -10632,6 +10767,19 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/donut/choco",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/hot_coco",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/sprinkles",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/donut/glaze",
    "reagents": [
     {
@@ -10713,6 +10861,23 @@
    "reagents": [
     {
      "id": "/datum/reagent/consumable/caramel",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/sprinkles",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donut/jelly/choco",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/hot_coco",
      "amount": 3.0
     },
     {
@@ -12873,6 +13038,19 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/soup/facehuggerpot",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/soup/hotchili",
    "reagents": [
     {
@@ -12886,6 +13064,19 @@
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
      "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/soup/mammi",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
     }
    ]
   },
@@ -13229,6 +13420,19 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/store/bread/spidermeat",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 10.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/store/bread/tofu",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",

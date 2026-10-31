@@ -1494,6 +1494,32 @@
    "sprite": "plant_cocoapod"
   },
   {
+   "type": "/obj/item/seeds/coconut",
+   "plantname": "Coconut Palm Tree",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coconut",
+   "lifespan": 50,
+   "endurance": 30,
+   "maturation": 6,
+   "production": 6,
+   "yield": 3,
+   "potency": 35,
+   "growthstages": 6,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/coconutmilk",
+     "amount": 0.3
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "repeated_harvest"
+   ],
+   "sprite": "plant_coconut"
+  },
+  {
    "type": "/obj/item/seeds/coffee",
    "plantname": "Coffee Arabica Bush",
    "product": "/obj/item/reagent_containers/food/snacks/grown/coffee",
@@ -1750,6 +1776,37 @@
     "repeated_harvest"
    ],
    "sprite": "plant_lime"
+  },
+  {
+   "type": "/obj/item/seeds/galaxythistle",
+   "plantname": "Galaxythistle",
+   "product": "/obj/item/reagent_containers/food/snacks/grown/galaxythistle",
+   "lifespan": 70,
+   "endurance": 40,
+   "maturation": 3,
+   "production": 2,
+   "yield": 2,
+   "potency": 25,
+   "growthstages": 3,
+   "instability": 5,
+   "weed_rate": 1,
+   "weed_chance": 5,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 0.05
+    },
+    {
+     "id": "/datum/reagent/medicine/silibinin",
+     "amount": 0.1
+    }
+   ],
+   "mutates": [],
+   "traits": [
+    "weed_hardy",
+    "invasive"
+   ],
+   "sprite": "plant_galaxythistle"
   },
   {
    "type": "/obj/item/seeds/garlic",
@@ -4709,6 +4766,10 @@
    "seed": "/obj/item/seeds/cocoapod"
   },
   {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/coconut",
+   "seed": "/obj/item/seeds/coconut"
+  },
+  {
    "product": "/obj/item/reagent_containers/food/snacks/grown/coffee",
    "seed": "/obj/item/seeds/coffee"
   },
@@ -4727,6 +4788,10 @@
   {
    "product": "/obj/item/reagent_containers/food/snacks/grown/firelemon",
    "seed": "/obj/item/seeds/firelemon"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/galaxythistle",
+   "seed": "/obj/item/seeds/galaxythistle"
   },
   {
    "product": "/obj/item/reagent_containers/food/snacks/grown/garlic",

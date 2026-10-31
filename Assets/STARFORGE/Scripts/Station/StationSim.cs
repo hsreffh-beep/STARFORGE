@@ -251,7 +251,7 @@ namespace Starforge
             slowTimer += dt;
             bool slow = slowTimer >= 0.5f;
             if (slow) slowTimer = 0f;
-            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); });
+            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); TickPaperwork(); });
             if (slow) Measure("Энергия", () => TickPower(0.5f));
             Measure("ИИ", () =>
             {

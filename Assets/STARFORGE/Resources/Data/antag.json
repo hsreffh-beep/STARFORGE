@@ -43,6 +43,14 @@
    ]
   },
   {
+   "id": "documents",
+   "name": "Секретные Документы",
+   "item": "/obj/item/documents",
+   "alt": [],
+   "difficulty": 5.0,
+   "exclude": []
+  },
+  {
    "id": "functionalai",
    "name": "функциональный Искусственный Интеллект",
    "item": "/obj/item/aicard",
@@ -195,6 +203,18 @@
     "Research Director",
     "Scientist",
     "Roboticist"
+   ]
+  },
+  {
+   "id": "stamp",
+   "name": "печать представителя Корпорации",
+   "item": "/obj/item/stamp/ntr",
+   "alt": [
+    "/obj/item/stamp/syndicate"
+   ],
+   "difficulty": 2.0,
+   "exclude": [
+    "NanoTrasen Representative"
    ]
   },
   {
@@ -1081,6 +1101,16 @@
    "stock": -1
   },
   {
+   "id": "tc_rod",
+   "name": "Telecrystal Fuel Rod",
+   "desc": "",
+   "item": "/obj/item/fuel_rod/material/telecrystal",
+   "cost": 7,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "thermal",
    "name": "Thermal Imaging Glasses",
    "desc": "",
@@ -1910,6 +1940,16 @@
    "stock": -1
   },
   {
+   "id": "fingerprinter",
+   "name": "Finger printer",
+   "desc": "A tool which allows you to scan and plant fingerprints.",
+   "item": "/obj/item/device/fingerprinter",
+   "cost": 5,
+   "category": "Скрытность",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "jammer",
    "name": "Radio Jammer",
    "desc": "This device will disrupt any nearby outgoing radio communication when activated. Does not affect binary chat.",
@@ -1954,6 +1994,26 @@
    "name": "CQC Manual",
    "desc": "A manual that teaches a single user tactical Close-Quarters Combat before self-destructing.",
    "item": "/obj/item/book/granter/martial/cqc",
+   "cost": 12,
+   "category": "Скрытное оружие",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "crossbow",
+   "name": "Miniature Energy Crossbow",
+   "desc": "",
+   "item": "/obj/item/gun/energy/kinetic_accelerator/crossbow",
+   "cost": 12,
+   "category": "Скрытное оружие",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "candy",
+   "name": "Candy Corn Crossbow",
+   "desc": "A standard miniature energy crossbow that uses a hard-light projector to transform bolts into candy corn. Happy Halloween!",
+   "item": "/obj/item/gun/energy/kinetic_accelerator/crossbow/halloween",
    "cost": 12,
    "category": "Скрытное оружие",
    "roles": [],

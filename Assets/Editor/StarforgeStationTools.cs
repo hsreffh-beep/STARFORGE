@@ -778,6 +778,63 @@ public static class StarforgeStationTools
             sim.Rejuvenate(p);
             sim.Destroy(veKey);
         }
+        // Paperwork (BM paper.dm, pen colour, stamps, paperbin, fax send/receive, photocopier toner and blanks.json)
+        {
+            ItemDef pwRedPen = sim.Content.Item("/obj/item/pen/red"), pwCap = sim.Content.Item("/obj/item/stamp/captain"), pwFolder = sim.Content.Item("/obj/item/folder/blue");
+            Check(Blanks.All.Length >= 20 && pwRedPen != null && pwRedPen.ink == "red" && pwCap != null && pwCap.stampMark == "stamp-cap" && pwFolder != null && pwFolder.storage == 10,
+                  "BM paperwork data: " + Blanks.All.Length + " blank forms, the red pen writes red, the captain's stamp leaves stamp-cap, a folder holds 10 sheets");
+            sim.Rejuvenate(p);
+            foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);
+            ItemEntity pwBin = sim.SpawnItem(sim.Content.Item("/obj/item/paper_bin"), p.Position, true);
+            string pwTake = sim.TakePaper(p, pwBin);
+            ItemEntity pwSheet = p.HeldItem;
+            Check(pwSheet != null && StationSim.IsPaper(pwSheet.Def) && pwBin.Papers == 29, "a paper bin gives a sheet (30 → " + pwBin.Papers + "): " + pwTake);
+            ItemEntity pwPen = sim.SpawnItem(pwRedPen, p.Position, true);
+            sim.Give(p, pwPen);
+            sim.WritePaper(p, pwSheet, pwPen, "Запрос на доступ в отсек РНД.");
+            string pwLong = new string('a', 6000);
+            sim.WritePaper(p, pwSheet, pwPen, pwLong);
+            string pwText = StationSim.PaperText(pwSheet);
+            ItemEntity pwStamp = sim.SpawnItem(pwCap, p.Position, true);
+            sim.StampPaper(p, pwSheet, pwStamp);
+            Check(pwText.Contains("Запрос на доступ") && pwText.Contains("#b3261e") && pwText.Length <= StationSim.MaxPaperLength + 40 && pwSheet.Stamps != null && pwSheet.Stamps.Contains("stamp-cap"),
+                  "writing in red ink, capped at MAX_PAPER_LENGTH (" + pwText.Length + " chars with markup), and the captain's stamp on it");
+            sim.Destroy(pwPen); sim.Destroy(pwStamp);
+            // fax to another department, and to Central Command
+            List<KeyValuePair<int, string>> pwFaxes = sim.Faxes();
+            Check(pwFaxes.Count >= 2, "fax machines on the station: " + pwFaxes.Count);
+            if (pwFaxes.Count >= 2)
+            {
+                StationObject pwTo = sim.Map.File.objects[pwFaxes[1].Key];
+                string pwSent = sim.SendFax(p, pwSheet, pwFaxes[0].Key, pwFaxes[1].Key);
+                Check(pwSheet.Holder == null && sim.Items.Contains(pwSheet) && (pwSheet.Pos - new Vector2(pwTo.x + 0.5f, pwTo.y + 0.5f)).magnitude < 1f && pwSheet.Stamps.Contains("stamp-cap"),
+                      "the sheet itself leaves the hand and comes out of the other fax, stamp and all (" + pwSent + ")");
+                ItemEntity pwReq = sim.SpawnItem(sim.Content.Item("/obj/item/paper"), p.Position, true);
+                sim.Give(p, pwReq);
+                int pwSheets0 = sim.Items.FindAll(e => StationSim.IsPaper(e.Def)).Count;
+                sim.SendFax(p, pwReq, pwFaxes[0].Key, -1);
+                for (int i = 0; i < 100; i++) sim.Tick(0.5f);
+                StationObject pwFrom = sim.Map.File.objects[pwFaxes[0].Key];
+                ItemEntity pwReply = sim.Items.Find(e => StationSim.IsPaper(e.Def) && e.Stamps != null && e.Stamps.Contains("stamp-centcom") && (e.Pos - new Vector2(pwFrom.x + 0.5f, pwFrom.y + 0.5f)).magnitude < 1f);
+                Check(pwReply != null && !sim.Items.Contains(pwReq), "Central Command answers a fax with a stamped reply at the sender's fax");
+            }
+            // the photocopier: a copy keeps words and stamps, uses 0.125 toner and a sheet; blank forms; an empty cartridge stops it
+            int pwCopier = -1;
+            for (int k = 0; k < sim.Map.File.objects.Length && pwCopier < 0; k++) if (sim.Map.File.objects[k].type != null && sim.Map.File.objects[k].type.StartsWith("/obj/machinery/photocopier")) pwCopier = k;
+            ItemEntity pwOrig = sim.SpawnItem(sim.Content.Item("/obj/item/paper"), p.Position, true);
+            pwOrig.Text = "Приказ №1"; pwOrig.Stamps = new List<string> { "stamp-ok" };
+            string pwCopy = sim.CopyPaper(p, pwOrig, pwCopier);
+            StationObject pwCo = sim.Map.File.objects[pwCopier];
+            ItemEntity pwDup = sim.Items.Find(e => e != pwOrig && StationSim.IsPaper(e.Def) && StationSim.PaperText(e) == "Приказ №1" && e.Stamps != null && e.Stamps.Contains("stamp-ok"));
+            string pwBlank = sim.PrintBlank(p, Blanks.All[0], pwCopier);
+            bool pwBlankOut = sim.Items.Exists(e => StationSim.IsPaper(e.Def) && StationSim.PaperText(e).StartsWith(Blanks.All[0].code) && (e.Pos - new Vector2(pwCo.x + 0.5f, pwCo.y + 0.5f)).magnitude < 1f);
+            float pwToner = sim.CopierToner(pwCopier);
+            int pwPaper = sim.CopierSheets(pwCopier);
+            for (int i = 0; i < 40; i++) sim.CopyPaper(p, pwOrig, pwCopier);
+            string pwEmpty = sim.CopyPaper(p, pwOrig, pwCopier);
+            Check(pwDup != null && pwBlankOut && Mathf.Abs(pwToner - 4.75f) < 0.001f && pwPaper == 28 && pwEmpty.Contains("кончил"),
+                  "the photocopier copies words and stamps, prints the blank " + Blanks.All[0].code + ", 0.125 toner and one sheet a page (" + pwCopy + " / " + pwBlank + " / " + pwEmpty + ")");
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");
@@ -1028,7 +1085,8 @@ public static class StarforgeStationTools
         Check(sim.Creatures.Exists(c => c.Kind == "slime" && c.Colour == "grey"), "grey slimes in the xenobiology pens (" + sim.Creatures.Count + " creatures)");
         Check(StationSim.ColourDef("grey") != null && StationSim.ColourDef("grey").mutations.Length == 4 && StationSim.SlimeReactionCount > 30, "BM mutation table and " + StationSim.SlimeReactionCount + " extract reactions");
         {
-            Vector2 pen = p.Position;
+            Vector2 pen = new Vector2(sim.Map.File.thunderhome.x + 8.5f, sim.Map.File.thunderhome.y + 9.5f);   // an open room with nobody else in it
+            p.Position = pen + new Vector2(-3f, 0f);
             Creature baby = sim.SpawnCreature("slime", pen, "grey");
             baby.Nutrition = 1000f;
             for (int i = 0; i < 400 && !baby.Adult; i++) { baby.Nutrition = Mathf.Max(baby.Nutrition, 990f); sim.Tick(0.5f); }

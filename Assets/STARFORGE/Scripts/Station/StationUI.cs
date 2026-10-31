@@ -41,7 +41,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || paperTyping || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI
@@ -210,6 +210,7 @@ namespace Starforge
             if (ShowInteQ) DrawInteQ(sim);
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
+            DrawPaperwork(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();

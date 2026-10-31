@@ -492,6 +492,7 @@ namespace Starforge
             if (left && ClickXenoMachine(cell)) return;
             if (left && ClickKitchenObject(cell)) return;
             if (left && ClickMiningObject(cell)) return;
+            if (left && ClickPaperworkObject(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -503,6 +504,9 @@ namespace Starforge
             {
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
             }
+            // A pen or a stamp on a sheet: read and write it, stamp it.
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsPaper(items[0].Def) && (StationSim.IsPen(p.HeldItem.Def) || StationSim.IsStamp(p.HeldItem.Def)) && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            { UI.OpenPaper(items[0]); return; }
             // A knife or a rolling pin on food (BM snacks attackby: slice on a table, roll the dough out).
             if (items.Count > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
             {
@@ -680,6 +684,24 @@ namespace Starforge
             return false;
         }
 
+        /// <summary>Fax machines and photocopiers (BM paperwork machinery on the map).</summary>
+        bool ClickPaperworkObject(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            foreach (int k in Sim.TouchableObjects(cell))
+            {
+                string t = Sim.Map.File.objects[k].type;
+                bool fax = t.StartsWith("/obj/machinery/fax"), copier = t.StartsWith("/obj/machinery/photocopier");
+                if (!fax && !copier) continue;
+                if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                ItemEntity h = p.HeldItem;
+                if (copier && h != null && h.Def.type.StartsWith("/obj/item/toner")) { UI.Toast(Sim.RefillToner(p, h, k)); return true; }
+                if (fax) UI.ShowFax = k; else UI.ShowCopier = k;
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>The ore redemption machine, the mining vendor and the mining shuttle consoles (BM mining machinery on the map).</summary>
         bool ClickMiningObject(Int2 cell)
         {
@@ -778,6 +800,8 @@ namespace Starforge
                 if (p.BodySprite == null && (e.Pos - p.Position).magnitude <= 1.6f) StartAction("Забираетесь в «Рипли»", 2f, () => { Sim.EnterMech(p, e); UI.Toast("Вы в мехе. Z — выйти, ЛКМ по предмету — зажим, Q — выгрузить."); });
                 return;
             }
+            if (StationSim.IsPaperBin(e.Def) && p.HeldItem == null && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f) { UI.Toast(Sim.TakePaper(p, e)); return; }   // BM paper_bin attack_hand
+            if (StationSim.IsPaper(e.Def) && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f && Input.GetKey(KeyCode.LeftAlt)) { UI.OpenPaper(e); return; }
             string r = Sim.PickUpActive(p, e);
             if (r != null) UI.Toast(r); else Sound.Click();
         }
@@ -1017,6 +1041,8 @@ namespace Starforge
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def)) { UI.OpenCraft(h); return; }
+            if (StationSim.IsPaper(h.Def)) { UI.OpenPaper(h); return; }
+            if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }
             bool openStorage;
             string used = Sim.UseInHand(p, h, out openStorage);
             if (openStorage) { UI.OpenStorage(h); return; }

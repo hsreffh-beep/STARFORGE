@@ -34,6 +34,9 @@ namespace Starforge
         public ReagentAmount[] reagents = new ReagentAmount[0];   // BM list_reagents
         public float bite;            // food: units per bite (BM bitesize)
         public string trash = "";     // food: what is left after the last bite (plate, wrapper, stick)
+        public string text = "";      // pre-written paper (BM default_raw_text, plain lines)
+        public string ink = "";       // pens: the colour they write in
+        public string stampMark = ""; // rubber stamps: the mark they leave (on_paper_icon_state)
         public float slowdown;
         public string verb = "";      // BM attack_verb, in Russian
         public int storage;           // slots of a storage item

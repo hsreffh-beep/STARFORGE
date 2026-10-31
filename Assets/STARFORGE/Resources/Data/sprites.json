@@ -3673,6 +3673,270 @@
    "source": "BlueMoon icons/mob/monkey.dmi"
   },
   {
+   "name": "veh_atv",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowmobile",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowcurity",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_bicycle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_pussywagon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_scooter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_hoverboard_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_secway",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_overlay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_motorized",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "stamp_qm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_law",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_cap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_hop",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_ce",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_hos",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_rd",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_clown",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_mime",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_chap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_cmo",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_deny",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_ok",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_centcom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_syndicate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_com",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_warden",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_security",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_ntr",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_machine",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
    "name": "plant_aloe",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -3905,6 +4169,14 @@
    "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
   },
   {
+   "name": "plant_coconut",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
    "name": "plant_coffeea",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -3959,6 +4231,14 @@
    "frames": 8,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_galaxythistle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
   },
   {
    "name": "plant_garlic",
@@ -4671,110 +4951,6 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "veh_atv",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_snowmobile",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_snowcurity",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_bicycle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_pussywagon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_scooter",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_skateboard",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_hoverboard_red",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_skateboard2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_secway",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair_overlay",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair_motorized",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
   }
  ]
 }
