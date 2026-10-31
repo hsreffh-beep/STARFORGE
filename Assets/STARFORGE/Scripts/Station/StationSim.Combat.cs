@@ -331,6 +331,15 @@ namespace Starforge
             if (c.ParryCooldown > 0f) c.ParryCooldown -= dt;
             if (c.JumpAnim > 0f) c.JumpAnim -= dt;
             if (c.PointCooldown > 0f) c.PointCooldown -= dt;
+            if (c.CuffAnim > 0f) c.CuffAnim -= dt;
+            if (c.Cuffed != c.WasCuffed)
+            {
+                // Whoever put them on or took them off, the wrists show it: a snap and a glint.
+                c.WasCuffed = c.Cuffed;
+                c.CuffAnim = 0.6f;
+                c.CuffAnimOff = !c.Cuffed;
+                Effect("spark", c.Position + new Vector2(0f, 0.05f), c.Position, new Color(0.85f, 0.9f, 1f), 0.25f);
+            }
             if (c.Blocking && (!c.CanAct || c.StaminaLoss >= 90f)) c.Blocking = false;
             TickFeedback(c, dt);
             TickLines(c, dt);

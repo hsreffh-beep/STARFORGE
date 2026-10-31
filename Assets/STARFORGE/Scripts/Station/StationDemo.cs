@@ -190,6 +190,51 @@ namespace Starforge
             yield return Wait(1.5f);
             yield return Shot("33_debugai");
             game.UI.DebugAi = false;
+
+            // Animations: a closet door mid-swing, the fire cabinet open, cuffs snapping on a bot, a protolathe printing.
+            Machine closet = null;
+            float cd = float.MaxValue;
+            foreach (Machine m in sim.MachinesOf("closet"))
+            {
+                if (m.Info.type.Contains("crate") || m.Opened) continue;
+                float dd = (m.Center - home).sqrMagnitude;
+                if (dd < cd) { cd = dd; closet = m; }
+            }
+            if (closet != null)
+            {
+                p.Position = closet.Center + new Vector2(1.2f, -1.2f);
+                CrewMember b = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && !c.Cuffed);
+                if (b != null) { b.Position = closet.Center + new Vector2(-0.2f, -1.4f); b.Obj = new Objective(); b.Facing = 0; }
+                yield return Wait(0.6f);
+                Machine cab = null;
+                float cb = float.MaxValue;
+                foreach (Machine m in sim.MachinesOf("ext_cabinet")) { float dd = (m.Center - closet.Center).sqrMagnitude; if (dd < cb) { cb = dd; cab = m; } }
+                if (cab != null && cb < 60f) cab.Opened = true;
+                sim.ToggleCloset(p, closet);
+                if (b != null) b.Cuffed = true;
+                yield return null;
+                yield return null;
+                yield return new WaitForSecondsRealtime(0.09f);
+                yield return Shot("34_closet_swing");
+                yield return Wait(0.8f);
+                yield return Shot("35_closet_open_cuffs");
+                sim.ToggleCloset(p, closet);
+                if (b != null) b.Cuffed = false;
+            }
+            List<Machine> lathes = sim.MachinesOf("protolathe");
+            if (lathes.Count > 0)
+            {
+                Machine l = lathes[0];
+                l.Broken = false;
+                sim.UpdateAreaPower();
+                List<DesignDef> ds = sim.DesignsFor(l);
+                DesignDef dsg = ds.Find(x => sim.CanAfford(x));
+                if (dsg != null) Log("lathe: " + (sim.Fabricate(l, dsg, p) ?? "ok"));
+                p.Position = l.Center + new Vector2(0f, -1.5f);
+                yield return Wait(1f);
+                yield return Shot("36_protolathe_working");
+            }
+            p.Position = home;
         }
 
         IEnumerator Run()

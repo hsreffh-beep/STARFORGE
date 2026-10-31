@@ -1,0 +1,2284 @@
+{
+ "anims": [
+  {
+   "type": "/obj/structure/closet/emcloset",
+   "dir": 0,
+   "sprite": "anim_closet_closet_emergency",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/firecloset",
+   "dir": 0,
+   "sprite": "anim_closet_closet_fire",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/toolcloset",
+   "dir": 0,
+   "sprite": "anim_closet_closet_eng",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/l3closet/scientist",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bio",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/psychology",
+   "dir": 0,
+   "sprite": "anim_closet_closet_cabinet",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/blueshield",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bs",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/white",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/pink",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/freezer/fridge",
+   "dir": 0,
+   "sprite": "anim_closet_closet_freezer",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/personal",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/black",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/grey",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/green",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/mixed",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/quartermaster",
+   "dir": 0,
+   "sprite": "anim_closet_closet_qm",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/cargotech",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/radiation",
+   "dir": 0,
+   "sprite": "anim_closet_closet_eng",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/injection",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/engineering_electrical",
+   "dir": 0,
+   "sprite": "anim_closet_closet_eng",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/miner",
+   "dir": 0,
+   "sprite": "anim_closet_closet_mining",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/medical1",
+   "dir": 0,
+   "sprite": "anim_closet_closet_med",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/brigdoc",
+   "dir": 0,
+   "sprite": "anim_closet_closet_brigdoc",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/medical2",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/genpop",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/miner",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/chemical",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security/cargo",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/freezer/cream_pie",
+   "dir": 0,
+   "sprite": "anim_closet_closet_freezer",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/brig",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/l3closet/security",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bio",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/emcloset/anchored",
+   "dir": 0,
+   "sprite": "anim_closet_closet_emergency",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/engineering_welding",
+   "dir": 0,
+   "sprite": "anim_closet_closet_eng",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/ntr",
+   "dir": 0,
+   "sprite": "anim_closet_closet_ntr",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/bombcloset/security",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bomb",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/evidence",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/exile",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/hop",
+   "dir": 0,
+   "sprite": "anim_closet_closet_hop",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/bridgesec",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bridge",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/contraband/armory",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/engineering_personal",
+   "dir": 0,
+   "sprite": "anim_closet_closet_eng_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/warden",
+   "dir": 0,
+   "sprite": "anim_closet_closet_warden",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/lethalshots",
+   "dir": 0,
+   "sprite": "anim_closet_closet_tac",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/captains",
+   "dir": 0,
+   "sprite": "anim_closet_closet_cap",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/engineering_chief",
+   "dir": 0,
+   "sprite": "anim_closet_closet_ce",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/atmospherics",
+   "dir": 0,
+   "sprite": "anim_closet_closet_atmos",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security/sec",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/firecloset/full",
+   "dir": 0,
+   "sprite": "anim_closet_closet_fire",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security/engine",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/engineering_yellow",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/courtroom",
+   "dir": 0,
+   "sprite": "anim_closet_closet_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wall",
+   "dir": 0,
+   "sprite": "anim_closet_wallcloset_generic_wall",
+   "kind": "closet",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/hosnew",
+   "dir": 0,
+   "sprite": "anim_closet_closet_hos",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/paramedic",
+   "dir": 0,
+   "sprite": "anim_closet_closet_emt_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/athletic_mixed",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/chemistry_white",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/wardrobe/pjs",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/medical3",
+   "dir": 0,
+   "sprite": "anim_closet_closet_med_secure",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/l3closet",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bio",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/CMO",
+   "dir": 0,
+   "sprite": "anim_closet_closet_cmo",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security/med",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/lasertag/blue",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/lasertag/red",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/freezer/meat",
+   "dir": 0,
+   "sprite": "anim_closet_closet_freezer",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/l3closet/virology",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bio",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/hydroponics",
+   "dir": 0,
+   "sprite": "anim_closet_closet_hydro",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/jcloset",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/l3closet/janitor",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bio",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/security/science",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/bombcloset",
+   "dir": 0,
+   "sprite": "anim_closet_closet_bomb",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/RD",
+   "dir": 0,
+   "sprite": "anim_closet_closet_rd",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/extinguisher_cabinet",
+   "dir": 2,
+   "sprite": "anim_extcab_2",
+   "kind": "extcab",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/autolathe",
+   "dir": 0,
+   "sprite": "anim_work_autolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/autolathe/secure",
+   "dir": 0,
+   "sprite": "anim_work_autolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/circuit_imprinter",
+   "dir": 0,
+   "sprite": "anim_work_circuit_imprinter_ani",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/protolathe/department/engineering",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mecha_part_fabricator",
+   "dir": 0,
+   "sprite": "anim_work_fab_active",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/circuit_imprinter/department/science",
+   "dir": 0,
+   "sprite": "anim_work_circuit_imprinter_ani",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/protolathe/department/science",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 1,
+   "sprite": "anim_idle_camera_camera_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 8,
+   "sprite": "anim_idle_camera_camera_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 2,
+   "sprite": "anim_idle_camera_camera_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cigarette",
+   "dir": 2,
+   "sprite": "anim_idle_vending_cigs_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/coffee",
+   "dir": 2,
+   "sprite": "anim_idle_vending_coffee_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data/laptop",
+   "dir": 4,
+   "sprite": "anim_screen_computer_medlaptop_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/newscaster",
+   "dir": 2,
+   "sprite": "anim_idle_terminals_newscaster_normal_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 4,
+   "sprite": "anim_idle_camera_camera_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/sec_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_secdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security",
+   "dir": 2,
+   "sprite": "anim_screen_computer_cameras_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data",
+   "dir": 8,
+   "sprite": "anim_screen_computer_security_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data",
+   "dir": 8,
+   "sprite": "anim_screen_computer_medcomp_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data",
+   "dir": 2,
+   "sprite": "anim_screen_computer_security_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/requests_console",
+   "dir": 2,
+   "sprite": "anim_idle_terminals_req_comp0_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/meter",
+   "dir": 2,
+   "sprite": "anim_idle_meter_meterX_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/sovietsoda",
+   "dir": 2,
+   "sprite": "anim_idle_vending_sovietsoda_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/blueshield_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_objects_commdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/autoname",
+   "dir": 2,
+   "sprite": "anim_idle_camera_camera_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 10,
+   "sprite": "anim_idle_camera_camera_10",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo",
+   "dir": 4,
+   "sprite": "anim_screen_computer_supply_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/clothing",
+   "dir": 2,
+   "sprite": "anim_idle_vending_clothes_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on",
+   "dir": 2,
+   "sprite": "anim_idle_thermomachine_heater_1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/autodrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_theater_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/card/minor/qm",
+   "dir": 4,
+   "sprite": "anim_screen_computer_idqm_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/syndie_wardrobe/civil",
+   "dir": 2,
+   "sprite": "anim_idle_vending_syndrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/motion",
+   "dir": 4,
+   "sprite": "anim_idle_camera_camera_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo",
+   "dir": 2,
+   "sprite": "anim_screen_computer_supply_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/qm",
+   "dir": 2,
+   "sprite": "anim_screen_computer_cameras_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/mining",
+   "dir": 1,
+   "sprite": "anim_screen_computer_mining_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/cargo_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_cargodrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/motion",
+   "dir": 8,
+   "sprite": "anim_idle_camera_camera_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo/request",
+   "dir": 4,
+   "sprite": "anim_screen_computer_request_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/autoname",
+   "dir": 8,
+   "sprite": "anim_idle_camera_camera_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo",
+   "dir": 8,
+   "sprite": "anim_screen_computer_supply_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/autoname",
+   "dir": 1,
+   "sprite": "anim_idle_camera_camera_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/motion",
+   "dir": 1,
+   "sprite": "anim_idle_camera_camera_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/games",
+   "dir": 2,
+   "sprite": "anim_idle_vending_games_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wallmed",
+   "dir": 2,
+   "sprite": "anim_idle_vending_wallmed_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/mining",
+   "dir": 8,
+   "sprite": "anim_screen_computer_mining_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data/laptop",
+   "dir": 1,
+   "sprite": "anim_screen_computer_medlaptop_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/brigdoc_vendomat",
+   "dir": 2,
+   "sprite": "anim_idle_vending_brigdoc_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cola/red",
+   "dir": 2,
+   "sprite": "anim_idle_vending_red_cola_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 6,
+   "sprite": "anim_idle_camera_camera_6",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data",
+   "dir": 4,
+   "sprite": "anim_screen_computer_security_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data",
+   "dir": 4,
+   "sprite": "anim_screen_computer_medcomp_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/autoname",
+   "dir": 4,
+   "sprite": "anim_idle_camera_camera_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/motion",
+   "dir": 2,
+   "sprite": "anim_idle_camera_camera_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/det_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_detdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/sustenance",
+   "dir": 2,
+   "sprite": "anim_idle_vending_sustenance_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/assist",
+   "dir": 2,
+   "sprite": "anim_idle_vending_generic_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/newscaster/security_unit",
+   "dir": 2,
+   "sprite": "anim_idle_terminals_newscaster_normal_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cart",
+   "dir": 2,
+   "sprite": "anim_idle_vending_cart_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/law_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_lawdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/crew",
+   "dir": 4,
+   "sprite": "anim_screen_computer_crew_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security",
+   "dir": 4,
+   "sprite": "anim_screen_computer_cameras_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data/laptop",
+   "dir": 8,
+   "sprite": "anim_screen_computer_seclaptop_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/monitor",
+   "dir": 2,
+   "sprite": "anim_screen_computer_power_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/power/supermatter_crystal/engine",
+   "dir": 2,
+   "sprite": "anim_idle_supermatter_sm_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/machinery/computer/security/labor",
+   "dir": 8,
+   "sprite": "anim_screen_computer_cameras_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/crew",
+   "dir": 2,
+   "sprite": "anim_screen_computer_crew_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data",
+   "dir": 2,
+   "sprite": "anim_screen_computer_medcomp_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 5,
+   "sprite": "anim_idle_camera_camera_5",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/bridgeofficer_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_objects_commdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/atmos_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_atmosdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/boozeomat",
+   "dir": 2,
+   "sprite": "anim_idle_vending_boozeomat_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/tool",
+   "dir": 2,
+   "sprite": "anim_idle_vending_tool_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/cap_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_capsdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/engi_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_engidrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/security",
+   "dir": 2,
+   "sprite": "anim_idle_vending_sec_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/engivend",
+   "dir": 2,
+   "sprite": "anim_idle_vending_engivend_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2",
+   "dir": 4,
+   "sprite": "anim_idle_trinary_devices_filter_on_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/teleport/station",
+   "dir": 2,
+   "sprite": "anim_idle_teleporter_controller_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/hos",
+   "dir": 2,
+   "sprite": "anim_screen_computer_cameras_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/o2",
+   "dir": 4,
+   "sprite": "anim_idle_trinary_devices_filter_on_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/meter/atmos/atmos_waste_loop",
+   "dir": 2,
+   "sprite": "anim_idle_meter_meterX_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/hos_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_secdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/meter/atmos/distro_loop",
+   "dir": 2,
+   "sprite": "anim_idle_meter_meterX_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/chem_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_chemdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/mixer/airmix/inverse",
+   "dir": 4,
+   "sprite": "anim_idle_trinary_devices_mixer_on_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/co2",
+   "dir": 1,
+   "sprite": "anim_idle_trinary_devices_filter_on_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/plasma",
+   "dir": 1,
+   "sprite": "anim_idle_trinary_devices_filter_on_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o",
+   "dir": 1,
+   "sprite": "anim_idle_trinary_devices_filter_on_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/med_data",
+   "dir": 1,
+   "sprite": "anim_screen_computer_medcomp_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/crew",
+   "dir": 1,
+   "sprite": "anim_screen_computer_crew_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/autodrobe/all_access",
+   "dir": 2,
+   "sprite": "anim_idle_vending_theater_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/bar_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_bardrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/medi_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_medidrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/medical",
+   "dir": 2,
+   "sprite": "anim_idle_vending_med_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/monitor",
+   "dir": 4,
+   "sprite": "anim_screen_computer_power_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/viro_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_virodrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/mining",
+   "dir": 2,
+   "sprite": "anim_screen_computer_mining_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/chef_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_chefdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera",
+   "dir": 9,
+   "sprite": "anim_idle_camera_camera_9",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/dinnerware",
+   "dir": 2,
+   "sprite": "anim_idle_vending_dinnerware_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/drugs",
+   "dir": 2,
+   "sprite": "anim_idle_vending_drug_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/gene_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_genedrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/hydro_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_hydrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/jani_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_janidrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/hydroseeds",
+   "dir": 2,
+   "sprite": "anim_idle_vending_seeds_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/hydronutrients",
+   "dir": 2,
+   "sprite": "anim_idle_vending_nutri_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
+   "dir": 2,
+   "sprite": "anim_idle_thermomachine_freezer_1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/barkbox",
+   "dir": 2,
+   "sprite": "anim_idle_vending_barkbox_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data",
+   "dir": 1,
+   "sprite": "anim_screen_computer_security_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/curator_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_curadrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/robo_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_robodrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/monitor",
+   "dir": 1,
+   "sprite": "anim_screen_computer_power_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/science_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_scidrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/mecha",
+   "dir": 8,
+   "sprite": "anim_screen_computer_mecha_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/wardrobe/chap_wardrobe",
+   "dir": 2,
+   "sprite": "anim_idle_vending_chapdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/camera/preset/toxins",
+   "dir": 8,
+   "sprite": "anim_idle_camera_camera_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/fans/tiny",
+   "dir": 2,
+   "sprite": "anim_idle_survival_pod_fan_tiny_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining/common",
+   "dir": 1,
+   "sprite": "anim_screen_computer_shuttle_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mass_driver",
+   "dir": 2,
+   "sprite": "anim_idle_stationobjs_mass_driver_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/stacking_machine",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_stacker_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/camera_advanced/base_construction",
+   "dir": 8,
+   "sprite": "anim_screen_computer_mining_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining",
+   "dir": 8,
+   "sprite": "anim_screen_computer_shuttle_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/stacking_unit_console",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_console_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/extract/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/tetris",
+   "dir": 8,
+   "sprite": "anim_screen_computer_invaders_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/sign/barbershop",
+   "dir": 2,
+   "sprite": "anim_idle_barbershop_barber_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/biogenerator",
+   "dir": 2,
+   "sprite": "anim_idle_biogenerator_biogen_empty_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/seed_extractor",
+   "dir": 2,
+   "sprite": "anim_idle_equipment_sextractor_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/gear_painter",
+   "dir": 2,
+   "sprite": "anim_idle_vending_colormate_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/fax",
+   "dir": 2,
+   "sprite": "anim_idle_fax_fax_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bounty",
+   "dir": 4,
+   "sprite": "anim_screen_computer_bounty_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/flasher",
+   "dir": 2,
+   "sprite": "anim_idle_stationobjs_mflash1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/upload/ai",
+   "dir": 2,
+   "sprite": "anim_screen_computer_command_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/turretid",
+   "dir": 2,
+   "sprite": "anim_idle_turret_control_control_standby_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/upload/borg",
+   "dir": 2,
+   "sprite": "anim_screen_computer_command_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining",
+   "dir": 1,
+   "sprite": "anim_screen_computer_shuttle_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/ore_redemption",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_ore_redemption_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bounty",
+   "dir": 8,
+   "sprite": "anim_screen_computer_bounty_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bank_machine",
+   "dir": 2,
+   "sprite": "anim_screen_computer_vault_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mailmat",
+   "dir": 2,
+   "sprite": "anim_idle_vending_mail_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/operating",
+   "dir": 2,
+   "sprite": "anim_screen_computer_crew_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/service",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/supply",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/blackbox_recorder",
+   "dir": 2,
+   "sprite": "anim_idle_stationobjs_blackbox_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/common",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/engineering",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_two",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_processor_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_two",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_bus_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/ntnet_relay",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_bus_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_four",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_processor_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_four",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_bus_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_one",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_bus_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_one",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_processor_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/hub/preset",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_hub_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_three",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_bus_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_three",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_processor_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/library/public",
+   "dir": 2,
+   "sprite": "anim_screen_library_computer_on_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/account_database",
+   "dir": 4,
+   "sprite": "anim_screen_computer_vault_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 8,
+   "sprite": "anim_screen_computer_invaders_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/orion_trail",
+   "dir": 8,
+   "sprite": "anim_screen_computer_invaders_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/science",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/medical",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/preset_left",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_broadcast_receiver_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/preset_right",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_broadcast_receiver_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/command",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/security",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_comm_server_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/telecomms/monitor",
+   "dir": 4,
+   "sprite": "anim_screen_computer_comm_monitor_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/telecomms/server",
+   "dir": 4,
+   "sprite": "anim_screen_computer_comm_logs_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/message_monitor",
+   "dir": 4,
+   "sprite": "anim_screen_computer_comm_logs_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/gateway_control",
+   "dir": 4,
+   "sprite": "anim_screen_computer_generic_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/announcement_system",
+   "dir": 2,
+   "sprite": "anim_idle_telecomms_AAS_On_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/management",
+   "dir": 2,
+   "sprite": "anim_screen_computer_explosive_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/gulag_item_reclaimer",
+   "dir": 2,
+   "sprite": "anim_idle_terminals_dorm_taken_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/management",
+   "dir": 8,
+   "sprite": "anim_screen_computer_explosive_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/gulag_teleporter_computer",
+   "dir": 4,
+   "sprite": "anim_screen_computer_explosive_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/apc_control",
+   "dir": 4,
+   "sprite": "anim_screen_computer_solar_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/labor",
+   "dir": 8,
+   "sprite": "anim_screen_computer_shuttle_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/labor",
+   "dir": 2,
+   "sprite": "anim_screen_computer_shuttle_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/orion_trail",
+   "dir": 2,
+   "sprite": "anim_screen_computer_invaders_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining",
+   "dir": 2,
+   "sprite": "anim_screen_computer_shuttle_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/teleporter",
+   "dir": 8,
+   "sprite": "anim_screen_computer_teleport_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/pool/controller",
+   "dir": 2,
+   "sprite": "anim_idle_pool_poolc_3_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/chemistry/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/drinks",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/fans/tiny/invisible",
+   "dir": 2,
+   "sprite": "anim_idle_survival_pod_fan_tiny_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/dna_scannernew",
+   "dir": 2,
+   "sprite": "anim_idle_Cryogenic2_scanner_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cloning",
+   "dir": 4,
+   "sprite": "anim_screen_computer_dna_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/food",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/chemistry/virology/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/tetris",
+   "dir": 4,
+   "sprite": "anim_screen_computer_invaders_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 4,
+   "sprite": "anim_screen_computer_invaders_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/orion_trail",
+   "dir": 4,
+   "sprite": "anim_screen_computer_invaders_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/scan_consolenew",
+   "dir": 4,
+   "sprite": "anim_screen_computer_dna_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/plantgenes",
+   "dir": 2,
+   "sprite": "anim_idle_equipment_dnamod_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/organ",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/limbgrower",
+   "dir": 2,
+   "sprite": "anim_idle_limbgrower_limbgrower_idleoff_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/scan_consolenew",
+   "dir": 8,
+   "sprite": "anim_screen_computer_dna_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/holodeck",
+   "dir": 4,
+   "sprite": "anim_screen_computer_holocontrol_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/operating",
+   "dir": 1,
+   "sprite": "anim_screen_computer_crew_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/rdservercontrol",
+   "dir": 1,
+   "sprite": "anim_screen_computer_generic_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/library/checkout",
+   "dir": 2,
+   "sprite": "anim_screen_library_computer_on_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/destructible/cult/tome",
+   "dir": 2,
+   "sprite": "anim_idle_cult_tomealtar_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/lapvend",
+   "dir": 2,
+   "sprite": "anim_idle_vending_robotics_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/pod/old",
+   "dir": 2,
+   "sprite": "anim_screen_computer_library_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mass_driver",
+   "dir": 4,
+   "sprite": "anim_idle_stationobjs_mass_driver_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/tetris",
+   "dir": 1,
+   "sprite": "anim_screen_computer_invaders_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 1,
+   "sprite": "anim_screen_computer_invaders_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/orion_trail",
+   "dir": 1,
+   "sprite": "anim_screen_computer_invaders_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/doppler_array/research/science",
+   "dir": 4,
+   "sprite": "anim_idle_research_tdoppler_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  }
+ ]
+}

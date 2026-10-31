@@ -205,6 +205,13 @@ namespace Starforge
                 if (open) { UI.OpenStorage(target); return; }
                 if (res != null) { UI.Toast(res); return; }
             }
+            if (r.Machine != null && r.Machine.Cls == "ext_cabinet")
+            {
+                if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }
+                r.Machine.Opened = !r.Machine.Opened;
+                Sim.Sfx(r.Machine.Opened ? "closet_open" : "closet_close", r.Machine.Center);
+                return;
+            }
             if (r.Machine != null && r.Machine.Cls == "closet")
             {
                 if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }

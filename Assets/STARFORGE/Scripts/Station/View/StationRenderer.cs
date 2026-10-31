@@ -98,6 +98,7 @@ namespace Starforge
             BuildStatic();
             BuildDoors();
             BuildClosets();
+            objectAnims = new ObjectAnimView(sim, root);
             BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
@@ -427,13 +428,18 @@ namespace Starforge
             }
         }
 
+        ObjectAnimView objectAnims;
+
         void RefreshContainersAndMechs()
         {
+            if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;
                 StationObject o = map.File.objects[m.ObjIndex];
-                int s = m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
+                // While the door swings (BM animate_door) the body shows its open inside under the moving door.
+                bool showOpen = m.Opened || (objectAnims != null && objectAnims.ClosetSwinging(m));
+                int s = showOpen && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = atlas.Get(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile

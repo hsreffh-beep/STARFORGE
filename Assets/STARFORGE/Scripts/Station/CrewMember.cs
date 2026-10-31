@@ -147,6 +147,8 @@ namespace Starforge
         public Machine InMachine;            // inside a sleeper, cryo cell, closet, morgue tray or disposal bin
         public bool Blocking;                // holding the block key (BM active block)
         public float ParryTimer, ParryCooldown, JumpAnim, PointCooldown;
+        public float CuffAnim;               // the cuffs snapping shut (seconds left), also when they come off
+        public bool CuffAnimOff, WasCuffed;
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;

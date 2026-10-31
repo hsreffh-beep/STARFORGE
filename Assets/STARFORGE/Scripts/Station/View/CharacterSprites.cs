@@ -258,7 +258,8 @@ namespace Starforge
     {
         public CrewMember Member;
         public StationSim Sim;
-        SpriteRenderer body, shadow, held, status, wanted, alert;
+        SpriteRenderer body, shadow, held, status, wanted, alert, cuffs;
+        static Sprite cuffSprite;
         Sprite[] frames;
         string appearance;
         float bob;
@@ -274,6 +275,8 @@ namespace Starforge
             shadow.transform.localScale = new Vector3(0.55f, 0.18f, 1f);
             body = StationRenderer.NewSprite(transform, "Body", Vector3.zero, StationRenderer.OrderPawns);
             held = StationRenderer.NewSprite(body.transform, "Held", new Vector3(0.28f, 0.12f, -0.001f), StationRenderer.OrderPawns + 1);
+            cuffs = StationRenderer.NewSprite(body.transform, "Cuffs", new Vector3(0f, -0.02f, -0.002f), StationRenderer.OrderPawns + 1);
+            cuffs.enabled = false;
             held.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
             status = StationRenderer.NewSprite(transform, "Status", new Vector3(0f, 1.05f, 0f), StationRenderer.OrderMarkers);
             status.transform.localScale = new Vector3(0.8f, 0.8f, 1f);
@@ -311,7 +314,7 @@ namespace Starforge
             shadow.enabled = carrier == null;
             bool hidden = Member.InMachine != null;
             body.enabled = !hidden;
-            if (hidden) { shadow.enabled = false; held.enabled = false; alert.enabled = false; return; }
+            if (hidden) { shadow.enabled = false; held.enabled = false; alert.enabled = false; cuffs.enabled = false; return; }
             alert.enabled = Member.BuckledTo >= 0 || carrier != null;
             if (alert.enabled) alert.color = carrier != null ? new Color(1f, 0.8f, 0.4f) : Color.white;
             bool down = Member.Lying && !Member.IsSilicon && Member.BodySprite == null;
@@ -360,6 +363,26 @@ namespace Starforge
             body.transform.localPosition = new Vector3(offset.x, (fall > 0f ? -0.1f * eased + bounce : Mathf.Abs(Mathf.Sin(bob)) * 0.05f) + offset.y, 0f);
 
             ItemEntity h = Member.HeldItem ?? Member.OtherHand;
+            // Handcuffs on the wrists in front of the body; snapping shut (big, then tight, with a glint) when put on.
+            bool cuffAnim = Member.CuffAnim > 0f;
+            cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
+            if (cuffs.enabled)
+            {
+                if (cuffSprite == null)
+                {
+                    ItemDef cd = ContentDB.Instance.Items.Find(x => x.type == "/obj/item/restraints/handcuffs");
+                    cuffSprite = cd != null ? ContentDB.Instance.ItemSprite(cd) : null;
+                }
+                cuffs.sprite = cuffSprite;
+                float k = cuffAnim ? Mathf.Clamp01(Member.CuffAnim / 0.6f) : 0f;   // 1 at the start of the snap
+                float s = Member.CuffAnimOff ? 0.42f + (1f - k) * 0.3f : 0.42f + k * k * 0.45f;
+                cuffs.transform.localScale = new Vector3(s, s, 1f);
+                cuffs.transform.localRotation = Quaternion.Euler(0f, 0f, cuffAnim ? Mathf.Sin(k * 18f) * 14f * k : 0f);
+                int fc = Member.Facing;
+                cuffs.transform.localPosition = new Vector3(fc == 2 ? 0.08f : fc == 3 ? -0.08f : 0f, fall > 0.5f ? 0.05f : -0.04f, fc == 1 ? 0.002f : -0.002f);
+                cuffs.sortingOrder = fc == 1 ? StationRenderer.OrderPawns - 1 : StationRenderer.OrderPawns + 1;
+                cuffs.color = Member.CuffAnimOff ? new Color(1f, 1f, 1f, k) : Color.Lerp(Color.white, new Color(1.6f, 1.6f, 1.8f), k);
+            }
             held.enabled = h != null && fall < 0.3f && Member.BodySprite == null;
             if (held.enabled)
             {
