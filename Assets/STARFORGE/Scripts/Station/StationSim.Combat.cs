@@ -29,6 +29,7 @@ namespace Starforge
         public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
             if (target == null || attacker == target || target.Dead || !HandsFree(attacker)) return;
+            if (!HasArm(attacker, attacker.ActiveHand)) { if (attacker.IsPlayer) Notice("Этой руки больше нет.", attacker); return; }
             ReadyWeapon(attacker, weapon);
             string kind = weapon != null ? weapon.Def.kind : "";
             bool shot = kind == "gun";
@@ -105,6 +106,7 @@ namespace Starforge
                 Sfx(weapon != null ? "genhit" : "punch", target.Position);
                 int zi = System.Array.IndexOf(Zones, zone);
                 if (zi >= 0) target.Bruise[zi] += dmg;
+                HitBody(attacker, target, zone, dmg, weapon, dir);
                 bool sharp = weapon != null && (weapon.Def.sharp || weapon.Def.force >= 15);
                 if (sharp) Wound(target, zone, 0.25f + weapon.Def.force / 40f);
                 else if ((zone == "head" && Random01 < 0.25f) || (target.Lying && Random01 < 0.35f) || target.Brute > 60f && Random01 < 0.2f) Wound(target, zone, 0.15f + Random01 * 0.2f);
@@ -226,7 +228,7 @@ namespace Starforge
         }
 
         /// <summary>Hands can do things: conscious, not stunned, not cuffed (talking and the radio stay possible).</summary>
-        public static bool HandsFree(CrewMember c) { return c != null && c.CanAct && !c.Cuffed; }
+        public static bool HandsFree(CrewMember c) { return c != null && c.CanAct && !c.Cuffed && (c.IsSilicon || !(c.LimbMissing[2] && c.LimbMissing[3])); }
 
         /// <summary>The attacker leans into the target; the target flinches away.</summary>
         void Lunge(CrewMember a, CrewMember t)
@@ -304,6 +306,7 @@ namespace Starforge
             TickFeedback(c, dt);
             TickLines(c, dt);
             TickBlood(c, dt);
+            TickOrgans(c, dt);
             TickPull(c, dt);
             if (c.ResistCooldown > 0f) c.ResistCooldown -= dt;
             if (c.Knockdown > 0f) c.Knockdown -= dt;

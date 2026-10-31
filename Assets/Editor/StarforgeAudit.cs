@@ -277,6 +277,14 @@ public static class StarforgeAudit
         Line(sim.EmittersOn && sim.SmesCharge > 0f, "двигатель запущен инженерами, SMES не разряжены");
         Line(RuntimeLog.Errors == 0, "Runtime: ошибок и исключений за прогон — " + RuntimeLog.Errors);
         foreach (RuntimeLog.Entry e in RuntimeLog.Entries) if (e.Type != LogType.Warning) Note("- ×" + e.Count + " " + e.Message.Split('\n')[0]);
+        md.AppendLine();
+        md.AppendLine("Смерти за прогон:");
+        foreach (string dline in sim.DeathLog) Note("- " + dline);
+        Dictionary<string, int> openKinds = new Dictionary<string, int>();
+        foreach (StationTask t in sim.Tasks) if (!t.Done) { string k = t.Kind + " (" + t.Dept + ")"; int v; openKinds.TryGetValue(k, out v); openKinds[k] = v + 1; }
+        md.AppendLine();
+        md.AppendLine("Открытые задачи в конце:");
+        foreach (KeyValuePair<string, int> kv in openKinds) Note("- " + kv.Key + " — " + kv.Value);
 
         md.AppendLine();
         md.AppendLine("Итог: " + (fails == 0 ? "**все проверки пройдены**" : "**проблем: " + fails + "**") + ".");

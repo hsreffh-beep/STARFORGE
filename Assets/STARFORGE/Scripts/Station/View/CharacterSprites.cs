@@ -115,12 +115,39 @@ namespace Starforge
                 }
             }
             if (c.BloodyHands) worn["blood_hands"] = "fx_bloodyhands";
-            return Compose(c.Profile, worn);
+            int missing = 0, battered = 0;
+            for (int z = 0; z < 6; z++)
+            {
+                if (c.LimbMissing[z]) missing |= 1 << z;
+                else if (c.Limb[z] > 40f) battered |= 1 << z;
+            }
+            return Compose(c.Profile, worn, missing, battered, c.Disfigured);
         }
 
-        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn)
+        /// <summary>Body part sprites of one zone (Zones order: head, chest, l_arm, r_arm, l_leg, r_leg).</summary>
+        static string[] ZoneParts(string sp, string g, int z)
+        {
+            switch (z)
+            {
+                case 0: return new[] { "body_" + sp + "_" + g + "_head" };
+                case 2: return new[] { "body_" + sp + "_l_arm", "body_" + sp + "_l_hand" };
+                case 3: return new[] { "body_" + sp + "_r_arm", "body_" + sp + "_r_hand" };
+                case 4: return new[] { "body_" + sp + "_l_leg_front" };
+                case 5: return new[] { "body_" + sp + "_r_leg_front" };
+            }
+            return new string[0];
+        }
+
+        static int ZoneOf(string sp, string g, string part)
+        {
+            for (int z = 0; z < 6; z++) if (System.Array.IndexOf(ZoneParts(sp, g, z), part) >= 0) return z;
+            return 1;
+        }
+
+        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn, int missing = 0, int battered = 0, bool disfigured = false)
         {
             System.Text.StringBuilder kb = new System.Text.StringBuilder(p.AppearanceKey);
+            kb.Append("|m").Append(missing).Append("|b").Append(battered).Append(disfigured ? "|d" : "");
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             string key = kb.ToString();
@@ -138,8 +165,16 @@ namespace Starforge
                 "body_" + sp + "_r_arm", "body_" + sp + "_l_arm", "body_" + sp + "_r_hand", "body_" + sp + "_l_hand",
                 "body_" + sp + "_" + g + "_head",
             };
-            foreach (string b in body) Blend(px, Part(b), p.skin);
-            Blend(px, Part("eyes"), p.eyes);
+            // Battered limbs go purple and red; a smashed face is a red mess without eyes.
+            Color bruised = new Color(p.skin.r * 0.72f, p.skin.g * 0.42f, p.skin.b * 0.5f, 1f);
+            foreach (string b in body)
+            {
+                int z = ZoneOf(sp, g, b);
+                if ((missing & (1 << z)) != 0) continue;
+                bool bad = (battered & (1 << z)) != 0 || (z == 0 && disfigured);
+                Blend(px, Part(b), z == 0 && disfigured ? new Color(0.62f, 0.16f, 0.14f) : bad ? bruised : p.skin);
+            }
+            if (!disfigured && (missing & 1) == 0) Blend(px, Part("eyes"), p.eyes);
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
             foreach (string a in new[] { p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             if (sp == "human" || p.hair != "bald")
@@ -149,9 +184,45 @@ namespace Starforge
             }
             Accessory(px, p, p.horns, true);
             foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
+            if (missing != 0) CutLimbs(px, sp, g, missing);
             s = Make(px);
             cache[key] = s;
             return s;
+        }
+
+        /// <summary>
+        /// Clears everything drawn where a lost limb was (clothes included), but not where it overlaps the chest,
+        /// and leaves a dark red stump along the cut.
+        /// </summary>
+        static void CutLimbs(Color32[] px, string sp, string g, int missing)
+        {
+            bool[] mask = new bool[px.Length];
+            Color32[] chest = Part("body_" + sp + "_" + g + "_chest");
+            for (int z = 0; z < 6; z++)
+            {
+                if ((missing & (1 << z)) == 0) continue;
+                foreach (string part in ZoneParts(sp, g, z))
+                {
+                    Color32[] m = Part(part);
+                    if (m == null) continue;
+                    for (int i = 0; i < m.Length && i < px.Length; i++)
+                        if (m[i].a > 0 && (chest == null || chest[i].a == 0)) mask[i] = true;
+                }
+            }
+            for (int i = 0; i < px.Length; i++)
+            {
+                if (!mask[i]) continue;
+                int x = i % W, y = i / W;
+                bool edge = false;
+                for (int k = 0; k < 4 && !edge; k++)
+                {
+                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                    if (nx < 0 || ny < 0 || nx >= W || ny >= H || nx / 32 != x / 32) continue;
+                    int j = ny * W + nx;
+                    if (!mask[j] && px[j].a > 0) edge = true;
+                }
+                px[i] = edge ? new Color32(110, 8, 10, 255) : new Color32(0, 0, 0, 0);
+            }
         }
 
         /// <summary>Cyborg or mech body strip from Resources/Characters.</summary>

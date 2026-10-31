@@ -61,6 +61,25 @@ namespace Starforge
         {
             yield return Wait(2.5f);
             yield return Shot("01_menu");
+            // The holographic menu: panels, settings tabs, the docking screen.
+            int[] menuPanels = { 0, 2, 3, 4, 5, 6 };
+            foreach (int mp in menuPanels) { game.UI.DemoOpenPanel(mp); yield return Wait(1.2f); yield return Shot("00_menu_panel" + mp); }
+            game.UI.DemoOpenPanel(-1);
+            int lq = game.Settings.LightQuality;
+            game.Settings.LightQuality = 3;
+            game.Phase = GamePhase.Settings;
+            for (int ti = 0; ti < 6; ti++) { game.UI.DemoSettingsTab(ti); yield return Wait(0.9f); yield return Shot("00_settings_tab" + ti); }
+            game.Settings.LightQuality = 1;
+            game.UI.DemoSettingsTab(0);
+            yield return Wait(0.6f);
+            yield return Shot("00_settings_light1");
+            game.Settings.LightQuality = lq;
+            game.Phase = GamePhase.Loading;
+            game.UI.DemoLoading();
+            yield return Wait(0.5f);
+            yield return Shot("00_loading");
+            game.Phase = GamePhase.MainMenu;
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfmenuonly") >= 0) { Application.Quit(); yield break; }
             game.Phase = GamePhase.Creator;
             yield return Wait(0.8f);
             yield return Shot("02_creator");

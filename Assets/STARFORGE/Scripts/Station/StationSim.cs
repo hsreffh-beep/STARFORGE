@@ -476,6 +476,7 @@ namespace Starforge
         public void Say(CrewMember c, string text)
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
+            text = SlurSpeech(c, text);
             c.Bubble = text;
             c.BubbleTimer = 3.5f + text.Length * 0.04f;
             PushLine(c, text, false);
@@ -531,7 +532,7 @@ namespace Starforge
             m.Time = TimeText;
             m.Channel = channel;
             m.Color = color;
-            m.Speaker = c.Name;
+            m.Speaker = VisibleName(c);
             m.Job = c.JobName;
             m.Text = text;
             m.Local = channel == null;

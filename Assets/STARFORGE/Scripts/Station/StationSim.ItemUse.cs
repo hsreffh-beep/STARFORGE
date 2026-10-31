@@ -227,7 +227,8 @@ namespace Starforge
         {
             float s = 0f;
             foreach (ItemEntity e in c.Worn.Values) if (e != null && !(e.Def.type.Contains("magboots") && Gravity)) s += e.Def.slowdown;
-            return Mathf.Clamp(s, 0f, 2f);
+            s += LegsMissing(c) * 1.5f;   // hopping on one leg, crawling on none
+            return Mathf.Clamp(s, 0f, 3.5f);
         }
     }
 }

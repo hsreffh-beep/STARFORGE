@@ -72,40 +72,6 @@ namespace Starforge
             theme.Fill(new Rect(0, 0, W * 0.42f, H), new Color(0.01f, 0.015f, 0.03f, 0.55f));
         }
 
-        void DrawMainMenu()
-        {
-            MenuShade();
-            float x = 70, y = H * 0.18f;
-            GUIStyle big = new GUIStyle(theme.Title);
-            big.fontSize = 54;
-            GUI.Label(new Rect(x, y, 600, 70), "STARFORGE", big);
-            GUI.Label(new Rect(x + 4, y + 66, 600, 22), UITheme.Colored("NTSS BOX STATION · ERIDA", UITheme.Dim), theme.H2);
-            y += 130;
-            string[] labels = { "Начать смену", "Персонаж", "Настройки", "Выход" };
-            for (int i = 0; i < labels.Length; i++)
-            {
-                Rect r = new Rect(x, y, 300, 44);
-                if (GUI.Button(r, "   " + labels[i], i == 0 ? theme.ButtonPrimary : theme.ButtonGhost))
-                {
-                    game.Sound.Click();
-                    if (i == 0) game.Phase = GamePhase.Jobs;
-                    if (i == 1) { editingSlot = CharacterSlots.Current; game.Phase = GamePhase.Creator; }
-                    if (i == 2) { settingsReturn = GamePhase.MainMenu; game.Phase = GamePhase.Settings; }
-                    if (i == 3) Application.Quit();
-                }
-                y += 52;
-            }
-            CharacterProfile p = game.Profile;
-            Rect card = new Rect(x, H - 150, 300, 96);
-            theme.Box(card);
-            Sprite[] f = CharacterSprites.Get(p, game.Catalog.Job(p.jobId));
-            theme.Sprite(new Rect(card.x + 8, card.y + 8, 80, 80), f[0]);
-            GUI.Label(new Rect(card.x + 96, card.y + 16, 200, 20), "<b>" + p.name + "</b>", theme.H2);
-            GUI.Label(new Rect(card.x + 96, card.y + 38, 200, 18), UITheme.Colored(SpeciesName(p.species) + ", " + p.age + " лет", UITheme.Dim), theme.Small);
-            GUI.Label(new Rect(card.x + 96, card.y + 58, 200, 18), UITheme.Colored("Ботов на станции: " + game.BotCount, UITheme.Dim), theme.Small);
-            GUI.Label(new Rect(W - 520, H - 30, 510, 20), UITheme.Colored("Карта и спрайты: BlueMoon-Station (AGPL v3 / CC BY-SA 3.0)", UITheme.Dim), theme.Right);
-        }
-
         string SpeciesName(string id)
         {
             SpeciesDef s = game.Catalog.Species.Find(x => x.id == id);
@@ -125,97 +91,6 @@ namespace Starforge
             if (l.Count == 0) foreach (Vector2 v in new[] { new Vector2(1280, 720), new Vector2(1600, 900), new Vector2(1920, 1080) }) l.Add(v);
             if (l.Count > 12) l = l.GetRange(l.Count - 12, 12);
             return l;
-        }
-
-        static readonly string[] SettingsTabs = { "Игра", "Графика", "Звук", "Интерфейс", "Управление" };
-
-        void DrawSettings()
-        {
-            MenuShade();
-            Rect r = new Rect((W - 720) * 0.5f, (H - 520) * 0.5f, 720, 520);
-            theme.Panel(r, "Настройки", UITheme.Teal);
-            Block(r);
-            for (int i = 0; i < SettingsTabs.Length; i++)
-                if (GUI.Button(new Rect(r.x + 12, r.y + 48 + i * 34, 150, 30), SettingsTabs[i], settingsTab == i ? theme.TabActive : theme.Tab)) settingsTab = i;
-            float x = r.x + 180, y = r.y + 52, w = r.width - 196;
-            GameSettings s = game.Settings;
-            switch (settingsTab)
-            {
-                case 0:
-                    GUI.Label(new Rect(x, y, w, 20), "Ботов на станции: <b>" + game.BotCount + "</b>", theme.Label);
-                    game.BotCount = Mathf.RoundToInt(theme.Slider(new Rect(x, y + 22, w, 20), game.BotCount, 0f, 80f));
-                    GUI.Label(new Rect(x, y + 46, w, 36), UITheme.Colored("Боты занимают свободные слоты профессий BlueMoon. Больше 50 — заметная нагрузка.", UITheme.Dim), theme.Small);
-                    y += 90;
-                    GUI.Label(new Rect(x, y, w, 20), "Скорость времени: " + game.TimeScale.ToString("0.#") + "×", theme.Label);
-                    game.TimeScale = Mathf.Round(theme.Slider(new Rect(x, y + 22, w, 20), game.TimeScale, 0.5f, 3f) * 2f) / 2f;
-                    break;
-                case 1:
-                    if (game.Renderer != null)
-                    {
-                        game.Renderer.LightingEnabled = theme.Toggle(new Rect(x, y, w, 26), "Динамическое освещение и тени от стен", game.Renderer.LightingEnabled);
-                        y += 32;
-                        game.Renderer.GasOverlay = theme.Toggle(new Rect(x, y, w, 26), "Подсветка газов, огня и разгерметизации", game.Renderer.GasOverlay);
-                        y += 32;
-                    }
-                    s.Fullscreen = theme.Toggle(new Rect(x, y, w, 26), "Полноэкранный режим", s.Fullscreen);
-                    y += 32;
-                    // Resolution: the window sizes the monitor supports; the HUD rescales itself to any of them.
-                    GUI.Label(new Rect(x, y, w, 20), "Разрешение: " + Screen.width + "×" + Screen.height, theme.Label);
-                    y += 24;
-                    List<Vector2> sizes = ResolutionChoices();
-                    float rw = (w - 12) / 4f;
-                    for (int i = 0; i < sizes.Count; i++)
-                    {
-                        Vector2 v = sizes[i];
-                        bool cur = Screen.width == (int)v.x && Screen.height == (int)v.y;
-                        if (GUI.Button(new Rect(x + (i % 4) * (rw + 4), y + (i / 4) * 32, rw, 28), (int)v.x + "×" + (int)v.y, cur ? theme.ButtonPrimary : theme.Button))
-                        {
-                            s.ResWidth = (int)v.x;
-                            s.ResHeight = (int)v.y;
-                            s.Apply();
-                        }
-                    }
-                    y += ((sizes.Count + 3) / 4) * 32 + 8;
-                    s.VSync = theme.Toggle(new Rect(x, y, w, 26), "Вертикальная синхронизация", s.VSync);
-                    y += 32;
-                    s.ShowOverlays = theme.Toggle(new Rect(x, y, w, 26), "Покачивание при ходьбе", s.ShowOverlays);
-                    y += 40;
-                    GUI.Label(new Rect(x, y, w, 20), UITheme.Colored("Масштаб камеры фиксирован: 2×. Колёсико мыши выбирает часть тела.", UITheme.Dim), theme.Small);
-                    break;
-                case 2:
-                    GUI.Label(new Rect(x, y, w, 20), "Общая громкость: " + Mathf.RoundToInt(s.MasterVolume * 100f) + "%", theme.Label);
-                    s.MasterVolume = theme.Slider(new Rect(x, y + 22, w, 20), s.MasterVolume, 0f, 1f);
-                    AudioListener.volume = s.MasterVolume;
-                    break;
-                case 3:
-                    GUI.Label(new Rect(x, y, w, 20), "Масштаб интерфейса", theme.Label);
-                    float sw = w / GameSettings.UiScales.Length;
-                    for (int i = 0; i < GameSettings.UiScales.Length; i++)
-                        if (GUI.Button(new Rect(x + i * sw, y + 24, sw - 6, 30), (GameSettings.UiScales[i] * 100f).ToString("0") + "%",
-                            Mathf.Approximately(s.UiScale, GameSettings.UiScales[i]) ? theme.ButtonPrimary : theme.Button)) s.UiScale = GameSettings.UiScales[i];
-                    GUI.Label(new Rect(x, y + 70, w, 20), "Эмоут вашего персонажа в критическом состоянии (над головой и в чате):", theme.Label);
-                    s.CritEmote = GUI.TextField(new Rect(x, y + 92, w, 28), s.CritEmote ?? "", 80, theme.Field);
-                    GUI.Label(new Rect(x, y + 128, w, 20), "Эмоут смерти (пусто — «Его тело застывает, а глаза мертвы и безжизненны.»):", theme.Label);
-                    s.DeathEmote = GUI.TextField(new Rect(x, y + 150, w, 28), s.DeathEmote ?? "", 120, theme.Field);
-                    break;
-                case 4:
-                    string keys = "WASD — ходьба · Shift — шаг/бег · 1–4 — интент: помощь, толчок, захват, удар · C — боевой режим · колесо — часть тела\n" +
-                                  "ЛКМ по человеку — действие интента · ЛКМ с оружием — выстрел в курсор · Shift+ЛКМ — осмотр · ПКМ — меню клетки\n" +
-                                  "Ctrl+ЛКМ — тащить (тело, предмет, шкаф) · Alt+ПКМ — альтернативное действие (замок шкафа, режим е-гана)\n" +
-                                  "ЛКМ по предмету — взять тот, что под курсором · по столу — положить в точку курсора (помощь) или ломать (другие интенты)\n" +
-                                  "Шлюз: отвёртка — панель, кусачки/мультитул — провода, лом — раздвинуть обесточенный · E — действие рядом\n" +
-                                  "Z — использовать предмет в руке · Q — бросить/отпустить · X — сменить руку · G — кинуть · B — лечь/встать · R — сопротивляться\n" +
-                                  "T / Enter — сказать, ; — общая рация · Tab — экипаж, J — задачи, O — приказы (главы)\nF2 или ` — панель администратора, Esc — меню";
-                    GUI.Label(new Rect(x, y, w, 260), keys, theme.Label);
-                    break;
-            }
-            if (GUI.Button(new Rect(r.xMax - 236, r.yMax - 46, 220, 34), "Сохранить и назад", theme.ButtonPrimary))
-            {
-                s.Apply();
-                s.Save();
-                game.SaveBotCount();
-                game.Phase = settingsReturn;
-            }
         }
 
         // ------------------------------------------------------------ character editor
@@ -293,7 +168,7 @@ namespace Starforge
                 case 4: CreatorLoadout(p, body); break;
             }
 
-            if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.MainMenu; }
+            if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
             GUI.enabled = p.name.Trim().Length >= 2;
             if (GUI.Button(new Rect(content.x + 170, r.yMax - 48, 200, 34), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Персонаж сохранён."); }
             if (GUI.Button(new Rect(content.xMax - 240, r.yMax - 48, 240, 34), "Выбрать профессию ►", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
@@ -528,13 +403,12 @@ namespace Starforge
             }
             if (!string.IsNullOrEmpty(game.LoadError))
                 GUI.Label(new Rect(info.x, r.yMax - 84, r.width - 30, 30), UITheme.Colored("Ошибка загрузки: " + game.LoadError, UITheme.Red), theme.Small);
-            if (GUI.Button(new Rect(info.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) game.Phase = GamePhase.MainMenu;
+            if (GUI.Button(new Rect(info.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) StartTransition(() => game.Phase = GamePhase.MainMenu);
             if (GUI.Button(new Rect(info.x + 170, r.yMax - 48, 200, 34), "Персонаж", theme.Button)) { editingSlot = CharacterSlots.Current; game.Phase = GamePhase.Creator; }
             GUI.enabled = sel != null;
             if (GUI.Button(new Rect(r.xMax - 270, r.yMax - 48, 256, 34), "Отправиться на станцию", theme.ButtonPrimary))
             {
-                game.Phase = GamePhase.Loading;
-                StartCoroutine(LoadNextFrame());
+                LaunchShift();
             }
             GUI.enabled = true;
         }

@@ -156,6 +156,10 @@ EXTRA = ["/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj
          "/obj/item/stack/medical/ointment", "/obj/item/stock_parts/cell/high", "/obj/item/tank/internals/oxygen",
          "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/extinguisher", "/obj/item/mop",
          "/obj/item/card/id", "/obj/item/flashlight", "/obj/item/storage/toolbox/mechanical", "/obj/item/mmi", "/obj/item/mmi/posibrain"]
+EXTRA += ["/obj/item/organ/brain", "/obj/item/organ/heart", "/obj/item/organ/lungs", "/obj/item/organ/liver", "/obj/item/organ/stomach",
+          "/obj/item/organ/eyes", "/obj/item/organ/tongue", "/obj/item/organ/appendix", "/obj/item/bodypart/l_arm", "/obj/item/bodypart/r_arm",
+          "/obj/item/bodypart/l_leg", "/obj/item/bodypart/r_leg", "/obj/item/bodypart/head", "/obj/item/scalpel", "/obj/item/hemostat",
+          "/obj/item/retractor", "/obj/item/circular_saw", "/obj/item/cautery", "/obj/item/surgicaldrill"]
 EXTRA += ["/obj/item/bonesetter", "/obj/item/shard", "/obj/item/stack/medical/bone_gel", "/obj/item/stack/medical/gauze",
           "/obj/item/stack/medical/splint", "/obj/item/surgical_drapes"]
 outfit_items = set()
@@ -361,10 +365,24 @@ atlas = Atlas()
 items = []
 for t in types:
     name = S(db.var(t, "name"))
-    if not name or not sfw(name, t, S(db.var(t, "desc"))):
+    if t.startswith("/obj/item/bodypart/") and t.count("/") == 4:
+        name = {"l_arm": "left arm", "r_arm": "right arm", "l_leg": "left leg", "r_leg": "right leg", "head": "head", "chest": "chest"}.get(t.split("/")[-1], name)
+    elif not name or not sfw(name, t, S(db.var(t, "desc"))):
         continue
     icon, state = S(db.var(t, "icon")), S(db.var(t, "icon_state")) or ""
     img = frame(icon, state) or frame(icon, "")
+    if (img is None or img.getbbox() is None) and t.startswith("/obj/item/bodypart/") and t.count("/") == 4:
+        # Severed human limbs: the greyscale body part (south view) in a plain skin tone.
+        zone = t.split("/")[-1]
+        g = frame("icons/mob/human_parts_greyscale.dmi", "human_" + zone + ("_m" if zone in ("head", "chest") else "")) or frame("icons/mob/human_parts_greyscale.dmi", "human_" + zone + "_front")
+        if g is not None:
+            g = g.convert("RGBA")
+            px = g.load()
+            for yy in range(g.size[1]):
+                for xx in range(g.size[0]):
+                    r_, g_, b_, a_ = px[xx, yy]
+                    px[xx, yy] = (r_ * 232 // 255, g_ * 190 // 255, b_ * 160 // 255, a_)
+            img = g
     if img is None or img.getbbox() is None:
         continue
     slot = ""
@@ -401,6 +419,10 @@ for t in types:
         kind = "cell"
     elif t.startswith("/obj/item/stock_parts"):
         kind = "part"
+    elif t.startswith("/obj/item/organ/"):
+        kind = "organ"
+    elif t.startswith("/obj/item/bodypart/") and t.count("/") == 4:
+        kind = "bodypart"
     elif t.startswith("/obj/item/melee/baton"):
         kind = "baton"
     elif t.startswith(("/obj/item/mmi", "/obj/item/robot_suit", "/obj/item/bodypart", "/obj/item/mecha_parts", "/obj/item/mod/")):

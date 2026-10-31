@@ -141,11 +141,14 @@ namespace Starforge
             return t;
         }
 
+        /// <summary>Text size and window opacity from the Interface settings (rebuild the theme after changing FontScale).</summary>
+        public static float FontScale = 1f, PanelAlpha = 1f;
+
         static GUIStyle Make(Font font, int size, Color color)
         {
             GUIStyle s = new GUIStyle();
             s.font = font;
-            s.fontSize = size;
+            s.fontSize = Mathf.RoundToInt(size * FontScale);
             s.normal.textColor = color;
             s.alignment = TextAnchor.UpperLeft;
             s.clipping = TextClipping.Clip;
@@ -157,7 +160,7 @@ namespace Starforge
         {
             GUIStyle s = new GUIStyle();
             s.font = Font;
-            s.fontSize = 13;
+            s.fontSize = Mathf.RoundToInt(13 * FontScale);
             s.alignment = TextAnchor.MiddleCenter;
             s.normal.background = n;
             s.hover.background = h;
@@ -180,7 +183,11 @@ namespace Starforge
                 style.normal.background = tex;
                 style.border = new RectOffset(border, border, border, border);
             }
-            if (Event.current.type == EventType.Repaint) style.Draw(r, false, false, false, false);
+            if (Event.current.type != EventType.Repaint) return;
+            Color old = GUI.color;
+            if (PanelAlpha < 1f) GUI.color = new Color(old.r, old.g, old.b, old.a * PanelAlpha);
+            style.Draw(r, false, false, false, false);
+            GUI.color = old;
         }
 
         /// <summary>Main glass panel with a soft shadow.</summary>

@@ -78,12 +78,14 @@ namespace Starforge
                 p.Walking = !p.Walking;
                 Sound.Click();
             }
-            if (Input.GetKeyDown(KeyCode.C)) ToggleCombat();
+            if (Keybinds.Down("combat")) ToggleCombat();
             if (!UI.PointerOverUI)
             {
-                float wheel = Input.GetAxis("Mouse ScrollWheel");
-                if (Mathf.Abs(wheel) > 0.01f)
+                wheelAcc += Input.GetAxis("Mouse ScrollWheel") * Settings.WheelSensitivity;
+                float wheel = wheelAcc;
+                if (Mathf.Abs(wheel) > 0.08f)
                 {
+                    wheelAcc = 0f;
                     int i = System.Array.IndexOf(StationSim.Zones, p.Zone);
                     i = (i + (wheel < 0f ? 1 : StationSim.Zones.Length - 1)) % StationSim.Zones.Length;
                     p.Zone = StationSim.Zones[i];

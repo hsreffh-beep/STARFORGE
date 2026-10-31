@@ -9,7 +9,7 @@ namespace Starforge
     public enum ObjKind
     {
         None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
-        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry
     }
 
     public class Objective
@@ -125,6 +125,16 @@ namespace Starforge
         public Vector2 LastDripPos;
         public float DeathTime = -1f;
 
+        // Organs (StationSim.Brain..Eyes) and limbs (Zones order): damage 0..100, missing parts, a smashed face.
+        public readonly float[] Organ = new float[6];
+        public readonly bool[] OrganMissing = new bool[6];
+        public readonly float[] Limb = new float[6];
+        public readonly bool[] LimbMissing = new bool[6];
+        public bool Disfigured;
+        public float Alcohol, Nausea;
+        public Surgery Surgery;
+        public float LastClinic = -999f;
+
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
         public ItemEntity PullItem;
@@ -216,7 +226,7 @@ namespace Starforge
         public bool Critical { get { return !Dead && Damage >= 100f; } }
         public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
         public bool CanMove { get { return CanAct && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
-        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon); } }
+        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {
@@ -240,7 +250,8 @@ namespace Starforge
                 foreach (KeyValuePair<string, ItemEntity> kv in Worn)
                     if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn))
                         h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0);
-                return h + (BloodyHands ? 997 : 0);
+                for (int z = 0; z < 6; z++) h += (LimbMissing[z] ? 3001 : Limb[z] > 40f ? 701 : 0) * (z + 1);
+                return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0);
             }
         }
 

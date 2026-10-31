@@ -25,6 +25,7 @@ namespace Starforge
         public const string StationId = "BoxStation";
 
         public GamePhase Phase = GamePhase.MainMenu;
+        float wheelAcc;
         public CharacterProfile Profile = new CharacterProfile();
         [NonSerialized] public JobDef SelectedJob;   // Unity would otherwise fill it with an empty job
         public int BotCount = 30;
@@ -169,6 +170,12 @@ namespace Starforge
                 Sim.FadeRequested += t => { FadeTimer = 3.5f; FadeText = t; };
                 Sim.PlayerCritEmote = Settings.CritEmote;
                 Sim.PlayerDeathEmote = Settings.DeathEmote;
+                Sim.EventRate = Settings.EventRate;
+                Sim.AiLevel = Settings.AiLevel;
+                Sim.ShiftMinutes = Settings.ShiftMinutes;
+                Sim.Threats = Settings.Threats;
+                Sound.InMenu = false;
+                Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && Sim.Player != null && m.Speaker != Sim.Player.Name) Sound.RadioBeep(); };
                 Sim.SoundAt += (id, pos) => { if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position); };
                 Renderer.Build(Sim, atlas);
                 SpawnPawns();
@@ -191,6 +198,7 @@ namespace Starforge
         {
             CurrentAction = null;
             Phase = GamePhase.MainMenu;
+            Sound.InMenu = true;
             BuildMenuBackground();
         }
 
@@ -214,10 +222,10 @@ namespace Starforge
             if (!blocked)
             {
                 Vector2 input = Vector2.zero;
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) input.x -= 1f;
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) input.x += 1f;
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
+                if (Keybinds.Held("left") || Input.GetKey(KeyCode.LeftArrow)) input.x -= 1f;
+                if (Keybinds.Held("right") || Input.GetKey(KeyCode.RightArrow)) input.x += 1f;
+                if (Keybinds.Held("up") || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
+                if (Keybinds.Held("down") || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
                 Sim.MovePlayer(input, dt, Denied);
                 HandleModifierKeys();
                 HandleKeys();
@@ -264,20 +272,20 @@ namespace Starforge
             if (Sim.PlayerDemand == null)
                 for (int k = 0; k < 4; k++)
                     if (Input.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
-            if (Input.GetKeyDown(KeyCode.R)) Resist();
+            if (Keybinds.Down("resist")) Resist();
             if (!StationSim.HandsFree(p))
             {
                 // Cuffed, stunned or in crit: only resisting, talking and the radio are left.
-                if (Input.GetKeyDown(KeyCode.Q) || Input.GetKeyDown(KeyCode.Z) || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.G))
+                if (Keybinds.Down("drop") || Keybinds.Down("use") || Keybinds.Down("interact") || Keybinds.Down("throw"))
                     UI.Toast(p.Cuffed ? "Руки скованы." : "Вы не в состоянии.");
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Q)) DropOrRelease();
-            if (Input.GetKeyDown(KeyCode.X)) p.ActiveHand = 1 - p.ActiveHand;
-            if (Input.GetKeyDown(KeyCode.Z)) UseHeld();
-            if (Input.GetKeyDown(KeyCode.E)) InteractNearest();
-            if (Input.GetKeyDown(KeyCode.G)) ToggleThrow();
-            if (Input.GetKeyDown(KeyCode.B)) ToggleRest();
+            if (Keybinds.Down("drop")) DropOrRelease();
+            if (Keybinds.Down("swap")) p.ActiveHand = 1 - p.ActiveHand;
+            if (Keybinds.Down("use")) UseHeld();
+            if (Keybinds.Down("interact")) InteractNearest();
+            if (Keybinds.Down("throw")) ToggleThrow();
+            if (Keybinds.Down("rest")) ToggleRest();
         }
 
         public void SetIntent(int i)
@@ -476,6 +484,8 @@ namespace Starforge
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
                     if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
                     { Sim.Sfx("defib", p.Position); StartAction("Заряжаете дефибриллятор", 4f, () => { string r = Sim.Defibrillate(p, t); Sim.Sfx(r == null ? "defib_ok" : "defib_fail", t.Position); UI.Toast(r ?? t.FirstName + " снова дышит!"); }); return; }
+                    if (t.Surgery != null && held != null && dist <= 1.7f)
+                    { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1), 2.5f, () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
                     if (held != null && held.Def.kind == "medical")
                     { StartAction("Обрабатываете раны " + t.FirstName, 2f, () => Sim.UseMedical(p, t, p.HeldItem)); return; }
                     if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
@@ -670,11 +680,8 @@ namespace Starforge
             if (used != null) { UI.Toast(used); return; }
             switch (h.Def.kind)
             {
-                case "food":
-                    p.Hunger = Mathf.Max(0f, p.Hunger - 40f);
-                    p.MoodBonus += 5f;
-                    Sim.Destroy(h);
-                    UI.Toast("Вы поели.");
+                case "food": case "drink":
+                    UI.Toast(Sim.Consume(p, h));
                     return;
                 case "medical":
                     Sim.UseMedical(p, p, h);

@@ -55,6 +55,13 @@ namespace Starforge
                     else if (t.Lying) e.Add("Помочь подняться", () => { if (Near(t.Position, 1.7f)) sim.HelpPerson(me, t); });
                     if (t.HasFracture && me.FindItem(d => d.tool == "boneset") != null)
                         e.Add("Вправить кости (костоправ)", () => { if (Near(t.Position, 1.7f)) game.StartAction("Вправляете кости", 4f, () => Toast(sim.SetBones(me, t))); });
+                    if (t.Lying && !t.IsSilicon && t.Surgery == null)
+                        foreach (SurgeryDef sd in sim.SurgeriesFor(t, me.Zone))
+                        {
+                            SurgeryDef s = sd;
+                            e.Add("Хирургия: " + s.Name.ToLower() + " (" + StationSim.ZoneName(me.Zone) + ")", () => { if (Near(t.Position, 1.7f)) Toast(sim.StartSurgery(me, t, s, me.Zone)); else Toast("Подойдите к пациенту."); });
+                        }
+                    if (t.Surgery != null) e.Add("Прервать операцию", () => { t.Surgery = null; Toast("Операция прервана, рана открыта."); });
                     e.Add("Толкнуть", () => { if (Near(t.Position, 1.6f)) sim.Shove(me, t); });
                     e.Add("Схватить", () => { if (Near(t.Position, 1.6f)) Toast(sim.Grab(me, t)); });
                     e.Add("Ударить", () => game.TryAttack(t), true);
@@ -277,6 +284,15 @@ namespace Starforge
         /// <summary>Critical condition: the world fades to white as death approaches; full white is death.</summary>
         void DrawCritWhiteout(CrewMember me)
         {
+            // Damaged or missing eyes: the world goes dark (and blurry with drink).
+            if (!me.Dead && (StationSim.Blind(me) || me.Organ[StationSim.Eyes] > 30f || me.Alcohol > 70f))
+            {
+                float dark = StationSim.Blind(me) ? 0.93f : me.Organ[StationSim.Eyes] > 30f ? 0.45f : 0.12f + 0.08f * Mathf.Sin(Time.unscaledTime * 1.7f);
+                Color oc = GUI.color;
+                GUI.color = new Color(0f, 0f, 0f, dark);
+                GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill);
+                GUI.color = oc;
+            }
             if (!me.Critical && !me.Dead) { critWhite = 0f; return; }
             float target = me.Dead ? 1f : Mathf.Lerp(0.18f, 0.95f, me.CritProgress);
             critWhite = Mathf.MoveTowards(critWhite, target, Time.unscaledDeltaTime * 0.25f);

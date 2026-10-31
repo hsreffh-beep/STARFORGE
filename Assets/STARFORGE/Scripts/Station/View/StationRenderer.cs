@@ -37,6 +37,9 @@ namespace Starforge
         bool[] opaque;
         float lightTimer, gasTimer;
         public bool LightingEnabled = true;
+        /// <summary>0 off, 1 flat (no shading), 2 soft shadows and AO, 3 bounce light (an extra blur pass that spills colour around corners).</summary>
+        public int LightQuality = 2;
+        public bool Bloom = true;
         public bool GasOverlay = true;
 
         public static SpriteRenderer NewSprite(Transform parent, string name, Vector3 pos, int order)
@@ -573,7 +576,7 @@ namespace Starforge
             for (int i = 0; i < n; i++)
             {
                 bool spaceTile = f.turfKind[i] == StationFile.TurfSpace && !sim.Atmos.IsBlocked(i);
-                float amb = spaceTile ? 1f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
+                float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
                 lr[i] = lg[i] = lb[i] = amb;
             }
             int fireLights = 0;
@@ -582,14 +585,15 @@ namespace Starforge
                 LightSource l = sim.Lights[k];
                 bool powered = sim.LightPowered(l.Area);
                 bool on = !l.Broken && powered;
-                if (k < glows.Count) glows[k].enabled = on;
-                if (on) Spread(l.Info.x, l.Info.y, l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range), ParseColor(l.Info.color), l.Info.fixture ? 1.05f * l.Info.power : 0.55f);
+                if (k < glows.Count) glows[k].enabled = on && Bloom;
+                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.15f : 1f), ParseColor(l.Info.color), l.Info.fixture ? 1.05f * l.Info.power : 0.55f);
                 else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
             {
                 if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.5f; lg[i] += 0.25f; lb[i] += 0.05f; if (fireLights++ < 160) Spread(i % w, i / w, 3.5f, new Color(1f, 0.55f, 0.2f), 0.7f); }
             }
+            if (LightQuality >= 3) BounceLight(w, h);
             for (int i = 0; i < n; i++)
             {
                 float r = lr[i], g = lg[i], b = lb[i];
@@ -610,14 +614,37 @@ namespace Starforge
                     if (x2 < w - 1 && opaque[i + 1]) walls++;
                     if (y2 > 0 && opaque[i - w]) walls++;
                     if (y2 < h - 1 && opaque[i + w]) walls += 2;   // the wall above casts the deepest shade
-                    float ao = 1f - Mathf.Min(0.3f, walls * 0.07f);
+                    float ao = LightQuality <= 1 ? 1f : 1f - Mathf.Min(LightQuality >= 3 ? 0.4f : 0.3f, walls * (LightQuality >= 3 ? 0.09f : 0.07f));
                     r *= ao; g *= ao; b *= ao;
                 }
                 lightPx[i] = new Color32((byte)(Mathf.Clamp(r, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(g, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(b, 0f, 1.6f) * 127f), 255);
             }
-            if (!LightingEnabled) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
+            if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
             lightTex.SetPixels32(lightPx);
             lightTex.Apply(false);
+        }
+
+        float[] br, bg, bb;
+
+        /// <summary>One pass of light bouncing off floors and walls: each open tile takes a share of its neighbours' light.</summary>
+        void BounceLight(int w, int h)
+        {
+            int n = w * h;
+            if (br == null || br.Length != n) { br = new float[n]; bg = new float[n]; bb = new float[n]; }
+            for (int y = 1; y < h - 1; y++)
+                for (int x = 1; x < w - 1; x++)
+                {
+                    int i = x + y * w;
+                    if (opaque[i]) { br[i] = lr[i]; bg[i] = lg[i]; bb[i] = lb[i]; continue; }
+                    float sr = 0f, sg = 0f, sb = 0f;
+                    int[] nb = { i - 1, i + 1, i - w, i + w };
+                    foreach (int j in nb) { sr += lr[j]; sg += lg[j]; sb += lb[j]; }
+                    br[i] = Mathf.Max(lr[i], lr[i] * 0.7f + sr * 0.1f);
+                    bg[i] = Mathf.Max(lg[i], lg[i] * 0.7f + sg * 0.1f);
+                    bb[i] = Mathf.Max(lb[i], lb[i] * 0.7f + sb * 0.1f);
+                }
+            for (int y = 1; y < h - 1; y++)
+                for (int x = 1; x < w - 1; x++) { int i = x + y * w; lr[i] = br[i]; lg[i] = bg[i]; lb[i] = bb[i]; }
         }
 
         /// <summary>Flood light from a tile through non-opaque tiles with distance falloff.</summary>

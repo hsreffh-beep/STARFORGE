@@ -138,14 +138,9 @@ namespace Starforge
                 case GamePhase.Playing: DrawHud(); break;
             }
             if (game.FadeTimer > 0f) DrawFade();
+            DrawTransition();
             if (Event.current.type == EventType.Repaint) { blockers.Clear(); blockers.AddRange(nextBlockers); }
             GUI.matrix = old;
-        }
-
-        void DrawLoading()
-        {
-            theme.Fill(new Rect(0, 0, W, H), new Color(0.01f, 0.015f, 0.03f, 0.92f));
-            GUI.Label(new Rect(0, H * 0.45f, W, 30), "Стыковка со станцией…", theme.Center);
         }
 
         void DrawFade()

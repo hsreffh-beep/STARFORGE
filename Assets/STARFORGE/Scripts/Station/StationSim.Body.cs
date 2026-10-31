@@ -76,9 +76,16 @@ namespace Starforge
         }
 
         /// <summary>Death from any cause: the death rattle, the emote over the body, the clock for the defibrillator starts.</summary>
+        public readonly List<string> DeathLog = new List<string>();
+
         public void Die(CrewMember c)
         {
             if (c.Dead) return;
+            StationArea where = Map.AreaAt(c.Cell.x, c.Cell.y);
+            int ti = Map.InBounds(c.Cell.x, c.Cell.y) ? Map.Index(c.Cell.x, c.Cell.y) : 0;
+            DeathLog.Add(TimeText + " " + c.Name + " (" + c.JobName + ") в " + (where != null ? where.name : "?") + ": brute " + c.Brute.ToString("0") + " burn " + c.Burn.ToString("0")
+                         + " oxy " + c.Oxy.ToString("0") + " tox " + c.Tox.ToString("0") + " кровь " + c.BloodVolume.ToString("0") + " давление " + Atmos.Pressure(ti).ToString("0")
+                         + " O2 " + Atmos.PartialO2(ti).ToString("0") + (c.LastAttacker != null && Elapsed - c.LastAttackTime < 30f ? " убийца " + c.LastAttacker.Name : ""));
             c.Dead = true;
             c.DeathTime = Elapsed;
             c.Velocity = Vector2.zero;
@@ -198,12 +205,15 @@ namespace Starforge
             if (!patient.Dead) return patient.FirstName + " жив(а) — дефибриллятор не нужен.";
             if (medic.FindItem(d => d.type.StartsWith("/obj/item/defibrillator") || d.type.StartsWith("/obj/item/shockpaddles")) == null) return "Нужен дефибриллятор.";
             Sfx("defib", patient.Position);
-            if (patient.DeathTime >= 0f && Elapsed - patient.DeathTime > 300f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
+            if (patient.OrganMissing[Brain]) return "В теле нет мозга. Дефибриллятор бессилен.";
+            if (patient.Organ[Brain] >= 100f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
+            if (HeartStopped(patient)) return "Сердце отсутствует или разрушено — нужна пересадка.";
             if (patient.Damage >= 180f) return "Слишком тяжёлые повреждения: сначала обработайте раны.";
             if (patient.BloodVolume < BloodBad) return "Слишком мало крови: сначала переливание.";
             patient.Dead = false;
             patient.DeathTime = -1f;
             patient.Oxy = Mathf.Min(patient.Oxy, 40f);
+            patient.Organ[Brain] = Mathf.Min(99f, patient.Organ[Brain]);
             patient.Knockdown = 6f;
             Notice(medic.FirstName + " разряжает дефибриллятор — " + patient.FirstName + " делает судорожный вдох!", medic);
             patient.ChangeOpinion(medic, 25f);
@@ -218,7 +228,7 @@ namespace Starforge
             bool self = t == viewer;
             string he = self ? "Вы" : (t.Profile != null && t.Profile.female ? "Она" : "Он");
             System.Text.StringBuilder s = new System.Text.StringBuilder();
-            s.Append("Это — <b>" + t.Name + "</b>" + (t.IsSilicon ? ", киборг." : ", " + t.JobName.ToLower() + "."));
+            s.Append("Это — <b>" + (self ? t.Name : VisibleName(t)) + "</b>" + (t.IsSilicon ? ", киборг." : t.Disfigured && !self ? "." : ", " + t.JobName.ToLower() + "."));
             if (!t.IsSilicon)
             {
                 List<string> worn = new List<string>();
@@ -231,6 +241,15 @@ namespace Starforge
                     if (t.Hands[h] != null) s.Append("\nВ " + (h == 0 ? "правой" : "левой") + " руке: " + t.Hands[h].Def.name + ".");
             }
             if (t.Cuffed) s.Append("\n" + UITheme.Colored(he + (self ? " скованы" : " скован(а)") + " наручниками!", UITheme.Amber));
+            if (!t.IsSilicon)
+            {
+                for (int z = 0; z < 6; z++)
+                    if (t.LimbMissing[z]) s.Append("\n" + UITheme.Colored(z == 0 ? "У тела нет головы!" : "Нет конечности: " + LimbNames[z] + " — кровавый обрубок.", UITheme.Red));
+                if (t.Disfigured) s.Append("\n" + UITheme.Colored("Лицо изуродовано до неузнаваемости.", UITheme.Red));
+                if (t.OrganMissing[Eyes] && !t.LimbMissing[0]) s.Append("\n" + UITheme.Colored("Пустые окровавленные глазницы.", UITheme.Red));
+                else if (Blind(t)) s.Append("\n" + UITheme.Colored("Глаза мутные, взгляд не фокусируется.", UITheme.Amber));
+                if (t.Surgery != null) s.Append("\n" + UITheme.Colored("Идёт операция: " + t.Surgery.Def.Name.ToLower() + ", шаг " + (t.Surgery.Step + 1) + " из " + t.Surgery.Def.Steps.Length + " — " + StepName(t.Surgery.Def.Steps[t.Surgery.Step]) + ".", UITheme.Amber));
+            }
             if (t.Dead) { s.Append("\n" + UITheme.Colored(DeathEmote(t), UITheme.Red)); return s.ToString(); }
             if (t.Critical) s.Append("\n" + UITheme.Colored(he + (self ? " без сознания" : " без сознания и едва дышит") + ".", UITheme.Red));
             else if (t.StamCrit > 0f || t.Knockdown > 0f) s.Append("\n" + he + " лежит на полу.");
@@ -246,8 +265,16 @@ namespace Starforge
             if (t.Fractured) s.Append("\n" + UITheme.Colored(self ? "Каждый вдох отдаётся болью в рёбрах." : "Дышит тяжело, держится за рёбра.", UITheme.Amber));
             if (t.BloodVolume < BloodBad) s.Append("\n" + UITheme.Colored("Кожа белая как мел, губы синие.", UITheme.Red));
             else if (t.BloodVolume < BloodOkay) s.Append("\nКожа бледная.");
+            if (t.Alcohol > 60f) s.Append("\n" + (self ? "Вы сильно пьяны." : he + " еле стоит на ногах, от " + (he == "Она" ? "неё" : "него") + " разит перегаром."));
+            else if (t.Alcohol > 25f) s.Append("\n" + (self ? "Вы навеселе." : "Щёки раскраснелись, пахнет спиртным."));
             if (self)
             {
+                if (HeartStopped(t)) s.Append("\n" + UITheme.Colored("Сердце не бьётся!", UITheme.Red));
+                else if (t.Organ[Heart] > 50f) s.Append("\n" + UITheme.Colored("Колет в груди, сердце сбивается с ритма.", UITheme.Amber));
+                if (t.OrganMissing[Lungs] || t.Organ[Lungs] > 50f) s.Append("\n" + UITheme.Colored("Каждый вдох даётся с трудом, во рту привкус крови.", UITheme.Amber));
+                if (t.OrganMissing[Liver] || t.Organ[Liver] > 50f) s.Append("\n" + UITheme.Colored("Тупая боль в правом боку, кожа желтеет.", UITheme.Amber));
+                if (t.Organ[Brain] > 40f) s.Append("\n" + UITheme.Colored("Мысли путаются, голова раскалывается.", UITheme.Amber));
+                if (t.Nausea > 50f) s.Append("\nВас мутит.");
                 s.Append("\nГруппа крови: " + t.BloodType + ". Настроение: " + MoodText(t) + ".");
             }
             return s.ToString();
@@ -507,12 +534,14 @@ namespace Starforge
             else if (p.Kind == "laser")
             {
                 t.Burn += 20f * (1f - ArmorOf(t, zone, 2) / 100f);
+                HitBody(a, t, zone, 20f * (1f - ArmorOf(t, zone, 2) / 100f), null, Vector2.zero);
                 Pain(t, 20f);
                 Notice((a != null ? a.FirstName : "Кто-то") + " попадает лазером в " + t.FirstName + " (" + ZoneName(zone) + ").", t);
             }
             else
             {
                 t.Brute += 25f * (1f - ArmorOf(t, zone, 1) / 100f);
+                HitBody(a, t, zone, 25f * (1f - ArmorOf(t, zone, 1) / 100f), null, Vector2.zero);
                 if (ArmorOf(t, zone, 1) < 30f) Wound(t, zone, 1.2f);
                 Splatter(t, p.Dir, 5);
                 Pain(t, 25f);

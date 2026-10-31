@@ -228,6 +228,7 @@ namespace Starforge
             StatusBar(new Rect(sx - 4f, sy + 24f, 86f, 20f), "hunger", 1f - me.Hunger / 100f, UITheme.Amber, "Сытость");
             StatusBar(new Rect(sx - 4f, sy + 48f, 86f, 20f), "thirst", 1f - me.Thirst / 100f, new Color(0.3f, 0.6f, 1f), "Вода");
             StatusBar(new Rect(sx - 4f, sy + 72f, 86f, 20f), "ic_brain", me.Mood / 100f, new Color(0.7f, 0.45f, 1f), "Настроение");
+            StatusBar(new Rect(sx - 4f, sy + 96f, 86f, 20f), "blood", (me.BloodVolume - StationSim.BloodDeath) / (StationSim.BloodNormal - StationSim.BloodDeath), new Color(0.85f, 0.12f, 0.15f), "Кровь");
 
             // Action buttons
             float bx = r.x + 10f, by = r.y + 160f, bw = 92f, bh = 26f;
@@ -298,6 +299,15 @@ namespace Starforge
             if (me.Damage > 30f) lines.Add(UITheme.Colored("Всё тело болит.", UITheme.Red));
             if (me.BleedTotal > 0f) lines.Add(UITheme.Colored("Я истекаю кровью!", UITheme.Red));
             if (me.BloodVolume < StationSim.BloodOkay) lines.Add(UITheme.Colored("Кружится голова…", UITheme.Red));
+            for (int z = 2; z < 6; z++) if (me.LimbMissing[z]) lines.Add(UITheme.Colored("Нет конечности: " + StationSim.LimbNames[z] + ".", UITheme.Red));
+            if (StationSim.HeartStopped(me)) lines.Add(UITheme.Colored("Сердце не бьётся!", UITheme.Red));
+            if (me.Organ[StationSim.Liver] > 50f || me.OrganMissing[StationSim.Liver]) lines.Add(UITheme.Colored("Ноет правый бок.", UITheme.Amber));
+            if (me.Organ[StationSim.Lungs] > 50f || me.OrganMissing[StationSim.Lungs]) lines.Add(UITheme.Colored("Не могу отдышаться.", UITheme.Amber));
+            if (me.Organ[StationSim.Brain] > 40f) lines.Add(UITheme.Colored("Голова раскалывается, мысли путаются.", UITheme.Amber));
+            if (StationSim.Blind(me)) lines.Add(UITheme.Colored("Я ничего не вижу!", UITheme.Red));
+            if (me.Alcohol > 60f) lines.Add(UITheme.Colored("Я пьян в стельку.", UITheme.Amber));
+            else if (me.Alcohol > 25f) lines.Add("Я навеселе.");
+            if (me.Nausea > 50f) lines.Add(UITheme.Colored("Меня тошнит.", UITheme.Amber));
             if (me.BrokenArm[0] || me.BrokenArm[1]) lines.Add(UITheme.Colored("Рука сломана — пальцы не слушаются.", UITheme.Red));
             if (me.Profile != null && me.Profile.quirks != null)
                 foreach (string q in me.Profile.quirks)

@@ -40,6 +40,9 @@ namespace Starforge
         public int FoodStock = 25;
         public int Produce = 10;
         int nextTask = 1;
+        public float EventRate = 1f;
+        public int AiLevel = 1, ShiftMinutes;
+        public bool Threats = true;
         float eventTimer = 40f, salaryTimer = 300f, borgCheck, researchTimer = 20f, cargoTimer = 60f;
         bool roundStarted;
         public event System.Action MessesChanged;
@@ -185,7 +188,11 @@ namespace Starforge
         void Choose(CrewMember c)
         {
             if (!c.PressureProof && !SafeAir(c.Cell)) { Flee(c); return; }
-            if (!c.IsSilicon && c.Damage > 50f && c.Department != "medical") { Go(c, Map.RoleSpots("medbay"), ObjKind.SeekHealing, CrewActivity.Emergency, "идёт в медотсек", 30f); return; }
+            if (!c.IsSilicon && HasSymptoms(c) && c.Department != "medical" && !InMedbay(c.Cell) && Elapsed - c.LastClinic > 300f)
+            {
+                c.LastClinic = Elapsed;
+                if (Go(c, Map.RoleSpots("medbay"), ObjKind.SeekHealing, CrewActivity.Emergency, "идёт в медотсек", 40f)) { MaybeRadio(c, "hurt", 0.3f, true); return; }
+            }
             if (c.IsSilicon && c.Charge < 30f && machinesByClass("recharge_station").Count > 0)
             {
                 Machine st = NearestMachine(c, "recharge_station");
@@ -214,6 +221,8 @@ namespace Starforge
             float wander = 15f + c.Boredom * 0.4f + Random01 * 15f;
             float social = c.IsSilicon ? 0f : c.Traits.sociability * 38f + c.Boredom * 0.6f + Random01 * 18f;
             float mischief = c.MischiefCooldown <= 0f && !c.IsSilicon && !IsSecurity(c) && c.BrigTimer <= 0f ? c.Traits.mischief * c.Boredom * 1.2f : 0f;
+            if (AiLevel == 0) { mischief = 0f; social *= 0.5f; }
+            else if (AiLevel == 2) { mischief *= 1.6f; social *= 1.25f; }
 
             float top = Mathf.Max(work, Mathf.Max(eat, Mathf.Max(rest, Mathf.Max(wander, Mathf.Max(social, mischief)))));
             if (top == mischief && StartMischief(c)) return;
@@ -331,6 +340,9 @@ namespace Starforge
                 case ObjKind.Mischief:
                     TickMischief(c, o, dt);
                     return;
+                case ObjKind.Carry:
+                    TickCarry(c, o, dt);
+                    return;
                 case ObjKind.Date:
                     TickDate(c, o, dt);
                     return;
@@ -389,6 +401,12 @@ namespace Starforge
             if (o.Kind == ObjKind.Task) return;
             if (o.Kind == ObjKind.Work) MaybeRadio(c, "work_" + c.Department, 0.1f + c.Traits.sociability * 0.2f, false);
             if (o.Kind == ObjKind.Wander && c.Boredom > 60f) MaybeRadio(c, "bored", 0.12f, true);
+            if (o.Kind == ObjKind.SeekHealing && HasSymptoms(c))
+            {
+                // At the medbay the patient asks the doctors to look at them (BM: walk in, wait at the front desk).
+                Say(c, c.BleedTotal > 0.2f ? "Доктор, у меня кровь не останавливается!" : c.HasFracture ? "Кажется, у меня перелом." : NeedsSurgery(c) ? "Мне нужен хирург." : "Мне нехорошо, можно меня осмотреть?");
+                CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + " пришёл(а) в медотсек", 2);
+            }
         }
 
         float TaskDuration(CrewMember c, StationTask t)
@@ -412,16 +430,11 @@ namespace Starforge
                 case TaskKind.Medical:
                     if (t.Target != null)
                     {
-                        // Treat wounds and bleeding; only a defibrillator on a fresh, repaired body brings it back.
-                        t.Target.Heal(70f);
-                        for (int z = 0; z < 6; z++) t.Target.Bleed[z] = 0f;
-                        if (t.Target.Dead)
-                        {
-                            string r = Defibrillate(c, t.Target);
-                            if (r != null) Say(c, r.Contains("остыло") ? "Поздно. Отвезу в морг." : r);
-                        }
-                        if (t.Target.HasFracture && c.FindItem(d => d.tool == "boneset") != null) SetBones(c, t.Target);
-                        t.Target.ChangeOpinion(c, 12f);
+                        // Stop the bleeding on the spot; whoever needs surgery, blood or a defibrillator on a table is carried in.
+                        CrewMember pt = t.Target;
+                        for (int z = 0; z < 6; z++) pt.Bleed[z] = 0f;
+                        if ((pt.Dead || pt.Critical || NeedsSurgery(pt) || pt.BloodVolume < BloodOkay) && pt.Lying && !(pt.Dead && pt.Organ[Brain] >= 100f) && CarryToMedbay(c, pt)) break;
+                        TreatPatient(c, pt);
                     }
                     break;
                 case TaskKind.Extinguish: case TaskKind.FixAtmos:
@@ -1017,7 +1030,7 @@ namespace Starforge
                 foreach (CrewMember c in Crew)
                 {
                     // Suit sensors: medical staff see everyone badly hurt, the player included; a body that can still be saved is urgent.
-                    if (c.IsSilicon || !(c.Dead || c.Critical || c.Damage > 50f || c.HasFracture) || (c.Dead && c.Damage >= 180f)) continue;
+                    if (c.IsSilicon || !(c.Dead || c.Critical || c.Damage > 50f || c.HasFracture || NeedsSurgery(c)) || (c.Dead && (c.Damage >= 180f || c.Organ[Brain] >= 100f || c.OrganMissing[Brain]))) continue;
                     bool known = Tasks.Exists(x => !x.Done && x.Kind == TaskKind.Medical && x.Target == c);
                     if (!known && (c.Dead || c.Critical || c.Damage > 50f)) ReportBody(c);
                     CreateTask(TaskKind.Medical, "medical", c.Cell, c, c.Name + (c.Dead ? " без признаков жизни" : c.Critical ? " в критическом состоянии" : c.Damage > 50f ? " ранен(а)" : ": перелом"), c.Dead || c.Critical ? 3 : 2);
@@ -1029,9 +1042,16 @@ namespace Starforge
                 }
                 Tasks.RemoveAll(t => t.Done && Elapsed - t.Created > 120f);
             }
+            if (ShiftMinutes > 0 && Elapsed > ShiftMinutes * 60f && Shuttle == ShuttleState.Idle)
+            {
+                Shuttle = ShuttleState.Called;
+                ShuttleTimer = ShuttleCallTime * 0.5f;
+                Announce("Смена подходит к концу. ЦентКом высылает эвакуационный шаттл: прибытие через " + Mathf.CeilToInt(ShuttleTimer / 60f) + " мин.");
+            }
             eventTimer -= dt;
             if (eventTimer > 0f) return;
-            eventTimer = 45f + Random01 * 75f;
+            eventTimer = (45f + Random01 * 75f) / Mathf.Max(0.1f, EventRate);
+            if (!Threats) return;
             RandomEvent();
         }
 
