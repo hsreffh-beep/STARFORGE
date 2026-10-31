@@ -54,6 +54,7 @@ namespace Starforge
                 Notice(attacker.FirstName + " промахивается по " + target.FirstName + ".", attacker);
                 return;
             }
+            if (!shot && Deflect(attacker, target, weapon)) return;
             target.HitAnim = 0.3f;
             target.HitDir = dir;
             string text;
@@ -256,6 +257,13 @@ namespace Starforge
         {
             if (c.ResistCooldown > 0f) return false;
             c.ResistCooldown = 1.2f;
+            if (c.InMachine != null)
+            {
+                Machine m = c.InMachine;
+                if (m.Cls == "closet" && (m.Locked || m.Welded) && Random01 > 0.15f) { Sfx("closet_close", m.Center); Notice("Кто-то колотит изнутри " + m.Name.ToLower() + ".", c); return false; }
+                EjectOccupant(m, true);
+                return true;
+            }
             if (c.GrabbedBy != null)
             {
                 int lvl = c.GrabbedBy.GrabLevel;
@@ -318,6 +326,12 @@ namespace Starforge
                 BotReload(c);
             }
             TickBuckle(c, dt);
+            TickOccupant(c, dt);
+            if (c.ParryTimer > 0f) c.ParryTimer -= dt;
+            if (c.ParryCooldown > 0f) c.ParryCooldown -= dt;
+            if (c.JumpAnim > 0f) c.JumpAnim -= dt;
+            if (c.PointCooldown > 0f) c.PointCooldown -= dt;
+            if (c.Blocking && (!c.CanAct || c.StaminaLoss >= 90f)) c.Blocking = false;
             TickFeedback(c, dt);
             TickLines(c, dt);
             TickBlood(c, dt);

@@ -1122,6 +1122,7 @@ namespace Starforge
             bool fs = HoloToggle("g.fs", new Rect(x, y + 140, lw, 26), "Полный экран", s.Fullscreen, acc);
             if (fs != s.Fullscreen) { s.Fullscreen = fs; s.Apply(); }
             s.VSync = HoloToggle("g.vs", new Rect(x, y + 170, lw, 26), "Вертикальная синхронизация", s.VSync, acc);
+            s.ScreenShake = HoloToggle("g.shake", new Rect(x, y + 200, lw, 26), "Тряска экрана (взрывы, удары)", s.ScreenShake, acc);
             Rect pv = new Rect(x + lw + 30, c.y, c.width - lw - 30, c.height);
             DrawSpacePreview(pv, s);
         }
@@ -1157,43 +1158,63 @@ namespace Starforge
 
         static string Pct(float v) { return Mathf.RoundToInt(v * 100f) + "%"; }
 
+        Vector2 kbScroll;
+
+        static bool IsModifierKey(KeyCode k)
+        {
+            return k == KeyCode.LeftShift || k == KeyCode.RightShift || k == KeyCode.LeftControl || k == KeyCode.RightControl
+                || k == KeyCode.LeftAlt || k == KeyCode.RightAlt || k == KeyCode.LeftCommand || k == KeyCode.RightCommand || k == KeyCode.AltGr;
+        }
+
         void TabControls(Rect c, GameSettings s)
         {
             Color acc = new Color(0.75f, 0.45f, 1f);
             Event e = Event.current;
-            if (rebinding >= 0 && e.type == EventType.KeyDown && e.keyCode != KeyCode.None)
+            // Rebinding: the first non-modifier key, with the modifiers held at that moment (Shift+E, Ctrl+G like in BM).
+            if (rebinding >= 0 && e.type == EventType.KeyDown && e.keyCode != KeyCode.None && !IsModifierKey(e.keyCode))
             {
-                if (e.keyCode != KeyCode.Escape) Keybinds.Set(Keybinds.Actions[rebinding], e.keyCode);
+                int m = (e.shift ? Keybinds.Shift : 0) | (e.control ? Keybinds.Ctrl : 0) | (e.alt ? Keybinds.Alt : 0);
+                if (e.keyCode == KeyCode.Backspace) Keybinds.Set(Keybinds.Actions[rebinding], KeyCode.None, 0);
+                else if (e.keyCode != KeyCode.Escape) Keybinds.Set(Keybinds.Actions[rebinding], e.keyCode, m);
                 rebinding = -1;
                 game.Sound.Click();
                 e.Use();
             }
-            float colW = (c.width - 30) * 0.5f;
+            float listW = c.width * 0.66f;
+            Rect view = new Rect(c.x, c.y, listW, c.height - 10);
+            const float rowH = 32f;
+            int groups = 0;
+            foreach (string g in Keybinds.Groups) if (g.Length > 0) groups++;
+            float total = Keybinds.Actions.Length * rowH + groups * 30f;
+            kbScroll = GUI.BeginScrollView(view, kbScroll, new Rect(0, 0, listW - 20, total));
+            float y = 0f;
             for (int i = 0; i < Keybinds.Actions.Length; i++)
             {
-                int col = i < 6 ? 0 : 1, row = i % 6;
-                Rect rr = new Rect(c.x + col * (colW + 30), c.y + row * 44, colW, 38);
+                if (Keybinds.Groups[i].Length > 0)
+                {
+                    GUI.Label(new Rect(4, y + 6, listW - 30, 22), Spaced(Keybinds.Groups[i].ToUpper()), holoSmall);
+                    theme.Fill(new Rect(4, y + 27, listW - 30, 1), new Color(acc.r, acc.g, acc.b, 0.5f));
+                    y += 30f;
+                }
+                Rect rr = new Rect(4, y, listW - 30, rowH - 4);
                 bool over = rr.Contains(e.mousePosition);
                 float h = Anim("kb" + i, over || rebinding == i ? 1f : 0f, 8f);
-                theme.Fill(new Rect(rr.x, rr.yMax - 1, rr.width, 1), new Color(acc.r, acc.g, acc.b, 0.2f + 0.4f * h));
-                GUI.Label(new Rect(rr.x + 4, rr.y, rr.width - 150, rr.height), UITheme.Colored(Keybinds.Names[i], Color.Lerp(new Color(0.8f, 0.88f, 0.95f), Color.white, h)), holoLabel);
-                Rect key = new Rect(rr.xMax - 140, rr.y + 4, 140, 30);
+                theme.Fill(new Rect(rr.x, rr.yMax - 1, rr.width, 1), new Color(acc.r, acc.g, acc.b, 0.12f + 0.4f * h));
+                GUI.Label(new Rect(rr.x + 4, rr.y, rr.width - 190, rr.height), UITheme.Colored(Keybinds.Names[i], Color.Lerp(new Color(0.8f, 0.88f, 0.95f), Color.white, h)), holoLabel);
+                Rect key = new Rect(rr.xMax - 180, rr.y + 1, 180, rr.height - 2);
                 bool waiting = rebinding == i;
-                string txt = waiting ? (Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.4f ? "НАЖМИТЕ…" : "") : KeyName(Keybinds.Get(Keybinds.Actions[i]));
+                string txt = waiting ? (Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.4f ? "НАЖМИТЕ…" : "") : Keybinds.Label(Keybinds.Actions[i]);
                 if (HoloButton("kbk" + i, key, txt, waiting ? UITheme.Amber : acc)) rebinding = waiting ? -1 : i;
+                y += rowH;
             }
-            float y = c.y + 6 * 44 + 20;
-            s.WheelSensitivity = HoloSlider("c.wheel", new Rect(c.x, y, colW, 40), "ЧУВСТВИТЕЛЬНОСТЬ КОЛЕСА (выбор части тела)", s.WheelSensitivity, 0.3f, 3f, s.WheelSensitivity.ToString("0.0") + "×", acc);
-            GUI.Label(new Rect(c.x + colW + 30, y, colW, 120), UITheme.Colored("Стрелки всегда дублируют движение. 1–4 — интенты, T — чат, ; — общая рация, Tab — экипаж, J — задачи, F2 — админ-панель. Esc отменяет переназначение.", UITheme.Dim), holoSmall);
-        }
-
-        static string KeyName(KeyCode k)
-        {
-            string s = k.ToString();
-            if (s.StartsWith("Alpha")) return s.Substring(5);
-            if (s == "LeftShift") return "L-SHIFT";
-            if (s == "Space") return "ПРОБЕЛ";
-            return s.ToUpper();
+            GUI.EndScrollView();
+            float rx = c.x + listW + 24, rw = c.width - listW - 24;
+            s.WheelSensitivity = HoloSlider("c.wheel", new Rect(rx, c.y, rw, 40), "ЧУВСТВИТЕЛЬНОСТЬ КОЛЕСА", s.WheelSensitivity, 0.3f, 3f, s.WheelSensitivity.ToString("0.0") + "×", acc);
+            GUI.Label(new Rect(rx, c.y + 56, rw, c.height - 60), UITheme.Colored(
+                "Раскладка BlueMoon (бросок G, сопротивление R и лечь B — свои).\n\n" +
+                "<b>Мышь</b>\nShift+ЛКМ — осмотреть\nShift+СКМ — указать\nСКМ — сменить руку\nCtrl+ЛКМ — тащить\nCtrl+ПКМ — положить в точку курсора\nAlt+клик — особое действие / список клетки\nПКМ — что можно сделать\nКолесо — часть тела\n\n" +
+                "<b>Постоянные</b>\n1–4 — интенты, Ctrl+WASD — повернуться, Shift — шаг/бег, Delete — перестать тащить, ; — общая рация, ~ — консоль.\n\n" +
+                "Клик по клавише и новое сочетание; Backspace — снять, Esc — отмена.", UITheme.Dim), holoSmall);
         }
 
         void TabInterface(Rect c, GameSettings s)

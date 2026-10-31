@@ -48,6 +48,7 @@ namespace Starforge
         public bool Welded;
         public bool Flip;                       // levers: next direction
         public float Timer;                     // disposal bins: flush countdown
+        public CrewMember Occupant;             // sleeper, cryo, morgue, closet, disposal: who is inside
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }

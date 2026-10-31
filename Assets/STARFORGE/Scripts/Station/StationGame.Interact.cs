@@ -66,6 +66,50 @@ namespace Starforge
         }
 
         bool shiftUsed;
+        void MarkShiftUsed() { shiftUsed = true; }
+
+        /// <summary>What dropping the dragged person here would do (BM MouseDrop_T): machines, crawling, piggyback, seats.</summary>
+        string DropHintAt(CrewMember p, CrewMember dragged, Int2 cell, CrewMember who)
+        {
+            Machine m = Sim.MachineAt(cell);
+            if (m != null && StationSim.HoldsPeople(m) && who != p) return Sim.MachineDropHint(p, dragged, m);
+            if (dragged == p)
+            {
+                if (who != null && who != p) return p.GrabbedBy == who || who.OpinionOf(p) > 20f ? "Забраться на закорки к " + who.FirstName : who.FirstName + " должен(на) вас держать";
+                if (p.Lying && Sim.CrawlCheck(p, cell) == null) return "Проползти сюда";
+            }
+            return Sim.DropHint(p, dragged, cell, who == p);
+        }
+
+        void DropDragged(CrewMember p, CrewMember dragged, Int2 cell, CrewMember who)
+        {
+            Machine m = Sim.MachineAt(cell);
+            if (m != null && StationSim.HoldsPeople(m) && who != p)
+            {
+                StartAction(dragged == p ? "Залезаете" : "Помещаете " + dragged.FirstName, dragged == p ? 1f : 2.5f, () => { string r = Sim.PutPersonIn(p, dragged, m); if (r != null) UI.Toast(r); });
+                return;
+            }
+            if (dragged == p && who != null && who != p)
+            {
+                string pb = Sim.Piggyback(p, who);
+                if (pb != null) UI.Toast(pb);
+                return;
+            }
+            if (dragged == p && p.Lying && Sim.CrawlCheck(p, cell) == null)
+            {
+                Int2 to = cell;
+                StartAction("Ползёте", Sim.CrawlTime(p), () => Sim.Crawl(p, to));
+                CurrentAction.WhileDown = true;
+                return;
+            }
+            if (who == p && dragged != p)
+            {
+                StartAction("Взваливаете " + dragged.FirstName + " на плечи", 2f, () => { string cr = Sim.DropPersonOn(p, dragged, cell, true); if (cr != null) UI.Toast(cr); });
+                return;
+            }
+            string dr = Sim.DropPersonOn(p, dragged, cell, false);
+            if (dr != null) UI.Toast(dr); else Sound.Click();
+        }
 
         /// <summary>Keys and the wheel that do not depend on what is under the cursor.</summary>
         void HandleModifierKeys()

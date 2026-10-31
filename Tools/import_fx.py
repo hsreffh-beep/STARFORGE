@@ -118,6 +118,11 @@ im = im.convert("RGBA")
 by = {s["name"]: s for s in states}
 save("fx_alert_buckled", [frame("buckled")])
 
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/mob/screen_gen.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+save("fx_point", [frame("arrow", 0, f) for f in range(by["arrow"]["frames"])], 10.0 if by["arrow"]["frames"] > 1 else 0.0)
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

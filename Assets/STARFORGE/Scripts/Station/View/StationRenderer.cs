@@ -103,6 +103,8 @@ namespace Starforge
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
             sim.ObjectsChanged += OnObjectsChanged;
+            knownObjects = map.File.objects.Length;
+            wallDamage = new WallDamageView(sim, root);
             for (int c = 0; c < ChunksX * ChunksY; c++) dirtyItemChunks.Add(c);
         }
 
@@ -200,9 +202,21 @@ namespace Starforge
             }
         }
 
+        int knownObjects;
+        WallDamageView wallDamage;
+
         void OnObjectsChanged(Int2 cell)
         {
             platingTile = null;   // building may have laid or pried tiles
+            StationFile f = map.File;
+            for (; knownObjects < f.objects.Length; knownObjects++)
+            {
+                // Objects built during the shift (barricades) join their chunk.
+                StationObject o = f.objects[knownObjects];
+                int ch = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
+                if (chunkObjects[ch] == null) chunkObjects[ch] = new List<int>();
+                chunkObjects[ch].Add(knownObjects);
+            }
             if (map.InBounds(cell.x, cell.y)) BuildStaticChunk(cell.x / Chunk + cell.y / Chunk * ChunksX);
         }
 
@@ -730,6 +744,7 @@ namespace Starforge
             RefreshDoorLights();
             RefreshCables();
             RefreshPipes();
+            if (wallDamage != null) wallDamage.Refresh();
             RefreshAtmosFx();
             RefreshHandLights();
             RefreshVents();

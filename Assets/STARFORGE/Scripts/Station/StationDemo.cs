@@ -118,6 +118,7 @@ namespace Starforge
                 Log("seat: " + (sim.DropPersonOn(p, sitter, new Int2(so.x, so.y), false) ?? "ok"));
                 carried.Position = p.Position + new Vector2(0f, -0.6f); carried.Obj = new Objective();
                 sim.Grab(p, carried); sim.Grab(p, carried);
+                p.Intent = StationSim.IntentGrab;
                 Log("carry: " + (sim.DropPersonOn(p, carried, p.Cell, true) ?? "ok"));
                 yield return Wait(1.2f);
                 yield return Shot("28_seat_carry");
@@ -125,7 +126,70 @@ namespace Starforge
                 sim.Unbuckle(sitter, null);
             }
             p.Position = home;
+            p.Intent = StationSim.IntentHelp;
             yield return Wait(0.5f);
+        }
+
+        /// <summary>Wall damage and a barricade, the console, the player panel, buildmode and the F1 key list.</summary>
+        IEnumerator AdminDemo()
+        {
+            StationSim sim = game.Sim;
+            CrewMember p = sim.Player;
+            StationMap map = sim.Map;
+            Vector2 home = p.Position;
+            Int2 wall = new Int2(-1, -1);
+            float best = float.MaxValue;
+            for (int y = 3; y < map.Height - 3; y++)
+                for (int x = 3; x < map.Width - 3; x++)
+                {
+                    if (map.File.turfKind[map.Index(x, y)] != StationFile.TurfWall || map.File.turfKind[map.Index(x + 1, y)] != StationFile.TurfWall) continue;
+                    if (map.IsSolid(x, y - 1) || map.IsSolid(x + 1, y - 1) || map.File.turfKind[map.Index(x, y - 1)] != StationFile.TurfFloor || map.DoorAt(x, y - 1) != null) continue;
+                    float d = (new Vector2(x, y) - home).sqrMagnitude;
+                    if (d < best) { best = d; wall = new Int2(x, y); }
+                }
+            if (wall.x >= 0)
+            {
+                p.Position = new Vector2(wall.x + 1f, wall.y - 1.5f);
+                for (int i = 0; i < 7; i++) sim.DamageWall(wall, 18f, p, "bullet", new Vector2(wall.x + 0.2f + i * 0.1f, wall.y + 0.25f + (i % 3) * 0.2f));
+                sim.DamageWall(new Int2(wall.x + 1, wall.y), 60f, p, "blunt", new Vector2(wall.x + 1.5f, wall.y + 0.4f));
+                sim.DamageWall(new Int2(wall.x + 1, wall.y), 50f, p, "sharp", new Vector2(wall.x + 1.4f, wall.y + 0.6f));
+                sim.DamageWall(new Int2(wall.x + 1, wall.y), 40f, p, "laser", new Vector2(wall.x + 1.7f, wall.y + 0.3f));
+                if (map.File.turfKind[map.Index(wall.x - 1, wall.y)] == StationFile.TurfWall) sim.BreakWall(new Int2(wall.x - 1, wall.y), p, true);
+                ItemDef wood = ContentDB.Instance.Items.Find(d => StationSim.IsWoodPlank(d));
+                if (wood != null)
+                {
+                    p.Facing = 2;
+                    ItemEntity pl = sim.SpawnItem(wood, p.Position, false); pl.Amount = 10; sim.Give(p, pl);
+                    Log("barricade: " + (sim.BuildBarricade(p, pl) ?? "ok"));
+                    sim.Drop(p, pl);
+                    p.Facing = 1;
+                }
+                yield return Wait(1.5f);
+                yield return Shot("29_wall_damage");
+            }
+            game.UI.ToggleConsole();
+            game.UI.RunCommand("help heal");
+            game.UI.RunCommand("crew");
+            game.UI.RunCommand("triggerevent list");
+            yield return Wait(0.8f);
+            yield return Shot("30_console");
+            game.UI.ToggleConsole();
+            CrewMember t = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+            if (t != null) game.UI.OpenPlayerPanel(t);
+            yield return Wait(0.8f);
+            yield return Shot("31_player_panel");
+            game.UI.ToggleAdmin();
+            game.UI.BuildMode = 0;
+            game.UI.ShowHelp = true;
+            yield return Wait(0.8f);
+            yield return Shot("32_help_buildmode");
+            game.UI.ShowHelp = false;
+            game.UI.BuildMode = -1;
+            game.UI.DebugAi = true;
+            p.Position = home;
+            yield return Wait(1.5f);
+            yield return Shot("33_debugai");
+            game.UI.DebugAi = false;
         }
 
         IEnumerator Run()
@@ -166,6 +230,8 @@ namespace Starforge
             yield return Wait(3f);
             yield return Shot("04_station");
             yield return BuildingDemo();
+            yield return AdminDemo();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfadminonly") >= 0) { Application.Quit(); yield break; }
 
             // Walk like a player would (no teleport) and check that the camera keeps up.
             Vector2[] dirs = { Vector2.right, Vector2.up, Vector2.left, Vector2.down };

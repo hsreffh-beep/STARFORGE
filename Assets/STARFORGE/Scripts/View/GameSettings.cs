@@ -2,32 +2,128 @@ using UnityEngine;
 
 namespace Starforge
 {
-    /// <summary>Rebindable keys (arrows always move as well).</summary>
+    /// <summary>
+    /// Rebindable keys after BlueMoon's /datum/keybinding defaults (throw G, resist R and rest B stay STARFORGE's).
+    /// A binding is a key plus modifiers (1 Shift, 2 Ctrl, 4 Alt); arrows always move as well.
+    /// </summary>
     public static class Keybinds
     {
-        public static readonly string[] Actions = { "up", "down", "left", "right", "use", "drop", "swap", "interact", "throw", "rest", "resist", "combat" };
-        public static readonly string[] Names = { "Вверх", "Вниз", "Влево", "Вправо", "Использовать предмет", "Бросить / отпустить", "Сменить руку", "Действие рядом", "Кинуть", "Лечь / встать", "Сопротивляться", "Боевой режим" };
-        static readonly KeyCode[] Defaults = { KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Z, KeyCode.Q, KeyCode.X, KeyCode.E, KeyCode.G, KeyCode.B, KeyCode.R, KeyCode.C };
-        static readonly KeyCode[] keys = (KeyCode[])Defaults.Clone();
+        public const int Shift = 1, Ctrl = 2, Alt = 4;
+        const int Version = 2;
+
+        public static readonly string[] Actions = {
+            "up", "down", "left", "right", "jump",
+            "use", "drop", "swap", "throw", "rest", "resist", "combat", "equip", "belt", "suitstore", "bag", "give", "show", "stoppull",
+            "block", "parry",
+            "say", "whisper", "emote",
+            "t_head", "t_chest", "t_groin", "t_rarm", "t_larm", "t_rleg", "t_lleg",
+            "manifest", "tasks", "inventory", "orders",
+            "help", "screenshot", "console", "aghost", "playerpanel", "buildmode", "invisimin", "tags", "fullscreen", "minhud" };
+        public static readonly string[] Names = {
+            "Вверх", "Вниз", "Влево", "Вправо", "Прыжок",
+            "Использовать предмет", "Бросить / отпустить", "Сменить руку", "Кинуть", "Лечь / встать", "Сопротивляться", "Боевой режим",
+            "Быстро надеть / действие рядом", "Пояс", "Хранилище костюма", "Рюкзак", "Передать предмет", "Показать предмет", "Перестать тащить",
+            "Блок (удерживать)", "Парирование",
+            "Сказать", "Шёпот", "Эмоут (me)",
+            "Цель: голова", "Цель: торс", "Цель: пах", "Цель: правая рука", "Цель: левая рука", "Цель: правая нога", "Цель: левая нога",
+            "Экипаж", "Задачи", "Инвентарь", "Приказы (глава)",
+            "Подсказка по клавишам", "Скриншот", "Консоль", "Админ-призрак", "Панель игроков", "Режим строительства", "Невидимость админа", "Метки (теги)", "Полный экран", "Минимальный HUD" };
+        public static readonly string[] Groups = {
+            "Движение", "", "", "", "",
+            "Действия", "", "", "", "", "", "", "", "", "", "", "", "", "",
+            "Бой", "",
+            "Речь", "", "",
+            "Часть тела (NumPad)", "", "", "", "", "", "",
+            "Окна", "", "", "",
+            "Клиент и админка", "", "", "", "", "", "", "", "", "" };
+        static readonly KeyCode[] DefKeys = {
+            KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Space,
+            KeyCode.Z, KeyCode.Q, KeyCode.X, KeyCode.G, KeyCode.B, KeyCode.R, KeyCode.C, KeyCode.E, KeyCode.E, KeyCode.Q, KeyCode.B, KeyCode.G, KeyCode.G, KeyCode.H,
+            KeyCode.F, KeyCode.Insert,
+            KeyCode.T, KeyCode.Y, KeyCode.M,
+            KeyCode.Keypad8, KeyCode.Keypad5, KeyCode.Keypad2, KeyCode.Keypad4, KeyCode.Keypad6, KeyCode.Keypad1, KeyCode.Keypad3,
+            KeyCode.Tab, KeyCode.J, KeyCode.I, KeyCode.O,
+            KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F5, KeyCode.F6, KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F11, KeyCode.F12 };
+        static readonly int[] DefMods = {
+            0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, Shift, Shift, Shift, Ctrl, Shift, 0,
+            0, 0,
+            0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+        static readonly KeyCode[] keys = (KeyCode[])DefKeys.Clone();
+        static readonly int[] mods = (int[])DefMods.Clone();
 
         static int Index(string action) { return System.Array.IndexOf(Actions, action); }
         public static KeyCode Get(string action) { int i = Index(action); return i >= 0 ? keys[i] : KeyCode.None; }
-        public static void Set(string action, KeyCode k)
+        public static int ModsOf(string action) { int i = Index(action); return i >= 0 ? mods[i] : 0; }
+
+        public static int CurrentMods()
+        {
+            int m = 0;
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) m |= Shift;
+            if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) m |= Ctrl;
+            if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) m |= Alt;
+            return m;
+        }
+
+        public static void Set(string action, KeyCode k) { Set(action, k, 0); }
+        public static void Set(string action, KeyCode k, int m)
         {
             int i = Index(action);
             if (i < 0) return;
-            for (int j = 0; j < keys.Length; j++) if (j != i && keys[j] == k) keys[j] = keys[i];   // swap with whoever had it
+            for (int j = 0; j < keys.Length; j++)
+                if (j != i && keys[j] == k && mods[j] == m) { keys[j] = keys[i]; mods[j] = mods[i]; }   // swap with whoever had it
             keys[i] = k;
+            mods[i] = m;
         }
-        public static bool Down(string action) { return Input.GetKeyDown(Get(action)); }
+
+        /// <summary>Pressed this frame with exactly its modifiers (E and Shift+E are different actions, like in BM).</summary>
+        public static bool Down(string action)
+        {
+            int i = Index(action);
+            return i >= 0 && keys[i] != KeyCode.None && Input.GetKeyDown(keys[i]) && CurrentMods() == mods[i];
+        }
+
+        /// <summary>Held, modifiers ignored (movement, block).</summary>
         public static bool Held(string action) { return Input.GetKey(Get(action)); }
-        public static void Reset() { for (int i = 0; i < keys.Length; i++) keys[i] = Defaults[i]; }
+
+        public static string Label(string action)
+        {
+            int i = Index(action);
+            return i < 0 ? "" : Label(keys[i], mods[i]);
+        }
+
+        public static string Label(KeyCode k, int m)
+        {
+            string s = k.ToString();
+            if (s.StartsWith("Alpha")) s = s.Substring(5);
+            else if (s.StartsWith("Keypad")) s = "NUM" + s.Substring(6);
+            else if (s == "Space") s = "ПРОБЕЛ";
+            else if (s == "None") s = "—";
+            s = s.ToUpper();
+            if ((m & Alt) != 0) s = "ALT+" + s;
+            if ((m & Shift) != 0) s = "SHIFT+" + s;
+            if ((m & Ctrl) != 0) s = "CTRL+" + s;
+            return s;
+        }
+
+        public static void Reset() { for (int i = 0; i < keys.Length; i++) { keys[i] = DefKeys[i]; mods[i] = DefMods[i]; } }
         public static void Load()
         {
+            if (PlayerPrefs.GetInt("sf.keyver", 0) != Version) { Reset(); return; }   // older layouts had other defaults
             for (int i = 0; i < keys.Length; i++)
-                keys[i] = (KeyCode)PlayerPrefs.GetInt("sf.key." + Actions[i], (int)Defaults[i]);
+            {
+                keys[i] = (KeyCode)PlayerPrefs.GetInt("sf.key." + Actions[i], (int)DefKeys[i]);
+                mods[i] = PlayerPrefs.GetInt("sf.mod." + Actions[i], DefMods[i]);
+            }
         }
-        public static void Save() { for (int i = 0; i < keys.Length; i++) PlayerPrefs.SetInt("sf.key." + Actions[i], (int)keys[i]); }
+        public static void Save()
+        {
+            PlayerPrefs.SetInt("sf.keyver", Version);
+            for (int i = 0; i < keys.Length; i++) { PlayerPrefs.SetInt("sf.key." + Actions[i], (int)keys[i]); PlayerPrefs.SetInt("sf.mod." + Actions[i], mods[i]); }
+        }
     }
 
     /// <summary>Player settings stored in PlayerPrefs.</summary>
@@ -46,7 +142,7 @@ namespace Starforge
         public float MusicVolume = 0.45f, SfxVolume = 0.8f, AmbientVolume = 0.5f, RadioVolume = 0.7f;
         public float TextScale = 1f, WindowOpacity = 0.95f, WheelSensitivity = 1f;
         public int LightQuality = 2;          // 0 off, 1 flat, 2 soft shadows, 3 bounce light
-        public bool GasFx = true, MenuParallax = true, Bloom = true;
+        public bool GasFx = true, MenuParallax = true, Bloom = true, ScreenShake = true;
         public float EventRate = 1f;          // random events per hour, relative
         public int AiLevel = 1;               // 0 simple, 1 normal, 2 rich (more mischief and socialising)
         public int ShiftMinutes = 0;          // 0 = endless, else the evacuation shuttle is sent after this long
@@ -83,6 +179,7 @@ namespace Starforge
             s.GasFx = PlayerPrefs.GetInt("sf.gasfx", 1) == 1;
             s.MenuParallax = PlayerPrefs.GetInt("sf.parallax", 1) == 1;
             s.Bloom = PlayerPrefs.GetInt("sf.bloom", 1) == 1;
+            s.ScreenShake = PlayerPrefs.GetInt("sf.shake", 1) == 1;
             s.EventRate = Mathf.Clamp(PlayerPrefs.GetFloat("sf.events", 1f), 0.25f, 3f);
             s.AiLevel = Mathf.Clamp(PlayerPrefs.GetInt("sf.ailevel", 1), 0, 2);
             s.ShiftMinutes = PlayerPrefs.GetInt("sf.shift", 0);
@@ -114,6 +211,7 @@ namespace Starforge
             PlayerPrefs.SetInt("sf.gasfx", GasFx ? 1 : 0);
             PlayerPrefs.SetInt("sf.parallax", MenuParallax ? 1 : 0);
             PlayerPrefs.SetInt("sf.bloom", Bloom ? 1 : 0);
+            PlayerPrefs.SetInt("sf.shake", ScreenShake ? 1 : 0);
             PlayerPrefs.SetFloat("sf.events", EventRate);
             PlayerPrefs.SetInt("sf.ailevel", AiLevel);
             PlayerPrefs.SetInt("sf.shift", ShiftMinutes);

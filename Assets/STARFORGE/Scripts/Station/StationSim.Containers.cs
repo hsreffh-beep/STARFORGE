@@ -62,6 +62,7 @@ namespace Starforge
             {
                 if (m.Locked) return "Заперто. " + (CanOpen(c, m) ? "Сначала отоприте (ПКМ → замок)." : "Нужен доступ.");
                 m.Opened = true;
+                if (m.Occupant != null) EjectOccupant(m, true);
                 foreach (ItemEntity e in m.Contents)
                 {
                     e.Container = null;
@@ -73,6 +74,8 @@ namespace Starforge
             else
             {
                 m.Opened = false;
+                CrewMember lying = m.Occupant == null ? Crew.Find(o => o != c && o.Cell == m.Cell && o.Lying && o.CarriedBy == null && o.InMachine == null) : null;
+                if (lying != null) { m.Opened = true; PutPersonIn(c, lying, m); }
                 List<ItemEntity> here = ItemsAt(m.Cell);
                 if (here != null) foreach (ItemEntity e in new List<ItemEntity>(here)) if (e.Def.kind != "mech") StoreIn(m, e);
             }

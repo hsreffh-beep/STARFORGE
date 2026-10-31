@@ -69,7 +69,7 @@ namespace Starforge
         readonly int[] doorAt;
         /// <summary>Objects on each tile (indices into File.objects), for examine menus and breakable structures.</summary>
         readonly Dictionary<int, List<int>> objectsAt = new Dictionary<int, List<int>>();
-        public readonly bool[] Removed;
+        public bool[] Removed;
         /// <summary>Thin walls on tile edges (directional windows): bits 1 N, 2 S, 4 E, 8 W like DM dirs.</summary>
         readonly byte[] edges;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
@@ -151,6 +151,25 @@ namespace Starforge
         {
             List<int> l;
             return InBounds(x, y) && objectsAt.TryGetValue(Index(x, y), out l) ? l : none;
+        }
+
+        /// <summary>Adds an object built during the shift (a barricade). Returns its index.</summary>
+        public int AddObject(StationObject o)
+        {
+            StationObject[] objs = new StationObject[File.objects.Length + 1];
+            System.Array.Copy(File.objects, objs, File.objects.Length);
+            int k = File.objects.Length;
+            objs[k] = o;
+            File.objects = objs;   // a new array: the cached station keeps its own
+            bool[] rem = new bool[objs.Length];
+            System.Array.Copy(Removed, rem, Removed.Length);
+            Removed = rem;
+            List<int> l;
+            int i = Index(o.x, o.y);
+            if (!objectsAt.TryGetValue(i, out l)) { l = new List<int>(); objectsAt[i] = l; }
+            l.Add(k);
+            RecomputeCell(o.x, o.y);
+            return k;
         }
 
         /// <summary>Removes a broken or dismantled object and recomputes its tile.</summary>

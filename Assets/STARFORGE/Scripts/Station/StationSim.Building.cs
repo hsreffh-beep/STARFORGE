@@ -100,7 +100,7 @@ namespace Starforge
                 if (turf == StationFile.TurfFloor && IsPlating(i)) { seconds = 1f; return "Кладёте плитку"; }
             }
             if (h.Def.tool == "crowbar" && turf == StationFile.TurfFloor && !IsPlating(i) && !Breaches.Contains(i) && !Map.IsSolid(cell.x, cell.y) && DoorOrMachineFree(cell))
-            { seconds = 1f; return "Поддеваете плитку"; }
+            { seconds = 0f; return "Поддеваете плитку"; }
             if (h.Def.tool == "wirecutter" && space && Map.Lattice.Contains(i)) { seconds = 1.5f; return "Разбираете решётку"; }
             return null;
         }
@@ -192,12 +192,14 @@ namespace Starforge
         {
             List<CraftRecipe> l = new List<CraftRecipe>();
             if (sheet != null && IsMetalSheet(sheet.Def)) l.AddRange(MetalRecipes);
+            if (sheet != null && IsWoodPlank(sheet.Def)) l.AddRange(WoodRecipes);
             return l;
         }
 
         /// <summary>Turns sheets into the recipe's stack (times = how many batches), into the free hand or onto the floor.</summary>
         public string Craft(CrewMember c, ItemEntity sheet, CraftRecipe r, int times)
         {
+            if (r.Result == "barricade") return BuildBarricade(c, sheet) ?? "Баррикада готова.";
             if (sheet == null || sheet.Holder != c) return "Листы должны быть в руке.";
             times = Mathf.Min(times, sheet.Amount / r.Cost);
             if (times <= 0) return "Не хватает листов: нужно " + r.Cost + ".";
@@ -330,7 +332,12 @@ namespace Starforge
         public string DropHint(CrewMember a, CrewMember t, Int2 cell, bool ontoSelf)
         {
             if (t == null) return null;
-            if (ontoSelf && t != a) return a.Grabbing == t && a.GrabLevel >= 2 || t.Lying ? "Взвалить на плечи" : "Нужен крепкий захват (2 раза)";
+            if (ontoSelf && t != a)
+            {
+                if (a.IsPlayer && a.Intent != IntentGrab) return "Нужен интент «захват» (3)";
+                return a.Grabbing == t && a.GrabLevel >= 2 || t.Lying ? "Взвалить на плечи" : "Нужен крепкий захват (2 раза)";
+            }
+            if (t == a && ontoSelf) return null;
             string kind;
             SeatAt(cell, out kind);
             string who = t == a ? "" : " " + t.FirstName;
@@ -427,6 +434,7 @@ namespace Starforge
         {
             if (t == a || a.IsSilicon || t.IsSilicon && t.BodySprite != null) return "Это не поднять.";
             if (a.Carrying != null) return "Вы уже кого-то несёте.";
+            if (a.IsPlayer && a.Intent != IntentGrab) return "Взвалить на плечи можно только с интентом «захват» (3), как в BM.";
             if (!(a.Grabbing == t && a.GrabLevel >= 2) && !t.Lying) return "Сначала крепко схватите (захват два раза) или дождитесь, пока " + t.FirstName + " упадёт.";
             if ((t.Position - a.Position).magnitude > 1.7f) return "Слишком далеко.";
             Unbuckle(t, null);
@@ -446,6 +454,7 @@ namespace Starforge
             a.Carrying = null;
             t.CarriedBy = null;
             t.Position = a.Position + new Vector2(0f, -0.1f);
+            if (t.Piggyback) { t.Piggyback = false; Notice(t.FirstName + " спрыгивает со спины " + a.FirstName + ".", a); return; }
             t.Knockdown = Mathf.Max(t.Knockdown, 1f);
             Notice(a.FirstName + " опускает " + t.FirstName + " на пол.", a);
         }

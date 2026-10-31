@@ -501,6 +501,7 @@ namespace Starforge
                     if (wall)
                     {
                         Effect("spark", prev, prev, p.Color, 0.2f);
+                        ProjectileImpact(p, prev, b);
                         LastShot = "wall " + b.x + "," + b.y + (door != null ? " door" : "") + (Map.IsSolid(b.x, b.y) ? " solid" : "");
                         Sfx(p.Kind == "bullet" ? "genhit" : "tap", prev);
                         done = true;

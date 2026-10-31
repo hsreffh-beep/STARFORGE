@@ -41,7 +41,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI
@@ -82,6 +82,14 @@ namespace Starforge
         }
 
         public void ToggleAdmin() { showAdmin = !showAdmin; adminTyping = false; }
+
+        void OpenChat(string prefix)
+        {
+            Typing = true;
+            focusChat = true;
+            chatInput = prefix;
+            typingStartedFrame = Time.frameCount;
+        }
         public void AdminTab(int i) { adminTab = i; }
         public void CloseMachine() { openMachine = null; }
         public void SetMachineTab(int i) { machineTab = i; }
@@ -96,10 +104,28 @@ namespace Starforge
         void Update()
         {
             if (game.Phase != GamePhase.Playing) { Typing = false; PauseOpen = false; return; }
-            if (Input.GetKeyDown(KeyCode.F2) || Input.GetKeyDown(KeyCode.BackQuote)) ToggleAdmin();
+            if (!Typing && !adminTyping && (Keybinds.Down("console") || (Input.GetKeyDown(KeyCode.BackQuote) && !ConsoleOpen))) { ToggleConsole(); return; }
+            if (ConsoleOpen) return;
             if (Typing) return;
+            RunBoundKeys();
+            // BM client and admin keys: F1 help, F2 screenshot, F5 aghost, F6 player panel, F7 buildmode, F8 invisimin,
+            // F9 tags, F11 fullscreen, F12 minimal HUD.
+            if (!adminTyping)
+            {
+                if (Keybinds.Down("help")) ShowHelp = !ShowHelp;
+                if (Keybinds.Down("screenshot")) TakeScreenshot();
+                if (Keybinds.Down("aghost")) { game.ToggleAGhost(); Toast(game.AGhost ? "Админ-призрак: WASD — лететь, клик по человеку — панель игрока. F5 — вернуться." : "Вы снова в теле."); }
+                if (Keybinds.Down("playerpanel")) ToggleAdmin();
+                if (Keybinds.Down("buildmode")) { BuildMode = BuildMode < 0 ? 0 : -1; Toast(BuildMode < 0 ? "Buildmode выключен." : "Buildmode: " + BuildModeNames[BuildMode]); }
+                if (Keybinds.Down("invisimin")) { Sim.AdminInvisible = !Sim.AdminInvisible; Toast(Sim.AdminInvisible ? "Невидимость админа: экипаж вас не замечает." : "Невидимость выключена."); }
+                if (Keybinds.Down("tags")) { showAdmin = true; adminTab = System.Array.IndexOf(AdminTabs, "Метки"); }
+                if (Keybinds.Down("fullscreen")) Screen.fullScreen = !Screen.fullScreen;
+                if (Keybinds.Down("minhud")) MinimalHud = !MinimalHud;
+            }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                if (ShowHelp) { ShowHelp = false; return; }
+                if (BuildMode >= 0) { BuildMode = -1; return; }
                 if (wheelTarget != null) wheelTarget = null;
                 else if (openMachine != null) openMachine = null;
                 else if (showOrders) showOrders = false;
@@ -114,12 +140,14 @@ namespace Starforge
                 else if (Input.GetKeyDown(KeyCode.Alpha2)) Sim.PlayerRespond(false);
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.T) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) { Typing = true; focusChat = true; chatInput = ""; typingStartedFrame = Time.frameCount; }
-            else if (Input.GetKeyDown(KeyCode.Semicolon)) { Typing = true; focusChat = true; chatInput = "; "; typingStartedFrame = Time.frameCount; }
-            else if (Input.GetKeyDown(KeyCode.Tab)) showManifest = !showManifest;
-            else if (Input.GetKeyDown(KeyCode.J)) showTasks = !showTasks;
-            else if (Input.GetKeyDown(KeyCode.I)) showInventory = !showInventory;
-            else if (Input.GetKeyDown(KeyCode.O) && Sim.Player.Job != null && Sim.Player.Job.head) { showOrders = !showOrders; orderTarget = null; }
+            if (Keybinds.Down("say") || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) OpenChat("");
+            else if (Keybinds.Down("whisper")) OpenChat("# ");
+            else if (Keybinds.Down("emote")) OpenChat("* ");
+            else if (Input.GetKeyDown(KeyCode.Semicolon) && Keybinds.CurrentMods() == 0) OpenChat("; ");
+            else if (Keybinds.Down("manifest")) showManifest = !showManifest;
+            else if (Keybinds.Down("tasks")) showTasks = !showTasks;
+            else if (Keybinds.Down("inventory")) showInventory = !showInventory;
+            else if (Keybinds.Down("orders") && Sim.Player.Job != null && Sim.Player.Job.head) { showOrders = !showOrders; orderTarget = null; }
         }
 
         void OnGUI()
@@ -159,9 +187,10 @@ namespace Starforge
         {
             StationSim sim = Sim;
             if (sim == null || sim.Player == null) return;
-            DrawWorldReadouts(sim);
+            if (!MinimalHud) DrawWorldReadouts(sim);
             DrawBubbles(sim);
-            DrawTopBar(sim);
+            if (DebugAi) DrawDebugAi();
+            if (!MinimalHud) DrawTopBar(sim);
             DrawHotbar(sim);
             DrawChat(sim);
             if (game.CurrentAction != null) DrawAction();
@@ -176,6 +205,11 @@ namespace Starforge
             if (openMachine != null) DrawMachine(openMachine);
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
+            if (BuildMode >= 0) DrawBuildmode();
+            if (ShowHelp) DrawHelp();
+            if (ShowFps) DrawFps();
+            if (game.AGhost) GUI.Label(new Rect(0, H - 60, W, 22), UITheme.Colored("АДМИН-ПРИЗРАК · WASD — лететь · клик по человеку — панель игрока · F5 — в тело", UITheme.Amber), new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleCenter });
+            if (ConsoleOpen) DrawConsole();
             if (toast != null && Time.unscaledTime < toastUntil)
             {
                 GUIContent c = new GUIContent(toast);
@@ -330,7 +364,7 @@ namespace Starforge
             else
             {
                 theme.BoxLight(input);
-                GUI.Label(new Rect(input.x + 8, input.y + 4, input.width, 18), UITheme.Colored("T — сказать,  ; — общая рация,  :e :s :m :n :u :v :c — отделы", UITheme.Dim), theme.Small);
+                GUI.Label(new Rect(input.x + 8, input.y + 4, input.width, 18), UITheme.Colored("T — сказать, Y — шёпот, M — эмоут, ; — общая рация, :e :s :m :n — отделы", UITheme.Dim), theme.Small);
             }
         }
 
@@ -575,7 +609,7 @@ namespace Starforge
             y += 42;
             if (GUI.Button(new Rect(x, y, w, 34), "Настройки", theme.Button)) { settingsReturn = GamePhase.Playing; PauseOpen = false; game.Phase = GamePhase.Settings; }
             y += 42;
-            if (GUI.Button(new Rect(x, y, w, 34), "Панель администратора (F2)", theme.Button)) { PauseOpen = false; showAdmin = true; }
+            if (GUI.Button(new Rect(x, y, w, 34), "Панель администратора (F6)", theme.Button)) { PauseOpen = false; showAdmin = true; }
             y += 42;
             if (GUI.Button(new Rect(x, y, w, 34), "Покинуть смену", theme.Button)) { PauseOpen = false; game.QuitToMenu(); }
             y += 42;

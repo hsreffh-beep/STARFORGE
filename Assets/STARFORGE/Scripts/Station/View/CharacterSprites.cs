@@ -309,6 +309,9 @@ namespace Starforge
             else transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
             body.sortingOrder = carrier != null ? StationRenderer.OrderPawns + 2 : StationRenderer.OrderPawns;
             shadow.enabled = carrier == null;
+            bool hidden = Member.InMachine != null;
+            body.enabled = !hidden;
+            if (hidden) { shadow.enabled = false; held.enabled = false; alert.enabled = false; return; }
             alert.enabled = Member.BuckledTo >= 0 || carrier != null;
             if (alert.enabled) alert.color = carrier != null ? new Color(1f, 0.8f, 0.4f) : Color.white;
             bool down = Member.Lying && !Member.IsSilicon && Member.BodySprite == null;
@@ -333,6 +336,8 @@ namespace Starforge
                 offset += new Vector2(Mathf.Sin(Time.time * 90f), 0f) * 0.025f * hit;
             }
 
+            if (Member.JumpAnim > 0f) offset.y += Mathf.Sin(Mathf.Clamp01(1f - Member.JumpAnim / 0.4f) * Mathf.PI) * 0.32f;
+            if (Member.Blocking) offset += StationSim.FacingVec(Member.Facing) * 0.04f;
             if (Sim != null && !Sim.Gravity && !StationSim.Magboots(Member) && !down)
                 offset += new Vector2(Mathf.Sin(Time.time * 0.9f + Member.Id) * 0.04f, 0.08f + Mathf.Sin(Time.time * 1.7f + Member.Id) * 0.06f);   // floating
 
@@ -346,6 +351,7 @@ namespace Starforge
                 c = new Color(v, v * 0.94f, v * 1.02f);
             }
             if (hit > 0f) c = Color.Lerp(c, new Color(1f, 0.35f, 0.32f), hit * 0.75f);
+            if (Member.IsPlayer && Sim != null && Sim.AdminInvisible) c.a = 0.35f;
             body.color = c;
 
             bool moving = Member.Velocity.sqrMagnitude > 0.01f;

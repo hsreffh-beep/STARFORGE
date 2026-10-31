@@ -14,6 +14,7 @@ namespace Starforge
         public float Elapsed;
         public Vector2 Start;
         public Action Done;
+        public bool WhileDown;   // crawling: allowed while lying
     }
 
     /// <summary>
@@ -222,6 +223,21 @@ namespace Starforge
                 return;
             }
             bool blocked = UI.Typing || UI.ModalOpen;
+            if (AGhost && !blocked)
+            {
+                // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
+                Vector2 g = Vector2.zero;
+                if (Keybinds.Held("left") || Input.GetKey(KeyCode.LeftArrow)) g.x -= 1f;
+                if (Keybinds.Held("right") || Input.GetKey(KeyCode.RightArrow)) g.x += 1f;
+                if (Keybinds.Held("up") || Input.GetKey(KeyCode.UpArrow)) g.y += 1f;
+                if (Keybinds.Held("down") || Input.GetKey(KeyCode.DownArrow)) g.y -= 1f;
+                if (ghostWatch != null && g != Vector2.zero) ghostWatch = null;
+                ghostPos += g * Time.unscaledDeltaTime * ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 ? 30f : 14f);
+                if (ghostWatch != null) ghostPos = ghostWatch.Position;
+                Sim.Player.Velocity = Vector2.zero;
+                if (!UI.PointerOverUI) HandleGhostMouse();
+                blocked = true;
+            }
             if (deniedCooldown > 0f) deniedCooldown -= dt;
 
             if (!blocked)
@@ -231,6 +247,12 @@ namespace Starforge
                 if (Keybinds.Held("right") || Input.GetKey(KeyCode.RightArrow)) input.x += 1f;
                 if (Keybinds.Held("up") || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
                 if (Keybinds.Held("down") || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
+                if ((Keybinds.CurrentMods() & Keybinds.Ctrl) != 0)
+                {
+                    if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
+                    input = Vector2.zero;
+                }
+                if (Sim.Player.InMachine != null && input != Vector2.zero) { Sim.Resist(Sim.Player); input = Vector2.zero; }
                 Sim.MovePlayer(input, dt, Denied);
                 HandleModifierKeys();
                 HandleKeys();
@@ -253,7 +275,9 @@ namespace Starforge
             if (CameraRig == null) return;
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
+            if (AGhost) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
+            if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
         }
 
@@ -270,27 +294,90 @@ namespace Starforge
         public bool ThrowMode;
         float attackCooldown;
 
+        public bool AGhost;
+        Vector2 ghostPos;
+        CrewMember ghostWatch;
+
+        public void ToggleAGhost()
+        {
+            AGhost = !AGhost;
+            ghostWatch = null;
+            if (AGhost && Sim != null && Sim.Player != null) ghostPos = Sim.Player.Position;
+        }
+
+        /// <summary>Player panel "follow": the ghost camera sticks to that person until you move it.</summary>
+        public void WatchInGhost(CrewMember c)
+        {
+            if (!AGhost) ToggleAGhost();
+            ghostWatch = c;
+            ghostPos = c.Position;
+        }
+
+        void HandleGhostMouse()
+        {
+            Vector2 w = MouseWorld();
+            Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
+            bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
+            if (UI.BuildClick(left, right, w, cell)) return;
+            if (left && UI.TryVVPick(Pick(w), cell)) return;
+            if (!left) return;
+            CrewMember who = CrewUnderMouse();
+            if (who != null) UI.OpenPlayerPanel(who);
+        }
+
         void HandleKeys()
         {
             CrewMember p = Sim.Player;
             if (attackCooldown > 0f) attackCooldown -= Time.deltaTime;
-            if (Sim.PlayerDemand == null)
+            if (Sim.PlayerDemand == null && Keybinds.CurrentMods() == 0)
                 for (int k = 0; k < 4; k++)
                     if (Input.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
+            // A key pressed with Shift held is a Shift+key action, not the walk toggle.
+            if ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 && Input.anyKeyDown && !Input.GetKeyDown(KeyCode.LeftShift) && !Input.GetKeyDown(KeyCode.RightShift)) MarkShiftUsed();
+            for (int z = 0; z < TargetKeys.Length; z++)
+                if (Keybinds.Down(TargetKeys[z])) { p.Zone = TargetZones[z]; Sound.Click(); UI.Toast("Цель: " + StationSim.ZoneName(p.Zone) + (z == 2 ? " (пах)" : "") + "."); }
             if (Keybinds.Down("resist")) Resist();
+            if (Keybinds.Down("stoppull") || Input.GetKeyDown(KeyCode.Delete)) { if (p.PullPerson != null || p.PullItem != null || p.PullCloset != null) { Sim.StopPull(p); UI.Toast("Вы перестаёте тащить."); } }
+            if (Keybinds.Down("jump")) { string j = Sim.Jump(p); if (j != null) UI.Toast(j); }
+            p.Blocking = Keybinds.Held("block") && (Keybinds.CurrentMods() & Keybinds.Ctrl) == 0 && StationSim.HandsFree(p) && !UI.Typing;
+            if (Keybinds.Down("rest")) ToggleRest();
             if (!StationSim.HandsFree(p))
             {
                 // Cuffed, stunned or in crit: only resisting, talking and the radio are left.
-                if (Keybinds.Down("drop") || Keybinds.Down("use") || Keybinds.Down("interact") || Keybinds.Down("throw"))
+                if (Keybinds.Down("drop") || Keybinds.Down("use") || Keybinds.Down("equip") || Keybinds.Down("throw") || Keybinds.Down("give"))
                     UI.Toast(p.Cuffed ? "Руки скованы." : "Вы не в состоянии.");
                 return;
             }
             if (Keybinds.Down("drop")) DropOrRelease();
-            if (Keybinds.Down("swap")) p.ActiveHand = 1 - p.ActiveHand;
+            if (Keybinds.Down("swap")) SwapHands();
             if (Keybinds.Down("use")) UseHeld();
-            if (Keybinds.Down("interact")) InteractNearest();
+            if (Keybinds.Down("equip"))
+            {
+                string q = Sim.QuickEquip(p);
+                if (q != null) UI.Toast(q); else InteractNearest();
+            }
+            if (Keybinds.Down("belt")) UI.Toast(Sim.SlotHotkey(p, "belt"));
+            if (Keybinds.Down("suitstore")) UI.Toast(Sim.SlotHotkey(p, "suit_storage"));
+            if (Keybinds.Down("bag")) UI.Toast(Sim.SlotHotkey(p, "back"));
+            if (Keybinds.Down("give"))
+            {
+                CrewMember t = CrewUnderMouse();
+                if (t == null || t == p || (t.Position - p.Position).magnitude > 1.7f) t = Sim.FacingPerson(p, 1.7f);
+                string g = Sim.GiveItem(p, t);
+                if (g != null) UI.Toast(g); else Sound.Click();
+            }
+            if (Keybinds.Down("show")) { string s = Sim.ShowItem(p); if (s != null) UI.Toast(s); }
+            if (Keybinds.Down("parry")) { string pr = Sim.StartParry(p); if (pr != null) UI.Toast(pr); }
             if (Keybinds.Down("throw")) ToggleThrow();
-            if (Keybinds.Down("rest")) ToggleRest();
+        }
+
+        static readonly string[] TargetKeys = { "t_head", "t_chest", "t_groin", "t_rarm", "t_larm", "t_rleg", "t_lleg" };
+        static readonly string[] TargetZones = { "head", "chest", "chest", "r_arm", "l_arm", "r_leg", "l_leg" };
+
+        public void SwapHands()
+        {
+            Sim.Player.ActiveHand = 1 - Sim.Player.ActiveHand;
+            Sound.Click();
         }
 
         public void SetIntent(int i)
@@ -311,7 +398,7 @@ namespace Starforge
         public void Resist()
         {
             CrewMember p = Sim.Player;
-            if (p.GrabbedBy == null && !p.Resting && !p.Cuffed) { UI.Toast("Не от чего освобождаться."); return; }
+            if (p.GrabbedBy == null && !p.Resting && !p.Cuffed && p.InMachine == null && p.BuckledTo < 0 && p.CarriedBy == null) { UI.Toast("Не от чего освобождаться."); return; }
             Sim.Resist(p);
         }
 
@@ -342,18 +429,32 @@ namespace Starforge
                 if (Input.GetMouseButton(0))
                 {
                     if ((Input.mousePosition - dragStart).magnitude > 10f) Dragging = true;
-                    DragHint = Dragging ? Sim.DropHint(p, DragPerson, cell, who == p) : null;
+                    DragHint = Dragging ? DropHintAt(p, DragPerson, cell, who) : null;
                     return;
                 }
                 CrewMember dragged = DragPerson;
                 bool wasDrag = Dragging;
                 DragPerson = null; Dragging = false; DragHint = null;
                 if (!wasDrag) { replayLeft = true; return; }
-                if (who == p && dragged != p)
-                    StartAction("Взваливаете " + dragged.FirstName + " на плечи", 2f, () => { string cr = Sim.DropPersonOn(p, dragged, cell, true); if (cr != null) UI.Toast(cr); });
-                else { string dr = Sim.DropPersonOn(p, dragged, cell, false); if (dr != null) UI.Toast(dr); else Sound.Click(); }
+                DropDragged(p, dragged, cell, who);
                 return;
             }
+            if (Input.GetMouseButtonDown(2))
+            {
+                int mm = Keybinds.CurrentMods();
+                if ((mm & Keybinds.Shift) != 0) { MarkShiftUsed(); PickResult pr = Pick(w); Sim.Point(p, pr.Crew != null ? pr.Crew.Position : w, pr.Crew != null ? pr.Crew.FirstName : pr.Name); }
+                else if ((mm & Keybinds.Ctrl) != 0) UI.TagObject(Pick(w), cell);
+                else SwapHands();
+                return;
+            }
+            if (Input.GetMouseButtonDown(1) && (Keybinds.CurrentMods() & Keybinds.Ctrl) != 0 && p.HeldItem != null)
+            {
+                // BM ctrl + right click: put the held item exactly where the cursor is (on a table or the floor in reach).
+                if ((w - p.Position).magnitude > 1.6f) { UI.Toast("Слишком далеко."); return; }
+                if (!Sim.Map.IsSolid(cell.x, cell.y) || Sim.Map.IsTable(cell.x, cell.y)) { Sim.PlaceAtPos(p, w); Sound.Click(); }
+                return;
+            }
+            if (UI.BuildClick(Input.GetMouseButtonDown(0), Input.GetMouseButtonDown(1), w, cell)) return;
             bool replay = replayLeft;
             replayLeft = false;
             bool left = Input.GetMouseButtonDown(0) || replay, right = Input.GetMouseButtonDown(1);
@@ -368,7 +469,7 @@ namespace Starforge
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (left && UI.TryVVPick(Pick(w), cell)) return;
             if (HandleModifierClick(left, right, w, cell, who)) return;
-            if (left && shift) { ExamineAt(cell, who, w); return; }
+            if ((left || (right && CombatMode)) && shift) { ExamineAt(cell, who, w); return; }
             if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
             // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
             if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
@@ -392,6 +493,7 @@ namespace Starforge
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickBuild(cell)) return;
             if (ClickStructure(cell)) return;
+            if (ClickWall(cell)) return;
             if (ClickAirlock(cell)) return;
             if (ClickCable(cell)) return;
             if (ClickPipe(cell)) return;
@@ -425,7 +527,32 @@ namespace Starforge
             string label = Sim.BuildLabel(p, cell, p.HeldItem, out secs);
             if (label == null) return false;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+            if (secs <= 0f) { UI.Toast(Sim.Build(p, cell, p.HeldItem)); Sound.Build(); return true; }
             StartAction(label, secs, () => { UI.Toast(Sim.Build(p, cell, p.HeldItem)); Sound.Build(); });
+            return true;
+        }
+
+        /// <summary>
+        /// Harm intent on a wall next to you: blades scratch it, heavy things dent it and shake the camera, picks
+        /// and drills dig through; a lit welder cuts it apart slowly and cleanly (BM wall deconstruction).
+        /// </summary>
+        bool ClickWall(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            if (!Sim.Map.InBounds(cell.x, cell.y) || Sim.Map.File.turfKind[Sim.Map.Index(cell.x, cell.y)] != StationFile.TurfWall) return false;
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
+            ItemEntity h = p.HeldItem;
+            if (h != null && h.Def.tool == "welder" && p.Intent != StationSim.IntentHarm)
+            {
+                if (!h.On) { UI.Toast("Сначала зажгите сварку (Z)."); return true; }
+                StartAction("Разрезаете стену сваркой", 8f, () => { Sim.BreakWall(cell, p, false); Sound.Build(); });
+                return true;
+            }
+            if (p.Intent != StationSim.IntentHarm) return false;
+            if (attackCooldown > 0f) return true;
+            attackCooldown = h != null && h.Def.wclass >= 3 ? 1.1f : 0.8f;
+            string r = Sim.HitWall(p, cell, h);
+            if (r != null) UI.Toast(r);
             return true;
         }
 
@@ -452,7 +579,7 @@ namespace Starforge
                 UI.Toast(Sim.HitObject(p, k, h));
                 return true;
             }
-            if (h == null) { Sim.KnockOn(p, new Vector2(cell.x + 0.5f, cell.y + 0.5f), o.kind == "window", o.kind == "window" ? "окно" : "решётку"); return true; }
+            if (h == null && !StationSim.IsBarricade(o)) { Sim.KnockOn(p, new Vector2(cell.x + 0.5f, cell.y + 0.5f), o.kind == "window", o.kind == "window" ? "окно" : "решётку"); return true; }
             return false;
         }
 
@@ -616,6 +743,15 @@ namespace Starforge
         public void UseMachine(Machine m)
         {
             CrewMember p = Sim.Player;
+            if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && StationSim.HoldsPeople(m))
+            {
+                // Sleeper, cryo cell, morgue tray: open it and the person inside comes out.
+                string who = m.Occupant.FirstName;
+                Sim.EjectOccupant(m, false);
+                UI.Toast(m.Name + ": " + who + " снаружи.");
+                Sound.Click();
+                return;
+            }
             if (StationSim.IsFixture(m.Cls))
             {
                 bool window;
@@ -706,7 +842,7 @@ namespace Starforge
         void TickAction(float dt)
         {
             if (CurrentAction == null) return;
-            if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || !Sim.Player.CanAct) { UI.Toast("Действие прервано."); CurrentAction = null; return; }
+            if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || (!Sim.Player.CanAct && !(CurrentAction.WhileDown && !Sim.Player.Dead))) { UI.Toast("Действие прервано."); CurrentAction = null; return; }
             CurrentAction.Elapsed += dt;
             if (CurrentAction.Elapsed < CurrentAction.Duration) return;
             PlayerAction a = CurrentAction;
@@ -729,7 +865,7 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
-            if (StationSim.IsMetalSheet(h.Def)) { UI.OpenCraft(h); return; }
+            if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def)) { UI.OpenCraft(h); return; }
             bool openStorage;
             string used = Sim.UseInHand(p, h, out openStorage);
             if (openStorage) { UI.OpenStorage(h); return; }

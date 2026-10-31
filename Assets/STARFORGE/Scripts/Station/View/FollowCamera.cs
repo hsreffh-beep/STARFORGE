@@ -31,6 +31,9 @@ namespace Starforge
             Cam.transform.position = new Vector3(p.x, p.y, -10f);
         }
 
+        float shake;
+        public void AddShake(float amount) { shake = Mathf.Min(1f, Mathf.Max(shake, amount)); }
+
         public void Zoom(int delta) { PixelScale = Mathf.Clamp(PixelScale + delta, 1, 5); }
 
         /// <summary>Moves the camera one frame towards the target (or the free focus point when there is none).</summary>
@@ -52,7 +55,15 @@ namespace Starforge
             else goal = FreeFocus;
             smooth = Vector2.Lerp(smooth, goal, 1f - Mathf.Exp(-FollowSmooth * dt));
             float unit = 1f / (32f * PixelScale);
-            Cam.transform.position = new Vector3(Mathf.Round(smooth.x / unit) * unit, Mathf.Round(smooth.y / unit) * unit, -10f);
+            Vector2 jolt = Vector2.zero;
+            if (shake > 0.001f)
+            {
+                // Trauma-style shake: strength squared, decaying; whole pixels so the art stays crisp.
+                float s = shake * shake * 0.35f;
+                jolt = new Vector2(Mathf.PerlinNoise(Time.time * 30f, 1.7f) - 0.5f, Mathf.PerlinNoise(4.1f, Time.time * 30f) - 0.5f) * 2f * s;
+                shake = Mathf.Max(0f, shake - dt * 1.6f);
+            }
+            Cam.transform.position = new Vector3(Mathf.Round((smooth.x + jolt.x) / unit) * unit, Mathf.Round((smooth.y + jolt.y) / unit) * unit, -10f);
         }
     }
 }

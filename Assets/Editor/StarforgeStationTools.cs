@@ -324,6 +324,9 @@ public static class StarforgeStationTools
         bot.Position = p.Position + new Vector2(0.6f, 0f);
         bot.Obj = new Objective();
         sim.Grab(p, bot); sim.Grab(p, bot);
+        p.Intent = StationSim.IntentHelp;
+        Check(sim.DropPersonOn(p, bot, p.Cell, true) != null && bot.CarriedBy == null, "fireman carry needs the grab intent (BM)");
+        p.Intent = StationSim.IntentGrab;
         string ca = sim.DropPersonOn(p, bot, p.Cell, true);
         sim.Tick(0.05f);
         Check(bot.CarriedBy == p && p.Carrying == bot && bot.Lying && (bot.Position - p.Position).magnitude < 0.01f, "aggressive grab + drag onto yourself: fireman carry (" + (ca ?? "ok") + ")");
@@ -333,6 +336,159 @@ public static class StarforgeStationTools
         string seatDrop = sim.DropPersonOn(p, bot, new Int2(so.x, so.y), false);
         Check(bot.BuckledTo == seat, "drag a grabbed person onto a chair: seated (" + (seatDrop ?? "ok") + ")");
         sim.Unbuckle(bot, p);
+        p.Intent = StationSim.IntentHelp;
+        RunControls(sim, bot);
+    }
+
+    /// <summary>BM keybinding actions, mouse drops into machines, crawling, piggyback, block and parry, admin tools, destruction.</summary>
+    static void RunControls(StationSim sim, CrewMember bot)
+    {
+        CrewMember p = sim.Player;
+        sim.Rejuvenate(p); sim.Rejuvenate(bot);
+        foreach (ItemEntity h in p.Hands) if (h != null) sim.Drop(p, h);
+        // Quick equip
+        ItemDef tb = ContentDB.Instance.Items.Find(d => d.slot == "belt");
+        if (tb != null)
+        {
+            ItemEntity belt = sim.SpawnItem(tb, p.Position, false);
+            p.Worn.Remove("belt");
+            sim.Give(p, belt);
+            p.ActiveHand = System.Array.IndexOf(p.Hands, belt);
+            string q = sim.QuickEquip(p);
+            ItemEntity worn; p.Worn.TryGetValue("belt", out worn);
+            Check(worn == belt, "E quick equip puts a belt on the belt slot (" + q + ")");
+            string back = sim.SlotHotkey(p, "belt");
+            Check(p.HeldItem == belt || belt.Def.storage > 0, "Shift+E with an empty hand takes from the belt (" + back + ")");
+            if (p.HeldItem != null) sim.Drop(p, p.HeldItem);
+        }
+        // Give
+        ItemEntity gift = sim.SpawnItem("/obj/item/stack/rods", p.Position);
+        sim.Give(p, gift);
+        p.ActiveHand = System.Array.IndexOf(p.Hands, gift);
+        bot.Position = p.Position + new Vector2(0.7f, 0f);
+        bot.Hands[0] = null; bot.Hands[1] = null;
+        string g = sim.GiveItem(p, bot);
+        Check(g == null && gift.Holder == bot, "Ctrl+G gives the held item to the person next to you (" + (g ?? "ok") + ")");
+        // Block and parry
+        bot.Facing = 3; p.Position = bot.Position + new Vector2(-0.8f, 0f); p.Facing = 2;
+        float before = p.Damage;
+        p.Blocking = true;
+        for (int i = 0; i < 4; i++) sim.Attack(bot, p, null);
+        Check(p.Damage <= before + 0.01f && p.StaminaLoss > 0f, "F block: blows in front stopped, stamina spent");
+        p.Blocking = false; p.StaminaLoss = 0f;
+        sim.StartParry(p);
+        float bs = bot.StaminaLoss;
+        sim.Attack(bot, p, null);
+        Check(p.Damage <= before + 0.01f && bot.StaminaLoss > bs, "Insert parry turns the blow and staggers the attacker");
+        sim.Rejuvenate(p); sim.Rejuvenate(bot);
+        // Crawling while lying
+        p.Resting = true;
+        Int2 from = p.Cell, to = new Int2(from.x, from.y - 1);
+        if (sim.Map.IsSolid(to.x, to.y)) to = new Int2(from.x + 1, from.y);
+        if (sim.CrawlCheck(p, to) == null) { sim.Crawl(p, to); Check(p.Cell == to, "lying: drag yourself onto the next tile to crawl"); }
+        p.Resting = false;
+        // Body into a sleeper and out
+        Machine sl = sim.MachinesOf("sleeper").Count > 0 ? sim.MachinesOf("sleeper")[0] : null;
+        if (sl != null)
+        {
+            p.Position = sl.Center + new Vector2(0f, -0.9f);
+            bot.Position = p.Position + new Vector2(0.5f, 0f);
+            bot.Brute = 40f; bot.Knockdown = 5f;
+            sim.Grab(p, bot);
+            string r = sim.PutPersonIn(p, bot, sl);
+            Check(r == null && bot.InMachine == sl && sl.Occupant == bot, "drag a person into a sleeper (" + (r ?? "ok") + ")");
+            sim.UpdateAreaPower();
+            Tick(sim, 3f);
+            Check(bot.Brute < 40f || !sim.Powered(sl), "the sleeper treats its occupant");
+            sim.EjectOccupant(sl, false);
+            Check(bot.InMachine == null && sl.Occupant == null, "sleeper opened: the person is out");
+            sim.Rejuvenate(bot);
+        }
+        // Piggyback
+        p.Position = bot.Position + new Vector2(0.6f, 0f);
+        bot.Obj = new Objective();
+        sim.Grab(bot, p);
+        string pb = sim.Piggyback(p, bot);
+        Check(pb == null && p.CarriedBy == bot && !p.Lying, "drag yourself onto who holds you: piggyback, upright (" + (pb ?? "ok") + ")");
+        sim.PutDown(bot);
+        Check(p.CarriedBy == null && !p.Piggyback, "off the back again");
+        // Admin: smite, rejuvenate, possess and back
+        sim.Smite(bot, "lightning");
+        Check(bot.Burn >= 30f && bot.Knockdown > 0f, "smite: lightning burns and knocks down");
+        sim.Rejuvenate(bot);
+        Check(bot.Damage == 0f && !bot.Dead, "rejuvenate heals everything");
+        CrewMember me = sim.Player;
+        Check(sim.Possess(bot) == null && sim.Player == bot && bot.IsPlayer && !me.IsPlayer, "control: the player takes over another body");
+        sim.Possess(me);
+        Check(sim.Player == me, "control back to the own body");
+        // Destruction: a wall takes hits and falls into plating
+        Int2 wall = new Int2(-1, -1);
+        for (int y = 30; y < sim.Map.Height - 30 && wall.x < 0; y++)
+            for (int x = 30; x < sim.Map.Width - 30; x++)
+            {
+                int i = sim.Map.Index(x, y);
+                if (sim.Map.File.turfKind[i] == StationFile.TurfWall && !sim.Map.IsSolid(x, y - 1) && sim.Map.File.turfKind[sim.Map.Index(x, y - 1)] == StationFile.TurfFloor) { wall = new Int2(x, y); break; }
+            }
+        Check(wall.x >= 0, "a wall to test on");
+        if (wall.x >= 0)
+        {
+            p.Position = new Vector2(wall.x + 0.5f, wall.y - 0.5f);
+            sim.DamageWall(wall, 20f, p, "bullet", new Vector2(wall.x + 0.5f, wall.y + 0.1f));
+            Check(sim.WallMarks.Exists(m => m.Cell == sim.Map.Index(wall.x, wall.y) && m.Kind == WallMark.Hole), "a bullet leaves a hole in the wall");
+            ItemDef pick = ContentDB.Instance.Items.Find(d => d.type.Contains("pickaxe"));
+            ItemEntity pk = pick != null ? sim.SpawnItem(pick, p.Position, false) : null;
+            for (int i = 0; i < 60 && sim.Map.File.turfKind[sim.Map.Index(wall.x, wall.y)] == StationFile.TurfWall; i++) sim.HitWall(p, wall, pk);
+            Check(sim.Map.File.turfKind[sim.Map.Index(wall.x, wall.y)] == StationFile.TurfFloor && !sim.Map.IsSolid(wall.x, wall.y), "hit enough, the wall collapses into plating");
+        }
+        // Explosion breaks a window at its centre
+        int win = -1;
+        for (int k = 0; k < sim.Map.File.objects.Length && win < 0; k++) if (!sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "window") win = k;
+        StationObject wo = sim.Map.File.objects[win];
+        sim.Explosion(new Vector2(wo.x + 0.5f, wo.y + 0.5f), 3, 1f, false, null);
+        Check(sim.Map.Removed[win], "an explosion shatters the window at its centre");
+        sim.Rejuvenate(p);
+        // Barricade from planks, then smashed
+        ItemDef wood = ContentDB.Instance.Items.Find(d => StationSim.IsWoodPlank(d));
+        Int2 open = new Int2(-1, -1);
+        for (int y = 40; y < sim.Map.Height - 40 && open.x < 0; y++)
+            for (int x = 40; x < sim.Map.Width - 40; x++)
+            {
+                bool clear = true;
+                for (int dy = -1; dy <= 0 && clear; dy++) if (sim.Map.IsSolid(x, y + dy) || sim.Map.DoorAt(x, y + dy) != null || sim.Map.File.turfKind[sim.Map.Index(x, y + dy)] != StationFile.TurfFloor) clear = false;
+                if (clear && !sim.Crew.Exists(c => c.Cell == new Int2(x, y - 1) && c != p)) { open = new Int2(x, y); break; }
+            }
+        if (wood != null && open.x >= 0)
+        {
+            p.Position = new Vector2(open.x + 0.5f, open.y + 0.5f);
+            p.Facing = 0;
+            Int2 front = new Int2(open.x, open.y - 1);
+            ItemEntity pl = sim.SpawnItem(wood, p.Position, false);
+            pl.Amount = 10;
+            sim.Give(p, pl);
+            int objs = sim.Map.File.objects.Length;
+            string br = sim.BuildBarricade(p, pl);
+            Check(br == null && sim.Map.File.objects.Length == objs + 1 && sim.Map.IsSolid(front.x, front.y), "5 planks: a barricade in front of you (" + (br ?? "ok") + ")");
+            int bk = sim.Map.File.objects.Length - 1;
+            for (int i = 0; i < 60 && !sim.Map.Removed[bk]; i++) sim.HitObject(p, bk, pl);
+            Check(sim.Map.Removed[bk] && !sim.Map.IsSolid(front.x, front.y), "the barricade is smashed to planks");
+        }
+        // Table: climb on, then walk off it
+        Int2 tc = new Int2(-1, -1);
+        for (int k = 0; k < sim.Map.File.objects.Length && tc.x < 0; k++)
+        {
+            StationObject o = sim.Map.File.objects[k];
+            if (o.kind == "table" && !sim.Map.Removed[k] && !sim.Map.IsSolid(o.x, o.y - 1) && !sim.Map.IsSolid(o.x, o.y - 2) && sim.Map.File.turfKind[sim.Map.Index(o.x, o.y - 1)] == StationFile.TurfFloor && !sim.Map.IsTable(o.x, o.y - 1) && sim.Map.DoorAt(o.x, o.y) == null) tc = new Int2(o.x, o.y);
+        }
+        if (tc.x >= 0)
+        {
+            p.Position = new Vector2(tc.x + 0.5f, tc.y - 0.5f);
+            bool up = sim.ClimbOnto(p, tc);
+            for (int i = 0; i < 20; i++) sim.MovePlayer(Vector2.down, 0.05f, null);
+            Check(up && p.Cell.y < tc.y && p.Position.y < tc.y - 0.35f, "climb on a table and walk off it again (y " + p.Position.y.ToString("0.00") + ")");
+        }
+        // Console
+        StationUI ui = UnityEngine.Object.FindObjectOfType<StationUI>();
+        if (ui != null) Check(ui.RunCommand("heal me") != null && p.Damage == 0f, "console: heal me");
     }
 
     static void RunSystems(StationSim sim)

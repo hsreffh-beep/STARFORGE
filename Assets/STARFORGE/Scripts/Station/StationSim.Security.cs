@@ -106,6 +106,7 @@ namespace Starforge
         public void ReportCrime(CrewMember perp, CrimeKind kind, string text, int severity)
         {
             if (perp == null || perp.Dead) return;
+            if (AdminInvisible && perp == Player) return;
             List<CrewMember> witnesses = new List<CrewMember>();
             foreach (CrewMember c in Crew)
                 if (c != perp && c.CanAct && !c.IsPlayer && CanSee(c.Position, perp.Position, 7f)) witnesses.Add(c);

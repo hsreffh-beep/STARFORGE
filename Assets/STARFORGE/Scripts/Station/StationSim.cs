@@ -293,8 +293,9 @@ namespace Starforge
                 if (c.BrigTimer <= 0f) Release(c);
             }
             if (c.IsPlayer) return;
+            if (CrewAiDisabled) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
             // Carried on someone's shoulders or strapped to a seat, bed or table: no walking off on their own.
-            if (c.CarriedBy != null || (c.BuckledTo >= 0 && (c.BuckledLying || (c.Obj.Kind != ObjKind.Eat && c.Obj.Kind != ObjKind.Rest)))) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
+            if (c.CarriedBy != null || c.InMachine != null || (c.BuckledTo >= 0 && (c.BuckledLying || (c.Obj.Kind != ObjKind.Eat && c.Obj.Kind != ObjKind.Rest)))) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
             if (c.IsSilicon)
             {
                 c.Charge = Mathf.Max(0f, c.Charge - dt * 0.05f);
@@ -438,6 +439,22 @@ namespace Starforge
             p.Position = pos;
         }
 
+        static float DistToCell(Vector2 p, int x, int y)
+        {
+            float dx = Mathf.Max(x - p.x, 0f, p.x - (x + 1f)), dy = Mathf.Max(y - p.y, 0f, p.y - (y + 1f));
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        /// <summary>
+        /// Already touching a solid cell (just stepped down from a table, pushed against a closet) and moving away
+        /// from it: not a collision. Without this the edge of the body stayed caught on the table you left.
+        /// </summary>
+        bool Leaving(Vector2 from, Vector2 to, int x, int y)
+        {
+            float d0 = DistToCell(from, x, y);
+            return d0 < Radius && DistToCell(to, x, y) >= d0 - 0.0001f;
+        }
+
         bool Blocked(Vector2 pos, CrewMember who, System.Action<string> denied)
         {
             if (Map.BoxHitsEdge(pos, Radius)) return true;
@@ -448,7 +465,7 @@ namespace Starforge
                 for (int x = x0; x <= x1; x++)
                 {
                     bool ownCell = x == own.x && y == own.y;
-                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y))) return true;
+                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y)) && !Leaving(who.Position, pos, x, y)) return true;
                     DoorState d = Map.DoorAt(x, y);
                     if (d == null || d.Passing || ownCell) continue;
                     if (d.Open) { d.CloseTimer = 1.2f; return true; }   // still sliding open
@@ -559,6 +576,10 @@ namespace Starforge
         public void PlayerSpeaks(string input)
         {
             if (Player == null || string.IsNullOrEmpty(input.Trim())) return;
+            string trimmed = input.Trim();
+            // BM: "*" or "me" — an emote, "#" — a whisper.
+            if (trimmed.StartsWith("*") || trimmed.ToLowerInvariant().StartsWith("me ")) { Emote(Player, trimmed.StartsWith("*") ? trimmed.Substring(1).Trim() : trimmed.Substring(3).Trim()); return; }
+            if (trimmed.StartsWith("#")) { Whisper(Player, trimmed.Substring(1).Trim()); return; }
             string text;
             Color color;
             string channel = RadioSystem.ParseChannel(input, out text, out color);

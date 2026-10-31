@@ -264,6 +264,7 @@ namespace Starforge
                 AddToCell(e);
                 if (ItemsChanged != null) ItemsChanged(Cell(e.Pos));
             }
+            FlushOccupant(bin, outlet != null ? outlet.Center : bin.Center);
             if (outlet != null) Sfx("hiss", outlet.Center);
         }
 
@@ -273,7 +274,7 @@ namespace Starforge
             {
                 if (m.Timer <= 0f) continue;
                 m.Timer -= dt;
-                if (m.Timer <= 0f && m.Contents.Count > 0 && AreaPowered(m.Area)) Flush(m);
+                if (m.Timer <= 0f && (m.Contents.Count > 0 || m.Occupant != null) && AreaPowered(m.Area)) Flush(m);
             }
         }
 

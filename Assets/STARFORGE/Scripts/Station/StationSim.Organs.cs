@@ -221,6 +221,7 @@ namespace Starforge
                 if (c.OrganMissing[Stomach]) return "Вы не можете есть: нет желудка.";
                 c.Hunger = Mathf.Max(0f, c.Hunger - 40f);
                 c.MoodBonus += 5f;
+                Sfx("eat", c.Position);
                 Destroy(e);
                 return "Вы поели.";
             }
@@ -230,7 +231,6 @@ namespace Starforge
             c.Alcohol += alc;
             c.MoodBonus += alc > 0f ? 4f : 2f;
             Sfx("drink", c.Position);
-            Emote(c, "делает глоток из «" + e.Def.name + "».");
             if (alc <= 0f) return "Вы пьёте " + e.Def.name + ".";
             return c.Alcohol > 90f ? "Комната плывёт перед глазами…" : c.Alcohol > 50f ? "Вы заметно пьяны." : c.Alcohol > 25f ? "По телу разливается тепло." : "Приятно обжигает горло.";
         }

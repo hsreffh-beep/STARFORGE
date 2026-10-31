@@ -141,6 +141,10 @@ namespace Starforge
         public int BuckledTo = -1;      // object index of the seat / bed / operating table
         public bool BuckledLying;
         public CrewMember Carrying, CarriedBy;
+        public bool Piggyback;               // CarriedBy is a piggyback ride (upright), not a fireman carry
+        public Machine InMachine;            // inside a sleeper, cryo cell, closet, morgue tray or disposal bin
+        public bool Blocking;                // holding the block key (BM active block)
+        public float ParryTimer, ParryCooldown, JumpAnim, PointCooldown;
 
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
@@ -232,8 +236,8 @@ namespace Starforge
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f; } }
         public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
-        public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
-        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || CarriedBy != null; } }
+        public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
+        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {

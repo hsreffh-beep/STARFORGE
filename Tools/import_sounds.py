@@ -10,6 +10,15 @@ OUT = os.path.join(RES, "Sounds")
 os.makedirs(OUT, exist_ok=True)
 
 SOUNDS = {
+    "drink": "items/drink.ogg", "eat": "items/eatfood.ogg",
+    "explosion1": "effects/Explosion1.ogg", "explosion2": "effects/Explosion2.ogg", "explosion3": "effects/explosion3.ogg",
+    "explosionfar": "effects/explosionfar.ogg", "bang": "effects/bang.ogg", "bamf": "effects/bamf.ogg", "meteorimpact": "effects/meteorimpact.ogg",
+    "sparks1": "effects/sparks1.ogg", "sparks2": "effects/sparks2.ogg", "sparks3": "effects/sparks3.ogg",
+    "clang1": "effects/clang1.ogg", "clang2": "effects/clang2.ogg", "clangsmall1": "effects/clangsmall1.ogg", "clangsmall2": "effects/clangsmall2.ogg",
+    "picaxe1": "effects/picaxe1.ogg", "picaxe2": "effects/picaxe2.ogg", "picaxe3": "effects/picaxe3.ogg", "break_stone": "effects/break_stone.ogg",
+    "bodyfall1": "effects/bodyfall1.ogg", "bodyfall2": "effects/bodyfall2.ogg", "bodyfall3": "effects/bodyfall3.ogg",
+    "parry": "weapons/parry.ogg", "block1": "block_parry/block_metal1.ogg", "block2": "block_parry/block_wood1.ogg",
+    "rustle1": "effects/rustle1.ogg", "rustle2": "effects/rustle2.ogg", "rustle3": "effects/rustle3.ogg",
     # combat
     "punch1": "weapons/punch1.ogg", "punch2": "weapons/punch2.ogg", "punch3": "weapons/punch3.ogg", "punch4": "weapons/punch4.ogg",
     "punchmiss": "weapons/punchmiss.ogg", "swing": "weapons/thudswoosh.ogg",

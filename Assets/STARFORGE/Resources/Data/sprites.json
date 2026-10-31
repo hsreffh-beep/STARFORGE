@@ -1743,6 +1743,14 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/effects/blood.dmi"
+  },
+  {
+   "name": "fx_point",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/effects/blood.dmi"
   }
  ]
 }

@@ -32,6 +32,7 @@ namespace Starforge
             {
                 case "window": return o.type.Contains("plasma") ? 200f : o.type.Contains("reinforced") ? 100f : 50f;
                 case "grille": return 50f;
+                case "object": return IsBarricade(o) ? (o.type.Contains("wooden") ? 120f : 220f) : 0f;
                 case "table": return o.type.Contains("reinforced") ? 200f : 100f;
                 default: return 0f;
             }
@@ -47,7 +48,7 @@ namespace Starforge
             return objIntegrity[k];
         }
 
-        public static bool Breakable(StationObject o) { return o.kind == "window" || o.kind == "grille" || o.kind == "table"; }
+        public static bool Breakable(StationObject o) { return o.kind == "window" || o.kind == "grille" || o.kind == "table" || IsBarricade(o); }
 
         /// <summary>Objects a person can point at on a tile, top first (decals last).</summary>
         public List<int> TouchableObjects(Int2 cell)
@@ -220,7 +221,8 @@ namespace Starforge
             else dmg = Mathf.Max(3f, weapon.Def.force) * (weapon.Def.kind == "gun" ? 0.5f : 1f);
             float left = Integrity(k) - dmg;
             objIntegrity[k] = left;
-            Sfx(o.kind == "window" ? "glasshit" : o.kind == "table" ? (o.type.Contains("wood") ? "woodhit" : "genhit") : "grillehit", at);
+            Sfx(o.kind == "window" ? "glasshit" : o.kind == "table" || IsBarricade(o) ? (o.type.Contains("wood") ? "woodhit" : "genhit") : "grillehit", at);
+            if (IsBarricade(o) || dmg >= 15f) { Effect("shards", at, at, IsBarricade(o) ? new Color(0.55f, 0.38f, 0.2f) : WallChipColor, 0.35f); Shake(at, Mathf.Clamp(dmg / 80f, 0.05f, 0.25f)); }
             Effect("spark", at, at, o.kind == "window" ? new Color(0.7f, 0.9f, 1f) : new Color(1f, 0.8f, 0.4f), 0.15f);
             if (objIntegrity[k] <= 0f) Break(k, c);
             else Notice(c.FirstName + (weapon != null ? " бьёт " + ObjectTitle(k).ToLower() + " (" + weapon.Def.name + ")." : " бьёт кулаком " + ObjectTitle(k).ToLower() + "."), c);
@@ -248,6 +250,18 @@ namespace Starforge
                 int n = o.type.Contains("fulltile") ? 2 : 1;
                 for (int i = 0; i < n; i++) SpawnItem("/obj/item/shard", at + new Vector2((Random01 - 0.5f) * 0.6f, (Random01 - 0.5f) * 0.6f));
                 if (by != null) Notice(by.FirstName + " разбивает окно!", by);
+            }
+            else if (IsBarricade(o))
+            {
+                Sfx("woodhit", at);
+                Effect("shards", at, at, new Color(0.55f, 0.38f, 0.2f), 0.6f);
+                Shake(at, 0.2f);
+                ItemEntity planks = SpawnItem(o.type.Contains("wooden") ? "/obj/item/stack/sheet/mineral/wood" : "/obj/item/stack/sheet/metal", at);
+                if (planks != null) planks.Amount = 2;
+                if (by != null) Notice("Баррикада разлетается на доски.", by);
+                Atmos.ActivateAround(Map.Index(o.x, o.y));
+                if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
+                return;
             }
             else if (o.kind == "table")
             {
