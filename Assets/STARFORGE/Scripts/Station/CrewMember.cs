@@ -75,6 +75,7 @@ namespace Starforge
     {
         public int Id;
         public CharacterProfile Profile;
+        public string Language;   // selected language (BM selected_language); null — the spoken one with the highest priority
         public JobDef Job;
         public Personality Traits;
         public bool IsPlayer;

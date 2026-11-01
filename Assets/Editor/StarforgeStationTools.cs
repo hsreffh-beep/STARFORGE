@@ -835,6 +835,102 @@ public static class StarforgeStationTools
             Check(pwDup != null && pwBlankOut && Mathf.Abs(pwToner - 4.75f) < 0.001f && pwPaper == 28 && pwEmpty.Contains("кончил"),
                   "the photocopier copies words and stamps, prints the blank " + Blanks.All[0].code + ", 0.125 toner and one sheet a page (" + pwCopy + " / " + pwBlank + " / " + pwEmpty + ")");
         }
+        // Languages (BM /datum/language scramble, language_holder, get_selected_language, ",x" prefix, AssignLanguage)
+        {
+            LanguageDef laDrac = Languages.Get("draconic"), laAcra = Languages.Get("acratarian");
+            Check(Languages.All.Count >= 30 && laDrac != null && laDrac.key == "o" && laDrac.syllables.Length == 84 && laDrac.space == 40f && laDrac.priority == 90
+                  && Languages.Get("common").priority == 100 && Languages.ByKey('o') == laDrac && System.Array.IndexOf(Languages.For("lizard").spoken, "draconic") >= 0
+                  && Languages.For("human").spoken.Length == 1 && System.Array.IndexOf(Languages.For("ipc").whitelist, "machine") >= 0 && Languages.MaxExtra == 1
+                  && laAcra != null && laAcra.complex && laAcra.additions == 95f,
+                  "BM language data: " + Languages.All.Count + " languages, Draconic ,o with 84 syllables, space 40 %, priority 90 under Common's 100; lizards speak it, IPCs may pick Machine, one extra language");
+            System.Random laR = new System.Random(7);
+            string laLine = "Где тут ближайший шлюз, друг?";
+            string laOne = Languages.Scramble(laDrac, laLine, laR), laTwo = Languages.Scramble(laDrac, laLine, laR);
+            bool laSyll = true;
+            foreach (string w in laOne.TrimEnd('?').Replace(". ", " ").Split(' '))
+            {
+                string rest = w.ToLowerInvariant();
+                while (rest.Length > 0)
+                {
+                    string hit = null;
+                    foreach (string sy in laDrac.syllables) if (rest.StartsWith(sy) && (hit == null || sy.Length > hit.Length)) hit = sy;
+                    if (hit == null) break;
+                    rest = rest.Substring(hit.Length);
+                }
+                if (rest.Length > 0 && w.Length > 0) laSyll = false;
+            }
+            for (int i = 0; i < 60; i++) Languages.Scramble(laDrac, "строка " + i, laR);
+            string laThree = Languages.Scramble(laDrac, laLine, laR);
+            Check(laOne == laTwo && laOne.EndsWith("?") && laOne.Length >= laLine.Length - 2 && char.IsUpper(laOne[0]) && laSyll && laDrac.CacheOrder.Count == Languages.CacheLength
+                  && !string.IsNullOrEmpty(laThree) && Languages.Scramble(laAcra, laLine, laR).Length > 0,
+                  "scramble as BM: draconic syllables, capitalised, the question mark kept, the same line twice the same until 50 newer lines push it out (" + laOne + ")");
+
+            // Who understands what; the player has no draconic until it is picked as the additional language.
+            CrewMember laLiz = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Profile != null);
+            CrewMember laHum = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Profile != null && c != laLiz);
+            string laLizSpecies = laLiz.Profile.species, laHumSpecies = laHum.Profile.species, laPSpecies = p.Profile.species;
+            Objective laLizObj = laLiz.Obj, laHumObj = laHum.Obj;
+            Vector2 laLizPos = laLiz.Position, laHumPos = laHum.Position;
+            laLiz.Profile.species = "lizard";
+            laHum.Profile.species = "human";
+            p.Profile.species = "human";
+            p.Profile.languages.Clear();
+            laLiz.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            laHum.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            laLiz.Position = p.Position + new Vector2(1f, 0f);
+            laHum.Position = p.Position + new Vector2(-1f, 0f);
+            sim.Say(laLiz, "Ссспокойной смены всем", "draconic");
+            ChatMessage laHeard = sim.Radio.Log[sim.Radio.Log.Count - 1];
+            p.Profile.languages.Add("draconic");
+            sim.Say(laLiz, "Ссспокойной смены всем", "draconic");
+            ChatMessage laClear = sim.Radio.Log[sim.Radio.Log.Count - 1];
+            Check(!sim.Understands(laHum, "draconic") && sim.Understands(laLiz, "draconic") && laHeard.Text != "Ссспокойной смены всем" && laHeard.Language == "Драконий"
+                  && laClear.Text == "Ссспокойной смены всем" && laClear.Verb == "шипит" && sim.SpokenLanguage(laLiz) == "common",
+                  "a lizard's Draconic is a jumble of syllables to a human and plain once the language is learned; lizards hiss and still default to Common (" + laHeard.Text + ")");
+
+            // ",o": spoken only if the speaker knows the language, the prefix goes either way; after the radio prefix too.
+            p.Profile.languages.Clear();
+            sim.PlayerSpeaks(",o Привет");
+            string laNoLang = sim.LastLanguage + "/" + sim.LastSpeech;
+            p.Profile.languages.Add("draconic");
+            sim.PlayerSpeaks(",o Привет");
+            string laLang = sim.LastLanguage + "/" + sim.LastSpeech;
+            sim.PlayerSpeaks("; ,o Проверка связи");
+            string laRadio = sim.LastLanguage + "/" + sim.LastSpeech;
+            Check(laNoLang == "common/Привет" && laLang == "draconic/Привет" && laRadio == "draconic/Проверка связи",
+                  "the ,o prefix: Common when the speaker doesn't know Draconic, Draconic when they do, after ';' on the radio too (" + laNoLang + " · " + laLang + " · " + laRadio + ")");
+
+            // A bot addressed in a language it doesn't know answers that it doesn't understand.
+            // (the radio log is capped, so listen to what is posted)
+            bool laPuzzled = false;
+            System.Action<ChatMessage> laListen = m => { if (m.Text.Contains("понимаю") || m.Text.Contains("на общем") || m.Text.Contains("этого языка") || m.Text.Contains("ни слова")) laPuzzled = true; };
+            sim.Radio.Received += laListen;
+            string laHumName = laHum.Profile.name;
+            laHum.Profile.name = "Зебедия Тестова";   // first names repeat on the crew; this one answers to it alone
+            sim.PlayerSpeaks(",o Зебедия, где капитан?");
+            for (int i = 0; i < 80; i++) sim.Tick(0.05f);
+            laHum.Profile.name = laHumName;
+            sim.Radio.Received -= laListen;
+            Check(laPuzzled, "a human asked in Draconic answers that it doesn't understand");
+
+            // Two lizards side by side now and then talk Draconic between themselves.
+            laHum.Profile.species = "lizard";
+            int laDracLines = 0;
+            for (int i = 0; i < 60; i++) { sim.Say(laLiz, "Как смена?"); if (sim.LastLanguage == "draconic") laDracLines++; }
+            laHum.Profile.species = "human";
+            int laAlone = 0;
+            for (int i = 0; i < 20; i++) { sim.Say(laLiz, "Как смена?"); if (sim.LastLanguage == "draconic") laAlone++; }
+            Check(laDracLines > 5 && laDracLines < 45 && laAlone == 0, "lizards next to each other use Draconic in " + laDracLines + "/60 lines, a lizard among humans never");
+
+            laLiz.Profile.species = laLizSpecies;
+            laHum.Profile.species = laHumSpecies;
+            p.Profile.species = laPSpecies;
+            p.Profile.languages.Clear();
+            laLiz.Obj = laLizObj;
+            laHum.Obj = laHumObj;
+            laLiz.Position = laLizPos;
+            laHum.Position = laHumPos;
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");

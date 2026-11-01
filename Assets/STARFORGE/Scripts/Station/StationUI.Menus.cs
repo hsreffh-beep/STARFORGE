@@ -202,7 +202,35 @@ namespace Starforge
             if (GUI.Button(new Rect(x + lw, y, 140, 30), "Мужское", !p.female ? theme.ButtonPrimary : theme.Button)) p.female = false;
             if (GUI.Button(new Rect(x + lw + 146, y, 140, 30), "Женское", p.female ? theme.ButtonPrimary : theme.Button)) p.female = true;
             y += 46;
+            CreatorLanguages(p, x, ref y, lw, fw);
             GUI.Label(new Rect(x, y, b.width - 28, 60), UITheme.Colored("Все персонажи — взрослые сотрудники NanoTrasen (21+). Профессия выбирается перед сменой; униформа и стартовые инструменты зависят от неё.", UITheme.Dim), theme.Small);
+        }
+
+        /// <summary>BM character setup: the species' own languages and the additional ones (unrestricted or whitelisted, max_languages).</summary>
+        void CreatorLanguages(CharacterProfile p, float x, ref float y, float lw, float fw)
+        {
+            if (p.languages == null) p.languages = new List<string>();
+            SpeciesLanguages own = Languages.For(p.species);
+            p.languages.RemoveAll(id => !Languages.Pickable(Languages.Get(id), p.species) || System.Array.IndexOf(own.spoken, id) >= 0);
+            List<string> names = new List<string>();
+            foreach (string id in own.spoken) { LanguageDef d = Languages.Get(id); names.Add(Languages.Name(id) + (d != null ? UITheme.Colored(" ," + d.key, UITheme.Dim) : "")); }
+            GUI.Label(new Rect(x, y + 5, lw, 20), "Языки", theme.Label);
+            GUI.Label(new Rect(x + lw, y + 5, fw, 20), string.Join(", ", names.ToArray()), theme.Label);
+            y += 30;
+            List<LanguageDef> pick = Languages.All.FindAll(l => Languages.Pickable(l, p.species) && System.Array.IndexOf(own.spoken, l.id) < 0);
+            if (Languages.MaxExtra == 0 || pick.Count == 0) { y += 10; return; }
+            string current = p.languages.Count > 0 ? p.languages[0] : null;
+            int idx = pick.FindIndex(l => l.id == current);
+            GUI.Label(new Rect(x, y + 5, lw, 20), "Доп. язык", theme.Label);
+            if (GUI.Button(new Rect(x + lw, y, 32, 28), "◄", theme.Button)) idx = idx <= -1 ? pick.Count - 1 : idx - 1;
+            GUI.Label(new Rect(x + lw + 38, y + 5, 260, 20), idx >= 0 ? Languages.Name(pick[idx].id) + UITheme.Colored(" ," + pick[idx].key, UITheme.Dim) : UITheme.Colored("нет", UITheme.Dim), theme.Label);
+            if (GUI.Button(new Rect(x + lw + 302, y, 32, 28), "►", theme.Button)) idx = idx >= pick.Count - 1 ? -1 : idx + 1;
+            if (GUI.Button(new Rect(x + lw + 340, y, 54, 28), "нет", theme.Button)) idx = -1;
+            p.languages.Clear();
+            if (idx >= 0) p.languages.Add(pick[idx].id);
+            y += 34;
+            GUI.Label(new Rect(x + lw, y, fw, 20), UITheme.Colored("Говорить на языке: «,ключ текст» (после префикса рации). Кто язык не знает, слышит набор слогов.", UITheme.Dim), theme.Small);
+            y += 30;
         }
 
         void CreatorLooks(CharacterProfile p, Rect b)

@@ -157,14 +157,18 @@ namespace Starforge
         public void Whisper(CrewMember c, string text)
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
+            string lang = c.IsPlayer ? (ParseLanguage(c, ref text) ?? SpokenLanguage(c)) : SpokenLanguage(c);
+            if (string.IsNullOrEmpty(text)) return;
             text = SlurSpeech(c, text);
-            c.Bubble = "<i>" + text + "</i>";
-            c.BubbleTimer = 2.5f + text.Length * 0.03f;
+            string heard = c == Player ? text : HeardText(Player, lang, text);
+            c.Bubble = "<i>" + heard + "</i>";
+            c.BubbleTimer = 2.5f + heard.Length * 0.03f;
             if (Player == null) return;
             float dist = (Player.Position - c.Position).magnitude;
             if (dist > 3f) return;
-            ChatMessage m = Message(c, null, new Color(0.7f, 0.74f, 0.82f), c == Player || dist <= 1.6f ? text : Garble(text, 0.6f, rng));
+            ChatMessage m = Message(c, null, new Color(0.7f, 0.74f, 0.82f), c == Player || dist <= 1.6f ? heard : Garble(heard, 0.6f, rng));
             m.Text = "<i>(шёпотом) " + m.Text + "</i>";
+            m.Language = LanguageTag(Player, lang);
             Radio.Post(m);
             if (c != Player && dist <= 1.6f) return;
             // Bots next to the whispering player may answer quietly.

@@ -48,7 +48,7 @@ namespace Starforge
         readonly Stopwatch watch = new Stopwatch();
         float atmosTimer, slowTimer, antagCheck;
 
-        class PendingReply { public CrewMember Bot; public string Channel; public Color Color; public string Text; public float Delay; }
+        class PendingReply { public CrewMember Bot; public string Channel; public Color Color; public string Text; public float Delay; public string Language; }
         readonly List<PendingReply> pending = new List<PendingReply>();
 
         public readonly int Seed;
@@ -275,8 +275,8 @@ namespace Starforge
                 r.Delay -= dt;
                 if (r.Delay > 0f) continue;
                 pending.RemoveAt(i);
-                if (r.Channel == null) Say(r.Bot, r.Text);
-                else Transmit(r.Bot, r.Channel, r.Color, r.Text);
+                if (r.Channel == null) Say(r.Bot, r.Text, r.Language);
+                else Transmit(r.Bot, r.Channel, r.Color, r.Text, r.Language);
             }
         }
 
@@ -518,24 +518,42 @@ namespace Starforge
 
         // ------------------------------------------------------------ speech
 
-        public void Say(CrewMember c, string text)
+        public void Say(CrewMember c, string text) { Say(c, text, null); }
+
+        /// <summary>Out loud in a language (null: the bot's pick or the speaker's selected one). The player hears it scrambled
+        /// unless they know the language, and the bubble shows what they hear.</summary>
+        public void Say(CrewMember c, string text, string lang)
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
+            if (lang == null) lang = c.IsPlayer ? SpokenLanguage(c) : BotLanguage(c);
             text = SlurSpeech(c, text);
-            c.Bubble = text;
-            c.BubbleTimer = 3.5f + text.Length * 0.04f;
-            PushLine(c, text, false);
+            LastSpeech = text;
+            LastLanguage = lang;
+            string heard = c == Player ? text : HeardText(Player, lang, text);
+            c.Bubble = heard;
+            c.BubbleTimer = 3.5f + heard.Length * 0.04f;
+            PushLine(c, heard, false);
             if (Player == null) return;
             float dist = (Player.Position - c.Position).magnitude;
             if (dist > 9f) return;
             // Close by everything is clear; further away words break up (and runechat stays above the speaker).
-            Radio.Post(Message(c, null, RadioSystem.LocalColor, c == Player ? text : Garble(text, Mathf.Clamp01((dist - 4.5f) / 4.5f), rng)));
+            ChatMessage m = Message(c, null, RadioSystem.LocalColor, c == Player ? heard : Garble(heard, Mathf.Clamp01((dist - 4.5f) / 4.5f), rng));
+            m.Verb = SpeechVerb(c, text);
+            m.Language = LanguageTag(Player, lang);
+            Radio.Post(m);
         }
 
-        public void Transmit(CrewMember c, string channel, Color color, string text)
+        public void Transmit(CrewMember c, string channel, Color color, string text) { Transmit(c, channel, color, text, null); }
+
+        public void Transmit(CrewMember c, string channel, Color color, string text, string lang)
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
-            Radio.Post(Message(c, channel, color, text));
+            if (lang == null) lang = SpokenLanguage(c);
+            LastSpeech = text;
+            LastLanguage = lang;
+            ChatMessage m = Message(c, channel, color, c == Player ? text : HeardText(Player, lang, text));
+            m.Language = LanguageTag(Player, lang);
+            Radio.Post(m);
         }
 
         public void TransmitDept(CrewMember c, string text)
@@ -607,9 +625,11 @@ namespace Starforge
             string text;
             Color color;
             string channel = RadioSystem.ParseChannel(input, out text, out color);
+            // BM: the radio prefix first, then ",x" for the language
+            string lang = ParseLanguage(Player, ref text) ?? SpokenLanguage(Player);
             if (string.IsNullOrEmpty(text)) return;
-            if (channel == null) Say(Player, text);
-            else Transmit(Player, channel, color, text);
+            if (channel == null) Say(Player, text, lang);
+            else Transmit(Player, channel, color, text, lang);
 
             string lower = text.ToLowerInvariant();
             CrewMember responder = null;
@@ -629,8 +649,15 @@ namespace Starforge
                 else responder = RandomListener(channel);
             }
             if (responder == null) return;
+            if (!Understands(responder, lang))
+            {
+                Reply(responder, channel, color, PuzzledLine(), 1.2f + Random01 * 2f);
+                return;
+            }
             string key = help ? "reply_help" : (greet ? "reply_greet" : (question ? "reply_question" : "reply_generic"));
             Reply(responder, channel, color, Line(key, responder, Player), 1.2f + Random01 * 2f);
+            // Answered in the language it was asked in, when the bot speaks it too.
+            if (pending.Count > 0 && pending[pending.Count - 1].Bot == responder) pending[pending.Count - 1].Language = Speaks(responder, lang) ? lang : Languages.Common;
             responder.ChangeOpinion(Player, greet ? 2f : 0.5f);
         }
 

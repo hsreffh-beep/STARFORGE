@@ -14,6 +14,8 @@ namespace Starforge
         public string Text;
         public bool Local;
         public bool System;
+        public string Verb;       // local speech: "говорит", "шипит", "спрашивает"… ("" — an emote)
+        public string Language;   // shown as [Драконий] unless the language hides its icon
     }
 
     /// <summary>

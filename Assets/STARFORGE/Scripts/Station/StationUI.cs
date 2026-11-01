@@ -315,6 +315,11 @@ namespace Starforge
 
         static readonly string[] ChatTabs = { "Все", "Рация", "Рядом", "Станция" };
 
+        static string LanguageMark(ChatMessage m)
+        {
+            return string.IsNullOrEmpty(m.Language) ? "" : UITheme.Colored("[" + m.Language + "] ", UITheme.Dim);
+        }
+
         void DrawChat(StationSim sim)
         {
             float w = ChatWidth, h = 250f;
@@ -332,8 +337,9 @@ namespace Starforge
                 if (chatTab == 3 && !m.System) continue;
                 string line;
                 if (m.System) line = UITheme.Colored((string.IsNullOrEmpty(m.Channel) ? "" : "[" + m.Channel + "] ") + m.Text, m.Color);
-                else if (m.Local) line = UITheme.Colored("<b>" + m.Speaker + "</b> говорит: «" + m.Text + "»", m.Color);
-                else line = UITheme.Colored("[" + m.Channel + "] <b>" + m.Speaker + "</b> (" + m.Job + "): " + m.Text, m.Color);
+                else if (m.Local && m.Verb == "") line = UITheme.Colored("<b>" + m.Speaker + "</b> " + m.Text, m.Color);
+                else if (m.Local) line = UITheme.Colored("<b>" + m.Speaker + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + m.Text + "»", m.Color);
+                else line = UITheme.Colored("[" + m.Channel + "] <b>" + m.Speaker + "</b> (" + m.Job + "): " + LanguageMark(m) + m.Text, m.Color);
                 shown.Add(new GUIContent(UITheme.Colored(m.Time + " ", UITheme.Dim) + line));
             }
             float total = 0f;

@@ -24,6 +24,7 @@ namespace Starforge
         public Color mutant3 = new Color(0.25f, 0.2f, 0.2f);
         public List<string> quirks = new List<string>();
         public List<string> loadout = new List<string>();
+        public List<string> languages = new List<string>();   // BM additional languages (character setup, max_languages)
 
         public static readonly Color[] SkinTones =
         {
@@ -58,6 +59,7 @@ namespace Starforge
             CharacterProfile c = (CharacterProfile)MemberwiseClone();
             c.quirks = new List<string>(quirks);
             c.loadout = new List<string>(loadout);
+            c.languages = new List<string>(languages ?? new List<string>());
             return c;
         }
 

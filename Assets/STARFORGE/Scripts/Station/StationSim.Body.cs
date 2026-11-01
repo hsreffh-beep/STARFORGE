@@ -45,6 +45,7 @@ namespace Starforge
             if (Player == null || (Player.Position - c.Position).magnitude > 9f) return;
             ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), text);
             m.Text = "<i>" + text + "</i>";
+            m.Verb = "";
             Radio.Post(m);
         }
 
