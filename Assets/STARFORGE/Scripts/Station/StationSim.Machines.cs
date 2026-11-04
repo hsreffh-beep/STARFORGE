@@ -551,6 +551,7 @@ namespace Starforge
             }
             if (p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
             Announce("Карго: груз «" + p.Name + "» доставлен на склад снабжения.");
+            if (MailWaiting > 0) DeliverMailCrate();   // BM request_mail: the waiting mail rides the same supply run
         }
 
         // ------------------------------------------------------------ command

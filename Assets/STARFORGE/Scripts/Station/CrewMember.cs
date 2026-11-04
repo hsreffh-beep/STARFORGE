@@ -9,7 +9,7 @@ namespace Starforge
     public enum ObjKind
     {
         None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
-        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag, Mining
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag, Mining, Mail
     }
 
     public class Objective
@@ -27,6 +27,7 @@ namespace Starforge
         public int Stage;
         public string Text = "";
         public bool FromOrder;
+        public ItemEntity Mail;       // ObjKind.Mail: the letter being carried to its recipient
         public CrewMember OrderedBy;
         public string Mischief;
     }
@@ -49,6 +50,7 @@ namespace Starforge
         public bool Bloody;         // clothes get blood on them
         public ItemEntity InItem;   // inside a toolbox, box, belt...
         public ModSuitState Mod;    // MOD control units (BM /obj/item/mod/control)
+        public MailState Mail;      // envelopes and packages (BM /obj/item/mail)
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)

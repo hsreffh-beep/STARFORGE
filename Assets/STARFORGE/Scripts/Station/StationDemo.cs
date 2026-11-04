@@ -305,6 +305,21 @@ namespace Starforge
                 string[] sa = Environment.GetCommandLineArgs();
                 sim.Player.Position = new Vector2(float.Parse(sa[spotArg + 1]) + 0.5f, float.Parse(sa[spotArg + 2]) + 0.5f);
                 game.UI.MinimalHud = true;
+                if (Array.IndexOf(sa, "-sfmail") >= 0)
+                {
+                    // -sfmail: a mail run lands now; stand beside the opened crate
+                    MailPattern mp = sim.ChooseMailPattern(sim.Player);
+                    if (mp != null) sim.QueueMail(sim.Player, mp);
+                    sim.MailFire();
+                    Machine crate = sim.DeliverMailCrate();
+                    if (crate != null)
+                    {
+                        Near(crate);
+                        sim.ToggleCloset(sim.Player, crate);
+                        ItemEntity mine = sim.Items.Find(e => e.Mail != null && e.Mail.Recipient == sim.Player);
+                        if (mine != null) { sim.PickUp(sim.Player, mine); game.UI.Toast(sim.OpenMail(sim.Player, mine)); }
+                    }
+                }
                 int lightArg = Array.IndexOf(sa, "-sflight");
                 if (lightArg >= 0)
                 {

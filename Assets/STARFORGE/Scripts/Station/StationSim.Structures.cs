@@ -165,6 +165,7 @@ namespace Starforge
         {
             string s = "Это — <b>" + e.Def.name + "</b>" + (e.Amount > 1 ? " (" + e.Amount + " шт.)" : "") + ".";
             if (!string.IsNullOrEmpty(e.Def.desc)) s += "\n<i>" + e.Def.desc + "</i>";
+            if (e.Mail != null) s += "\n<b>ПОЧТОВОЕ АГЕНТСТВО ЦК</b>\n" + MailInfo(e) + (e.Mail.Opened ? "" : "\nОткроет только получатель: Z в руке.");
             if (e.Def.force > 0) s += "\nУрон: " + e.Def.force + ".";
             if (!string.IsNullOrEmpty(e.Def.slot)) s += "\nНадевается: " + SlotName(e.Def.slot) + ".";
             if (e.Def.kind == "baton" || e.Def.kind == "cell" || (e.Def.kind == "gun" && GunKind(e) != "bullet")) s += "\nЗаряд: " + Mathf.RoundToInt(e.Charge / 10f) + "%" + (e.Charge < 100f ? " — нужен зарядник." : ".");

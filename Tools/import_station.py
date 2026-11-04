@@ -1062,10 +1062,10 @@ for n, sheet in enumerate(ATLAS.sheets):
 # Structures the stack recipes build (chairs, beds, racks, frames, sculptures...) that the map itself has none of:
 # their sprite, density, kind and machine class, so a crafted one can be placed like a map object.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import import_stacks
+import import_stacks, import_mail
 on_map = {o["type"] for o in objects}
 templates = []
-for p in sorted(import_stacks.STRUCTURES(ROOT)):
+for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES):
     if p in on_map or p not in db.types:
         continue
     kind, dense = "object", num(p, "density", {}, 0) > 0

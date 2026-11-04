@@ -316,6 +316,13 @@ namespace Starforge
             Cmd("narrate", "<текст>", "текст рассказчика всем (BM global narrate)", 0, a => { Sim.Announce(Rest(a, 0)); return null; });
             Cmd("timescale", "<x>", "скорость времени 0.5–6", 0, a => { float t; if (a.Length == 0 || !float.TryParse(a[0].Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out t)) return "!timescale <x>"; game.TimeScale = Mathf.Clamp(t, 0.5f, 6f); return "Скорость: " + game.TimeScale + "×"; });
             Cmd("alert", "<green|blue|red>", "код угрозы", 0, a => { string l = a.Length > 0 ? a[0].ToLowerInvariant() : ""; int i = l == "red" ? 2 : l == "blue" ? 1 : 0; Sim.SetAlert((AlertLevel)i, null); return "Код: " + Sim.AlertName; });
+            Cmd("mail", "[me]", "почта: письма всем и доставка ящика (me — письмо себе)", 0, a =>
+            {
+                if (a.Length > 0 && a[0] == "me") { MailPattern mp = Sim.ChooseMailPattern(Sim.Player); if (mp != null) Sim.QueueMail(Sim.Player, mp); }
+                else Sim.MailFire();
+                Machine crate = Sim.DeliverMailCrate();
+                return crate != null ? "Почтовый ящик доставлен на склад карго." : "Писем нет.";
+            });
             Cmd("money", "<сумма>", "кредиты себе", 0, a => { int n = 1000; if (a.Length > 0) int.TryParse(a[0], out n); Sim.Player.Credits += n; return "+" + n + " кр."; });
             Cmd("research", "<очки|all>", "очки РНД или изучить всё", 0, a =>
             {

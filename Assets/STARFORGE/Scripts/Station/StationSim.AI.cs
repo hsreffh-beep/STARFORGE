@@ -138,7 +138,7 @@ namespace Starforge
             Vector2 p = new Vector2(task.Cell.x + 0.5f, task.Cell.y + 0.5f);
             foreach (CrewMember c in Crew)
             {
-                if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Incident != null || c.Order != null || !task.ReachableFor(c, Elapsed)) continue;
+                if (!CanDoTask(c, task) || c.Obj.Kind == ObjKind.Task || c.Obj.Kind == ObjKind.Mail || c.Obj.Incident != null || c.Order != null || !task.ReachableFor(c, Elapsed)) continue;
                 int wp = WorkPriority(c, task.Kind);
                 float d = (c.Position - p).sqrMagnitude * (1.5f - c.Traits.diligence) * (wp > 0 ? 0.35f + wp * 0.2f : 1f);
                 if (d < bd) { bd = d; best = c; }
@@ -216,6 +216,7 @@ namespace Starforge
             }
             if (c.Order != null) { Objective ord = c.Order; c.Order = null; SetObjective(c, ord, CrewActivity.Order); return; }
             if (ChooseAntag(c)) return;
+            if (ResumeMail(c)) return;
 
             StationTask best = null;
             float bs = float.MinValue;
@@ -353,6 +354,9 @@ namespace Starforge
                     return;
                 case ObjKind.Mining:
                     TickMiningTrip(c, o, dt);
+                    return;
+                case ObjKind.Mail:
+                    TickMailRunBot(c, o, dt);
                     return;
                 case ObjKind.Wait:
                     c.Velocity = Vector2.zero;
@@ -552,6 +556,7 @@ namespace Starforge
                 }
             }
             if (id == "roboticist" && BorgCount() < 3 && Random01 < 0.15f && TryBuildBorg(c)) return true;
+            if ((id == "qm" || id == "cargo_tech") && SealedMail.Count > 0 && Random01 < 0.35f && TryDeliverMail(c)) return true;   // the mail run
             if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f)
             {
                 cargoTimer = 120f;

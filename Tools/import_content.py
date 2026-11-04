@@ -321,6 +321,8 @@ import import_robotics   # cyborg endoskeleton stages (one sprite per set of lim
 EXTRA += sorted(import_mod.EXTRA_ITEMS(db))
 import import_stacks   # everything a sheet, rod or plank makes (BM stack recipes)
 EXTRA += sorted(import_stacks.EXTRA_ITEMS(ROOT))
+import import_mail   # BM mail: envelopes, packages, the mail bag and whatever letters bring
+EXTRA += sorted(import_mail.EXTRA_ITEMS(ROOT))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -567,7 +569,7 @@ def worn_explicit(icons, state):
 
 # MOD pieces BM creates at runtime (shell steps, control units and suit parts per theme, sealed or not)
 have_types = {i["type"] for i in items}
-for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEMS(db, ROOT):
+for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEMS(db, ROOT) + import_mail.SYNTHETIC_ITEMS(db, ROOT):
     if syn["type"] in have_types:
         continue
     img = None
@@ -583,14 +585,15 @@ for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEM
             img = img.convert("RGBA")
             img.alpha_composite(layer.convert("RGBA").resize(img.size))
     items.append({"type": syn["type"], "name": syn["name"], "desc": syn["desc"][:240], "s": atlas.add(img), "kind": syn["kind"],
-                  "tool": "", "force": 0, "wclass": 4 if syn["slot"] == "back" else 3, "slot": syn["slot"],
+                  "tool": "", "force": 0, "wclass": syn.get("wclass", 4 if syn["slot"] == "back" else 3), "slot": syn["slot"],
                   "pressureProof": bool(syn.get("pressureProof")), "material": "", "stack": 1,
                   "caliber": "", "maxAmmo": 0, "magType": "", "internalMag": False, "rating": 0, "anchored": False,
                   "worn": worn_explicit(syn.get("wornIcons", []), syn["wornState"]) if syn.get("wornState") else "",
-                  "throwforce": 0, "sharp": False, "armor": [0, 0, 0], "slowdown": 0.0, "verb": "", "storage": 0, "storageClass": 0,
+                  "throwforce": 0, "sharp": False, "armor": [0, 0, 0], "slowdown": 0.0, "verb": "", "storage": syn.get("storage", 0), "storageClass": syn.get("storageClass", 0),
                   "contents": [], "wornAlt": "", "volume": 0.0, "transfer": 0.0, "reagent": "", "reagentAmount": 0.0, "reagents": [],
                   "bite": 0.0, "trash": "", "text": "", "ink": "", "stampMark": ""})
 import_mod.write(db, RES, sfw)
+import_mail.write(ROOT, RES)
 
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))

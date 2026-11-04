@@ -31,6 +31,7 @@ namespace Starforge
 
         public bool CanStore(ItemEntity box, ItemEntity e)
         {
+            if (box != null && box.Mail != null && !box.Mail.Opened) return false;   // sealed mail: locked storage
             return box != null && e != null && box != e && box.Def.storage > 0 && box.Contents.Count < box.Def.storage && e.Def.wclass <= Mathf.Max(1, box.Def.storageClass) && e.Def.storage <= 0;
         }
 
@@ -52,6 +53,7 @@ namespace Starforge
         public string TakeFromStorage(CrewMember c, ItemEntity box, ItemEntity e)
         {
             if (!box.Contents.Contains(e)) return null;
+            if (box.Mail != null && !box.Mail.Opened) return "Конверт запечатан: откроет только получатель (Z).";
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (c.HeldItem != null) return "Рука занята.";
             box.Contents.Remove(e);
@@ -164,6 +166,7 @@ namespace Starforge
         {
             openStorage = false;
             string t = e.Def.type;
+            if (e.Mail != null && !e.Mail.Opened) return OpenMail(c, e);   // attack_self: the fingerprint scanner
             if (e.Def.storage > 0) { openStorage = true; return null; }
             if (t.StartsWith("/obj/item/flashlight") || t.StartsWith("/obj/item/pda"))
             {
