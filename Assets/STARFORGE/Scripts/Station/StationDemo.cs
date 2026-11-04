@@ -312,12 +312,19 @@ namespace Starforge
                     if (mp != null) sim.QueueMail(sim.Player, mp);
                     sim.MailFire();
                     Machine crate = sim.DeliverMailCrate();
-                    if (crate != null)
+                    Machine mm = crate != null ? sim.MailmatNear(crate.Center) : null;
+                    if (crate != null && mm != null)
                     {
-                        Near(crate);
+                        // the whole chain: the crate's mail into a bag, the bag into the dispenser, a finger on the scanner
                         sim.ToggleCloset(sim.Player, crate);
-                        ItemEntity mine = sim.Items.Find(e => e.Mail != null && e.Mail.Recipient == sim.Player);
-                        if (mine != null) { sim.PickUp(sim.Player, mine); game.UI.Toast(sim.OpenMail(sim.Player, mine)); }
+                        ItemEntity bag = sim.SpawnItem(StationSim.MailBag, crate.Center);
+                        sim.Give(sim.Player, bag);
+                        int got = sim.GatherMail(sim.Player, bag, crate.Cell);
+                        sim.MailmatBag(sim.Player, mm, bag);
+                        Near(mm);
+                        string res = sim.MailmatDispense(sim.Player, mm);
+                        game.UI.Toast("Мешок собрал писем: " + got + ". " + res);
+                        Log("mail: bag " + got + ", dispenser " + mm.Contents.Count + ", " + res);
                     }
                 }
                 int lightArg = Array.IndexOf(sa, "-sflight");

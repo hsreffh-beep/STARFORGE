@@ -79,6 +79,7 @@ namespace Starforge
             InitMining();
             InitVehicles();
             InitFixtures();
+            InitMailmat();
             InitResearch();
         }
 

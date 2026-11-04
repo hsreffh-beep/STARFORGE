@@ -155,6 +155,7 @@ namespace Starforge
             string s = "Это — <b>" + m.Name + "</b>.";
             string bm = TypeDesc(m.Info.type);
             if (bm.Length > 0) s += "\n<i>" + bm + "</i>";
+            if (m.Cls == "mailmat") s += DescribeMailmat(m, Player);
             if (m.Broken) s += "\nНеисправно: нужен ремонт.";
             else if (!AreaPowered(m.Area) && m.Cls != "closet") s += "\nНет питания.";
             if (m.Cls == "closet") s += m.Opened ? "\nОткрыт." : m.Locked ? "\nЗаперт." : "\nЗакрыт.";

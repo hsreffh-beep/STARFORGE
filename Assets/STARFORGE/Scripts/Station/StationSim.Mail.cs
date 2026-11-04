@@ -99,7 +99,7 @@ namespace Starforge
                 ObjKind k = c.Obj.Kind;
                 if ((k == ObjKind.None || k == ObjKind.Work || k == ObjKind.Wander || k == ObjKind.Eat || k == ObjKind.Rest) && ResumeMail(c)) continue;
                 foreach (ItemEntity h in c.Hands)
-                    if (h != null && h.Mail != null && !h.Mail.Opened && h.Mail.Recipient == c && Random01 < dt * 0.2f) { OpenMail(c, h); break; }
+                    if (h != null && h.Mail != null && !h.Mail.Opened && h.Mail.Recipient == c && Random01 < dt * 0.2f) { OpenMail(c, h); PutAwayMail(c, h); break; }
             }
         }
 
@@ -357,6 +357,29 @@ namespace Starforge
             return "ДОСТУП РАЗРЕШЁН. Приятного пользования, " + c.FirstName + "!" + (letter != null && c.Hands[other] == letter ? " Письмо — в другой руке." : "");
         }
 
+        /// <summary>Both hands busy: the active hand's thing goes into the bag, or down at the feet.</summary>
+        void FreeAHand(CrewMember c)
+        {
+            if (c.Hands[0] == null || (c.Hands.Length > 1 && c.Hands[1] == null)) return;
+            ItemEntity e = c.HeldItem ?? c.Hands[0];
+            Unhold(c, e);
+            if (BackCapacity(c) > c.Backpack.Count && e.Def.wclass <= 3) { c.Backpack.Add(e); e.Holder = c; }
+            else { e.Pos = c.Position; AddToCell(e); if (ItemsChanged != null) ItemsChanged(c.Cell); }
+        }
+
+        /// <summary>A bot that has read its mail puts the letter and the envelope (gifts inside) in the bag, or drops them:
+        /// hands stay free for work.</summary>
+        void PutAwayMail(CrewMember c, ItemEntity mail)
+        {
+            foreach (ItemEntity e in new[] { c.Hands[0], c.Hands.Length > 1 ? c.Hands[1] : null })
+            {
+                if (e == null || (e != mail && !(IsPaper(e.Def) && e.InItem == null))) continue;
+                Unhold(c, e);
+                if (BackCapacity(c) > c.Backpack.Count && e.Def.wclass <= 3) { c.Backpack.Add(e); e.Holder = c; }
+                else { e.Pos = c.Position + new Vector2((Random01 - 0.5f) * 0.4f, -0.2f); AddToCell(e); if (ItemsChanged != null) ItemsChanged(c.Cell); }
+            }
+        }
+
         public string MailInfo(ItemEntity e)
         {
             MailState m = e.Mail;
@@ -368,6 +391,66 @@ namespace Starforge
         // ------------------------------------------------------------ cargo staff carry the mail (bots)
 
         public bool TryDeliverMailForTest(CrewMember c) { return TryDeliverMail(c); }
+        public bool TryFetchMailForTest(CrewMember c) { return TryFetchMail(c); }
+        public void StartMailmatRunForTest(CrewMember c, Machine crate, Machine mm)
+        {
+            SetObjective(c, new Objective { Kind = ObjKind.Mail, Stage = 5, Machine = crate, Dest = mm, Timer = 240f, Text = "разбирает почту" }, CrewActivity.Working);
+        }
+
+        /// <summary>Stages 5–6: crate → bag → dispenser (cargo). Stage 10: to the dispenser, finger on the scanner, take the mail.</summary>
+        void TickMailmatBot(CrewMember c, Objective o, float dt)
+        {
+            if (o.Timer <= 0f || o.Dest == null || (o.Dest.ObjIndex >= 0 && Map.Removed[o.Dest.ObjIndex])) { Finish(c); return; }
+            Machine target = o.Stage == 5 ? o.Machine : o.Dest;
+            if (target == null) { Finish(c); return; }
+            if ((target.Center - c.Position).magnitude > 1.5f)
+            {
+                if (!c.Travelling && !PathNextTo(c, target)) { Finish(c); return; }
+                if (FollowPath(c, BotSpeed, dt)) c.Travelling = false;
+                return;
+            }
+            c.Velocity = Vector2.zero;
+            switch (o.Stage)
+            {
+                case 5:
+                {
+                    ItemEntity bag = BagOf(c);
+                    if (bag == null)
+                    {
+                        bag = SpawnItem(MailBag, c.Position);   // the cargo bay keeps mail bags
+                        if (bag == null || !Give(c, bag)) { Finish(c); return; }
+                    }
+                    if (!target.Opened) ToggleCloset(c, target);
+                    GatherMail(c, bag, target.Cell);
+                    o.Stage = 6;
+                    o.Age = 0f;
+                    c.Travelling = false;
+                    return;
+                }
+                case 6:
+                {
+                    o.Age += dt;
+                    if (o.Age < 2f) return;   // BM do_after 2 SECONDS at the dispenser
+                    ItemEntity bag = BagOf(c);
+                    if (bag != null && bag.Contents.Exists(e => IsMail(e.Def))) MailmatBag(c, target, bag);
+                    Say(c, "Почта в почтомате.");
+                    Finish(c);
+                    return;
+                }
+                default:   // 10
+                {
+                    if (MailmatDispense(c, target) != null)
+                        foreach (ItemEntity e in Items.ToArray())
+                        {
+                            if (e.Mail == null || e.Mail.Recipient != c || e.Holder != null || e.Container != null || (e.Pos - c.Position).magnitude >= 1f) continue;
+                            FreeAHand(c);
+                            Give(c, e);
+                        }
+                    Finish(c);
+                    return;
+                }
+            }
+        }
 
         /// <summary>Choose(): a bot that still carries someone else's sealed letter (pulled away to rest, an order...) finishes
         /// the delivery before anything else routine.</summary>
@@ -386,6 +469,8 @@ namespace Starforge
         /// <summary>A free cargo worker takes a sealed letter from a mail crate and starts carrying it.</summary>
         bool TryDeliverMail(CrewMember c)
         {
+            Machine mm = MailmatNear(c.Position);
+            if (mm != null) return TryMailmatRun(c, mm);
             ItemEntity pick = null;
             Machine from = null;
             foreach (ItemEntity e in SealedMail)
@@ -403,6 +488,38 @@ namespace Starforge
             return true;
         }
 
+        /// <summary>BM cargo routine: open the mail crate, sweep its letters into the mail bag, load them into the dispenser.</summary>
+        bool TryMailmatRun(CrewMember c, Machine mm)
+        {
+            Machine crate = null;
+            foreach (ItemEntity e in SealedMail)
+                if (e.Container != null && e.Container.Cls == "closet" && e.Container != mm) { crate = e.Container; break; }
+            if (crate == null) return false;
+            SetObjective(c, new Objective { Kind = ObjKind.Mail, Stage = 5, Machine = crate, Dest = mm, Timer = 240f, Text = "разбирает почту" }, CrewActivity.Working);
+            return true;
+        }
+
+        ItemEntity BagOf(CrewMember c)
+        {
+            foreach (ItemEntity h in c.Hands) if (h != null && IsMailBag(h.Def)) return h;
+            foreach (ItemEntity h in c.Backpack) if (IsMailBag(h.Def)) return h;
+            return null;
+        }
+
+        /// <summary>A crew member with letters in a dispenser goes and gets them (idle time only).</summary>
+        bool TryFetchMail(CrewMember c)
+        {
+            if (c.IsSilicon || Random01 > 0.35f) return false;
+            foreach (Machine mm in machinesByClass("mailmat"))
+            {
+                if (mm.ObjIndex >= 0 && Map.Removed[mm.ObjIndex]) continue;
+                if (MailFor(mm, c) == 0) continue;
+                SetObjective(c, new Objective { Kind = ObjKind.Mail, Stage = 10, Dest = mm, Timer = 180f, Text = "идёт за почтой" }, CrewActivity.Idle);
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>No way to the recipient (no access, gone): the letter is left where the carrier stands for someone else.</summary>
         void DropMail(CrewMember c, ItemEntity mail)
         {
@@ -413,6 +530,7 @@ namespace Starforge
         void TickMailRunBot(CrewMember c, Objective o, float dt)
         {
             o.Timer -= dt;
+            if (o.Stage >= 5) { TickMailmatBot(c, o, dt); return; }
             ItemEntity mail = o.Mail;
             if (o.Timer <= 0f || mail == null || mail.Mail == null || mail.Mail.Opened || !Items.Contains(mail) && mail.Container == null && mail.Holder == null)
             {

@@ -229,6 +229,7 @@ namespace Starforge
             if (best != null && (best.Priority >= 2 || Random01 < 0.4f + c.Traits.diligence * 0.5f)) { Assign(c, best, null); return; }
 
             if (DepartmentDuty(c)) return;
+            if (TryFetchMail(c)) return;   // free time: letters waiting in the dispenser
 
             float noise = Random01 * 15f;
             float work = 45f + c.Traits.diligence * 40f + noise;

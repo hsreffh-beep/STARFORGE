@@ -211,6 +211,13 @@ namespace Starforge
                 if (open) { UI.OpenStorage(target); return; }
                 if (res != null) { UI.Toast(res); return; }
             }
+            if (r.Machine != null && r.Machine.Cls == "mailmat")
+            {
+                if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }
+                Machine mm = r.Machine;
+                StartAction("Опустошаете почтомат", 3f, () => UI.Toast(Sim.MailmatEmpty(p, mm)));
+                return;
+            }
             if (r.Machine != null && r.Machine.Cls == "ext_cabinet")
             {
                 if ((r.Machine.Center - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return; }

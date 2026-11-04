@@ -28,6 +28,7 @@ namespace Starforge
         public string Text = "";
         public bool FromOrder;
         public ItemEntity Mail;       // ObjKind.Mail: the letter being carried to its recipient
+        public Machine Dest;          // ObjKind.Mail: the mail dispenser the bag goes to
         public CrewMember OrderedBy;
         public string Mischief;
     }

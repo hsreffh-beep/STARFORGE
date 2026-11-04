@@ -67,6 +67,18 @@ public static class StarforgeStationTools
     static readonly List<string> failures = new List<string>();
     static readonly List<string> log = new List<string>();
 
+    /// <summary>Every SMES and APC back to full charge (after checks that let the station run for minutes).</summary>
+    static void Repower(StationSim sim)
+    {
+        foreach (Machine m in sim.Machines)
+        {
+            if (m.Capacity > 0f) m.Charge = m.Capacity;
+            if (m.Cls == "apc" || m.Cls == "smes") m.Broken = false;   // random breakdowns during the long run
+        }
+        sim.PowerDirty = true;
+        sim.Tick(0.05f);
+    }
+
     static void Unhold(StationSim sim, CrewMember c, ItemEntity e)
     {
         for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] == e) c.Hands[h] = null;
@@ -79,6 +91,7 @@ public static class StarforgeStationTools
     static void Check(bool ok, string what)
     {
         log.Add((ok ? "OK   " : "FAIL ") + what);
+        Debug.Log("CHECK " + (ok ? "OK   " : "FAIL ") + what);   // at once, so a later crash does not hide it
         if (!ok) failures.Add(what);
     }
 
@@ -238,10 +251,129 @@ public static class StarforgeStationTools
         RunBuilding(sim);
         RunAtmosBM();
         RunMinerTrip(sim);
+        RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>BlueMoon mail: SSmail, the letters, the mail bag, the dispenser and the bots that carry it. Last, because it
+    /// lets the station run for minutes.</summary>
+    static void RunMail(StationSim sim)
+    {
+        // BlueMoon mail (SSmail, mail.dm): patterns filtered by species, the crate arrives at cargo, only the recipient opens,
+        // the letter is written for them, unopened mail disappears after 20 min, a cargo worker carries a letter to its recipient
+        {
+            MailPattern mlCookies = System.Array.Find(StationSim.MailPatterns, x => x.id == "family_babushka_cookies");
+            CrewMember mlR = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.Profile != null && c.Profile.species == "human" && c.Department != "supply");
+            CrewMember mlOther = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c != mlR && c.Department != "supply");
+            // a synthetic is never sent grandma's cookies (blacklisted_species = MAIL_RECIPIENT_SYNTH)
+            string mlSp = mlR.Profile.species;
+            mlR.Profile.species = "ipc";
+            bool mlSynthCookies = false;
+            for (int i = 0; i < 300; i++) { MailPattern mlP = sim.ChooseMailPattern(mlR); if (mlP != null && mlP.id == "family_babushka_cookies") mlSynthCookies = true; }
+            int mlSynthWeight = StationSim.MailWeight(mlCookies, mlR);
+            mlR.Profile.species = mlSp;
+            Check(StationSim.MailPatterns.Length >= 20 && mlCookies != null && !mlSynthCookies && mlSynthWeight == 0 && StationSim.MailWeight(mlCookies, mlR) == 100,
+                  "mail patterns (" + StationSim.MailPatterns.Length + ", no adult ones): grandma's cookies weigh 100 for a human and never reach a synthetic");
+
+            for (int h = 0; h < mlR.Hands.Length; h++) if (mlR.Hands[h] != null) sim.Destroy(mlR.Hands[h]);
+            for (int h = 0; h < mlOther.Hands.Length; h++) if (mlOther.Hands[h] != null) sim.Destroy(mlOther.Hands[h]);
+            sim.QueueMail(mlR, mlCookies);
+            Machine mlCrate = sim.DeliverMailCrate();
+            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR) : null;
+            bool mlInBay = mlCrate != null && sim.Map.File.areas[sim.Map.File.area[sim.Map.Index(mlCrate.X, mlCrate.Y)]].department == "supply";
+            Check(mlCrate != null && mlMail != null && mlMail.Def.type == "/obj/item/mail/package" && mlInBay && sim.SealedMail.Contains(mlMail),
+                  "the mail crate lands in the cargo bay with a sealed package for its recipient");
+
+            sim.ToggleCloset(mlOther, mlCrate);
+            sim.PickUp(mlOther, mlMail);
+            ItemEntity mlCookie = mlMail.Contents.Find(e => e.Def.type.Contains("cookie"));
+            string mlLocked = mlCookie != null ? sim.TakeFromStorage(mlOther, mlMail, mlCookie) : "no cookie";
+            string mlDenied = sim.OpenMail(mlOther, mlMail);
+            Unhold(sim, mlOther, mlMail);
+            sim.Give(mlR, mlMail);
+            mlR.ActiveHand = mlR.Hands[0] == mlMail ? 0 : 1;   // Z on the package in the active hand (attack_self)
+            string mlOk = sim.OpenMail(mlR, mlMail);
+            ItemEntity mlLetter = mlR.Hands[1 - mlR.ActiveHand];
+            string mlText = mlLetter != null ? StationSim.PaperText(mlLetter) : "";
+            int mlCookies5 = mlMail.Contents.FindAll(e => e.Def.type.Contains("cookie")).Count;
+            Check(mlLocked != null && mlDenied.StartsWith("ОТКАЗАНО") && mlMail.Mail.Opened && mlMail.Def.type == "/obj/item/mail/package/opened" && mlText.Contains("Записка от бабули")
+                  && !mlText.Contains("%%") && !mlText.Contains("%-") && mlCookies5 == 5 && !sim.SealedMail.Contains(mlMail),
+                  "a sealed package stays shut to others (" + mlDenied + "); its recipient opens it: the letter in the other hand, written for them, and 5 cookies inside");
+            sim.Destroy(mlMail);
+            if (mlLetter != null) sim.Destroy(mlLetter);
+
+            // MAIL_DISAPPEAR_TIME: an unopened letter is gone after 20 minutes
+            sim.QueueMail(mlR, mlCookies);
+            Machine mlCrate2 = sim.DeliverMailCrate();
+            ItemEntity mlOld = mlCrate2.Contents.Find(e => e.Mail != null);
+            mlOld.Mail.ExpiresAt = sim.Elapsed - 1f;
+            sim.MailFire();
+            Check(!sim.Items.Contains(mlOld) && !mlCrate2.Contents.Contains(mlOld), "an unopened letter disappears after 20 minutes (MAIL_DISAPPEAR_TIME)");
+
+            // the mail bag and the dispenser (BM mailmat): the bag sweeps a tile, the dispenser takes the bag and gives each
+            // one their own mail; a wrench folds it into a crate that unfolds again
+            Machine mmM = sim.MailmatNear(mlR.Position);
+            CrewMember mmC = sim.Crew.Find(c => !c.IsPlayer && c.CanAct && c.Job != null && (c.Job.id == "cargo_tech" || c.Job.id == "qm"));
+            for (int h = 0; h < mmC.Hands.Length; h++) if (mmC.Hands[h] != null) sim.Destroy(mmC.Hands[h]);
+            sim.QueueMail(mlR, mlCookies); sim.QueueMail(mlOther, mlCookies); sim.QueueMail(mlR, mlCookies);
+            Machine mmCrate = sim.DeliverMailCrate();
+            sim.ToggleCloset(mmC, mmCrate);
+            ItemEntity mmBag = sim.SpawnItem(StationSim.MailBag, mmC.Position);
+            sim.Give(mmC, mmBag);
+            int mmOnTile = sim.ItemsAt(mmCrate.Cell).FindAll(x => StationSim.MailBagTakes(x.Def) && x.Holder == null && x.Container == null).Count;
+            int mmGot = sim.GatherMail(mmC, mmBag, mmCrate.Cell);
+            int mmR0 = StationSim.MailFor(mmM, mlR), mmO0 = StationSim.MailFor(mmM, mlOther);
+            string mmLoad = sim.MailmatBag(mmC, mmM, mmBag);
+            int mmRIn = StationSim.MailFor(mmM, mlR), mmOIn = StationSim.MailFor(mmM, mlOther);
+            Vector2 mmOther0 = mlOther.Position;
+            mlOther.Position = mmM.Center + new Vector2(0f, -1f);
+            string mmOtherRes = sim.MailmatDispense(mlOther, mmM);
+            mlOther.Position = mmOther0;
+            Check(mmM != null && mmBag.Def.storage == 40 && mmOnTile >= 3 && mmGot == Mathf.Min(40, mmOnTile) && mmRIn >= mmR0 + 2 && mmOIn >= mmO0 + 1
+                  && StationSim.MailFor(mmM, mlOther) == 0 && StationSim.MailFor(mmM, mlR) == mmRIn,
+                  "the mail bag (40) sweeps the 3 letters off the crate's tile, the dispenser takes them from the bag (" + mmLoad + ") and gives " + mlOther.FirstName + " only theirs (" + mmOtherRes + ")");
+            Int2 mmCell = mmM.Cell;
+            int mmBefore = mmM.Contents.Count;
+            string mmFold = sim.MailmatFold(mmC, mmM);
+            ItemEntity mmDeployer = sim.Items.Find(x => x.Def.type == StationSim.MailmatDeployer);
+            bool mmGone = sim.MailmatNear(mlR.Position) == null && mmM.Contents.Count == 0;
+            sim.Destroy(mmBag);
+            mmC.Position = new Vector2(mmCell.x + 0.5f, mmCell.y + 0.5f);
+            sim.Give(mmC, mmDeployer);
+            string mmDeploy = mmDeployer != null ? sim.DeployMailmat(mmC, mmDeployer) : "no crate";
+            Machine mmM2 = sim.MailmatNear(mlR.Position);
+            Check(mmGone && mmDeployer != null && mmDeploy == "Развёртывание успешно!" && mmM2 != null && mmM2.Cell == mmCell,
+                  "a wrench folds the dispenser into a crate, its " + mmBefore + " letters fall out; used in hand the crate unfolds it again (" + mmDeploy + ")");
+            foreach (ItemEntity mmE in sim.Items.ToArray()) if (mmE.Mail != null && mmE.Holder == null && mmE.Container == null) sim.Destroy(mmE);
+
+            // bots: a cargo worker carries the crate's mail to the dispenser in a bag; the recipient fetches their own
+            sim.QueueMail(mlR, mlCookies);
+            Machine mmCrate2 = sim.DeliverMailCrate();
+            ItemEntity mmLetter = mmCrate2.Contents.Find(x => x.Mail != null);
+            for (int h = 0; h < mmC.Hands.Length; h++) if (mmC.Hands[h] != null) sim.Destroy(mmC.Hands[h]);
+            sim.Rejuvenate(mmC); sim.Rejuvenate(mlR);   // late in the run everyone is tired: no rest breaks mid-check
+            mmC.Position = mmCrate2.Center + new Vector2(0f, -1f);   // short walks: the worker at the crate, the recipient by the dispenser
+            sim.StartMailmatRunForTest(mmC, mmCrate2, mmM2);
+            bool mmStarted = mmC.Obj.Kind == ObjKind.Mail;
+            for (int t = 0; t < 900 && mmLetter.Container != mmM2; t++) sim.Tick(0.1f);
+            bool mmLoaded = mmLetter.Container == mmM2;
+            Objective mmRObj = mlR.Obj;
+            Vector2 mmR0Pos = mlR.Position;
+            mlR.Position = mmM2.Center + new Vector2(1f, -1f);
+            mlR.Obj = new Objective();
+            bool mmFetch = false;
+            for (int k = 0; k < 40 && !mmFetch; k++) mmFetch = sim.TryFetchMailForTest(mlR);
+            for (int t = 0; t < 600 && mmLetter.Holder != mlR && !mmLetter.Mail.Opened; t++) sim.Tick(0.1f);
+            Check(mmStarted && mmLoaded && mmFetch && (mmLetter.Holder == mlR || mmLetter.Mail.Opened),
+                  "a cargo worker bags the crate's mail and loads the dispenser; " + mlR.FirstName + " walks over and takes the letter out by fingerprint (started " + mmStarted + ", loaded " + mmLoaded
+                  + ", fetch " + mmFetch + ", letter with " + (mmLetter.Holder != null ? mmLetter.Holder.FirstName : mmLetter.Container != null ? mmLetter.Container.Cls : "floor") + ", worker " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + ")");
+            mlR.Obj = mmRObj;
+            mlR.Position = mmR0Pos;
+            Repower(sim);   // the bots walked for minutes: the station's cells are charged back so later checks start as before
+        }
+    }
+
     static void Tick(StationSim sim, float seconds) { for (float t = 0f; t < seconds; t += 0.1f) sim.Tick(0.1f); }
 
     /// <summary>R&D, fabrication, robotics, security, atmos and engineering tasks.</summary>
@@ -1347,74 +1479,6 @@ public static class StarforgeStationTools
             sim.Destroy(hiWrench);
         }
 
-        // BlueMoon mail (SSmail, mail.dm): patterns filtered by species, the crate arrives at cargo, only the recipient opens,
-        // the letter is written for them, unopened mail disappears after 20 min, a cargo worker carries a letter to its recipient
-        {
-            MailPattern mlCookies = System.Array.Find(StationSim.MailPatterns, x => x.id == "family_babushka_cookies");
-            CrewMember mlR = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.Profile != null && c.Profile.species == "human" && c.Department != "supply");
-            CrewMember mlOther = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c != mlR && c.Department != "supply");
-            // a synthetic is never sent grandma's cookies (blacklisted_species = MAIL_RECIPIENT_SYNTH)
-            string mlSp = mlR.Profile.species;
-            mlR.Profile.species = "ipc";
-            bool mlSynthCookies = false;
-            for (int i = 0; i < 300; i++) { MailPattern mlP = sim.ChooseMailPattern(mlR); if (mlP != null && mlP.id == "family_babushka_cookies") mlSynthCookies = true; }
-            int mlSynthWeight = StationSim.MailWeight(mlCookies, mlR);
-            mlR.Profile.species = mlSp;
-            Check(StationSim.MailPatterns.Length >= 20 && mlCookies != null && !mlSynthCookies && mlSynthWeight == 0 && StationSim.MailWeight(mlCookies, mlR) == 100,
-                  "mail patterns (" + StationSim.MailPatterns.Length + ", no adult ones): grandma's cookies weigh 100 for a human and never reach a synthetic");
-
-            for (int h = 0; h < mlR.Hands.Length; h++) if (mlR.Hands[h] != null) sim.Destroy(mlR.Hands[h]);
-            for (int h = 0; h < mlOther.Hands.Length; h++) if (mlOther.Hands[h] != null) sim.Destroy(mlOther.Hands[h]);
-            sim.QueueMail(mlR, mlCookies);
-            Machine mlCrate = sim.DeliverMailCrate();
-            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR) : null;
-            bool mlInBay = mlCrate != null && sim.Map.File.areas[sim.Map.File.area[sim.Map.Index(mlCrate.X, mlCrate.Y)]].department == "supply";
-            Check(mlCrate != null && mlMail != null && mlMail.Def.type == "/obj/item/mail/package" && mlInBay && sim.SealedMail.Contains(mlMail),
-                  "the mail crate lands in the cargo bay with a sealed package for its recipient");
-
-            sim.ToggleCloset(mlOther, mlCrate);
-            sim.PickUp(mlOther, mlMail);
-            ItemEntity mlCookie = mlMail.Contents.Find(e => e.Def.type.Contains("cookie"));
-            string mlLocked = mlCookie != null ? sim.TakeFromStorage(mlOther, mlMail, mlCookie) : "no cookie";
-            string mlDenied = sim.OpenMail(mlOther, mlMail);
-            Unhold(sim, mlOther, mlMail);
-            sim.Give(mlR, mlMail);
-            mlR.ActiveHand = mlR.Hands[0] == mlMail ? 0 : 1;   // Z on the package in the active hand (attack_self)
-            string mlOk = sim.OpenMail(mlR, mlMail);
-            ItemEntity mlLetter = mlR.Hands[1 - mlR.ActiveHand];
-            string mlText = mlLetter != null ? StationSim.PaperText(mlLetter) : "";
-            int mlCookies5 = mlMail.Contents.FindAll(e => e.Def.type.Contains("cookie")).Count;
-            Check(mlLocked != null && mlDenied.StartsWith("ОТКАЗАНО") && mlMail.Mail.Opened && mlMail.Def.type == "/obj/item/mail/package/opened" && mlText.Contains("Записка от бабули")
-                  && !mlText.Contains("%%") && !mlText.Contains("%-") && mlCookies5 == 5 && !sim.SealedMail.Contains(mlMail),
-                  "a sealed package stays shut to others (" + mlDenied + "); its recipient opens it: the letter in the other hand, written for them, and 5 cookies inside");
-            sim.Destroy(mlMail);
-            if (mlLetter != null) sim.Destroy(mlLetter);
-
-            // MAIL_DISAPPEAR_TIME: an unopened letter is gone after 20 minutes
-            sim.QueueMail(mlR, mlCookies);
-            Machine mlCrate2 = sim.DeliverMailCrate();
-            ItemEntity mlOld = mlCrate2.Contents.Find(e => e.Mail != null);
-            mlOld.Mail.ExpiresAt = sim.Elapsed - 1f;
-            sim.MailFire();
-            Check(!sim.Items.Contains(mlOld) && !mlCrate2.Contents.Contains(mlOld), "an unopened letter disappears after 20 minutes (MAIL_DISAPPEAR_TIME)");
-
-            // a cargo worker takes a letter from the crate to its recipient
-            CrewMember mlCargo = sim.Crew.Find(c => !c.IsPlayer && c.CanAct && c.Job != null && (c.Job.id == "cargo_tech" || c.Job.id == "qm"));
-            sim.QueueMail(mlR, mlCookies);
-            Machine mlCrate3 = sim.DeliverMailCrate();
-            ItemEntity mlCarried = mlCrate3.Contents.Find(e => e.Mail != null);
-            Objective mlRObj = mlR.Obj;
-            Vector2 mlROld = mlR.Position;
-            mlR.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
-            List<Int2> mlHall = sim.Map.Hallway.FindAll(hc => (new Vector2(hc.x, hc.y) - mlCrate3.Center).magnitude < 14f);
-            if (mlHall.Count > 0) mlR.Position = new Vector2(mlHall[0].x + 0.5f, mlHall[0].y + 0.5f);   // waiting in a hallway near cargo
-            foreach (ItemEntity mlE in sim.SealedMail) if (mlE != mlCarried && mlE.Mail != null) mlE.Mail.Carrier = mlCargo;   // only this letter is free to take
-            bool mlStarted = mlCargo != null && sim.TryDeliverMailForTest(mlCargo);
-            for (int t = 0; t < 2400 && mlCarried.Mail.DeliveredBy == null; t++) sim.Tick(0.1f);
-            Check(mlStarted && mlCarried.Mail.DeliveredBy == mlCargo, "a cargo worker opens the mail crate and carries the letter to " + mlR.FirstName + " (handed over by " + (mlCarried.Mail.DeliveredBy != null ? mlCarried.Mail.DeliveredBy.FirstName : "nobody") + ")");
-            mlR.Obj = mlRObj;
-            mlR.Position = mlROld;
-        }
 
         // A coffin from planks (BM wood stack_recipe "coffin": 5 planks) — a bot bloodsucker with no coffin in reach makes its own lair
         {
@@ -1957,6 +2021,12 @@ public static class StarforgeStationTools
         // (someone who breathes: NOBREATH species do not suffocate in crit)
         CrewMember dummy = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester && c != boxer && !sim.IsSecurity(c) && !StationSim.HasTrait(c, "NOBREATH"));
         dummy.Position = boxer.Position + new Vector2(1f, 0f);
+        foreach (Vector2 dOff in new[] { new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, 1f), new Vector2(0f, -1f) })
+        {
+            // a floor tile beside the boxer, never a wall (which bot is the boxer changes with the station's state)
+            Vector2 dp = boxer.Position + dOff;
+            if (sim.Map.File.turfKind[sim.Map.Index(Mathf.FloorToInt(dp.x), Mathf.FloorToInt(dp.y))] == StationFile.TurfFloor && !sim.Map.IsSolid(Mathf.FloorToInt(dp.x), Mathf.FloorToInt(dp.y))) { dummy.Position = dp; break; }
+        }
         int hits = 0;
         boxer.Zone = "chest";
         while (!dummy.Critical && hits < 40) { sim.Attack(boxer, dummy, null); hits++; }
@@ -2038,11 +2108,14 @@ public static class StarforgeStationTools
             List<Cable> knots = new List<Cable>(sim.CablesAt(under));
             CrewMember sparky = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "engineer");
             sparky.Position = barApc.Center;
+            for (int h = 0; h < sparky.Hands.Length; h++) if (sparky.Hands[h] != null) sim.Destroy(sparky.Hands[h]);
             ItemDef cutters = ContentDB.Instance.ItemLike("/obj/item/wirecutters");
             sim.Give(sparky, sim.SpawnItem(cutters, sparky.Position, false));
+            sim.CrewAiDisabled = true;   // nobody fixes the cable while its effect is measured
             foreach (Cable k in knots) sim.CutCable(sparky, k);
             barApc.Charge = barApc.Capacity * 0.2f;
             for (int i = 0; i < 40; i++) sim.Tick(0.5f);
+            sim.CrewAiDisabled = false;
             bool dark = !barApc.ChannelPowered[0] || barApc.Charge < barApc.Capacity * 0.2f;
             Check(barApc.Net < 0 && dark, "cutting the cable under the bar APC cuts it off (net " + barApc.Net + ", cell " + Mathf.RoundToInt(barApc.Charge / barApc.Capacity * 100f) + "%, equipment " + barApc.ChannelPowered[0] + ")");
             Check(sim.Tasks.Exists(t => !t.Done && t.Kind == TaskKind.RepairCable), "a cut cable becomes an engineering task");
@@ -2094,11 +2167,11 @@ public static class StarforgeStationTools
         sim.Attack(cuffed, dummy, null);
         Check(Mathf.Approximately(dummy.Damage, dmgBefore), "cuffed people cannot attack");
         cuffed.Cuffed = false;
-        int messes = sim.Messes.Count;
+        float drips0 = sim.Elapsed;   // the station keeps 500 stains at most: count the new ones, not the total
         sim.Wound(dummy, "chest", 1.5f);
         float blood0 = dummy.BloodVolume;
         Tick(sim, 6f);
-        Check(sim.Messes.Count > messes && dummy.BloodVolume < blood0, "bleeding drips and loses blood (" + blood0.ToString("0") + " -> " + dummy.BloodVolume.ToString("0") + ")");
+        Check(sim.Messes.Exists(m => m.Born >= drips0 && m.Sprite.StartsWith("fx_bm_")) && dummy.BloodVolume < blood0, "bleeding drips and loses blood (" + blood0.ToString("0") + " -> " + dummy.BloodVolume.ToString("0") + ")");
         dummy.Bleed[1] = 0f;
         sim.Die(dummy);
         dummy.Brute = 120f;

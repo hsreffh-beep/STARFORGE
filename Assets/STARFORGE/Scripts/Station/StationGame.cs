@@ -564,6 +564,11 @@ namespace Starforge
                 string kr = Sim.KitchenUse(p, p.HeldItem, items[0]);
                 if (kr != null) { UI.Toast(kr); return; }
             }
+            if (p.HeldItem != null && StationSim.IsMailBag(p.HeldItem.Def) && Sim.Adjacent(p, new Vector2(cell.x + 0.5f, cell.y + 0.5f)) && p.Intent != StationSim.IntentHarm)
+            {
+                int got = Sim.GatherMail(p, p.HeldItem, cell);   // click_gather: the whole tile at once
+                if (got > 0) { UI.Toast("В мешок: " + got + " (всего " + p.HeldItem.Contents.Count + "/" + p.HeldItem.Def.storage + ")."); return; }
+            }
             if (items.Count > 0 && p.Intent == StationSim.IntentHarm)
             {
                 if (!Sim.Adjacent(p, items[0].Pos)) { UI.Toast("Слишком далеко."); return; }
@@ -995,6 +1000,14 @@ namespace Starforge
                 if (res != null) UI.Toast(res);
                 return;
             }
+            if (m.Cls == "mailmat")
+            {
+                ItemEntity mh = p.HeldItem;
+                if (mh != null && StationSim.IsMailBag(mh.Def)) { StartAction(mh.Contents.Count > 0 ? "Загружаете письма в почтомат" : "Выгружаете письма в мешок", 2f, () => UI.Toast(Sim.MailmatBag(p, m, mh))); return; }
+                if (mh != null && StationSim.IsMail(mh.Def)) { UI.Toast(Sim.MailmatInsert(p, m, mh)); return; }
+                if (mh != null && mh.Def.tool == "wrench") { StartAction("Складываете почтомат", 7f, () => UI.Toast(Sim.MailmatFold(p, m))); return; }
+                if (mh == null) { UI.Toast(Sim.MailmatDispense(p, m)); return; }
+            }
             if (m.Cls == "closet")
             {
                 if (m.Opened && p.HeldItem != null) { Sim.PutInto(p, m, p.HeldItem); Sound.Click(); return; }
@@ -1125,6 +1138,7 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
+            if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
             if (StationSim.IsPaper(h.Def)) { UI.OpenPaper(h); return; }
             if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }
