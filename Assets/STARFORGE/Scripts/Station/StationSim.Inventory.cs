@@ -97,13 +97,21 @@ namespace Starforge
         }
 
         /// <summary>The player picks up only into the active hand; a busy hand does not pass the item to the other one.</summary>
+        /// <summary>BM Adjacent(): on your tile or one of the eight around it, not through a window or wall edge (or within 1.6 for loose positions).</summary>
+        public bool Adjacent(CrewMember c, Vector2 pos)
+        {
+            Int2 a = c.Cell, b = Cell(pos);
+            if (Mathf.Abs(a.x - b.x) <= 1 && Mathf.Abs(a.y - b.y) <= 1 && (a == b || !Map.EdgeBlocked(a.x, a.y, b.x, b.y))) return true;
+            return (pos - c.Position).magnitude <= 1.6f;
+        }
+
         public string PickUpActive(CrewMember c, ItemEntity e)
         {
             if (e == null) return null;
             if (e.Def.anchored) return e.Def.name + " не сдвинуть с места.";
             if (c.HeldItem != null) return "Рука занята: " + c.HeldItem.Def.name + ".";
             if (c.BrokenArm[c.ActiveHand]) { Pain(c, 15f); return "Рука сломана: пальцы не держат. Нужен костоправ (X — сменить руку)."; }
-            if ((e.Pos - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (!Adjacent(c, e.Pos)) return "Слишком далеко.";
             if (!HandsFree(c)) return "Вы не можете это сделать.";
             if (e.Container != null) { e.Container.Contents.Remove(e); e.Container = null; }
             else RemoveFromCell(e);

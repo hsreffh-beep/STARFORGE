@@ -526,7 +526,8 @@ namespace Starforge
             }
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
-            if (items.Count > 0 && (items[0].Pos - p.Position).magnitude <= 1.6f && p.HeldItem == null) { ClickItem(items[0]); return; }
+            if (items.Count > 0 && Sim.Adjacent(p, items[0].Pos) && p.HeldItem == null) { ClickItem(items[0]); return; }
+            if (items.Count > 0 && p.HeldItem == null && !Sim.Adjacent(p, items[0].Pos)) { UI.Toast("Слишком далеко — подойдите ближе."); return; }
             if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && (items[0].Pos - p.Position).magnitude <= 1.6f)
             { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
@@ -550,8 +551,9 @@ namespace Starforge
                     UI.Toast(Sim.HitObject(p, table, p.HeldItem));
                     return;
                 }
+                // BM: an empty hand on a table does nothing; you climb by dragging yourself onto it (MouseDrop)
                 if (p.HeldItem != null) { Sim.PlaceAtPos(p, w); Sound.Click(); }
-                else StartAction("Забираетесь на стол", 1.5f, () => { if (!Sim.ClimbOnto(p, cell)) UI.Toast("Не получается забраться."); });
+                else if (Sim.ItemsAt(cell) == null || Sim.ItemsAt(cell).Count == 0) UI.Toast("Чтобы забраться на стол, перетащите себя на него.");
                 return;
             }
             int bi = Sim.Map.Index(cell.x, cell.y);

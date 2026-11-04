@@ -124,6 +124,10 @@ def balanced(s):
     return depth <= 0
 
 
+BUILTIN_DIRS = {"NORTH": 1, "SOUTH": 2, "EAST": 4, "WEST": 8, "NORTHEAST": 5, "NORTHWEST": 9, "SOUTHEAST": 6, "SOUTHWEST": 10,
+                "UP": 16, "DOWN": 32}
+
+
 class DMTypes:
     def __init__(self):
         self.types = {}
@@ -257,6 +261,8 @@ class DMTypes:
             return 1
         if raw in ("FALSE", "null"):
             return 0
+        if raw in BUILTIN_DIRS:   # DM built-ins, not #defines: dir = EAST in a type
+            return BUILTIN_DIRS[raw]
         try:
             return float(raw)
         except ValueError:

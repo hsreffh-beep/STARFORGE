@@ -288,6 +288,18 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            int spotArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-sfspot");
+            if (spotArg >= 0)
+            {
+                // -sfspot x y: stand there, look, take one picture, quit (spot checks of the map)
+                string[] sa = Environment.GetCommandLineArgs();
+                sim.Player.Position = new Vector2(float.Parse(sa[spotArg + 1]) + 0.5f, float.Parse(sa[spotArg + 2]) + 0.5f);
+                game.UI.MinimalHud = true;
+                yield return Wait(2f);
+                yield return Shot("spot");
+                Application.Quit();
+                yield break;
+            }
             yield return Shot("04_station");
             yield return BuildingDemo();
             yield return AdminDemo();

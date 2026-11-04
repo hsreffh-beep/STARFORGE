@@ -1231,6 +1231,24 @@ public static class StarforgeStationTools
             mdC.Obj = mdObj;
         }
 
+        // Reach (BM Adjacent): an item on a diagonal table tile, offset to the far corner, is still in reach; two tiles away is not.
+        // The Robotics Surgery windoor takes its type's dir (eastright: EAST), not the map default.
+        {
+            CrewMember rcC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            Vector2 rcOld = rcC.Position;
+            rcC.Position = new Vector2(145.5f, 98.5f);
+            ItemEntity rcGloves = sim.SpawnItem("/obj/item/clothing/gloves/color/latex", new Vector2(146.95f, 99.95f));
+            ItemEntity rcFar = sim.SpawnItem("/obj/item/clothing/gloves/color/latex", new Vector2(147.5f, 99.5f));
+            bool rcNear = sim.Adjacent(rcC, rcGloves.Pos), rcFarOk = sim.Adjacent(rcC, rcFar.Pos);
+            DoorState rcDoor = null;
+            foreach (DoorState rcD in sim.Map.Doors) if (rcD.Info.name == "Robotics Surgery") rcDoor = rcD;
+            Check(rcNear && !rcFarOk && (rcGloves.Pos - rcC.Position).magnitude > 1.6f && rcDoor != null && rcDoor.Info.dir == 4,
+                  "an item in the far corner of a diagonal table tile is in reach (BM Adjacent), two tiles away is not; the Robotics Surgery windoor faces east");
+            sim.Destroy(rcGloves);
+            sim.Destroy(rcFar);
+            rcC.Position = rcOld;
+        }
+
         // A coffin from planks (BM wood stack_recipe "coffin": 5 planks) — a bot bloodsucker with no coffin in reach makes its own lair
         {
             CrewMember cfC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));

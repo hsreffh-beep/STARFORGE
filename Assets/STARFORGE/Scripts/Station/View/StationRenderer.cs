@@ -17,7 +17,8 @@ namespace Starforge
         StationMap map;
         StationAtlas atlas;
         Material[] materials;
-        Material itemMaterial, lightMaterial, additive;
+        Material[] itemMaterials;
+        Material lightMaterial, additive;
         readonly List<SpriteRenderer> doorViews = new List<SpriteRenderer>();
         readonly Dictionary<int, GameObject> itemChunks = new Dictionary<int, GameObject>();
         readonly HashSet<int> dirtyItemChunks = new HashSet<int>();
@@ -88,8 +89,13 @@ namespace Starforge
                 materials[i] = new Material(template);
                 materials[i].mainTexture = atlas.Sheet(i);
             }
-            itemMaterial = new Material(template);
-            itemMaterial.mainTexture = ContentDB.Instance.ItemSheet(0);
+            // one material per item atlas sheet: items live on several sheets once the atlas outgrows one
+            itemMaterials = new Material[Mathf.Max(1, ContentDB.Instance.ItemSheetCount)];
+            for (int i = 0; i < itemMaterials.Length; i++)
+            {
+                itemMaterials[i] = new Material(template);
+                itemMaterials[i].mainTexture = ContentDB.Instance.ItemSheet(i);
+            }
             Shader lightShader = Resources.Load<Shader>("Shaders/LightOverlay");
             Shader addShader = Resources.Load<Shader>("Shaders/Additive");
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
@@ -480,8 +486,7 @@ namespace Starforge
             int cx = c % ChunksX, cy = c / ChunksX;
             Dictionary<int, Batch> batch = new Dictionary<int, Batch>();
             ContentDB db = ContentDB.Instance;
-            Texture2D sheet = db.ItemSheet(0);
-            if (sheet == null) return;
+            if (db.ItemSheet(0) == null) return;
             for (int y = cy * Chunk; y < (cy + 1) * Chunk; y++)
                 for (int x = cx * Chunk; x < (cx + 1) * Chunk; x++)
                 {
@@ -491,18 +496,22 @@ namespace Starforge
                     {
                         if (e.Def.kind == "mech") continue;
                         StationSprite r = db.ItemRect(e.Def);
-                        if (r != null) Quad(batch, r, sheet, e.Pos.x - r.w / 64f + 1.5f / 32f, e.Pos.y - r.h / 64f - 2f / 32f, 0f, 0f, new Color(0f, 0f, 0.02f, 0.3f));
+                        if (r != null && db.ItemSheet(r.sheet) != null) Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f + 1.5f / 32f, e.Pos.y - r.h / 64f - 2f / 32f, 0f, 0f, new Color(0f, 0f, 0.02f, 0.3f));
                     }
                     foreach (ItemEntity e in l)
                     {
                         if (e.Def.kind == "mech") continue;   // drawn whole by RefreshContainersAndMechs
                         StationSprite r = db.ItemRect(e.Def);
-                        if (r == null) continue;
-                        Quad(batch, r, sheet, e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
+                        if (r == null || db.ItemSheet(r.sheet) == null) continue;
+                        Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
                     }
                 }
-            GameObject go = Emit(batch, "Items", cx, cy, OrderItems, new[] { itemMaterial }, root);
-            if (go != null) itemChunks[c] = go;
+            if (batch.Count == 0) return;
+            // a holder per chunk, so every sheet's mesh goes away together on the next rebuild
+            GameObject go = new GameObject("ItemChunk_" + cx + "_" + cy);
+            go.transform.SetParent(root, false);
+            Emit(batch, "Items", cx, cy, OrderItems, itemMaterials, go.transform);
+            itemChunks[c] = go;
         }
 
         // ------------------------------------------------------------ space

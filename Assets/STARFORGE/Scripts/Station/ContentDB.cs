@@ -198,6 +198,7 @@ namespace Starforge
         }
 
         public Texture2D ItemSheet(int i) { return i < itemSheets.Length ? itemSheets[i] : null; }
+        public int ItemSheetCount { get { return itemSheets.Length; } }
         public StationSprite ItemRect(ItemDef def) { return def != null && def.s >= 0 && def.s < itemRects.Length ? itemRects[def.s] : null; }
 
         public AccessoryDef Accessory(string id)
