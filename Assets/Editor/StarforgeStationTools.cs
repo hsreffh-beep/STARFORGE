@@ -1249,6 +1249,94 @@ public static class StarforgeStationTools
             rcC.Position = rcOld;
         }
 
+        // Closets and crates (BM closet open / close): what fell out on opening goes back in on closing, every time
+        {
+            CrewMember clC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            List<string> clBad = new List<string>();
+            int clChecked = 0;
+            foreach (Machine clM in sim.Machines)
+            {
+                if (clM.Cls != "closet" || clM.Contents.Count < 2 || clM.Opened) continue;
+                if (clChecked >= 25) break;
+                clChecked++;
+                clM.Locked = false;
+                int clBefore = clM.Contents.Count;
+                sim.ToggleCloset(clC, clM);
+                int clOut = sim.ItemsAt(clM.Cell) != null ? sim.ItemsAt(clM.Cell).Count : 0;
+                sim.ToggleCloset(clC, clM);
+                if (clM.Contents.Count != clBefore || clOut < clBefore) clBad.Add(clM.Info.type + " " + clBefore + "→out " + clOut + "→in " + clM.Contents.Count);
+            }
+            Check(clChecked > 5 && clBad.Count == 0, "closets and crates take back on closing everything that fell out on opening (" + clChecked + " checked" + (clBad.Count > 0 ? "; " + string.Join("; ", clBad.ToArray()) : "") + ")");
+        }
+
+        // Walls joined at runtime (BM smooth_icon): a new wall next to an old one changes both sprites; taking it away restores them
+        {
+            StationFile wsF = sim.Map.File;
+            Int2 wsCell = new Int2(-1, -1), wsWall = new Int2(-1, -1);
+            for (int wsI = 0; wsI < wsF.turfKind.Length && wsCell.x < 0; wsI++)
+            {
+                if (wsF.turfKind[wsI] != StationFile.TurfWall || wsF.turfSmooth[wsI] < 0) continue;
+                int wx = wsI % sim.Map.Width, wy = wsI / sim.Map.Width;
+                foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                {
+                    int nx = wx + d.x, ny = wy + d.y;
+                    if (!sim.Map.InBounds(nx, ny) || wsF.turfKind[sim.Map.Index(nx, ny)] != StationFile.TurfFloor) continue;
+                    if (sim.Crew.Exists(c => c.Cell == new Int2(nx, ny)) || sim.MachineAt(new Int2(nx, ny)) != null || sim.Map.DoorAt(nx, ny) != null) continue;
+                    wsCell = new Int2(nx, ny); wsWall = new Int2(wx, wy); break;
+                }
+            }
+            sim.ResmoothAround(wsWall);   // the import keys sprites by the raw neighbours; the same picture, a different index
+            int wsOld = wsF.turfSprite[sim.Map.Index(wsWall.x, wsWall.y)];
+            sim.SetTurf(wsCell, StationFile.TurfWall, true);
+            int wsJoined = wsF.turfSprite[sim.Map.Index(wsWall.x, wsWall.y)];
+            bool wsNewSet = wsF.turfSmooth[sim.Map.Index(wsCell.x, wsCell.y)] >= 0;
+            sim.SetTurf(wsCell, StationFile.TurfFloor, false);
+            int wsBack = wsF.turfSprite[sim.Map.Index(wsWall.x, wsWall.y)];
+            Check(wsCell.x >= 0 && wsJoined != wsOld && wsBack == wsOld && wsNewSet,
+                  "a wall built next to a wall joins it (the old wall's sprite changes) and breaking it gives the old edge back (BM smooth_icon)");
+        }
+
+        // Taking things off someone (BM strippable): a dead body's worn item comes into the free hand
+        {
+            CrewMember stA = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            CrewMember stB = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != stA && c.Worn.ContainsKey("head") == false && c.Worn.ContainsKey("uniform"));
+            if (stB == null) stB = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != stA && c.Worn.ContainsKey("uniform"));
+            Vector2 stOld = stA.Position;
+            stA.Position = stB.Position + new Vector2(1f, 0f);
+            for (int h = 0; h < stA.Hands.Length; h++) if (stA.Hands[h] != null) sim.Destroy(stA.Hands[h]);
+            ItemEntity stUni = stB.Worn["uniform"];
+            string stRes = sim.StripItem(stA, stB, "uniform");
+            Check(stRes != null && stA.HeldItem == stUni && !stB.Worn.ContainsKey("uniform"), "stripping takes the jumpsuit off into the free hand (" + stRes + ")");
+            sim.Equip(stB, stUni);
+            stA.Position = stOld;
+        }
+
+        // Stack crafting (BM stack recipes): cardboard makes a box into the hand, metal builds a stool in front of you
+        {
+            CrewMember scC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            for (int h = 0; h < scC.Hands.Length; h++) if (scC.Hands[h] != null) sim.Destroy(scC.Hands[h]);
+            ItemEntity scMetal = sim.SpawnItem(sim.Content.ItemLike("/obj/item/stack/sheet/metal"), scC.Position, true);
+            scMetal.Amount = 20;
+            sim.PickUp(scC, scMetal);
+            List<CraftRecipe> scList = sim.RecipesFor(scMetal);
+            CraftRecipe scStool = scList.Find(r => r.Result == "/obj/structure/chair/stool");
+            int scObjs = sim.Map.File.objects.Length;
+            string scRes = scStool != null ? sim.Craft(scC, scMetal, scStool, 1) : "no stool recipe";
+            bool scBuilt = sim.Map.File.objects.Length == scObjs + 1 && sim.Map.File.objects[scObjs].type == "/obj/structure/chair/stool" && scMetal.Amount == 19;
+            Check(scList.Count > 50 && scStool != null && scBuilt, "metal has the BM stack recipes (" + scList.Count + ") and a stool is built in front of the crafter (" + scRes + ")");
+            sim.Destroy(scMetal);
+        }
+
+        // Harm intent on an item: a swing, glassware breaks
+        {
+            CrewMember hiC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            ItemEntity hiBeaker = sim.SpawnItem(sim.Content.ItemLike("/obj/item/reagent_containers/glass/beaker"), hiC.Position + new Vector2(0.6f, 0f), true);
+            ItemEntity hiWrench = sim.SpawnItem("/obj/item/wrench", hiC.Position);
+            sim.HitItem(hiC, hiBeaker, hiWrench);
+            Check(!sim.Items.Contains(hiBeaker) && hiC.AttackAnim > 0f, "hitting a beaker with a wrench (harm intent) swings and breaks it");
+            sim.Destroy(hiWrench);
+        }
+
         // A coffin from planks (BM wood stack_recipe "coffin": 5 planks) — a bot bloodsucker with no coffin in reach makes its own lair
         {
             CrewMember cfC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));

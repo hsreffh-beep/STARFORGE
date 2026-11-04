@@ -232,6 +232,7 @@ namespace Starforge
             if (ShowInteQ) DrawInteQ(sim);
             if (ShowVamp) DrawVamp(sim);
             if (ShowMod) DrawMod(sim);
+            if (StripTarget != null) DrawStrip(sim);
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
             DrawPaperwork(sim);

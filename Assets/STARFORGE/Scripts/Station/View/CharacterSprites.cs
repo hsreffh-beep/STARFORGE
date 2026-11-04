@@ -176,7 +176,7 @@ namespace Starforge
             }
             if (!disfigured && (missing & 1) == 0) Blend(px, Part("eyes"), p.eyes);
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
-            foreach (string a in new[] { p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
+            foreach (string a in new[] { p.wings, p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             if (sp == "human" || p.hair != "bald")
             {
                 HairDef h = CrewCatalog.Instance.HairById(p.hair);

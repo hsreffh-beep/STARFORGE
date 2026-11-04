@@ -43,6 +43,7 @@ namespace Starforge
         public VendProduct[] products = new VendProduct[0];
         public string[] contents = new string[0];   // closets and suit storage: what is inside at round start
         public int spriteOpen = -1;
+        public int spriteBody = -1;   // closets: the body without its door, shown while the door swings
         public bool locked;
         public string areaPath = "";            // APCs: the area they power when it is not their own tile's (areastring)
         public int dir = 2;                     // DM dir (atmospherics: where the nodes point)
@@ -91,6 +92,25 @@ namespace Starforge
         public int spanY;
     }
 
+    /// <summary>One smoothing wall icon: the sprite for each of the 256 combinations of its 8 neighbours
+    /// (bit k = neighbour k of StationSim.SmoothN8 is a wall).</summary>
+    [Serializable]
+    public class SmoothSet
+    {
+        public string icon;
+        public int[] sprites = new int[0];
+    }
+
+    /// <summary>A structure a stack recipe can build that the map has none of (import_station.py templates).</summary>
+    [Serializable]
+    public class StructureTemplate
+    {
+        public string type, name, kind, cls;
+        public int s = -1, spriteOpen = -1, spriteBody = -1, dir = 2;
+        public bool dense;
+        public float layer;
+    }
+
     /// <summary>Station converted from a BlueMoon map by Tools/import_station.py.</summary>
     [Serializable]
     public class StationFile
@@ -102,6 +122,9 @@ namespace Starforge
         public int height;
         public int[] turfKind = new int[0];
         public int[] turfSprite = new int[0];
+        public int[] turfSmooth = new int[0];               // wall tiles: index into smoothSets, -1 for none
+        public SmoothSet[] smoothSets = new SmoothSet[0];
+        public StructureTemplate[] templates = new StructureTemplate[0];
         public int[] area = new int[0];
         public StationArea[] areas = new StationArea[0];
         public StationSprite[] sprites = new StationSprite[0];

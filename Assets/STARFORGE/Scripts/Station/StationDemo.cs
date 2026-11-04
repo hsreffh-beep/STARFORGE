@@ -278,6 +278,16 @@ namespace Starforge
             game.Phase = GamePhase.Creator;
             yield return Wait(0.8f);
             yield return Shot("02_creator");
+            game.UI.DemoCreator(1, "skin", false);
+            yield return Wait(0.5f);
+            yield return Shot("02_creator_looks");
+            game.UI.DemoCreator(2, null, false);
+            yield return Wait(0.5f);
+            yield return Shot("02_creator_body");
+            game.UI.DemoCreator(0, null, true);
+            yield return Wait(0.5f);
+            yield return Shot("02_creator_picker");
+            game.UI.DemoCreator(0, null, false);
             game.SelectedJob = game.Catalog.Job(job);
             game.Profile.jobId = job;
             game.Phase = GamePhase.Jobs;
@@ -295,6 +305,17 @@ namespace Starforge
                 string[] sa = Environment.GetCommandLineArgs();
                 sim.Player.Position = new Vector2(float.Parse(sa[spotArg + 1]) + 0.5f, float.Parse(sa[spotArg + 2]) + 0.5f);
                 game.UI.MinimalHud = true;
+                int lightArg = Array.IndexOf(sa, "-sflight");
+                if (lightArg >= 0)
+                {
+                    // -sflight 0..3: the lighting level for this picture (renderer and post-processing)
+                    int spotLq = int.Parse(sa[lightArg + 1]);
+                    game.Settings.LightQuality = spotLq;
+                    game.Renderer.LightQuality = spotLq;
+                    game.Renderer.LightingEnabled = spotLq > 0;
+                    if (game.Post != null) game.Post.Quality = spotLq;
+                    sim.PowerDirty = true;
+                }
                 yield return Wait(2f);
                 yield return Shot("spot");
                 Application.Quit();

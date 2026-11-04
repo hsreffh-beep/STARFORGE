@@ -8,6 +8,9 @@ namespace Starforge
         public string Name, Result;
         public int Cost, Yield;
         public float Time;
+        public string Category = "";                  // BM stack_recipe_list title ("beds", "sofas"...)
+        public bool OnFloor, OnePerTurf, Structure;   // a structure is put down, not handed over
+        public int MaxYield = 1;
     }
 
     /// <summary>
@@ -191,8 +194,10 @@ namespace Starforge
         public List<CraftRecipe> RecipesFor(ItemEntity sheet)
         {
             List<CraftRecipe> l = new List<CraftRecipe>();
-            if (sheet != null && IsMetalSheet(sheet.Def)) l.AddRange(MetalRecipes);
-            if (sheet != null && IsWoodPlank(sheet.Def)) l.AddRange(WoodRecipes);
+            if (sheet == null) return l;
+            if (IsWoodPlank(sheet.Def)) l.AddRange(WoodRecipes);
+            l = BmRecipesFor(sheet, l);
+            if (IsMetalSheet(sheet.Def)) foreach (CraftRecipe m in MetalRecipes) if (!l.Exists(o => o.Result == m.Result)) l.Insert(0, m);
             return l;
         }
 
@@ -202,11 +207,25 @@ namespace Starforge
             if (r.Result == "barricade") return BuildBarricade(c, sheet) ?? "Баррикада готова.";
             if (r.Result == "coffin") { Machine made; return BuildCoffin(c, sheet, out made) ?? "Гроб сколочен."; }
             if (sheet == null || sheet.Holder != c) return "Листы должны быть в руке.";
+            if (r.Structure) return BuildStructure(c, sheet, r) ?? r.Name + ": готово.";
             times = Mathf.Min(times, sheet.Amount / r.Cost);
             if (times <= 0) return "Не хватает листов: нужно " + r.Cost + ".";
             ItemDef d = Content.ItemLike(r.Result);
             if (d == null) return "Нет такого предмета: " + r.Result;
             UseStack(c, sheet, r.Cost * times);
+            if (d.stack <= 0)
+            {
+                // a single item per batch (BM res_amount items), the first in the free hand, the rest at the feet
+                ItemEntity first = null;
+                for (int k = 0; k < Mathf.Min(20, r.Yield * times); k++)
+                {
+                    ItemEntity it = SpawnItem(d, c.Position + new Vector2((Random01 - 0.5f) * 0.4f, -0.2f), true);
+                    if (first == null) first = it;
+                }
+                if (first != null) PickUp(c, first);
+                Sfx("ratchet", c.Position);
+                return r.Name + (r.Yield * times > 1 ? " ×" + r.Yield * times : "") + ".";
+            }
             // Merge into a matching stack in the hands first.
             foreach (ItemEntity hnd in c.Hands)
                 if (hnd != null && hnd.Def == d) { hnd.Amount += r.Yield * times; Sfx("ratchet", c.Position); return r.Name + ": +" + r.Yield * times + " (всего " + hnd.Amount + ")."; }

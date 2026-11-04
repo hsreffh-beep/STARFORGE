@@ -596,6 +596,13 @@ def closet_sprites(p, ov, direction):
     return out[0], out[1]
 
 
+def closet_body(p, ov, direction):
+    """The closet without its door overlay: what BM shows under the swinging door (closet_update_overlays skips the
+    door while is_animating_door)."""
+    icon, base = icon_of(p, ov), state_of(p, ov)
+    return frame_of(icon, base, direction) if icon else None
+
+
 def products_of(p, ov):
     """Vending stock from the type: products + premium (contraband stays hidden); BM vendors list theirs by
     product_categories (modular_bluemoon vending overrides)."""
@@ -656,6 +663,29 @@ def door_entry(p, ov, x, y, name, direction):
 items, machines, lights = [], [], []
 turf_kind = [0] * (OW * OH)
 turf_sprite = [-1] * (OW * OH)
+# Runtime wall smoothing (BM smooth_icon on every change): every smoothing wall icon gets the sprite for each of the 256
+# combinations of its 8 neighbours; turfSmooth says which set a wall tile uses.
+N8 = ((-1, 1), (0, 1), (1, 1), (-1, 0), (1, 0), (-1, -1), (0, -1), (1, -1))
+turf_smooth = [-1] * (OW * OH)
+SMOOTH_SET_IDS = {}
+smooth_sets = []
+
+
+def smooth_set(icon):
+    if icon in SMOOTH_SET_IDS:
+        return SMOOTH_SET_IDS[icon]
+    sprites = []
+    for mask in range(256):
+        conn = {N8[k]: bool(mask >> k & 1) for k in range(8)}
+        conn[(0, 0)] = True
+        for ddx, ddy in ((-1, 1), (1, 1), (-1, -1), (1, -1)):   # a diagonal only shows when both sides beside it connect
+            conn[(ddx, ddy)] = conn[(ddx, ddy)] and conn[(ddx, 0)] and conn[(0, ddy)]
+        img = smooth_image(icon, lambda dx, dy: conn[(dx, dy)])
+        key = ("smooth", icon, tuple(conn[(dx, dy)] for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+        sprites.append(ATLAS.add(key, img) if img is not None else -1)
+    SMOOTH_SET_IDS[icon] = len(smooth_sets)
+    smooth_sets.append({"icon": icon, "sprites": sprites})
+    return SMOOTH_SET_IDS[icon]
 area_index = [0] * (OW * OH)
 areas, area_ids = [], {}
 objects, doors, spawns, latejoin = [], [], [], []
@@ -732,6 +762,8 @@ for x in range(X0, X1 + 1):
                 grp = smooth_group(t, icon)
                 img = smooth_image(icon, lambda dx, dy: grp in groups_at(x + dx, y + dy))
                 key = ("smooth", icon, tuple(grp in groups_at(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
+                if img is not None and turf_kind[i] == TURF_WALL:
+                    turf_smooth[i] = smooth_set(icon)
             else:
                 key = (icon, state, num(t, "dir", tov, 2))
             if img is None:
@@ -848,6 +880,7 @@ for x in range(X0, X1 + 1):
                                  "products": products_of(p, ov) if cls == "vending" else [],
                                  "contents": closet_contents(p) if cls in ("closet", "suit_storage") else [],
                                  "spriteOpen": ATLAS.add(("closet", p, "open"), closet_sprites(p, ov, direction)[1]) if cls == "closet" else -1,
+                                 "spriteBody": ATLAS.add(("closet", p, "body"), closet_body(p, ov, direction)) if cls == "closet" and closet_body(p, ov, direction) is not None else -1,
                                  "locked": cls == "closet" and num(p, "locked", ov, 0) > 0,
                                  "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else "",
                                  "dir": direction, "layer": pipe_layer(p, ov) if p.startswith("/obj/machinery/atmospherics") else 0,
@@ -1026,12 +1059,47 @@ print("objects", len(objects), "doors", len(doors), "items", len(items), "machin
 for n, sheet in enumerate(ATLAS.sheets):
     sheet.save(os.path.join(OUT, "atlas_%d.png" % n))
 
+# Structures the stack recipes build (chairs, beds, racks, frames, sculptures...) that the map itself has none of:
+# their sprite, density, kind and machine class, so a crafted one can be placed like a map object.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import import_stacks
+on_map = {o["type"] for o in objects}
+templates = []
+for p in sorted(import_stacks.STRUCTURES(ROOT)):
+    if p in on_map or p not in db.types:
+        continue
+    kind, dense = "object", num(p, "density", {}, 0) > 0
+    if p.startswith(("/obj/structure/table", "/obj/structure/rack")): kind = "table"
+    elif p.startswith("/obj/structure/bed"): kind = "bed"
+    elif p.startswith("/obj/structure/chair"): kind = "seat"
+    elif p.startswith("/obj/structure/closet"): kind = "closet"
+    elif p.startswith("/obj/structure/window"): kind, dense = "window", "fulltile" in p
+    elif p.startswith("/obj/structure/grille"): kind = "grille"
+    elif p.startswith("/obj/machinery/computer"): kind = "computer"
+    elif p.startswith("/obj/machinery"): kind = "machine"
+    sid, open_s, body_s = -1, -1, -1
+    if kind == "closet":
+        closed_img, open_img = closet_sprites(p, {}, 2)
+        if closed_img is not None:
+            sid = ATLAS.add(("closet", p, "closed"), closed_img)
+            open_s = ATLAS.add(("closet", p, "open"), open_img)
+            b = closet_body(p, {}, 2)
+            body_s = ATLAS.add(("closet", p, "body"), b) if b is not None else -1
+    else:
+        sid = object_sprite(p, {}, 2)[0]
+    if sid < 0:
+        continue
+    templates.append({"type": p, "name": s_(db.var(p, "name")) or p.split("/")[-1], "s": sid, "dense": dense, "kind": kind,
+                      "layer": layer_of(p, {}), "cls": machine_class(p) or "", "spriteOpen": open_s, "spriteBody": body_s})
+print("structure templates", len(templates))
+
 data = {
     "version": 1,
     "name": STATION_NAME,
     "source": os.path.relpath(MAP, ROOT).replace("\\", "/"),
     "width": OW, "height": OH,
     "turfKind": turf_kind, "turfSprite": turf_sprite, "area": area_index,
+    "turfSmooth": turf_smooth, "smoothSets": smooth_sets, "templates": templates,
     "areas": areas,
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,

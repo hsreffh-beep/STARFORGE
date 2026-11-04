@@ -373,6 +373,7 @@ namespace Starforge
             if (item != null && (item.Def.anchored || item.Holder != null)) return "Это не сдвинуть.";
             if (closet != null && closet.Cls != "closet") return "Это не сдвинуть.";
             c.PullPerson = person; c.PullItem = item; c.PullCloset = closet;
+            c.PullLastCell = c.Cell;
             Sfx("swing", at);
             string what = person != null ? person.FirstName : item != null ? item.Def.name : closet.Name;
             Notice(c.FirstName + " тащит " + what + ".", c);
@@ -408,10 +409,14 @@ namespace Starforge
             }
             else
             {
+                // BM pulling: when the puller leaves a tile, the pulled closet moves into that tile right away
                 Machine m = c.PullCloset;
                 Int2 pc = c.Cell;
                 if (Mathf.Abs(pc.x - m.X) > 3 || Mathf.Abs(pc.y - m.Y) > 3) { StopPull(c); return; }
-                if (Mathf.Abs(pc.x - m.X) + Mathf.Abs(pc.y - m.Y) < 2) return;
+                Int2 prev = c.PullLastCell;
+                c.PullLastCell = pc;
+                if (Mathf.Max(Mathf.Abs(pc.x - m.X), Mathf.Abs(pc.y - m.Y)) <= 1) return;   // still next to the puller
+                if (prev != pc && prev != m.Cell && Mathf.Abs(prev.x - m.X) + Mathf.Abs(prev.y - m.Y) == 1 && MoveCloset(m, prev)) return;
                 int dx = System.Math.Sign(pc.x - m.X), dy = System.Math.Sign(pc.y - m.Y);
                 if (dx != 0 && dy != 0) { if (Mathf.Abs(pc.x - m.X) >= Mathf.Abs(pc.y - m.Y)) dy = 0; else dx = 0; }
                 MoveCloset(m, new Int2(m.X + dx, m.Y + dy));
@@ -428,7 +433,21 @@ namespace Starforge
             machineAt.Remove(from.x + from.y * Map.Width);
             m.X = to.x; m.Y = to.y;
             machineAt[to.x + to.y * Map.Width] = m;
-            Sfx("swing", m.Center);
+            // the items lying in an open closet ride along
+            if (m.Opened)
+            {
+                List<ItemEntity> riding = ItemsAt(from);
+                if (riding != null)
+                    foreach (ItemEntity e in new List<ItemEntity>(riding))
+                    {
+                        if (e.Def.anchored) continue;
+                        RemoveFromCell(e);
+                        e.Pos += new Vector2(to.x - from.x, to.y - from.y);
+                        AddToCell(e);
+                    }
+                if (ItemsChanged != null) { ItemsChanged(from); ItemsChanged(to); }
+            }
+            if (Random01 < 0.5f) Sfx("swing", m.Center);
             return true;
         }
 

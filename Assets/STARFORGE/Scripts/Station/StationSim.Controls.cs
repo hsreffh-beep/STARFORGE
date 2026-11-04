@@ -341,7 +341,14 @@ namespace Starforge
             t.Velocity = Vector2.zero;
             t.Path.Clear();
             t.Travelling = false;
-            if (m.Cls == "closet") { m.Opened = false; Sfx("closet_close", m.Center); }
+            if (m.Cls == "closet")
+            {
+                m.Opened = false;
+                CollectIntoCloset(m);   // the items lying inside go in with the person (BM close → take_contents)
+                if (m.ObjIndex >= 0 && (m.Info.type == null || !m.Info.type.StartsWith("/obj/structure/closet/crate"))) Map.SetDense(m.ObjIndex, true);
+                Sfx("closet_close", m.Center);
+                if (ContainerChanged != null) ContainerChanged(m);
+            }
             else Sfx(m.Cls == "disposal" ? "tap" : "hiss", m.Center);
             if (t == a && IsCoffin(m)) OnCoffinClosed(a, m);   // coffin/close(): claim, torpor, ranks
             if (m.Cls == "disposal") m.Timer = Mathf.Max(m.Timer, 3f);   // the bin flushes with whoever is inside
@@ -363,6 +370,8 @@ namespace Starforge
             if (m.Cls == "closet" && !m.Opened)
             {
                 m.Opened = true;
+                DumpCloset(m);
+                if (ContainerChanged != null) ContainerChanged(m);
                 Sfx("closet_open", m.Center);
                 if (m.ObjIndex >= 0 && (m.Info.type == null || !m.Info.type.StartsWith("/obj/structure/closet/crate"))) Map.SetDense(m.ObjIndex, false);
             }

@@ -333,7 +333,7 @@ namespace Starforge
             StationObject o = new StationObject { type = to.type, kind = to.kind, name = to.name, s = to.s, layer = to.layer, dense = false, dir = to.dir, x = at.x, y = at.y };
             int k2 = Map.AddObject(o);
             if (objIntegrity != null && objIntegrity.Length <= k2) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
-            StationMachine sm = new StationMachine { x = at.x, y = at.y, cls = "closet", type = tpl.Info.type, name = tpl.Info.name, obj = k2, spriteOpen = tpl.Info.spriteOpen, dir = tpl.Info.dir };
+            StationMachine sm = new StationMachine { x = at.x, y = at.y, cls = "closet", type = tpl.Info.type, name = tpl.Info.name, obj = k2, spriteOpen = tpl.Info.spriteOpen, spriteBody = tpl.Info.spriteBody, dir = tpl.Info.dir };
             Machine m = new Machine { Cls = "closet", Type = sm.type, X = at.x, Y = at.y, Name = tpl.Name, Info = sm, ObjIndex = k2, Opened = true };
             m.Area = Map.File.area[Map.Index(at.x, at.y)];
             RegisterMachine(m);

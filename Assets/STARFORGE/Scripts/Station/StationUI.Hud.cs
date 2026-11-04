@@ -50,12 +50,115 @@ namespace Starforge
             DrawTileMenu();
             DrawHoverLabel();
             DrawWires();
+            DrawDragItemGhost(me);
         }
 
         // ------------------------------------------------------------ slots
 
+        readonly Dictionary<string, Rect> slotRects = new Dictionary<string, Rect>();
+        string hudDragFrom;
+        Vector2 hudDragStart;
+        bool hudDragging;
+
+        /// <summary>Which hand slot is under the mouse (screen space), -1 if none — for drags that start in the world.</summary>
+        public int HandSlotAtMouse()
+        {
+            Vector2 m = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
+            for (int h = 0; h < 2; h++) { Rect r; if (slotRects.TryGetValue("hand" + h, out r) && r.Contains(m)) return h; }
+            return -1;
+        }
+
+        /// <summary>Where ScaleMode.ScaleToFit puts a w × h picture inside r (centred, aspect kept).</summary>
+        static Rect FitRect(Rect r, float w, float h)
+        {
+            float k = Mathf.Min(r.width / w, r.height / h);
+            return new Rect(r.x + (r.width - w * k) * 0.5f, r.y + (r.height - h * k) * 0.5f, w * k, h * k);
+        }
+
+        string SlotAt(Vector2 m)
+        {
+            foreach (KeyValuePair<string, Rect> kv in slotRects) if (kv.Value.Contains(m)) return kv.Key;
+            return null;
+        }
+
+        ItemEntity ItemInSlot(CrewMember me, string slot)
+        {
+            if (slot == null) return null;
+            if (slot.StartsWith("hand")) return me.Hands[slot == "hand0" ? 0 : 1];
+            if (slot.StartsWith("pack:")) { int i = int.Parse(slot.Substring(5)); return i < me.Backpack.Count ? me.Backpack[i] : null; }
+            ItemEntity e;
+            return me.Worn.TryGetValue(slot, out e) ? e : null;
+        }
+
+        /// <summary>BM MouseDrop between inventory slots: into a hand, onto a body slot, into the bag.</summary>
+        string HudDrop(StationSim sim, CrewMember me, string from, string to)
+        {
+            ItemEntity e = ItemInSlot(me, from);
+            if (e == null || to == null || to == from) return null;
+            int keep = me.ActiveHand;
+            if (to.StartsWith("hand"))
+            {
+                int h = to == "hand0" ? 0 : 1;
+                if (me.Hands[h] != null) return "Эта рука занята.";
+                if (from.StartsWith("hand")) { me.Hands[h] = e; me.Hands[1 - h] = null; me.ActiveHand = h; return null; }
+                me.ActiveHand = h;
+                string r = from.StartsWith("pack:") ? sim.TakeFromBackpack(me, e) : sim.TakeFromSlot(me, from);
+                if (r != null) me.ActiveHand = keep;
+                return r;
+            }
+            if (!from.StartsWith("hand")) return "Сначала возьмите в руку.";
+            me.ActiveHand = from == "hand0" ? 0 : 1;
+            string res;
+            ItemEntity worn;
+            if (to.StartsWith("pack:") || (to == "back" && me.Worn.TryGetValue("back", out worn) && worn != null && worn.Mod == null)) res = sim.StoreInBackpack(me);
+            else res = sim.PutInSlot(me, to);
+            if (res != null) me.ActiveHand = keep;
+            return res;
+        }
+
+        void HudDragEvents(StationSim sim, CrewMember me)
+        {
+            Event ev = Event.current;
+            if (ev.type == EventType.MouseDown && ev.button == 0)
+            {
+                string s = SlotAt(ev.mousePosition);
+                hudDragFrom = ItemInSlot(me, s) != null ? s : null;
+                hudDragStart = ev.mousePosition;
+                hudDragging = false;
+            }
+            else if (ev.type == EventType.MouseDrag && hudDragFrom != null && (ev.mousePosition - hudDragStart).magnitude > 8f) hudDragging = true;
+            else if (ev.type == EventType.MouseUp && ev.button == 0)
+            {
+                if (hudDragging)
+                {
+                    string r = HudDrop(sim, me, hudDragFrom, SlotAt(ev.mousePosition));
+                    if (r != null) Toast(r); else game.Sound.Click();
+                    GUIUtility.hotControl = 0;
+                    ev.Use();
+                }
+                hudDragFrom = null;
+                hudDragging = false;
+            }
+        }
+
+        /// <summary>The dragged item follows the cursor, a little see-through.</summary>
+        void DrawDragItemGhost(CrewMember me)
+        {
+            ItemEntity e = hudDragging ? ItemInSlot(me, hudDragFrom) : game.DragItem != null && game.DragItemMoved ? game.DragItem : null;
+            if (e == null || Event.current.type != EventType.Repaint) return;
+            Vector2 m = Event.current.mousePosition;
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.8f);
+            theme.Sprite(new Rect(m.x - 20, m.y - 20, 40, 40), ContentDB.Instance.ItemSprite(e.Def));
+            GUI.color = old;
+            string over = SlotAt(m);
+            if (over != null && slotRects.ContainsKey(over)) Outline(slotRects[over], UITheme.NeonCyan);
+        }
+
         void DrawSlotBar(StationSim sim, CrewMember me)
         {
+            if (Event.current.type == EventType.Layout) slotRects.Clear();
+            HudDragEvents(sim, me);
             const float s = 54f, g = 5f;
             string[] bar = { "id", "belt", "back", "hand0", "hand1", "pocket_l", "pocket_r", "suit_storage" };
             float total = s + g + bar.Length * (s + g) + 18f;
@@ -91,6 +194,7 @@ namespace Starforge
             foreach (string slot in bar)
             {
                 Rect r = new Rect(x, y, s, s);
+                slotRects[slot] = r;
                 if (slot.StartsWith("hand"))
                 {
                     int h = slot == "hand0" ? 0 : 1;
@@ -127,6 +231,7 @@ namespace Starforge
         {
             ItemEntity e;
             me.Worn.TryGetValue(slot, out e);
+            slotRects[slot] = r;
             bool fits = e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot);
             SlotBox(r, e, fits ? UITheme.Green : UITheme.Line, StationSim.SlotName(slot));
             if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 2, r.width - 4, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), Mini(theme.Right));
@@ -157,6 +262,7 @@ namespace Starforge
             for (int i = 0; i < 12; i++)
             {
                 Rect c = new Rect(r.x + 6f + i * (s + g), r.y + 6f, s, s);
+                slotRects["pack:" + i] = c;
                 ItemEntity e = i < me.Backpack.Count ? me.Backpack[i] : null;
                 SlotBox(c, e, UITheme.Line, "");
                 if (c.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
@@ -200,14 +306,18 @@ namespace Starforge
             Texture2D dt = Tex("doll");
             theme.Fill(doll, new Color(0.02f, 0.05f, 0.09f, 1f));
             if (dt != null) GUI.DrawTexture(doll, dt, ScaleMode.ScaleToFit);
+            // the zones are the frames drawn in doll.png (227 × 344 px), scaled to wherever the picture lands
+            Rect pic = dt != null ? FitRect(doll, dt.width, dt.height) : doll;
+            float zx = pic.width / 227f, zy = pic.height / 344f;
+            System.Func<float, float, float, float, Rect> zone = (x0, y0, x1, y1) => new Rect(pic.x + x0 * zx, pic.y + y0 * zy, (x1 - x0) * zx, (y1 - y0) * zy);
             Rect[] zr =
             {
-                new Rect(doll.x + 34, doll.y + 8, 22, 24),    // head
-                new Rect(doll.x + 30, doll.y + 34, 30, 34),   // chest
-                new Rect(doll.x + 12, doll.y + 34, 17, 40),   // left arm (viewer's left)
-                new Rect(doll.x + 61, doll.y + 34, 17, 40),   // right arm
-                new Rect(doll.x + 28, doll.y + 72, 16, 56),   // left leg
-                new Rect(doll.x + 46, doll.y + 72, 16, 56),   // right leg
+                zone(84, 18, 146, 82),     // head
+                zone(86, 88, 144, 162),    // chest
+                zone(17, 106, 71, 196),    // left arm (viewer's left, NUM4)
+                zone(156, 106, 211, 196),  // right arm
+                zone(63, 258, 112, 332),   // left leg
+                zone(118, 258, 168, 332),  // right leg
             };
             for (int i = 0; i < zr.Length; i++)
             {

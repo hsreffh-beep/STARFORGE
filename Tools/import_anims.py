@@ -214,6 +214,30 @@ for m in station["machines"]:
             anims.append({"type": m["type"], "dir": 0, "sprite": name, "kind": "work", "w": icon[1], "h": icon[2]})
             break
 
+# ------------------------------------------------------------ atmospherics devices while on
+# BM update_icon_nopipes: icon_state = "<base>_on" (+ "_f" when flipped) while on and powered — pump_on, volpump_on,
+# filter_on, mixer_on are animated; the map state ("pump_map-2") is only the editor preview.
+for m in station["machines"]:
+    t = m["type"]
+    if not t.startswith("/obj/machinery/atmospherics/components/") or (t, m.get("dir", 2)) in done:
+        continue
+    done.add((t, m.get("dir", 2)))
+    path = icon_of(t)
+    icon = load_icon(path) if path else None
+    if not icon:
+        continue
+    base = (S(db.var(t, "icon_state")) or "").split("_")[0]
+    if not base:
+        continue
+    st = base + "_on" + ("_f" if "/flipped" in t else "")
+    fr, fps = frames_of(icon, st, m.get("dir", 2))
+    if not fr or len(fr) < 2:
+        continue
+    name = "anim_on_%s_%d" % (safe(path.rsplit("/", 1)[-1][:-4] + "_" + st), m.get("dir", 2))
+    if name not in {e["name"] for e in entries}:
+        save(name, fr, fps, path)
+    anims.append({"type": t, "dir": m.get("dir", 2), "sprite": name, "kind": "on", "w": icon[1], "h": icon[2]})
+
 # ------------------------------------------------------------ idle animations and computer screens
 seen = set()
 counts = collections.Counter()

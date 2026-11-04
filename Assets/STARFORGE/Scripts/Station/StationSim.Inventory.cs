@@ -96,7 +96,6 @@ namespace Starforge
             return null;
         }
 
-        /// <summary>The player picks up only into the active hand; a busy hand does not pass the item to the other one.</summary>
         /// <summary>BM Adjacent(): on your tile or one of the eight around it, not through a window or wall edge (or within 1.6 for loose positions).</summary>
         public bool Adjacent(CrewMember c, Vector2 pos)
         {
@@ -105,6 +104,7 @@ namespace Starforge
             return (pos - c.Position).magnitude <= 1.6f;
         }
 
+        /// <summary>The player picks up only into the active hand; a busy hand does not pass the item to the other one.</summary>
         public string PickUpActive(CrewMember c, ItemEntity e)
         {
             if (e == null) return null;

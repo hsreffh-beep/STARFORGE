@@ -55,6 +55,27 @@ namespace Starforge
             return false;
         }
 
+        /// <summary>BM closet dump_contents: everything inside falls onto the closet's tile.</summary>
+        void DumpCloset(Machine m)
+        {
+            foreach (ItemEntity e in m.Contents)
+            {
+                e.Container = null;
+                e.Pos = m.Center + new Vector2((Random01 - 0.5f) * 0.5f, (Random01 - 0.5f) * 0.4f);
+                AddToCell(e);
+            }
+            m.Contents.Clear();
+            if (ItemsChanged != null) ItemsChanged(m.Cell);
+        }
+
+        /// <summary>BM closet take_contents: whatever lies on the closet's tile goes inside as the door shuts.</summary>
+        void CollectIntoCloset(Machine m)
+        {
+            List<ItemEntity> here = ItemsAt(m.Cell);
+            if (here != null) foreach (ItemEntity e in new List<ItemEntity>(here)) if (e.Def.kind != "mech" && !e.Def.anchored) StoreIn(m, e);
+            if (ItemsChanged != null) ItemsChanged(m.Cell);
+        }
+
         /// <summary>Opens or closes a closet. Returns a message for the player, or null when it worked.</summary>
         public string ToggleCloset(CrewMember c, Machine m)
         {
@@ -63,21 +84,14 @@ namespace Starforge
                 if (m.Locked) return "Заперто. " + (CanOpen(c, m) ? "Сначала отоприте (ПКМ → замок)." : "Нужен доступ.");
                 m.Opened = true;
                 if (m.Occupant != null) EjectOccupant(m, true);
-                foreach (ItemEntity e in m.Contents)
-                {
-                    e.Container = null;
-                    e.Pos = m.Center + new Vector2((Random01 - 0.5f) * 0.5f, (Random01 - 0.5f) * 0.4f);
-                    AddToCell(e);
-                }
-                m.Contents.Clear();
+                DumpCloset(m);
             }
             else
             {
                 m.Opened = false;
                 CrewMember lying = m.Occupant == null ? Crew.Find(o => o != c && o.Cell == m.Cell && o.Lying && o.CarriedBy == null && o.InMachine == null) : null;
                 if (lying != null) { m.Opened = true; PutPersonIn(c, lying, m); }
-                List<ItemEntity> here = ItemsAt(m.Cell);
-                if (here != null) foreach (ItemEntity e in new List<ItemEntity>(here)) if (e.Def.kind != "mech") StoreIn(m, e);
+                CollectIntoCloset(m);
             }
             Sfx(m.Opened ? "closet_open" : "closet_close", m.Center);
             // Lockers: open ones can be walked into, closed ones block (crates stay solid, BM dense_when_open).

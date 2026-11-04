@@ -72,10 +72,16 @@ namespace Starforge
                 if (m.ObjIndex >= 0) machineObjects.Add(m.ObjIndex);
                 string kind = m.Cls == "closet" ? "closet" : m.Cls == "ext_cabinet" ? "extcab" : null;
                 AnimBinding b = kind != null ? Find(d, m.Type, m.Info.dir, kind) : null;
-                if (b == null) b = Find(d, m.Type, m.Info.dir, "work") ?? Find(d, m.Type, m.Info.dir, "screen") ?? Find(d, m.Type, m.Info.dir, "idle");
+                if (b == null) b = Find(d, m.Type, m.Info.dir, "work") ?? Find(d, m.Type, m.Info.dir, "on") ?? Find(d, m.Type, m.Info.dir, "screen") ?? Find(d, m.Type, m.Info.dir, "idle");
                 if (b == null) continue;
                 StationObject o = m.ObjIndex >= 0 && m.ObjIndex < f.objects.Length ? f.objects[m.ObjIndex] : null;
                 Overlay ov = Add(root, b, o, m.X, m.Y);
+                if (b.kind == "on")
+                {
+                    // the "_on" states carry no piping layer shift; BM moves the device by (layer - 2) * 5 px
+                    float shift = (Mathf.Clamp(m.Info.layer, 1, 3) - 2) * 5f / 32f;
+                    ov.View.transform.position += new Vector3(shift, shift, 0f);
+                }
                 ov.Machine = m;
                 ov.LastOpen = m.Opened;
                 if (b.kind == "closet") { closetDoors[m] = ov; ov.View.enabled = false; }

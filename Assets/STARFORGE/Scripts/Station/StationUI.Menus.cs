@@ -95,15 +95,18 @@ namespace Starforge
 
         // ------------------------------------------------------------ character editor
 
-        static readonly string[] CreatorTabs = { "Общее", "Внешность", "Особенности", "Прошлое", "Экипировка" };
+        static readonly string[] CreatorTabs = { "Общее", "Внешность", "Тело", "Особенности", "Прошлое", "Экипировка" };
 
         void DrawCreator()
         {
             MenuShade();
             CharacterProfile p = game.Profile;
             Rect r = new Rect(16, 16, W - 32, H - 32);
-            theme.Panel(r, "Настройка персонажа · " + p.name, UITheme.Teal);
+            theme.BeginCyber();
+            theme.CyberPanel(r, "Настройка персонажа · " + p.name, UITheme.NeonCyan, "BIO-ID :: " + SpeciesName(p.species).ToUpperInvariant() + " :: " + p.age);
             Block(r);
+            bool modal = PickerOpen;
+            if (modal) GUI.enabled = false;
 
             // Slots
             Rect slots = new Rect(r.x + 10, r.y + 46, 210, r.height - 56);
@@ -137,6 +140,8 @@ namespace Starforge
             // Preview
             Rect pv = new Rect(r.xMax - 300, r.y + 46, 290, r.height - 56);
             theme.BoxLight(pv);
+            // a holo pad under the preview, slowly pulsing
+            theme.Fill(new Rect(pv.x + 30, pv.y + 352, 230, 2), new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.2f)));
             GUI.Label(new Rect(pv.x + 10, pv.y + 6, 270, 20), "<b>Внешний вид</b>", theme.H2);
             if (GUI.Button(new Rect(pv.x + 8, pv.y + 30, 134, 26), "По профессии", previewUniform ? theme.TabActive : theme.Tab)) previewUniform = true;
             if (GUI.Button(new Rect(pv.x + 148, pv.y + 30, 134, 26), "Повседневное", !previewUniform ? theme.TabActive : theme.Tab)) previewUniform = false;
@@ -155,17 +160,19 @@ namespace Starforge
 
             // Tabs and content
             Rect content = new Rect(slots.xMax + 10, r.y + 46, pv.x - slots.xMax - 20, r.height - 104);
+            float tw = Mathf.Min(122f, content.width / CreatorTabs.Length);
             for (int i = 0; i < CreatorTabs.Length; i++)
-                if (GUI.Button(new Rect(content.x + i * 122, content.y, 118, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) creatorTab = i;
+                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; }
             Rect body = new Rect(content.x, content.y + 34, content.width, content.height - 34);
             theme.BoxLight(body);
             switch (creatorTab)
             {
                 case 0: CreatorGeneral(p, body); break;
                 case 1: CreatorLooks(p, body); break;
-                case 2: CreatorQuirks(p, body); break;
-                case 3: CreatorBio(p, body); break;
-                case 4: CreatorLoadout(p, body); break;
+                case 2: CreatorBody(p, body); break;
+                case 3: CreatorQuirks(p, body); break;
+                case 4: CreatorBio(p, body); break;
+                case 5: CreatorLoadout(p, body); break;
             }
 
             if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
@@ -173,6 +180,8 @@ namespace Starforge
             if (GUI.Button(new Rect(content.x + 170, r.yMax - 48, 200, 34), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Персонаж сохранён."); }
             if (GUI.Button(new Rect(content.xMax - 240, r.yMax - 48, 240, 34), "Выбрать профессию ►", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
             GUI.enabled = true;
+            if (modal) DrawPicker();
+            theme.EndCyber();
             if (toast != null && Time.unscaledTime < toastUntil) GUI.Label(new Rect((W - 300) * 0.5f, 60, 300, 30), toast, theme.Toast);
         }
 
@@ -186,17 +195,10 @@ namespace Starforge
             GUI.Label(new Rect(x, y + 5, lw, 20), "Возраст: " + p.age, theme.Label);
             p.age = Mathf.RoundToInt(theme.Slider(new Rect(x + lw, y + 4, fw, 20), p.age, 21f, 80f));
             y += 40;
-            GUI.Label(new Rect(x, y + 5, lw, 20), "Вид", theme.Label);
-            float bx = x + lw;
-            foreach (SpeciesDef s in game.Catalog.Species)
-            {
-                if (GUI.Button(new Rect(bx, y, 118, 30), s.name, p.species == s.id ? theme.ButtonPrimary : theme.Button))
-                {
-                    p.species = s.id;
-                    p.skin = s.id == "human" ? CharacterProfile.SkinTones[1] : CharacterProfile.ScaleTones[0];
-                }
-                bx += 124;
-            }
+            CharacterProfile sp = p;
+            string was = p.species;
+            string chosen = OptionRow(x, y, lw + fw, "Вид", SpeciesOptions(), p.species, false, id => SetSpecies(sp, id));
+            if (chosen != was) SetSpecies(p, chosen);
             y += 42;
             GUI.Label(new Rect(x, y + 5, lw, 20), "Телосложение", theme.Label);
             if (GUI.Button(new Rect(x + lw, y, 140, 30), "Мужское", !p.female ? theme.ButtonPrimary : theme.Button)) p.female = false;
@@ -233,42 +235,61 @@ namespace Starforge
             y += 30;
         }
 
+        float looksHeight = 600f, bodyHeight = 600f;
+
+        void SetSpecies(CharacterProfile p, string id)
+        {
+            if (p.species == id) return;
+            p.species = id;
+            p.skin = id == "human" ? CharacterProfile.SkinTones[1] : CharacterProfile.ScaleTones[0];
+        }
+
+        /// <summary>Face and hair: skin / scales / fur, hairstyle with search, hair and eye colours (presets, your palette, HSV).</summary>
         void CreatorLooks(CharacterProfile p, Rect b)
         {
             Rect view = new Rect(b.x + 4, b.y + 4, b.width - 8, b.height - 8);
-            creatorScroll = GUI.BeginScrollView(view, creatorScroll, new Rect(0, 0, view.width - 20, 760));
-            float x = 10, y = 8, lw = 130, fw = view.width - lw - 50;
-            p.skin = Palette(x, y, p.species == "human" ? "Кожа" : "Чешуя", p.species == "human" ? CharacterProfile.SkinTones : CharacterProfile.ScaleTones, p.skin);
-            y += 40;
-            List<HairDef> hair = game.Catalog.Hair;
-            if (hair.Count > 0)
-            {
-                int hi = Mathf.Max(0, hair.FindIndex(h => h.id == p.hair));
-                GUI.Label(new Rect(x, y + 5, lw, 20), "Причёска", theme.Label);
-                if (GUI.Button(new Rect(x + lw, y, 32, 28), "◄", theme.Button)) hi = (hi + hair.Count - 1) % hair.Count;
-                GUI.Label(new Rect(x + lw + 38, y + 5, fw - 120, 20), hair[hi].name + UITheme.Colored("  " + (hi + 1) + "/" + hair.Count, UITheme.Dim), theme.Label);
-                if (GUI.Button(new Rect(x + lw + fw - 76, y, 32, 28), "►", theme.Button)) hi = (hi + 1) % hair.Count;
-                if (GUI.Button(new Rect(x + lw + fw - 40, y, 40, 28), "?", theme.Button)) hi = UnityEngine.Random.Range(0, hair.Count);
-                p.hair = hair[hi].id;
-            }
+            creatorScroll = GUI.BeginScrollView(view, creatorScroll, new Rect(0, 0, view.width - 20, looksHeight));
+            float x = 10, y = 8, w = view.width - 40;
+            bool human = p.species == "human";
+            p.skin = ColorRow("skin", x, ref y, w, human ? "Кожа" : "Чешуя / мех", human ? CharacterProfile.SkinTones : CharacterProfile.ScaleTones, p.skin);
+            y += 4;
+            CharacterProfile hp = p;
+            if (game.Catalog.Hair.Count > 0) p.hair = OptionRow(x, y, w, "Причёска", HairOptions(), p.hair, false, id => hp.hair = id);
             y += 38;
-            p.hairColor = Palette(x, y, "Цвет волос", CharacterProfile.HairColors, p.hairColor);
-            y += 40;
-            p.eyes = Palette(x, y, "Глаза", CharacterProfile.EyeColors, p.eyes);
-            y += 48;
-            theme.Fill(new Rect(x, y, view.width - 40, 1), UITheme.Line);
+            p.hairColor = ColorRow("hair", x, ref y, w, "Цвет волос", CharacterProfile.HairColors, p.hairColor);
+            p.eyes = ColorRow("eyes", x, ref y, w, "Глаза", CharacterProfile.EyeColors, p.eyes);
+            y += 6;
+            GUI.Label(new Rect(x, y, w, 40), UITheme.Colored("Клик по названию или «Найти» — список с поиском. Квадрат справа от цветов раскрывает точную настройку: оттенок, насыщенность, яркость, код #RRGGBB и «★ В мою палитру» — ваши цвета появятся во всех строках.", UITheme.Dim), theme.Small);
+            y += 46;
+            if (Event.current.type == EventType.Repaint) looksHeight = y + 20;
+            GUI.EndScrollView();
+        }
+
+        /// <summary>Body parts (BlueMoon sprite accessories, SFW) with search and the three body colours (fur, markings, horns).</summary>
+        void CreatorBody(CharacterProfile p, Rect b)
+        {
+            Rect view = new Rect(b.x + 4, b.y + 4, b.width - 8, b.height - 8);
+            creatorScroll = GUI.BeginScrollView(view, creatorScroll, new Rect(0, 0, view.width - 20, bodyHeight));
+            float x = 10, y = 8, w = view.width - 40;
+            GUI.Label(new Rect(x, y, 500, 22), "<b>Части тела</b>  " + UITheme.Colored("BlueMoon, без 18+", UITheme.Dim), theme.H2);
+            y += 30;
+            CharacterProfile bp = p;
+            p.ears = OptionRow(x, y, w, "Уши", AccessoryOptions("ears"), p.ears, true, id => bp.ears = id); y += 36;
+            p.tail = OptionRow(x, y, w, "Хвост", AccessoryOptions("tails"), p.tail, true, id => bp.tail = id); y += 36;
+            p.snout = OptionRow(x, y, w, "Морда", AccessoryOptions("snouts"), p.snout, true, id => bp.snout = id); y += 36;
+            p.horns = OptionRow(x, y, w, "Рога", AccessoryOptions("horns"), p.horns, true, id => bp.horns = id); y += 36;
+            p.frills = OptionRow(x, y, w, "Гребень", AccessoryOptions("frills"), p.frills, true, id => bp.frills = id); y += 36;
+            p.wings = OptionRow(x, y, w, "Крылья", AccessoryOptions("wings"), p.wings, true, id => bp.wings = id); y += 44;
+            theme.Fill(new Rect(x, y, w, 1), UITheme.Line);
             y += 10;
-            GUI.Label(new Rect(x, y, 400, 20), "<b>Части тела</b>  " + UITheme.Colored("(BlueMoon, без 18+)", UITheme.Dim), theme.H2);
-            y += 28;
-            p.ears = AccessoryPicker(x, y, "ears", "Уши", p.ears); y += 36;
-            p.tail = AccessoryPicker(x, y, "tails", "Хвост", p.tail); y += 36;
-            p.snout = AccessoryPicker(x, y, "snouts", "Морда", p.snout); y += 36;
-            p.horns = AccessoryPicker(x, y, "horns", "Рога", p.horns); y += 36;
-            p.frills = AccessoryPicker(x, y, "frills", "Гребень", p.frills); y += 36;
-            p.wings = AccessoryPicker(x, y, "wings", "Крылья", p.wings); y += 44;
-            p.mutant1 = Palette(x, y, "Основной цвет", CharacterProfile.HairColors, p.mutant1); y += 40;
-            p.mutant2 = Palette(x, y, "Второй цвет", CharacterProfile.SkinTones, p.mutant2); y += 40;
-            p.mutant3 = Palette(x, y, "Третий цвет", CharacterProfile.EyeColors, p.mutant3);
+            GUI.Label(new Rect(x, y, 500, 22), "<b>Окрас</b>  " + UITheme.Colored("шерсть, пятна и полосы, рога и когти (матричные части берут все три)", UITheme.Dim), theme.H2);
+            y += 30;
+            p.mutant1 = ColorRow("m1", x, ref y, w, "Основной", CharacterProfile.HairColors, p.mutant1);
+            p.mutant2 = ColorRow("m2", x, ref y, w, "Второй", CharacterProfile.SkinTones, p.mutant2);
+            p.mutant3 = ColorRow("m3", x, ref y, w, "Третий", CharacterProfile.EyeColors, p.mutant3);
+            if (GUI.Button(new Rect(x + 130, y + 4, 220, 28), "Окрас как у кожи", theme.Button)) { p.mutant1 = p.skin; p.mutant2 = Color.Lerp(p.skin, Color.white, 0.6f); p.mutant3 = Color.Lerp(p.skin, Color.black, 0.5f); }
+            y += 40;
+            if (Event.current.type == EventType.Repaint) bodyHeight = y + 20;
             GUI.EndScrollView();
         }
 

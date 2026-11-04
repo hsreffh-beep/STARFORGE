@@ -319,6 +319,8 @@ EXTRA += sorted(import_paperwork.EXTRA_ITEMS(db))
 import import_mod   # MODsuits: cores, construction parts, platings, modules (and the runtime pieces below)
 import import_robotics   # cyborg endoskeleton stages (one sprite per set of limbs)
 EXTRA += sorted(import_mod.EXTRA_ITEMS(db))
+import import_stacks   # everything a sheet, rod or plank makes (BM stack recipes)
+EXTRA += sorted(import_stacks.EXTRA_ITEMS(ROOT))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -627,8 +629,12 @@ ACC = [("ears", ["ears", "mam_ears"], "Уши"), ("tails", ["tail", "mam_tail", 
 LAYERS_BEHIND, LAYERS_FRONT = ("BEHIND",), ("ADJ", "FRONT", "HORNS")
 
 
-def acc_strip(icon, keys, state, layers):
+def acc_strip(icon, keys, state, layers, dim=(32, 32)):
+    """The four directions of an accessory layer as a 128 x 32 strip. Bigger icons (wings are 96 x 34) are placed the
+    way BM center_image(dimension_x, dimension_y) offsets them, then cut to the body's 32 x 32 cell."""
     out = None
+    ox = int(round(-((dim[0] / 32.0) - 1) * 16)) if dim[0] != 32 else 0
+    oy = int(round(-((dim[1] / 32.0) - 1) * 16)) if dim[1] != 32 else 0
     for layer in layers:
         for key in keys:
             st = "m_%s_%s_%s" % (key, state, layer)
@@ -638,8 +644,18 @@ def acc_strip(icon, keys, state, layers):
             strip = Image.new("RGBA", (128, 32))
             for k in range(4):
                 f = frame(icon, st, k)
-                if f is not None and f.size == (32, 32):
+                if f is None:
+                    continue
+                if f.size == (32, 32):
                     strip.paste(f, (k * 32, 0))
+                    continue
+                cell = Image.new("RGBA", (32, 32))
+                if dim == (32, 32):   # no dimension vars: centre the canvas on the body
+                    px_, py_ = (32 - f.width) // 2, 32 - f.height
+                else:                 # BYOND: pixel_x/pixel_y move the image's bottom-left corner
+                    px_, py_ = ox, 32 - f.height - oy
+                cell.paste(f, (px_, py_), f)
+                strip.paste(cell, (k * 32, 0))
             out = strip if out is None else Image.alpha_composite(out, strip)
             break
     return out
@@ -649,14 +665,16 @@ accessories = []
 for group, keys, ru in ACC:
     base = "/datum/sprite_accessory/" + group
     for t in sorted(db.types):
-        if not t.startswith(base + "/") and not t.startswith("/datum/sprite_accessory/mam_" + group + "/"):
+        extra = ("/datum/sprite_accessory/deco_wings/", "/datum/sprite_accessory/insect_wings/") if group == "wings" else ()
+        if not t.startswith(base + "/") and not t.startswith("/datum/sprite_accessory/mam_" + group + "/") and not t.startswith(extra):
             continue
         name, state = S(db.var(t, "name")), S(db.var(t, "icon_state"))
         icon = S(db.var(t, "icon"))
         if not name or not state or state.lower() == "none" or not icon or not sfw(name, t):
             continue
-        behind = acc_strip(icon, keys, state, LAYERS_BEHIND)
-        front = acc_strip(icon, keys, state, LAYERS_FRONT)
+        dim = (int(num(t, "dimension_x", 32)), int(num(t, "dimension_y", 32))) if num(t, "center", 0) else (32, 32)
+        behind = acc_strip(icon, keys, state, LAYERS_BEHIND, dim)
+        front = acc_strip(icon, keys, state, LAYERS_FRONT, dim)
         if behind is None and front is None:
             continue
         aid = group + "_" + re.sub(r'\W+', '_', t.split("/")[-1])

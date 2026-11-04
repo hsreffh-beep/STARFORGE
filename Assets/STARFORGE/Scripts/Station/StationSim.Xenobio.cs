@@ -106,20 +106,53 @@ namespace Starforge
             }
         }
 
+        const float CreatureRadius = 0.28f;
+
+        /// <summary>Can a creature cross from one tile to the next: walls, window edges, closed doors; a diagonal needs
+        /// one of the two orthogonal ways open (no slipping through wall corners).</summary>
+        bool CreatureStepOk(Int2 a, Int2 b)
+        {
+            if (a == b) return true;
+            if (!Map.InBounds(b.x, b.y) || Map.IsSolid(b.x, b.y)) return false;
+            DoorState door = Map.DoorAt(b.x, b.y);
+            if (door != null && !door.Open) return false;
+            if (Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y) == 2)
+            {
+                Int2 h = new Int2(b.x, a.y), v = new Int2(a.x, b.y);
+                return (CreatureStepOk(a, h) && CreatureStepOk(h, b)) || (CreatureStepOk(a, v) && CreatureStepOk(v, b));
+            }
+            return !Map.EdgeBlocked(a.x, a.y, b.x, b.y);
+        }
+
+        /// <summary>The body (a circle of CreatureRadius) at p fits: its centre tile and the tiles its edge reaches.</summary>
+        bool CreatureFits(Vector2 from, Vector2 p)
+        {
+            Int2 a = Cell(from);
+            if (!CreatureStepOk(a, Cell(p))) return false;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 probe = p + FacingVec(i) * CreatureRadius;
+                if (!CreatureStepOk(Cell(p), Cell(probe))) return false;
+            }
+            return true;
+        }
+
         void MoveCreature(Creature c, Vector2 to, float speed, float dt)
         {
             Vector2 d = to - c.Position;
             if (d.magnitude < 0.1f) { c.Velocity = Vector2.zero; return; }
-            Vector2 step = d.normalized * Mathf.Min(d.magnitude, speed * dt);
-            Vector2 n = c.Position + step;
-            if (!Map.IsSolid(Mathf.FloorToInt(n.x), Mathf.FloorToInt(n.y)) && !Map.EdgeBlocked(Mathf.FloorToInt(c.Position.x), Mathf.FloorToInt(c.Position.y), Mathf.FloorToInt(n.x), Mathf.FloorToInt(n.y)))
+            Vector2 step = d.normalized * Mathf.Min(d.magnitude, Mathf.Min(speed * dt, 0.3f));   // never more than a third of a tile at once
+            Vector2 start = c.Position;
+            if (CreatureFits(c.Position, c.Position + step)) c.Position += step;
+            else
             {
-                DoorState door = Map.DoorAt(Mathf.FloorToInt(n.x), Mathf.FloorToInt(n.y));
-                if (door == null || door.Open) c.Position = n;
-                else c.Goal = c.Position;
+                // slide along the wall: the free axis alone
+                bool moved = false;
+                if (Mathf.Abs(step.x) > 0.0001f && CreatureFits(c.Position, c.Position + new Vector2(step.x, 0f))) { c.Position += new Vector2(step.x, 0f); moved = true; }
+                if (Mathf.Abs(step.y) > 0.0001f && CreatureFits(c.Position, c.Position + new Vector2(0f, step.y))) { c.Position += new Vector2(0f, step.y); moved = true; }
+                if (!moved) c.Goal = c.Position;
             }
-            else c.Goal = c.Position;
-            c.Velocity = step / Mathf.Max(dt, 0.001f);
+            c.Velocity = (c.Position - start) / Mathf.Max(dt, 0.001f);
         }
 
         void Wander(Creature c, float dt, float speed)
@@ -141,7 +174,8 @@ namespace Starforge
             if (s.PreyAnimal != null || s.PreyCrew != null)
             {
                 Vector2 vp = s.PreyAnimal != null ? s.PreyAnimal.Position : s.PreyCrew.Position;
-                s.Position = vp + new Vector2(0f, 0.15f);
+                if (CreatureStepOk(Cell(s.Position), Cell(vp))) s.Position = vp + new Vector2(0f, 0.15f);
+                else { s.PreyAnimal = null; s.PreyCrew = null; return; }   // torn off at a door or a wall edge
                 if (!life) return;
                 bool done;
                 if (s.PreyAnimal != null)

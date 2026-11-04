@@ -284,6 +284,7 @@ namespace Starforge
             if (kind == StationFile.TurfWall)
             {
                 f.turfSprite[i] = WallSprite();
+                if (f.turfSmooth.Length == f.turfKind.Length) f.turfSmooth[i] = DefaultSmoothSet();
                 Atmos.Seal(i, true);
                 WallHp.Remove(i);
                 foreach (ItemEntity e in new List<ItemEntity>(ItemsAt(cell) ?? new List<ItemEntity>())) e.Pos = new Vector2(cell.x + 0.5f, cell.y - 0.5f);
@@ -302,7 +303,57 @@ namespace Starforge
                 SetPlating(i, false);
                 Atmos.Breach(i);
             }
+            if (kind != StationFile.TurfWall && f.turfSmooth.Length == f.turfKind.Length) f.turfSmooth[i] = -1;
             Map.RecomputeCell(cell.x, cell.y);
+            if (ObjectsChanged != null) ObjectsChanged(cell);
+            ResmoothAround(cell);
+        }
+
+        // ------------------------------------------------------------ wall smoothing (BM smooth_icon, corner smoothing)
+
+        public static readonly Int2[] SmoothN8 = { new Int2(-1, 1), new Int2(0, 1), new Int2(1, 1), new Int2(-1, 0), new Int2(1, 0), new Int2(-1, -1), new Int2(0, -1), new Int2(1, -1) };
+        int defaultSmoothSet = -2;
+
+        /// <summary>The smoothing set most walls of the station use: what a newly built wall looks like.</summary>
+        int DefaultSmoothSet()
+        {
+            if (defaultSmoothSet != -2) return defaultSmoothSet;
+            Dictionary<int, int> d = new Dictionary<int, int>();
+            foreach (int s in Map.File.turfSmooth) if (s >= 0) { int n; d.TryGetValue(s, out n); d[s] = n + 1; }
+            defaultSmoothSet = d.Count > 0 ? Most(d) : -1;
+            return defaultSmoothSet;
+        }
+
+        /// <summary>The joints of a wall tile from its neighbours: each wall around connects, the corners follow.</summary>
+        public int SmoothMask(int x, int y)
+        {
+            int mask = 0;
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = x + SmoothN8[k].x, ny = y + SmoothN8[k].y;
+                if (Map.InBounds(nx, ny) && Map.File.turfKind[Map.Index(nx, ny)] == StationFile.TurfWall) mask |= 1 << k;
+            }
+            return mask;
+        }
+
+        /// <summary>After a wall appears or goes: the tile and its 8 neighbours take the sprite for their new joints.</summary>
+        public void ResmoothAround(Int2 cell)
+        {
+            StationFile f = Map.File;
+            if (f.turfSmooth.Length != f.turfKind.Length || f.smoothSets.Length == 0) return;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = cell.x + dx, y = cell.y + dy;
+                    if (!Map.InBounds(x, y)) continue;
+                    int i = Map.Index(x, y);
+                    int set = f.turfSmooth[i];
+                    if (set < 0 || set >= f.smoothSets.Length || f.turfKind[i] != StationFile.TurfWall) continue;
+                    int s = f.smoothSets[set].sprites[SmoothMask(x, y)];
+                    if (s < 0 || s == f.turfSprite[i]) continue;
+                    f.turfSprite[i] = s;
+                    if (ObjectsChanged != null && (dx != 0 || dy != 0)) ObjectsChanged(new Int2(x, y));
+                }
             if (ObjectsChanged != null) ObjectsChanged(cell);
         }
 

@@ -8,53 +8,101 @@ namespace Starforge
     {
         ItemEntity craftItem;
 
-        public void OpenCraft(ItemEntity sheet) { craftItem = sheet; game.Sound.Whoosh(); }
+        public void OpenCraft(ItemEntity sheet) { craftItem = sheet; craftOpenedAt = 0f; craftSearch = ""; game.Sound.Whoosh(); }
         public void CloseCraft() { craftItem = null; }
 
+        string craftCat = "", craftSearch = "";
+        Vector2 craftScroll;
+        float craftOpenedAt;
+
+        /// <summary>The stack crafting window (BM stack recipes): categories as tabs, a search line, every recipe with its
+        /// cost; items come out ×1 / ×5 / ×10 / all, structures are built in front of you.</summary>
         void DrawCraft(StationSim sim)
         {
-            EnsureHoloTextures();
-            EnsureHoloStyles();
             CrewMember me = sim.Player;
             if (craftItem.Holder != me || craftItem.Amount <= 0) { craftItem = null; return; }
-            List<CraftRecipe> rs = sim.RecipesFor(craftItem);
-            Color acc = new Color(1f, 0.72f, 0.26f);
-            Rect r = new Rect((W - 520) * 0.5f, H * 0.22f, 520, 96 + rs.Count * 74);
+            List<CraftRecipe> all = sim.RecipesFor(craftItem);
+            List<string> cats = new List<string> { "" };
+            foreach (CraftRecipe rc in all) if (!cats.Contains(rc.Category)) cats.Add(rc.Category);
+            if (!cats.Contains(craftCat)) craftCat = "";
+            Rect r = new Rect((W - 640) * 0.5f, Mathf.Max(40f, H * 0.12f), 640, Mathf.Min(H - 160f, 640f));
+            Matrix4x4 keep = GUI.matrix;
+            if (craftOpenedAt <= 0f) craftOpenedAt = Time.unscaledTime;
+            PopIn(craftOpenedAt, r.center);
+            theme.BeginCyber();
+            Color acc = UITheme.NeonYellow;
+            theme.CyberPanel(r, "Крафт · " + craftItem.Def.name + " × " + craftItem.Amount, acc, all.Count + " РЕЦЕПТОВ");
             Block(r);
-            DrawStyle(glowStyle2, new Rect(r.x - 16, r.y - 16, r.width + 32, r.height + 32), new Color(acc.r, acc.g, acc.b, 0.25f));
-            DrawStyle(plateStyle, r, new Color(0.02f, 0.035f, 0.06f, 0.94f));
-            DrawStyle(frameStyle, r, acc);
-            Scanlines(r, 0.035f);
-            GUI.Label(new Rect(r.x + 20, r.y + 12, r.width - 80, 26), Spaced("КРАФТ") + UITheme.Colored("   " + craftItem.Def.name + " × " + craftItem.Amount, UITheme.Dim), holoHead);
-            if (GUI.Button(new Rect(r.xMax - 40, r.y + 10, 28, 28), "✕", theme.ButtonGhost)) { craftItem = null; return; }
-            theme.Fill(new Rect(r.x + 20, r.y + 44, r.width - 40, 1), new Color(acc.r, acc.g, acc.b, 0.5f));
-            float y = r.y + 56;
-            foreach (CraftRecipe rc in rs)
+            if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { craftItem = null; craftOpenedAt = 0f; theme.EndCyber(); GUI.matrix = keep; return; }
+            float y = r.y + 46;
+            float cx = r.x + 14;
+            foreach (string cat in cats)
             {
-                CraftRecipe rec = rc;
-                ItemDef d = sim.Content.ItemLike(rec.Result);
-                Rect row = new Rect(r.x + 20, y, r.width - 40, 64);
-                DrawStyle(plateStyle, row, new Color(0.05f, 0.08f, 0.12f, 0.9f));
-                if (d != null) theme.Sprite(new Rect(row.x + 8, row.y + 8, 48, 48), ContentDB.Instance.ItemSprite(d));
-                GUI.Label(new Rect(row.x + 66, row.y + 8, 220, 22), "<b>" + rec.Name + "</b>", holoLabel);
-                GUI.Label(new Rect(row.x + 66, row.y + 32, 220, 20), UITheme.Colored(rec.Cost + " лист → " + rec.Yield + " шт.", UITheme.Dim), holoSmall);
+                string label = cat == "" ? "Все" : char.ToUpperInvariant(cat[0]) + cat.Substring(1);
+                float bw = Mathf.Max(60f, theme.Small.CalcSize(new GUIContent(label)).x + 22f);
+                if (cx + bw > r.xMax - 14) { cx = r.x + 14; y += 28; }
+                if (GUI.Button(new Rect(cx, y, bw, 24), label, craftCat == cat ? theme.TabActive : theme.Tab)) { craftCat = cat; craftScroll = Vector2.zero; }
+                cx += bw + 4;
+            }
+            y += 30;
+            GUI.Label(new Rect(r.x + 14, y + 4, 60, 20), UITheme.Colored("ПОИСК", UITheme.Dim), theme.CyberMono);
+            craftSearch = GUI.TextField(new Rect(r.x + 70, y, r.width - 84, 24), craftSearch, 40, theme.Field);
+            y += 32;
+            string q = craftSearch.Trim().ToLowerInvariant();
+            List<CraftRecipe> rs = all.FindAll(x => (craftCat == "" || x.Category == craftCat) && (q.Length == 0 || x.Name.ToLowerInvariant().Contains(q)));
+            Rect view = new Rect(r.x + 10, y, r.width - 20, r.yMax - y - 34);
+            craftScroll = GUI.BeginScrollView(view, craftScroll, new Rect(0, 0, view.width - 18, Mathf.Max(view.height, rs.Count * 58f)));
+            for (int n = 0; n < rs.Count; n++)
+            {
+                CraftRecipe rec = rs[n];
+                Rect row = new Rect(0, n * 58f, view.width - 22, 54);
+                if (row.yMax < craftScroll.y || row.y > craftScroll.y + view.height) continue;
+                bool afford = craftItem.Amount >= rec.Cost;
+                bool buildable = !rec.Structure || sim.CanBuildStructure(rec);
+                theme.Fill(row, new Color(acc.r, acc.g, acc.b, afford && buildable ? 0.05f : 0.02f));
+                ItemDef d = rec.Structure ? null : sim.Content.Item(rec.Result) ?? sim.Content.ItemLike(rec.Result);
+                if (d != null) theme.Sprite(new Rect(row.x + 6, row.y + 7, 40, 40), ContentDB.Instance.ItemSprite(d));
+                else if (rec.Structure && buildable)
+                {
+                    StructureTemplate tpl = sim.TemplateFor(rec.Result);
+                    Sprite sp = tpl != null && game.Atlas != null ? game.Atlas.Get(tpl.s) : null;
+                    if (sp != null) theme.Sprite(new Rect(row.x + 6, row.y + 7, 40, 40), sp);
+                }
+                GUI.Label(new Rect(row.x + 54, row.y + 6, row.width - 300, 20), "<b>" + rec.Name + "</b>" + (rec.Structure ? UITheme.Colored("  · постройка", UITheme.Dim) : ""), theme.Small);
+                string costLine = rec.Cost + " шт. → " + (rec.Structure ? "ставится перед вами" : rec.Yield + " шт.") + (rec.Time > 0.5f ? "  · " + rec.Time.ToString("0.#") + " с" : "");
+                if (!buildable) costLine = "нет образца на станции — не построить";
+                GUI.Label(new Rect(row.x + 54, row.y + 28, row.width - 300, 20), UITheme.Colored(costLine, buildable ? UITheme.Dim : UITheme.Amber), theme.Small);
+                if (rec.Structure)
+                {
+                    GUI.enabled = afford && buildable && game.CurrentAction == null;
+                    if (GUI.Button(new Rect(row.xMax - 130, row.y + 12, 124, 30), "Построить", theme.ButtonPrimary))
+                    {
+                        ItemEntity sheet = craftItem;
+                        game.StartAction("Собираете: " + rec.Name.ToLowerInvariant(), Mathf.Max(0.8f, rec.Time), () => Toast(sim.Craft(me, sheet, rec, 1)));
+                    }
+                    GUI.enabled = true;
+                    continue;
+                }
                 int[] amounts = { 1, 5, 10, -1 };
-                float bx = row.xMax - 4 * 52 - 4;
+                float bx = row.xMax - 4 * 52;
                 for (int i = 0; i < amounts.Length; i++)
                 {
                     int times = amounts[i] < 0 ? craftItem.Amount / rec.Cost : amounts[i];
-                    bool can = craftItem.Amount >= rec.Cost * Mathf.Max(1, times) && times > 0;
-                    GUI.enabled = can;
-                    if (HoloButton("craft" + rec.Name + i, new Rect(bx + i * 52, row.y + 14, 48, 36), amounts[i] < 0 ? "ВСЕ" : "×" + amounts[i], acc))
+                    GUI.enabled = craftItem.Amount >= rec.Cost * Mathf.Max(1, times) && times > 0 && game.CurrentAction == null;
+                    if (GUI.Button(new Rect(bx + i * 52, row.y + 12, 48, 30), amounts[i] < 0 ? "ВСЕ" : "×" + amounts[i], theme.Button))
                     {
                         ItemEntity sheet = craftItem;
-                        game.StartAction("Мастерите: " + rec.Name.ToLower(), rec.Time * Mathf.Min(times, 6), () => Toast(sim.Craft(me, sheet, rec, times)));
+                        int t2 = times;
+                        game.StartAction("Мастерите: " + rec.Name.ToLowerInvariant(), rec.Time * Mathf.Min(t2, 6), () => Toast(sim.Craft(me, sheet, rec, t2)));
                     }
                     GUI.enabled = true;
                 }
-                y += 74;
             }
-            GUI.Label(new Rect(r.x + 20, r.yMax - 30, r.width - 40, 20), UITheme.Colored("Прутья по космосу — решётка; плитка по решётке — покрытие, по покрытию — пол.", UITheme.Dim), holoSmall);
+            GUI.EndScrollView();
+            if (rs.Count == 0) GUI.Label(new Rect(view.x, view.y + 10, view.width, 22), UITheme.Colored("Ничего не найдено.", UITheme.Dim), theme.Small);
+            GUI.Label(new Rect(r.x + 14, r.yMax - 28, r.width - 28, 20), UITheme.Colored("Рецепты BlueMoon. Прутья по космосу — решётка; плитка по решётке — покрытие, по покрытию — пол.", UITheme.Dim), theme.Small);
+            theme.EndCyber();
+            GUI.matrix = keep;
         }
 
         void DrawDragGhost()

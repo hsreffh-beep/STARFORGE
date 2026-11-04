@@ -27,6 +27,9 @@ namespace Starforge
 
         public GamePhase Phase = GamePhase.MainMenu;
         [NonSerialized] public CrewMember DragPerson;
+        [NonSerialized] public ItemEntity DragItem;   // an item being dragged from the floor (BM MouseDrop onto a hand slot or yourself)
+        [NonSerialized] public bool DragItemMoved;
+        Vector3 dragItemStart;
         [NonSerialized] public bool Dragging;
         [NonSerialized] public string DragHint;
         Vector3 dragStart;
@@ -97,6 +100,7 @@ namespace Starforge
             Post.enabled = true;
             CameraRig = new FollowCamera(cam);
             CameraRig.PixelScale = Screen.height >= 1300 ? 3 : 2;
+            Post.PixelStep = CameraRig.PixelScale;
         }
 
         void Start()
@@ -260,7 +264,8 @@ namespace Starforge
                 Sim.MovePlayer(input, dt, Denied);
                 HandleModifierKeys();
                 HandleKeys();
-                if (!UI.PointerOverUI) HandleMouse();
+                if (DragItem != null) HandleItemDrag();
+                else if (!UI.PointerOverUI) HandleMouse();
             }
             else if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
 
@@ -421,6 +426,30 @@ namespace Starforge
             UI.Toast(p.Resting ? "Вы ложитесь." : "Вы встаёте.");
         }
 
+        /// <summary>A floor item held under the mouse: moved more than a few pixels it is a drag (dropped on a hand slot it
+        /// goes into that hand, on yourself into the active hand), otherwise the release is an ordinary click.</summary>
+        void HandleItemDrag()
+        {
+            CrewMember p = Sim.Player;
+            if (Input.GetMouseButton(0))
+            {
+                if ((Input.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;
+                return;
+            }
+            ItemEntity e = DragItem;
+            DragItem = null;
+            if (!DragItemMoved) { replayLeft = true; return; }
+            DragItemMoved = false;
+            if (e.Holder != null || !Sim.Items.Contains(e)) return;
+            int hand = UI.HandSlotAtMouse();
+            if (hand < 0 && CrewUnderMouse() == p) hand = p.ActiveHand;
+            if (hand < 0) return;
+            if (p.Hands[hand] != null) { UI.Toast("Эта рука занята."); return; }
+            p.ActiveHand = hand;
+            string r = Sim.PickUpActive(p, e);
+            if (r != null) UI.Toast(r); else Sound.Click();
+        }
+
         void HandleMouse()
         {
             CrewMember p = Sim.Player;
@@ -472,6 +501,17 @@ namespace Starforge
                 if (pr != null) UI.Toast(pr);
                 return;
             }
+            if (left && !replay && who == null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
+            {
+                PickResult dpk = Pick(w);
+                if (dpk.Item != null && dpk.Item.Holder == null && Sim.Adjacent(p, dpk.Item.Pos) && !dpk.Item.Def.anchored)
+                {
+                    DragItem = dpk.Item;
+                    DragItemMoved = false;
+                    dragItemStart = Input.mousePosition;
+                    return;
+                }
+            }
             if (left && !replay && who != null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt)
                 && (who == p || p.Grabbing == who || p.PullPerson == who || p.Carrying == who || (who.Lying && (who.Position - p.Position).magnitude < 1.7f && p.Intent == StationSim.IntentHelp)))
             {
@@ -504,7 +544,7 @@ namespace Starforge
             if (left && ClickKitchenObject(cell)) return;
             if (left && ClickMiningObject(cell)) return;
             if (left && ClickPaperworkObject(cell)) return;
-            if (who == p && left && p.HeldItem != null) { UseHeld(); return; }
+            if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
             List<ItemEntity> items = new List<ItemEntity>();
@@ -523,6 +563,19 @@ namespace Starforge
             {
                 string kr = Sim.KitchenUse(p, p.HeldItem, items[0]);
                 if (kr != null) { UI.Toast(kr); return; }
+            }
+            if (items.Count > 0 && p.Intent == StationSim.IntentHarm)
+            {
+                if (!Sim.Adjacent(p, items[0].Pos)) { UI.Toast("Слишком далеко."); return; }
+                if (attackCooldown > 0f) return;
+                attackCooldown = 0.8f;
+                Sim.HitItem(p, items[0], p.HeldItem);
+                return;
+            }
+            if (items.Count > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
+            {
+                string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
+                if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
@@ -1044,6 +1097,20 @@ namespace Starforge
         }
 
         /// <summary>Z: use the item in the active hand (eat, wear, heal yourself, insert sheets, leave a mech).</summary>
+        /// <summary>The held item used on yourself (BM attack(user, user)): pills, injectors, food, drinks and medicine go into
+        /// you; with the harm intent a weapon hits you; anything else does nothing — clothes go on only by the slot or E.</summary>
+        public void UseOnSelf()
+        {
+            CrewMember p = Sim.Player;
+            ItemEntity h = p.HeldItem;
+            if (h == null) return;
+            if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
+            if (h.Def.kind == "food" || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
+            if (h.Def.kind == "medical") { StartAction("Обрабатываете свои раны", 2f, () => { if (p.HeldItem == null) return; Sim.UseMedical(p, p, p.HeldItem); UI.Toast("Вы обработали раны."); }); return; }
+            if (p.Intent == StationSim.IntentHarm && h.Def.force > 0f) { Sim.Attack(p, p, h); return; }
+            UI.Toast("Вы не знаете, что сделать с " + h.Def.name + " на себе. (Z — использовать в руке, E — надеть)");
+        }
+
         public void UseHeld()
         {
             CrewMember p = Sim.Player;
@@ -1058,7 +1125,7 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
-            if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def)) { UI.OpenCraft(h); return; }
+            if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
             if (StationSim.IsPaper(h.Def)) { UI.OpenPaper(h); return; }
             if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }
             bool openStorage;

@@ -175,6 +175,7 @@ namespace Starforge
         public CrewMember PullPerson;
         public ItemEntity PullItem;
         public Machine PullCloset;
+        public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
         public Vector2 AimDir = Vector2.right;
         public Vector2 Drift;
         public Vector2 LastStepPos;

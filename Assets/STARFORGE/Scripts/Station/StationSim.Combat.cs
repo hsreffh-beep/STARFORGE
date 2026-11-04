@@ -31,14 +31,16 @@ namespace Starforge
         /// <summary>Harm intent: fists, a weapon, a stun baton (stamina) or a gun.</summary>
         public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
-            if (target == null || attacker == target || target.Dead || !HandsFree(attacker)) return;
+            // the player may beat a corpse or hit themselves (BM attack on any mob); bots never do
+            if (target == null || ((attacker == target || target.Dead) && !attacker.IsPlayer) || !HandsFree(attacker)) return;
+            bool self = attacker == target;
             if (!HasArm(attacker, attacker.ActiveHand)) { if (attacker.IsPlayer) Notice("Этой руки больше нет.", attacker); return; }
             ReadyWeapon(attacker, weapon);
             string kind = weapon != null ? weapon.Def.kind : "";
             bool shot = kind == "gun";
             bool stamina = kind == "baton" || (weapon != null && weapon.Def.type.Contains("disabler"));
             string zone = attacker.Zone ?? "chest";
-            Vector2 dir = (target.Position - attacker.Position).normalized;
+            Vector2 dir = self ? FacingVec(attacker.Facing) : (target.Position - attacker.Position).normalized;
             attacker.SetFacing(dir);
             attacker.AttackAnim = 0.22f;
             attacker.AttackDir = dir;
@@ -130,6 +132,7 @@ namespace Starforge
             }
             Pain(target, pain);
             Notice(text + ".", attacker);
+            if (self || target.Dead) return;   // no grudge, no crime report and no reaction from yourself or a corpse
             target.LastAttacker = attacker;
             target.LastAttackTime = Elapsed;
             bool lawful = IsSecurity(attacker) && ArrestJustified(attacker, target);

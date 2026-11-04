@@ -102,6 +102,12 @@ namespace Starforge
                 CurrentAction.WhileDown = true;
                 return;
             }
+            if (who == p && dragged != p && !(p.Grabbing == dragged && p.GrabLevel >= 2))
+            {
+                if (!Sim.CanStrip(p, dragged)) { UI.Toast("Подойдите ближе."); return; }
+                UI.OpenStrip(dragged);
+                return;
+            }
             if (who == p && dragged != p)
             {
                 StartAction("Взваливаете " + dragged.FirstName + " на плечи", 2f, () => { string cr = Sim.DropPersonOn(p, dragged, cell, true); if (cr != null) UI.Toast(cr); });

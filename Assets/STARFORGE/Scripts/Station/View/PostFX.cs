@@ -13,6 +13,7 @@ namespace Starforge
         public int Quality = 2;     // GameSettings.LightQuality: 0 off, 1 grading only, 2 + bloom, 3 + fringe and grain
         public bool Bloom = true;
         public float Pulse;         // 0..1 red flash on damage, set by the HUD
+        public int PixelStep = 2;   // screen pixels per art pixel (the camera's pixel scale): the bevel works on art pixels
 
         Material mat;
 
@@ -35,7 +36,7 @@ namespace Starforge
                 b1 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 RenderTexture b2 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 b1.filterMode = FilterMode.Bilinear; b2.filterMode = FilterMode.Bilinear;
-                mat.SetFloat("_Threshold", 0.62f);
+                mat.SetFloat("_Threshold", Quality >= 3 ? 0.72f : 0.66f);
                 Graphics.Blit(src, b1, mat, 0);
                 for (int i = 0; i < 2; i++)
                 {
@@ -48,7 +49,10 @@ namespace Starforge
                 mat.SetTexture("_BloomTex", b1);
             }
             else mat.SetTexture("_BloomTex", Texture2D.blackTexture);
-            mat.SetFloat("_BloomAmount", bloom ? 0.85f : 0f);
+            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.5f : 0.6f) : 0f);
+            mat.SetFloat("_Relief", Quality >= 3 ? 1.1f : Quality >= 2 ? 0.75f : 0f);
+            mat.SetFloat("_Cavity", Quality >= 2 ? 1.6f : 0f);
+            mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
             mat.SetFloat("_Contrast", 1.08f);
             mat.SetFloat("_Saturation", 1.12f);
             mat.SetVector("_Shadows", new Vector4(-0.012f, 0.004f, 0.03f, 0f));

@@ -455,13 +455,16 @@ namespace Starforge
             {
                 Machine m = kv.Key;
                 StationObject o = map.File.objects[m.ObjIndex];
-                // While the door swings (BM animate_door) the body shows its open inside under the moving door.
-                bool showOpen = m.Opened || (objectAnims != null && objectAnims.ClosetSwinging(m));
-                int s = showOpen && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
+                // While the door swings (BM animate_door) only the body is drawn, the moving door is the overlay:
+                // the open or closed door must not show at the same time.
+                bool swinging = objectAnims != null && objectAnims.ClosetSwinging(m);
+                int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = atlas.Get(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
-                kv.Value.transform.position = Vector3.MoveTowards(kv.Value.transform.position, want, Time.deltaTime * 6f);
+                // glide at the puller's pace: faster the further behind, so it never stops and jumps
+                float lag = Vector3.Distance(kv.Value.transform.position, want);
+                kv.Value.transform.position = lag > 2.5f ? want : Vector3.MoveTowards(kv.Value.transform.position, want, Time.deltaTime * Mathf.Max(4.5f, lag * 9f));
             }
             // Parked mechs: the item is a whole APLU, not its chassis part.
             int n = 0;
@@ -630,7 +633,7 @@ namespace Starforge
                 bool powered = sim.LightPowered(l.Area);
                 bool on = !l.Broken && powered;
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
-                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.15f : 1f), ParseColor(l.Info.color), l.Info.fixture ? 1.05f * l.Info.power : 0.55f);
+                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), ParseColor(l.Info.color), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f));
                 else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
@@ -661,11 +664,19 @@ namespace Starforge
                     float ao = LightQuality <= 1 ? 1f : 1f - Mathf.Min(LightQuality >= 3 ? 0.4f : 0.3f, walls * (LightQuality >= 3 ? 0.09f : 0.07f));
                     r *= ao; g *= ao; b *= ao;
                 }
-                lightPx[i] = new Color32((byte)(Mathf.Clamp(r, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(g, 0f, 1.6f) * 127f), (byte)(Mathf.Clamp(b, 0f, 1.6f) * 127f), 255);
+                lightPx[i] = new Color32((byte)(ToneLight(r) * 127f), (byte)(ToneLight(g) * 127f), (byte)(ToneLight(b) * 127f), 255);
             }
             if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
             lightTex.SetPixels32(lightPx);
             lightTex.Apply(false);
+        }
+
+        /// <summary>Soft shoulder for the summed light: up to 0.8 as is (dark rooms stay dark, one lamp is neutral), above it
+        /// overlapping lamps, bounce and fire approach 1.25 (× 2.5 at most on screen) instead of burning out.</summary>
+        static float ToneLight(float v)
+        {
+            if (v <= 0.8f) return Mathf.Max(0f, v);
+            return 0.8f + 0.45f * (1f - Mathf.Exp(-(v - 0.8f) / 0.5f));
         }
 
         float[] br, bg, bb;

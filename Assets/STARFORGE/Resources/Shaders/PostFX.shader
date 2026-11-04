@@ -12,7 +12,7 @@ Shader "Starforge/PostFX"
     #include "UnityCG.cginc"
     sampler2D _MainTex, _BloomTex;
     float4 _MainTex_TexelSize;
-    float _Threshold, _BloomAmount, _Contrast, _Saturation, _Vignette, _Fringe, _Grain, _Time2;
+    float _Threshold, _BloomAmount, _Contrast, _Saturation, _Vignette, _Fringe, _Grain, _Time2, _Relief, _Cavity, _Step;
     float4 _Shadows, _Highlights;
     float2 _BlurDir;
 
@@ -51,6 +51,18 @@ Shader "Starforge/PostFX"
         c.r = tex2D(_MainTex, uv - f).r;
         c.g = tex2D(_MainTex, uv).g;
         c.b = tex2D(_MainTex, uv + f).b;
+        // depth: a bevel on the pixel art from the luminance slope, lit from the top left, and the seams and crevices
+        // (darker than their surroundings) shaded a little deeper
+        float2 px = _MainTex_TexelSize.xy * _Step;
+        float3 W3 = float3(0.299, 0.587, 0.114);
+        float lL = dot(tex2D(_MainTex, uv - float2(px.x, 0)).rgb, W3), lR = dot(tex2D(_MainTex, uv + float2(px.x, 0)).rgb, W3);
+        float lD = dot(tex2D(_MainTex, uv - float2(0, px.y)).rgb, W3), lU = dot(tex2D(_MainTex, uv + float2(0, px.y)).rgb, W3);
+        float l0 = dot(c, W3);
+        float2 slope = float2(lR - lL, lU - lD);
+        float bevel = clamp(dot(slope, float2(-0.7071, 0.7071)) * _Relief, -0.18, 0.18);
+        float around = (lL + lR + lD + lU) * 0.25;
+        float cavity = saturate((around - l0) * _Cavity);
+        c *= (1.0 + bevel) * (1.0 - cavity * 0.5);
         c += tex2D(_BloomTex, uv).rgb * _BloomAmount;
 
         float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
