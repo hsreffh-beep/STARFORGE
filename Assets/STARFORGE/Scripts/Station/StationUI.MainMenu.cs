@@ -527,19 +527,48 @@ namespace Starforge
 
         // ------------------------------------------------------------ main menu
 
-        static readonly string[] MenuLabels = { "НОВАЯ СМЕНА", "ПРОДОЛЖИТЬ", "ЗАГРУЗИТЬ", "РЕДАКТОР ПЕРСОНАЖА", "НАСТРОЙКИ", "АВТОРЫ", "ВЫХОД" };
-        static readonly string[] MenuSubs = { "Брифинг, экипаж, длина смены", "Последняя роль — сразу на станцию", "Сохранённые персонажи", "Внешность, раса, прошлое", "Графика, звук, управление, ИИ", "Кто собрал эту станцию", "Отключиться от станции" };
-        static readonly string[] MenuIcons = { "▶", "»", "▤", "☺", "≡", "★", "✕" };
+        static readonly string[] MenuLabels = { "НОВАЯ СМЕНА", "ПРОДОЛЖИТЬ", "ЗАГРУЗИТЬ", "РЕДАКТОР ПЕРСОНАЖА", "НАСТРОЙКИ", "ВЫХОД" };
+        static readonly string[] MenuSubs = { "Брифинг, экипаж, длина смены", "Последняя роль — сразу на станцию", "Сохранённые персонажи", "Внешность, раса, прошлое", "Графика, звук, управление, экипаж", "Отключиться от станции" };
+        static readonly string[] MenuIcons = { "▶", "»", "▤", "☺", "≡", "✕" };
         static readonly Color[] MenuColors =
         {
             new Color(0.25f, 1f, 0.75f), new Color(0.25f, 0.85f, 1f), new Color(0.35f, 0.6f, 1f), new Color(0.75f, 0.45f, 1f),
-            new Color(1f, 0.72f, 0.26f), new Color(1f, 0.45f, 0.75f), new Color(1f, 0.32f, 0.3f),
+            new Color(1f, 0.72f, 0.26f), new Color(1f, 0.32f, 0.3f),
         };
+        const int ExitPanel = 5;
+        public const string Version = "v0.28";
+        int menuFocusIndex = -1;
+
+        /// <summary>Keyboard navigation of the menu: ↑/↓ (or W/S) move the focus, Enter opens, Esc closes the panel.</summary>
+        void MenuKeys()
+        {
+            Event e = Event.current;
+            if (e.type != EventType.KeyDown || transitionT >= 0f) return;
+            int n = MenuLabels.Length;
+            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) { menuFocusIndex = (menuFocusIndex + 1 + n) % n; game.Sound.Hover(); e.Use(); }
+            else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) { menuFocusIndex = (menuFocusIndex - 1 + n) % n; game.Sound.Hover(); e.Use(); }
+            else if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && menuFocusIndex >= 0) { Kick("menu" + menuFocusIndex + ".p", 1f); game.Sound.Click(); OpenMenuPanel(menuFocusIndex); e.Use(); }
+            else if (e.keyCode == KeyCode.Escape && menuPanel >= 0 && !panelClosing) { panelClosing = true; menuNext = -1; game.Sound.Whoosh(); e.Use(); }
+        }
+
+        /// <summary>Slow aurora: soft coloured light blobs drifting behind the menu column, like a modern landing page hero.</summary>
+        void DrawAurora(float alpha)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float t = Time.unscaledTime;
+            Color[] cols = { new Color(0.15f, 0.95f, 1f), new Color(0.65f, 0.3f, 1f), new Color(1f, 0.3f, 0.6f), new Color(0.2f, 1f, 0.6f) };
+            for (int i = 0; i < cols.Length; i++)
+            {
+                float px = W * (0.12f + 0.16f * i) + Mathf.Sin(t * (0.11f + i * 0.03f) + i * 1.7f) * W * 0.08f;
+                float py = H * (0.35f + 0.12f * (i % 2)) + Mathf.Cos(t * (0.09f + i * 0.04f) + i) * H * 0.12f;
+                float sz = H * (0.55f + 0.12f * Mathf.Sin(t * 0.3f + i));
+                Tex(new Rect(px - sz, py - sz, sz * 2f, sz * 2f), radialTex, new Color(cols[i].r, cols[i].g, cols[i].b, 0.075f * alpha));
+            }
+        }
 
         int menuPanel = -1, menuNext = -1;
         float panelT, menuIntro;
         bool panelClosing;
-        Vector2 creditsScroll;
 
         /// <summary>Demo / screenshots: open a menu panel or a settings tab directly.</summary>
         public void DemoOpenPanel(int i) { menuPanel = i; menuNext = -1; panelClosing = false; panelT = 0f; }
@@ -564,6 +593,8 @@ namespace Starforge
             // Soft shade only on the left so the crew stays visible; screen-edge brackets and a vignette.
             theme.Fill(new Rect(0, 0, W, H), new Color(0.0f, 0.01f, 0.03f, 0.25f));
             for (int i = 0; i < 12; i++) theme.Fill(new Rect(0, 0, W * (0.55f - i * 0.03f), H), new Color(0f, 0.01f, 0.03f, 0.05f));
+            DrawAurora(Ease(menuIntro));
+            MenuKeys();
             Brackets(new Rect(18, 18, W - 36, H - 36), new Color(0.3f, 0.95f, 1f, 0.35f), 28);
             if (game.Settings.MenuParallax && game.CameraRig != null)
             {
@@ -592,7 +623,8 @@ namespace Starforge
             {
                 Rect r = new Rect(x, y + i * (bh + gap), bw, bh);
                 float appear = Mathf.Clamp01((menuIntro - 0.25f - i * 0.07f) * 3f);
-                bool sel = menuPanel == i && !panelClosing;
+                if (r.Contains(Event.current.mousePosition) && Event.current.type == EventType.MouseMove) menuFocusIndex = i;
+                bool sel = (menuPanel == i && !panelClosing) || menuFocusIndex == i;
                 if (r.Contains(Event.current.mousePosition) || sel)
                 {
                     theme.Fill(new Rect(x - 20, r.center.y - 5, 10, 10), MenuColors[i]);
@@ -617,7 +649,7 @@ namespace Starforge
             GUI.BeginGroup(new Rect(0, tick.y, W - 360, tick.height));
             for (float tx = -off; tx < W; tx += tw) GUI.Label(new Rect(tx + 20, 0, tw, tick.height), UITheme.Colored(ticker, new Color(0.55f, 0.85f, 0.95f)), holoSmall);
             GUI.EndGroup();
-            GUI.Label(new Rect(W - 350, tick.y, 340, tick.height), UITheme.Colored("v0.11 · BlueMoon-Station AGPL v3 / CC BY-SA 3.0", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
+            GUI.Label(new Rect(W - 350, tick.y, 340, tick.height), UITheme.Colored(Version + "  ·  ↑↓ Enter Esc", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
             GUI.Label(new Rect(W - 260, 30, 230, 20), UITheme.Colored(DateTime.Now.ToString("HH:mm:ss") + "  ·  СТАНЦИОННОЕ ВРЕМЯ", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
         }
 
@@ -681,8 +713,7 @@ namespace Starforge
                 case 2: PanelLoad(c, acc); break;
                 case 3: PanelEditor(c, acc); break;
                 case 4: PanelQuickSettings(c, acc); break;
-                case 5: PanelCredits(c, acc); break;
-                case 6: PanelExit(c, acc); break;
+                case ExitPanel: PanelExit(c, acc); break;
             }
             GUI.EndGroup();
             GUI.color = oldc;
@@ -693,7 +724,7 @@ namespace Starforge
             switch (i)
             {
                 case 1: return Mathf.Min(max, 300f);
-                case 6: return Mathf.Min(max, 230f);
+                case ExitPanel: return Mathf.Min(max, 230f);
                 case 4: return Mathf.Min(max, 360f);
                 default: return max;
             }
@@ -838,38 +869,11 @@ namespace Starforge
             }
         }
 
-        static readonly string[] Credits =
-        {
-            "<size=22><b>STARFORGE</b></size>", "космическая станция · колония · фабрика", "",
-            "<b>ИДЕЯ, ДИЗАЙН, ТЕСТИРОВАНИЕ</b>", "hsreffh-beep", "",
-            "<b>КОД, СИСТЕМЫ, ИИ ЭКИПАЖА</b>", "Claude (Anthropic)", "",
-            "<b>КАРТА, СПРАЙТЫ, ЗВУКИ</b>", "BlueMoon-Station и сообщество Space Station 13", "AGPL v3 / CC BY-SA 3.0", "",
-            "<b>ВДОХНОВЛЕНО</b>", "Space Station 13 · RimWorld · Factorio · Barotrauma", "",
-            "<b>ДВИЖОК</b>", "Unity 5.6", "",
-            "<b>МУЗЫКА МЕНЮ И ГУЛ СТАНЦИИ</b>", "синтезируются прямо в игре", "",
-            "Спасибо всем, кто когда-либо чинил двигатель в три часа ночи.", "", "", "",
-        };
-
-        void PanelCredits(Rect c, Color acc)
-        {
-            GUI.BeginGroup(c);
-            float lh = 24f, total = Credits.Length * lh;
-            float off = Mathf.Repeat(Time.unscaledTime * 22f, total + c.height) - c.height;
-            for (int i = 0; i < Credits.Length; i++)
-            {
-                float y = i * lh - off;
-                if (y < -lh || y > c.height) continue;
-                float fade = Mathf.Clamp01(Mathf.Min(y, c.height - y) / 40f);
-                GUI.Label(new Rect(0, y, c.width, lh), UITheme.Colored(Credits[i], new Color(0.85f, 0.95f, 1f, fade)), holoCenter == null ? holoLabel : new GUIStyle(holoLabel) { alignment = TextAnchor.MiddleCenter });
-            }
-            GUI.EndGroup();
-        }
-
         void PanelExit(Rect c, Color acc)
         {
             GUI.Label(new Rect(c.x, c.y, c.width, 50), "Отключиться от станции? Экипаж продолжит работу без вас.", holoLabel);
             float bw = (c.width - 14) * 0.5f;
-            if (HoloButton("ex.stay", new Rect(c.x, c.yMax - 50, bw, 46), "ОСТАТЬСЯ", UITheme.Teal)) OpenMenuPanel(6);
+            if (HoloButton("ex.stay", new Rect(c.x, c.yMax - 50, bw, 46), "ОСТАТЬСЯ", UITheme.Teal)) OpenMenuPanel(ExitPanel);
             if (HoloButton("ex.quit", new Rect(c.x + bw + 14, c.yMax - 50, bw, 46), "ВЫЙТИ", acc)) StartTransition(() => Application.Quit());
         }
 
@@ -948,7 +952,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ settings console
 
-        static readonly string[] HoloTabs = { "ГРАФИКА", "ЗВУК", "УПРАВЛЕНИЕ", "ИНТЕРФЕЙС", "ИИ", "МИР" };
+        static readonly string[] HoloTabs = { "ГРАФИКА", "ЗВУК", "УПРАВЛЕНИЕ", "ИНТЕРФЕЙС", "ЭКИПАЖ", "МИР" };
         static readonly string[] HoloTabIcons = { "◈", "♫", "⌨", "▣", "◉", "✦" };
         float settingsTabSlide;
         int prevSettingsTab, rebinding = -1;
@@ -972,6 +976,7 @@ namespace Starforge
                 game.Renderer.LightingEnabled = s.LightQuality > 0;
                 game.Renderer.Bloom = s.Bloom;
                 game.Renderer.GasOverlay = s.GasFx;
+                if (game.Post != null) { game.Post.Quality = s.LightQuality; game.Post.Bloom = s.Bloom; }
                 if (dirty && game.Sim != null) game.Sim.PowerDirty = true;
             }
             if (game.Sim != null)

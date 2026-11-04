@@ -337,8 +337,8 @@ namespace Starforge
             Cmd("debugai", "", "подписи целей ботов над головами", 0, a => { DebugAi = !DebugAi; return "debugai: " + (DebugAi ? "вкл" : "выкл"); });
             Cmd("lighting", "[on|off]", "освещение", 0, a => { game.Renderer.LightingEnabled = a.Length > 0 ? a[0] == "on" : !game.Renderer.LightingEnabled; return "Освещение: " + (game.Renderer.LightingEnabled ? "вкл" : "выкл"); });
             Cmd("togglehud", "", "минимальный HUD (F12)", 0, a => { MinimalHud = !MinimalHud; return "HUD: " + (MinimalHud ? "минимальный" : "полный"); });
-            Cmd("disablecrewai", "", "боты замирают", 0, a => { Sim.CrewAiDisabled = true; return "ИИ экипажа выключен."; });
-            Cmd("enablecrewai", "", "боты снова думают", 0, a => { Sim.CrewAiDisabled = false; return "ИИ экипажа включён."; });
+            Cmd("disablecrewai", "", "боты замирают", 0, a => { Sim.CrewAiDisabled = true; return "Экипаж замер."; });
+            Cmd("enablecrewai", "", "боты снова думают", 0, a => { Sim.CrewAiDisabled = false; return "Экипаж снова работает."; });
             Cmd("breakwall", "[cursor]", "обрушить стену под курсором", 0, a => { Vector2 w = game.MouseWorld(); Sim.BreakWall(new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y)), Sim.Player, true); return null; });
             Cmd("fps", "", "счётчик кадров", 0, a => { ShowFps = !ShowFps; return null; });
             Cmd("screenshot", "", "скриншот (F2)", 0, a => TakeScreenshot());

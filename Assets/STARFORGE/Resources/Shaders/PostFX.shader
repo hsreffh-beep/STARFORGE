@@ -1,0 +1,86 @@
+// Screen post-processing for the station camera: bright-pass and blur for bloom, then one composite pass with
+// bloom, colour grading (contrast, saturation, cool shadows / warm highlights), chromatic fringe at the edges,
+// vignette and fine animated grain. Pixel art stays crisp: the scene itself is sampled point-filtered.
+Shader "Starforge/PostFX"
+{
+    Properties
+    {
+        _MainTex ("Screen", 2D) = "white" {}
+        _BloomTex ("Bloom", 2D) = "black" {}
+    }
+    CGINCLUDE
+    #include "UnityCG.cginc"
+    sampler2D _MainTex, _BloomTex;
+    float4 _MainTex_TexelSize;
+    float _Threshold, _BloomAmount, _Contrast, _Saturation, _Vignette, _Fringe, _Grain, _Time2;
+    float4 _Shadows, _Highlights;
+    float2 _BlurDir;
+
+    struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
+    v2f vert (appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
+
+    // 0: bright pass (soft knee)
+    fixed4 fragBright (v2f i) : SV_Target
+    {
+        float3 c = tex2D(_MainTex, i.uv).rgb;
+        float br = max(c.r, max(c.g, c.b));
+        float k = saturate((br - _Threshold) / max(0.0001, 1.0 - _Threshold));
+        return fixed4(c * k * k, 1);
+    }
+
+    // 1: 9-tap gaussian along _BlurDir
+    fixed4 fragBlur (v2f i) : SV_Target
+    {
+        float2 d = _BlurDir * _MainTex_TexelSize.xy;
+        float3 s = tex2D(_MainTex, i.uv).rgb * 0.227;
+        s += (tex2D(_MainTex, i.uv + d * 1.385).rgb + tex2D(_MainTex, i.uv - d * 1.385).rgb) * 0.316;
+        s += (tex2D(_MainTex, i.uv + d * 3.231).rgb + tex2D(_MainTex, i.uv - d * 3.231).rgb) * 0.070;
+        return fixed4(s, 1);
+    }
+
+    float hash (float2 p) { return frac(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453); }
+
+    // 2: composite
+    fixed4 fragComposite (v2f i) : SV_Target
+    {
+        float2 uv = i.uv;
+        float2 cen = uv - 0.5;
+        float edge = dot(cen, cen);
+        float2 f = cen * edge * _Fringe;
+        float3 c;
+        c.r = tex2D(_MainTex, uv - f).r;
+        c.g = tex2D(_MainTex, uv).g;
+        c.b = tex2D(_MainTex, uv + f).b;
+        c += tex2D(_BloomTex, uv).rgb * _BloomAmount;
+
+        float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
+        c = lerp(lum.xxx, c, _Saturation);
+        c = (c - 0.5) * _Contrast + 0.5;
+        // split toning: cool shadows, warm highlights
+        float t = saturate(lum);
+        c += _Shadows.rgb * (1.0 - t) * (1.0 - t) + _Highlights.rgb * t * t;
+
+        c *= 1.0 - _Vignette * smoothstep(0.15, 0.75, edge * 1.6);
+        c += (hash(uv * _MainTex_TexelSize.zw + _Time2) - 0.5) * _Grain;
+        return fixed4(saturate(c), 1);
+    }
+    ENDCG
+
+    SubShader
+    {
+        ZTest Always Cull Off ZWrite Off
+        Pass { CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragBright
+            ENDCG }
+        Pass { CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragBlur
+            ENDCG }
+        Pass { CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragComposite
+            ENDCG }
+    }
+    Fallback Off
+}

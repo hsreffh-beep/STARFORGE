@@ -178,7 +178,7 @@ namespace Starforge
             GUI.Label(new Rect(p.x, py, p.width, 22), "<b>" + t.Name + "</b>  " + UITheme.Colored(t.JobName + " · " + Sim.AreaName(t), UITheme.Dim), theme.H2);
             py += 24;
             string state = (t.Dead ? "мёртв" : t.Critical ? "крит" : "жив") + "   урон " + Mathf.RoundToInt(t.Damage) + " (Б" + Mathf.RoundToInt(t.Brute) + " О" + Mathf.RoundToInt(t.Burn) + " Т" + Mathf.RoundToInt(t.Tox) + " К" + Mathf.RoundToInt(t.Oxy) + ")   кровь " + Mathf.RoundToInt(t.BloodVolume) +
-                           "   " + (t.Cuffed ? "в наручниках   " : "") + (Sim.IsWanted(t) ? "в розыске   " : "") + "цель ИИ: " + t.Obj.Kind;
+                           "   " + (t.Cuffed ? "в наручниках   " : "") + (Sim.IsWanted(t) ? "в розыске   " : "") + "цель: " + t.Obj.Kind;
             GUI.Label(new Rect(p.x, py, p.width, 36), UITheme.Colored(state, UITheme.Dim), theme.Small);
             py += 40;
             string[] acts = { "Лечить", "Убить", "VV", "ТП к нему", "Притянуть", "Вселиться", "Следить (F5)", t.Cuffed ? "Снять наручники" : "Наручники", "Розыск", "Оглушить", "В бриг", "В ThunderHome" };

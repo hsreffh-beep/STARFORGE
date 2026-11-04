@@ -42,6 +42,7 @@ namespace Starforge
         public CrewCatalog Catalog { get; private set; }
         public FollowCamera CameraRig { get; private set; }
         public StationRenderer Renderer { get; private set; }
+        public PostFX Post { get; private set; }
         public SoundFx Sound { get; private set; }
         public GameSettings Settings { get; private set; }
         public StationUI UI { get; private set; }
@@ -92,6 +93,8 @@ namespace Starforge
             cam.orthographic = true;
             // Scripts left on the camera by older scenes must not move it; StationGame drives it in LateUpdate.
             foreach (MonoBehaviour mb in cam.GetComponents<MonoBehaviour>()) if (mb != null) mb.enabled = false;
+            Post = cam.GetComponent<PostFX>() ?? cam.gameObject.AddComponent<PostFX>();
+            Post.enabled = true;
             CameraRig = new FollowCamera(cam);
             CameraRig.PixelScale = Screen.height >= 1300 ? 3 : 2;
         }

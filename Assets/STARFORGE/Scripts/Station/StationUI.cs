@@ -57,6 +57,18 @@ namespace Starforge
 
         void Block(Rect r) { nextBlockers.Add(r); }
 
+        Machine poppedMachine;
+        float machineOpenedAt;
+
+        /// <summary>Spring-like pop for a window that just opened: scales 0.94 → 1 with a slight overshoot over 0.25 s.</summary>
+        void PopIn(float openedAt, Vector2 pivot)
+        {
+            float t = Mathf.Clamp01((Time.unscaledTime - openedAt) / 0.25f);
+            if (t >= 1f) return;
+            float s = 1f + (Mathf.Sin(t * Mathf.PI * 1.15f) * 0.025f) - (1f - t) * (1f - t) * 0.06f;
+            GUIUtility.ScaleAroundPivot(new Vector2(s, s), pivot * Scale);
+        }
+
         public void Toast(string text)
         {
             if (string.IsNullOrEmpty(text)) return;
@@ -206,7 +218,15 @@ namespace Starforge
             if (craftItem != null) DrawCraft(sim);
             if (showOrders || cmdPendingGoTo >= 0) DrawOrders(sim);
             if (wheelTarget != null) DrawWheel();
-            if (openMachine != null) { theme.BeginCyber(); DrawMachine(openMachine); theme.EndCyber(); }
+            if (openMachine != null)
+            {
+                if (openMachine != poppedMachine) { poppedMachine = openMachine; machineOpenedAt = Time.unscaledTime; }
+                Matrix4x4 keep = GUI.matrix;
+                PopIn(machineOpenedAt, new Vector2(W * 0.5f, H * 0.5f));
+                theme.BeginCyber(); DrawMachine(openMachine); theme.EndCyber();
+                GUI.matrix = keep;
+            }
+            else poppedMachine = null;
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
@@ -222,9 +242,17 @@ namespace Starforge
             if (ConsoleOpen) DrawConsole();
             if (toast != null && Time.unscaledTime < toastUntil)
             {
+                // slides down and fades in, a progress line runs out, then it lifts away
                 GUIContent c = new GUIContent(toast);
                 float w = Mathf.Min(theme.Toast.CalcSize(c).x + 34, W - 40);
-                GUI.Label(new Rect((W - w) * 0.5f, 92, w, 32), c, theme.Toast);
+                float age = Time.unscaledTime - (toastUntil - 3f), left = toastUntil - Time.unscaledTime;
+                float in_ = 1f - Mathf.Pow(1f - Mathf.Clamp01(age / 0.22f), 3f), out_ = Mathf.Clamp01(left / 0.3f);
+                Rect tr = new Rect((W - w) * 0.5f, 92 - (1f - in_) * 18f - (1f - out_) * 10f, w, 32);
+                Color keepC = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, in_ * out_);
+                GUI.Label(tr, c, theme.Toast);
+                theme.Fill(new Rect(tr.x + 6, tr.yMax - 2, (tr.width - 12) * Mathf.Clamp01(left / 3f), 2), new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, 0.8f));
+                GUI.color = keepC;
             }
             if (PauseOpen) DrawPause();
         }

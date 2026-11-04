@@ -257,7 +257,7 @@ namespace Starforge
             yield return Wait(2.5f);
             yield return Shot("01_menu");
             // The holographic menu: panels, settings tabs, the docking screen.
-            int[] menuPanels = { 0, 2, 3, 4, 5, 6 };
+            int[] menuPanels = { 0, 2, 3, 4, 5 };
             foreach (int mp in menuPanels) { game.UI.DemoOpenPanel(mp); yield return Wait(1.2f); yield return Shot("00_menu_panel" + mp); }
             game.UI.DemoOpenPanel(-1);
             int lq = game.Settings.LightQuality;
