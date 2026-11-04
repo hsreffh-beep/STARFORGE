@@ -187,6 +187,14 @@ namespace Starforge
                 Sim.MakeTraitor(c);
                 return c.Name + " — агент InteQ: " + string.Join(" ", c.Antag.Objectives.ConvertAll(o => o.Text).ToArray());
             });
+            Cmd("bloodsucker", "[имя|me]", "сделать кровососом (BM bloodsucker): Кормление, Маскарад, Вуаль, ранги в гробу", 1, a =>
+            {
+                CrewMember c = Target(a, 0);
+                if (c == null) return "!Кто?";
+                if (c.Antag != null) return "!" + c.Name + " уже антагонист.";
+                if (Sim.MakeBloodsucker(c) == null) return "!Синтетик не может быть кровососом.";
+                return c.Name + " — кровосос: " + string.Join(" ", c.Antag.Objectives.ConvertAll(o => o.Text).ToArray());
+            });
             Cmd("objectives", "", "задания всех агентов", 0, a =>
             {
                 List<string> l = new List<string>();

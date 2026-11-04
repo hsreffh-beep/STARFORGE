@@ -13,7 +13,7 @@ namespace Starforge
 
         void DrawInteQButton(StationSim sim)
         {
-            if (sim.Player.Antag == null) return;
+            if (sim.Player.Antag == null || sim.Player.Antag.Vamp != null) return;
             Rect b = new Rect(390, 14, 120, 30);
             Color red = new Color(0.85f, 0.15f, 0.2f);
             theme.Fill(b, new Color(0.25f, 0.02f, 0.04f, 0.9f));
@@ -25,7 +25,7 @@ namespace Starforge
         void DrawInteQ(StationSim sim)
         {
             AntagState a = sim.Player.Antag;
-            if (a == null) { ShowInteQ = false; return; }
+            if (a == null || a.Vamp != null) { ShowInteQ = false; return; }
             Rect r = new Rect((W - 900) * 0.5f, 80, 900, Mathf.Min(H - 160, 620));
             theme.Panel(r, "InteQ — аплинк агента", new Color(0.85f, 0.15f, 0.2f));
             Block(r);

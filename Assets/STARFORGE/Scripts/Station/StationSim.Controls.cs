@@ -343,6 +343,7 @@ namespace Starforge
             t.Travelling = false;
             if (m.Cls == "closet") { m.Opened = false; Sfx("closet_close", m.Center); }
             else Sfx(m.Cls == "disposal" ? "tap" : "hiss", m.Center);
+            if (t == a && IsCoffin(m)) OnCoffinClosed(a, m);   // coffin/close(): claim, torpor, ranks
             if (m.Cls == "disposal") m.Timer = Mathf.Max(m.Timer, 3f);   // the bin flushes with whoever is inside
             Notice(t == a ? a.FirstName + " забирается " + MachineVerb(m) + "." : a.FirstName + " помещает " + t.FirstName + " " + MachineVerb(m) + ".", a);
             return null;

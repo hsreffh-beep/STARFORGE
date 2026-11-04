@@ -109,7 +109,7 @@ namespace Starforge
             if (AdminInvisible && perp == Player) return;
             List<CrewMember> witnesses = new List<CrewMember>();
             foreach (CrewMember c in Crew)
-                if (c != perp && c.CanAct && !c.IsPlayer && CanSee(c.Position, perp.Position, 7f)) witnesses.Add(c);
+                if (c != perp && c.CanAct && !c.IsPlayer && CanSee(c.Position, perp.Position, Cloaked(perp) ? 2f : 7f)) witnesses.Add(c);
             bool camera = false;
             StationArea area = Map.AreaAt(perp.Cell.x, perp.Cell.y);
             int areaIndex = Map.File.area[Map.Index(perp.Cell.x, perp.Cell.y)];

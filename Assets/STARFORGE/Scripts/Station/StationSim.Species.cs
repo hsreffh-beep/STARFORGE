@@ -18,6 +18,7 @@ namespace Starforge
 
         public static bool HasTrait(CrewMember c, string trait)
         {
+            if (BloodsuckerTrait(c, trait)) return true;
             SpeciesDef s = SpeciesOf(c);
             return s != null && s.traits != null && System.Array.IndexOf(s.traits, trait) >= 0;
         }
@@ -34,6 +35,7 @@ namespace Starforge
                 if (ds > 0f && s.stunmod != 1f) c.Knockdown = c.PrevKnockdown + ds * s.stunmod;
                 if (HasTrait(c, "NOHUNGER")) c.Hunger = 0f;
             }
+            BloodsuckerDamage(c);
             c.PrevBrute = c.Brute;
             c.PrevBurn = c.Burn;
             c.PrevTox = c.Tox;
@@ -95,7 +97,9 @@ namespace Starforge
         static float SpeciesSlowdown(CrewMember c)
         {
             SpeciesDef s = c.IsSilicon ? null : SpeciesOf(c);
-            return s != null ? s.speedmod : 0f;
+            BloodsuckerState v = Vamp(c);
+            float frenzy = v != null && v.Frenzied ? -0.6f : 0f;   // dna_vault_speedup in a frenzy
+            return (s != null ? s.speedmod : 0f) + frenzy;
         }
 
         /// <summary>Unarmed hit damage of the species (punchdamagelow..high).</summary>

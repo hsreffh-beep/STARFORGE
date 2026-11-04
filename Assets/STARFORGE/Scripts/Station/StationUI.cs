@@ -192,6 +192,7 @@ namespace Starforge
             if (DebugAi) DrawDebugAi();
             if (!MinimalHud) DrawTopBar(sim);
             DrawInteQButton(sim);
+            DrawVampButton(sim);
             if (!MinimalHud) DrawRecipesButton(sim);
             DrawHotbar(sim);
             DrawChat(sim);
@@ -208,6 +209,7 @@ namespace Starforge
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
+            if (ShowVamp) DrawVamp(sim);
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
             DrawPaperwork(sim);

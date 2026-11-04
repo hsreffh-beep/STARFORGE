@@ -31,6 +31,8 @@ namespace Starforge
         public string VisibleName(CrewMember c)
         {
             if (c == null) return "";
+            string veil = c != Player ? VeilName(c) : null;
+            if (veil != null) return veil;   // Veil of Many Faces
             if (!c.Disfigured || c == Player) return c.Name;
             ItemEntity id = c.IdCard;
             return id != null && !string.IsNullOrEmpty(id.Registered) ? id.Registered + " (?)" : "Неизвестный";

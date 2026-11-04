@@ -50,7 +50,7 @@ namespace Starforge
             for (int i = 0; i < c.BrokenArm.Length; i++) c.BrokenArm[i] = false;
             c.Fractured = false; c.Disfigured = false; c.Alcohol = 0f; c.Nausea = 0f;
             c.Integrity = 100f; c.Charge = 100f;
-            c.Cuffed = false; c.EscortedBy = null;
+            c.Cuffed = false; c.EscortedBy = null; c.Torpor = false; c.Mesmerized = 0f;
             c.Surgery = null;
             c.Chem = null;   // BM fully_heal purges the reagents
         }

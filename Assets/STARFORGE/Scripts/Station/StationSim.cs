@@ -231,6 +231,7 @@ namespace Starforge
         {
             Elapsed += dt;
             if (!antagsRolled && Elapsed > 60f) RollAntags();
+            TickBloodsuckers(dt);
             antagCheck -= dt;
             if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }
             Clock += dt * ClockScale;
@@ -524,7 +525,7 @@ namespace Starforge
         /// unless they know the language, and the bubble shows what they hear.</summary>
         public void Say(CrewMember c, string text, string lang)
         {
-            if (string.IsNullOrEmpty(text) || c.Dead) return;
+            if (string.IsNullOrEmpty(text) || c.Dead || c.Torpor || VampMuted(c) || c.Mesmerized > 0f) return;
             if (lang == null) lang = c.IsPlayer ? SpokenLanguage(c) : BotLanguage(c);
             text = SlurSpeech(c, text);
             LastSpeech = text;

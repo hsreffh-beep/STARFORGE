@@ -164,6 +164,9 @@ namespace Starforge
         public float PrevBrute, PrevBurn, PrevTox, PrevKnockdown, FireMsg;   // species damage modifiers
         public AntagState Antag;             // InteQ traitor (BM antagonists/traitor)
         public AntagObjective AntagGoal;
+        public bool Torpor;                  // bloodsucker torpor: deathless sleep instead of death
+        public bool NoCrit;                  // bloodsucker without Masquerade (NOSOFTCRIT / NOHARDCRIT)
+        public float Mesmerized;             // seconds frozen and silent under a bloodsucker's stare
         public bool DiedOnce;
         public float AttackCooldownAI;           // RimWorld work tab per TaskKind: -1 department default, 0 off, 1..4
 
@@ -255,10 +258,10 @@ namespace Starforge
         public string Department { get { return Job != null ? Job.department : "civilian"; } }
         public Int2 Cell { get { return new Int2(Mathf.FloorToInt(Position.x), Mathf.FloorToInt(Position.y)); } }
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
-        public bool Critical { get { return !Dead && Damage >= 100f; } }
-        public bool CanAct { get { return !Dead && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
+        public bool Critical { get { return !Dead && Damage >= 100f && !NoCrit; } }
+        public bool CanAct { get { return !Dead && !Torpor && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
         public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
-        public bool Lying { get { return Dead || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
+        public bool Lying { get { return Dead || Torpor || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {

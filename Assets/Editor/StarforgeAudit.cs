@@ -243,6 +243,9 @@ public static class StarforgeAudit
         float worstLight = 1f, worstDistro = 9999f, startDistro = sim.DistroNet != null ? sim.DistroNet.Pressure : 0f;
         int worstUnsafe = 0;
         float realStart = Time.realtimeSinceStartup;
+        // One bot bloodsucker for the whole hour, so its feeding, coffin and ranks run in the audit too.
+        CrewMember auditVamp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && c.Job != null && !c.Job.head && !sim.IsSecurity(c) && c.Department != "engineering");
+        if (auditVamp != null) sim.MakeBloodsucker(auditVamp);
         for (int minute = 0; minute <= 60; minute += 5)
         {
             if (minute > 0) Tick(sim, 300f, 0.5f);
@@ -267,7 +270,10 @@ public static class StarforgeAudit
             Debug.Log("STARFORGE AUDIT      minute " + minute + " light " + on + "/" + areasWithLights + " distro " + (dn != null ? dn.Pressure.ToString("0") : "-") + " unsafe " + unsafeTiles
                       + " engine " + sim.EngineHeat.ToString("0") + "% engineers " + string.Join(", ", sim.Crew.FindAll(c => c.Department == "engineering").ConvertAll(c => c.Name + (c.Dead ? " dead" : c.Antag != null ? " antag" : "") + " " + c.Activity + (c.Obj != null ? " " + c.Obj.Kind + (c.Obj.Task != null ? ":" + c.Obj.Task.Kind : "") : "") + " @" + c.Cell.x + "," + c.Cell.y
                           + (sim.Map.AreaAt(c.Cell.x, c.Cell.y) != null ? " " + sim.Map.AreaAt(c.Cell.x, c.Cell.y).name : "")).ToArray())
-                      + " creatures " + sim.Creatures.Count);
+                      + " creatures " + sim.Creatures.Count
+                      + " bloodsuckers " + string.Join(", ", sim.Crew.FindAll(c => c.Antag != null && c.Antag.Vamp != null).ConvertAll(c => c.Name + " blood " + c.BloodVolume.ToString("0") + "/" + c.Antag.Vamp.MaxBlood.ToString("0")
+                          + " rank " + c.Antag.Vamp.Level + "+" + c.Antag.Vamp.Unspent + " drank " + c.Antag.Vamp.TotalDrank.ToString("0") + (c.Antag.Vamp.Coffin != null ? " lair" : "") + (c.Torpor ? " torpor" : "")
+                          + (c.Antag.Vamp.Frenzied ? " FRENZY" : "") + (c.Dead ? " dead" : "") + " " + c.Obj.Kind + (c.AntagGoal != null ? ":" + c.AntagGoal.Kind : "")).ToArray()));
         }
         md.AppendLine();
         md.AppendLine("Час симуляции занял " + (Time.realtimeSinceStartup - realStart).ToString("0") + " с реального времени.");

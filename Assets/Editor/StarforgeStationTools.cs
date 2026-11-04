@@ -931,6 +931,189 @@ public static class StarforgeStationTools
             laLiz.Position = laLizPos;
             laHum.Position = laHumPos;
         }
+        // Bloodsuckers (BM antagonists/bloodsucker as compiled: datum, LifeTick, coffin, Feed, powers, the sun)
+        {
+            BloodRules bsR = Bloodsuckers.Rules;
+            BloodPowerDef bsFeedDef = Bloodsuckers.Power("feed"), bsMasq = Bloodsuckers.Power("masquerade"), bsFort = Bloodsuckers.Power("fortitude");
+            bool bsTutorialClean = Bloodsuckers.Tutorial.Length >= 40;
+            foreach (string l in Bloodsuckers.Tutorial) if (l.Contains("оргазм") || l.Contains("соити")) bsTutorialClean = false;
+            Check(bsFeedDef != null && bsFeedDef.cooldown == 3f && bsFeedDef.bloodcost == 0f && bsMasq != null && bsMasq.bloodcost == 20f && bsMasq.drain == 0.1f
+                  && bsFort != null && bsFort.bloodcost == 60f && Bloodsuckers.Power("mesmerize").range == 2 && Bloodsuckers.Power("haste").range == 15
+                  && bsR.regen == 0.3f && bsR.feedAmount == 15f && bsR.maxBlood == 600f && bsR.nightSeconds == 900f && bsR.rankCost == 0.2f && bsR.weight == 6f
+                  && System.Array.IndexOf(bsR.protectedJobs, "Head of Security") >= 0 && bsTutorialClean,
+                  "BM bloodsucker data: Feed 3 s, Masquerade 20 blood and 0.1/s, Fortitude 60, Mesmerize 2 tiles, Haste 15; regen 0.3, feed 15, 600 blood, a rank every 900 s for 20 %; "
+                  + Bloodsuckers.Tutorial.Length + " tutorial lines without the 18+ one");
+
+            float bsSol = sim.SolTimer;
+            CrewMember bsV = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && c.Profile != null && !sim.IsSecurity(c));
+            CrewMember bsT = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && c.Profile != null && c != bsV && !sim.IsSecurity(c));
+            Objective bsVObj = bsV.Obj, bsTObj = bsT.Obj;
+            Vector2 bsVPos = bsV.Position, bsTPos = bsT.Position;
+            sim.Rejuvenate(bsV);
+            sim.Rejuvenate(bsT);
+            bsV.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            bsT.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            sim.MakeBloodsucker(bsV);
+            BloodsuckerState bsS = StationSim.Vamp(bsV);
+            Check(bsS != null && bsS.Get("feed") != null && bsS.Get("masquerade") != null && bsS.Get("veil") != null && bsS.Get("tutorial") != null && bsS.Unspent == 1
+                  && bsV.Antag.Objectives.Count == 3 && bsV.Antag.Objectives[0].Kind == "lair" && sim.SolTimer > 0f && bsV.NoCrit == false,
+                  "a new bloodsucker has Feed, Masquerade, Veil and the tutorial, one unspent rank, the lair, hearts and survive objectives; the sun starts");
+
+            // LifeTick: 0.1 a tick awake; brute heals by regen + additional regen at half a blood a point.
+            bsV.BloodVolume = 500f;
+            bsV.Brute = 10f;
+            sim.BloodsuckerLife(bsV);
+            sim.BloodsuckerLife(bsV);
+            Check(Mathf.Abs(bsV.Brute - 9.1f) < 0.001f && Mathf.Abs(bsV.BloodVolume - 499.35f) < 0.001f && bsS.AdditionalRegen == 0.3f,
+                  "LifeTick as BM: two ticks heal 0.3 then 0.6 brute for 0.15 + 0.3 blood plus 0.1 + 0.1 drain (brute " + bsV.Brute.ToString("0.###") + ", blood " + bsV.BloodVolume.ToString("0.###") + ")");
+
+            // The coffin: claimed as the lair, torpor while hurt, the rank spent on a power for 20 % of max blood.
+            Machine bsCoffin = null;
+            foreach (Machine m in sim.Machines) if (StationSim.IsCoffin(m) && m.Occupant == null) { bsCoffin = m; break; }
+            bsV.Position = bsCoffin.Center + new Vector2(0f, -1f);
+            if (!bsCoffin.Opened) sim.ToggleCloset(bsV, bsCoffin);
+            float bsBefore = bsV.BloodVolume;
+            sim.PutPersonIn(bsV, bsV, bsCoffin);
+            bool bsClaimed = bsS.Coffin == bsCoffin && bsS.Lair == bsCoffin.Area && sim.CoffinResident(bsCoffin) == bsV;
+            bool bsTorpor = bsV.Torpor;
+            Check(bsClaimed && bsTorpor && bsS.Level == 1 && bsS.Unspent == 0 && bsS.Get("fortitude") != null && bsS.Get("fortitude").Level == 1 && bsS.Get("feed").Level == 1
+                  && Mathf.Abs(bsS.Regen - 0.35f) < 0.0001f && bsS.FeedAmount == 17f && bsS.MaxBlood == 700f && Mathf.Abs(bsV.BloodVolume - (bsBefore - 120f)) < 0.001f,
+                  "a coffin is claimed as the lair, a hurt bloodsucker sleeps in torpor and the rank buys Fortitude for 120 blood: regen 0.35, feed 17, 700 blood, every power level 1");
+            sim.BloodsuckerLife(bsV);
+            float bsCoffinBrute = bsV.Brute;
+            for (int i = 0; i < 8 && bsV.InMachine != null; i++) sim.BloodsuckerLife(bsV);
+            Check(Mathf.Abs(bsCoffinBrute - 6.5f) < 0.001f && !bsV.Torpor && bsV.InMachine == null && bsV.Brute <= 0f,
+                  "torpor in the coffin heals four times faster (9.1 → " + bsCoffinBrute.ToString("0.###") + " brute in a tick), ends once brute is gone, and the bot climbs out");
+
+            // Death is torpor; three times max health of burns is final.
+            StationRect bsHome = sim.Map.File.thunderhome;   // a closed room: nobody else next to the victim
+            bsV.Position = new Vector2(bsHome.x + 3.5f, bsHome.y + 3.5f);
+            bsT.Position = new Vector2(bsHome.x + 2.5f, bsHome.y + 3.5f);
+            bsV.Brute = 210f;
+            sim.Die(bsV);
+            bool bsTorporNotDead = !bsV.Dead && bsV.Torpor && !bsV.CanAct;
+            bsV.Brute = 0f;
+            sim.BloodsuckerLife(bsV);
+            bool bsWoke = !bsV.Torpor;
+            Check(bsTorporNotDead && bsWoke, "a bloodsucker beaten to death falls into torpor instead and gets up once healed");
+
+            // Feed: silent from the wrist (0.3 of 17 every 2 s after 4.25 s), aggressive from the grabbed neck knocks the victim out.
+            bsV.BloodVolume = 400f;
+            bsT.BloodVolume = 560f;
+            string bsFeed = sim.UsePower(bsV, "feed");
+            for (int i = 0; i < 66; i++) sim.Tick(0.1f);
+            float bsSilentTaken = 560f - bsT.BloodVolume;
+            bool bsAwake = bsT.Stun <= 0f;
+            sim.UsePower(bsV, "feed");
+            sim.Grab(bsV, bsT);
+            sim.Grab(bsV, bsT);
+            bsS.Get("feed").ReadyAt = 0f;
+            bsT.Stun = 2.4f;   // held still through the windup (bots try to break grabs)
+            string bsLoud = sim.UsePower(bsV, "feed");
+            for (int i = 0; i < 25; i++) sim.Tick(0.1f);
+            bool bsKnocked = bsT.Stun > 4f && bsT.Knockdown > 1.5f;
+            sim.UsePower(bsV, "feed");
+            sim.ReleaseGrab(bsV);
+            Check(bsFeed == null && bsLoud == null && Mathf.Abs(bsSilentTaken - 5.1f) < 0.3f && bsAwake && bsKnocked && !bsS.Get("feed").Active,
+                  "Feed as BM: from the wrist 0.3 × 17 = " + bsSilentTaken.ToString("0.0") + " blood a sip and the victim stays up; from a tight grab the victim is out cold");
+
+            // Masquerade: costs 20, stops healing and gives back crit and breathing; Fortitude: brute ×0.8 × 0.6, no knockdown.
+            bsV.BloodVolume = 500f;
+            sim.UsePower(bsV, "masquerade");
+            sim.Tick(0.1f);
+            bool bsMasqOn = bsS.Masquerade && !bsV.NoCrit && !StationSim.HasTrait(bsV, "NOBREATH") && !sim.HandleHealing(bsV, 1f) && Mathf.Abs(bsV.BloodVolume - 480f) < 0.1f;
+            sim.UsePower(bsV, "masquerade");
+            sim.Tick(0.1f);
+            bool bsMasqOff = !bsS.Masquerade && bsV.NoCrit && StationSim.HasTrait(bsV, "NOBREATH");
+            bsS.Get("fortitude").ReadyAt = 0f;
+            sim.UsePower(bsV, "fortitude");
+            bsV.PrevBrute = bsV.Brute = 0f;
+            bsV.PrevKnockdown = bsV.Knockdown = 0f;
+            bsV.Brute = 10f;
+            bsV.Knockdown = 4f;
+            sim.BloodsuckerDamage(bsV);
+            float bsFortBrute = bsV.Brute, bsFortKnock = bsV.Knockdown;
+            sim.UsePower(bsV, "fortitude");
+            bsV.Brute = 0f;
+            bsV.Knockdown = 0f;
+            Check(bsMasqOn && bsMasqOff && Mathf.Abs(bsFortBrute - 4.8f) < 0.001f && bsFortKnock == 0f && Mathf.Abs(bsS.FortitudeResist - 1f) < 0.001f,
+                  "Masquerade: 20 blood, no regeneration, crit and breathing like a mortal; Fortitude at level 1: 10 brute → " + bsFortBrute.ToString("0.0") + ", no knockdown");
+
+            // Frenzy below 25 + 10 × rank, out at 250 + 10 × rank (with a 2 s paralysis).
+            bsV.BloodVolume = 20f;
+            bsV.Cuffed = true;
+            sim.BloodsuckerLife(bsV);
+            bool bsFrenzy = bsS.Frenzied && !bsV.Cuffed && StationSim.VampMuted(bsV) && sim.UsePower(bsV, "masquerade") != null;
+            bsV.BloodVolume = 265f;
+            sim.BloodsuckerLife(bsV);
+            Check(bsFrenzy && !bsS.Frenzied && bsV.Knockdown >= 2f, "frenzy at 20 blood (below 35): cuffs torn, mute, only Feed; over 260 the bloodsucker comes to");
+            bsV.Knockdown = 0f;
+
+            // Mesmerize: face to face, 6 s, then 13.8 + 1.2 × level seconds frozen.
+            BloodPower bsMes = sim.BuyPower(bsV, "mesmerize");
+            bsMes.Level = 1;
+            bsV.BloodVolume = 500f;
+            bsT.Stun = 0f;
+            bsT.Knockdown = 0f;
+            bsV.Position = new Vector2(bsHome.x + 3.5f, bsHome.y + 3.5f);
+            bsT.Position = new Vector2(bsHome.x + 2.5f, bsHome.y + 3.5f);
+            bsT.SetFacing(bsV.Position - bsT.Position);
+            string bsMesm = sim.FirePower(bsV, "mesmerize", bsT.Position, bsT);
+            for (int i = 0; i < 61; i++) sim.Tick(0.1f);
+            Check(bsMesm == null && bsT.Stun >= 14.5f && bsT.Mesmerized > 0f && bsV.BloodVolume <= 450.01f && bsV.BloodVolume > 447f,
+                  "Mesmerize: after 6 s of the stare the victim stands frozen for 15 s (level 1) and the 50 blood is paid only then (" + bsMesm + ", stun " + bsT.Stun.ToString("0.0")
+                  + ", mesm " + bsT.Mesmerized.ToString("0.0") + ", blood " + bsV.BloodVolume.ToString("0.0") + ", active " + bsMes.Active + " timer " + bsMes.Timer.ToString("0.0")
+                  + " dist " + (bsT.Position - bsV.Position).magnitude.ToString("0.0") + " vconsc " + (!bsV.Torpor && bsV.Stun <= 0f) + ")");
+            bsT.Stun = 0f;
+            bsT.Mesmerized = 0f;
+
+            // Trespass: two steps through a door, never through a wall.
+            BloodPower bsTres = sim.BuyPower(bsV, "trespass");
+            Int2 bsDoor = new Int2(-1, -1), bsFrom = bsDoor, bsTo = bsDoor, bsWall = bsDoor, bsWallFrom = bsDoor;
+            for (int x = 2; x < sim.Map.Width - 2 && bsDoor.x < 0; x++)
+                for (int y = 2; y < sim.Map.Height - 2 && bsDoor.x < 0; y++)
+                    if (sim.Map.DoorAt(x, y) != null && !sim.Map.IsSolid(x - 1, y) && !sim.Map.IsSolid(x + 1, y) && sim.Map.DoorAt(x - 1, y) == null && sim.Map.DoorAt(x + 1, y) == null)
+                    { bsDoor = new Int2(x, y); bsFrom = new Int2(x - 1, y); bsTo = new Int2(x + 1, y); }
+            for (int x = 2; x < sim.Map.Width - 2 && bsWall.x < 0; x++)
+                for (int y = 2; y < sim.Map.Height - 2 && bsWall.x < 0; y++)
+                    if (sim.Map.File.turfKind[sim.Map.Index(x, y)] == StationFile.TurfWall && !sim.Map.IsSolid(x - 1, y) && !sim.Map.IsSolid(x + 1, y))
+                    { bsWall = new Int2(x, y); bsWallFrom = new Int2(x - 1, y); }
+            bsV.BloodVolume = 500f;
+            bsV.Position = new Vector2(bsWallFrom.x + 0.5f, bsWallFrom.y + 0.5f);
+            string bsWallTry = sim.FirePower(bsV, "trespass", new Vector2(bsWall.x + 1.5f, bsWall.y + 0.5f), null);
+            bsV.Position = new Vector2(bsFrom.x + 0.5f, bsFrom.y + 0.5f);
+            string bsDoorTry = sim.FirePower(bsV, "trespass", new Vector2(bsTo.x + 0.5f, bsTo.y + 0.5f), null);
+            Check(bsDoor.x >= 0 && bsWallTry == "Стена на пути." && bsDoorTry == null && bsV.Cell == bsTo && Mathf.Abs(bsV.BloodVolume - 470f) < 0.01f,
+                  "Trespass: through the door at " + bsDoor.x + "," + bsDoor.y + " for 30 blood, but a wall stops it");
+            bsV.Stun = 0f;
+
+            // The sun (BlueMoon): no burning, a rank to everyone every 900 s and Vanishing Act to those with a lair.
+            sim.SolTimer = 0.05f;
+            sim.Tick(0.1f);
+            Check(bsS.Unspent == 1 && bsS.Get("gohome") != null && sim.SolTimer > 890f, "the sun gives a rank every 900 s (BlueMoon took the burning out) and Vanishing Act to a bloodsucker with a lair");
+
+            // The bot hunts when low on blood.
+            bsV.BloodVolume = 300f;
+            bool bsHunts = sim.BotVampChoice(bsV) == "vamp_feed";
+
+            // Final death: burns of three times max health.
+            bsV.Burn = 400f;
+            sim.BloodsuckerLife(bsV);
+            Check(bsHunts && bsS.FinalDeath && bsV.Dead, "a hungry bot bloodsucker goes hunting; 400 burns are its final death");
+
+            sim.Rejuvenate(bsV);
+            bsV.Antag = null;
+            bsV.AntagGoal = null;
+            bsV.NoCrit = false;
+            bsV.Profile.languages.Remove("vampiric");
+            sim.ReleaseCoffin(bsCoffin);
+            bsV.Obj = bsVObj;
+            bsT.Obj = bsTObj;
+            bsV.Position = bsVPos;
+            bsT.Position = bsTPos;
+            sim.SolTimer = bsSol;
+            sim.ArmedPower = null;
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");
@@ -1409,7 +1592,8 @@ public static class StarforgeStationTools
 
         // Combat: fists bring a person to crit in roughly a dozen hits; a stun prod drops stamina to crit in three.
         CrewMember boxer = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester);
-        CrewMember dummy = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester && c != boxer && !sim.IsSecurity(c));
+        // (someone who breathes: NOBREATH species do not suffocate in crit)
+        CrewMember dummy = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c != tester && c != boxer && !sim.IsSecurity(c) && !StationSim.HasTrait(c, "NOBREATH"));
         dummy.Position = boxer.Position + new Vector2(1f, 0f);
         int hits = 0;
         boxer.Zone = "chest";
@@ -1417,7 +1601,8 @@ public static class StarforgeStationTools
         Check(dummy.Critical && hits >= 8 && hits <= 22, "punches to critical condition (BM punchdamagelow..high by species): " + hits);
         float oxy = dummy.Oxy;
         for (int i = 0; i < 30; i++) sim.Tick(0.1f);
-        Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0.0") + " -> " + dummy.Oxy.ToString("0.0") + ", crit " + dummy.Critical + " dead " + dummy.Dead + " dmg " + dummy.Damage.ToString("0") + ")");
+        Check(dummy.Oxy > oxy, "critical condition suffocates (" + oxy.ToString("0.0") + " -> " + dummy.Oxy.ToString("0.0") + ", crit " + dummy.Critical + " dead " + dummy.Dead + " dmg " + dummy.Damage.ToString("0")
+              + " species " + dummy.Profile.species + " nobreath " + StationSim.HasTrait(dummy, "NOBREATH") + " antag " + (dummy.Antag != null ? dummy.Antag.Role : "-") + " torpor " + dummy.Torpor + ")");
         dummy.Brute = dummy.Oxy = 0f;
         ItemDef batonDef = ContentDB.Instance.ItemLike("/obj/item/melee/baton");
         ItemEntity baton = sim.SpawnItem(batonDef, boxer.Position, false);

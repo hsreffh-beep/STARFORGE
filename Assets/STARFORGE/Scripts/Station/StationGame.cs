@@ -461,6 +461,14 @@ namespace Starforge
             replayLeft = false;
             bool left = Input.GetMouseButtonDown(0) || replay, right = Input.GetMouseButtonDown(1);
             if (!left && !right) return;
+            if (Sim.ArmedPower != null)
+            {
+                // a bloodsucker's targeted power takes the click (BM InterceptClickOn); right click puts it away
+                if (right) { Sim.ArmedPower = null; UI.Toast("Сила отменена."); return; }
+                string pr = Sim.FireArmedPower(p, w, who);
+                if (pr != null) UI.Toast(pr);
+                return;
+            }
             if (left && !replay && who != null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt)
                 && (who == p || p.Grabbing == who || p.PullPerson == who || p.Carrying == who || (who.Lying && (who.Position - p.Position).magnitude < 1.7f && p.Intent == StationSim.IntentHelp)))
             {

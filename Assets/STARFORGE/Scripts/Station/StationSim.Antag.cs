@@ -42,6 +42,7 @@ namespace Starforge
         public int TC = 20;          // BM uplink starts with 20 telecrystals
         public readonly List<AntagObjective> Objectives = new List<AntagObjective>();
         public readonly List<string> Bought = new List<string>();
+        public BloodsuckerState Vamp;   // Role "bloodsucker" (BM antagonists/bloodsucker)
     }
 
     /// <summary>
@@ -127,7 +128,25 @@ namespace Starforge
                 pool.Remove(t);
                 MakeTraitor(t);
             }
-            if (Player != null && Player.Antag == null && (PlayerAntagMode == 2 || (PlayerAntagMode == 1 && Random01 < 0.2f))) MakeTraitor(Player);
+            // BM dynamic: the Bloodsuckers ruleset (weight 6 against the traitors' 13), CEILING(pop / 39) + 1 of them, never
+            // security, heads, miners and the other protected roles.
+            BloodRules br = Bloodsuckers.Rules;
+            if (Random01 < br.weight / (br.weight + br.traitorWeight))
+            {
+                List<CrewMember> vpool = Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && c.Job != null && System.Array.IndexOf(br.protectedJobs, c.Job.title) < 0);
+                int vn = Mathf.Min(2, Mathf.CeilToInt(Crew.Count / (float)br.capDenominator) + br.capOffset);
+                for (int i = 0; i < vn && vpool.Count > 0; i++)
+                {
+                    CrewMember v = vpool[rng.Next(vpool.Count)];
+                    vpool.Remove(v);
+                    MakeBloodsucker(v);
+                }
+            }
+            if (Player != null && Player.Antag == null && (PlayerAntagMode == 2 || (PlayerAntagMode == 1 && Random01 < 0.2f)))
+            {
+                if (Random01 < br.weight / (br.weight + br.traitorWeight)) MakeBloodsucker(Player);
+                else MakeTraitor(Player);
+            }
         }
 
         public bool ObjectiveDone(CrewMember c, AntagObjective o)
@@ -138,6 +157,14 @@ namespace Starforge
                 case "assassinate_once": return o.Target != null && (o.Target.Dead || o.Target.DiedOnce);
                 case "steal": return o.Steal != null && HoldsSteal(c, o.Steal) != null;
                 case "download": return o.Progress >= o.Amount;
+                case "lair": return c.Antag != null && c.Antag.Vamp != null && c.Antag.Vamp.Coffin != null && c.Antag.Vamp.Lair >= 0;
+                case "heartthief":
+                {
+                    int hearts = 0;
+                    foreach (ItemEntity e in c.AllItems()) if (e.Def.type.StartsWith("/obj/item/organ/heart")) hearts++;
+                    return hearts >= o.Amount;
+                }
+                case "survive": return !c.Dead;
                 default: return !c.Dead && (Shuttle == ShuttleState.Docked || Shuttle == ShuttleState.Left) && InArrivals(c);
             }
         }
@@ -201,6 +228,7 @@ namespace Starforge
         /// <summary>Between their jobs, now and then a bot traitor works on an objective (ObjKind.Antag).</summary>
         bool ChooseAntag(CrewMember c)
         {
+            if (Vamp(c) != null) return !c.IsPlayer && ChooseBloodsucker(c);
             if (c.Antag == null || c.IsPlayer || Random01 > 0.35f) return false;
             AntagObjective o = c.Antag.Objectives.Find(x => !x.Done && x.Kind != "escape");
             if (o == null) return false;
@@ -223,6 +251,7 @@ namespace Starforge
         void TickAntag(CrewMember c, Objective obj, float dt)
         {
             AntagObjective o = c.AntagGoal;
+            if (o != null && o.Kind.StartsWith("vamp_")) { TickVampGoal(c, obj, dt); return; }
             obj.Timer -= dt;
             if (o == null || o.Done || obj.Timer <= 0f) { Finish(c); return; }
             switch (o.Kind)

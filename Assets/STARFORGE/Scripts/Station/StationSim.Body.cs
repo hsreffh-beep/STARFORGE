@@ -81,6 +81,7 @@ namespace Starforge
 
         public void Die(CrewMember c)
         {
+            if (!c.Dead && BloodsuckerDeath(c) && !c.Dead) return;   // a bloodsucker falls into torpor instead
             c.DiedOnce = true;
             if (c.Dead) return;
             StationArea where = Map.AreaAt(c.Cell.x, c.Cell.y);
@@ -155,8 +156,8 @@ namespace Starforge
                     c.LastDripPos = c.Position;
                 }
             }
-            else if (!c.Dead && c.BloodVolume < BloodNormal) c.BloodVolume = Mathf.Min(BloodNormal, c.BloodVolume + dt * 0.12f);
-            if (c.Dead) return;
+            else if (!c.Dead && c.BloodVolume < BloodNormal && !IsBloodsucker(c)) c.BloodVolume = Mathf.Min(BloodNormal, c.BloodVolume + dt * 0.12f);
+            if (c.Dead || IsBloodsucker(c)) return;   // bloodsuckers: no marrow, and their blood is their hunger (HandleStarving)
             // BM handle_blood: dizzy, then oxygen loss, then fainting, then death.
             if (c.BloodVolume < BloodOkay) c.StaminaRegenDelay = Mathf.Max(c.StaminaRegenDelay, 0.5f);
             if (c.BloodVolume < 420f) c.Oxy += dt * (c.BloodVolume < BloodBad ? 2f : 0.4f);
