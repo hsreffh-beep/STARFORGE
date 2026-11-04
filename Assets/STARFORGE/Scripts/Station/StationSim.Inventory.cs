@@ -55,7 +55,24 @@ namespace Starforge
             c.Hands[c.ActiveHand] = null;
             c.Worn[slot] = e;
             e.Holder = c;
+            if (slot == "back") OnBackOn(c, e);
             return null;
+        }
+
+        /// <summary>A bag (or a MOD with a storage module) on the back: what it carries becomes the backpack.</summary>
+        void OnBackOn(CrewMember c, ItemEntity e)
+        {
+            foreach (ItemEntity i in e.Contents) { i.InItem = null; i.Holder = c; c.Backpack.Add(i); }
+            e.Contents.Clear();
+            if (e.Mod != null) e.Mod.Wearer = c;
+        }
+
+        /// <summary>The bag comes off: its contents go with it (BM storage stays in the item); a MOD retracts its pieces.</summary>
+        void OnBackOff(CrewMember c, ItemEntity e)
+        {
+            if (e.Mod != null) OnModRemoved(c, e);
+            foreach (ItemEntity i in c.Backpack) { i.Holder = null; i.InItem = e; e.Contents.Add(i); }
+            c.Backpack.Clear();
         }
 
         /// <summary>Takes the item from a slot into the active hand (it must be free).</summary>
@@ -65,7 +82,10 @@ namespace Starforge
             if (!c.Worn.TryGetValue(slot, out e) || e == null) return null;
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (c.HeldItem != null) return "Рука занята.";
+            ModSuitState wm = WornMod(c);
+            if (wm != null && System.Array.IndexOf(wm.Parts, e) >= 0) return "Это часть MOD — сверните её на панели костюма.";
             c.Worn.Remove(slot);
+            if (slot == "back") OnBackOff(c, e);
             c.Hands[c.ActiveHand] = e;
             if (slot == "uniform")   // pockets and the ID fall out with the jumpsuit, like in SS13
                 foreach (string s in new[] { "pocket_l", "pocket_r" })
@@ -102,7 +122,9 @@ namespace Starforge
             if (e == null) return null;
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (e.Def.wclass > 3) return e.Def.name + " слишком большой для рюкзака.";
-            if (c.Backpack.Count >= 12) return "Рюкзак полон.";
+            int cap = BackCapacity(c);
+            if (cap == 0) return c.Worn.ContainsKey("back") ? "Без модуля хранения в MOD ничего не положить." : "На спине нет рюкзака.";
+            if (c.Backpack.Count >= cap) return "Рюкзак полон.";
             c.Hands[c.ActiveHand] = null;
             c.Backpack.Add(e);
             return null;

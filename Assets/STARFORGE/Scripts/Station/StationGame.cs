@@ -810,6 +810,11 @@ namespace Starforge
             }
             if (StationSim.IsPaperBin(e.Def) && p.HeldItem == null && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f) { UI.Toast(Sim.TakePaper(p, e)); return; }   // BM paper_bin attack_hand
             if (StationSim.IsPaper(e.Def) && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f && Input.GetKey(KeyCode.LeftAlt)) { UI.OpenPaper(e); return; }
+            if (p.HeldItem != null && (e.Holder == p || (e.Pos - p.Position).magnitude <= 1.6f))
+            {
+                string mr = Sim.ModUse(p, p.HeldItem, e);   // MOD shell assembly, the control unit's panel, modules and cell
+                if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
+            }
             string r = Sim.PickUpActive(p, e);
             if (r != null) UI.Toast(r); else Sound.Click();
         }

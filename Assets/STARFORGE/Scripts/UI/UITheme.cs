@@ -6,7 +6,7 @@ namespace Starforge
     /// STARFORGE interface style: deep navy glass panels with rounded corners, a teal accent,
     /// amber warnings and department colours. Uses Windows system fonts (Segoe UI / Bahnschrift) when available.
     /// </summary>
-    public class UITheme
+    public partial class UITheme
     {
         public static readonly Color Card = new Color(0.07f, 0.10f, 0.15f, 0.96f);
         public static readonly Color Line = new Color(0.16f, 0.25f, 0.33f, 1f);
@@ -207,7 +207,13 @@ namespace Starforge
             Fill(new Rect(r.x + 12, r.y + 36, r.width - 24, 1), Line);
         }
 
-        public void BoxLight(Rect r) { Draw(r, ref cardStyle, cardTex, 7); }
+        GUIStyle cyberCardStyle;
+
+        public void BoxLight(Rect r)
+        {
+            if (InCyber) { Draw(r, ref cyberCardStyle, cyberTab, 7); return; }
+            Draw(r, ref cardStyle, cardTex, 7);
+        }
 
         public void Fill(Rect r, Color c)
         {

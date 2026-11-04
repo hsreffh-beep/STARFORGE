@@ -296,7 +296,8 @@ namespace Starforge
 
         float vacuumTimer;
 
-        /// <summary>A pressure difference to a neighbouring tile drags people and loose things toward the breach.</summary>
+        /// <summary>Air rushing out of a tile drags people and loose things along (BM high_pressure_movements, from the
+        /// pressure difference the last air cycle actually moved, not from what sleeping tiles still hold).</summary>
         void TickVacuum(float dt)
         {
             vacuumTimer -= dt;
@@ -344,23 +345,18 @@ namespace Starforge
         /// <summary>Where the air rushes on a tile and how hard (kPa difference), for the wind effect.</summary>
         public float WindAt(Int2 cell, out Vector2 dir) { return PressureGradient(cell, out dir); }
 
+        static readonly Vector2[] WindDirs = { new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, 1f), new Vector2(0f, -1f) };
+
         float PressureGradient(Int2 cell, out Vector2 dir)
         {
             dir = Vector2.zero;
             if (!Map.InBounds(cell.x, cell.y)) return 0f;
             int i = Map.Index(cell.x, cell.y);
             if (Atmos.IsBlocked(i)) return 0f;
-            float p = Atmos.Pressure(i), best = 0f;
-            for (int k = 0; k < 4; k++)
-            {
-                int nx = cell.x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = cell.y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                if (!Map.InBounds(nx, ny) || Map.EdgeBlocked(cell.x, cell.y, nx, ny)) continue;
-                int j = Map.Index(nx, ny);
-                if (Atmos.IsBlocked(j)) continue;
-                float d = p - (Atmos.IsSpace(j) ? 0f : Atmos.Pressure(j));
-                if (d > best) { best = d; dir = new Vector2(nx - cell.x, ny - cell.y); }
-            }
-            return best;
+            int d;
+            float diff = Atmos.FreshPressureDiff(i, out d);
+            if (diff > 0f) dir = WindDirs[d & 3];
+            return diff;
         }
 
         // ------------------------------------------------------------ pulling

@@ -313,6 +313,50 @@ namespace Starforge
 
         public CrewMember CoffinResident(Machine m) { CrewMember c; return m != null && coffinResident.TryGetValue(m, out c) ? c : null; }
 
+        /// <summary>BM wood stack_recipe("coffin"): 5 planks, one per turf, on the floor in front of the builder. Looks like the
+        /// map's coffins (their sprite and open sprite).</summary>
+        public string BuildCoffin(CrewMember c, ItemEntity planks, out Machine made)
+        {
+            made = null;
+            if (planks == null || planks.Amount < 5 || !IsWoodPlank(planks.Def)) return "Нужно 5 досок.";
+            Int2 at = Cell(c.Position + FacingVec(c.Facing));
+            if (!Map.InBounds(at.x, at.y) || Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null)
+            {
+                at = c.Cell;   // facing a wall: right where they stand
+                if (MachineAt(at) != null || Map.DoorAt(at.x, at.y) != null) return "Здесь не построить.";
+            }
+            if (Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return "Гроб ставится на пол.";
+            Machine tpl = null;
+            foreach (Machine k in machinesByClass("closet")) if (IsCoffin(k) && k.ObjIndex >= 0) { tpl = k; break; }
+            if (tpl == null) return "Не из чего взять образец гроба.";
+            StationObject to = Map.File.objects[tpl.ObjIndex];
+            StationObject o = new StationObject { type = to.type, kind = to.kind, name = to.name, s = to.s, layer = to.layer, dense = false, dir = to.dir, x = at.x, y = at.y };
+            int k2 = Map.AddObject(o);
+            if (objIntegrity != null && objIntegrity.Length <= k2) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            StationMachine sm = new StationMachine { x = at.x, y = at.y, cls = "closet", type = tpl.Info.type, name = tpl.Info.name, obj = k2, spriteOpen = tpl.Info.spriteOpen, dir = tpl.Info.dir };
+            Machine m = new Machine { Cls = "closet", Type = sm.type, X = at.x, Y = at.y, Name = tpl.Name, Info = sm, ObjIndex = k2, Opened = true };
+            m.Area = Map.File.area[Map.Index(at.x, at.y)];
+            RegisterMachine(m);
+            UseStack(c, planks, 5);
+            Sfx("woodhit", c.Position);
+            if (ObjectsChanged != null) ObjectsChanged(at);
+            Notice(c.FirstName + " сколачивает гроб.", c);
+            made = m;
+            return null;
+        }
+
+        /// <summary>A free tile next to the machine that the bot can walk to (a coffin itself is solid when shut).</summary>
+        bool PathNextTo(CrewMember c, Machine m)
+        {
+            foreach (Int2 d in new[] { new Int2(0, -1), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1) })
+            {
+                Int2 n = new Int2(m.X + d.x, m.Y + d.y);
+                if (Map.IsSolid(n.x, n.y) && Map.DoorAt(n.x, n.y) == null) continue;
+                if (n == c.Cell || PathTo(c, n)) return true;
+            }
+            return false;
+        }
+
         /// <summary>UnclaimCoffin: the coffin is nobody's lair any more.</summary>
         public void ReleaseCoffin(Machine m)
         {
@@ -1139,6 +1183,38 @@ namespace Starforge
             return true;
         }
 
+        /// <summary>No coffin within reach: fetch 5 planks (a stack lying around) and knock a coffin together in the department.</summary>
+        void TickBuildCoffin(CrewMember c, Objective obj, float dt)
+        {
+            ItemEntity planks = c.FindItem(d => IsWoodPlank(d));
+            if (planks != null && planks.Amount >= 5)
+            {
+                c.Velocity = Vector2.zero;
+                Machine made;
+                if (BuildCoffin(c, planks, out made) == null) { obj.Machine = made; obj.Stage = 0; obj.Timer = Mathf.Max(obj.Timer, 20f); }
+                else Finish(c);
+                return;
+            }
+            ItemEntity best = null;
+            float bd = float.MaxValue;
+            foreach (ItemEntity e in Items)
+            {
+                if (!IsWoodPlank(e.Def) || e.Amount < 5 || e.Holder != null || e.Container != null || e.InItem != null) continue;
+                float d = (e.Pos - c.Position).sqrMagnitude;
+                if (d < bd) { bd = d; best = e; }
+            }
+            if (best == null) { Finish(c); return; }
+            if ((best.Pos - c.Position).magnitude > 1.2f)
+            {
+                if (!c.Travelling || obj.Age > 3f) { obj.Age = 0f; if (!PathTo(c, Cell(best.Pos))) { Finish(c); return; } }
+                obj.Age += dt;
+                if (FollowPath(c, BotSpeed, dt)) c.Travelling = false;
+                return;
+            }
+            c.Velocity = Vector2.zero;
+            if (!PickUp(c, best)) Finish(c);
+        }
+
         CrewMember PickVictim(CrewMember c)
         {
             BloodsuckerState v = Vamp(c);
@@ -1165,21 +1241,20 @@ namespace Starforge
             if (v == null || obj.Timer <= 0f) { Finish(c); return; }
             if (kind == "vamp_coffin")
             {
-                Machine m = v.Coffin;
-                if (m == null)
+                Machine m = obj.Machine ?? v.Coffin;
+                if (m == null && obj.Stage == 0)
                 {
-                    float bd = float.MaxValue;
-                    foreach (Machine k in machinesByClass("closet"))
-                    {
-                        if (!IsCoffin(k) || k.Occupant != null || CoffinResident(k) != null) continue;
-                        float d = (k.Center - c.Position).sqrMagnitude;
-                        if (d < bd) { bd = d; m = k; }
-                    }
+                    // the nearest free coffin the bot can actually reach (most sit behind chapel or maintenance access)
+                    List<Machine> coffins = machinesByClass("closet").FindAll(k => IsCoffin(k) && k.Occupant == null && CoffinResident(k) == null);
+                    coffins.Sort((a, b) => (a.Center - c.Position).sqrMagnitude.CompareTo((b.Center - c.Position).sqrMagnitude));
+                    foreach (Machine k in coffins) if (PathNextTo(c, k)) { m = k; break; }
+                    if (m == null) obj.Stage = 1;   // none: build one from planks
                 }
-                if (m == null) { Finish(c); return; }
+                if (m == null) { TickBuildCoffin(c, obj, dt); return; }
+                obj.Machine = m;
                 if ((m.Center - c.Position).magnitude > 1.6f)   // next to it, diagonals too (PutPersonIn takes 1.9)
                 {
-                    if (!c.Travelling || obj.Age > 3f) { obj.Age = 0f; PathTo(c, m.Cell); }
+                    if (!c.Travelling || obj.Age > 3f) { obj.Age = 0f; if (!PathNextTo(c, m)) { obj.Machine = null; if (m != v.Coffin) obj.Stage = 1; else Finish(c); return; } }
                     obj.Age += dt;
                     if (FollowPath(c, BotSpeed, dt)) c.Travelling = false;
                     return;

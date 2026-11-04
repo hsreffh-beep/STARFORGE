@@ -570,19 +570,18 @@ namespace Starforge
         {
             Machine fab = NearestMachine(c, "mechfab");
             if (fab == null || !Powered(fab)) return false;
-            Assembly a = Assemblies[0];
-            Dictionary<string, ItemEntity> parts = FindParts(a, fab, c);
+            Dictionary<string, List<ItemEntity>> parts = FindBorgParts(c, fab.Center);
             bool missing = false;
-            foreach (KeyValuePair<string, ItemEntity> kv in parts)
+            foreach (string part in BorgParts)
             {
-                if (kv.Value != null) continue;
+                if (parts.ContainsKey(part) && parts[part].Count >= (part == Flash ? 2 : 1)) continue;
                 missing = true;
-                DesignDef d = Content.Designs.Find(x => x.path == kv.Key && x.BuiltBy("mechfab") && KnownDesigns.Contains(x.id));
+                DesignDef d = Content.Designs.Find(x => x.path == part && x.BuiltBy("mechfab") && KnownDesigns.Contains(x.id));
                 if (d != null && fab.Queue.Count < 8 && !fab.Queue.Exists(j => j.Design == d)) Fabricate(fab, d, c);
-                else if (d == null && (kv.Key.Contains("cell") || kv.Key.Contains("mmi")) && fab.Queue.Count == 0)
-                    SpawnItem(kv.Key, OutputPos(fab));   // taken from robotics storage
+                else if (d == null && fab.Queue.Count == 0)
+                    SpawnItem(part, OutputPos(fab));   // cells, cable, flashes, the MMI and a donated brain come from robotics storage
             }
-            if (!missing && Assemble(a, fab, c) == null)
+            if (!missing && BorgPartsComplete(parts) && BuildBorgByHand(c, parts) == "Киборг ожил.")
             {
                 TransmitDept(c, "Новый киборг собран и активирован.");
                 return false;

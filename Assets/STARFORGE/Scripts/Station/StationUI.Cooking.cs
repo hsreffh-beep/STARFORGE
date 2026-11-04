@@ -13,7 +13,7 @@ namespace Starforge
         string recipeCat;
         Vector2 recipeScroll;
         string recipeNote;
-        bool recipesReadyOnly;
+        bool recipesReadyOnly, recipesCraft;
 
         void DrawMicrowave(Machine m, Rect b)
         {
@@ -48,12 +48,13 @@ namespace Starforge
 
         void DrawRecipesButton(StationSim sim)
         {
-            Rect b = new Rect(sim.Player.Antag != null ? 520 : 390, 14, 120, 30);
+            // after the antagonist button: InteQ is 120 wide, the bloodsucker one 150 (both start at 390)
+            Rect b = new Rect(sim.Player.Antag == null ? 390 : sim.Player.Antag.Vamp != null ? 550 : 520, 14, 120, 30);
             Color acc = new Color(1f, 0.72f, 0.26f);
             theme.Fill(b, new Color(0.16f, 0.1f, 0.02f, 0.9f));
             theme.Fill(new Rect(b.x, b.yMax - 2, b.width, 2), acc);
             Block(b);
-            if (GUI.Button(b, UITheme.Colored("Рецепты", new Color(1f, 0.85f, 0.55f)), theme.Center)) ShowRecipes = !ShowRecipes;
+            if (GUI.Button(b, UITheme.Colored("Крафт", new Color(1f, 0.85f, 0.55f)), theme.Center)) ShowRecipes = !ShowRecipes;
         }
 
         void DrawRecipes(StationSim sim)
@@ -61,23 +62,27 @@ namespace Starforge
             CrewMember me = sim.Player;
             Rect r = new Rect((W - 960) * 0.5f, 70, 960, Mathf.Min(H - 140, 660));
             Color acc = new Color(1f, 0.72f, 0.26f);
-            theme.Panel(r, "Книга рецептов", acc);
+            theme.BeginCyber();
+            theme.CyberPanel(r, recipesCraft ? "Крафт" : "Книга рецептов", recipesCraft ? UITheme.NeonCyan : acc, "CRAFT :: " + (recipesCraft ? Crafting.Recipes.Length : Kitchen.Recipes.Length) + " RECIPES");
             Block(r);
-            if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowRecipes = false; return; }
+            FoodRecipe[] book = recipesCraft ? Crafting.Recipes : Kitchen.Recipes;
+            if (GUI.Button(new Rect(r.xMax - 260, r.y + 8, 100, 24), "Кухня", recipesCraft ? theme.Tab : theme.TabActive)) { recipesCraft = false; recipeCat = null; recipeScroll = Vector2.zero; }
+            if (GUI.Button(new Rect(r.xMax - 156, r.y + 8, 100, 24), "Крафт", recipesCraft ? theme.TabActive : theme.Tab)) { recipesCraft = true; recipeCat = null; recipeScroll = Vector2.zero; }
+            if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowRecipes = false; theme.EndCyber(); return; }
             List<string> cats = new List<string>();
-            foreach (FoodRecipe fr in Kitchen.Recipes) if (!cats.Contains(fr.category)) cats.Add(fr.category);
+            foreach (FoodRecipe fr in book) if (!cats.Contains(fr.category)) cats.Add(fr.category);
             cats.Sort();
-            if (recipeCat == null && cats.Count > 0) recipeCat = cats[0];
+            if ((recipeCat == null || !cats.Contains(recipeCat)) && cats.Count > 0) recipeCat = cats[0];
             float y = r.y + 44;
             for (int i = 0; i < cats.Count; i++)
                 if (GUI.Button(new Rect(r.x + 12 + (i % 6) * 156, y + (i / 6) * 28, 152, 25), cats[i], recipeCat == cats[i] ? theme.TabActive : theme.Tab)) { recipeCat = cats[i]; recipeScroll = Vector2.zero; }
             y += ((cats.Count + 5) / 6) * 28 + 4;
-            recipesReadyOnly = GUI.Toggle(new Rect(r.x + 12, y, 400, 22), recipesReadyOnly, " только то, что можно приготовить из того, что рядом", theme.Small);
+            recipesReadyOnly = GUI.Toggle(new Rect(r.x + 12, y, 400, 22), recipesReadyOnly, recipesCraft ? " только то, что можно собрать из того, что рядом" : " только то, что можно приготовить из того, что рядом", theme.Small);
             y += 26;
             List<ItemEntity> near = sim.Surroundings(me);
             List<FoodRecipe> list = new List<FoodRecipe>();
             List<List<string>> missing = new List<List<string>>();
-            foreach (FoodRecipe fr in Kitchen.Recipes)
+            foreach (FoodRecipe fr in book)
             {
                 if (fr.category != recipeCat) continue;
                 List<string> miss = sim.RecipeMissing(fr, near);
@@ -91,7 +96,7 @@ namespace Starforge
             for (int i = 0; i < list.Count; i++)
             {
                 FoodRecipe fr = list[i];
-                ItemDef d = ContentDB.Instance.Item(fr.result);
+                ItemDef d = ContentDB.Instance.ItemLike(fr.result);
                 if (d != null) theme.Sprite(new Rect(2, iy + 6, 44, 44), ContentDB.Instance.ItemSprite(d));
                 GUI.Label(new Rect(54, iy + 2, view.width - 220, 20), "<b>" + fr.name + "</b>", theme.Small);
                 List<string> parts = new List<string>();
@@ -101,17 +106,18 @@ namespace Starforge
                 GUI.Label(new Rect(54, iy + 20, view.width - 220, 20), UITheme.Colored(string.Join(", ", parts.ToArray()), UITheme.Dim), Mini(theme.Small));
                 if (missing[i].Count > 0) GUI.Label(new Rect(54, iy + 38, view.width - 220, 20), UITheme.Colored("не хватает: " + string.Join(", ", missing[i].ToArray()), UITheme.Amber), Mini(theme.Small));
                 GUI.enabled = missing[i].Count == 0 && game.CurrentAction == null;
-                if (GUI.Button(new Rect(view.width - 150, iy + 14, 120, 30), "Приготовить", theme.Button))
+                if (GUI.Button(new Rect(view.width - 150, iy + 14, 120, 30), fr.craft ? "Собрать" : "Приготовить", theme.Button))
                 {
                     FoodRecipe pick = fr;
-                    game.StartAction("Готовим: " + fr.name, Mathf.Max(0.5f, fr.time / 10f), () => { recipeNote = Sim.CraftFood(Sim.Player, pick); });
+                    game.StartAction((fr.craft ? "Собираем: " : "Готовим: ") + fr.name, Mathf.Max(0.5f, fr.time / 10f), () => { recipeNote = Sim.CraftFood(Sim.Player, pick); });
                 }
                 GUI.enabled = true;
                 iy += 62;
             }
             GUI.EndScrollView();
-            string foot = recipeNote ?? "Ингредиенты берутся из рук и с клеток вокруг вас (столы тоже), жидкости — из открытых ёмкостей рядом.";
-            GUI.Label(new Rect(r.x + 12, r.yMax - 32, r.width - 24, 22), UITheme.Colored(foot, recipeNote != null ? UITheme.Teal : UITheme.Dim), LeftSmall());
+            string foot = recipeNote ?? (recipesCraft ? "Детали и инструменты берутся из рук и с клеток вокруг вас; инструменты не тратятся." : "Ингредиенты берутся из рук и с клеток вокруг вас (столы тоже), жидкости — из открытых ёмкостей рядом.");
+            GUI.Label(new Rect(r.x + 12, r.yMax - 32, r.width - 24, 22), UITheme.Colored(foot, recipeNote != null ? UITheme.NeonCyan : UITheme.Dim), LeftSmall());
+            theme.EndCyber();
         }
     }
 }

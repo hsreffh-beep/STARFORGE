@@ -41,7 +41,7 @@ namespace Starforge
                         if (GUI.Button(new Rect(b.x, y, 250, 28), "+1000 кредитов", theme.Button)) p.Credits += 1000;
                         if (GUI.Button(new Rect(b.x + 260, y, 250, 28), "Надеть MODsuit", theme.Button))
                         {
-                            Sim.Assemble(StationSim.Assemblies[1], null, null);
+                            Sim.Assemble(StationSim.Assemblies[0], null, null);
                             ItemEntity suit = Sim.NearestFloorItem(p.Position, 2f, d => d.type.StartsWith("/obj/item/mod/control"));
                             if (suit != null) { Sim.Give(p, suit); Sim.Equip(p, suit); }
                         }

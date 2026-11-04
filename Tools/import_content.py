@@ -316,6 +316,9 @@ import import_mining   # mining: ores and their sheets, picks and drills, scanne
 EXTRA += sorted(import_mining.EXTRA_ITEMS(db, ROOT))
 import import_paperwork   # paperwork: paper, pens, stamps, folders, clipboards, toner
 EXTRA += sorted(import_paperwork.EXTRA_ITEMS(db))
+import import_mod   # MODsuits: cores, construction parts, platings, modules (and the runtime pieces below)
+import import_robotics   # cyborg endoskeleton stages (one sprite per set of limbs)
+EXTRA += sorted(import_mod.EXTRA_ITEMS(db))
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -539,6 +542,54 @@ for t in types:
                   "bite": float(num(t, "bitesize", 2) or 2) if kind == "food" else 0.0,
                   "trash": (db.var(t, "trash") or "").strip() if kind == "food" and (db.var(t, "trash") or "").strip().startswith("/obj/item") else "",
                   "text": import_paperwork.paper_text(db, t), "ink": import_paperwork.ink(db, t), "stampMark": import_paperwork.stamp_mark(db, t)})
+
+
+def worn_explicit(icons, state):
+    """A worn strip (4 directions) straight from given mob icons and state, for items BM only builds at runtime."""
+    for icon in icons:
+        key = (icon, state)
+        if key in worn_done:
+            return worn_done[key]
+        frames = [frame(icon, state, d) for d in range(4)]
+        if frames[0] is None or any(f is None or f.size != (32, 32) for f in frames):
+            continue
+        img = Image.new("RGBA", (128, 32))
+        for d, f in enumerate(frames):
+            img.paste(f.convert("RGBA"), (d * 32, 0))
+        name = "worn/mod_%d" % len(worn_done)
+        img.save(os.path.join(RES, "Characters", name + ".png"))
+        worn_done[key] = name
+        return name
+    return ""
+
+
+# MOD pieces BM creates at runtime (shell steps, control units and suit parts per theme, sealed or not)
+have_types = {i["type"] for i in items}
+for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEMS(db, ROOT):
+    if syn["type"] in have_types:
+        continue
+    img = None
+    for icon in syn.get("icons", [syn.get("icon")]):
+        img = frame(icon, syn["state"])
+        if img is not None and img.getbbox() is not None:
+            break
+    if img is None or img.getbbox() is None:
+        continue
+    for ov in syn.get("overlays", []):   # update_overlays layers (cyborg endoskeleton limbs)
+        layer = frame(syn["icon"], ov)
+        if layer is not None:
+            img = img.convert("RGBA")
+            img.alpha_composite(layer.convert("RGBA").resize(img.size))
+    items.append({"type": syn["type"], "name": syn["name"], "desc": syn["desc"][:240], "s": atlas.add(img), "kind": syn["kind"],
+                  "tool": "", "force": 0, "wclass": 4 if syn["slot"] == "back" else 3, "slot": syn["slot"],
+                  "pressureProof": bool(syn.get("pressureProof")), "material": "", "stack": 1,
+                  "caliber": "", "maxAmmo": 0, "magType": "", "internalMag": False, "rating": 0, "anchored": False,
+                  "worn": worn_explicit(syn.get("wornIcons", []), syn["wornState"]) if syn.get("wornState") else "",
+                  "throwforce": 0, "sharp": False, "armor": [0, 0, 0], "slowdown": 0.0, "verb": "", "storage": 0, "storageClass": 0,
+                  "contents": [], "wornAlt": "", "volume": 0.0, "transfer": 0.0, "reagent": "", "reagentAmount": 0.0, "reagents": [],
+                  "bite": 0.0, "trash": "", "text": "", "ink": "", "stampMark": ""})
+import_mod.write(db, RES, sfw)
+
 for n, sh in enumerate(atlas.sheets):
     sh.save(os.path.join(RES, "Items", "atlas_%d.png" % n))
 item_types = {i["type"] for i in items}

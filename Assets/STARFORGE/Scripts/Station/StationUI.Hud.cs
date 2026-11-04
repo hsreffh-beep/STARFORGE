@@ -107,6 +107,8 @@ namespace Starforge
                     {
                         if (Event.current.button == 1 && me.Hands[h] != null) Toast(me.Hands[h].Def.name + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)
+                        { string mr = sim.ModUse(me, me.HeldItem, me.Hands[h]); if (!string.IsNullOrEmpty(mr)) Toast(mr); game.Sound.Click(); }   // the active hand's item used on the other hand's (attackby)
                         else me.ActiveHand = h;
                     }
                     if (h == 0)
@@ -127,15 +129,18 @@ namespace Starforge
             me.Worn.TryGetValue(slot, out e);
             bool fits = e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot);
             SlotBox(r, e, fits ? UITheme.Green : UITheme.Line, StationSim.SlotName(slot));
-            if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 2, r.width - 4, 14), UITheme.Colored(me.Backpack.Count + "/12", UITheme.Dim), Mini(theme.Right));
+            if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 2, r.width - 4, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), Mini(theme.Right));
             if (r.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
             if (!GUI.Button(r, "", GUIStyle.none)) return;
             if (Event.current.button == 1) { if (e != null) Toast(e.Def.name + (string.IsNullOrEmpty(e.Def.desc) ? "" : " — " + e.Def.desc)); return; }
             string res = null;
-            if (slot == "back" && e != null)
+            if (slot == "back" && e != null && me.HeldItem == null && (Event.current.control || Event.current.alt))
+                res = sim.TakeFromSlot(me, slot);   // ctrl / alt + click: take the bag or the MOD off the back
+            else if (slot == "back" && e != null)
             {
-                // The bag: an item in hand goes in, an empty hand opens it.
-                if (me.HeldItem != null) res = sim.StoreInBackpack(me);
+                // The bag: an item in hand goes in (on a MOD: tools, modules and the cell work its panel), an empty hand opens it.
+                if (me.HeldItem != null) res = e.Mod != null ? (sim.ModUse(me, me.HeldItem, e) ?? sim.StoreInBackpack(me)) : sim.StoreInBackpack(me);
+                else if (e.Mod != null) ShowMod = !ShowMod;
                 else showPack = !showPack;
             }
             else if (me.HeldItem != null) res = e == null ? sim.PutInSlot(me, slot) : "Слот занят.";

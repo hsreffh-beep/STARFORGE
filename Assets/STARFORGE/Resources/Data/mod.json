@@ -1,0 +1,1691 @@
+{
+ "themes": [
+  {
+   "id": "standard",
+   "type": "/datum/mod_theme",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor"
+  },
+  {
+   "id": "administrative",
+   "type": "/datum/mod_theme/administrative",
+   "name": "administrative",
+   "desc": "Костюм из админиума. Кто придумывает эти тупые названия минералов?",
+   "skin": "debug",
+   "armor": [
+    100,
+    100,
+    100
+   ],
+   "complexityMax": 100,
+   "cellDrain": 0.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/administrative"
+  },
+  {
+   "id": "advanced",
+   "type": "/datum/mod_theme/advanced",
+   "name": "advanced",
+   "desc": "Продвинутая версия классического костюма Nakamura Engineering, сияющая белой кислото- и огнеупорной полировкой.",
+   "skin": "advanced",
+   "armor": [
+    15,
+    10,
+    10
+   ],
+   "complexityMax": 23,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/magboot/advanced"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/advanced"
+  },
+  {
+   "id": "apocryphal",
+   "type": "/datum/mod_theme/apocryphal",
+   "name": "apocryphal",
+   "desc": "Высокотехнологичный, лишь формально легальный бронированный костюм, созданный совместными усилиями Nanotrasen и Apadyne Technologies.",
+   "skin": "apocryphal",
+   "armor": [
+    80,
+    80,
+    50
+   ],
+   "complexityMax": 28,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/apocryphal"
+  },
+  {
+   "id": "atmospheric",
+   "type": "/datum/mod_theme/atmospheric",
+   "name": "atmospheric",
+   "desc": "Атмосфероустойчивый костюм от Nakamura Engineering, обеспечивающий крайне высокую термозащиту по сравнению с инженерным.",
+   "skin": "atmospheric",
+   "armor": [
+    10,
+    10,
+    10
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/atmospheric"
+  },
+  {
+   "id": "blueshield",
+   "type": "/datum/mod_theme/blueshield",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/blueshield"
+  },
+  {
+   "id": "contractor",
+   "type": "/datum/mod_theme/contractor",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/contractor"
+  },
+  {
+   "id": "corporate",
+   "type": "/datum/mod_theme/corporate",
+   "name": "corporate",
+   "desc": "Шикарный высокотехнологичный костюм для высокопоставленных офицеров Nanotrasen.",
+   "skin": "corporate",
+   "armor": [
+    40,
+    50,
+    30
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/corporate"
+  },
+  {
+   "id": "cosmohonk",
+   "type": "/datum/mod_theme/cosmohonk",
+   "name": "cosmohonk",
+   "desc": "Костюм от Honk Ltd. Защищает от низкого юмористического окружения. Большая часть технологий пошла на снижение энергопотребления.",
+   "skin": "cosmohonk",
+   "armor": [
+    5,
+    5,
+    20
+   ],
+   "complexityMax": 18,
+   "cellDrain": 1.25,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 1.25,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/cosmohonk"
+  },
+  {
+   "id": "debug",
+   "type": "/datum/mod_theme/debug",
+   "name": "debug",
+   "desc": "Странно ностальгический.",
+   "skin": "debug",
+   "armor": [
+    100,
+    100,
+    100
+   ],
+   "complexityMax": 50,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/debug"
+  },
+  {
+   "id": "elite",
+   "type": "/datum/mod_theme/elite",
+   "name": "elite",
+   "desc": "Элитный костюм, модернизированный Cybersun Industries, с улучшенными показателями брони.",
+   "skin": "elite",
+   "armor": [
+    45,
+    45,
+    35
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/elite"
+  },
+  {
+   "id": "enchanted",
+   "type": "/datum/mod_theme/enchanted",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/enchanted"
+  },
+  {
+   "id": "engineering",
+   "type": "/datum/mod_theme/engineering",
+   "name": "engineering",
+   "desc": "Инженерный костюм с термо- и электрозащитой. Классика Nakamura Engineering.",
+   "skin": "engineering",
+   "armor": [
+    20,
+    10,
+    10
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/engineering"
+  },
+  {
+   "id": "frontline",
+   "type": "/datum/mod_theme/frontline",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/frontline"
+  },
+  {
+   "id": "infiltrator",
+   "type": "/datum/mod_theme/infiltrator",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/infiltrator"
+  },
+  {
+   "id": "inteq",
+   "type": "/datum/mod_theme/inteq",
+   "name": "InteQ",
+   "desc": "A highly advanced combat suit, decorated with a sinister-looking dark blue colors, manufactured and crafted for special operations mercenaries. ",
+   "skin": "InteQ",
+   "armor": [
+    45,
+    45,
+    35
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.0,
+   "slowdownActive": 0.5,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/inteq"
+  },
+  {
+   "id": "loader",
+   "type": "/datum/mod_theme/loader",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/loader"
+  },
+  {
+   "id": "magnate",
+   "type": "/datum/mod_theme/magnate",
+   "name": "magnate",
+   "desc": "Шикарный, высокозащитный костюм для капитанов Nanotrasen. Ударо-, огне- и кислотостойкий, при этом имеющий большую ёмкость и высокую скорость.",
+   "skin": "magnate",
+   "armor": [
+    40,
+    50,
+    30
+   ],
+   "complexityMax": 23,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/magnate"
+  },
+  {
+   "id": "marines",
+   "type": "/datum/mod_theme/marines",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/marines"
+  },
+  {
+   "id": "medical",
+   "type": "/datum/mod_theme/medical",
+   "name": "medical",
+   "desc": "Лёгкий костюм от DeForest Medical Corporation, обеспечивающий более лёгкое передвижение.",
+   "skin": "medical",
+   "armor": [
+    5,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 6.5,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/quick_carry"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/medical"
+  },
+  {
+   "id": "mining",
+   "type": "/datum/mod_theme/mining",
+   "name": "mining",
+   "desc": "Высокомощный шахтёрский костюм Nanotrasen, поддерживающий больше модулей при большем расходе энергии.",
+   "skin": "mining",
+   "armor": [
+    40,
+    5,
+    5
+   ],
+   "complexityMax": 23,
+   "cellDrain": 10.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/orebag"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/mining"
+  },
+  {
+   "id": "ninja",
+   "type": "/datum/mod_theme/ninja",
+   "name": "standard",
+   "desc": "Гражданский костюм от Nakamura Engineering, не предлагает многого, кроме немного более быстрого передвижения.",
+   "skin": "standard",
+   "armor": [
+    10,
+    5,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/ninja"
+  },
+  {
+   "id": "prototype",
+   "type": "/datum/mod_theme/prototype",
+   "name": "prototype",
+   "desc": "Прототип модульного костюма с приводом от локомотивов. Хоть он и комфортен и имеет большую ёмкость, он остаётся очень громоздким и энерго-неэффективным.",
+   "skin": "prototype",
+   "armor": [
+    35,
+    35,
+    35
+   ],
+   "complexityMax": 18,
+   "cellDrain": 10.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 1.2,
+   "inbuilt": [
+    "/obj/item/mod/module/kinesis"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/prototype"
+  },
+  {
+   "id": "rescue",
+   "type": "/datum/mod_theme/rescue",
+   "name": "rescue",
+   "desc": "Продвинутая версия медицинского костюма DeForest Medical Corporation, предназначенная для быстрого спасения тел из самых опасных условий.",
+   "skin": "rescue",
+   "armor": [
+    10,
+    10,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 6.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/quick_carry/advanced"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/rescue"
+  },
+  {
+   "id": "research",
+   "type": "/datum/mod_theme/research",
+   "name": "research",
+   "desc": "Частный военный сапёрный костюм от Aussec Armory, предназначенный для исследования взрывчатки. Громоздкий, но ёмкий.",
+   "skin": "research",
+   "armor": [
+    20,
+    15,
+    5
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/reagent_scanner/advanced"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/research"
+  },
+  {
+   "id": "responsory",
+   "type": "/datum/mod_theme/responsory",
+   "name": "responsory",
+   "desc": "Высокоскоростной спасательный костюм от Nanotrasen, предназначенный для команд экстренного реагирования.",
+   "skin": "responsory",
+   "armor": [
+    50,
+    40,
+    50
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 0.5,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/responsory"
+  },
+  {
+   "id": "safeguard",
+   "type": "/datum/mod_theme/safeguard",
+   "name": "safeguard",
+   "desc": "Продвинутый костюм безопасности от Apadyne Technologies, обеспечивающий большую скорость и огнезащиту по сравнению со стандартной моделью.",
+   "skin": "safeguard",
+   "armor": [
+    40,
+    30,
+    30
+   ],
+   "complexityMax": 13,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/safeguard"
+  },
+  {
+   "id": "security",
+   "type": "/datum/mod_theme/security",
+   "name": "security",
+   "desc": "Костюм безопасности от Apadyne Technologies, обеспечивающий защиту от ударов и большую скорость за счёт грузоподъёмности.",
+   "skin": "security",
+   "armor": [
+    30,
+    20,
+    30
+   ],
+   "complexityMax": 13,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [
+    "/obj/item/mod/module/magnetic_harness"
+   ],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/security"
+  },
+  {
+   "id": "syndicate",
+   "type": "/datum/mod_theme/syndicate",
+   "name": "syndicate",
+   "desc": "Костюм, разработанный Gorlex Marauders, с бронёй, запрещённой в большей части Spinward Stellar.",
+   "skin": "syndicate",
+   "armor": [
+    25,
+    35,
+    25
+   ],
+   "complexityMax": 18,
+   "cellDrain": 5.0,
+   "slowdownInactive": 1.1,
+   "slowdownActive": 0.0,
+   "inbuilt": [],
+   "blacklist": [],
+   "plating": "/obj/item/mod/construction/armor/syndicate"
+  }
+ ],
+ "modules": [
+  {
+   "type": "/obj/item/mod/module/anomaly_locked",
+   "name": "MOD anomaly locked module",
+   "desc": "Форма модуля, требующая аномальное ядро для функционирования.",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/anomaly_locked"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/anomaly_locked/antigrav",
+   "name": "MOD anti-gravity module",
+   "desc": "Модуль, использующий гравитационное ядро для полного обнуления веса пользователя.",
+   "complexity": 3,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 3.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/anomaly_locked"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/anomaly_locked/antigrav/prebuilt",
+   "name": "MOD anti-gravity module",
+   "desc": "Модуль, использующий гравитационное ядро для полного обнуления веса пользователя.",
+   "complexity": 3,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 3.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/anomaly_locked"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/anomaly_locked/teleporter",
+   "name": "MOD teleporter module",
+   "desc": "Модуль, использующий блюспейс-ядро для перемещения частиц пользователя в другое место.",
+   "complexity": 3,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 25.0,
+   "cooldown": 5.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/anomaly_locked"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/anomaly_locked/teleporter/prebuilt",
+   "name": "MOD teleporter module",
+   "desc": "Модуль, использующий блюспейс-ядро для перемещения частиц пользователя в другое место.",
+   "complexity": 3,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 25.0,
+   "cooldown": 5.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/anomaly_locked"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/anti_magic",
+   "name": "MOD magic nullifier module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/anti_magic"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/backpack_harness",
+   "name": "MOD harness system",
+   "desc": "",
+   "complexity": 5,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": []
+  },
+  {
+   "type": "/obj/item/mod/module/balloon",
+   "name": "MOD balloon blower module",
+   "desc": "Странный модуль, изобретённый много лет назад гениальными мимами. Он надувает шарики.",
+   "complexity": 1,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 2.5,
+   "cooldown": 15.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/balloon"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/bikehorn",
+   "name": "MOD bike horn module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 1.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/bikehorn"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/clamp",
+   "name": "MOD hydraulic clamp module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/clamp"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/clamp/loader",
+   "name": "MOD loader hydraulic clamp module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/clamp"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/constructor",
+   "name": "MOD constructor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 1.0,
+   "active": 0.0,
+   "use": 10.0,
+   "cooldown": 11.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/constructor",
+    "/obj/item/mod/module/quick_carry"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/defibrillator",
+   "name": "MOD defibrillator module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 125.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/defibrillator"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/defibrillator/combat",
+   "name": "MOD combat defibrillator module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 125.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/defibrillator"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/dispenser",
+   "name": "MOD burger dispenser module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 10.0,
+   "cooldown": 5.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/dispenser"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/dna_lock",
+   "name": "MOD DNA lock module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 15.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/dna_lock"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/drill",
+   "name": "MOD pickaxe/drill storage module",
+   "desc": "Предоставляет удобное отделение для хранения кирок и дрелей.",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/drill"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/emp_shield",
+   "name": "MOD EMP shield module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "passive",
+   "idle": 1.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/emp_shield"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/emp_shield/advanced",
+   "name": "MOD advanced EMP shield module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "passive",
+   "idle": 1.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/emp_shield"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/flashlight",
+   "name": "MOD flashlight module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/flashlight"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/gps",
+   "name": "MOD internal GPS module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 1.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/gps"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/health_analyzer",
+   "name": "MOD health analyzer module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/health_analyzer"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/holster",
+   "name": "MOD holster module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/holster"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/chaplain",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/clown",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/commander",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/engineer",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/janitor",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/medic",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/insignia/security",
+   "name": "MOD insignia module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/insignia"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/jetpack",
+   "name": "MOD ion jetpack module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 2.5,
+   "use": 5.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/jetpack"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/jetpack/advanced",
+   "name": "MOD advanced ion jetpack module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 2.5,
+   "use": 5.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/jetpack"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/kinesis",
+   "name": "MOD kinesis module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 3.75,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/kinesis"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/magboot",
+   "name": "MOD magnetic stability module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 2.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/magboot"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/magboot/advanced",
+   "name": "MOD advanced magnetic stability module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 2.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/magboot"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/magnetic_harness",
+   "name": "MOD magnetic harness module",
+   "desc": "Основано на старых комплектах подвесок TerraGov, эта магнитная система автоматически возвращает упавшее оружие к носителю.",
+   "complexity": 2,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/magnetic_harness"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/megaphone",
+   "name": "MOD megaphone module",
+   "desc": "Микрочиповый мегафон, связанный с костюмом MOD, для очень важных целей, таких как: громкость.",
+   "complexity": 1,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 2.5,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/megaphone"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/microwave_beam",
+   "name": "MOD microwave beam module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 25.0,
+   "cooldown": 10.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/microwave_beam"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/mister",
+   "name": "MOD water mister module",
+   "desc": "Модуль, содержащий опрыскиватель, способный распылять воду на территорию.",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/mister"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/mister/atmos",
+   "name": "MOD resin mister module",
+   "desc": "Атмосферный опрыскиватель смолой, способный быстро ремонтировать территории.",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/mister"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/mouthhole",
+   "name": "MOD eating apparatus module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/mouthhole"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/noslip",
+   "name": "MOD anti slip module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "passive",
+   "idle": 0.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/noslip"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/orebag",
+   "name": "MOD mining satchel storage module",
+   "desc": "Предоставляет удобное отделение для хранения шахтёрской сумки.",
+   "complexity": 1,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 1.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/orebag"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/pai",
+   "name": "MOD PAI module",
+   "desc": "Модуль для подключения ПИИ к панели управления МОДом.",
+   "complexity": 2,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/pai"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/paper_dispenser",
+   "name": "MOD paper dispenser module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 2.5,
+   "cooldown": 5.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/paper_dispenser"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/quick_carry",
+   "name": "MOD quick carry module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "passive",
+   "idle": 1.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/quick_carry",
+    "/obj/item/mod/module/constructor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/quick_carry/advanced",
+   "name": "MOD advanced quick carry module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "passive",
+   "idle": 1.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/quick_carry",
+    "/obj/item/mod/module/constructor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/rad_protection",
+   "name": "MOD radiation protection module",
+   "desc": "Модуль, использующий полимеры и отражающие экраны для защиты пользователя от ионизирующего излучения.",
+   "complexity": 2,
+   "kind": "passive",
+   "idle": 1.5,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/rad_protection"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/reagent_scanner",
+   "name": "MOD reagent scanner module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/reagent_scanner"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/reagent_scanner/advanced",
+   "name": "MOD advanced reagent scanner module",
+   "desc": "",
+   "complexity": 0,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": false,
+   "incompatible": [
+    "/obj/item/mod/module/reagent_scanner"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/springlock",
+   "name": "MOD springlock module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/springlock",
+    "/obj/item/mod/module/springlock/advanced"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/springlock/advanced",
+   "name": "MOD electronic exoskeleton module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/springlock",
+    "/obj/item/mod/module/springlock/advanced"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/stamp",
+   "name": "MOD stamper module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/stamp"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/stealth",
+   "name": "MOD prototype cloaking module",
+   "desc": "",
+   "complexity": 4,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 10.0,
+   "use": 50.0,
+   "cooldown": 5.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/stealth"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/storage",
+   "name": "MOD storage containment module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/storage"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/storage/extended",
+   "name": "Extended MOD storage module",
+   "desc": "",
+   "complexity": 5,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/storage"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/storage/extended/syndicate",
+   "name": "MOD Blood-red Extended storage module",
+   "desc": "Компактный расширенный модуль хранилища с лого Синдиката и модной кроваво-красной расцвекой.",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/storage"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/storage/syndicate",
+   "name": "MOD Blood-red storage module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "usable",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/storage"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/surgical_processor",
+   "name": "MOD surgical processor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 5.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/surgical_processor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/surgical_processor/preloaded",
+   "name": "MOD surgical processor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 5.0,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/surgical_processor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/t_ray",
+   "name": "MOD t-ray scan module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 2.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/t_ray"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/tether",
+   "name": "MOD emergency tether module",
+   "desc": "",
+   "complexity": 3,
+   "kind": "active",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 5.0,
+   "cooldown": 1.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/tether"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor",
+   "name": "MOD visor module",
+   "desc": "Дисплей, установленный в забрало костюма. Говорят, они также позволяют видеть то, что позади вас.",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/diaghud",
+   "name": "MOD diagnostic visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/medhud",
+   "name": "MOD medical visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/meson",
+   "name": "MOD meson visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/night",
+   "name": "MOD night visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/sechud",
+   "name": "MOD security visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/visor/thermal",
+   "name": "MOD thermal visor module",
+   "desc": "",
+   "complexity": 2,
+   "kind": "toggle",
+   "idle": 0.0,
+   "active": 1.5,
+   "use": 0.0,
+   "cooldown": 0.5,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/visor"
+   ]
+  },
+  {
+   "type": "/obj/item/mod/module/welding",
+   "name": "MOD welding protection module",
+   "desc": "",
+   "complexity": 1,
+   "kind": "passive",
+   "idle": 0.0,
+   "active": 0.0,
+   "use": 0.0,
+   "cooldown": 0.0,
+   "removable": true,
+   "incompatible": [
+    "/obj/item/mod/module/welding"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "step": "start",
+   "wants": "core",
+   "label": "MOD core"
+  },
+  {
+   "step": "core",
+   "wants": "screwdriver",
+   "label": "отвёртка: закрутить ядро"
+  },
+  {
+   "step": "screwed_core",
+   "wants": "helmet",
+   "label": "шлем"
+  },
+  {
+   "step": "helmet",
+   "wants": "chestplate",
+   "label": "нагрудник"
+  },
+  {
+   "step": "chestplate",
+   "wants": "gauntlets",
+   "label": "перчатки"
+  },
+  {
+   "step": "gauntlets",
+   "wants": "boots",
+   "label": "ботинки"
+  },
+  {
+   "step": "boots",
+   "wants": "wrench",
+   "label": "гаечный ключ: закрепить сборку"
+  },
+  {
+   "step": "wrenched_assembly",
+   "wants": "screwdriver",
+   "label": "отвёртка: закрутить сборку"
+  },
+  {
+   "step": "screwed_assembly",
+   "wants": "armor",
+   "label": "внешняя броня (пластины)"
+  }
+ ],
+ "rules": {
+  "stepTime": 0.9,
+  "complexityMax": 18,
+  "cellDrain": 5.0
+ }
+}

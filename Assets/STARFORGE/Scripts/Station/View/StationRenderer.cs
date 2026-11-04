@@ -766,7 +766,7 @@ namespace Starforge
             RefreshAtmosFx();
             RefreshHandLights();
             RefreshVents();
-            if (breachViews.Count != sim.Breaches.Count) RebuildBreaches();
+            if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
             if (sim.PowerDirty || lightTimer <= 0f)
@@ -830,6 +830,7 @@ namespace Starforge
         {
             CrewMember p = sim.Player;
             if (p == null) return false;
+            if (StationSim.ModOn(p, "t_ray") || StationSim.ModOn(p, "meson")) return true;   // MOD T-ray / meson visor
             ItemEntity h = p.HeldItem;
             if (h != null && (h.Def.type.StartsWith("/obj/item/t_scanner") || h.Def.type.StartsWith("/obj/item/stack/cable_coil") || h.Def.tool == "wirecutter" || h.Def.tool == "multitool"
                               || h.Def.tool == "wrench" || h.Def.tool == "analyzer")) return true;
@@ -882,10 +883,11 @@ namespace Starforge
                         Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(0.7f, 0.7f, 0.75f, Mathf.Clamp(a.CO2[i] / 120f, 0.15f, 0.6f)), OrderGas);
                     Vector2 wind;
                     float diff = sim.WindAt(new Int2(x, y), out wind);
-                    if (diff > 20f)
+                    // BM high_pressure_movements: the space_wind effect only above 100 kPa, alpha clamp(sqrt(diff) * 2, 10, 255)
+                    if (diff > 100f)
                     {
                         string d = wind.x > 0 ? "e" : wind.x < 0 ? "w" : wind.y > 0 ? "n" : "s";
-                        Put(ref n, SpriteLibrary.Frame("fx_space_wind_" + d, tm * 1.5f + i * 0.11f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(diff / 80f)), OrderGas + 1);
+                        Put(ref n, SpriteLibrary.Frame("fx_space_wind_" + d, tm * 1.5f + i * 0.11f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp(Mathf.Sqrt(diff) * 2f, 10f, 255f) / 255f), OrderGas + 1);
                     }
                 }
             for (int i = n; i < atmosViews.Count; i++) atmosViews[i].enabled = false;
@@ -965,7 +967,29 @@ namespace Starforge
             }
         }
 
-        /// <summary>Pipes as thick strokes from the tile centre to each node; layers 1 and 3 are offset like in BM.</summary>
+        static readonly int[] Cardinals = { 1, 2, 4, 8 };   // GLOB.cardinals: the order nodes are numbered in
+        static int Reverse(int d) { return d == 1 ? 2 : d == 2 ? 1 : d == 4 ? 8 : 4; }
+
+        /// <summary>BM atmosinit: the node in direction d has a partner — a pipe on the neighbouring tile pointing back on the same
+        /// piping layer (layer adaptors join every layer), or an atmospherics device there on that layer.</summary>
+        bool NodeConnected(int x, int y, PipeSeg p, int d)
+        {
+            Int2 v = StationSim.DirVec(d);
+            Int2 n = new Int2(x + v.x, y + v.y);
+            if (n.x < 0 || n.y < 0 || n.x >= map.Width || n.y >= map.Height) return false;
+            List<PipeSeg> l = sim.PipesAt(n);
+            if (l != null)
+                foreach (PipeSeg q in l)
+                    if ((q.Dirs & Reverse(d)) != 0 && (q.Layer == p.Layer || q.Kind == "layer" || p.Kind == "layer")) return true;
+            Machine m = sim.MachineAt(n);
+            return m != null && m.Info != null && m.Info.type != null && m.Info.type.StartsWith("/obj/machinery/atmospherics")
+                   && (m.Info.layer == 0 || m.Info.layer == p.Layer || p.Kind == "layer");
+        }
+
+        /// <summary>Pipes with BM's own sprites (icons/obj/atmospherics/pipes): a straight or bent pipe is pipe[n1][n2]-[layer]
+        /// in its direction with a cap on an open node; a manifold is its centre (shifted by the layer) plus a pipe-[layer] arm
+        /// toward each connected node; layer adaptors are manifoldlayer. Grey sprites tinted with the pipe colour; pipes under an
+        /// intact floor show only on bare plating or through a T-ray scanner.</summary>
         void RefreshPipes()
         {
             if (platingTile == null) return;
@@ -979,8 +1003,6 @@ namespace Starforge
             pipeVersion = sim.PipeVersion;
             pipeXray = xray;
             pipeCenter = c;
-            Sprite white = SpriteLibrary.Get("white");
-            float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
             float rx = cam.orthographicSize * cam.aspect + 8f, ry = cam.orthographicSize + 8f;
             int n = 0;
             for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
@@ -992,30 +1014,50 @@ namespace Starforge
                     foreach (PipeSeg p in l)
                     {
                         if (!bare && !xray && !p.Visible) continue;
-                        float off = (p.Layer - 2) * 5f / 32f;   // BM PIPING_LAYER_SHIFT
                         Color col = PipeTint(p);
                         col.a = bare || p.Visible ? 1f : 0.55f;
                         int order = bare || p.Visible ? OrderTurf + 1 : OrderItems + 2;
-                        Vector2 mid = new Vector2(x + 0.5f + off, y + 0.5f + off);
-                        for (int k = 0; k < 4; k++)
+                        int layer = Mathf.Clamp(p.Layer, 1, 3);
+                        int count = 0;
+                        foreach (int d in Cardinals) if ((p.Dirs & d) != 0) count++;
+                        bool he = p.Kind == "he";
+                        if (p.Kind == "layer")
                         {
-                            int d = k == 0 ? 1 : k == 1 ? 2 : k == 2 ? 4 : 8;
-                            if ((p.Dirs & d) == 0) continue;
-                            Int2 v = StationSim.DirVec(d);
-                            if (n >= pipeViews.Count) pipeViews.Add(NewSprite(root, "Pipe", Vector3.zero, OrderTurf + 1));
-                            SpriteRenderer s = pipeViews[n++];
-                            s.enabled = true;
-                            s.sprite = white;
-                            s.color = col;
-                            s.sortingOrder = order;
-                            s.transform.position = new Vector3(mid.x + v.x * 0.25f, mid.y + v.y * 0.25f, 0f);
-                            s.transform.rotation = Quaternion.identity;
-                            float thick = p.Kind == "he" ? 0.1f : 0.13f;
-                            s.transform.localScale = v.x != 0 ? new Vector3(0.56f * ppu, thick * ppu, 1f) : new Vector3(thick * ppu, 0.56f * ppu, 1f);
+                            PipeSprite(ref n, "pipe_manifold_manifoldlayer_" + ((p.Dirs & 3) != 0 ? 1 : 4), x, y, Vector2.zero, col, order);
+                        }
+                        else if (count <= 2)
+                        {
+                            int first = 0, second = 0;
+                            foreach (int d in Cardinals) if ((p.Dirs & d) != 0) { if (first == 0) first = d; else second = d; }
+                            bool n1 = first != 0 && NodeConnected(x, y, p, first), n2 = second != 0 && NodeConnected(x, y, p, second);
+                            int dmDir = p.Dirs == 3 ? 1 : p.Dirs == 12 ? 4 : p.Dirs;   // straight N-S / E-W, or the bend's own dir
+                            PipeSprite(ref n, "pipe_" + (he ? "he" : "simple") + "_pipe" + (n1 ? "1" : "0") + (n2 ? "1" : "0") + "-" + layer + "_" + dmDir, x, y, Vector2.zero, col, order);
+                        }
+                        else
+                        {
+                            string icon = he ? "hemanifold" : "manifold";
+                            Vector2 shift = new Vector2((layer - 2) * 5f / 32f, (layer - 2) * 5f / 32f);   // PIPING_LAYER_DOUBLE_SHIFT
+                            PipeSprite(ref n, count == 4 ? "pipe_" + icon + "_manifold4w_center_2" : "pipe_" + icon + "_manifold_center_" + (15 & ~p.Dirs), x, y, shift, col, order);
+                            foreach (int d in Cardinals)
+                                if ((p.Dirs & d) != 0 && NodeConnected(x, y, p, d))
+                                    PipeSprite(ref n, "pipe_" + icon + "_pipe-" + layer + "_" + d, x, y, Vector2.zero, col, order);
                         }
                     }
                 }
             for (int i = n; i < pipeViews.Count; i++) pipeViews[i].enabled = false;
+        }
+
+        void PipeSprite(ref int n, string name, int x, int y, Vector2 shift, Color col, int order)
+        {
+            if (n >= pipeViews.Count) pipeViews.Add(NewSprite(root, "Pipe", Vector3.zero, OrderTurf + 1));
+            SpriteRenderer s = pipeViews[n++];
+            s.enabled = true;
+            s.sprite = SpriteLibrary.Get(name);
+            s.color = col;
+            s.sortingOrder = order;
+            s.transform.position = new Vector3(x + 0.5f + shift.x, y + 0.5f + shift.y, 0f);
+            s.transform.rotation = Quaternion.identity;
+            s.transform.localScale = Vector3.one;
         }
 
         readonly List<SpriteRenderer> ventViews = new List<SpriteRenderer>();
@@ -1154,8 +1196,13 @@ namespace Starforge
             for (int i = n; i < doorLights.Count; i++) doorLights[i].enabled = false;
         }
 
+        int breachStamp;
+
+        int BreachHash() { int h = 17; foreach (int i in sim.Breaches) h = h * 31 + i; return h; }
+
         void RebuildBreaches()
         {
+            breachStamp = BreachHash();
             foreach (SpriteRenderer s in breachViews) if (s != null) Destroy(s.gameObject);
             breachViews.Clear();
             foreach (int i in sim.Breaches)

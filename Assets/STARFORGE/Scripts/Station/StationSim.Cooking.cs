@@ -21,6 +21,8 @@ namespace Starforge
         public string[] tools = new string[0];
         public ReagentAmount[] catalysts = new ReagentAmount[0];
         public int time;
+        [NonSerialized] public int yield = 1;      // result_amount (general crafting)
+        [NonSerialized] public bool craft;         // a /datum/crafting_recipe outside the kitchen: no dish, the result goes to the hand
     }
 
     /// <summary>A BM food mixture (food_mixtures.dm): reagents that turn into an item (flour + water = dough).</summary>
@@ -392,7 +394,7 @@ namespace Starforge
         {
             List<ItemEntity> near = Surroundings(c);
             if (RecipeMissing(r, near).Count > 0) return "Не хватает ингредиентов для «" + r.name + "».";
-            ItemDef rd = Content.Item(r.result);
+            ItemDef rd = Content.ItemLike(r.result);
             if (rd == null) return null;
             List<ItemEntity> parts = new List<ItemEntity>();
             foreach (RecipeItem req in r.items)
@@ -420,6 +422,17 @@ namespace Starforge
             }
             Vector2 at = c.Position;
             foreach (ItemEntity e in parts) if (e.Holder == null) { at = e.Pos; break; }
+            if (r.craft)
+            {
+                // BM construct_item: the parts are used up, the result (result_amount of a stack) goes to the free hand
+                foreach (ItemEntity e in parts) Destroy(e);
+                ItemEntity made = SpawnItem(rd, c.Position, false);
+                if (rd.stack > 0) made.Amount = Mathf.Max(1, r.yield);
+                else for (int k = 1; k < r.yield; k++) SpawnItem(rd, c.Position + new Vector2(0.15f * k, -0.2f), true);
+                Give(c, made);
+                Sfx("ratchet", c.Position);
+                return "Собрано: " + rd.name + (r.yield > 1 ? " ×" + r.yield : "") + ".";
+            }
             ItemEntity dish = SpawnItem(rd, at, true);
             MakeDish(dish, parts, used, 1f);
             foreach (ItemEntity e in parts) Destroy(e);

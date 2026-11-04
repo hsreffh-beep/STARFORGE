@@ -27,7 +27,8 @@ namespace Starforge
             if ((m.Center - Sim.Player.Position).magnitude > 2.6f) { openMachine = null; return; }
             Rect r = new Rect((W - 780) * 0.5f, 70, 780, Mathf.Min(H - 150, 600));
             DepartmentInfo dep = CrewCatalog.Department(string.IsNullOrEmpty(m.Dept) ? "science" : m.Dept);
-            theme.Panel(r, m.Name, dep.Color);
+            StationArea mArea = Sim.Map.AreaAt(m.X, m.Y);
+            theme.CyberPanel(r, m.Name, Color.Lerp(dep.Color, UITheme.NeonCyan, 0.55f), "NT-" + m.Id.ToString("X4") + " :: " + (mArea != null ? mArea.name.ToUpperInvariant() : "") + " :: " + Sim.TimeText);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openMachine = null; return; }
             Rect b = new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56);
@@ -235,7 +236,9 @@ namespace Starforge
             string[] tabs = { "Доступные", "Изученные", "Анализатор" };
             for (int i = 0; i < tabs.Length; i++)
                 if (GUI.Button(new Rect(b.x + i * 130, b.y + 26, 124, 26), tabs[i], machineTab == i ? theme.TabActive : theme.Tab)) machineTab = i;
-            Rect view = new Rect(b.x, b.y + 58, b.width, b.height - 58);
+            bool canUse = HasAccess(7) || HasAccess(29) || Sim.Player.Department == "science" || Sim.Player.Department == "robotics";
+            // the access note gets its own line under the list instead of sitting on its last row
+            Rect view = new Rect(b.x, b.y + 58, b.width, b.height - 58 - (canUse ? 0 : 24));
             if (machineTab == 2)
             {
                 ItemEntity h = Sim.Player.HeldItem;
@@ -248,7 +251,6 @@ namespace Starforge
             nodes.Sort((a, c) => a.cost.CompareTo(c.cost));
             machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, nodes.Count * 60));
             float y = 0;
-            bool canUse = HasAccess(7) || HasAccess(29) || Sim.Player.Department == "science" || Sim.Player.Department == "robotics";
             foreach (TechNode n in nodes)
             {
                 Rect row = new Rect(0, y, view.width - 22, 56);

@@ -349,14 +349,14 @@ namespace Starforge
             {
                 fab.Broken = false;
                 Near(fab);
-                foreach (string part in StationSim.Assemblies[0].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.5f, -0.6f));
+                foreach (string part in StationSim.BorgParts) sim.SpawnItem(part, fab.Center + new Vector2(0.5f, -0.6f));
                 game.UI.OpenMachine(fab);
                 yield return Wait(0.4f);
                 Click("Сборка");
                 yield return Wait(0.4f);
                 yield return Shot("07_assembly");
                 int borgs = sim.Crew.FindAll(c => c.IsSilicon).Count;
-                string err = sim.Assemble(StationSim.Assemblies[0], fab, sim.Player);
+                string err = sim.BuildBorgByHand(sim.Player, sim.FindBorgParts(null, fab.Center));
                 Log("cyborg assembly error=" + (err ?? "none") + " borgs " + borgs + "->" + sim.Crew.FindAll(c => c.IsSilicon).Count);
             }
             game.UI.CloseMachine();

@@ -187,12 +187,14 @@ namespace Starforge
             if (c.Worn.TryGetValue(e.Def.slot, out old) && old != null)
             {
                 c.Worn.Remove(e.Def.slot);
+                if (e.Def.slot == "back") OnBackOff(c, old);
                 old.Holder = null;
                 Give(c, old);
             }
             Unhold(c, e);
             c.Worn[e.Def.slot] = e;
             e.Holder = c;
+            if (e.Def.slot == "back") OnBackOn(c, e);
             return true;
         }
 
@@ -201,6 +203,7 @@ namespace Starforge
             ItemEntity e;
             if (!c.Worn.TryGetValue(slot, out e)) return;
             c.Worn.Remove(slot);
+            if (slot == "back") OnBackOff(c, e);
             e.Holder = null;
             Give(c, e);
         }

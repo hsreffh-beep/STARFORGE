@@ -232,6 +232,7 @@ namespace Starforge
             Elapsed += dt;
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);
+            TickMods(dt);
             antagCheck -= dt;
             if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }
             Clock += dt * ClockScale;

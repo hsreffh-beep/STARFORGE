@@ -132,11 +132,11 @@ namespace Starforge
             Camera cam = game.CameraRig.Cam;
             foreach (BrigCell cell in sim.BrigCells)
             {
-                string txt = cell.Prisoner != null ? cell.Name + " " + Clock(cell.Prisoner.BrigTimer) : cell.Name;
-                WorldLabel(cam, cell.Timer.Center + new Vector2(0f, 0.15f), txt, cell.Prisoner != null ? new Color(1f, 0.35f, 0.3f) : new Color(0.4f, 1f, 0.5f));
+                string txt = cell.Prisoner != null ? Clock(cell.Prisoner.BrigTimer) : cell.Name;
+                ScreenText(cam, SpriteCenter(sim, cell.Timer), txt, cell.Prisoner != null ? new Color(1f, 0.35f, 0.3f) : new Color(0.4f, 1f, 0.5f), 0.8f);
             }
             foreach (Machine m in sim.MachinesOf("status_display"))
-                WorldLabel(cam, m.Center + new Vector2(m.Info.dir == 4 ? 0.4f : m.Info.dir == 8 ? -0.4f : 0f, 0.55f), StatusText(m), new Color(0.45f, 0.9f, 1f));
+                ScreenText(cam, SpriteCenter(sim, m), StatusText(m), new Color(0.45f, 0.9f, 1f), 0.8f);
             CrewMember me = sim.Player;
             foreach (Machine m in sim.MachinesOf("meter"))
             {
@@ -145,6 +145,40 @@ namespace Starforge
                 GasMix g = l != null && l.Count > 0 ? sim.PipeNet(l[0].Net) : null;
                 if (g != null) WorldLabel(cam, m.Center + new Vector2(0f, 0.45f), g.Pressure.ToString("0") + " кПа", new Color(1f, 0.85f, 0.4f));
             }
+        }
+
+        /// <summary>Where a wall-mounted machine is actually drawn: its tile plus the BM pixel_x / pixel_y of the map object.</summary>
+        static Vector2 SpriteCenter(StationSim sim, Machine m)
+        {
+            Vector2 c = m.Center;
+            if (m.ObjIndex >= 0 && m.ObjIndex < sim.Map.File.objects.Length)
+            {
+                StationObject o = sim.Map.File.objects[m.ObjIndex];
+                c += new Vector2(o.px / 32f, o.py / 32f);
+            }
+            return c;
+        }
+
+        /// <summary>Text on a screen in the world (status displays, brig timers): centred on the screen, sized to the zoom so it
+        /// never spills past the screen's width (worldWidth tiles); hidden when too small to read.</summary>
+        GUIStyle screenStyle;
+
+        void ScreenText(Camera cam, Vector2 at, string text, Color color, float worldWidth)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            Vector3 sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y, 0f));
+            if (sp.x < 0 || sp.x > Screen.width || sp.y < 0 || sp.y > Screen.height) return;
+            float ppu = (cam.WorldToScreenPoint(new Vector3(at.x + 1f, at.y, 0f)).x - sp.x) / Scale;   // GUI pixels per tile
+            if (screenStyle == null) screenStyle = new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleCenter, richText = true, wordWrap = false, clipping = TextClipping.Clip };
+            GUIStyle st = screenStyle;
+            int size = Mathf.Clamp(Mathf.RoundToInt(ppu * 0.3f), 1, 16);
+            st.fontSize = size;
+            float w = st.CalcSize(new GUIContent(text)).x;
+            if (w > ppu * worldWidth) { size = Mathf.Max(1, Mathf.FloorToInt(size * ppu * worldWidth / w)); st.fontSize = size; }
+            if (size < 6) return;
+            Vector2 p = new Vector2(sp.x / Scale, (Screen.height - sp.y) / Scale);
+            float h = ppu * 0.4f;
+            GUI.Label(new Rect(p.x - ppu * worldWidth * 0.5f, p.y - h * 0.5f, ppu * worldWidth, h), UITheme.Colored(text, color), st);
         }
 
         void WorldLabel(Camera cam, Vector2 at, string text, Color color)

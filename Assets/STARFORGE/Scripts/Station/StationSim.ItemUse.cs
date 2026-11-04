@@ -189,6 +189,7 @@ namespace Starforge
         /// <summary>A light the item gives off (flashlights, PDA light, lit welders), with its radius in tiles.</summary>
         public static float ItemLight(ItemEntity e)
         {
+            if (e != null && e.Mod != null) return e.Mod.On("flashlight") ? 4f : 0f;   // MOD flashlight module
             if (e == null || !e.On) return 0f;
             string t = e.Def.type;
             if (t.StartsWith("/obj/item/flashlight")) return t.Contains("seclite") ? 4.5f : t.Contains("pen") ? 2f : 4f;
@@ -230,6 +231,7 @@ namespace Starforge
             s += LegsMissing(c) * 1.5f;
             if (c.Carrying != null) s += 1f;   // a body on your shoulders   // hopping on one leg, crawling on none
             s += SpeciesSlowdown(c);
+            s += ModSlowdown(c);
             s += DamageSlowdown(c);
             return Mathf.Clamp(s, -0.5f, 3.5f);
         }

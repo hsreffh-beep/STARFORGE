@@ -48,6 +48,7 @@ namespace Starforge
         public bool Rolled;         // jumpsuit rolled down
         public bool Bloody;         // clothes get blood on them
         public ItemEntity InItem;   // inside a toolbox, box, belt...
+        public ModSuitState Mod;    // MOD control units (BM /obj/item/mod/control)
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
@@ -325,7 +326,6 @@ namespace Starforge
                 if (IsSilicon || BodySprite == "mech_ripley") return true;
                 ItemEntity suit, head;
                 Worn.TryGetValue("suit", out suit);
-                if (suit != null && suit.Def.type.StartsWith("/obj/item/mod/control")) return true;
                 Worn.TryGetValue("head", out head);
                 return suit != null && suit.Def.pressureProof && head != null && head.Def.pressureProof;
             }

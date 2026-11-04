@@ -181,6 +181,7 @@ namespace Starforge
         public static readonly CraftRecipe[] WoodRecipes =
         {
             new CraftRecipe { Name = "Деревянная баррикада", Result = "barricade", Cost = 5, Yield = 1, Time = 3f },
+            new CraftRecipe { Name = "Гроб", Result = "coffin", Cost = 5, Yield = 1, Time = 1.5f },   // BM wood stack_recipe("coffin", 5, time = 15)
         };
 
         int barricadeSprite = -2;

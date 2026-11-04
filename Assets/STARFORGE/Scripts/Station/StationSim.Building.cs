@@ -200,6 +200,7 @@ namespace Starforge
         public string Craft(CrewMember c, ItemEntity sheet, CraftRecipe r, int times)
         {
             if (r.Result == "barricade") return BuildBarricade(c, sheet) ?? "Баррикада готова.";
+            if (r.Result == "coffin") { Machine made; return BuildCoffin(c, sheet, out made) ?? "Гроб сколочен."; }
             if (sheet == null || sheet.Holder != c) return "Листы должны быть в руке.";
             times = Mathf.Min(times, sheet.Amount / r.Cost);
             if (times <= 0) return "Не хватает листов: нужно " + r.Cost + ".";

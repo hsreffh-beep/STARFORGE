@@ -47,6 +47,8 @@ namespace Starforge
         public readonly float[] FireTemp_;       // hotspot temperature
         public readonly float[] PressureDiff;    // space wind: strongest outflow this cycle (kPa) and its direction
         public readonly byte[] PressureDir;      // 0 +x, 1 -x, 2 +y, 3 -y
+        public readonly int[] PressureCycle;     // the cycle that set PressureDiff: BM resets high_pressure_delta every cycle
+        public int Cycle { get { return cycle; } }
         readonly float[][] arch = new float[GasCount][];
         readonly float[] archT;
         readonly int[] archCycle, doneCycle;
@@ -68,7 +70,7 @@ namespace Starforge
             O2 = Gas[GO2]; N2 = Gas[GN2]; CO2 = Gas[GCO2]; Plasma = Gas[GPlasma]; N2O = Gas[GN2O]; H2O = Gas[GH2O]; Trit = Gas[GTrit];
             Temp = new float[n]; archT = new float[n];
             Fire = new float[n]; FireTemp_ = new float[n];
-            PressureDiff = new float[n]; PressureDir = new byte[n];
+            PressureDiff = new float[n]; PressureDir = new byte[n]; PressureCycle = new int[n];
             archCycle = new int[n]; doneCycle = new int[n]; lastShare = new float[n];
             blocked = new bool[n]; space = new bool[n]; active = new bool[n];
         }
@@ -285,8 +287,8 @@ namespace Starforge
                     if (space[j] && lastShare[i] > 0.01f) keep = true;
                     // Space wind: remember the strongest push out of each tile (consider_pressure_difference).
                     byte dir = (byte)(j == i + 1 ? 0 : j == i - 1 ? 1 : j == i + Width ? 2 : 3);
-                    if (diff > PressureDiff[i]) { PressureDiff[i] = diff; PressureDir[i] = dir; }
-                    else if (!space[j] && -diff > PressureDiff[j]) { PressureDiff[j] = -diff; PressureDir[j] = (byte)(dir ^ 1); }
+                    if (diff > PressureDiff[i]) { PressureDiff[i] = diff; PressureDir[i] = dir; PressureCycle[i] = cycle; }
+                    else if (!space[j] && -diff > 0f && (PressureCycle[j] != cycle || -diff > PressureDiff[j])) { PressureDiff[j] = -diff; PressureDir[j] = (byte)(dir ^ 1); PressureCycle[j] = cycle; }
                 }
                 doneCycle[i] = cycle;
                 if (React(i)) keep = true;
@@ -296,6 +298,14 @@ namespace Starforge
             activeList.Clear();
             foreach (int i in next) Activate(i);
             foreach (int i in hotspots) Activate(i);
+        }
+
+        /// <summary>The air pushing out of a tile right now (BM pressure_difference / pressure_direction): only what actually
+        /// flowed in the last cycle; a tile that went to sleep has no wind, whatever its neighbours hold.</summary>
+        public float FreshPressureDiff(int i, out int dir)
+        {
+            dir = PressureDir[i];
+            return cycle - PressureCycle[i] <= 1 && PressureCycle[i] > 0 ? PressureDiff[i] : 0f;
         }
 
         /// <summary>BM gas_mixture share(): returns the pressure difference that drives space wind.</summary>

@@ -38,7 +38,7 @@ namespace Starforge
         public static bool Magboots(CrewMember c)
         {
             ItemEntity f;
-            return c.IsSilicon || c.BodySprite != null || (c.Worn.TryGetValue("feet", out f) && f != null && f.Def.type.Contains("magboots"));
+            return c.IsSilicon || c.BodySprite != null || (c.Worn.TryGetValue("feet", out f) && f != null && f.Def.type.Contains("magboots")) || ModOn(c, "magboot");
         }
         public int CableVersion;
         bool netsDirty = true;

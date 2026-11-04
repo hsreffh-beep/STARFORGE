@@ -969,7 +969,7 @@ public static class StarforgeStationTools
 
             // The coffin: claimed as the lair, torpor while hurt, the rank spent on a power for 20 % of max blood.
             Machine bsCoffin = null;
-            foreach (Machine m in sim.Machines) if (StationSim.IsCoffin(m) && m.Occupant == null) { bsCoffin = m; break; }
+            foreach (Machine m in sim.Machines) if (StationSim.IsCoffin(m) && m.Occupant == null && sim.CoffinResident(m) == null) { bsCoffin = m; break; }   // bot bloodsuckers may hold the others
             bsV.Position = bsCoffin.Center + new Vector2(0f, -1f);
             if (!bsCoffin.Opened) sim.ToggleCloset(bsV, bsCoffin);
             float bsBefore = bsV.BloodVolume;
@@ -1135,6 +1135,134 @@ public static class StarforgeStationTools
             sim.Rejuvenate(fzC);
             fzC.Position = fzPos;
             fzC.Obj = fzObj;
+        }
+        // MODsuits (BM modules/mod): the MOD core from the crafting menu, the shell assembled step by step, the suit on the back,
+        // a cell and a module through the panel, deploy, activation sealing piece by piece 0.9 s apart, cell drain, shutdown
+        {
+            CrewMember mdC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !c.Cuffed);
+            Vector2 mdOld = mdC.Position;
+            Objective mdObj = mdC.Obj;
+            mdC.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            ItemEntity mdBag;
+            mdC.Worn.TryGetValue("back", out mdBag);
+            if (mdBag != null) sim.Unequip(mdC, "back");
+            for (int h = 0; h < mdC.Hands.Length; h++) if (mdC.Hands[h] != null) sim.Destroy(mdC.Hands[h]);
+            Vector2 mdAt = mdC.Position;
+            System.Func<string, int, ItemEntity> mdSpawn = (t, n) => { ItemEntity e = sim.SpawnItem(sim.Content.Item(t), mdAt, true); if (e != null && n > 1) e.Amount = n; return e; };
+
+            // the core: cable 5, rods 2, glass 1, a heart and a screwdriver within reach (recipes_misc.dm mod_core)
+            FoodRecipe mdCoreR = Crafting.Get("mod_core");
+            mdSpawn("/obj/item/stack/cable_coil", 10); mdSpawn("/obj/item/stack/rods", 2); mdSpawn("/obj/item/stack/sheet/glass", 1);
+            ItemEntity mdShriver = mdSpawn("/obj/item/screwdriver", 1);
+            int mdMissNoHeart = mdCoreR != null ? sim.RecipeMissing(mdCoreR, sim.Surroundings(mdC)).Count : -1;
+            mdSpawn("/obj/item/organ/heart", 1);
+            string mdCoreRes = mdCoreR != null ? sim.CraftFood(mdC, mdCoreR) : "no recipe";
+            ItemEntity mdCore = mdC.HeldItem;
+            Check(mdCoreR != null && mdCoreR.time == 70 && mdMissNoHeart == 1 && mdCore != null && mdCore.Def.type == "/obj/item/mod/construction/core" && mdShriver.Def != null && sim.Items.Contains(mdShriver),
+                  "the MOD core is crafted from 5 cable, 2 rods, glass and a heart with a screwdriver in 7 s; without the heart one thing is missing (" + mdCoreRes + ")");
+
+            // the shell: core → screwdriver → helmet, chestplate, gauntlets, boots → wrench → screwdriver → plating
+            ItemEntity mdShell = mdSpawn("/obj/item/mod/construction/shell", 1);
+            List<string> mdSteps = new List<string>();
+            System.Action<ItemEntity> mdUse = h => { sim.ModUse(mdC, h, mdShell); mdSteps.Add(StationSim.ShellStep(mdShell.Def)); };
+            string mdEarly = sim.ModUse(mdC, mdSpawn("/obj/item/mod/construction/helmet", 1), mdShell);
+            mdUse(mdCore);
+            mdUse(mdShriver);
+            foreach (string mdP in new[] { "helmet", "chestplate", "gauntlets", "boots" }) mdUse(mdSpawn("/obj/item/mod/construction/" + mdP, 1));
+            mdUse(mdSpawn("/obj/item/wrench", 1));
+            mdUse(mdShriver);
+            string mdBuilt = sim.ModUse(mdC, mdSpawn("/obj/item/mod/construction/armor/engineering", 1), mdShell);
+            ItemEntity mdSuit = sim.Items.Find(e => e.Mod != null && (e.Pos - mdAt).magnitude < 1f);
+            Check(StationSim.ShellStep(mdShell.Def) == "screwed_assembly" || !sim.Items.Contains(mdShell), "the shell is used up by the plating");
+            Check(mdEarly == "Нужно ядро MOD (MOD core)." && string.Join(",", mdSteps.ToArray()) == "core,screwed_core,helmet,chestplate,gauntlets,boots,wrenched_assembly,screwed_assembly"
+                  && mdSuit != null && mdSuit.Mod.Theme.id == "engineering" && mdSuit.Mod.Cell == null && mdSuit.Mod.Parts[0] != null && mdSuit.Mod.Parts[3] != null,
+                  "the MOD shell takes the core, a screwdriver, the four parts, a wrench and a screwdriver, each step its own sprite; the plating makes an engineering MODsuit without a cell (" + string.Join(",", mdSteps.ToArray()) + "; " + mdBuilt + ")");
+
+            if (mdSuit != null)
+            {
+                ModSuitState mdM = mdSuit.Mod;
+                sim.PickUp(mdC, mdSuit);
+                bool mdOn = sim.Equip(mdC, mdSuit) && StationSim.WornMod(mdC) == mdM;
+                string mdNoCell = sim.ModToggleActivate(mdC);
+                sim.ModUse(mdC, mdShriver, mdSuit);
+                bool mdOpen = mdM.Open;
+                ItemEntity mdCell = mdSpawn("/obj/item/stock_parts/cell/high", 1);
+                sim.ModUse(mdC, mdCell, mdSuit);
+                string mdMagRes = sim.ModUse(mdC, mdSpawn("/obj/item/mod/module/magboot", 1), mdSuit);
+                sim.ModUse(mdC, mdShriver, mdSuit);
+                sim.ModDeployAll(mdC);
+                ItemEntity mdHead, mdFeet;
+                mdC.Worn.TryGetValue("head", out mdHead);
+                mdC.Worn.TryGetValue("feet", out mdFeet);
+                Check(mdOn && mdNoCell.StartsWith("Сначала разверните") && mdOpen && !mdM.Open && mdM.Cell == mdCell && mdM.Cell.Charge == 10000f && mdM.Get("magboot") != null
+                      && mdHead == mdM.Parts[0] && mdFeet == mdM.Parts[3] && StationSim.ModSlowdown(mdC) > 0f,
+                      "worn on the back, the MOD takes a high cell (10000) and a magboot module through the screwdriver panel and deploys its four pieces (" + mdMagRes + ")");
+
+                string mdAct = sim.ModToggleActivate(mdC);
+                Tick(sim, 1.0f);
+                bool mdBootsFirst = mdM.Parts[3].Def.type.EndsWith("/sealed") && !mdM.Parts[0].Def.type.EndsWith("/sealed") && !mdM.Active;
+                Tick(sim, 4.0f);
+                bool mdSealed = mdM.Active && mdM.Parts[0].Def.type.EndsWith("/sealed") && mdC.Worn["back"].Def.type.EndsWith("/sealed");
+                ItemEntity mdSuitW;
+                mdC.Worn.TryGetValue("suit", out mdSuitW);
+                bool mdProof = mdSuitW != null && mdSuitW.Def.pressureProof && mdM.Parts[0].Def.pressureProof;
+                sim.ModToggleModule(mdC, mdM.Get("magboot"));
+                float mdC0 = mdM.Cell.Charge;
+                Tick(sim, 2.0f);
+                float mdDrain = (mdC0 - mdM.Cell.Charge) / 2f;
+                float mdWant = mdM.Theme.cellDrain + mdM.Get("magboot").Def.active;
+                foreach (ModModuleState mdX in mdM.Modules) if (mdX.Def.type != mdM.Get("magboot").Def.type) mdWant += mdX.Active ? mdX.Def.active : mdX.Def.idle;
+                Check(mdAct == "MODsuit запускается…" && mdBootsFirst && mdSealed && mdProof && StationSim.ModOn(mdC, "magboot") && Mathf.Abs(mdDrain - mdWant) < 0.6f,
+                      "activation seals boots first and the helmet last, 0.9 s a step; the sealed suit holds pressure, the magboots work and the cell drains " + mdDrain.ToString("0.##") + "/s (BM " + mdWant.ToString("0.##") + ")");
+
+                mdM.Cell.Charge = 0.01f;
+                Tick(sim, 0.3f);
+                bool mdDead = !mdM.Active && !mdM.Parts[0].Def.type.EndsWith("/sealed");
+                string mdOff = sim.TakeFromSlot(mdC, "back");
+                ItemEntity mdHead2;
+                mdC.Worn.TryGetValue("head", out mdHead2);
+                Check(mdDead && mdOff == null && StationSim.WornMod(mdC) == null && mdHead2 == null && !mdM.Deployed[0] && mdC.HeldItem == mdSuit,
+                      "an empty cell shuts the suit down; taking the MOD off the back retracts every piece (" + mdOff + ")");
+                if (mdC.HeldItem == mdSuit) sim.Destroy(mdSuit);
+            }
+            for (int h = 0; h < mdC.Hands.Length; h++) if (mdC.Hands[h] != null) sim.Destroy(mdC.Hands[h]);
+            if (mdBag != null) { sim.PickUp(mdC, mdBag); sim.Equip(mdC, mdBag); }
+            mdC.Position = mdOld;
+            mdC.Obj = mdObj;
+        }
+
+        // A coffin from planks (BM wood stack_recipe "coffin": 5 planks) — a bot bloodsucker with no coffin in reach makes its own lair
+        {
+            CrewMember cfC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));
+            Vector2 cfPos = cfC.Position;
+            Objective cfObj = cfC.Obj;
+            float cfSol = sim.SolTimer;
+            StationRect cfHome = sim.Map.File.thunderhome;
+            cfC.Position = new Vector2(cfHome.x + 3.5f, cfHome.y + 3.5f);
+            cfC.Obj = new Objective { Kind = ObjKind.Wait, Timer = 9999f };
+            sim.MakeBloodsucker(cfC);
+            ItemDef cfWood = sim.Content.ItemLike("/obj/item/stack/sheet/mineral/wood");
+            ItemEntity cfPlanks = sim.SpawnItem(cfWood, cfC.Position, true);
+            cfPlanks.Amount = 6;
+            sim.PickUp(cfC, cfPlanks);
+            cfC.SetFacing(new Vector2(0f, -1f));
+            int cfClosets = sim.MachinesOf("closet").Count;
+            Machine cfMade;
+            string cfRes = sim.BuildCoffin(cfC, cfPlanks, out cfMade);
+            bool cfBuilt = cfRes == null && cfMade != null && StationSim.IsCoffin(cfMade) && sim.MachinesOf("closet").Count == cfClosets + 1 && cfPlanks.Amount == 1 && cfMade.Opened;
+            cfC.Position = cfMade != null ? cfMade.Center + new Vector2(0f, 1f) : cfC.Position;
+            string cfIn = cfMade != null ? sim.PutPersonIn(cfC, cfC, cfMade) : "no coffin";
+            Check(cfBuilt && cfIn == null && StationSim.Vamp(cfC).Coffin == cfMade && cfC.InMachine == cfMade,
+                  "5 planks make a coffin (" + cfRes + "), the bloodsucker lies in it and claims it as the lair (" + cfIn + ")");
+            if (cfC.InMachine != null) sim.EjectOccupant(cfC.InMachine, false);
+            if (cfMade != null) sim.ReleaseCoffin(cfMade);
+            cfC.Antag = null;
+            cfC.NoCrit = false;
+            cfC.Profile.languages.Remove("vampiric");
+            sim.Rejuvenate(cfC);
+            cfC.Position = cfPos;
+            cfC.Obj = cfObj;
+            sim.SolTimer = cfSol;
         }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
@@ -1542,12 +1670,39 @@ public static class StarforgeStationTools
 
         // Robotics
         Machine fab = sim.MachinesOf("mechfab")[0];
+        // a cyborg by hand (BM robot_suit attackby): limbs in any order change the frame's sprite; the chest needs wire and a cell,
+        // the head two flashes, the MMI a brain and goes in last with the frame on the floor
+        {
+            Vector2 rbAt = fab.Center + new Vector2(0.4f, -0.5f);
+            System.Func<string, ItemEntity> rbSpawn = t => sim.SpawnItem(t, rbAt);
+            CrewMember rbC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+            ItemEntity rbSuit = rbSpawn(StationSim.RobotSuit), rbChest = rbSpawn("/obj/item/bodypart/chest/robot"), rbHead = rbSpawn("/obj/item/bodypart/head/robot");
+            ItemEntity rbMmi = rbSpawn("/obj/item/mmi");
+            string rbChestEarly = sim.ModUse(rbC, rbChest, rbSuit);
+            string rbHeadEarly = sim.ModUse(rbC, rbHead, rbSuit);
+            sim.ModUse(rbC, rbSpawn("/obj/item/bodypart/r_leg/robot"), rbSuit);
+            string rbState1 = rbSuit.Def.type;
+            sim.ModUse(rbC, rbSpawn("/obj/item/bodypart/l_arm/robot"), rbSuit);
+            string rbState2 = rbSuit.Def.type;
+            string rbMmiEarly = sim.ModUse(rbC, rbMmi, rbSuit);
+            ItemEntity rbCable = rbSpawn("/obj/item/stack/cable_coil");
+            rbCable.Amount = 5;
+            sim.ModUse(rbC, rbCable, rbChest);
+            sim.ModUse(rbC, rbSpawn("/obj/item/stock_parts/cell/high"), rbChest);
+            sim.ModUse(rbC, rbSpawn(StationSim.Flash), rbHead);
+            sim.ModUse(rbC, rbSpawn(StationSim.Flash), rbHead);
+            foreach (ItemEntity rbP in new[] { rbChest, rbHead, rbSpawn("/obj/item/bodypart/r_arm/robot"), rbSpawn("/obj/item/bodypart/l_leg/robot") }) sim.ModUse(rbC, rbP, rbSuit);
+            string rbEmptyMmi = sim.ModUse(rbC, rbMmi, rbSuit);
+            sim.ModUse(rbC, rbSpawn("/obj/item/organ/brain"), rbMmi);
+            int borgs = sim.Crew.FindAll(c => c.IsSilicon).Count;
+            string rbLive = sim.ModUse(rbC, rbMmi, rbSuit);
+            Check(rbChestEarly == "Сначала проложите в груди провод." && rbHeadEarly == "Сначала вставьте в голову две вспышки." && rbState1 == StationSim.RobotSuit + "/frame_16"
+                  && rbState2 == StationSim.RobotSuit + "/frame_17" && sim.Content.Item(rbState2) != null && rbMmiEarly.StartsWith("ММИ ставится последним") && rbCable.Amount == 4
+                  && rbEmptyMmi == "Пустой ММИ — сначала вставьте мозг." && rbLive == "Киборг ожил." && sim.Crew.FindAll(c => c.IsSilicon).Count == borgs + 1 && !sim.Items.Contains(rbSuit),
+                  "a cyborg is built by hand: limbs onto the endoskeleton in any order (sprite frame_16 → frame_17), the chest wired and powered, two flashes in the head, the brain into the MMI, the MMI last (" + rbLive + ")");
+        }
         foreach (string part in StationSim.Assemblies[0].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.4f, -0.5f));
-        int borgs = sim.Crew.FindAll(c => c.IsSilicon).Count;
-        string aerr = sim.Assemble(StationSim.Assemblies[0], fab, null);
-        Check(aerr == null && sim.Crew.FindAll(c => c.IsSilicon).Count == borgs + 1, "cyborg assembled from exofab parts (" + (aerr ?? "ok") + ")");
-        foreach (string part in StationSim.Assemblies[2].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.4f, -0.5f));
-        Check(sim.Assemble(StationSim.Assemblies[2], fab, null) == null && sim.Items.Exists(i => i.Def.kind == "mech"), "Ripley mech assembled");
+        Check(sim.Assemble(StationSim.Assemblies[0], fab, null) == null && sim.Items.Exists(i => i.Def.kind == "mech"), "Ripley mech assembled");
 
         // Security: a crime in front of an officer
         CrewMember officer = sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct && c.Job.id == "officer") ?? sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct);

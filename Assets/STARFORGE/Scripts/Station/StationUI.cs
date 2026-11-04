@@ -193,6 +193,7 @@ namespace Starforge
             if (!MinimalHud) DrawTopBar(sim);
             DrawInteQButton(sim);
             DrawVampButton(sim);
+            DrawModButton(sim);
             if (!MinimalHud) DrawRecipesButton(sim);
             DrawHotbar(sim);
             DrawChat(sim);
@@ -205,11 +206,12 @@ namespace Starforge
             if (craftItem != null) DrawCraft(sim);
             if (showOrders || cmdPendingGoTo >= 0) DrawOrders(sim);
             if (wheelTarget != null) DrawWheel();
-            if (openMachine != null) DrawMachine(openMachine);
+            if (openMachine != null) { theme.BeginCyber(); DrawMachine(openMachine); theme.EndCyber(); }
             if (sim.PlayerDemand != null) DrawDemand(sim);
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
             if (ShowVamp) DrawVamp(sim);
+            if (ShowMod) DrawMod(sim);
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
             DrawPaperwork(sim);

@@ -169,6 +169,18 @@ namespace Starforge
             UpdateAreaPower();
         }
 
+        /// <summary>A machine built during the shift (a coffin from planks): into the lists the map's machines live in.</summary>
+        void RegisterMachine(Machine m)
+        {
+            m.Id = Machines.Count + 1;
+            Machines.Add(m);
+            List<Machine> l;
+            if (!byClass.TryGetValue(m.Cls, out l)) { l = new List<Machine>(); byClass[m.Cls] = l; }
+            l.Add(m);
+            int key = m.X + m.Y * Map.Width;
+            if (!machineAt.ContainsKey(key)) machineAt[key] = m;
+        }
+
         static string DeptFromTag(string tag)
         {
             if (string.IsNullOrEmpty(tag)) return "";
@@ -366,10 +378,6 @@ namespace Starforge
 
         public static readonly Assembly[] Assemblies =
         {
-            new Assembly { Id = "cyborg", Name = "Киборг", Result = "cyborg", Parts = new[] { "/obj/item/robot_suit", "/obj/item/bodypart/chest/robot", "/obj/item/bodypart/head/robot",
-                "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/l_leg/robot", "/obj/item/bodypart/r_leg/robot", "/obj/item/stock_parts/cell", "/obj/item/mmi" } },
-            new Assembly { Id = "modsuit", Name = "MODsuit (скафандр)", Result = "modsuit", Parts = new[] { "/obj/item/mod/construction/shell", "/obj/item/mod/construction/helmet",
-                "/obj/item/mod/construction/chestplate", "/obj/item/mod/construction/gauntlets", "/obj/item/mod/construction/boots", "/obj/item/mod/construction/armor" } },
             new Assembly { Id = "ripley", Name = "АПЛУ «Рипли»", Result = "ripley", Parts = new[] { "/obj/item/mecha_parts/chassis/ripley", "/obj/item/mecha_parts/part/ripley_torso",
                 "/obj/item/mecha_parts/part/ripley_left_arm", "/obj/item/mecha_parts/part/ripley_right_arm", "/obj/item/mecha_parts/part/ripley_left_leg",
                 "/obj/item/mecha_parts/part/ripley_right_leg", "/obj/item/circuitboard/mecha/ripley/main", "/obj/item/circuitboard/mecha/ripley/peripherals" } },
@@ -398,13 +406,7 @@ namespace Starforge
             foreach (KeyValuePair<string, ItemEntity> kv in parts) if (kv.Value == null) return "Не хватает: " + PartName(kv.Key);
             Vector2 pos = at != null ? OutputPos(at) : who.Position;
             foreach (ItemEntity e in parts.Values) Destroy(e);
-            if (a.Result == "cyborg")
-            {
-                string module = Random01 < 0.4f ? "engineering" : (Random01 < 0.5f ? "medical" : "standard");
-                AddCyborg(pos, module);
-            }
-            else if (a.Result == "modsuit") SpawnItem(ModsuitDef(), pos, true);
-            else if (a.Result == "ripley") SpawnItem(MechDef(), pos, true).Charge = MechMax;
+            if (a.Result == "ripley") SpawnItem(MechDef(), pos, true).Charge = MechMax;
             if (who != null) who.Remember("собрал " + a.Name);
             return null;
         }
