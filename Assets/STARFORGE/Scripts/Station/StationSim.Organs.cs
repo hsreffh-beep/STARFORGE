@@ -28,6 +28,15 @@ namespace Starforge
         // ------------------------------------------------------------ names
 
         /// <summary>The name others see: a smashed face (or a full mask) hides it, the ID card can still tell it.</summary>
+        /// <summary>BM BODYTEMP_FROZEN_THRESHOLD: below 154 K the dead body is preserved and takes no more cold damage.</summary>
+        public const float FrozenThreshold = 154f;
+
+        public bool BodyFrozen(CrewMember c)
+        {
+            if (!Map.InBounds(c.Cell.x, c.Cell.y)) return false;
+            return Atmos.Temp[Map.Index(c.Cell.x, c.Cell.y)] < FrozenThreshold;
+        }
+
         public string VisibleName(CrewMember c)
         {
             if (c == null) return "";
@@ -74,7 +83,8 @@ namespace Starforge
             if (c.Dead)
             {
                 // Without a heartbeat the brain dies in about five minutes; past that no defibrillator helps.
-                if (!c.OrganMissing[Brain]) c.Organ[Brain] = Mathf.Min(100f, c.Organ[Brain] + dt / 3f);
+                // A body colder than 154 K is preserved (BM BODYTEMP_FROZEN_THRESHOLD, organ decay stops).
+                if (!c.OrganMissing[Brain] && !BodyFrozen(c)) c.Organ[Brain] = Mathf.Min(100f, c.Organ[Brain] + dt / 3f);
                 return;
             }
             if (c.OrganMissing[Brain] || c.Organ[Brain] >= 100f) { Die(c); return; }

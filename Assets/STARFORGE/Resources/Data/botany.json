@@ -3913,7 +3913,7 @@
    "reagents": [
     {
      "id": "/datum/reagent/pax/catnip",
-     "amount": 0.1
+     "amount": 0.2
     },
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
@@ -3921,7 +3921,7 @@
     },
     {
      "id": "/datum/reagent/toxin/teapowder",
-     "amount": 0.3
+     "amount": 0.1
     }
    ],
    "mutates": [

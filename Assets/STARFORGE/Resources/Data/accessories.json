@@ -406,6 +406,33 @@
    "front": ""
   },
   {
+   "id": "ears_kasari",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Kasari",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_kasari_f"
+  },
+  {
+   "id": "ears_big",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Kasari Big",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_big_f"
+  },
+  {
+   "id": "ears_mouse",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Mouse Alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_mouse_f"
+  },
+  {
    "id": "ears_two",
    "group": "ears",
    "groupName": "Уши",
@@ -568,15 +595,6 @@
    "front": "acc_ears_moth_f"
   },
   {
-   "id": "ears_mouse",
-   "group": "ears",
-   "groupName": "Уши",
-   "name": "Mouse",
-   "matrixed": false,
-   "behind": "",
-   "front": "acc_ears_mouse_f"
-  },
-  {
    "id": "ears_mouse_cool",
    "group": "ears",
    "groupName": "Уши",
@@ -656,6 +674,24 @@
    "matrixed": true,
    "behind": "",
    "front": "acc_ears_sabresune_f"
+  },
+  {
+   "id": "ears_sergal_alt",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Sergal alt",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_sergal_alt_f"
+  },
+  {
+   "id": "ears_sergal_alt_two",
+   "group": "ears",
+   "groupName": "Уши",
+   "name": "Sergal alt (Secondary)",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_ears_sergal_alt_two_f"
   },
   {
    "id": "ears_shadekin",
@@ -784,6 +820,78 @@
    "front": "acc_tails_bee_f"
   },
   {
+   "id": "tails_kathari",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Kathari",
+   "matrixed": true,
+   "behind": "acc_tails_kathari_b",
+   "front": "acc_tails_kathari_f"
+  },
+  {
+   "id": "tails_kathari_alt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Kathari alt",
+   "matrixed": true,
+   "behind": "acc_tails_kathari_alt_b",
+   "front": "acc_tails_kathari_alt_f"
+  },
+  {
+   "id": "tails_bigandfluffy",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Shadekin Big and Fluffy",
+   "matrixed": true,
+   "behind": "acc_tails_bigandfluffy_b",
+   "front": "acc_tails_bigandfluffy_f"
+  },
+  {
+   "id": "tails_default",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Large Shark",
+   "matrixed": true,
+   "behind": "acc_tails_default_b",
+   "front": "acc_tails_default_f"
+  },
+  {
+   "id": "tails_finless",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Large Shark (finless)",
+   "matrixed": true,
+   "behind": "acc_tails_finless_b",
+   "front": "acc_tails_finless_f"
+  },
+  {
+   "id": "tails_striped",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Large Shark (striped)",
+   "matrixed": true,
+   "behind": "acc_tails_striped_b",
+   "front": "acc_tails_striped_f"
+  },
+  {
+   "id": "tails_striped_finless",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Large Shark (striped, finless)",
+   "matrixed": true,
+   "behind": "acc_tails_striped_finless_b",
+   "front": "acc_tails_striped_finless_f"
+  },
+  {
+   "id": "tails_nightstalker_alt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Nightstalker (3 colors)",
+   "matrixed": true,
+   "behind": "acc_tails_nightstalker_alt_b",
+   "front": "acc_tails_nightstalker_alt_f"
+  },
+  {
    "id": "tails_carp",
    "group": "tails",
    "groupName": "Хвост",
@@ -802,6 +910,15 @@
    "front": "acc_tails_cat_f"
   },
   {
+   "id": "tails_catalt",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Cat, Alt",
+   "matrixed": true,
+   "behind": "acc_tails_catalt_b",
+   "front": "acc_tails_catalt_f"
+  },
+  {
    "id": "tails_catbig",
    "group": "tails",
    "groupName": "Хвост",
@@ -809,6 +926,15 @@
    "matrixed": true,
    "behind": "acc_tails_catbig_b",
    "front": "acc_tails_catbig_f"
+  },
+  {
+   "id": "tails_corvid",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Corvid",
+   "matrixed": true,
+   "behind": "acc_tails_corvid_b",
+   "front": "acc_tails_corvid_f"
   },
   {
    "id": "tails_cow",
@@ -1058,7 +1184,7 @@
    "group": "tails",
    "groupName": "Хвост",
    "name": "Demon spade",
-   "matrixed": false,
+   "matrixed": true,
    "behind": "acc_tails_spade_b",
    "front": "acc_tails_spade_f"
   },
@@ -1079,6 +1205,15 @@
    "matrixed": true,
    "behind": "acc_tails_squirrel_b",
    "front": "acc_tails_squirrel_f"
+  },
+  {
+   "id": "tails_straighttail",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Straight Tail",
+   "matrixed": true,
+   "behind": "acc_tails_straighttail_b",
+   "front": "acc_tails_straighttail_f"
   },
   {
    "id": "tails_succubus",
@@ -1279,6 +1414,15 @@
    "front": "acc_tails_blade_f"
   },
   {
+   "id": "tails_australianshepherd",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Australian shepherd",
+   "matrixed": true,
+   "behind": "acc_tails_australianshepherd_b",
+   "front": "acc_tails_australianshepherd_f"
+  },
+  {
    "id": "tails_fish_alt",
    "group": "tails",
    "groupName": "Хвост",
@@ -1315,6 +1459,15 @@
    "front": "acc_tails_fox_alt_f"
   },
   {
+   "id": "tails_foxsofttip",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Fox SoftTip",
+   "matrixed": true,
+   "behind": "acc_tails_foxsofttip_b",
+   "front": "acc_tails_foxsofttip_f"
+  },
+  {
    "id": "tails_shark_tipped",
    "group": "tails",
    "groupName": "Хвост",
@@ -1340,24 +1493,6 @@
    "matrixed": true,
    "behind": "acc_tails_chemlight_b",
    "front": "acc_tails_chemlight_f"
-  },
-  {
-   "id": "tails_corvid",
-   "group": "tails",
-   "groupName": "Хвост",
-   "name": "Corvid",
-   "matrixed": true,
-   "behind": "acc_tails_corvid_b",
-   "front": "acc_tails_corvid_f"
-  },
-  {
-   "id": "tails_demon_spade",
-   "group": "tails",
-   "groupName": "Хвост",
-   "name": "Demon Spade",
-   "matrixed": true,
-   "behind": "acc_tails_demon_spade_b",
-   "front": "acc_tails_demon_spade_f"
   },
   {
    "id": "tails_easterndragon",
@@ -1477,6 +1612,15 @@
    "front": "acc_tails_sting_f"
   },
   {
+   "id": "tails_alt_two",
+   "group": "tails",
+   "groupName": "Хвост",
+   "name": "Sergal alt (2 colors)",
+   "matrixed": true,
+   "behind": "acc_tails_alt_two_b",
+   "front": "acc_tails_alt_two_f"
+  },
+  {
    "id": "tails_shadekin",
    "group": "tails",
    "groupName": "Хвост",
@@ -1520,15 +1664,6 @@
    "matrixed": true,
    "behind": "acc_tails_shortpigeon_b",
    "front": "acc_tails_shortpigeon_f"
-  },
-  {
-   "id": "tails_straighttail",
-   "group": "tails",
-   "groupName": "Хвост",
-   "name": "Straight Tail",
-   "matrixed": true,
-   "behind": "acc_tails_straighttail_b",
-   "front": "acc_tails_straighttail_f"
   },
   {
    "id": "tails_swallow",
@@ -2161,6 +2296,15 @@
    "front": "acc_snouts_hzebra_f"
   },
   {
+   "id": "snouts_kathari",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Kathari",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_kathari_f"
+  },
+  {
    "id": "snouts_lcanid",
    "group": "snouts",
    "groupName": "Морда",
@@ -2456,6 +2600,15 @@
    "matrixed": true,
    "behind": "",
    "front": "acc_snouts_skulldog_f"
+  },
+  {
+   "id": "snouts_skulldog_long",
+   "group": "snouts",
+   "groupName": "Морда",
+   "name": "Skulldog Long",
+   "matrixed": true,
+   "behind": "",
+   "front": "acc_snouts_skulldog_long_f"
   },
   {
    "id": "snouts_skulldogalt2",
@@ -2854,33 +3007,6 @@
    "front": "acc_horns_antler_f"
   },
   {
-   "id": "horns_highrisehorns",
-   "group": "horns",
-   "groupName": "Рога",
-   "name": "High-rise Horns",
-   "matrixed": false,
-   "behind": "",
-   "front": "acc_horns_highrisehorns_f"
-  },
-  {
-   "id": "horns_paintedpoints",
-   "group": "horns",
-   "groupName": "Рога",
-   "name": "Painted Points",
-   "matrixed": false,
-   "behind": "",
-   "front": "acc_horns_paintedpoints_f"
-  },
-  {
-   "id": "horns_whoshorns",
-   "group": "horns",
-   "groupName": "Рога",
-   "name": "Who's Horns?",
-   "matrixed": false,
-   "behind": "",
-   "front": "acc_horns_whoshorns_f"
-  },
-  {
    "id": "horns_broadcurls",
    "group": "horns",
    "groupName": "Рога",
@@ -2920,7 +3046,7 @@
    "id": "horns_cow",
    "group": "horns",
    "groupName": "Рога",
-   "name": "Spiked horns",
+   "name": "Cow horns",
    "matrixed": false,
    "behind": "",
    "front": "acc_horns_cow_f"
@@ -2980,6 +3106,15 @@
    "front": "acc_horns_halo_f"
   },
   {
+   "id": "horns_highrisehorns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "High-rise Horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_highrisehorns_f"
+  },
+  {
    "id": "horns_hollowpoint",
    "group": "horns",
    "groupName": "Рога",
@@ -2996,6 +3131,15 @@
    "matrixed": false,
    "behind": "",
    "front": "acc_horns_hopefulhorns_f"
+  },
+  {
+   "id": "horns_paintedpoints",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Painted Points",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_paintedpoints_f"
   },
   {
    "id": "horns_ram",
@@ -3052,6 +3196,15 @@
    "front": "acc_horns_spidersspikes_f"
   },
   {
+   "id": "horns_spiked",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Spiked horns",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_spiked_f"
+  },
+  {
    "id": "horns_stag",
    "group": "horns",
    "groupName": "Рога",
@@ -3086,6 +3239,15 @@
    "matrixed": false,
    "behind": "",
    "front": "acc_horns_ticketrack_f"
+  },
+  {
+   "id": "horns_whoshorns",
+   "group": "horns",
+   "groupName": "Рога",
+   "name": "Who's Horns?",
+   "matrixed": false,
+   "behind": "",
+   "front": "acc_horns_whoshorns_f"
   },
   {
    "id": "frills_aquatic",

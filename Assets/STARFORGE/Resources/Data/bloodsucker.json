@@ -38,7 +38,6 @@
   "protectedJobs": [
    "Expeditor",
    "Prisoner",
-   "Shaft Miner",
    "NanoTrasen Representative",
    "Internal Affairs Agent",
    "Blueshield",
@@ -61,7 +60,7 @@
   {
    "id": "cloak",
    "name": "Cloak of Darkness",
-   "desc": "Blend into the shadows and become invisible to the untrained eye. Movement is slowed in brightly lit areas, and you cannot dissapear while mortals watch you.",
+   "desc": "Растворитесь в тени и станьте невидимым для неопытного глаза. В ярко освещенных местах движение замедляется, и вы не сможете исчезнуть на глазах у смертных.",
    "bloodcost": 10.0,
    "cooldown": 10.0,
    "range": 0,
@@ -81,7 +80,7 @@
   {
    "id": "feed",
    "name": "Feed",
-   "desc": "Draw the heartsblood of living victims in your grasp.  None/Passive:  Feed silently and unnoticed by your victim.  Aggressive:  Subdue your target quickly.",
+   "desc": "Высоси кровь жертв из своей хватки.  Никакой/Пассивный:  Питайтесь тихо и незаметно для своей жертвы.  Агрессивный:  Быстро высосите свою цель.",
    "bloodcost": 0.0,
    "cooldown": 3.0,
    "range": 0,
@@ -101,7 +100,7 @@
   {
    "id": "fortitude",
    "name": "Fortitude",
-   "desc": "Withstand egregious physical wounds and walk away from attacks that would stun, pierce, and dismember lesser beings. You cannot run while active.",
+   "desc": "Позволяет выдерживать тяжелейшие физические повреждения и оставаться на ногах после атак, которые оглушили бы, пронзили или разорвали на части более слабых существ. Пока активно, вы не можете бежать.",
    "bloodcost": 60.0,
    "cooldown": 20.0,
    "range": 0,
@@ -121,7 +120,7 @@
   {
    "id": "gohome",
    "name": "Vanishing Act",
-   "desc": "As dawn aproaches, disperse into mist and return directly to your Lair.  WARNING:  You will drop  ALL  of your possessions if observed by mortals.",
+   "desc": "С приближением рассвета, обращаетесь в туман и мгновенно возвращаетесь в своё логово.  ВНИМАНИЕ:  Если смертные вас увидят, вы уроните  ВСЕ  свои вещи.",
    "bloodcost": 100.0,
    "cooldown": 9999.9,
    "range": 0,
@@ -161,7 +160,7 @@
   {
    "id": "lunge",
    "name": "Predatory Lunge",
-   "desc": "Prepare the strenght to grapple your prey.",
+   "desc": "Приготовьтесь схватить свою жертву.",
    "bloodcost": 20.0,
    "cooldown": 7.0,
    "range": 0,
@@ -201,7 +200,7 @@
   {
    "id": "brawn",
    "name": "Brawn",
-   "desc": "Snap restraints with ease, or deal terrible damage with your bare hands.",
+   "desc": "С лёгкостью ломайте ограничители или наносите ужасающий урон голыми руками.",
    "bloodcost": 25.0,
    "cooldown": 18.0,
    "range": 1,
@@ -221,7 +220,7 @@
   {
    "id": "haste",
    "name": "Immortal Haste",
-   "desc": "Dash somewhere with supernatural speed. Those nearby may be knocked away, stunned, or left empty-handed.",
+   "desc": "Бросьтесь куда-нибудь со сверхъестественной скоростью. Те, кто находится поблизости, могут быть сбиты с ног, оглушены или остаться с пустыми руками.",
    "bloodcost": 14.0,
    "cooldown": 16.0,
    "range": 15,
@@ -241,7 +240,7 @@
   {
    "id": "mesmerize",
    "name": "Mesmerize",
-   "desc": "Dominate the mind of a mortal who can see your eyes.",
+   "desc": "Властвуйте над разумом смертного, который может видеть ваши глаза.",
    "bloodcost": 50.0,
    "cooldown": 45.0,
    "range": 2,
@@ -261,7 +260,7 @@
   {
    "id": "trespass",
    "name": "Trespass",
-   "desc": "Become mist and advance two tiles in one direction, ignoring all obstacles except for walls. Useful for skipping past doors and barricades.",
+   "desc": "Станьте туманом и продвиньтесь на две плитки в одном направлении, игнорируя все препятствия, кроме стен. Полезно для того, чтобы проскакивать мимо дверей и баррикад.",
    "bloodcost": 30.0,
    "cooldown": 18.0,
    "range": 99,
@@ -321,7 +320,7 @@
   {
    "id": "vassal/recuperate",
    "name": "Sanguine Recuperation",
-   "desc": "Slowly heal brute damage while active. This process is exhausting, and requires some of your tainted blood.",
+   "desc": "Медленно залечивайте физический урон, пока способность активирована. Этот процесс утомителен и требует немного крови вашего хозяина.",
    "bloodcost": 15.0,
    "cooldown": 20.0,
    "range": 0,
@@ -341,7 +340,7 @@
   {
    "id": "veil",
    "name": "Veil of Many Faces",
-   "desc": "Disguise yourself in the illusion of another identity.",
+   "desc": "Замаскируйтесь под иллюзию другой личности.",
    "bloodcost": 35.0,
    "cooldown": 15.0,
    "range": 0,

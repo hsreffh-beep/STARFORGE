@@ -1114,6 +1114,28 @@ public static class StarforgeStationTools
             sim.SolTimer = bsSol;
             sim.ArmedPower = null;
         }
+        // Frozen bodies (BM #3552, BODYTEMP_FROZEN_THRESHOLD 154 K): no brain decay and no cold damage while frozen
+        {
+            CrewMember fzC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && !sim.IsSecurity(c));
+            Vector2 fzPos = fzC.Position;
+            Objective fzObj = fzC.Obj;
+            StationRect fzHome = sim.Map.File.thunderhome;
+            fzC.Position = new Vector2(fzHome.x + 2.5f, fzHome.y + 2.5f);
+            sim.Kill(fzC);
+            int fzI = sim.Map.Index(fzC.Cell.x, fzC.Cell.y);
+            float fzTemp = sim.Atmos.Temp[fzI];
+            float fzBrain0 = fzC.Organ[StationSim.Brain], fzBurn0 = fzC.Burn;
+            for (int i = 0; i < 30; i++) { sim.Atmos.Temp[fzI] = 100f; sim.Tick(0.1f); }
+            float fzBrainCold = fzC.Organ[StationSim.Brain], fzBurnCold = fzC.Burn;
+            for (int i = 0; i < 30; i++) { sim.Atmos.Temp[fzI] = 293f; sim.Tick(0.1f); }
+            float fzBrainWarm = fzC.Organ[StationSim.Brain];
+            sim.Atmos.Temp[fzI] = fzTemp;
+            Check(fzBrainCold == fzBrain0 && fzBurnCold == fzBurn0 && fzBrainWarm > fzBrainCold,
+                  "a corpse at 100 K keeps its brain (" + fzBrain0.ToString("0.0") + " → " + fzBrainCold.ToString("0.0") + ") and takes no cold burns; at 293 K it decays (" + fzBrainWarm.ToString("0.0") + ")");
+            sim.Rejuvenate(fzC);
+            fzC.Position = fzPos;
+            fzC.Obj = fzObj;
+        }
         // Surgery (BM /datum/surgery, surgery_step initiate/get_chance, surgery/get_propability_multiplier, heal/success)
         {
             SurgeryDef suTend = Surgeries.Get("healing/brute/basic");

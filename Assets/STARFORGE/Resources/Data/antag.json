@@ -43,6 +43,16 @@
    ]
   },
   {
+   "id": "captain_panties",
+   "name": "ношенные трусы Капитана",
+   "item": "/obj/item/clothing/underwear/briefs",
+   "alt": [],
+   "difficulty": 10.0,
+   "exclude": [
+    "Captain"
+   ]
+  },
+  {
    "id": "documents",
    "name": "Секретные Документы",
    "item": "/obj/item/documents",
@@ -77,7 +87,7 @@
     "/obj/item/gun/ballistic/revolver/mws",
     "/obj/item/choice_beacon/hosgun",
     "/obj/item/gun/ballistic/automatic/pistol/g22",
-    "/obj/item/gun/ballistic/shotgun/rsh12"
+    "/obj/item/gun/ballistic/shotgun/automatic/rsh12"
    ],
    "difficulty": 8.0,
    "exclude": [
@@ -310,8 +320,48 @@
   {
    "id": "buckshot23",
    "name": "KS-23 buckshot box",
-   "desc": "8 buckshots.",
+   "desc": "8 картечных зарядов.",
    "item": "/obj/item/ammo_box/buckshot23",
+   "cost": 1,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "enforcer_laser",
+   "name": "Enforcer laser drum",
+   "desc": "Барабан на Энфорсер с лазерными патронами",
+   "item": "/obj/item/ammo_box/magazine/e45/e45_drum/laser",
+   "cost": 2,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "enforcer_letal",
+   "name": "Enforcer letal drum",
+   "desc": "Барабан на Энфорсер с летальными патронами",
+   "item": "/obj/item/ammo_box/magazine/e45/e45_drum/lethal",
+   "cost": 3,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "enforcer_rubber",
+   "name": "Enforcer rubber drum",
+   "desc": "Барабан на Энфорсер с резиновыми патронами",
+   "item": "/obj/item/ammo_box/magazine/e45/e45_drum",
+   "cost": 1,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "enforcer_taser",
+   "name": "Enforcer taser drum",
+   "desc": "Барабан на Энфорсер с тазерными патронами",
+   "item": "/obj/item/ammo_box/magazine/e45/e45_drum/taser",
    "cost": 2,
    "category": "Боеприпасы",
    "roles": [],
@@ -320,7 +370,7 @@
   {
    "id": "pistol",
    "name": "10mm Handgun Magazine",
-   "desc": "",
+   "desc": "Дополнительный магазин на 8 патронов 10mm для пистолета Стечкин. Патроны дешёвые как грязь, но вдвое слабее .357.",
    "item": "/obj/item/ammo_box/magazine/m10mm",
    "cost": 1,
    "category": "Боеприпасы",
@@ -330,7 +380,7 @@
   {
    "id": "box",
    "name": "Ammo Box - 10mm",
-   "desc": "An additional box of 10mm ammo. The box has 20 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка патронов 10mm. В коробке 20 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/c10mm",
    "cost": 1,
    "category": "Боеприпасы",
@@ -340,7 +390,7 @@
   {
    "id": "pistolap",
    "name": "10mm Armour Piercing Magazine",
-   "desc": "",
+   "desc": "Дополнительный магазин на 8 бронебойных патронов 10mm для пистолета Стечкин. Хуже ранят, зато пробивают защиту.",
    "item": "/obj/item/ammo_box/magazine/m10mm/ap",
    "cost": 2,
    "category": "Боеприпасы",
@@ -350,7 +400,7 @@
   {
    "id": "box",
    "name": "Ammo Box - 10mm Armour Piercing",
-   "desc": "An additional box of 10mm Armour Piercing ammo. The box has 20 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка бронебойных патронов 10mm. В коробке 20 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/c10mm/ap",
    "cost": 2,
    "category": "Боеприпасы",
@@ -360,7 +410,7 @@
   {
    "id": "pistolaps",
    "name": "Ammo Box - 9mm",
-   "desc": "An additional box of 9mm ammo. The box has 30 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка патронов 9mm. В коробке 30 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/c9mm",
    "cost": 2,
    "category": "Боеприпасы",
@@ -370,7 +420,7 @@
   {
    "id": "pistolfire",
    "name": "10mm Incendiary Magazine",
-   "desc": "",
+   "desc": "Дополнительный магазин на 8 зажигательных патронов 10mm для пистолета Стечкин. Урон небольшой, зато поджигают цель.",
    "item": "/obj/item/ammo_box/magazine/m10mm/fire",
    "cost": 2,
    "category": "Боеприпасы",
@@ -380,7 +430,7 @@
   {
    "id": "box",
    "name": "Ammo Box - 10mm Incendiary",
-   "desc": "An additional box of 10mm Incendiary ammo. The box has 20 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка зажигательных патронов 10mm. В коробке 20 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/magazine/m10mm/fire",
    "cost": 2,
    "category": "Боеприпасы",
@@ -390,7 +440,7 @@
   {
    "id": "pistolhp",
    "name": "10mm Hollow Point Magazine",
-   "desc": "",
+   "desc": "Дополнительный магазин на 8 экспансивных патронов 10mm для пистолета Стечкин. Наносят больше урона, но бесполезны против брони.",
    "item": "/obj/item/ammo_box/magazine/m10mm/hp",
    "cost": 3,
    "category": "Боеприпасы",
@@ -400,7 +450,7 @@
   {
    "id": "box",
    "name": "Ammo Box - 10mm Hollow Point",
-   "desc": "An additional box of 10mm Hollow Point ammo. The box has 20 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка экспансивных патронов 10mm. В коробке 20 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/c10mm/hp",
    "cost": 3,
    "category": "Боеприпасы",
@@ -410,9 +460,9 @@
   {
    "id": "box",
    "name": "Ammo Box - 10mm Soporific",
-   "desc": "An additional box of 10mm Soporific ammo. The box has 20 cases inside, does not come with a magazine.",
+   "desc": "Дополнительная коробка усыпляющих патронов 10mm. В коробке 20 штук, магазин не прилагается.",
    "item": "/obj/item/ammo_box/c10mm/soporific",
-   "cost": 2,
+   "cost": 1,
    "category": "Боеприпасы",
    "roles": [],
    "stock": -1
@@ -450,7 +500,7 @@
   {
    "id": "rubbershot23",
    "name": "KS-23 rubbershot box",
-   "desc": "8 rubber shots.",
+   "desc": "8 резиновых зарядов.",
    "item": "/obj/item/ammo_box/rubbershot23",
    "cost": 1,
    "category": "Боеприпасы",
@@ -460,9 +510,9 @@
   {
    "id": "slug23",
    "name": "KS-23 slug box",
-   "desc": "8 lead slugs.",
+   "desc": "8 свинцовых пуль.",
    "item": "/obj/item/ammo_box/slug23",
-   "cost": 4,
+   "cost": 2,
    "category": "Боеприпасы",
    "roles": [],
    "stock": -1
@@ -470,9 +520,9 @@
   {
    "id": "slug_rubber23",
    "name": "KS-23 rubber slug box",
-   "desc": "8 rubber slugs.",
+   "desc": "8 резиновых пуль.",
    "item": "/obj/item/ammo_box/slug_rubber23",
-   "cost": 2,
+   "cost": 1,
    "category": "Боеприпасы",
    "roles": [],
    "stock": -1
@@ -480,10 +530,60 @@
   {
    "id": "toydarts",
    "name": "Box of Riot Darts",
-   "desc": "A box of 40 Donksoft riot darts, for reloading any compatible foam dart magazine. Don't forget to share!",
+   "desc": "Коробка из 40 бунтовых дротиков Donksoft для перезарядки совместимых магазинов. Не забудьте поделиться!",
    "item": "/obj/item/ammo_box/foambox/riot",
    "cost": 2,
    "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "wt550",
+   "name": "WT-550 Ammo",
+   "desc": "Стандартный магазин на 32 патрона для полуавтоматического пистолета WT-550 SMG",
+   "item": "/obj/item/ammo_box/magazine/wt550m9",
+   "cost": 1,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "ap",
+   "name": "WT-550 Ammo (Armour Piercing 4.6x30mm)",
+   "desc": "Стандартный магазин бронебойных на 32 патрона для полуавтоматического пистолета WT-550 SMG",
+   "item": "/obj/item/ammo_box/magazine/wt550m9/wtap",
+   "cost": 3,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "inced",
+   "name": "WT-550 Ammo (Incendiary 4.6x30mm)",
+   "desc": "Стандартный магазин зажигательных на 32 патрона для полуавтоматического пистолета WT-550 SMG",
+   "item": "/obj/item/ammo_box/magazine/wt550m9/wtic",
+   "cost": 2,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "rubber",
+   "name": "WT-550 Ammo (Rubber bullets 4.6x30mm)",
+   "desc": "Стандартный магазин резиновых на 32 патрона для полуавтоматического пистолета WT-550 SMG",
+   "item": "/obj/item/ammo_box/magazine/wt550m9/wtrubber",
+   "cost": 1,
+   "category": "Боеприпасы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "balloon",
+   "name": "Syndicate Balloon",
+   "desc": "",
+   "item": "/obj/item/toy/syndicateballoon",
+   "cost": 20,
+   "category": "Особое",
    "roles": [],
    "stock": -1
   },
@@ -510,7 +610,7 @@
   {
    "id": "inteqcigs",
    "name": "InteQ Smokes",
-   "desc": "Strong flavor, dense smoke, infused with omnizine.",
+   "desc": "Крепкий вкус, густой дым, пропитано омнизином.",
    "item": "/obj/item/storage/fancy/cigarettes/cigpack_inteq",
    "cost": 2,
    "category": "Особое",
@@ -548,9 +648,19 @@
    "stock": -1
   },
   {
+   "id": "syndiecigs",
+   "name": "Syndicate Smokes",
+   "desc": "Strong flavor, dense smoke, infused with omnizine.",
+   "item": "/obj/item/storage/fancy/cigarettes/cigpack_syndicate",
+   "cost": 2,
+   "category": "Особое",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "toy_inteq",
    "name": "InteQ Operative Toy",
-   "desc": "Show them who is the boss.",
+   "desc": "Покажи им, кто тут главный.",
    "item": "/obj/item/toy/figure/inteq",
    "cost": 1,
    "category": "Особое",
@@ -590,9 +700,9 @@
   {
    "id": "inteq_drone",
    "name": "InteQ Drone Kit",
-   "desc": "Боевой дрон ИнтеКью за четыре Кредита. Шестнадцать кредитов будут скрываться в его личном Аплинке. В комплекте идёт Дрон, Инструкция и Ключ для связи с Дроном.",
+   "desc": "Боевой дрон ИнтеКью. Шестнадцать кредитов в его личном Аплинке. При активации предложит гостам заселиться в дрона с миндальной связью с вами.",
    "item": "/obj/item/storage/box/inteq_kit/inteq_drone",
-   "cost": 20,
+   "cost": 15,
    "category": "Наборы",
    "roles": [],
    "stock": -1
@@ -648,9 +758,29 @@
    "stock": -1
   },
   {
+   "id": "telecrystal",
+   "name": "1 Telecrystal",
+   "desc": "A telecrystal in its rawest and purest form; can be utilized on active uplinks to increase their telecrystal count.",
+   "item": "/obj/item/stack/telecrystal",
+   "cost": 1,
+   "category": "Наборы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "five",
+   "name": "5 Telecrystals",
+   "desc": "Five telecrystals in their rawest and purest form; can be utilized on active uplinks to increase their telecrystal count.",
+   "item": "/obj/item/stack/telecrystal/five",
+   "cost": 5,
+   "category": "Наборы",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq",
    "name": "5 Tele Credits",
-   "desc": "Five golden credits. Can be inserted into Uplink.",
+   "desc": "Пять золотых кредитов. Можно вставить в аплинк.",
    "item": "/obj/item/stack/telecrystal/inteq/five",
    "cost": 5,
    "category": "Наборы",
@@ -660,7 +790,7 @@
   {
    "id": "inteq",
    "name": "1 Tele Credit",
-   "desc": "Golden credit. Can be inserted into Uplink.",
+   "desc": "Золотой кредит. Можно вставить в аплинк.",
    "item": "/obj/item/stack/telecrystal/inteq",
    "cost": 1,
    "category": "Наборы",
@@ -668,9 +798,19 @@
    "stock": -1
   },
   {
+   "id": "twenty",
+   "name": "20 Telecrystals",
+   "desc": "Twenty telecrystals in their rawest and purest form; can be utilized on active uplinks to increase their telecrystal count.",
+   "item": "/obj/item/stack/telecrystal/twenty",
+   "cost": 20,
+   "category": "Наборы",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq",
    "name": "20 Tele Credits",
-   "desc": "Twenty golden credits. Can be inserted into Uplink.",
+   "desc": "Двадцать золотых кредитов. Можно вставить в аплинк.",
    "item": "/obj/item/stack/telecrystal/inteq/twenty",
    "cost": 20,
    "category": "Наборы",
@@ -680,9 +820,9 @@
   {
    "id": "aps_pistol",
    "name": "Stechkin Pistol",
-   "desc": "The original Russian version of a widely used Syndicate sidearm. Uses 9mm ammo. Has a threaded barrel for suppressors.",
+   "desc": "Оригинальная русская версия широко распространённого пистолета Syndicate. Калибр 9мм. Нарезной ствол под глушитель.",
    "item": "/obj/item/storage/box/syndie_kit/aps_pistol",
-   "cost": 7,
+   "cost": 5,
    "category": "Оружие",
    "roles": [],
    "stock": -1
@@ -690,7 +830,7 @@
   {
    "id": "death_lipstick",
    "name": "Kiss of Death",
-   "desc": "An incredibly potent tube of lipstick made from the venom of the dreaded Yellow Spotted Space Lizard, as deadly as it is chic. Try not to smear it!",
+   "desc": "Невероятно ядовитый тюбик помады, сделанный из яда ужасной Жёлтой Пятнистой Космической Ящерицы — смертельно и стильно. Постарайтесь не размазать!",
    "item": "/obj/item/lipstick/black/death",
    "cost": 12,
    "category": "Оружие",
@@ -740,7 +880,7 @@
   {
    "id": "kudzu_seeds",
    "name": "Pack of Kudzu Seeds",
-   "desc": "These seeds grow into a weed that grows incredibly fast.",
+   "desc": "Семена сорняка, который растёт с невероятной скоростью.",
    "item": "/obj/item/seeds/kudzu",
    "cost": 4,
    "category": "Оружие",
@@ -752,7 +892,7 @@
    "name": "Mauler Gauntlets",
    "desc": "",
    "item": "/obj/item/clothing/gloves/fingerless/pugilist/mauler",
-   "cost": 10,
+   "cost": 4,
    "category": "Оружие",
    "roles": [],
    "stock": -1
@@ -760,9 +900,19 @@
   {
    "id": "pistol",
    "name": "Makarov Pistol",
-   "desc": "",
+   "desc": "Элегантная коробка с маленьким, легко скрываемым пистолетом на патронах 10мм авто в магазинах на 8 патронов. Совместим с глушителями.",
    "item": "/obj/item/storage/box/syndie_kit/pistol",
-   "cost": 4,
+   "cost": 3,
+   "category": "Оружие",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "plasma_sword",
+   "name": "Plasma Sword",
+   "desc": "",
+   "item": "/obj/item/melee/transforming/plasmasword",
+   "cost": 8,
    "category": "Оружие",
    "roles": [],
    "stock": -1
@@ -782,17 +932,7 @@
    "name": "Power Fist",
    "desc": "",
    "item": "/obj/item/melee/powerfist",
-   "cost": 8,
-   "category": "Оружие",
-   "roles": [],
-   "stock": -1
-  },
-  {
-   "id": "sword",
-   "name": "Plasma Sword",
-   "desc": "",
-   "item": "/obj/item/melee/transforming/plasmasword",
-   "cost": 8,
+   "cost": 4,
    "category": "Оружие",
    "roles": [],
    "stock": -1
@@ -800,7 +940,7 @@
   {
    "id": "ammo_pouch",
    "name": "Ammo Pouch",
-   "desc": "A small yet large enough pouch that can fit in your pocket, and has room for three magazines.",
+   "desc": "Небольшой, но достаточно вместительный подсумок, влезающий в карман. Вмещает три магазина.",
    "item": "/obj/item/storage/bag/ammo",
    "cost": 1,
    "category": "Устройства",
@@ -810,7 +950,7 @@
   {
    "id": "arm",
    "name": "Additional Arm",
-   "desc": "An additional arm harvested from slaves captured by the Syndicate. Comes with an implanter.",
+   "desc": "Дополнительная рука, собранная с рабов, захваченных Syndicate. В комплекте с имплантером.",
    "item": "/obj/item/extra_arm",
    "cost": 8,
    "category": "Устройства",
@@ -830,7 +970,7 @@
   {
    "id": "bluespacerecharge",
    "name": "Bluespace Crystal Recharging Device",
-   "desc": "A small device intended for recharging Wall Walking boots. Using it will add six charges to them. Use ten bluespace crystals on this recharger to add three more charges to it. ",
+   "desc": "Небольшое устройство для подзарядки ботинок блюспейс-ходьбы. Добавляет шесть зарядов. Используйте десять блюспейс-кристаллов на заряднике, чтобы добавить ещё три заряда.",
    "item": "/obj/item/bluespacerecharge",
    "cost": 2,
    "category": "Устройства",
@@ -883,7 +1023,7 @@
   {
    "id": "damaged_module",
    "name": "Damaged AI Law Upload Module",
-   "desc": "This AI law upload module has been laying around our warehouse for god knows how long. We do not know why you would ever use this.",
+   "desc": "Этот модуль загрузки законов ИИ валялся на нашем складе хрен знает сколько. Мы понятия не имеем, зачем вам это.",
    "item": "/obj/item/ai_module/core/full/damaged",
    "cost": 5,
    "category": "Устройства",
@@ -913,7 +1053,7 @@
   {
    "id": "emagrecharge",
    "name": "Electromagnet Charging Device",
-   "desc": "A small device intended for recharging Cryptographic Sequencers. Using it will add five extra charges to the Cryptographic Sequencer.",
+   "desc": "Небольшое устройство для подзарядки криптографических секвенсоров. При использовании добавляет пять дополнительных зарядов.",
    "item": "/obj/item/emagrecharge",
    "cost": 2,
    "category": "Устройства",
@@ -941,6 +1081,16 @@
    "stock": -1
   },
   {
+   "id": "guerrillagloves",
+   "name": "Guerrilla Gloves",
+   "desc": "Крайне прочные боевые перчатки-хваталки, отличные для ближних захватов, с изоляционной подкладкой. Осторожно — не врежьтесь в стену!",
+   "item": "/obj/item/clothing/gloves/tackler/combat/insulated",
+   "cost": 2,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "hacked_module",
    "name": "Hacked AI Law Upload Module",
    "desc": "",
@@ -961,9 +1111,29 @@
    "stock": -1
   },
   {
+   "id": "medgun",
+   "name": "Medbeam Gun",
+   "desc": "",
+   "item": "/obj/item/gun/medbeam",
+   "cost": 15,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "medkit",
+   "name": "Сombat Medic Kit",
+   "desc": "",
+   "item": "/obj/item/storage/firstaid/tactical/nukeop",
+   "cost": 4,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq",
    "name": "Chest Rig",
-   "desc": "A robust seven-slot set of webbing that is capable of holding all manner of tactical equipment.",
+   "desc": "Крепкая разгрузка на семь слотов, способная вместить всевозможное тактическое снаряжение.",
    "item": "/obj/item/storage/belt/military/inteq",
    "cost": 1,
    "category": "Устройства",
@@ -973,7 +1143,7 @@
   {
    "id": "nutcracker",
    "name": "Nutcracker",
-   "desc": "An oversized version of what you'd initially expect here. Big enough to crush skulls.",
+   "desc": "Увеличенная версия того, что вы себе представили. Достаточно большой, чтобы давить черепа.",
    "item": "/obj/item/nutcracker",
    "cost": 1,
    "category": "Устройства",
@@ -983,7 +1153,7 @@
   {
    "id": "phantomthief",
    "name": "Adrenaline Mask",
-   "desc": "A cheap plastic mask fitted with an adrenaline autoinjector, which can be used by simply tensing your muscles",
+   "desc": "Дешёвая пластиковая маска со встроенным адреналиновым автоинъектором, который активируется простым напряжением мышц.",
    "item": "/obj/item/clothing/glasses/phantomthief/syndicate",
    "cost": 2,
    "category": "Устройства",
@@ -1041,6 +1211,16 @@
    "stock": -1
   },
   {
+   "id": "surgerybag",
+   "name": "Illegal Surgery Duffel Bag",
+   "desc": "",
+   "item": "/obj/item/storage/backpack/duffelbag/syndie/surgery",
+   "cost": 1,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq",
    "name": "Illegal Surgery Duffel Bag",
    "desc": "",
@@ -1051,9 +1231,19 @@
    "stock": -1
   },
   {
+   "id": "surgerybag_adv",
+   "name": "Advanced Illegal Surgery Duffel Bag",
+   "desc": "Краденая хирургическая сумка Syndicate с набором улучшенных хирургических инструментов в придачу.",
+   "item": "/obj/item/storage/backpack/duffelbag/syndie/surgery_adv",
+   "cost": 3,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq",
    "name": "Advanced Illegal Surgery Duffel Bag",
-   "desc": "A Syndicate stolen surgery duffel bag, with a set of upgraded surgery tools to boot.",
+   "desc": "Краденая хирургическая сумка Syndicate с набором улучшенных хирургических инструментов в придачу.",
    "item": "/obj/item/storage/backpack/duffelbag/syndie/inteq/surgery_adv",
    "cost": 3,
    "category": "Устройства",
@@ -1073,8 +1263,8 @@
   {
    "id": "syndicate_eyepatch",
    "name": "Mechanical Eyepatch",
-   "desc": "An eyepatch that connects itself to your eye socket, enhancing your shooting to an impossible degree, allowing your bullets to ricochet far more often than usual.",
-   "item": "/obj/item/clothing/glasses/eyepatch/syndicate",
+   "desc": "Повязка на глаз, подключающаяся к глазнице и невероятно улучшающая меткость — пули рикошетят гораздо чаще.",
+   "item": "/obj/item/clothing/glasses/syndicate_eyepatch",
    "cost": 4,
    "category": "Устройства",
    "roles": [],
@@ -1131,6 +1321,16 @@
    "stock": -1
   },
   {
+   "id": "traitor_dna_laser_eyes",
+   "name": "DNA injector (laser eyes)",
+   "desc": "Штамп, вводящий мутацию «Laser Eyes».",
+   "item": "/obj/item/dnainjector/lasereyesmut",
+   "cost": 16,
+   "category": "Устройства",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "bombcollar",
    "name": "Bomb collar",
    "desc": "Ошейник с бомбой. Больше нечего добавить. Сигналлер в комплект не входит.",
@@ -1154,7 +1354,7 @@
    "id": "detomatix",
    "name": "Detomatix PDA Cartridge",
    "desc": "",
-   "item": "/obj/item/cartridge/virus/syndicate",
+   "item": "/obj/item/cartridge/virus/detomatix",
    "cost": 5,
    "category": "Взрывчатка",
    "roles": [],
@@ -1165,6 +1365,36 @@
    "name": "EMP Grenades and Implanter Kit",
    "desc": "",
    "item": "/obj/item/storage/box/syndie_kit/emp",
+   "cost": 2,
+   "category": "Взрывчатка",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "megastingbang",
+   "name": "Megastingbang",
+   "desc": "Более сильная версия стингбанг, содержащая коллосальное количество резиновых шариков.",
+   "item": "/obj/item/grenade/stingbang/mega",
+   "cost": 5,
+   "category": "Взрывчатка",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "shredbang",
+   "name": "Shredbang",
+   "desc": "Граната, работающая по принципу stingbang, но имеющая летальные поражающие элементы",
+   "item": "/obj/item/grenade/stingbang/shred",
+   "cost": 8,
+   "category": "Взрывчатка",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "stingbang",
+   "name": "Stingbang",
+   "desc": "Почти безвредная граната с резиновыми шариками. Часть дополнительного снаряжения офицеров СБ",
+   "item": "/obj/item/grenade/stingbang",
    "cost": 2,
    "category": "Взрывчатка",
    "roles": [],
@@ -1201,6 +1431,16 @@
    "stock": -1
   },
   {
+   "id": "traitor_suicide_belt",
+   "name": "Suicide Bomber Belt",
+   "desc": "Пояс с зарядами, связанными на один общий таймер. После включения звучит громкая запись с пояса, затем идёт мощнейший взрыв.",
+   "item": "/obj/item/suicide_belt",
+   "cost": 10,
+   "category": "Взрывчатка",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "adrenal",
    "name": "Adrenal Implant",
    "desc": "",
@@ -1211,10 +1451,50 @@
    "stock": -1
   },
   {
+   "id": "arm_shied",
+   "name": "Corporate Arm Shield",
+   "desc": "A deployable riot shield to help deal with civil unrest.",
+   "item": "/obj/item/autosurgeon/syndicate/corp_arm_shied",
+   "cost": 3,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "arm_taser",
+   "name": "Arm-mounted Taser Implant",
+   "desc": "A variant of the arm cannon implant that fires electrodes and disabler shots. The cannon emerges from the subject's arm and remains inside when not in use.",
+   "item": "/obj/item/autosurgeon/syndicate/arm_taser",
+   "cost": 8,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "binocular_lenses",
+   "name": "Binocular Lenses",
+   "desc": "A pair of binocular lenses, that can be attached to the eyes.",
+   "item": "/obj/item/autosurgeon/syndicate/binocular_lenses",
+   "cost": 2,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "biomorphedheart",
    "name": "Biomorphed Heart",
    "desc": "Экспериментальный орган, что используется некоторыми отрядами супер-солдат в различных 'чёрных операциях'. Даёт усиленную регенерацию, и защиту от сердечного приступа.",
    "item": "/obj/item/autosurgeon/syndicate/inteq/biomorphedheart",
+   "cost": 5,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "biomorphedliver",
+   "name": "Biomorphed Liver",
+   "desc": "Экспериментальный орган, что используется некоторыми отрядами супер-солдат в различных 'чёрных операциях'. Даёт усиленное восстановление от токсинов и уменьшает изнурение.",
+   "item": "/obj/item/autosurgeon/syndicate/inteq/biomorphedliver",
    "cost": 5,
    "category": "Импланты",
    "roles": [],
@@ -1231,6 +1511,36 @@
    "stock": -1
   },
   {
+   "id": "chem_implant",
+   "name": "Corporate Chemical Implant",
+   "desc": "Химический имплант, работающий в зависимости от текущего уровня тревоги.",
+   "item": "/obj/item/autosurgeon/syndicate/corp_chem_implant",
+   "cost": 4,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "deathrattle",
+   "name": "Box of Deathrattle Implants",
+   "desc": "",
+   "item": "/obj/item/storage/box/syndie_kit/imp_deathrattle",
+   "cost": 4,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "fake_mindshield",
+   "name": "Fake Mindshield Implant",
+   "desc": "",
+   "item": "/obj/item/storage/box/syndie_kit/imp_fake_mindshield",
+   "cost": 2,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "freedom",
    "name": "Freedom Implant",
    "desc": "",
@@ -1241,9 +1551,19 @@
    "stock": -1
   },
   {
+   "id": "high_intensity_photon_projector",
+   "name": "Integrated High-Intensity Photon Projector",
+   "desc": "An integrated projector mounted onto a user's arm that is able to be used as a powerful flash.",
+   "item": "/obj/item/autosurgeon/syndicate/high_intensity_photon_projector",
+   "cost": 2,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "hijack",
    "name": "Hijack Implant",
-   "desc": "An implant that will let you hack into the APCs on station, allowing you to control them at will and the machinery within those rooms.",
+   "desc": "Имплант, позволяющий взламывать APC на станции, управлять ими и оборудованием в этих комнатах по своей воле.",
    "item": "/obj/item/implanter/hijack",
    "cost": 14,
    "category": "Импланты",
@@ -1251,9 +1571,29 @@
    "stock": -1
   },
   {
+   "id": "internal_health_analyzer",
+   "name": "Internal Health Analyzer",
+   "desc": "An advanced health analyzer implant, designed to directly interface with a host's body and relay scan information to the brain on command.",
+   "item": "/obj/item/autosurgeon/syndicate/scanner",
+   "cost": 1,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "nutriment_pump",
+   "name": "Extreme Nutriment Pump",
+   "desc": "This implant will synthesize and pump into your bloodstream a small amount of nutriment when you are hungry. This version of the pump also provides a proper water supply.",
+   "item": "/obj/item/autosurgeon/syndicate/nutriment_pump",
+   "cost": 2,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "revitilzer",
    "name": "Revitalizing Cortex Implant",
-   "desc": "This attachable to the torso cortex optimizes the body's processes in order to preserve the body. Provides overall basic mending. Comes with an autosurgeon.",
+   "desc": "Устанавливаемый на торс кортекс оптимизирует процессы организма для поддержания тела в рабочем состоянии. Обеспечивает базовое восстановление. Поставляется с автохирургом.",
    "item": "/obj/item/autosurgeon/syndicate/inteq/revitilzer",
    "cost": 8,
    "category": "Импланты",
@@ -1263,7 +1603,7 @@
   {
    "id": "reviver",
    "name": "Reviver Implant",
-   "desc": "This implant will attempt to revive and heal you if you lose consciousness. Comes with an autosurgeon.",
+   "desc": "Имплант попытается воскресить и подлатать вас, если потеряете сознание. Поставляется с автохирургом.",
    "item": "/obj/item/autosurgeon/syndicate/inteq/reviver",
    "cost": 5,
    "category": "Импланты",
@@ -1291,6 +1631,16 @@
    "stock": -1
   },
   {
+   "id": "thrusters",
+   "name": "Implantable Thrusters Set",
+   "desc": "An implantable set of thruster ports. They use the gas from environment or subject's internals for propulsion in zero-gravity areas. Unlike regular jetpacks, this device has no stabilization system.",
+   "item": "/obj/item/autosurgeon/syndicate/thrusters",
+   "cost": 3,
+   "category": "Импланты",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "uplink",
    "name": "Uplink Implant",
    "desc": "",
@@ -1303,7 +1653,7 @@
   {
    "id": "warp",
    "name": "Warp Implant",
-   "desc": "An implant injected into the body and later activated at the user's will. Allows the user to teleport to where they were 10 seconds ago. Has a 10 second cooldown.",
+   "desc": "Имплант, вводимый в тело и активируемый по желанию. Телепортирует туда, где вы были 10 секунд назад. Кулдаун 10 секунд.",
    "item": "/obj/item/storage/box/syndie_kit/imp_warp",
    "cost": 6,
    "category": "Импланты",
@@ -1315,7 +1665,7 @@
    "name": "KS-23 shotgun",
    "desc": "War crimes are fun!",
    "item": "/obj/item/gun/ballistic/shotgun/KS23",
-   "cost": 14,
+   "cost": 9,
    "category": "InteQ",
    "roles": [],
    "stock": -1
@@ -1323,9 +1673,9 @@
   {
    "id": "KS23_designdisk",
    "name": "KS-23 Design Disk",
-   "desc": "War crimes are fun!",
+   "desc": "Военные преступления — это весело!",
    "item": "/obj/item/disk/design_disk/adv/ammo/ks23",
-   "cost": 6,
+   "cost": 4,
    "category": "InteQ",
    "roles": [],
    "stock": -1
@@ -1341,11 +1691,21 @@
    "stock": -1
   },
   {
+   "id": "aps_pistol_designdisk",
+   "name": "Stechkin Design Disk",
+   "desc": "Чертежи магазинов 9мм: обычные, бронебойные и зажигательные. Для АПС и прочих старых добрых русских решений.",
+   "item": "/obj/item/disk/design_disk/adv/ammo/stechkin",
+   "cost": 2,
+   "category": "InteQ",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "canceller",
    "name": "Canceller",
    "desc": "Старый пистолет для не летальных задержаний использовавшийся спецслужбами Солнечной федерации. Вместо батареи был поставлен РИТЭГ, благодаря чему заряд постепенно восполняется, а рукам становится тепло в этом холодном ко",
    "item": "/obj/item/gun/energy/laser/canceller",
-   "cost": 6,
+   "cost": 5,
    "category": "InteQ",
    "roles": [],
    "stock": -1
@@ -1355,7 +1715,7 @@
    "name": "InteQ Starter Pack",
    "desc": "Полная одежды и брони, коробка, являющаяся брендом ЧВК InteQ. Убийственный дрип.",
    "item": "/obj/item/storage/box/inteq_box/inteq_clothes",
-   "cost": 4,
+   "cost": 3,
    "category": "InteQ",
    "roles": [],
    "stock": -1
@@ -1366,6 +1726,16 @@
    "desc": "",
    "item": "/obj/item/inteq_sledgehammer",
    "cost": 10,
+   "category": "InteQ",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "pistol_designdisk",
+   "name": "Makarov Design Disk",
+   "desc": "Чертежи магазинов 10мм: обычные, бронебойные, экспансивные и зажигательные.",
+   "item": "/obj/item/disk/design_disk/adv/ammo/makarov",
+   "cost": 2,
    "category": "InteQ",
    "roles": [],
    "stock": -1
@@ -1385,10 +1755,10 @@
    "name": "Melter",
    "desc": "Генератор высокотемпературной плазмы, предназначенный для производственных нужд, но после внедрения технологий NT получил возможность отправлять сгусток плазмы в полёт. Имеет два режима стрельбы",
    "item": "/obj/item/gun/energy/pulse/pistol/inteq",
-   "cost": 15,
+   "cost": 10,
    "category": "InteQ",
    "roles": [],
-   "stock": 1
+   "stock": -1
   },
   {
    "id": "sand_parasite",
@@ -1411,11 +1781,101 @@
    "stock": -1
   },
   {
+   "id": "emp_shield",
+   "name": "MOD advanced EMP shield module",
+   "desc": "",
+   "item": "/obj/item/mod/module/emp_shield/advanced",
+   "cost": 6,
+   "category": "MOD-модули",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "nanotrasen",
+   "name": "ERT MOD",
+   "desc": "Списанный МОД костюм, побывавший во многих сражений, доказавши свою практичность, но не бронированность. Очень стильный.",
+   "item": "/obj/item/mod/control/pre_equipped/responsory",
+   "cost": 10,
+   "category": "MOD-модули",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "noslip",
+   "name": "MOD anti slip module",
+   "desc": "",
+   "item": "/obj/item/mod/module/noslip",
+   "cost": 3,
+   "category": "MOD-модули",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "syndie",
+   "name": "Syndicate MOD",
+   "desc": "Базовая версия модулярного костюма, используемая синдикатом. Имеет предустановленный джетпак, рюкзак и ДНК-замок.",
+   "item": "/obj/item/mod/control/pre_equipped/traitor",
+   "cost": 6,
+   "category": "MOD-модули",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "syndie_jet",
+   "name": "MOD Advanced Jetpack",
+   "desc": "",
+   "item": "/obj/item/mod/module/jetpack/advanced",
+   "cost": 4,
+   "category": "MOD-модули",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "alliance_case",
+   "name": "Alliance Assassin suit",
+   "desc": "Комплект с практичным и удобным боевым костюмом белого цвета. Кажется, это женская модель.",
+   "item": "/obj/item/storage/toolbox/infiltrator/alliance",
+   "cost": 3,
+   "category": "pact",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "combat_rcd",
+   "name": "Combat RCD",
+   "desc": "A device used to rapidly build and deconstruct. Reload with metal, plasteel, glass or compressed matter cartridges.",
+   "item": "/obj/item/construction/rcd/combat",
+   "cost": 4,
+   "category": "pact",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "enforcer_vector",
+   "name": "MK60 Vector",
+   "desc": "Потомок пистолета Энфорсер, автоматический пистолет-пулемёт калибра .45, Вектор",
+   "item": "/obj/item/gun/ballistic/automatic/mk60/vector",
+   "cost": 6,
+   "category": "pact",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "pact_ninja_case",
+   "name": "Pact Ninja Case",
+   "desc": "Хранит в себе специализированный боевой костюм с оружием ближнего боя",
+   "item": "/obj/item/storage/toolbox/infiltrator/pact_ninja",
+   "cost": 5,
+   "category": "pact",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "KS23",
    "name": "KS-23 shotgun",
    "desc": "War crimes are fun!",
    "item": "/obj/item/gun/ballistic/shotgun/KS23/Inquisitor",
-   "cost": 7,
+   "cost": 5,
    "category": "Для профессий",
    "roles": [
     "Chaplain"
@@ -1427,7 +1887,7 @@
    "name": "Alien Research Disk",
    "desc": "",
    "item": "/obj/item/disk/tech_disk/abductor",
-   "cost": 12,
+   "cost": 10,
    "category": "Для профессий",
    "roles": [
     "Research Director",
@@ -1526,7 +1986,7 @@
    "id": "clowncar",
    "name": "Clown Car",
    "desc": "",
-   "item": "/obj/vehicle/sealed/car/clowncar",
+   "item": "/obj/item/choice_beacon/vehicle/clown_car",
    "cost": 16,
    "category": "Для профессий",
    "roles": [
@@ -1551,7 +2011,7 @@
   {
    "id": "crusher",
    "name": "Harmful Crusher",
-   "desc": "A kinetic crusher with the ability to harm complex and small lifeforms. Looks like a normal crusher from a distance.",
+   "desc": "Кинетический крашер, способный наносить урон сложным и мелким формам жизни. На расстоянии выглядит как обычный крашер.",
    "item": "/obj/item/kinetic_crusher/harm",
    "cost": 15,
    "category": "Для профессий",
@@ -1580,7 +2040,7 @@
    "name": "Emitter Cannon",
    "desc": "A small emitter fitted into a gun case, do to size constraints and safety it can only shoot about ten times when fully charged.",
    "item": "/obj/item/gun/energy/emitter",
-   "cost": 13,
+   "cost": 10,
    "category": "Для профессий",
    "roles": [
     "Chief Engineer",
@@ -1625,9 +2085,7 @@
    "item": "/obj/item/reagent_containers/glass/bottle/gbs",
    "cost": 12,
    "category": "Для профессий",
-   "roles": [
-    "Virologist"
-   ],
+   "roles": [],
    "stock": -1
   },
   {
@@ -1712,7 +2170,7 @@
    "name": "Modified Syringe Gun",
    "desc": "A syringe gun that fires DNA injectors instead of normal syringes.",
    "item": "/obj/item/gun/syringe/dna",
-   "cost": 14,
+   "cost": 12,
    "category": "Для профессий",
    "roles": [
     "Geneticist",
@@ -1735,7 +2193,7 @@
   {
    "id": "pie_book",
    "name": "Book: Summon Pie",
-   "desc": "A book which grants its user ability to summon a pie. It would be a perfect combo with silly jokes with others.",
+   "desc": "Книга, дающая читателю способность призывать пирог. Отлично сочетается с дурацкими шутками над окружающими.",
    "item": "/obj/item/book/granter/spell/summon_pie",
    "cost": 1,
    "category": "Для профессий",
@@ -1760,7 +2218,7 @@
   {
    "id": "pka_nopenalty",
    "name": "On-station Proto-Kinetic Accelerator",
-   "desc": "An accelerator that receives no penalties from pressure increases.",
+   "desc": "Акселератор, не получающий штрафов от повышения давления.",
    "item": "/obj/item/gun/energy/kinetic_accelerator/nopenalty",
    "cost": 15,
    "category": "Для профессий",
@@ -1773,7 +2231,7 @@
   {
    "id": "pka_tenmm",
    "name": "10mm Proto-Kinetic Accelerator",
-   "desc": "An accelerator loaded in 10mm bullets. Accepts normal PKA mods and suffers no pressure penalty, and looks like a normal accelerator from a distance.",
+   "desc": "Акселератор, заряженный патронами 10мм. Принимает обычные модификации PKA, не имеет штрафа от давления и на расстоянии выглядит как обычный акселератор.",
    "item": "/obj/item/gun/energy/kinetic_accelerator/tenmm",
    "cost": 15,
    "category": "Для профессий",
@@ -1824,7 +2282,7 @@
    "name": "KS-23 slug box",
    "desc": "8 lead slugs.",
    "item": "/obj/item/ammo_box/slug23",
-   "cost": 2,
+   "cost": 1,
    "category": "Для профессий",
    "roles": [
     "Chaplain"
@@ -1877,6 +2335,16 @@
    "roles": [
     "Station Engineer"
    ],
+   "stock": -1
+  },
+  {
+   "id": "agent_card",
+   "name": "Agent Identification Card",
+   "desc": "",
+   "item": "/obj/item/card/id/syndicate",
+   "cost": 2,
+   "category": "Скрытность",
+   "roles": [],
    "stock": -1
   },
   {
@@ -1942,7 +2410,7 @@
   {
    "id": "fingerprinter",
    "name": "Finger printer",
-   "desc": "A tool which allows you to scan and plant fingerprints.",
+   "desc": "Устройство, позволяющее сканировать и подбрасывать отпечатки пальцев.",
    "item": "/obj/item/device/fingerprinter",
    "cost": 5,
    "category": "Скрытность",
@@ -1952,7 +2420,7 @@
   {
    "id": "jammer",
    "name": "Radio Jammer",
-   "desc": "This device will disrupt any nearby outgoing radio communication when activated. Does not affect binary chat.",
+   "desc": "При активации подавляет любую исходящую радиосвязь поблизости. Не влияет на бинарный чат.",
    "item": "/obj/item/jammer",
    "cost": 2,
    "category": "Скрытность",
@@ -1992,7 +2460,7 @@
   {
    "id": "cqc",
    "name": "CQC Manual",
-   "desc": "A manual that teaches a single user tactical Close-Quarters Combat before self-destructing.",
+   "desc": "Руководство по тактическому ближнему бою. Обучает одного пользователя, после чего самоуничтожается.",
    "item": "/obj/item/book/granter/martial/cqc",
    "cost": 12,
    "category": "Скрытное оружие",
@@ -2042,7 +2510,7 @@
   {
    "id": "derringerpack",
    "name": "Compact Derringer",
-   "desc": "An easily concealable handgun capable of firing .357 rounds. Comes in an inconspicuious packet of cigarettes with additional munitions.",
+   "desc": "Легко скрываемый пистолет под .357. Поставляется в неприметной пачке сигарет с дополнительными боеприпасами.",
    "item": "/obj/item/storage/fancy/cigarettes/derringer",
    "cost": 6,
    "category": "Скрытное оружие",
@@ -2052,7 +2520,7 @@
   {
    "id": "edagger",
    "name": "Energy Dagger",
-   "desc": "A dagger made of energy that looks and functions as a pen when off.",
+   "desc": "Энергетический кинжал, в выключенном состоянии выглядит и работает как ручка.",
    "item": "/obj/item/pen/edagger",
    "cost": 2,
    "category": "Скрытное оружие",
@@ -2102,7 +2570,7 @@
   {
    "id": "origami_bundle",
    "name": "Boxed Origami Kit",
-   "desc": "This box contains a guide on how to craft masterful works of origami, allowing you to transform normal pieces of paper into perfectly aerodynamic (and potentially lethal) paper airplanes.",
+   "desc": "",
    "item": "/obj/item/storage/box/inteq_kit/origami_bundle",
    "cost": 4,
    "category": "Скрытное оружие",
@@ -2112,7 +2580,7 @@
   {
    "id": "inteq",
    "name": "Slipocalypse Clusterbang",
-   "desc": "A traditional clusterbang grenade with a payload consisting entirely of soap. Useful in any scenario!",
+   "desc": "Традиционная кассетная граната, начинённая исключительно мылом. Полезна в любой ситуации!",
    "item": "/obj/item/grenade/clusterbuster/soap/inteq",
    "cost": 3,
    "category": "Скрытное оружие",
@@ -2152,7 +2620,7 @@
   {
    "id": "traitor_chem_bottle",
    "name": "Poison Kit",
-   "desc": "An assortment of deadly chemicals packed into a compact box. Comes with a syringe for more precise application.",
+   "desc": "Набор смертоносных химикатов в компактной коробке. В комплекте шприц для точного применения.",
    "item": "/obj/item/storage/box/syndie_kit/chemical",
    "cost": 6,
    "category": "Скрытное оружие",
@@ -2180,6 +2648,26 @@
    "stock": -1
   },
   {
+   "id": "syndi",
+   "name": "Syndicate Blood-Red Hardsuit",
+   "desc": "",
+   "item": "/obj/item/clothing/suit/space/hardsuit/syndi",
+   "cost": 8,
+   "category": "Костюмы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "syndi_elite",
+   "name": "Syndicate Elite Hardsuit",
+   "desc": "",
+   "item": "/obj/item/clothing/suit/space/hardsuit/syndi/elite",
+   "cost": 12,
+   "category": "Костюмы",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteq_infiltrator_bundle",
    "name": "SpecOps Infiltration Gear Case",
    "desc": "Тактический костюм разработки Мародёров Горлекса, слегка изменённый внутренними предприятиями inteQ для собственных нужд. Лёгкий, прочный и тихий костюм совершенно не сковывает движений владельца. Покрывает всё тело носи",
@@ -2202,7 +2690,7 @@
   {
    "id": "kevlar",
    "name": "Kevlar Padding",
-   "desc": "An inconspicious kevlar padding meant to be worn underneath jumpsuits, will cushion the wearer from ballistic harm.",
+   "desc": "Неприметная кевларовая подкладка, носимая под комбинезоном. Защищает от баллистического урона.",
    "item": "/obj/item/clothing/accessory/kevlar",
    "cost": 1,
    "category": "Костюмы",
@@ -2212,7 +2700,7 @@
   {
    "id": "padding",
    "name": "Soft Padding",
-   "desc": "An inconspicious soft padding meant to be worn underneath jumpsuits, will cushion the user from melee harm.",
+   "desc": "Неприметная мягкая подкладка, носимая под комбинезоном. Смягчает удары в ближнем бою.",
    "item": "/obj/item/clothing/accessory/padding",
    "cost": 1,
    "category": "Костюмы",
@@ -2222,7 +2710,7 @@
   {
    "id": "plastic",
    "name": "Ablative Padding",
-   "desc": "An inconspicious ablative padding meant to be worn underneath jumpsuits, will cushion the wearer from energy lasers harm.",
+   "desc": "Неприметная аблятивная подкладка, носимая под комбинезоном. Защищает от энергетических лазеров.",
    "item": "/obj/item/clothing/accessory/plastics",
    "cost": 1,
    "category": "Костюмы",
@@ -2234,7 +2722,7 @@
    "name": "InteQ Space Suit",
    "desc": "",
    "item": "/obj/item/storage/box/syndie_kit/space/inteq",
-   "cost": 4,
+   "cost": 3,
    "category": "Костюмы",
    "roles": [],
    "stock": -1
@@ -2242,7 +2730,7 @@
   {
    "id": "thiefgloves",
    "name": "Thieving Gloves",
-   "desc": "A pair of gloves that are insulated and frictionless, allowing you to steal easily from anyone you see.",
+   "desc": "Изолированные и нескользящие перчатки, позволяющие легко обворовывать кого угодно.",
    "item": "/obj/item/clothing/gloves/thief",
    "cost": 4,
    "category": "Костюмы",
@@ -2252,7 +2740,7 @@
   {
    "id": "turtlenck",
    "name": "Brown Tactical Turtleneck",
-   "desc": "A slightly armored conspicious jumpsuit that has no suit sensors attached to them, if someone sees you in this hope they think its a fake.",
+   "desc": "Слегка бронированный комбинезон без датчиков. Если кто-то увидит вас в нём — остаётся лишь надеяться, что они примут его за подделку.",
    "item": "/obj/item/clothing/under/inteq",
    "cost": 1,
    "category": "Костюмы",
@@ -2262,7 +2750,7 @@
   {
    "id": "turtlenck_skirt",
    "name": "Brown Tactical Skirtleneck",
-   "desc": "A slightly armored conspicious jumpsuit that has no suit sensors attached to them, if someone sees you in this hope they think its a fake.",
+   "desc": "Слегка бронированный комбинезон без датчиков. Если кто-то увидит вас в нём — остаётся лишь надеяться, что они примут его за подделку.",
    "item": "/obj/item/clothing/under/inteq/skirt",
    "cost": 1,
    "category": "Костюмы",
@@ -2276,6 +2764,26 @@
    "item": "/obj/item/clothing/shoes/wallwalkers",
    "cost": 6,
    "category": "Костюмы",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "inteq_pai",
+   "name": "InteQ Personal AI",
+   "desc": "",
+   "item": "/obj/item/paicard/inteq",
+   "cost": 10,
+   "category": "Поддержка",
+   "roles": [],
+   "stock": -1
+  },
+  {
+   "id": "monkey_agent",
+   "name": "Monkey Agent Beacon",
+   "desc": "",
+   "item": "/obj/item/antag_spawner/monkey_agent",
+   "cost": 12,
+   "category": "Поддержка",
    "roles": [],
    "stock": -1
   }

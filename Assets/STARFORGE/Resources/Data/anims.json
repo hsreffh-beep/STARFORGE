@@ -441,23 +441,7 @@
    "h": 48
   },
   {
-   "type": "/obj/structure/closet/secure_closet/paramedic",
-   "dir": 0,
-   "sprite": "anim_closet_closet_emt_secure",
-   "kind": "closet",
-   "w": 32,
-   "h": 48
-  },
-  {
    "type": "/obj/structure/closet/athletic_mixed",
-   "dir": 0,
-   "sprite": "anim_closet_closet_generic",
-   "kind": "closet",
-   "w": 32,
-   "h": 48
-  },
-  {
-   "type": "/obj/structure/closet/wardrobe/chemistry_white",
    "dir": 0,
    "sprite": "anim_closet_closet_generic",
    "kind": "closet",
@@ -468,6 +452,14 @@
    "type": "/obj/structure/closet/wardrobe/pjs",
    "dir": 0,
    "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/paramedic",
+   "dir": 0,
+   "sprite": "anim_closet_closet_emt_secure",
    "kind": "closet",
    "w": 32,
    "h": 48
@@ -620,6 +612,22 @@
    "type": "/obj/machinery/rnd/production/protolathe/department/engineering",
    "dir": 0,
    "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/autolathe/hacked",
+   "dir": 0,
+   "sprite": "anim_work_autolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/circuit_imprinter/department/science/robotic",
+   "dir": 0,
+   "sprite": "anim_work_circuit_imprinter_ani",
    "kind": "work",
    "w": 32,
    "h": 32
@@ -829,14 +837,6 @@
    "dir": 2,
    "sprite": "anim_idle_vending_theater_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/card/minor/qm",
-   "dir": 4,
-   "sprite": "anim_screen_computer_idqm_4",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -2009,6 +2009,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/brig_assistant_console",
+   "dir": 2,
+   "sprite": "anim_screen_computer_security_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/shuttle/labor",
    "dir": 8,
    "sprite": "anim_screen_computer_shuttle_8",
@@ -2129,14 +2137,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/arcade/orion_trail",
-   "dir": 4,
-   "sprite": "anim_screen_computer_invaders_4",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/scan_consolenew",
    "dir": 4,
    "sprite": "anim_screen_computer_dna_4",
@@ -2177,17 +2177,17 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/scan_consolenew",
-   "dir": 8,
-   "sprite": "anim_screen_computer_dna_8",
+   "type": "/obj/machinery/computer/holodeck",
+   "dir": 2,
+   "sprite": "anim_screen_computer_holocontrol_2",
    "kind": "screen",
    "w": 32,
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/holodeck",
-   "dir": 4,
-   "sprite": "anim_screen_computer_holocontrol_4",
+   "type": "/obj/machinery/computer/scan_consolenew",
+   "dir": 8,
+   "sprite": "anim_screen_computer_dna_8",
    "kind": "screen",
    "w": 32,
    "h": 32

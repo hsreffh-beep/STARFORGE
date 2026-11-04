@@ -121,10 +121,14 @@ def frame(icon, state, d=0):
 # ------------------------------------------------------------------ NSFW filter
 # Short stems are matched as whole words: "cum" inside "documents", "erp" inside "interpreter", "milk" in a milk carton,
 # "член" in "членов экипажа" or "грудь" on armour are not adult content.
-NSFW = re.compile(r'(genital|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|femcum|cumshot|cumming|milker|milking|\bsex|fetish|pregnan|nympho|bondage|'
+NSFW = re.compile(r'(genital|horny|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|femcum|cumshot|cumming|milker|milking|\bsex|fetish|pregnan|nympho|bondage|'
                   r'breast milk|lactat|masoch|sadis|exhibitionis|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|'
                   r'crotch|\bnude|nsfw|\berp\b|генитал|секс|эрот|возбужд|оргазм|беремен|бондаж|лактац|\bчлен\b|вагин|фетиш|'
                   r'нимфо|мастурб|похот|изнасил|секс-игрушк|пояс верности|нудист|сосок|сиськ|\bпопа\b|задниц|интим)', re.I)
+
+# quirks left out whatever their text says (adult or offensive)
+EXCLUDED_IDS = {"asiat", "ukraine", "bluemoon_devourer", "incubus", "succubus", "estrous_detection", "sensitive_to_pheramones",
+                "nudist", "well_trained", "dominant_aura", "hydra"}
 
 
 def sfw(*texts):

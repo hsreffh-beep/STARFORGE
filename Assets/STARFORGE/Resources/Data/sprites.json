@@ -561,6 +561,3038 @@
    "source": "original"
   },
   {
+   "name": "slime_grey_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_grey_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_purple_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_metal_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_orange_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_blue_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_blue_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_dark_purple_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_yellow_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_silver_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_pink_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_red_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_gold_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_baby",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_adult",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 6.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "slime_green_eat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/slimes.dmi"
+  },
+  {
+   "name": "monkey",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/monkey.dmi"
+  },
+  {
+   "name": "monkey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/monkey.dmi"
+  },
+  {
+   "name": "plant_aloe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_amanita",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_amauri_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosiavulgaris",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosiadeus",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_ambrosia_gaia",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_angel",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_apple",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bamboo",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_banana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_mimana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bee_balm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_honey_balm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_berry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_cabbage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_blackcannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_megacannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_ocannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_whitecannabis",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.0,
+   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
+  },
+  {
+   "name": "plant_carbonrose",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_carrot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_parsnip",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_chanter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_jupitercup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_cherry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_chili",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cocoapod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bungotree",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_coconut",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_coffeea",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_coffeer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_corn",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_cotton",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_durathread",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_eggplant",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_lime",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_galaxythistle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_garlic",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_gatfruit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_gelthi_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_glowshroom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_glowcap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_shadowshroom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_grape",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_grass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_fairygrass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_harebell",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_herbs",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_jurlmah_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_kudzu",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_cactus",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_ember",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_inocybe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_polypore",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_porcini",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_liberty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_matrigrass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_melon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_spacemelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_nettle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_deathnettle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_nofruit_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_onion",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_onion_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_peach",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_peanut",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_peas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_laughpeas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_worldpeas",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_pineapple",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_plump",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_poppy",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_spacemanstrumpet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_potato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_pumpkin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_xpod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_redbeet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_reishi",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_rose",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_sanguintare",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_podrakovinik",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/moredrugs.dmi"
+  },
+  {
+   "name": "plant_shand_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_soybean",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "plant_strawberry",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_sugarcane",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_sunflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_moonflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_novaflower",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
+  },
+  {
+   "name": "plant_surik_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_teaaspera",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_teaastra",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_catnip",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_telriis_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_thaadra_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_tobacco",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_stobacco",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_tomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_bluetomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_killertomato",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_towercap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_steelcap",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
+  },
+  {
+   "name": "plant_vale_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_vaporsac_stage",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
+  },
+  {
+   "name": "plant_watermelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_holymelon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
+  },
+  {
+   "name": "plant_wheat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_meatwheat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_oat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_rice",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
+  },
+  {
+   "name": "plant_whitebeet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
+  },
+  {
+   "name": "tray_lowwater",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_lownutri",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_lowhealth",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_alert",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "tray_harvest",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "ore_Uranium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Gold",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Diamond",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Silver",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Plasma",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_BScrystal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Gibtonite",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Titanium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Coal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Bananium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "ore_Iron",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/effects/ore_visuals.dmi"
+  },
+  {
+   "name": "veh_atv",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowmobile",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_snowcurity",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_bicycle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_pussywagon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_scooter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_hoverboard_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_skateboard2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_secway",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_overlay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "veh_wheelchair_motorized",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "anim_closet_closet_emergency",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_fire",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_eng",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_generic",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bio",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_sec",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cabinet",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bs",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_freezer",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_qm",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_mining",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_med",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_brigdoc",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_ntr",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bomb",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hop",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bridge",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_eng_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_warden",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_tac",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cap",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_ce",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_atmos",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_wallcloset_generic_wall",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hos",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_emt_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_med_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cmo",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hydro",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_rd",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_extcab_closed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_open_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_open_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_closed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_swing_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_work_autolathe_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 6.67,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_work_circuit_imprinter_ani",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 25,
+   "fps": 12.5,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_work_protolathe_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 13,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_work_fab_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 5.43,
+   "source": "BlueMoon icons/obj/robotics.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cigs_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.03,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_coffee_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.38,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_newscaster_normal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 19,
+   "fps": 1.16,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_secdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_req_comp0_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_meter_meterX_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/meter.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sovietsoda_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.71,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_objects_commdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon modular_splurt/icons/obj/objects.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_clothes_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_heater_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_theater_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.78,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_syndrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 40,
+   "fps": 9.09,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cargodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_games_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.9,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_wallmed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_brigdoc_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_red_cola_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.11,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_detdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sustenance_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_generic_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.03,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cart_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_lawdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_supermatter_sm_2",
+   "frameWidth": 32,
+   "frameHeight": 48,
+   "frames": 3,
+   "fps": 13.64,
+   "source": "BlueMoon icons/obj/supermatter.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_atmosdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_boozeomat_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_tool_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_capsdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_engidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 2.06,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sec_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.4,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_engivend_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.14,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_idle_teleporter_controller_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/machines/teleporter.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chemdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_mixer_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_bardrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_medidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_med_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_virodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chefdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_dinnerware_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.67,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_drug_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_genedrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_hydrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_janidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_seeds_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.91,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_nutri_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.35,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_freezer_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_barkbox_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.75,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_curadrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_robodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_scidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mecha_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chapdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fan_tiny_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_stacker_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.08,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_console_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_vending_smartfridge_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_barbershop_barber_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon modular_bluemoon/krashly/icons/obj/barbershop.dmi"
+  },
+  {
+   "name": "anim_idle_biogenerator_biogen_empty_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/biogenerator.dmi"
+  },
+  {
+   "name": "anim_idle_equipment_sextractor_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "anim_idle_vending_colormate_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 14,
+   "fps": 1.79,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_fax_fax_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 1.67,
+   "source": "BlueMoon icons/obj/machines/fax.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mflash1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_screen_computer_command_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_turret_control_control_standby_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_ore_redemption_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 19,
+   "fps": 2.88,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_vault_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_mail_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_comm_server_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_blackbox_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 14.29,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_processor_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_bus_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_hub_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_screen_library_computer_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.86,
+   "source": "BlueMoon icons/obj/library.dmi"
+  },
+  {
+   "name": "anim_screen_computer_vault_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_broadcast_receiver_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.22,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_monitor_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_logs_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_AAS_On_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_taken_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.22,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_solar_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_pool_poolc_3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/pool.dmi"
+  },
+  {
+   "name": "anim_idle_Cryogenic2_scanner_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_equipment_dnamod_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "anim_idle_limbgrower_limbgrower_idleoff_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/limbgrower.dmi"
+  },
+  {
+   "name": "anim_screen_computer_holocontrol_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_cult_tomealtar_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/cult.dmi"
+  },
+  {
+   "name": "anim_idle_vending_robotics_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.43,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_library_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.86,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_research_tdoppler_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
    "name": "fx_bm_floor1",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -1753,2030 +4785,6 @@
    "source": "BlueMoon icons/effects/blood.dmi"
   },
   {
-   "name": "anim_closet_closet_emergency",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_fire",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_eng",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_generic",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bio",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_sec",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cabinet",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bs",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_freezer",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_qm",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_mining",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_med",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_brigdoc",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_ntr",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bomb",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hop",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bridge",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_eng_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_warden",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_tac",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cap",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_ce",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_atmos",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_wallcloset_generic_wall",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallcloset.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hos",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_emt_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_med_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cmo",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hydro",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_rd",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_extcab_closed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_open_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_open_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_closed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_swing_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_work_autolathe_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 6.67,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_work_circuit_imprinter_ani",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 25,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_work_protolathe_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 13,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_work_fab_active",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 5.43,
-   "source": "BlueMoon icons/obj/robotics.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cigs_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.03,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_coffee_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.38,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_newscaster_normal_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 19,
-   "fps": 1.16,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_secdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_req_comp0_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.5,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_meter_meterX_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/meter.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sovietsoda_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.71,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_objects_commdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon modular_splurt/icons/obj/objects.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_clothes_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_thermomachine_heater_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_theater_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.78,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_idqm_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_syndrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 40,
-   "fps": 9.09,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cargodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_request_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_games_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.9,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_wallmed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_brigdoc_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_red_cola_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.11,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_detdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sustenance_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_generic_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.03,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cart_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_lawdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_seclaptop_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_supermatter_sm_2",
-   "frameWidth": 32,
-   "frameHeight": 48,
-   "frames": 3,
-   "fps": 13.64,
-   "source": "BlueMoon icons/obj/supermatter.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_atmosdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_boozeomat_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_tool_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_capsdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_engidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 2.06,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sec_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.4,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_engivend_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.14,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_filter_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_idle_teleporter_controller_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/machines/teleporter.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chemdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_mixer_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_filter_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_bardrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_medidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_med_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_virodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chefdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_dinnerware_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.67,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_drug_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_genedrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_hydrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_janidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_seeds_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.91,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_nutri_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.35,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_thermomachine_freezer_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_barkbox_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.75,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_curadrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_robodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_scidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mecha_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chapdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fan_tiny_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mass_driver_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 1.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_stacker_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.08,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_console_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_idle_vending_smartfridge_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_barbershop_barber_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon modular_bluemoon/krashly/icons/obj/barbershop.dmi"
-  },
-  {
-   "name": "anim_idle_biogenerator_biogen_empty_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/biogenerator.dmi"
-  },
-  {
-   "name": "anim_idle_equipment_sextractor_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "anim_idle_vending_colormate_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 14,
-   "fps": 1.79,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_fax_fax_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 1.67,
-   "source": "BlueMoon icons/obj/machines/fax.dmi"
-  },
-  {
-   "name": "anim_screen_computer_bounty_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mflash1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_screen_computer_command_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_turret_control_control_standby_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_ore_redemption_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 19,
-   "fps": 2.88,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_bounty_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_vault_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_mail_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_comm_server_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_blackbox_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 14.29,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_processor_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 12,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_bus_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_hub_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_screen_library_computer_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.86,
-   "source": "BlueMoon icons/obj/library.dmi"
-  },
-  {
-   "name": "anim_screen_computer_vault_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_broadcast_receiver_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.22,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_screen_computer_comm_monitor_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 2.5,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_comm_logs_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_AAS_On_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_dorm_taken_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.22,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_solar_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_teleport_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_pool_poolc_3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/pool.dmi"
-  },
-  {
-   "name": "anim_idle_Cryogenic2_scanner_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_equipment_dnamod_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "anim_idle_limbgrower_limbgrower_idleoff_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/limbgrower.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_holocontrol_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_cult_tomealtar_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/cult.dmi"
-  },
-  {
-   "name": "anim_idle_vending_robotics_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.43,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_library_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.86,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mass_driver_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 1.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_research_tdoppler_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "slime_grey_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_grey_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_grey_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_grey_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_purple_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_purple_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_purple_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_purple_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_metal_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_metal_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_metal_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_metal_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_orange_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_orange_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_orange_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_orange_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_blue_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_blue_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_blue_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_blue_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_blue_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_blue_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_blue_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_blue_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_purple_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_purple_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_purple_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_dark_purple_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_yellow_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_yellow_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_yellow_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_yellow_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_silver_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_silver_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_silver_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_silver_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_pink_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_pink_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_pink_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_pink_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_red_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_red_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_red_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_red_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_gold_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_gold_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_gold_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_gold_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_green_baby",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_green_adult",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 6.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_green_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "slime_green_eat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 8.0,
-   "source": "BlueMoon icons/mob/slimes.dmi"
-  },
-  {
-   "name": "monkey",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/monkey.dmi"
-  },
-  {
-   "name": "monkey_dead",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/mob/monkey.dmi"
-  },
-  {
-   "name": "veh_atv",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_snowmobile",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_snowcurity",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_bicycle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_pussywagon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_scooter",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_skateboard",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_hoverboard_red",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_skateboard2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_secway",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair_overlay",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "veh_wheelchair_motorized",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
    "name": "stamp_qm",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -3841,6 +4849,14 @@
    "source": "BlueMoon icons/obj/bureaucracy.dmi"
   },
   {
+   "name": "stamp_cat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
    "name": "stamp_mime",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -3874,6 +4890,14 @@
   },
   {
    "name": "stamp_ok",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/bureaucracy.dmi"
+  },
+  {
+   "name": "stamp_pepe",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 1,
@@ -3935,1022 +4959,6 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/bureaucracy.dmi"
-  },
-  {
-   "name": "plant_aloe",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_amanita",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_amauri_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_ambrosiavulgaris",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_ambrosiadeus",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_ambrosia_gaia",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_angel",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_apple",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_bamboo",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_banana",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_mimana",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_bee_balm",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_honey_balm",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_berry",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_cabbage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_cannabis",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
-  },
-  {
-   "name": "plant_blackcannabis",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
-  },
-  {
-   "name": "plant_megacannabis",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
-  },
-  {
-   "name": "plant_ocannabis",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
-  },
-  {
-   "name": "plant_whitecannabis",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.0,
-   "source": "BlueMoon goon/icons/obj/hydroponics.dmi"
-  },
-  {
-   "name": "plant_carbonrose",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_carrot",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_parsnip",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_chanter",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_jupitercup",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_cherry",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_chili",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_cocoapod",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_bungotree",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_coconut",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_coffeea",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_coffeer",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_corn",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_cotton",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_durathread",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_eggplant",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_lime",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_galaxythistle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_garlic",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_gatfruit",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_gelthi_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_glowshroom",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_glowcap",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_shadowshroom",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_grape",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_grass",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_fairygrass",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_harebell",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_herbs",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_jurlmah_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_kudzu",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_cactus",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_ember",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_inocybe",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_polypore",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_porcini",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_liberty",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_matrigrass",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_melon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_spacemelon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_nettle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_deathnettle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_nofruit_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_onion",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_onion_red",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_peach",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_peanut",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_peas",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_laughpeas",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_worldpeas",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_pineapple",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_plump",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_poppy",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_spacemanstrumpet",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_potato",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_pumpkin",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_xpod",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_redbeet",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_reishi",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_rose",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_sand/icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_sanguintare",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_podrakovinik",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/moredrugs.dmi"
-  },
-  {
-   "name": "plant_shand_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_soybean",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "plant_strawberry",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_sugarcane",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_sunflower",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_moonflower",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_novaflower",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_flowers.dmi"
-  },
-  {
-   "name": "plant_surik_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_teaaspera",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_teaastra",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_catnip",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_telriis_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_thaadra_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_tobacco",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_stobacco",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_tomato",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_bluetomato",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_killertomato",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_towercap",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_steelcap",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_mushrooms.dmi"
-  },
-  {
-   "name": "plant_vale_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_vaporsac_stage",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon modular_splurt/code/modules/research/xenoarch/xenobotany/icons/growing.dmi"
-  },
-  {
-   "name": "plant_watermelon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_holymelon",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_fruits.dmi"
-  },
-  {
-   "name": "plant_wheat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_meatwheat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_oat",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_rice",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing.dmi"
-  },
-  {
-   "name": "plant_whitebeet",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/growing_vegetables.dmi"
-  },
-  {
-   "name": "tray_lowwater",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "tray_lownutri",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "tray_lowhealth",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "tray_alert",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "tray_harvest",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "ore_Uranium",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Gold",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Diamond",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Silver",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Plasma",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_BScrystal",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Gibtonite",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Titanium",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Coal",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Bananium",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
-  },
-  {
-   "name": "ore_Iron",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/effects/ore_visuals.dmi"
   }
  ]
 }

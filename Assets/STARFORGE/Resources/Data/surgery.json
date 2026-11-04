@@ -1664,6 +1664,29 @@
    "healing": true
   },
   {
+   "id": "robot_eye_surgery",
+   "name": "Camera Repair",
+   "desc": "The operation allows the robot's cameras to be repaired and its vision to be restored.",
+   "steps": [
+    "mechanic_open",
+    "open_hatch",
+    "fix_cameras",
+    "mechanic_close"
+   ],
+   "zones": [
+    "eyes"
+   ],
+   "bodypart": true,
+   "robotic": true,
+   "tech": false,
+   "node": "",
+   "replaced": "",
+   "lying": true,
+   "anesthetic": false,
+   "bonus": 0.0,
+   "healing": true
+  },
+  {
    "id": "robot_healing/basic",
    "name": "Repair Robotic Limbs (Basic)",
    "desc": "A surgical procedure that provides basic repairs and maintenance to a patient's robotic limbs. Heals slightly more when the patient is severely injured.",
@@ -2285,6 +2308,22 @@
    ],
    "time": 120.0,
    "repeatable": true,
+   "chems": [],
+   "brute": 0.0,
+   "burn": 0.0,
+   "bonus": 0.0
+  },
+  {
+   "id": "fix_cameras",
+   "name": "Починить камеры",
+   "tools": [
+    {
+     "key": "/obj/item/stack/medical/nanogel",
+     "pct": 100.0
+    }
+   ],
+   "time": 64.0,
+   "repeatable": false,
    "chems": [],
    "brute": 0.0,
    "burn": 0.0,

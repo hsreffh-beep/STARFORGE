@@ -31,7 +31,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda"
+     "type": "/obj/item/modular_computer/pda"
     },
     {
      "slot": "back",
@@ -63,7 +63,9 @@
     23,
     24,
     32,
-    64
+    61,
+    64,
+    83
    ],
    "uniform": "worn_uniform_atmos",
    "shoes": "worn_feet_black",
@@ -91,7 +93,7 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/atmos"
+     "type": "/obj/item/modular_computer/pda/atmos"
     },
     {
      "slot": "pocket_r",
@@ -123,7 +125,8 @@
     28,
     35,
     64,
-    66
+    66,
+    81
    ],
    "uniform": "worn_uniform_barman",
    "shoes": "worn_feet_laceups",
@@ -151,7 +154,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/bar"
+     "type": "/obj/item/modular_computer/pda/bar"
     },
     {
      "slot": "back",
@@ -198,21 +201,17 @@
     10,
     12,
     19,
-    30,
     31,
-    40,
-    41,
     42,
     47,
     50,
-    56,
-    58,
     63,
     64,
     66,
     69,
     70,
-    72
+    72,
+    80
    ],
    "uniform": "worn_uniform_hosalt_blue",
    "shoes": "worn_feet_jackboots",
@@ -224,7 +223,7 @@
     },
     {
      "slot": "suit",
-     "type": "/obj/item/clothing/suit/armor/vest/bluesheid"
+     "type": "/obj/item/clothing/suit/armor/vest/blueshield"
     },
     {
      "slot": "feet",
@@ -248,7 +247,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/security"
+     "type": "/obj/item/modular_computer/pda/security"
     },
     {
      "slot": "back",
@@ -303,7 +302,8 @@
     28,
     35,
     64,
-    66
+    66,
+    81
    ],
    "uniform": "worn_uniform_tactifool",
    "shoes": "worn_feet_jackboots",
@@ -327,7 +327,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/bouncer"
+     "type": "/obj/item/modular_computer/pda/bouncer"
     },
     {
      "slot": "back",
@@ -399,7 +399,8 @@
     60,
     63,
     66,
-    73
+    73,
+    81
    ],
    "uniform": "worn_uniform_bridgesec",
    "shoes": "worn_feet_laceups",
@@ -447,7 +448,7 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/heads"
+     "type": "/obj/item/modular_computer/pda/heads"
     }
    ],
    "backpack": [
@@ -489,7 +490,9 @@
     66,
     69,
     70,
-    71
+    71,
+    78,
+    80
    ],
    "uniform": "worn_uniform_security_medic_turtleneck",
    "shoes": "worn_feet_jackboots",
@@ -521,7 +524,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/security"
+     "type": "/obj/item/modular_computer/pda/security/brigdoc"
     },
     {
      "slot": "back",
@@ -634,6 +637,12 @@
     73,
     76,
     77,
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
     101,
     102,
     103,
@@ -694,7 +703,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/captain"
+     "type": "/obj/item/modular_computer/pda/heads/captain"
     },
     {
      "slot": "back",
@@ -737,7 +746,8 @@
     48,
     50,
     54,
-    64
+    64,
+    82
    ],
    "uniform": "worn_uniform_cargo",
    "shoes": "worn_feet_black",
@@ -757,7 +767,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/cargo"
+     "type": "/obj/item/modular_computer/pda/cargo"
     },
     {
      "slot": "back",
@@ -795,7 +805,9 @@
     12,
     22,
     27,
-    46
+    46,
+    64,
+    81
    ],
    "uniform": "worn_uniform_chaplain",
    "shoes": "worn_feet_black",
@@ -815,7 +827,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/chaplain"
+     "type": "/obj/item/modular_computer/pda/chaplain"
     },
     {
      "slot": "back",
@@ -864,7 +876,8 @@
     39,
     45,
     64,
-    68
+    68,
+    78
    ],
    "uniform": "worn_under_chemistry",
    "shoes": "worn_feet_white",
@@ -892,7 +905,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/chemist"
+     "type": "/obj/item/modular_computer/pda/chemist"
     },
     {
      "slot": "back",
@@ -939,7 +952,8 @@
     61,
     63,
     64,
-    65
+    65,
+    83
    ],
    "uniform": "worn_uniform_chiefengineer",
    "shoes": "worn_feet_brown",
@@ -975,7 +989,11 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/heads/ce"
+     "type": "/obj/item/modular_computer/pda/heads/ce"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     }
    ],
    "backpack": [],
@@ -998,7 +1016,9 @@
    "color": "#dddddd",
    "access": [
     12,
-    46
+    46,
+    64,
+    81
    ],
    "uniform": "worn_uniform_clown",
    "shoes": "worn_feet_clown_shoes",
@@ -1022,7 +1042,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/clown"
+     "type": "/obj/item/modular_computer/pda/clown"
     },
     {
      "slot": "back",
@@ -1082,7 +1102,9 @@
     60,
     63,
     64,
-    68
+    68,
+    76,
+    78
    ],
    "uniform": "worn_under_cmo",
    "shoes": "worn_feet_brown",
@@ -1105,8 +1127,12 @@
      "type": "/obj/item/radio/headset/heads/cmo"
     },
     {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/health/sunglasses"
+    },
+    {
      "slot": "belt",
-     "type": "/obj/item/pda/heads/cmo"
+     "type": "/obj/item/modular_computer/pda/heads/cmo"
     },
     {
      "slot": "back",
@@ -1119,6 +1145,10 @@
     {
      "slot": "pocket_l",
      "type": "/obj/item/pinpointer/crew"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     },
     {
      "slot": "suit_storage",
@@ -1149,7 +1179,8 @@
     25,
     28,
     35,
-    64
+    64,
+    81
    ],
    "uniform": "worn_uniform_chef",
    "shoes": "worn_feet_black",
@@ -1181,7 +1212,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/cook"
+     "type": "/obj/item/modular_computer/pda/cook"
     },
     {
      "slot": "back",
@@ -1223,7 +1254,9 @@
    "color": "#dddddd",
    "access": [
     12,
-    37
+    37,
+    64,
+    81
    ],
    "uniform": "worn_uniform_red_suit",
    "shoes": "worn_feet_laceups",
@@ -1243,7 +1276,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/curator"
+     "type": "/obj/item/modular_computer/pda/curator"
     },
     {
      "slot": "back",
@@ -1301,10 +1334,11 @@
     42,
     63,
     64,
-    66
+    66,
+    80
    ],
    "uniform": "worn_uniform_detective",
-   "shoes": "worn_feet_brown",
+   "shoes": "worn_feet_laceups",
    "hat": "worn_head_detective",
    "outfit": [
     {
@@ -1317,15 +1351,19 @@
     },
     {
      "slot": "feet",
-     "type": "/obj/item/clothing/shoes/sneakers/brown"
+     "type": "/obj/item/clothing/shoes/laceup"
     },
     {
      "slot": "gloves",
-     "type": "/obj/item/clothing/gloves/color/black"
+     "type": "/obj/item/clothing/gloves/color/black/forensic"
     },
     {
      "slot": "ears",
      "type": "/obj/item/radio/headset/headset_sec/alt"
+    },
+    {
+     "slot": "eyes",
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses/aviators"
     },
     {
      "slot": "mask",
@@ -1337,7 +1375,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/detective"
+     "type": "/obj/item/modular_computer/pda/detective"
     },
     {
      "slot": "back",
@@ -1359,6 +1397,8 @@
    "backpack": [
     "/obj/item/storage/box/evidence",
     "/obj/item/detective_scanner",
+    "/obj/item/storage/ifak",
+    "/obj/item/storage/box/sec_kit",
     "/obj/item/melee/classic_baton",
     "/obj/item/stamp/security"
    ],
@@ -1392,7 +1432,8 @@
     39,
     45,
     64,
-    68
+    68,
+    78
    ],
    "uniform": "worn_under_medical",
    "shoes": "worn_feet_white",
@@ -1416,7 +1457,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/medical"
+     "type": "/obj/item/modular_computer/pda/medical"
     },
     {
      "slot": "back",
@@ -1460,7 +1501,8 @@
     24,
     32,
     61,
-    64
+    64,
+    83
    ],
    "uniform": "worn_uniform_engine",
    "shoes": "worn_feet_workboots",
@@ -1492,7 +1534,7 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/engineering"
+     "type": "/obj/item/modular_computer/pda/engineering"
     },
     {
      "slot": "pocket_r",
@@ -1528,7 +1570,9 @@
     47,
     55,
     64,
-    68
+    68,
+    78,
+    79
    ],
    "uniform": "worn_uniform_genetics",
    "shoes": "worn_feet_white",
@@ -1552,7 +1596,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/geneticist"
+     "type": "/obj/item/modular_computer/pda/geneticist"
     },
     {
      "slot": "back",
@@ -1618,7 +1662,8 @@
     60,
     62,
     63,
-    66
+    66,
+    81
    ],
    "uniform": "worn_uniform_hop",
    "shoes": "worn_feet_brown",
@@ -1646,7 +1691,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/heads/hop"
+     "type": "/obj/item/modular_computer/pda/heads/hop"
     },
     {
      "slot": "back",
@@ -1655,6 +1700,10 @@
     {
      "slot": "id",
      "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     }
    ],
    "backpack": [
@@ -1706,7 +1755,8 @@
     66,
     69,
     70,
-    71
+    71,
+    80
    ],
    "uniform": "worn_uniform_rhos",
    "shoes": "worn_feet_jackboots_sec",
@@ -1742,7 +1792,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/heads/hos"
+     "type": "/obj/item/modular_computer/pda/heads/hos"
     },
     {
      "slot": "back",
@@ -1755,6 +1805,10 @@
     {
      "slot": "pocket_l",
      "type": "/obj/item/storage/bag/security"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     }
    ],
    "backpack": [
@@ -1788,7 +1842,8 @@
     25,
     28,
     35,
-    64
+    64,
+    81
    ],
    "uniform": "worn_uniform_hydroponics",
    "shoes": "worn_feet_black",
@@ -1816,7 +1871,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/botanist"
+     "type": "/obj/item/modular_computer/pda/botanist"
     },
     {
      "slot": "back",
@@ -1860,7 +1915,8 @@
    "access": [
     12,
     26,
-    64
+    64,
+    81
    ],
    "uniform": "worn_uniform_janitor",
    "shoes": "worn_feet_black",
@@ -1880,7 +1936,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/janitor"
+     "type": "/obj/item/modular_computer/pda/janitor"
     },
     {
      "slot": "back",
@@ -1921,7 +1977,9 @@
    "color": "#dddddd",
    "access": [
     12,
-    46
+    46,
+    64,
+    81
    ],
    "uniform": "worn_uniform_mime",
    "shoes": "worn_feet_black",
@@ -1957,7 +2015,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/mime"
+     "type": "/obj/item/modular_computer/pda/mime"
     },
     {
      "slot": "back",
@@ -2003,7 +2061,8 @@
     48,
     50,
     54,
-    64
+    64,
+    82
    ],
    "uniform": "worn_uniform_explorer",
    "shoes": "worn_feet_explorer",
@@ -2027,7 +2086,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/shaftminer"
+     "type": "/obj/item/modular_computer/pda/shaftminer"
     },
     {
      "slot": "back",
@@ -2085,7 +2144,8 @@
     64,
     66,
     69,
-    70
+    70,
+    80
    ],
    "uniform": "worn_uniform_rsecurity",
    "shoes": "worn_feet_jackboots_sec",
@@ -2117,7 +2177,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/security"
+     "type": "/obj/item/modular_computer/pda/security"
     },
     {
      "slot": "back",
@@ -2130,11 +2190,17 @@
     {
      "slot": "pocket_l",
      "type": "/obj/item/storage/bag/security"
+    },
+    {
+     "slot": "suit_storage",
+     "type": "/obj/item/gun/energy/e_gun/advtaser"
     }
    ],
    "backpack": [
     "/obj/item/storage/ifak",
-    "/obj/item/storage/box/sec_kit"
+    "/obj/item/storage/box/sec_kit",
+    "/obj/item/gun/ballistic/automatic/pistol/enforcer/nomag",
+    "/obj/item/ammo_box/magazine/e45/taser"
    ],
    "skills": [
     {
@@ -2172,7 +2238,8 @@
     50,
     54,
     64,
-    68
+    68,
+    78
    ],
    "uniform": "worn_under_paramedic-dark",
    "shoes": "worn_feet_jackboots",
@@ -2220,7 +2287,7 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/medical"
+     "type": "/obj/item/modular_computer/pda/medical"
     },
     {
      "slot": "pocket_r",
@@ -2297,7 +2364,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/security"
+     "type": "/obj/item/modular_computer/pda/security"
     },
     {
      "slot": "back",
@@ -2348,7 +2415,8 @@
     12,
     64,
     68,
-    76
+    76,
+    78
    ],
    "uniform": "worn_uniform_really_black_suit",
    "shoes": "worn_feet_laceups",
@@ -2372,7 +2440,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/medical"
+     "type": "/obj/item/modular_computer/pda/medical"
     },
     {
      "slot": "back",
@@ -2423,7 +2491,8 @@
     59,
     60,
     63,
-    64
+    64,
+    82
    ],
    "uniform": "worn_uniform_qm",
    "shoes": "worn_feet_brown",
@@ -2447,7 +2516,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/quartermaster"
+     "type": "/obj/item/modular_computer/pda/heads/quartermaster"
     },
     {
      "slot": "back",
@@ -2456,6 +2525,10 @@
     {
      "slot": "id",
      "type": "/obj/item/card/id/silver"
+    },
+    {
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     }
    ],
    "backpack": [],
@@ -2500,7 +2573,8 @@
     63,
     64,
     65,
-    67
+    67,
+    79
    ],
    "uniform": "worn_uniform_director",
    "shoes": "worn_feet_brown",
@@ -2524,7 +2598,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/heads/rd"
+     "type": "/obj/item/modular_computer/pda/heads/rd"
     },
     {
      "slot": "back",
@@ -2535,12 +2609,13 @@
      "type": "/obj/item/card/id/silver"
     },
     {
-     "slot": "pocket_l",
-     "type": "/obj/item/laser_pointer"
+     "slot": "pocket_r",
+     "type": "/obj/item/folder/biscuit/confidential/spare_id_safe_code"
     }
    ],
    "backpack": [
-    "/obj/item/melee/classic_baton/telescopic"
+    "/obj/item/melee/classic_baton/telescopic",
+    "/obj/item/laser_pointer"
    ],
    "skills": [
     {
@@ -2569,7 +2644,8 @@
     29,
     47,
     55,
-    64
+    64,
+    79
    ],
    "uniform": "worn_uniform_robotics",
    "shoes": "worn_feet_black",
@@ -2601,7 +2677,7 @@
     },
     {
      "slot": "pocket_l",
-     "type": "/obj/item/pda/roboticist"
+     "type": "/obj/item/modular_computer/pda/roboticist"
     }
    ],
    "backpack": [],
@@ -2635,7 +2711,8 @@
     29,
     47,
     55,
-    64
+    64,
+    79
    ],
    "uniform": "worn_under_science",
    "shoes": "worn_feet_white",
@@ -2659,7 +2736,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/toxins"
+     "type": "/obj/item/modular_computer/pda/science"
     },
     {
      "slot": "back",
@@ -2697,7 +2774,8 @@
     39,
     45,
     64,
-    68
+    68,
+    78
    ],
    "uniform": "worn_uniform_virology",
    "shoes": "worn_feet_white",
@@ -2725,7 +2803,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/viro"
+     "type": "/obj/item/modular_computer/pda/virology"
     },
     {
      "slot": "back",
@@ -2771,7 +2849,8 @@
     66,
     69,
     70,
-    71
+    71,
+    80
    ],
    "uniform": "worn_uniform_rwarden",
    "shoes": "worn_feet_jackboots_sec",
@@ -2807,7 +2886,7 @@
     },
     {
      "slot": "belt",
-     "type": "/obj/item/pda/warden"
+     "type": "/obj/item/modular_computer/pda/warden"
     },
     {
      "slot": "back",

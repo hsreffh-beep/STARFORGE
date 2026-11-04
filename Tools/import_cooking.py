@@ -52,7 +52,7 @@ def proc_blocks(root, sub, suffix):
     """Bodies of procs named <type>/<suffix>(...) in the files under sub."""
     out = {}
     for f in dm_files(root, sub):
-        src = open(f, encoding="utf-8", errors="ignore").read()
+        src = open(f, encoding="utf-8", errors="ignore").read().replace(chr(13) + chr(10), chr(10))
         for m in re.finditer(r"^(/[\w/]+)/%s\([^\n]*\)\n((?:[ \t]+[^\n]*\n|\n)+)" % suffix, src, re.M):
             out[m.group(1)] = m.group(2)
     return out
@@ -78,6 +78,13 @@ def collect(db, root):
         made = re.search(r"new\s+(/obj/item/[\w/]+)", m.group(1)) if m else None
         if made:
             out["roll"].append({"item": t, "result": made.group(1)})
+    # newer BM: make_processable() { AddElement(/datum/element/processable, TOOL_ROLLINGPIN | TOOL_KNIFE, result, amount, ...) }
+    for t, body in proc_blocks(root, "food_and_drinks", "make_processable").items():
+        for tool, res, amount in re.findall(r"AddElement\(/datum/element/processable,\s*(TOOL_\w+),\s*(/obj/item/[\w/]+),\s*(\d+)", body):
+            if tool == "TOOL_ROLLINGPIN" and not any(r["item"] == t for r in out["roll"]):
+                out["roll"].append({"item": t, "result": res})
+            elif tool == "TOOL_KNIFE" and not any(s["item"] == t for s in out["slice"]):
+                out["slice"].append({"item": t, "slice": res, "count": int(amount)})
     for t in sorted(db.types):
         if t.startswith("/datum/food_processor_process/") and t != "/datum/food_processor_process/mob":
             i, o = obj(db.var(t, "input")), obj(db.var(t, "output"))
@@ -99,7 +106,9 @@ def collect(db, root):
                                    "items": items, "reagents": reagents, "tools": [x.replace("TOOL_", "").lower() for x in tools],
                                    "catalysts": [{"id": p, "amount": a} for p, a in pairs(db.var(t, "chem_catalysts"))],
                                    "time": int(db.number(db.var(t, "time"), 30) or 30)})
-    reactions = proc_blocks(root, "food_and_drinks", "on_reaction")
+    reactions = {t: "new " + obj(db.var(t, "resulting_food_path")) for t in db.types
+                 if t.startswith("/datum/chemical_reaction/food/") and obj(db.var(t, "resulting_food_path"))}   # newer BM: resulting_food_path
+    reactions.update(proc_blocks(root, "food_and_drinks", "on_reaction"))
     for t, body in sorted(reactions.items()):
         made = re.search(r"new\s+(/obj/item/reagent_containers/food/[\w/]+)", body)
         if not t.startswith("/datum/chemical_reaction/") or not made or t not in db.types:

@@ -977,6 +977,11 @@
    "sprite": "hair_hair_dreads_alt"
   },
   {
+   "id": "hair_dreadtail",
+   "name": "Dreadtail",
+   "sprite": "hair_hair_dreadtail"
+  },
+  {
    "id": "hair_drillhair",
    "name": "Drill Hair",
    "sprite": "hair_hair_drillhair"
@@ -1045,6 +1050,16 @@
    "id": "hair_f",
    "name": "Flow Hair",
    "sprite": "hair_hair_f"
+  },
+  {
+   "id": "hair_flowerchild",
+   "name": "Flowerchild",
+   "sprite": "hair_hair_flowerchild"
+  },
+  {
+   "id": "hair_flowerchild_ponyless",
+   "name": "Flowerchild (Ponyless)",
+   "sprite": "hair_hair_flowerchild_ponyless"
   },
   {
    "id": "hair_fluffball",
@@ -1130,6 +1145,11 @@
    "id": "hair_grande",
    "name": "Braid (Grande)",
    "sprite": "hair_hair_grande"
+  },
+  {
+   "id": "hair_flowerchild_ponyful",
+   "name": "Flowerchild (Ponyful)",
+   "sprite": "hair_hair_flowerchild_ponyful"
   },
   {
    "id": "hair_ponytail_11",
@@ -1445,6 +1465,11 @@
    "id": "hair_vlong",
    "name": "Very Long Hair",
    "sprite": "hair_hair_vlong"
+  },
+  {
+   "id": "hair_longer_bedhead_alt",
+   "name": "Bedhead (Longer)(Alt)",
+   "sprite": "hair_hair_longer_bedhead_alt"
   },
   {
    "id": "hair_longest",
@@ -1865,6 +1890,46 @@
    "id": "hair_scully",
    "name": "Scully",
    "sprite": "hair_hair_scully"
+  },
+  {
+   "id": "hair_sergal_axolotl",
+   "name": "Sergal axolotl",
+   "sprite": "hair_hair_sergal_axolotl"
+  },
+  {
+   "id": "hair_sergal_brushed",
+   "name": "Sergal brushed",
+   "sprite": "hair_hair_sergal_brushed"
+  },
+  {
+   "id": "hair_sergal_bun",
+   "name": "Sergal bun",
+   "sprite": "hair_hair_sergal_bun"
+  },
+  {
+   "id": "hair_sergal_long",
+   "name": "Sergal long",
+   "sprite": "hair_hair_sergal_long"
+  },
+  {
+   "id": "hair_sergal_round",
+   "name": "Sergal round",
+   "sprite": "hair_hair_sergal_round"
+  },
+  {
+   "id": "hair_sergal_shogun",
+   "name": "Sergal shogun",
+   "sprite": "hair_hair_sergal_shogun"
+  },
+  {
+   "id": "hair_sergal_short",
+   "name": "Sergal short",
+   "sprite": "hair_hair_sergal_short"
+  },
+  {
+   "id": "hair_sergal_spiky",
+   "name": "Sergal spiky",
+   "sprite": "hair_hair_sergal_spiky"
   },
   {
    "id": "hair_shaggy",

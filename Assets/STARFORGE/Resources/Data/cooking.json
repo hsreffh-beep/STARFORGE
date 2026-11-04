@@ -13,6 +13,10 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/fish"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/curd_cheese",
+   "cooked": "/obj/item/reagent_containers/food/snacks/cheese_curds"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/donkpocket",
    "cooked": "/obj/item/reagent_containers/food/snacks/donkpocket/warm"
   },
@@ -85,6 +89,10 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/fish",
+   "cooked": "/obj/item/reagent_containers/food/snacks/dried_fish"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/onion_slice",
    "cooked": "/obj/item/reagent_containers/food/snacks/onionrings"
   },
@@ -103,6 +111,10 @@
   {
    "item": "/obj/item/reagent_containers/food/snacks/rawpastrybase",
    "cooked": "/obj/item/reagent_containers/food/snacks/pastrybase"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/rice_dough",
+   "cooked": "/obj/item/reagent_containers/food/snacks/store/bread/reispan"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/salad/ricebowl",
@@ -317,6 +329,11 @@
    "count": 5
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/store/bread/reispan",
+   "slice": "/obj/item/reagent_containers/food/snacks/breadslice/reispan",
+   "count": 5
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/store/bread/spidermeat",
    "slice": "/obj/item/reagent_containers/food/snacks/breadslice/spidermeat",
    "count": 5
@@ -471,6 +488,11 @@
   {
    "input": "/obj/item/reagent_containers/food/snacks/grown/corn",
    "output": "/obj/item/reagent_containers/food/snacks/tortilla",
+   "time": 40
+  },
+  {
+   "input": "/obj/item/reagent_containers/food/snacks/curd",
+   "output": "/obj/item/reagent_containers/food/snacks/curd_cheese",
    "time": 40
   },
   {
@@ -3851,6 +3873,10 @@
    "result": "/obj/item/reagent_containers/food/snacks/soup/dragon_ramen",
    "items": [
     {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
+    {
      "type": "/obj/item/reagent_containers/glass/bowl",
      "amount": 1
     },
@@ -3872,10 +3898,6 @@
     }
    ],
    "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 20.0
-    },
     {
      "id": "/datum/reagent/consumable/nutriment/soup/teriyaki",
      "amount": 10.0
@@ -4337,6 +4359,10 @@
    "result": "/obj/item/reagent_containers/food/snacks/soup/foxs_prize_soup",
    "items": [
     {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
+    {
      "type": "/obj/item/reagent_containers/glass/bowl",
      "amount": 1
     },
@@ -4350,10 +4376,6 @@
     }
    ],
    "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 30.0
-    },
     {
      "id": "/datum/reagent/consumable/eggwhite",
      "amount": 10.0
@@ -4603,6 +4625,50 @@
    "time": 5
   },
   {
+   "id": "glazed_curd",
+   "name": "Glazed Curd",
+   "category": "Выпечка",
+   "result": "/obj/item/reagent_containers/food/snacks/glazed_curd",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/curd",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/chocolatebar",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 15
+  },
+  {
+   "id": "strawberry",
+   "name": "Strawberry Glazed Curd",
+   "category": "Выпечка",
+   "result": "/obj/item/reagent_containers/food/snacks/glazed_curd/strawberry",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/curd",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/chocolatebar",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/strawberry",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 15
+  },
+  {
    "id": "goldenappletart",
    "name": "Golden apple tart",
    "category": "Пироги и сладости",
@@ -4764,6 +4830,10 @@
    "result": "/obj/item/reagent_containers/food/snacks/soup/gyuramen",
    "items": [
     {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
+    {
      "type": "/obj/item/reagent_containers/glass/bowl",
      "amount": 1
     },
@@ -4785,10 +4855,6 @@
     }
    ],
    "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 20.0
-    },
     {
      "id": "/datum/reagent/consumable/soysauce",
      "amount": 5.0
@@ -4862,6 +4928,35 @@
     {
      "id": "/datum/reagent/water/holywater",
      "amount": 15.0
+    }
+   ],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
+   "id": "homemade_dashi",
+   "name": "Dashi",
+   "category": "Супы",
+   "result": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/sea_weed",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/glass/bowl",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/consumable/bonito",
+     "amount": 20.0
     }
    ],
    "tools": [],
@@ -5206,6 +5301,26 @@
     {
      "type": "/obj/item/reagent_containers/food/snacks/melonslice",
      "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
+   "id": "katsu_fillet",
+   "name": "Katsu fillet",
+   "category": "Восточная кухня",
+   "result": "/obj/item/reagent_containers/food/snacks/katsu_fillet",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/breadslice/reispan",
+     "amount": 1
     }
    ],
    "reagents": [],
@@ -7146,6 +7261,22 @@
    "time": 5
   },
   {
+   "id": "raw_noodles",
+   "name": "Fresh noodles",
+   "category": "Восточная кухня",
+   "result": "/obj/item/reagent_containers/food/snacks/spaghetti/rawnoodles",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/rice_dough",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
    "id": "rawkhinkali",
    "name": "Raw Khinkali",
    "category": "Разное",
@@ -7187,6 +7318,39 @@
     },
     {
      "id": "/datum/reagent/consumable/cherryjelly",
+     "amount": 5.0
+    }
+   ],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
+   "id": "redbayseasoning",
+   "name": "Red Bay Seasoning",
+   "category": "Разное",
+   "result": "/obj/item/reagent_containers/food/condiment/red_bay",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/herbs",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/condiment",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/blackpepper",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/consumable/garlic",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/sodiumchloride",
      "amount": 5.0
     }
    ],
@@ -7553,6 +7717,10 @@
    "result": "/obj/item/reagent_containers/food/snacks/soup/satsuma_black",
    "items": [
     {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
+    {
      "type": "/obj/item/reagent_containers/glass/bowl",
      "amount": 1
     },
@@ -7569,12 +7737,7 @@
      "amount": 1
     }
    ],
-   "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 20.0
-    }
-   ],
+   "reagents": [],
    "tools": [],
    "catalysts": [],
    "time": 5
@@ -7660,6 +7823,10 @@
    "result": "/obj/item/reagent_containers/food/snacks/soup/secret_noodle_soup",
    "items": [
     {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
+    {
      "type": "/obj/item/reagent_containers/food/snacks/meat/cutlet/chicken",
      "amount": 1
     },
@@ -7672,12 +7839,7 @@
      "amount": 1
     }
    ],
-   "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 30.0
-    }
-   ],
+   "reagents": [],
    "tools": [],
    "catalysts": [],
    "time": 5
@@ -7688,6 +7850,10 @@
    "category": "Супы",
    "result": "/obj/item/reagent_containers/food/snacks/soup/shoyu_ramen",
    "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/soup/dashi",
+     "amount": 1
+    },
     {
      "type": "/obj/item/reagent_containers/glass/bowl",
      "amount": 1
@@ -7706,10 +7872,6 @@
     }
    ],
    "reagents": [
-    {
-     "id": "/datum/reagent/consumable/nutriment/soup/dashi",
-     "amount": 20.0
-    },
     {
      "id": "/datum/reagent/consumable/nutriment/soup/teriyaki",
      "amount": 15.0
@@ -8782,30 +8944,6 @@
    "time": 5
   },
   {
-   "id": "teriyaki",
-   "name": "teriyaki sauce",
-   "category": "Супы",
-   "result": "/obj/item/reagent_containers/food/snacks/soup/secret_noodle_soup",
-   "items": [],
-   "reagents": [
-    {
-     "id": "/datum/reagent/consumable/soysauce",
-     "amount": 10.0
-    },
-    {
-     "id": "/datum/reagent/consumable/ethanol/sake",
-     "amount": 10.0
-    },
-    {
-     "id": "/datum/reagent/consumable/honey",
-     "amount": 5.0
-    }
-   ],
-   "tools": [],
-   "catalysts": [],
-   "time": 5
-  },
-  {
    "id": "tofubread",
    "name": "Tofu bread",
    "category": "Хлеб",
@@ -8928,6 +9066,35 @@
     {
      "id": "/datum/reagent/water",
      "amount": 10.0
+    }
+   ],
+   "tools": [],
+   "catalysts": [],
+   "time": 5
+  },
+  {
+   "id": "tonkatsuwurst",
+   "name": "Tonkatsuwurst",
+   "category": "Восточная кухня",
+   "result": "/obj/item/reagent_containers/food/snacks/tonkatsuwurst",
+   "items": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/sausage",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/fries",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/worcestershire",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/red_bay",
+     "amount": 2.0
     }
    ],
    "tools": [],
@@ -9304,34 +9471,6 @@
    "time": 5
   },
   {
-   "id": "worcestershire_sauce",
-   "name": "Worcestershire Sauce",
-   "category": "Восточная кухня",
-   "result": "/obj/item/reagent_containers/food/snacks/tonkatsuwurst",
-   "items": [],
-   "reagents": [
-    {
-     "id": "/datum/reagent/consumable/garlic",
-     "amount": 1.0
-    },
-    {
-     "id": "/datum/reagent/consumable/vinegar",
-     "amount": 1.0
-    },
-    {
-     "id": "/datum/reagent/consumable/bonito",
-     "amount": 1.0
-    },
-    {
-     "id": "/datum/reagent/consumable/sugar",
-     "amount": 1.0
-    }
-   ],
-   "tools": [],
-   "catalysts": [],
-   "time": 5
-  },
-  {
    "id": "wrap",
    "name": "Egg Wrap",
    "category": "Из яиц",
@@ -9512,6 +9651,26 @@
    "catalysts": []
   },
   {
+   "id": "vegan",
+   "name": "Cake Batter",
+   "item": "/obj/item/reagent_containers/food/snacks/cakebatter",
+   "required": [
+    {
+     "id": "/datum/reagent/consumable/soymilk",
+     "amount": 15.0
+    },
+    {
+     "id": "/datum/reagent/consumable/flour",
+     "amount": 15.0
+    },
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 5.0
+    }
+   ],
+   "catalysts": []
+  },
+  {
    "id": "cheesewheel",
    "name": "Cheesewheel",
    "item": "/obj/item/reagent_containers/food/snacks/store/cheesewheel",
@@ -9560,6 +9719,26 @@
     {
      "id": "/datum/reagent/consumable/sugar",
      "amount": 2.0
+    }
+   ],
+   "catalysts": []
+  },
+  {
+   "id": "curd",
+   "name": "Curd",
+   "item": "/obj/item/reagent_containers/food/snacks/curd",
+   "required": [
+    {
+     "id": "/datum/reagent/consumable/milk",
+     "amount": 15.0
+    },
+    {
+     "id": "/datum/reagent/consumable/vinegar",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/consumable/cream",
+     "amount": 5.0
     }
    ],
    "catalysts": []
@@ -9635,6 +9814,22 @@
    "required": [
     {
      "id": "/datum/reagent/blood",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/medicine/cryoxadone",
+     "amount": 1.0
+    }
+   ],
+   "catalysts": []
+  },
+  {
+   "id": "synthblood",
+   "name": "synthmeat",
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat",
+   "required": [
+    {
+     "id": "/datum/reagent/blood/synthetics",
      "amount": 5.0
     },
     {
@@ -11267,6 +11462,24 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/glazed_curd",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/glazed_curd/strawberry",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/grilledcheese",
    "reagents": [
     {
@@ -12514,6 +12727,15 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/rice_dough",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 6.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/rofflewaffles",
    "reagents": [
     {
@@ -13419,6 +13641,15 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/store/bread/reispan",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 9.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/store/bread/spidermeat",
    "reagents": [
     {
@@ -13912,6 +14143,15 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/swirl_lollipop",
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/omnizine",
+     "amount": 3.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/taco",
    "reagents": [
     {
@@ -13946,6 +14186,23 @@
     },
     {
      "id": "/datum/reagent/carbon",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/tonkatsuwurst",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 6.0
+    },
+    {
+     "id": "/datum/reagent/consumable/worcestershire",
      "amount": 2.0
     }
    ]

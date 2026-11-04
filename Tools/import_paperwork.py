@@ -45,7 +45,7 @@ def stamp_mark(db, t):
 def EXTRA_ITEMS(db):
     need = {"/obj/item/paper", "/obj/item/paper_bin", "/obj/item/pen", "/obj/item/pen/red", "/obj/item/pen/blue", "/obj/item/pen/fourcolor",
             "/obj/item/folder", "/obj/item/clipboard", "/obj/item/toner"}
-    need.update(t for t in db.types if t.startswith("/obj/item/stamp") and "syndicate" not in t)
+    need.update(t for t in db.types if t.startswith("/obj/item/stamp") and "syndicate" not in t and "horny" not in t)   # no 18+ stamps
     return {t for t in need if t in db.types}
 
 
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     im, W, H, st = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/bureaucracy.dmi"))
     entries = []
     for s in st:
-        if not s["name"].startswith("paper_stamp-"):
+        if not s["name"].startswith("paper_stamp-") or "horny" in s["name"]:
             continue
         name = "stamp_" + s["name"][len("paper_stamp-"):]
         dmi_reader.frame(im, W, H, s["index"]).convert("RGBA").save(os.path.join(RES, "Sprites", name + ".png"))
