@@ -435,6 +435,11 @@ namespace Starforge
                 SpriteRenderer sr = NewSprite(doors, "Door", new Vector3(d.Info.x, d.Info.y, 0f), d.ButtonOnly ? OrderDoors + 2 : OrderDoors);
                 sr.sprite = atlas.Get(d.Info.closed);
                 doorViews.Add(sr);
+                // a 3D door: frame and moving leaves (or a rolling shutter) with the door's own sprite on them
+                string dk = Use3D ? Kits3D.DoorKit(d) : null;
+                StationSprite ds = dk != null && atlas.Valid(d.Info.closed) ? atlas.Rect(d.Info.closed) : null;
+                KitView kv = ds != null && ds.w <= 32 && ds.h <= 32 ? KitView.Create(doors, atlas, dk, 2, d.Info.closed, d.ButtonOnly ? OrderDoors + 2 : OrderDoors) : null;
+                if (kv != null) { kv.Place(new Vector2(d.Info.x, d.Info.y), d.Info.y); kv.ShowFrac(d.Anim); doorKits[doorViews.Count - 1] = kv; }
             }
         }
 
@@ -455,11 +460,13 @@ namespace Starforge
         readonly Dictionary<Machine, KitView> closetKits = new Dictionary<Machine, KitView>();
         float kitTimer;
         WallDepth walls;
+        readonly Dictionary<int, KitView> doorKits = new Dictionary<int, KitView>();
 
         void ComputeKitObjects()
         {
             kitObjs = new HashSet<int>();
             kitViews.Clear();
+            doorKits.Clear();
             closetKits.Clear();
             if (!Use3D) return;
             StationObject[] objs = map.File.objects;
@@ -741,7 +748,7 @@ namespace Starforge
                 bool powered = sim.LightPowered(l.Area);
                 bool on = !l.Broken && powered;
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
-                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), ParseColor(l.Info.color), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f));
+                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), ParseColor(l.Info.color), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.15f : 1f));
                 else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
@@ -884,9 +891,19 @@ namespace Starforge
                 else if (d.Anim >= 0.999f) s = atlas.Get(d.Info.open);
                 else s = atlas.Get(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.Get(d.Open ? d.Info.open : d.Info.closed);
                 doorViews[i].sprite = s;
-                doorViews[i].enabled = s != null;
                 // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
-                if (d.Firelock) doorViews[i].sortingOrder = d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2;
+                int order = d.Firelock ? (d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2) : doorViews[i].sortingOrder;
+                if (d.Firelock) doorViews[i].sortingOrder = order;
+                KitView dkv;
+                if (doorKits.TryGetValue(i, out dkv))
+                {
+                    // shutters and firelocks rolled all the way up keep BM's slim open frame (they often sit on an airlock)
+                    bool slim = d.ButtonOnly && d.Anim >= 0.99f;
+                    dkv.SetActive(!slim);
+                    doorViews[i].enabled = slim && s != null;
+                    if (!slim) { dkv.ShowFrac(d.Anim); dkv.SetOrder(order); }
+                }
+                else doorViews[i].enabled = s != null;
             }
             RefreshContainersAndMechs();
             RefreshEffects();

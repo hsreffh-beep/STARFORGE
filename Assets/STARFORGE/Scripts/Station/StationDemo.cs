@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -339,6 +339,15 @@ namespace Starforge
                     sim.PowerDirty = true;
                 }
                 yield return Wait(2f);
+                int doorArg = Array.IndexOf(sa, "-sfopendoors");
+                if (doorArg >= 0)
+                {
+                    // -sfopendoors SECONDS: open the doors and shutters around, take the picture that long after (mid-swing)
+                    float after = float.Parse(sa[doorArg + 1], System.Globalization.CultureInfo.InvariantCulture);
+                    foreach (DoorState d in sim.Map.Doors)
+                        if (Mathf.Abs(d.Info.x - sim.Player.Position.x) < 14f && Mathf.Abs(d.Info.y - sim.Player.Position.y) < 9f) { d.Open = !d.Open || d.ButtonOnly ? !d.Open : d.Open; d.CloseTimer = 30f; d.Anim = d.Open ? 0f : 1f; }
+                    yield return Wait(after);
+                }
                 yield return Shot("spot");
                 Application.Quit();
                 yield break;

@@ -15,7 +15,8 @@ namespace Starforge
         public const float Dk = 0.42f, Hk = 0.62f;
         public const int SlotBody = 0, SlotTrim = 1, SlotDark = 2, SlotMetal = 3, SlotGlass = 4, SlotScreen = 5, SlotLight = 6;
 
-        struct Tri { public int Slot; public Vector3 A, B, C, N; }
+        /// <summary>A triangle; UA..UC is where it was in the shut kit, so the sprite stays stuck to a part that moves.</summary>
+        struct Tri { public int Slot; public Vector3 A, B, C, N, UA, UB, UC; }
 
         static readonly Dictionary<string, List<Tri>> raw = new Dictionary<string, List<Tri>>();
         static readonly Dictionary<string, KitMesh> meshes = new Dictionary<string, KitMesh>();
@@ -61,21 +62,60 @@ namespace Starforge
                     if (p.Length < 14) continue;
                     float[] f = new float[12];
                     for (int i = 0; i < 12; i++) f[i] = float.Parse(p[i + 2], CultureInfo.InvariantCulture);
-                    l.Add(new Tri { Slot = int.Parse(p[1]), A = new Vector3(f[0], f[1], f[2]), B = new Vector3(f[3], f[4], f[5]), C = new Vector3(f[6], f[7], f[8]), N = new Vector3(f[9], f[10], f[11]) });
+                    Vector3 a = new Vector3(f[0], f[1], f[2]), b = new Vector3(f[3], f[4], f[5]), c = new Vector3(f[6], f[7], f[8]);
+                    l.Add(new Tri { Slot = int.Parse(p[1]), A = a, B = b, C = c, N = new Vector3(f[9], f[10], f[11]), UA = a, UB = b, UC = c });
                 }
             }
             raw[name] = l;
             return l;
         }
 
-        public static bool Has(string kit) { return kit != null && Raw(kit).Count > 0; }
+        public static bool Has(string kit)
+        {
+            if (kit == null) return false;
+            if (kit == "door_airlock") return Raw("airlock_frame").Count > 0 && Raw("airlock_left").Count > 0;
+            if (kit == "door_shutter") return Raw("shutter_frame").Count > 0;
+            if (kit == "door_windoor") return Raw("windoor_frame").Count > 0;
+            if (kit == "door_firelock") return Raw("firelock_frame").Count > 0;
+            return Raw(kit).Count > 0;
+        }
 
         /// <summary>A part turned about an axis through a pivot (a locker door on its hinge, a crate lid).</summary>
         static IEnumerable<Tri> Turned(List<Tri> src, Vector3 pivot, Vector3 axis, float deg)
         {
             Quaternion q = Quaternion.AngleAxis(deg, axis);
             foreach (Tri t in src)
-                yield return new Tri { Slot = t.Slot, A = pivot + q * (t.A - pivot), B = pivot + q * (t.B - pivot), C = pivot + q * (t.C - pivot), N = q * t.N };
+                yield return new Tri { Slot = t.Slot, A = pivot + q * (t.A - pivot), B = pivot + q * (t.B - pivot), C = pivot + q * (t.C - pivot), N = q * t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+        }
+
+        static IEnumerable<Tri> Moved(List<Tri> src, Vector3 by)
+        {
+            foreach (Tri t in src)
+                yield return new Tri { Slot = t.Slot, A = t.A + by, B = t.B + by, C = t.C + by, N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+        }
+
+        /// <summary>A shutter rolling up into its housing: everything squeezes toward the top as k goes to 1.</summary>
+        static IEnumerable<Tri> Rolled(List<Tri> src, float top, float k)
+        {
+            float s = Mathf.Max(0.04f, 1f - k);
+            foreach (Tri t in src)
+                yield return new Tri { Slot = t.Slot, A = Roll(t.A, top, s), B = Roll(t.B, top, s), C = Roll(t.C, top, s), N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+        }
+
+        static Vector3 Roll(Vector3 p, float top, float s) { return new Vector3(p.x, p.y, top - (top - p.z) * s); }
+
+        public const int DoorSteps = 8;
+        public static int Steps(string kit) { return kit != null && kit.StartsWith("door_") ? DoorSteps : SwingSteps; }
+
+        /// <summary>The 3D door for a door of the map (null: it stays a sprite).</summary>
+        public static string DoorKit(DoorState d)
+        {
+            if (d.Info.spanX != 0 || d.Info.spanY != 0) return null;
+            if (d.Info.windoor) return d.Info.dir == 1 || d.Info.dir == 2 ? "door_windoor" : null;   // side ones stay sprites
+            if (d.Info.kind == "airlock") return "door_airlock";
+            if (d.Info.kind == "firelock") return "door_firelock";
+            if (d.Info.kind == "shutter") return "door_shutter";
+            return null;
         }
 
         public const int SwingSteps = 5;
@@ -83,6 +123,34 @@ namespace Starforge
         /// <summary>The kit with its door or lid at a step of its swing (0 shut … SwingSteps − 1 wide open).</summary>
         static List<Tri> Parts(string kit, int step)
         {
+            if (kit.StartsWith("door_"))
+            {
+                float kd = Mathf.Clamp01(step / (float)(DoorSteps - 1));
+                kd = kd * kd * (3f - 2f * kd);   // smoothstep: the leaves start and stop softly
+                List<Tri> d = new List<Tri>();
+                if (kit == "door_airlock")
+                {
+                    d.AddRange(Raw("airlock_frame"));
+                    d.AddRange(Moved(Raw("airlock_left"), new Vector3(-0.36f * kd, 0f, 0f)));
+                    d.AddRange(Moved(Raw("airlock_right"), new Vector3(0.36f * kd, 0f, 0f)));
+                }
+                else if (kit == "door_windoor")
+                {
+                    d.AddRange(Raw("windoor_frame"));
+                    d.AddRange(Moved(Raw("windoor_panel"), new Vector3(0.82f * kd, 0f, 0f)));
+                }
+                else if (kit == "door_shutter")
+                {
+                    d.AddRange(Raw("shutter_frame"));
+                    d.AddRange(Rolled(Raw("shutter_panel"), 0.9f, kd));
+                }
+                else
+                {
+                    d.AddRange(Raw("firelock_frame"));
+                    d.AddRange(Rolled(Raw("firelock_panel"), 0.86f, kd));
+                }
+                return d;
+            }
             List<Tri> l = new List<Tri>(Raw(kit));
             float k = Mathf.Clamp01(step / (float)(SwingSteps - 1));
             k = 1f - (1f - k) * (1f - k);   // eases out: it flies open, then slows
@@ -125,6 +193,7 @@ namespace Starforge
             {
                 Tri t = tris[i];
                 Vector3[] p = { c + turn * (t.A - c), c + turn * (t.B - c), c + turn * (t.C - c) };
+                Vector3[] pu = { c + turn * (t.UA - c), c + turn * (t.UB - c), c + turn * (t.UC - c) };
                 Vector3 nn = turn * t.N;
                 for (int k = 0; k < 3; k++)
                 {
@@ -133,7 +202,8 @@ namespace Starforge
                     float sx = q.x, sy = q.y * Dk + q.z * Hk;
                     v[j] = new Vector3(sx, sy, 0.1f * (Hk * q.y - Dk * q.z));
                     nr[j] = nn;
-                    uv[j] = new Vector2((sx - b.xMin) / b.width, (sy - b.yMin) / b.height);
+                    float ux = pu[k].x, uy = pu[k].y * Dk + pu[k].z * Hk;   // the sprite where the part was when shut
+                    uv[j] = new Vector2((ux - b.xMin) / b.width, (uy - b.yMin) / b.height);
                     uv2[j] = new Vector2(t.Slot, 0f);
                     idx[j] = j;
                     // the shadow: the point dropped to the floor along the light, then seen the same way
@@ -298,14 +368,7 @@ namespace Starforge
             float target = isOpen ? 1f : 0f;
             if (mf.sharedMesh == null) swing = target;
             swing = Mathf.MoveTowards(swing, target, Time.deltaTime * 4f);
-            int step = Mathf.RoundToInt(swing * (Kits3D.SwingSteps - 1));
-            if (step != shownStep)
-            {
-                shownStep = step;
-                Kits3D.KitMesh km = Kits3D.Get(kit, dir, step);
-                mf.sharedMesh = km.Mesh;
-                sf.sharedMesh = km.Shadow;
-            }
+            ShowFrac(swing);
             if (spriteId == sprite && isOpen == open) return;
             sprite = spriteId;
             open = isOpen;
@@ -323,5 +386,23 @@ namespace Starforge
         }
 
         public void SetActive(bool on) { if (Go.activeSelf != on) Go.SetActive(on); }
+
+        /// <summary>How far open the moving parts are (0 shut, 1 open): a door follows its DoorState.Anim.</summary>
+        public void ShowFrac(float f)
+        {
+            int step = Mathf.RoundToInt(Mathf.Clamp01(f) * (Kits3D.Steps(kit) - 1));
+            if (step == shownStep && mf.sharedMesh != null) return;
+            shownStep = step;
+            Kits3D.KitMesh km = Kits3D.Get(kit, dir, step);
+            mf.sharedMesh = km.Mesh;
+            sf.sharedMesh = km.Shadow;
+        }
+
+        public void SetOrder(int order)
+        {
+            if (mr.sortingOrder == order) return;
+            mr.sortingOrder = order;
+            sr.sortingOrder = order - 1;
+        }
     }
 }

@@ -241,7 +241,76 @@ def kit_bin():
     box(0.40, 0.16, 0.20, 0.60, 0.19, 0.30, "light", 0.005, "lamp")
 
 
+# ------------------------------------------------------------------ doors: a frame and moving parts
+# The game slides or rolls the moving parts by the door's opening (DoorState.Anim) and keeps the door's sprite stuck
+# to them, so the leaves carry their own paint as they go.
+
+def kit_airlock_frame():
+    for x0, x1 in ((0.0, 0.13), (0.87, 1.0)):
+        box(x0, 0.30, 0.0, x1, 0.70, 0.98, "trim", 0.02, "post")
+        box(x0 + 0.03, 0.29, 0.30, x1 - 0.03, 0.31, 0.62, "light", 0.003, "postlight")
+    box(0.0, 0.30, 0.86, 1.0, 0.70, 1.02, "trim", 0.02, "lintel")
+    box(0.10, 0.28, 0.90, 0.90, 0.31, 0.97, "dark", 0.0, "hazard")
+    box(0.0, 0.40, 0.0, 1.0, 0.60, 0.015, "dark", 0.0, "track")
+
+
+def leaf(x0, x1, name):
+    box(x0, 0.43, 0.0, x1, 0.57, 0.87, "body", 0.012, name)
+    box(x0 + 0.05, 0.42, 0.50, x1 - 0.05, 0.44, 0.76, "glass", 0.004, name + "win")
+    box(x0 + 0.02, 0.42, 0.10, x1 - 0.02, 0.44, 0.16, "trim", 0.0, name + "kick")
+
+
+def kit_airlock_left():
+    leaf(0.13, 0.50, "leafL")
+
+
+def kit_airlock_right():
+    leaf(0.50, 0.87, "leafR")
+
+
+def kit_shutter_frame():
+    for x0, x1 in ((0.0, 0.08), (0.92, 1.0)):
+        box(x0, 0.36, 0.0, x1, 0.64, 0.96, "dark", 0.012, "rail")
+    box(0.0, 0.34, 0.86, 1.0, 0.66, 1.02, "trim", 0.02, "housing")
+
+
+def kit_shutter_panel():
+    for i in range(9):
+        z = 0.02 + i * 0.095
+        box(0.08, 0.45, z, 0.92, 0.55, z + 0.085, "metal" if i % 2 else "body", 0.008, "slat")
+    box(0.08, 0.44, 0.0, 0.92, 0.56, 0.04, "light", 0.004, "foot")
+
+
+def kit_firelock_frame():
+    for x0, x1 in ((0.0, 0.07), (0.93, 1.0)):
+        box(x0, 0.40, 0.0, x1, 0.60, 0.92, "trim", 0.01, "rail")
+    box(0.0, 0.38, 0.84, 1.0, 0.62, 0.96, "trim", 0.015, "housing")
+    box(0.04, 0.37, 0.87, 0.96, 0.39, 0.90, "light", 0.0, "stripe")
+
+
+def kit_firelock_panel():
+    box(0.07, 0.47, 0.0, 0.93, 0.53, 0.84, "body", 0.008, "panel")
+    for i in range(4):
+        box(0.12, 0.465, 0.14 + i * 0.18, 0.88, 0.475, 0.2 + i * 0.18, "light" if i % 2 == 0 else "dark", 0.0, "stripe")
+
+
+def kit_windoor_frame():
+    for x0, x1 in ((0.0, 0.06), (0.94, 1.0)):
+        box(x0, 0.44, 0.0, x1, 0.56, 0.92, "metal", 0.01, "post")
+    box(0.0, 0.44, 0.88, 1.0, 0.56, 0.95, "metal", 0.01, "track")
+
+
+def kit_windoor_panel():
+    box(0.06, 0.48, 0.02, 0.94, 0.52, 0.88, "glass", 0.006, "pane")
+    box(0.06, 0.47, 0.02, 0.10, 0.53, 0.88, "metal", 0.0, "edge")
+    box(0.80, 0.465, 0.40, 0.86, 0.48, 0.52, "light", 0.003, "handle")
+
+
 KITS = {
+    "windoor_frame": kit_windoor_frame, "windoor_panel": kit_windoor_panel,
+    "airlock_frame": kit_airlock_frame, "airlock_left": kit_airlock_left, "airlock_right": kit_airlock_right,
+    "shutter_frame": kit_shutter_frame, "shutter_panel": kit_shutter_panel,
+    "firelock_frame": kit_firelock_frame, "firelock_panel": kit_firelock_panel,
     "console": kit_console, "vending": kit_vending, "locker": kit_locker, "locker_door": kit_locker_door,
     "crate": kit_crate, "crate_lid": kit_crate_lid, "canister": kit_canister, "tank": kit_tank,
     "machine": kit_machine, "tall": kit_tall, "low": kit_low, "bin": kit_bin,
@@ -292,11 +361,15 @@ for name in KITS:
 
 if PREVIEW:
     clear()
-    names = [n for n in KITS if not n.endswith(("_door", "_lid"))]
+    names = [n for n in KITS if not n.endswith(("_door", "_lid")) and not n.startswith(("airlock", "shutter", "firelock"))] + ["airlock_frame", "shutter_frame"]
     for i, name in enumerate(names):
         KITS[name]()
         if name in ("locker", "crate"):
             KITS[name + ("_door" if name == "locker" else "_lid")]()
+        if name == "airlock_frame":
+            kit_airlock_left(); kit_airlock_right()
+        if name == "shutter_frame":
+            kit_shutter_panel()
         for o in bpy.context.scene.objects:
             if o.type == "MESH" and "placed" not in o:
                 o["placed"] = 1
