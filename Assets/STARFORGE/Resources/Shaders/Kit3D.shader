@@ -27,7 +27,7 @@ Shader "Starforge/Kit3D"
             fixed4 _Body;
             float _Mix;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; float phase : TEXCOORD3; };
             v2f vert (appdata v)
             {
                 v2f o;
@@ -35,6 +35,8 @@ Shader "Starforge/Kit3D"
                 o.uv = v.uv;
                 o.n = v.normal;
                 o.slot = v.uv2.x;
+                float3 origin = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
+                o.phase = frac(sin(dot(origin.xy, float2(12.9898, 78.233))) * 43758.5453);
                 return o;
             }
             fixed4 frag (v2f i) : SV_Target
@@ -68,7 +70,14 @@ Shader "Starforge/Kit3D"
                 float3 H = normalize(L + V);
                 float spec = pow(saturate(dot(n, H)), lerp(18.0, 48.0, glass)) * (0.06 + 0.3 * metal + 0.55 * glass);
                 fixed3 col = alb * light + spec + rim * alb;
-                col = lerp(col, alb * 1.35 + 0.04, glow);
+                // screens flicker a little and show a rolling scanline; lamps and buttons blink, each machine in its own beat
+                float screen = step(4.5, s) * step(s, 5.5);
+                float lamp = step(5.5, s);
+                float scan = 0.9 + 0.1 * sin(uv.y * 90.0 - _Time.y * 5.0) + 0.12 * smoothstep(0.04, 0.0, abs(frac(uv.y - _Time.y * 0.18 - i.phase) - 0.5));
+                float flick = 0.94 + 0.06 * sin(_Time.y * 23.0 + i.phase * 40.0) * sin(_Time.y * 3.1 + i.phase * 9.0);
+                float blink = 0.55 + 0.6 * step(0.35, frac(_Time.y * (0.45 + i.phase * 0.6) + i.phase));
+                float anim = lerp(1.0, scan * flick, screen) * lerp(1.0, blink, lamp);
+                col = lerp(col, (alb * 1.35 + 0.04) * anim, glow);
                 return fixed4(col, 1.0);
             }
             ENDCG

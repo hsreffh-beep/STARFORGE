@@ -106,6 +106,7 @@ namespace Starforge
             BuildDoors();
             BuildClosets();
             BuildKits();
+            walls = PostFX.Mood || Use3D ? new WallDepth(sim, atlas, root) : null;
             objectAnims = new ObjectAnimView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
@@ -236,6 +237,7 @@ namespace Starforge
 
         void OnObjectsChanged(Int2 cell)
         {
+            if (walls != null) walls.Dirty = true;   // a wall built or taken down: the faces follow (throttled)
             platingTile = null;   // building may have laid or pried tiles
             StationFile f = map.File;
             for (; knownObjects < f.objects.Length; knownObjects++)
@@ -452,6 +454,7 @@ namespace Starforge
         readonly Dictionary<int, KitView> kitViews = new Dictionary<int, KitView>();
         readonly Dictionary<Machine, KitView> closetKits = new Dictionary<Machine, KitView>();
         float kitTimer;
+        WallDepth walls;
 
         void ComputeKitObjects()
         {
@@ -729,6 +732,7 @@ namespace Starforge
                 bool spaceTile = f.turfKind[i] == StationFile.TurfSpace && !sim.Atmos.IsBlocked(i);
                 float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
                 lr[i] = lg[i] = lb[i] = amb;
+                if (!spaceTile && PostFX.Mood && LightQuality >= 2) { lr[i] = 0.13f; lg[i] = 0.17f; lb[i] = 0.3f; }   // the dark is the blue night of space
             }
             int fireLights = 0;
             for (int k = 0; k < sim.Lights.Count; k++)
@@ -766,7 +770,13 @@ namespace Starforge
                     if (y2 > 0 && opaque[i - w]) walls++;
                     if (y2 < h - 1 && opaque[i + w]) walls += 2;   // the wall above casts the deepest shade
                     float ao = LightQuality <= 1 ? 1f : 1f - Mathf.Min(LightQuality >= 3 ? 0.4f : 0.3f, walls * (LightQuality >= 3 ? 0.09f : 0.07f));
-                    r *= ao; g *= ao; b *= ao;
+                    if (PostFX.Mood && LightQuality >= 2)
+                    {
+                        // deeper corners, and the shade under a wall goes blue rather than grey
+                        ao = 1f - Mathf.Min(0.55f, walls * 0.13f);
+                        r *= ao * ao; g *= ao * Mathf.Lerp(1f, ao, 0.5f); b *= Mathf.Lerp(1f, ao, 0.45f);
+                    }
+                    else { r *= ao; g *= ao; b *= ao; }
                 }
                 lightPx[i] = new Color32((byte)(ToneLight(r) * 127f), (byte)(ToneLight(g) * 127f), (byte)(ToneLight(b) * 127f), 255);
             }
@@ -864,6 +874,7 @@ namespace Starforge
         {
             if (sim == null) return;
             RefreshKits(Time.deltaTime);
+            if (walls != null) walls.Tick(Time.deltaTime);
             for (int i = 0; i < doorViews.Count; i++)
             {
                 DoorState d = map.Doors[i];

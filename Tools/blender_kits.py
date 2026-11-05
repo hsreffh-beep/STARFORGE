@@ -49,7 +49,7 @@ def finish(obj, mat, bevel):
     if bevel > 0:
         mod = obj.modifiers.new("bevel", "BEVEL")
         mod.width = bevel
-        mod.segments = 2
+        mod.segments = 3
         mod.limit_method = "ANGLE"
     return obj
 
@@ -118,6 +118,12 @@ def kit_console():
     for o in (mon, scr):
         tilt(o, -12, (0.5, 0.65, 0.42))
     box(0.40, 0.62, 0.40, 0.60, 0.72, 0.46, "trim", 0.01, "neck")
+    for side in (0.055, 0.925):          # side grilles
+        for i in range(5):
+            box(side, 0.30 + i * 0.08, 0.12, side + 0.02, 0.34 + i * 0.08, 0.34, "dark", 0.0, "grille")
+    box(0.20, 0.78, 0.02, 0.80, 0.84, 0.10, "dark", 0.01, "conduit")     # cables out of the back
+    box(0.80, 0.16, 0.36, 0.86, 0.18, 0.40, "light", 0.003, "led")      # power led
+    box(0.70, 0.16, 0.36, 0.76, 0.18, 0.40, "screen", 0.003, "led2")
 
 
 def kit_vending():
@@ -132,12 +138,18 @@ def kit_vending():
     box(0.72, 0.14, 0.45, 0.87, 0.17, 0.55, "dark", 0.005, "slot")
     box(0.11, 0.14, 0.10, 0.66, 0.19, 0.24, "dark", 0.01, "tray")
     box(0.06, 0.15, 1.14, 0.94, 0.85, 1.32, "screen", 0.02, "sign")
+    box(0.08, 0.13, 1.10, 0.92, 0.16, 1.13, "light", 0.004, "strip")    # a lamp strip under the sign
+    for x in (0.09, 0.91):
+        box(x - 0.015, 0.15, 0.08, x + 0.015, 0.17, 1.10, "metal", 0.005, "rail")
 
 
 def kit_locker():
     box(0.12, 0.30, 0.0, 0.88, 0.82, 0.04, "dark", 0.01, "plinth")
     box(0.12, 0.31, 0.04, 0.88, 0.81, 1.22, "body", 0.03, "body")
     box(0.16, 0.36, 0.08, 0.84, 0.40, 1.16, "dark", 0.0, "inside")   # seen when the door is open
+    box(0.20, 0.40, 0.55, 0.80, 0.78, 0.58, "metal", 0.005, "shelf")
+    for i in range(4):                 # vents on the top
+        box(0.24 + i * 0.14, 0.45, 1.22, 0.32 + i * 0.14, 0.72, 1.24, "dark", 0.0, "topvent")
 
 
 def kit_locker_door():
@@ -146,6 +158,10 @@ def kit_locker_door():
         box(0.30, 0.255, 0.92 + i * 0.045, 0.70, 0.275, 0.94 + i * 0.045, "dark", 0.0, "vent")
     box(0.76, 0.24, 0.52, 0.81, 0.28, 0.70, "metal", 0.008, "handle")
     box(0.30, 0.255, 0.18, 0.70, 0.275, 0.30, "trim", 0.005, "plate")
+    box(0.74, 0.245, 0.74, 0.80, 0.27, 0.80, "light", 0.003, "lockled")   # the lock light
+    for z in (0.12, 1.12):
+        for x in (0.17, 0.83):
+            box(x - 0.012, 0.25, z - 0.012, x + 0.012, 0.27, z + 0.012, "metal", 0.0, "bolt")
 
 
 def kit_crate():
@@ -192,6 +208,11 @@ def kit_machine():
     box(0.68, 0.10, 0.42, 0.82, 0.13, 0.48, "light", 0.004, "lamp")
     box(0.20, 0.30, 0.70, 0.80, 0.80, 0.84, "metal", 0.03, "hopper")
     box(0.26, 0.36, 0.80, 0.74, 0.74, 0.86, "dark", 0.0, "mouth")
+    for i in range(6):                 # hazard stripes on the front foot
+        box(0.10 + i * 0.14, 0.115, 0.06, 0.16 + i * 0.14, 0.13, 0.13, "light" if i % 2 == 0 else "dark", 0.0, "stripe")
+    for side in (0.035, 0.945):
+        for i in range(4):
+            box(side, 0.30 + i * 0.12, 0.25, side + 0.02, 0.36 + i * 0.12, 0.55, "dark", 0.0, "vent")
 
 
 def kit_tall():
@@ -201,6 +222,8 @@ def kit_tall():
         box(0.12, 0.17, 0.18 + i * 0.36, 0.88, 0.21, 0.46 + i * 0.36, "trim", 0.01, "panel")
         box(0.16, 0.16, 0.38 + i * 0.36, 0.84, 0.18, 0.42 + i * 0.36, "light", 0.003, "strip")
     box(0.07, 0.18, 1.20, 0.93, 0.86, 1.30, "metal", 0.02, "cap")
+    for i in range(6):                 # a column of status lights
+        box(0.82, 0.165, 0.16 + i * 0.16, 0.88, 0.19, 0.22 + i * 0.16, "light" if i % 2 == 0 else "screen", 0.003, "status")
 
 
 def kit_low():

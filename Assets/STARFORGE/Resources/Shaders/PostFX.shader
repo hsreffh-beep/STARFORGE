@@ -13,7 +13,8 @@ Shader "Starforge/PostFX"
     sampler2D _MainTex, _BloomTex;
     float4 _MainTex_TexelSize;
     float _Threshold, _BloomAmount, _Contrast, _Saturation, _Vignette, _Fringe, _Grain, _Time2, _Relief, _Cavity, _Step;
-    float4 _Shadows, _Highlights;
+    float4 _Shadows, _Highlights, _NightTint, _NightLift, _VigColor;
+    float _Exposure, _NightAmount;
     float2 _BlurDir;
 
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
@@ -63,16 +64,23 @@ Shader "Starforge/PostFX"
         float around = (lL + lR + lD + lU) * 0.25;
         float cavity = saturate((around - l0) * _Cavity);
         c *= (1.0 + bevel) * (1.0 - cavity * 0.5);
-        c += tex2D(_BloomTex, uv).rgb * _BloomAmount;
+        c *= _Exposure;
+        float3 bloom = tex2D(_BloomTex, uv).rgb;
+        c += bloom * _BloomAmount;
 
         float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = lerp(lum.xxx, c, _Saturation);
         c = (c - 0.5) * _Contrast + 0.5;
-        // split toning: cool shadows, warm highlights
+        // the dark of space: shadows sink into a deep blue night, lit places keep their warm lamps
         float t = saturate(lum);
+        float shadowW = (1.0 - t) * (1.0 - t);
+        c = lerp(c, c * _NightTint.rgb + _NightLift.rgb, saturate(shadowW * _NightAmount));
         c += _Shadows.rgb * (1.0 - t) * (1.0 - t) + _Highlights.rgb * t * t;
+        // a little haze around the lamps
+        c += bloom * bloom * 0.35 * _BloomAmount;
 
-        c *= 1.0 - _Vignette * smoothstep(0.15, 0.75, edge * 1.6);
+        float vig = _Vignette * smoothstep(0.12, 0.8, edge * 1.6);
+        c *= lerp(float3(1, 1, 1), _VigColor.rgb, vig);
         c += (hash(uv * _MainTex_TexelSize.zw + _Time2) - 0.5) * _Grain;
         return fixed4(saturate(c), 1);
     }

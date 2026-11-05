@@ -78,19 +78,24 @@ namespace Starforge
                 yield return new Tri { Slot = t.Slot, A = pivot + q * (t.A - pivot), B = pivot + q * (t.B - pivot), C = pivot + q * (t.C - pivot), N = q * t.N };
         }
 
-        static List<Tri> Parts(string kit, bool open)
+        public const int SwingSteps = 5;
+
+        /// <summary>The kit with its door or lid at a step of its swing (0 shut … SwingSteps − 1 wide open).</summary>
+        static List<Tri> Parts(string kit, int step)
         {
             List<Tri> l = new List<Tri>(Raw(kit));
+            float k = Mathf.Clamp01(step / (float)(SwingSteps - 1));
+            k = 1f - (1f - k) * (1f - k);   // eases out: it flies open, then slows
             if (kit == "locker")
             {
                 List<Tri> door = Raw("locker_door");
-                if (open) l.AddRange(Turned(door, new Vector3(0.13f, 0.29f, 0f), Vector3.forward, -105f));
+                if (step > 0) l.AddRange(Turned(door, new Vector3(0.13f, 0.29f, 0f), Vector3.forward, -105f * k));
                 else l.AddRange(door);
             }
             else if (kit == "crate")
             {
                 List<Tri> lid = Raw("crate_lid");
-                if (open) l.AddRange(Turned(lid, new Vector3(0.5f, 0.81f, 0.56f), Vector3.right, 100f));
+                if (step > 0) l.AddRange(Turned(lid, new Vector3(0.5f, 0.81f, 0.56f), Vector3.right, 100f * k));
                 else l.AddRange(lid);
             }
             return l;
@@ -99,16 +104,18 @@ namespace Starforge
         /// <summary>BYOND dir → turn of a kit that faces south: north 180°, east +90°, west −90°.</summary>
         static float DirAngle(int dir) { return dir == 1 ? 180f : dir == 4 ? 90f : dir == 8 ? -90f : 0f; }
 
-        public static KitMesh Get(string kit, int dir, bool open)
+        public static KitMesh Get(string kit, int dir, bool open) { return Get(kit, dir, open ? SwingSteps - 1 : 0); }
+
+        public static KitMesh Get(string kit, int dir, int step)
         {
-            string key = kit + "|" + dir + "|" + open;
+            string key = kit + "|" + dir + "|" + step;
             KitMesh km;
             if (meshes.TryGetValue(key, out km)) return km;
             Quaternion turn = Quaternion.AngleAxis(DirAngle(kit == "console" || kit == "vending" || kit == "machine" ? dir : 2), Vector3.forward);
             Vector3 c = new Vector3(0.5f, 0.5f, 0f);
             // the fit box comes from the closed kit, so an open door may swing outside the sprite
-            Rect b = ScreenBounds(Parts(kit, false), turn, c);
-            List<Tri> tris = Parts(kit, open);
+            Rect b = ScreenBounds(Parts(kit, 0), turn, c);
+            List<Tri> tris = Parts(kit, step);
             int n = tris.Count * 3;
             Vector3[] v = new Vector3[n], nr = new Vector3[n];
             Vector2[] uv = new Vector2[n], uv2 = new Vector2[n];
@@ -273,7 +280,7 @@ namespace Starforge
         /// <summary>Puts the kit over a sprite drawn at origin (its bottom-left corner), open or shut.</summary>
         public void Place(Vector2 origin, float depthY)
         {
-            Kits3D.KitMesh km = Kits3D.Get(kit, dir, open);
+            Kits3D.KitMesh km = Kits3D.Get(kit, dir, 0);
             Rect px = fitPx;
             float w = px.width / 32f, h = px.height / 32f;
             Go.transform.position = new Vector3(origin.x + px.x / 32f - km.Bounds.xMin * w / km.Bounds.width, origin.y + px.y / 32f - km.Bounds.yMin * h / km.Bounds.height, 5f + depthY * 0.01f);
@@ -282,21 +289,29 @@ namespace Starforge
 
         Rect fitPx;
 
+        float swing;          // 0 shut .. 1 open, follows `open` over a quarter of a second
+        int shownStep = -1;
+
         public void Set(StationAtlas atlas, int spriteId, bool isOpen)
         {
-            if (spriteId == sprite && isOpen == open && mf.sharedMesh != null) return;
-            bool meshChange = isOpen != open || mf.sharedMesh == null;
+            // the door swings over a few frames (steps of a precomputed mesh)
+            float target = isOpen ? 1f : 0f;
+            if (mf.sharedMesh == null) swing = target;
+            swing = Mathf.MoveTowards(swing, target, Time.deltaTime * 4f);
+            int step = Mathf.RoundToInt(swing * (Kits3D.SwingSteps - 1));
+            if (step != shownStep)
+            {
+                shownStep = step;
+                Kits3D.KitMesh km = Kits3D.Get(kit, dir, step);
+                mf.sharedMesh = km.Mesh;
+                sf.sharedMesh = km.Shadow;
+            }
+            if (spriteId == sprite && isOpen == open) return;
             sprite = spriteId;
             open = isOpen;
             Kits3D.SpriteFit fit = Kits3D.Fit(atlas, spriteId);
             if (!fit.Ok) return;
             fitPx = fit.Px;
-            if (meshChange)
-            {
-                Kits3D.KitMesh km = Kits3D.Get(kit, dir, open);
-                mf.sharedMesh = km.Mesh;
-                sf.sharedMesh = km.Shadow;
-            }
             StationSprite r = atlas.Rect(spriteId);
             Texture2D tex = atlas.Sheet(r.sheet);
             block.Clear();
