@@ -80,6 +80,7 @@ namespace Starforge
             InitVehicles();
             InitFixtures();
             InitMailmat();
+            InitChemMachines();
             InitResearch();
         }
 
@@ -235,6 +236,7 @@ namespace Starforge
             TickBloodsuckers(dt);
             TickMods(dt);
             TickMail(dt);
+            TickChemMachines(dt);
             TickMailRun(dt);
             antagCheck -= dt;
             if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }

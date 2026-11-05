@@ -251,11 +251,94 @@ public static class StarforgeStationTools
         RunBuilding(sim);
         RunAtmosBM();
         RunMinerTrip(sim);
+        RunChemMachines(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>BM chemistry machines: ChemMaster / CondiMaster, the All-In-One Grinder, the chem heater.</summary>
+    static void RunChemMachines(StationSim sim)
+    {
+        List<Machine> cmM = sim.MachinesOf("chem_master"), cmG = sim.MachinesOf("grinder"), cmH = sim.MachinesOf("chem_heater");
+        Check(cmM.Count >= 8 && cmM.Exists(m => StationSim.IsCondiMaster(m)) && cmG.Count >= 11 && cmH.Count >= 2,
+              "the map's ChemMasters (" + cmM.Count + ", CondiMasters among them), grinders (" + cmG.Count + ") and chem heaters (" + cmH.Count + ") work as machines");
+        CrewMember cmC = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+        for (int h = 0; h < cmC.Hands.Length; h++) if (cmC.Hands[h] != null) sim.Destroy(cmC.Hands[h]);
+
+        // ChemMaster: 30 u into the buffer, 3 pills of 10 u named after it; the CondiMaster makes no pills
+        Machine cm = cmM.Find(m => !StationSim.IsCondiMaster(m));
+        ItemEntity cmB = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/glass/beaker"), cmC.Position, true);
+        cmB.Chem = new ReagentHolder(cmB.Def.volume);
+        cmB.Chem.Add("/datum/reagent/water", 30f, 293f);
+        sim.Give(cmC, cmB);
+        sim.InsertBeaker(cmC, cm, cmB);
+        sim.ChemTransfer(cm, "/datum/reagent/water", 30f, true);
+        float cmBuf = cm.Chem.Total;
+        int pills0 = sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/pill").Count;
+        string cmMade = sim.ChemCreate(cmC, cm, "pill", 3, "");
+        List<ItemEntity> cmPills = sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/pill" && e.Label != null && e.Chem != null && Mathf.Abs(e.Chem.Total - 10f) < 0.01f);
+        Machine condi = cmM.Find(m => StationSim.IsCondiMaster(m));
+        if (condi.Chem.Total <= 0f) condi.Chem.Add("/datum/reagent/water", 20f, 293f);
+        string cmCondiPill = sim.ChemCreate(cmC, condi, "pill", 1, "");
+        string cmCondiPack = sim.ChemCreate(cmC, condi, "condimentPack", 1, "");
+        Check(cmBuf == 30f && cmPills.Count == 3 && cm.Chem.Total < 0.01f && cmB.Chem.Total < 0.01f && cmCondiPill == null && cmCondiPack != null,
+              "ChemMaster: 30 u from the beaker into the buffer, 3 pills of 10 u (" + cmMade + "); the CondiMaster makes packs, not pills");
+        // pill cap: 120 u as 2 pills → 50 u each, 20 u stay in the buffer (vol_each_max = min(50, total / amount))
+        cm.Chem.Add("/datum/reagent/water", 100f, 293f);
+        sim.ChemCreate(cmC, cm, "pill", 2, "cap");
+        Check(sim.Items.FindAll(e => e.Label == "cap таблетка" && e.Chem != null && Mathf.Abs(e.Chem.Total - 50f) < 0.01f).Count == 2 && Mathf.Abs(cm.Chem.Total) < 0.01f,
+              "a pill holds 50 u at most (100 u → two pills of 50)");
+        foreach (ItemEntity e in sim.Items.ToArray()) if (e.Def.type.StartsWith("/obj/item/reagent_containers/pill") && e.Label != null) sim.Destroy(e);
+        sim.EjectBeaker(null, cm);
+
+        // grinder: wheat gives its nutriment as flour; 2 plasma glass sheets give 40 silicon + 20 plasma (stack × size)
+        Machine gr = cmG[0];
+        ItemEntity grB = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/glass/beaker/large") ?? sim.Content.Item("/obj/item/reagent_containers/glass/beaker"), cmC.Position, true);
+        grB.Chem = new ReagentHolder(grB.Def.volume);
+        sim.Give(cmC, grB);
+        sim.InsertBeaker(cmC, gr, grB);
+        ItemEntity wheat = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/grown/wheat"), cmC.Position, true);
+        float wheatNut = wheat.Chem != null ? wheat.Chem.Amount("/datum/reagent/consumable/nutriment") : 0f;
+        sim.Give(cmC, wheat);
+        string grIn = sim.GrinderInsert(cmC, gr, wheat);
+        ItemEntity glass = sim.SpawnItem(sim.Content.Item("/obj/item/stack/sheet/plasmaglass"), cmC.Position, true);
+        glass.Amount = 2;
+        sim.Give(cmC, glass);
+        sim.GrinderInsert(cmC, gr, glass);
+        Repower(sim);
+        string grRun = sim.GrinderRun(cmC, gr, false);
+        float flour = grB.Chem.Amount("/datum/reagent/consumable/flour"), si = grB.Chem.Amount("/datum/reagent/silicon"), pl = grB.Chem.Amount("/datum/reagent/toxin/plasma");
+        Check(wheatNut > 0f && Mathf.Abs(flour - wheatNut) < 0.01f && Mathf.Abs(si - 40f) < 0.01f && Mathf.Abs(pl - 20f) < 0.01f && gr.Contents.Count == 0,
+              "grinder: wheat → " + flour + " u flour (its nutriment " + wheatNut + "), 2 plasma glass → 40 silicon + 20 plasma (" + grRun + ")");
+        // mixing: 30 u milk → 2 butter blocks
+        grB.Chem.Clear();
+        grB.Chem.Add("/datum/reagent/consumable/milk", 30f, 293f);
+        gr.Timer = 0f;
+        int butter0 = sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/butter").Count;
+        sim.GrinderMix(cmC, gr);
+        Check(sim.Items.FindAll(e => e.Def.type == "/obj/item/reagent_containers/food/snacks/butter").Count == butter0 + 2 && grB.Chem.Amount("/datum/reagent/consumable/milk") < 0.01f,
+              "grinder «mix»: 30 u milk → 2 butter blocks (MILK_TO_BUTTER_COEFF 15)");
+        sim.EjectBeaker(null, gr);
+
+        // chem heater: 10 % of the gap every 2 s → after 20 s about 1 − 0.95^20 ≈ 64 % of the way from 293 K to 500 K
+        Machine ht = cmH[0];
+        ItemEntity htB = grB;
+        htB.Chem.Clear();
+        htB.Chem.Add("/datum/reagent/water", 30f, 293f);
+        htB.Chem.Temperature = 293f;
+        sim.Give(cmC, htB);
+        sim.InsertBeaker(cmC, ht, htB);
+        ht.Target = 500f;
+        ht.On = true;
+        Repower(sim);
+        for (int t = 0; t < 200; t++) sim.Tick(0.1f);
+        float htT = htB.Chem.Temperature;
+        Check(htT > 400f && htT < 450f, "chem heater: 20 s towards 500 K brings 293 K water to " + Mathf.RoundToInt(htT) + " K (BM 10 % of the gap per 2 s)");
+        ht.On = false;
+        sim.EjectBeaker(null, ht);
+    }
+
     /// <summary>BlueMoon mail: SSmail, the letters, the mail bag, the dispenser and the bots that carry it. Last, because it
     /// lets the station run for minutes.</summary>
     static void RunMail(StationSim sim)

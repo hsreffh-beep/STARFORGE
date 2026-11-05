@@ -53,7 +53,7 @@ SOUNDS = {
     "step_floor4": "effects/footstep/floor4.ogg", "step_floor5": "effects/footstep/floor5.ogg",
     "step_plating1": "effects/footstep/plating1.ogg", "step_plating2": "effects/footstep/plating2.ogg", "step_plating3": "effects/footstep/plating3.ogg",
     "step_carpet1": "effects/footstep/carpet1.ogg", "step_carpet2": "effects/footstep/carpet2.ogg", "step_carpet3": "effects/footstep/carpet3.ogg",
-    "hiss": "machines/hiss.ogg", "ratchet": "items/Ratchet.ogg", "ping": "machines/ping.ogg", "chime": "machines/chime.ogg", "buzzsigh": "machines/buzz-sigh.ogg", "liveagain": "voice/liveagain.ogg",
+    "hiss": "machines/hiss.ogg", "ratchet": "items/Ratchet.ogg", "ping": "machines/ping.ogg", "chime": "machines/chime.ogg", "buzzsigh": "machines/buzz-sigh.ogg", "blender": "machines/blender.ogg", "juicer": "machines/juicer.ogg", "liveagain": "voice/liveagain.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
 }

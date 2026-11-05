@@ -80,6 +80,15 @@ def reagent_contents(t):
     return [{"id": p, "amount": float(a)} for p, a in re.findall(r"(/datum/reagent[\w/]*)\s*=\s*([\d.]+)", raw)]
 
 
+def result_list(t, var):
+    """BM grind_results / juice_results: what the All-In-One Grinder makes of the item, as {id, amount}. Grown produce
+    replaces the amounts with its nutriment and inedible plants with their potency at grinding time (on_grind/on_juice)."""
+    raw = db.var(t, var) or ""
+    out = [{"id": p, "amount": float(a)} for p, a in re.findall(r"(/datum/reagent[\w/]*)\s*=\s*([\d.]+)", raw)]
+    out += [{"id": p, "amount": 0.0} for p in re.findall(r"(/datum/reagent[\w/]*)\s*(?:,|\))", raw) if not any(o["id"] == p for o in out)]
+    return out
+
+
 def ammo_info(t):
     """(caliber, capacity, magazine type, internal) for guns, magazines, boxes and loose casings."""
     if t.startswith("/obj/item/gun/ballistic"):
@@ -323,6 +332,10 @@ import import_stacks   # everything a sheet, rod or plank makes (BM stack recipe
 EXTRA += sorted(import_stacks.EXTRA_ITEMS(ROOT))
 import import_mail   # BM mail: envelopes, packages, the mail bag and whatever letters bring
 EXTRA += sorted(import_mail.EXTRA_ITEMS(ROOT))
+# what the ChemMaster and CondiMaster print, and the grinder's butter
+EXTRA += ["/obj/item/reagent_containers/pill", "/obj/item/reagent_containers/pill/patch", "/obj/item/reagent_containers/glass/bottle",
+          "/obj/item/reagent_containers/food/condiment/pack", "/obj/item/reagent_containers/glass/bottle/vial/small",
+          "/obj/item/reagent_containers/food/snacks/butter", "/obj/item/storage/pill_bottle"]
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -543,6 +556,7 @@ for t in types:
                   "wornAlt": worn_rolled(t, slot),
                   "volume": reagent_info(t)[0], "transfer": reagent_info(t)[1], "reagent": reagent_info(t)[2], "reagentAmount": reagent_info(t)[3],
                   "reagents": reagent_contents(t),
+                  "grind": result_list(t, "grind_results"), "juice": result_list(t, "juice_results"),
                   "bite": float(num(t, "bitesize", 2) or 2) if kind == "food" else 0.0,
                   "trash": (db.var(t, "trash") or "").strip() if kind == "food" and (db.var(t, "trash") or "").strip().startswith("/obj/item") else "",
                   "text": import_paperwork.paper_text(db, t), "ink": import_paperwork.ink(db, t), "stampMark": import_paperwork.stamp_mark(db, t)})
@@ -590,7 +604,7 @@ for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEM
                   "caliber": "", "maxAmmo": 0, "magType": "", "internalMag": False, "rating": 0, "anchored": False,
                   "worn": worn_explicit(syn.get("wornIcons", []), syn["wornState"]) if syn.get("wornState") else "",
                   "throwforce": 0, "sharp": False, "armor": [0, 0, 0], "slowdown": 0.0, "verb": "", "storage": syn.get("storage", 0), "storageClass": syn.get("storageClass", 0),
-                  "contents": [], "wornAlt": "", "volume": 0.0, "transfer": 0.0, "reagent": "", "reagentAmount": 0.0, "reagents": [],
+                  "contents": [], "wornAlt": "", "volume": 0.0, "transfer": 0.0, "reagent": "", "reagentAmount": 0.0, "reagents": [], "grind": [], "juice": [],
                   "bite": 0.0, "trash": "", "text": "", "ink": "", "stampMark": ""})
 import_mod.write(db, RES, sfw)
 import_mail.write(ROOT, RES)

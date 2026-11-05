@@ -1000,6 +1000,18 @@ namespace Starforge
                 if (res != null) UI.Toast(res);
                 return;
             }
+            if (m.Cls == "chem_master" || m.Cls == "chem_heater")
+            {
+                if (p.HeldItem != null && StationSim.IsBeakerLike(p.HeldItem.Def)) { UI.Toast(Sim.InsertBeaker(p, m, p.HeldItem)); return; }
+                UI.OpenMachine(m);
+                return;
+            }
+            if (m.Cls == "grinder")
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.GrinderInsert(p, m, p.HeldItem)); return; }
+                UI.OpenMachine(m);
+                return;
+            }
             if (m.Cls == "mailmat")
             {
                 ItemEntity mh = p.HeldItem;

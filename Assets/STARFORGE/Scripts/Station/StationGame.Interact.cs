@@ -36,7 +36,7 @@ namespace Starforge
                     for (int i = l.Count - 1; i >= 0; i--)
                         if (Picking.ItemOpaque(l[i], w)) { r.Item = l[i]; break; }   // only on the item's own pixels
                 }
-            if (r.Item != null) { r.Name = r.Item.Def.name; return r; }
+            if (r.Item != null) { r.Name = r.Item.Label ?? r.Item.Def.name; return r; }
             // Objects are hit by their drawn rectangle, so a fire alarm on a wall is picked where it is drawn.
             float best = -1f;
             StationFile f = Sim.Map.File;

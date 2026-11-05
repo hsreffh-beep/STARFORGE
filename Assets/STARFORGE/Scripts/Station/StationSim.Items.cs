@@ -54,6 +54,8 @@ namespace Starforge
                 if (def.reagents != null) foreach (ReagentAmount ra in def.reagents) e.Chem.Add(ra.id, ra.amount, AtmosGrid.T20C);
                 e.Chem.LastReaction = null;
             }
+            // BM grown/New: produce made without a plant still carries its default seed's reagents
+            if (e.Chem == null || e.Chem.Total <= 0f) { SeedDef sd0 = def.type.Contains("/grown") ? Botany.SeedOfProduct(def.type) : null; if (sd0 != null) GrowProduct(e, PlantSeed.Of(sd0)); }
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             PopulateStorage(e);

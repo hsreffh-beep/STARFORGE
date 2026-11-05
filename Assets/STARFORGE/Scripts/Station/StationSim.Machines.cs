@@ -53,6 +53,8 @@ namespace Starforge
         public int Dirty;                       // microwave: grime, 100 and it won't run (BM MAX_MICROWAVE_DIRTINESS)
         public bool Mucking;                    // microwave: this run ends in muck
         public PlantTray Plant;                 // hydroponics tray or soil
+        public ItemEntity Beaker;               // ChemMaster, grinder, chem heater: the container in the slot
+        public ReagentHolder Chem;              // ChemMaster: the buffer
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
