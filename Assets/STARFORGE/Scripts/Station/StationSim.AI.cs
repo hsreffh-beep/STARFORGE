@@ -509,7 +509,7 @@ namespace Starforge
                     break;
                 case TaskKind.SealBreach: SealBreach(t.Cell); break;
                 case TaskKind.MaintainEngine: MaintainEngine(c, 60f); break;
-                case TaskKind.StartEngine: SetEmitters(true, c); break;
+                case TaskKind.StartEngine: EngineStartup(c); break;
                 case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;
                 case TaskKind.AlignSolars: SolarsAligned = true; break;
                 case TaskKind.RepairPipe: foreach (PipeSeg ps in RemovedPipes.FindAll(x => Mathf.Abs(x.X - t.Cell.x) + Mathf.Abs(x.Y - t.Cell.y) < 5)) RestorePipe(ps); break;
@@ -1174,7 +1174,7 @@ namespace Starforge
             }
             else if (r < 0.93f)
             {
-                EngineHeat += 25f;
+                SmMatterPower += 3000f;   // something got into the crystal (BM Consume: matter power)
             }
             else
             {

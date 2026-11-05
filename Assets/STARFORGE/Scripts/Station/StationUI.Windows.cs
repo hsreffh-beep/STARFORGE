@@ -52,6 +52,8 @@ namespace Starforge
                 case "comms": DrawComms(b); break;
                 case "supermatter": case "emitter": DrawEngine(m, b); break;
                 case "generator": DrawPacman(m, b); break;
+                case "ame": DrawAme(m, b); break;
+                case "turbine_computer": case "compressor": case "turbine": DrawTurbine(m, b); break;
                 case "smes": DrawSmes(m, b); break;
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
@@ -523,9 +525,16 @@ namespace Starforge
             GUI.Label(new Rect(b.x, y, 200, 18), "Заряд SMES", theme.Dimmed);
             theme.Bar(new Rect(b.x + 120, y + 5, b.width - 120, 8), Sim.SmesCapacity > 0f ? Sim.SmesCharge / Sim.SmesCapacity : 0f, UITheme.Amber);
             y += 26;
-            GUI.Label(new Rect(b.x, y, 200, 18), "Нагрев кристалла", theme.Dimmed);
-            theme.Bar(new Rect(b.x + 120, y + 5, b.width - 120, 8), Sim.EngineHeat / 100f, Sim.EngineHeat > 70f ? UITheme.Red : UITheme.Teal);
-            y += 30;
+            GUI.Label(new Rect(b.x, y, 200, 18), "Целостность", theme.Dimmed);
+            theme.Bar(new Rect(b.x + 120, y + 5, b.width - 120, 8), Sim.SmIntegrity / 100f, Sim.SmIntegrity < 50f ? UITheme.Red : UITheme.Teal);
+            y += 22;
+            // the supermatter monitor (BM ui_data): EER, temperature, moles, power ratio, gas composition
+            string comp = "";
+            for (int g = 0; g < 7; g++) if (Sim.SmComp[g] >= 0.005f) comp += StationSim.SmGasNames[g] + " " + Mathf.RoundToInt(Sim.SmComp[g] * 100f) + "%  ";
+            GUI.Label(new Rect(b.x, y, b.width, 20), "Целостность <b>" + Sim.SmIntegrity.ToString("0.0") + "%</b>   EER <b>" + Sim.SmPower.ToString("0") + "</b>   " + Sim.SmTemp.ToString("0") + " K   " + Sim.SmCombined.ToString("0.0") + " моль   эмиттеров " + Sim.SmEmitters, theme.Small);
+            y += 20;
+            GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("Газ: " + (comp.Length > 0 ? comp : "нет") + "  · коллекторы " + Sim.CollectorOutput.ToString("0") + " кВт" + (Sim.SmCountdown >= 0f ? "   · РАССЛОЕНИЕ ЧЕРЕЗ " + Mathf.CeilToInt(Sim.SmCountdown) + " с" : ""), Sim.SmCountdown >= 0f ? UITheme.Red : UITheme.Dim), theme.Small);
+            y += 26;
             if (Sim.EngineDestroyed) { GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("Кристалл суперматерии уничтожен.", UITheme.Red), theme.Label); return; }
             bool engi = HasAccess(10) || Sim.Player.Department == "engineering";
             GUI.enabled = engi;
@@ -535,9 +544,9 @@ namespace Starforge
                 StationTask t = Sim.Tasks.Find(x => !x.Done && x.Kind == TaskKind.StartEngine);
                 if (t != null && Sim.EmittersOn) Sim.CompleteTask(Sim.Player, t);
             }
-            if (GUI.Button(new Rect(b.x + 230, y, 220, 30), "Обслужить (гаечный ключ)", theme.Button))
+            if (GUI.Button(new Rect(b.x + 230, y, 260, 30), "Запустить контур (гаечный ключ)", theme.Button))
             {
-                if (Sim.Player.HasTool("wrench")) game.StartAction("Обслуживание двигателя", 5f, () => { Sim.MaintainEngine(Sim.Player, 50f); Toast("Нагрев снижен."); });
+                if (Sim.Player.HasTool("wrench")) game.StartAction("Настройка контура охлаждения", 5f, () => { Sim.EngineStartup(Sim.Player); Toast("Насосы на максимум, фильтры на N₂, морозильники на минимум, коллекторы с плазмой."); });
                 else Toast("Нужен гаечный ключ.");
             }
             GUI.enabled = true;

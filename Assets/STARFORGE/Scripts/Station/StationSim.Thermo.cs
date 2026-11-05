@@ -65,6 +65,8 @@ namespace Starforge
             System.Array.Clear(areaExtra, 0, areaExtra.Length);
             foreach (Machine m in machinesByClass("thermo"))
                 if (m.On && !m.Broken && Powered(m) && m.Area >= 0 && m.Area < areaExtra.Length) areaExtra[m.Area] += m.Draw;
+            foreach (Machine m in machinesByClass("compressor"))   // the turbine starter: 2800 W while it runs
+                if (m.On && !m.Broken && m.Area >= 0 && m.Area < areaExtra.Length) areaExtra[m.Area] += m.Draw;
         }
 
         // ------------------------------------------------------------ P.A.C.M.A.N.

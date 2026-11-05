@@ -135,6 +135,7 @@ namespace Starforge
 
         void TickGoTo(CrewMember c, Objective o, float dt)
         {
+            if (c.BuckledTo >= 0 && !c.BuckledLying && c.CanAct && !c.Cuffed) Unbuckle(c, null);   // seated: stand up first
             if (!c.Travelling)
             {
                 if ((new Vector2(o.Goal.x + 0.5f, o.Goal.y + 0.5f) - c.Position).magnitude > 1.5f && !PathTo(c, o.Goal)) { Finish(c); return; }

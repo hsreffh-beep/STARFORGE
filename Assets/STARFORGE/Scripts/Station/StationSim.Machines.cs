@@ -58,6 +58,11 @@ namespace Starforge
         public float HeatCap, TMin, TMax, Draw; // thermomachines: J/K, the range (K), what it draws now (kW)
         public int Sheets, PowerOutput = 1;     // P.A.C.M.A.N.: plasma sheets loaded, output level 1..4
         public float SheetLeft, GenTimer;       // the burning sheet, time to the next 2 s cycle
+        public Machine Link;                    // the turbine and its compressor
+        public float AmeFuel = -1f, AmeStored, AmeStability = 100f;   // antimatter: the jar (-1: none), W per cycle, a section's stability
+        public int AmeInject = 2, AmeCycleCount, AmeCores;             // units per injection, cycles to the next, cores linked
+        public bool AmeCore;                    // a section with the reactor on all eight sides
+        public Machine AmeControl;              // the control unit a section is linked to
         public ReagentHolder Chem;              // ChemMaster: the buffer
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
@@ -205,16 +210,12 @@ namespace Starforge
 
         public void SetEmitters(bool on, CrewMember who)
         {
-            if (EngineDestroyed) return;
+            if (EngineDestroyed || EmittersOn == on) return;
             EmittersOn = on;
             if (on) Announce("Двигатель: эмиттеры включены, суперматерия даёт энергию." + (who != null ? " (" + who.Name + ")" : ""));
             else Announce("Двигатель: эмиттеры отключены.");
         }
 
-        public void MaintainEngine(CrewMember who, float amount)
-        {
-            EngineHeat = Mathf.Max(0f, EngineHeat - amount);
-        }
 
         void Delaminate(Machine sm)
         {
@@ -529,6 +530,10 @@ namespace Starforge
             CargoPacks.Add(new CargoPack { Name = "Медикаменты", Cost = 700, Items = new[] { "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/ointment" } });
             CargoPacks.Add(new CargoPack { Name = "Снаряжение СБ", Cost = 1500, Items = new[] { "/obj/item/restraints/handcuffs", "/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler" } });
             CargoPacks.Add(new CargoPack { Name = "Скафандры (2)", Cost = 1600, Items = new[] { "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/tank/internals/oxygen" } });
+            // BM cargo/packs/engine.dm: the antimatter engine
+            CargoPacks.Add(new CargoPack { Name = "Антиматерия: банки с топливом (2)", Cost = 2300, Items = new[] { AmeJar, AmeJar } });
+            CargoPacks.Add(new CargoPack { Name = "Антиматерия: блок управления", Cost = 5200, Items = new[] { AmeControlPack } });
+            CargoPacks.Add(new CargoPack { Name = "Антиматерия: секции реактора (9)", Cost = 2500, Items = new[] { AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack } });
             CargoPacks.Add(new CargoPack { Name = "Батареи и детали", Cost = 900, Items = new[] { "/obj/item/stock_parts/cell/high", "/obj/item/stock_parts/cell/high", "/obj/item/mmi" } });
         }
 

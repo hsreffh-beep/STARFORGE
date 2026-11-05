@@ -56,6 +56,7 @@ namespace Starforge
             }
             // BM grown/New: produce made without a plant still carries its default seed's reagents
             if (e.Chem == null || e.Chem.Total <= 0f) { SeedDef sd0 = def.type.Contains("/grown") ? Botany.SeedOfProduct(def.type) : null; if (sd0 != null) GrowProduct(e, PlantSeed.Of(sd0)); }
+            if (def.type == AmeJar) e.Charge = AmeJarFuel;   // containment_jar.dm fuel = 10000
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             PopulateStorage(e);

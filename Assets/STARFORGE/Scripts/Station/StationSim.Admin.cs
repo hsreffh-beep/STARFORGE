@@ -373,7 +373,7 @@ namespace Starforge
                 case 2: { List<Machine> l = MachinesOf("protolathe"); if (l.Count > 0) { l[0].Broken = true; CreateTask(TaskKind.Repair, "engineering", l[0].Cell, null, l[0].Name + " неисправен", 2); } break; }
                 case 3: AddMess(cell, "fx_dirt"); CreateTask(TaskKind.Clean, "service", cell, null, "грязь", 1); break;
                 case 4: { CrewMember v = Crew.Find(x => !x.IsPlayer && !x.IsSilicon && !x.Dead); if (v != null) { v.Brute += 60f; CreateTask(TaskKind.Medical, "medical", v.Cell, v, v.Name + " ранен(а)", 2); } break; }
-                case 5: EngineHeat += 40f; break;
+                case 5: SmDamage = Mathf.Min(SmDamage + 360f, SmExplosionPoint - 1f); break;
                 case 6: if (idx >= 0) { Atmos.AddGas(idx, 0f, 0f, 0f, 60f, 300f); Atmos.Ignite(idx, 700f); } break;
                 case 7: if (idx >= 0) { Breach(cell, "метеорит"); Shake(new Vector2(cell.x, cell.y), 0.6f); Sfx("meteorimpact", new Vector2(cell.x, cell.y)); } break;
                 case 8: { CrewMember m = Crew.Find(x => !x.IsPlayer && !x.IsSilicon && !x.Dead && !IsSecurity(x)); if (m != null) { m.MischiefCooldown = 0f; m.Boredom = 100f; m.Traits.mischief = 1f; } break; }

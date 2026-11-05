@@ -1062,10 +1062,10 @@ for n, sheet in enumerate(ATLAS.sheets):
 # Structures the stack recipes build (chairs, beds, racks, frames, sculptures...) that the map itself has none of:
 # their sprite, density, kind and machine class, so a crafted one can be placed like a map object.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import import_stacks, import_mail
+import import_stacks, import_mail, import_engine
 on_map = {o["type"] for o in objects}
 templates = []
-for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES):
+for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import_engine.STRUCTURES):
     if p in on_map or p not in db.types:
         continue
     kind, dense = "object", num(p, "density", {}, 0) > 0
@@ -1091,6 +1091,14 @@ for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES):
         continue
     templates.append({"type": p, "name": s_(db.var(p, "name")) or p.split("/")[-1], "s": sid, "dense": dense, "kind": kind,
                       "layer": layer_of(p, {}), "cls": machine_class(p) or "", "spriteOpen": open_s, "spriteBody": body_s})
+# the antimatter reactor's looks by its neighbours ("<type>|<icon_state>")
+for p, st in import_engine.VARIANTS:
+    if p not in db.types:
+        continue
+    sid = object_sprite(p, {"icon_state": '"%s"' % st}, 2)[0]
+    if sid >= 0:
+        templates.append({"type": p + "|" + st, "name": s_(db.var(p, "name")) or p, "s": sid, "dense": True, "kind": "machine",
+                          "layer": layer_of(p, {}), "cls": "", "spriteOpen": -1, "spriteBody": -1})
 print("structure templates", len(templates))
 
 data = {

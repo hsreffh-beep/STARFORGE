@@ -332,6 +332,8 @@ import import_stacks   # everything a sheet, rod or plank makes (BM stack recipe
 EXTRA += sorted(import_stacks.EXTRA_ITEMS(ROOT))
 import import_mail   # BM mail: envelopes, packages, the mail bag and whatever letters bring
 EXTRA += sorted(import_mail.EXTRA_ITEMS(ROOT))
+import import_engine   # the antimatter engine kit: fuel jars, reactor section packages, the packed control unit
+EXTRA += sorted(import_engine.EXTRA_ITEMS(ROOT))
 # what the ChemMaster and CondiMaster print, and the grinder's butter
 EXTRA += ["/obj/item/reagent_containers/pill", "/obj/item/reagent_containers/pill/patch", "/obj/item/reagent_containers/glass/bottle",
           "/obj/item/reagent_containers/food/condiment/pack", "/obj/item/reagent_containers/glass/bottle/vial/small",
@@ -583,7 +585,7 @@ def worn_explicit(icons, state):
 
 # MOD pieces BM creates at runtime (shell steps, control units and suit parts per theme, sealed or not)
 have_types = {i["type"] for i in items}
-for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEMS(db, ROOT) + import_mail.SYNTHETIC_ITEMS(db, ROOT):
+for syn in import_mod.SYNTHETIC_ITEMS(db, ROOT) + import_robotics.SYNTHETIC_ITEMS(db, ROOT) + import_mail.SYNTHETIC_ITEMS(db, ROOT) + import_engine.SYNTHETIC_ITEMS(db, ROOT):
     if syn["type"] in have_types:
         continue
     img = None

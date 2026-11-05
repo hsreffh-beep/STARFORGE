@@ -222,20 +222,10 @@ namespace Starforge
             if (netsDirty) BuildNets();
             foreach (PowerNet n in Nets) { n.Generation = 0f; n.Demand = 0f; n.Supply = 0f; }
 
-            // Engine: the supermatter's output goes to the collectors' net (split between collectors).
-            Machine sm = machinesByClass("supermatter").Count > 0 ? machinesByClass("supermatter")[0] : null;
-            bool emitterPowered = false;
-            foreach (Machine e in machinesByClass("emitter")) { PowerNet en = NetOf(e.Net); if (en != null && en.Ratio > 0.5f) emitterPowered = true; }
-            if (machinesByClass("emitter").Count == 0) emitterPowered = true;
-            float engine = 0f;
-            if (sm != null && !EngineDestroyed && EmittersOn && emitterPowered)
-            {
-                engine = 900f * Mathf.Clamp01(1.2f - EngineHeat / 120f);   // enough for the station and the SMES (BM engines run in MW)
-                EngineHeat += dt * 0.02f;
-                if (EngineHeat >= 100f) Delaminate(sm);
-            }
-            List<Machine> coll = machinesByClass("collector").FindAll(c => c.Net >= 0 && !c.Broken);
-            foreach (Machine c in coll) Nets[c.Net].Generation += engine / coll.Count;
+            // Engine: the radiation collectors around the supermatter (StationSim.Supermatter.cs)
+            TickCollectors(dt);
+            TickAntimatter(dt);   // the antimatter engine (cargo kit)
+            TickTurbine(dt);      // the incinerator turbine
             foreach (Machine s in machinesByClass("solar")) if (s.Net >= 0 && !s.Broken) Nets[s.Net].Generation += SolarsAligned ? 0.9f : 0.35f;
             TickGenerators(dt);   // P.A.C.M.A.N.: 10 kW per output level while it has plasma
 

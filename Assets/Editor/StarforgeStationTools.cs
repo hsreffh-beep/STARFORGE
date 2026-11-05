@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -120,6 +120,62 @@ public static class StarforgeStationTools
         Check(cat.Species.Count >= 1 && cat.Hair.Count > 50, "species " + cat.Species.Count + ", hair " + cat.Hair.Count);
         CheckCharacterSprites(cat);
 
+        {
+            StationSim ds = new StationSim(file, cat, 777);
+            ds.CrewAiDisabled = true;
+            Machine dsm = ds.Supermatter;
+            int dti = ds.Map.Index(dsm.X, dsm.Y);
+            string dl = "start tile " + ds.Atmos.Pressure(dti).ToString("0") + "kPa " + ds.Atmos.Temp[dti].ToString("0") + "K area " + ds.Map.File.areas[dsm.Area].name + "; ";
+            foreach (Machine m in ds.Machines)
+                if (Mathf.Abs(m.X - dsm.X) <= 12 && Mathf.Abs(m.Y - dsm.Y) <= 10 && (m.Cls == "pump" || m.Cls == "filter" || m.Cls == "thermo" || m.Cls == "vent" || m.Cls == "scrubber" || m.Cls == "connector" || m.Cls == "valve" || m.Cls == "injector"))
+                    dl += m.Cls + "(" + (m.X - dsm.X) + "," + (m.Y - dsm.Y) + ")" + m.PipeA + "/" + m.PipeB + "/" + m.PipeC + " ";
+            // a bench station with the crew frozen: the engine alone, by BM supermatter.dm / collector.dm
+            ds.EngineStartup(null);
+            Machine fz = ds.MachinesOf("thermo").Find(m => Mathf.Abs(m.X - dsm.X) <= 12 && Mathf.Abs(m.Y - dsm.Y) <= 10);
+            GasMix loop = fz != null ? ds.PipeNet(fz.PipeA) : null;
+            float minInt = 100f;
+            for (int s = 1; s <= 24; s++)
+            {
+                for (int t = 0; t < 100; t++) { ds.Tick(0.1f); minInt = Mathf.Min(minInt, ds.SmIntegrity); }
+                if (s % 6 == 0) dl += "\n" + (s * 10) + "s: int " + ds.SmIntegrity.ToString("0.0") + " EER " + ds.SmPower.ToString("0") + " T " + ds.SmTemp.ToString("0") + " tile " + ds.Atmos.Pressure(dti).ToString("0") + "kPa mol " + ds.SmCombined.ToString("0.0")
+                                      + " coll " + ds.CollectorOutput.ToString("0") + " loop " + (loop != null ? loop.Describe() : "-");
+            }
+            Debug.Log("SM BENCH " + dl);
+            loop = fz != null ? ds.PipeNet(fz.PipeA) : null;   // the nets were rebuilt on the first cycle
+            Machine dcol = ds.MachinesOf("collector").Find(c => c.Net >= 0);
+            PowerNet dn = dcol != null ? ds.NetOf(dcol.Net) : null;   // the engine net: collectors → SMES inputs
+            int em = ds.SmEmitters;
+            Check(loop != null && loop.N2 > 0f && minInt >= 99f && ds.SmTemp < 250f && ds.SmPower >= 120f * em * (em + 1) / 2f && ds.CollectorOutput > 500f && dn != null && dn.Generation > 500f,
+                  "supermatter after the BM start-up (N₂ from the canisters into the loop, pumps at full, freezers at 73 K, collectors with plasma): 4 min at "
+                  + minInt.ToString("0.0") + "% integrity, the chamber cooled to " + ds.SmTemp.ToString("0") + " K, EER " + ds.SmPower.ToString("0") + " ≥ the floor of " + em + " emitters, collectors "
+                  + ds.CollectorOutput.ToString("0") + " kW into the engine net (" + (dn != null ? dn.Generation.ToString("0") : "-") + " kW)");
+            // one cycle on a hot tile against the BM damage formula: max(clamp(n / 200, 0.5, 1) × T − 313.15 × resistance, 0)
+            // × max(moles / 350, 0.25) / 150 × 0.25 (power below 5000, moles below 1200: no other terms)
+            ds.SmPower = 1000f;
+            float hd0 = ds.SmDamage, hres = ds.SmHeatResist, hcomb = ds.SmCombined, hT0 = ds.Atmos.Temp[dti];
+            ds.Atmos.Temp[dti] = 1500f;
+            float hn = ds.Atmos.Moles(dti) * 0.15f;
+            float hexp = Mathf.Min(1.8f, Mathf.Max(Mathf.Clamp(hn / 200f, 0.5f, 1f) * 1500f - 313.15f * hres, 0f) * Mathf.Max(hcomb / 350f, 0.25f) / 150f * 0.25f);
+            ds.SupermatterCycle(dsm);
+            float hgot = ds.SmDamage - hd0;
+            ds.Atmos.Temp[dti] = hT0;
+            // heal: 60 damage in the cold chamber goes down by (T − 313.15) / 150 a cycle
+            int smRadio = ds.Radio.Log.Count;
+            ds.SmDamage = 60f;
+            for (int t = 0; t < 300; t++) ds.Tick(0.1f);
+            Check(Mathf.Abs(hgot - hexp) < 0.001f && hgot > 0f && ds.SmDamage < 40f && !ds.EngineDestroyed,
+                  "a cycle at 1500 K: +" + hgot.ToString("0.000") + " damage (BM formula " + hexp.ToString("0.000") + "); 60 damage heals in the cold chamber to " + ds.SmDamage.ToString("0.0") + " in 30 s");
+            // past the warning point (50 damage) the crystal reported on the engineering channel
+            ChatMessage smMsg = ds.Radio.Log.Count > smRadio ? ds.Radio.Log.FindLast(x => x.Speaker == "Кристалл суперматерии") : null;
+            Check(smMsg != null && smMsg.Text.Contains("Целостность"), "damage past 50: the crystal reports on the radio (" + (smMsg != null ? smMsg.Channel + ": " + smMsg.Text : "nothing") + ")");
+            // past 900 damage: a 30 s countdown on the common channel, then the delamination
+            ds.SmDamage = StationSim.SmExplosionPoint + 50f;   // cold gas heals ~1 a cycle: well past the point
+            foreach (Machine m in ds.Machines) if ((m.Cls == "thermo" || m.Cls == "pump") && Mathf.Abs(m.X - dsm.X) <= 12 && Mathf.Abs(m.Y - dsm.Y) <= 10) m.On = false;
+            ds.Tick(0.6f);
+            bool counting = ds.SmCountdown > 0f;
+            for (int t = 0; t < 320 && !ds.EngineDestroyed; t++) { ds.SmDamage = Mathf.Max(ds.SmDamage, StationSim.SmExplosionPoint + 1f); ds.Tick(0.1f); }
+            Check(counting && ds.EngineDestroyed, "integrity at 0: the causality field counts down 30 s and the crystal delaminates");
+        }
         StationSim sim = new StationSim(file, cat, 12345);
         StationMap map = sim.Map;
         Check(map.Doors.Length > 300, "doors: " + map.Doors.Length);
@@ -254,11 +310,101 @@ public static class StarforgeStationTools
         RunChemMachines(sim);
         RunPhones(sim);
         RunThermoPacman(sim);
+        RunEngines(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>The antimatter engine (BM antimatter/control.dm, shielding.dm) and the incinerator turbine (turbine.dm).</summary>
+    static void RunEngines(StationSim sim)
+    {
+        CrewMember ae = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+        bool aeFrozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        for (int h = 0; h < ae.Hands.Length; h++) if (ae.Hands[h] != null) sim.Destroy(ae.Hands[h]);
+        // a free 4 x 3 floor for a control unit and a 3 x 3 reactor
+        Int2 origin = new Int2(-1, -1);
+        foreach (Int2 hcell in sim.Map.Hallway)
+        {
+            bool ok = true;
+            for (int dy = 0; dy < 3 && ok; dy++)
+                for (int dx = -1; dx < 3 && ok; dx++)
+                {
+                    int x = hcell.x + dx, y = hcell.y + dy;
+                    if (!sim.Map.InBounds(x, y) || sim.Map.IsSolid(x, y) || sim.MachineAt(new Int2(x, y)) != null || sim.Map.DoorAt(x, y) != null) ok = false;
+                    else foreach (int k in sim.Map.ObjectsAt(x, y)) if (!sim.Map.Removed[k] && sim.Map.File.objects[k].kind != "decal" && sim.Map.File.objects[k].kind != "lattice") ok = false;
+                }
+            if (ok) { origin = hcell; break; }
+        }
+        ItemEntity aeTool = sim.SpawnItem("/obj/item/multitool", ae.Position);
+        sim.Give(ae, aeTool);
+        ae.Position = new Vector2(origin.x - 0.5f, origin.y + 1.5f);
+        ItemEntity aePack = sim.SpawnItem(StationSim.AmeControlPack, ae.Position);
+        string aeCtl = aePack != null ? sim.DeployAmeControl(ae, aePack) : "no pack";
+        Machine au = sim.MachineAt(new Int2(origin.x - 1, origin.y + 1));
+        for (int dy = 0; dy < 3; dy++)
+            for (int dx = 0; dx < 3; dx++)
+            {
+                ae.Position = new Vector2(origin.x + dx + 0.5f, origin.y + dy + 0.5f);
+                ItemEntity sp = sim.SpawnItem(StationSim.AmeShieldPack, ae.Position);
+                if (sp != null) sim.DeployAmeShield(ae, sp);
+            }
+        int aeParts = sim.MachinesOf("ame_shield").FindAll(s => s.AmeControl == au).Count;
+        Check(origin.x >= 0 && au != null && au.Cls == "ame" && aeParts == 9 && au.AmeCores == 1,
+              "antimatter: the packed control unit unfolds (" + aeCtl + "), a multitool unpacks 9 reactor sections around it — " + aeParts + " linked, " + (au != null ? au.AmeCores : 0) + " core (the one with reactor on all 8 sides)");
+        ItemEntity jar = sim.SpawnItem(StationSim.AmeJar, ae.Position);
+        float jarFuel = jar.Charge;
+        sim.AmeInsertJar(ae, au, jar);
+        sim.AmeToggle(au);
+        for (int k = 0; k < 4; k++) sim.AmeProcess(au);
+        Check(jarFuel == 10000f && au.On && Mathf.Abs(au.AmeStored - 800000f) < 1f && Mathf.Abs(au.AmeFuel - 9998f) < 0.01f,
+              "injection 2 into 1 core every 4th cycle: (2 / 1) × 2 × 200 kW = " + (au.AmeStored / 1000f).ToString("0") + " kW, the jar 10000 → " + au.AmeFuel.ToString("0"));
+        sim.AmeSetInjection(au, 13);
+        Vector2 aeAt = au.Center;
+        for (int k = 0; k < 40 && sim.Machines.Contains(au); k++) sim.AmeProcess(au);
+        Check(!sim.Machines.Contains(au) && sim.MachinesOf("ame_shield").FindAll(s => (s.Center - aeAt).magnitude < 4f).Count == 0,
+              "injecting 15 into one core (more than 10 over): 20 stability a time — the core fails and the reactor blows up");
+        sim.Destroy(aeTool);
+        sim.Rejuvenate(ae);
+
+        // the turbine: hot gas in the burn chamber, the starter on
+        Machine comp = sim.Compressor;
+        Machine turb = comp != null ? comp.Link : null;
+        Int2 inlet = comp != null ? sim.CompressorInlet(comp) : new Int2(0, 0);
+        int ii = sim.Map.Index(inlet.x, inlet.y);
+        sim.Atmos.AddMoles(ii, AtmosGrid.GN2, 400f, 1500f);
+        string tStart = comp != null ? sim.ToggleTurbineStarter(comp) : "no compressor";
+        float tRpm = 0f, tGen = 0f, tExpect = 0f;
+        for (int k = 0; k < 40 && comp != null; k++)
+        {
+            sim.CompressorProcess(comp);
+            tRpm = comp.Charge;
+            sim.TurbineProcess(turb);
+            tGen = turb.Draw;
+            tExpect = Mathf.Sqrt(tRpm / 100000f) * 100f;
+        }
+        Check(comp != null && turb != null && tRpm > 1000f && tGen > 10f && Mathf.Abs(tGen - tExpect) < 0.01f,
+              "turbine: the compressor takes the burn chamber's hot gas (" + tStart + "), " + Mathf.RoundToInt(tRpm) + " RPM → √(rpm / 1e5) × 100 kW = " + tGen.ToString("0.0") + " kW");
+        if (comp != null) comp.On = false;
+
+        // heat exchanging pipes radiate into space (BM temperature_interact, 0.1 of the shared heat a cycle)
+        PipeSeg he = sim.Pipes.Find(q => q.Kind == "he" && q.Net >= 0 && sim.Atmos.IsSpace(sim.Map.Index(q.X, q.Y)));
+        GasMix heNet = he != null ? sim.PipeNet(he.Net) : null;
+        if (heNet != null) { if (heNet.Moles < 1f) heNet.N2 += 50f; heNet.Temp = 600f; }
+        for (int t = 0; t < 50; t++) sim.Tick(0.1f);
+        Check(heNet != null && heNet.Temp < 590f, "heat exchanging pipes in space cool their gas: 600 → " + (heNet != null ? heNet.Temp.ToString("0") : "-") + " K in 5 s");
+        // the atmos waste relief valve opens at 3 atm and lets the pipe out to its tile down to 2 atm
+        Machine rv = sim.MachinesOf("relief").Find(r => r.PipeA >= 0);
+        GasMix rvNet = rv != null ? sim.PipeNet(rv.PipeA) : null;
+        float rvP0 = 0f;
+        if (rvNet != null) { rvNet.N2 += StationSim.MolesForTest(400f, rvNet.Pressure, rvNet.Volume, rvNet.Temp); rvP0 = rvNet.Pressure; }
+        bool rvOpened = false;
+        for (int t = 0; t < 30; t++) { sim.Tick(0.1f); if (rv != null && rv.Opened) rvOpened = true; }
+        Check(rv != null && rvOpened && !rv.Opened && rvNet.Pressure < 203f && rvNet.Pressure < rvP0 - 100f, "the relief valve opens above 3 atm, vents and closes again below 2 atm (" + rvP0.ToString("0") + " → " + (rvNet != null ? rvNet.Pressure.ToString("0") : "-") + " kPa)");
+        sim.CrewAiDisabled = aeFrozen;
+    }
+
     /// <summary>BM thermomachines (thermomachine.dm) and the P.A.C.M.A.N. (port_gen.dm).</summary>
     static void RunThermoPacman(StationSim sim)
     {
@@ -337,14 +483,15 @@ public static class StarforgeStationTools
               "the nets go one way: a public phone sees " + bookA.Count + " public lines, a command phone " + bookC.Count + " (both nets); every phone has its own name (\"" + pa.Phone.Id + "\")");
 
         sim.CrewAiDisabled = true;
-        List<CrewMember> phCrew = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+        foreach (Machine m in ph) sim.HangUp(m);   // bots may be on the line right now (they call each other every few minutes)
+        List<CrewMember> phCrew = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.Obj.Kind != ObjKind.Phone);
         CrewMember a = phCrew[0], b = phCrew[1], x = phCrew[2];
         sim.Teleport(a, FreeNear(sim, pa, a, 1, 2));
         sim.Teleport(b, FreeNear(sim, pb, b, 1, 2));
         sim.Teleport(x, FreeNear(sim, pc, x, 1, 2));
         foreach (CrewMember c in new[] { a, b, x }) c.Obj = new Objective { Kind = ObjKind.Phone, Timer = 999f };
         string phDial = sim.CallPhone(a, pa, pb.Phone.Id);
-        Check(pa.Phone.Outbound == pb && pb.Phone.Inbound == pa && pb.Phone.LastCaller == pa.Phone.Id && pb.Phone.Callers.Count == 1 && a.Handset == pa,
+        Check(pa.Phone.Outbound == pb && pb.Phone.Inbound == pa && pb.Phone.LastCaller == pa.Phone.Id && pb.Phone.Callers.Count >= 1 && pb.Phone.Callers[pb.Phone.Callers.Count - 1].StartsWith(pa.Phone.Id) && a.Handset == pa,
               "a call: the caller takes the handset, the other phone rings with the caller's name (" + phDial + ")");
         string phBusy = sim.CallPhone(x, pc, pb.Phone.Id);
         Check(phBusy.Contains("занята") && pc.Phone.Outbound == null, "a ringing phone is a busy line: voicemail (" + phBusy + ")");
@@ -974,8 +1121,8 @@ public static class StarforgeStationTools
             // Assassinate: alone with the victim, armed from the uplink
             sim.Rejuvenate(victim);
             StationRect trRoom = sim.Map.File.thunderhome;
-            tr.Position = new Vector2(trRoom.x + 4.5f, trRoom.y + 4.5f);   // ThunderHome: a closed room nobody wanders into
-            victim.Position = tr.Position + new Vector2(2f, 0f);
+            sim.Teleport(tr, new Vector2(trRoom.x + 4.5f, trRoom.y + 4.5f));   // ThunderHome: a closed room nobody wanders into
+            sim.Teleport(victim, tr.Position + new Vector2(2f, 0f));   // (Teleport stands a seated person up first)
             foreach (CrewMember w in sim.Crew) if (w != tr && w != victim && (w.Position - tr.Position).magnitude < 12f) w.Position = sim.HasCave ? sim.MiningDock : w.Position + new Vector2(0f, 40f);
             victim.Obj = new Objective { Kind = ObjKind.Wait, Timer = 120f };
             st.Objectives.Clear();
@@ -984,8 +1131,9 @@ public static class StarforgeStationTools
             st.Objectives.Add(ko);
             tr.AntagGoal = ko;
             tr.Obj = new Objective { Kind = ObjKind.Antag, Timer = 90f };
-            for (int i = 0; i < 900 && !victim.Dead; i++) sim.Tick(0.1f);
-            Check(victim.Dead && sim.ObjectiveDone(tr, ko), "a bot traitor kills the target when nobody looks (victim dmg " + victim.Damage.ToString("0") + ", dist " + (victim.Position - tr.Position).magnitude.ToString("0.0") + ", TC left " + st.TC + ", bought: " + string.Join(", ", st.Bought.ToArray()) + ")");
+            string koTrace = "";
+            for (int i = 0; i < 900 && !victim.Dead; i++) { sim.Tick(0.1f); if (i % 100 == 0) koTrace += " | tr " + tr.Cell.x + "," + tr.Cell.y + " " + tr.Obj.Kind + " v " + victim.Cell.x + "," + victim.Cell.y + " " + victim.Obj.Kind; }
+            Check(victim.Dead && sim.ObjectiveDone(tr, ko), "a bot traitor kills the target when nobody looks (" + koTrace + "; victim dmg " + victim.Damage.ToString("0") + ", dist " + (victim.Position - tr.Position).magnitude.ToString("0.0") + ", TC left " + st.TC + ", bought: " + string.Join(", ", st.Bought.ToArray()) + ")");
             // Uplink purchase
             UplinkItem cheap = null;
             foreach (UplinkItem u in Antags.Uplink) if (u.cost <= st.TC && (cheap == null || u.cost < cheap.cost)) cheap = u;
@@ -995,16 +1143,24 @@ public static class StarforgeStationTools
             tr.Antag = null; tr.AntagGoal = null;
             sim.Rejuvenate(victim);
         }
-        // Engine upkeep: a hot crystal gets a MaintainEngine task and an engineer cools it
+        // The supermatter by BM supermatter.dm: the start-up procedure, ten minutes of running, the collectors' power
         {
             Machine smc = sim.MachinesOf("supermatter")[0];
-            sim.EngineHeat = 70f;
-            for (int i = 0; i < 1500 && sim.EngineHeat > 40f; i++) sim.Tick(0.1f);
-            string why = "";
-            foreach (CrewMember e in sim.Crew.FindAll(c => c.Department == "engineering" && !c.IsPlayer && !c.Dead))
-                why += e.FirstName + " " + e.Obj.Kind + (e.Obj.Task != null ? ":" + e.Obj.Task.Kind : "") + " d" + (e.Position - smc.Center).magnitude.ToString("0") + "; ";
-            Check(sim.EngineHeat <= 40f, "engineers maintain a hot supermatter (70% → " + sim.EngineHeat.ToString("0") + "%; " + why + ")");
-            sim.EngineHeat = 0f;
+            sim.EngineStartup(null);
+            Repower(sim);
+            string smLog = "";
+            float smMinInt = 100f;
+            for (int min = 1; min <= 10; min++)
+            {
+                for (int t = 0; t < 600; t++) { sim.Tick(0.1f); smMinInt = Mathf.Min(smMinInt, sim.SmIntegrity); }
+                PowerNet smNet = sim.MainNet;
+                int smTile = sim.Map.Index(smc.X, smc.Y);
+                smLog += "m" + min + ": int " + sim.SmIntegrity.ToString("0.0") + " EER " + sim.SmPower.ToString("0") + " T " + sim.SmTemp.ToString("0") + " tileP " + sim.Atmos.Pressure(smTile).ToString("0") + " mol " + sim.SmCombined.ToString("0.0")
+                       + " ratio " + sim.SmGasRatio.ToString("0.00") + " coll " + sim.CollectorOutput.ToString("0") + "kW net " + (smNet != null ? smNet.Generation.ToString("0") + "/" + smNet.Demand.ToString("0") : "-") + " smes " + sim.SmesCharge.ToString("0") + " | ";
+            }
+            Debug.Log("SM DIAG " + smLog);
+            Check(!sim.EngineDestroyed && smMinInt > 90f && sim.CollectorOutput > 20f && sim.SmPower > 300f,
+                  "the supermatter runs after the BM start-up: lowest integrity " + smMinInt.ToString("0.0") + "%, EER " + sim.SmPower.ToString("0") + ", collectors " + sim.CollectorOutput.ToString("0") + " kW");
         }
         // RimWorld "cannot reach": a task nobody can path to is left alone for a minute instead of being retried every think
         {
@@ -2012,7 +2168,7 @@ public static class StarforgeStationTools
             Check(sim.Items.FindAll(e => StationSim.IsMonkeyCube(e.Def)).Count >= cubes + 3, "grey extract + blood → 3 monkey cubes (" + rx + ")");
         }
         // Command: go to a point, work priorities
-        CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor");
+        CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor" && !c.Cuffed && !sim.AreaName(c).Contains("Brig") && !sim.AreaName(c).Contains("Prison") && !sim.AreaName(c).Contains("Cell"));   // not someone locked up
         if (worker != null)
         {
             sim.Rejuvenate(worker);
@@ -2021,8 +2177,9 @@ public static class StarforgeStationTools
             foreach (Int2 h in sim.Map.Hallway) if ((new Vector2(h.x, h.y) - worker.Position).magnitude > 5f && (new Vector2(h.x, h.y) - worker.Position).magnitude < 12f) { dest = h; break; }
             int took = sim.Command(p, new List<CrewMember> { worker }, 2, dest);
             Check(took == 1 && worker.Obj.Kind == ObjKind.GoTo, "command «go to»: the person heads for the point");
-            for (int i = 0; i < 400 && worker.Obj.Kind == ObjKind.GoTo; i++) sim.Tick(0.1f);
-            Check(worker.Obj.Kind == ObjKind.Wait && (worker.Position - new Vector2(dest.x + 0.5f, dest.y + 0.5f)).magnitude < 2f, "…arrives and holds position (" + worker.Obj.Kind + ")");
+            string goTrace = "from " + worker.Cell.x + "," + worker.Cell.y + (worker.BuckledTo >= 0 ? " seated" : "") + " path " + worker.Path.Count;
+            for (int i = 0; i < 400 && worker.Obj.Kind == ObjKind.GoTo; i++) { sim.Tick(0.1f); if (i % 40 == 0) goTrace += " > " + worker.Cell.x + "," + worker.Cell.y + ":" + worker.Obj.Kind + (worker.Travelling ? "T" : "") + worker.Path.Count; }
+            Check(worker.Obj.Kind == ObjKind.Wait && (worker.Position - new Vector2(dest.x + 0.5f, dest.y + 0.5f)).magnitude < 2f, "…arrives and holds position (" + worker.Obj.Kind + " at " + worker.Cell.x + "," + worker.Cell.y + " for " + dest.x + "," + dest.y + ", " + sim.AreaName(worker) + "; " + goTrace + ")");
             sim.Command(p, new List<CrewMember> { worker }, 9, p.Cell);
             StationTask clean = new StationTask { Kind = TaskKind.Clean, Dept = "service", Cell = worker.Cell };
             Check(!sim.CanDoTask(worker, clean), "by department a non-janitor does not clean");

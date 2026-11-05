@@ -1012,6 +1012,21 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "ame")
+            {
+                if (p.HeldItem != null && p.HeldItem.Def.type == StationSim.AmeJar) { UI.Toast(Sim.AmeInsertJar(p, m, p.HeldItem)); return; }
+                UI.OpenMachine(m);
+                return;
+            }
+            if (m.Cls == "ame_shield") { UI.Toast(m.AmeCore ? "Ядро реактора: стабильность " + Mathf.RoundToInt(m.AmeStability) + "%." : m.AmeControl != null ? "Секция щита реактора." : "Секция не подключена к блоку управления."); return; }
+            if (m.Cls == "turbine_computer" || m.Cls == "compressor" || m.Cls == "turbine") { UI.OpenMachine(m); return; }
+            if (m.Cls == "collector")
+            {
+                if (p.HeldItem != null && p.HeldItem.Def.type.StartsWith("/obj/item/tank/internals/plasma")) { UI.Toast(Sim.LoadCollector(p, m, p.HeldItem)); return; }
+                if (m.Gas == null) { UI.Toast("Коллектору нужен бак с плазмой."); return; }
+                UI.Toast(Sim.ToggleCollector(m) + " Плазмы: " + Mathf.RoundToInt(m.Gas.Pl / StationSim.PlasmaTankMoles * 100f) + "%.");
+                return;
+            }
             if (m.Cls == "generator" && p.HeldItem != null && p.HeldItem.Def.type == StationSim.PlasmaSheet) { UI.Toast(Sim.PacmanFuel(p, m, p.HeldItem)); return; }
             if (m.Cls == "phone")
             {
@@ -1161,6 +1176,8 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
+            if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
+            if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
             if (StationSim.IsPaper(h.Def)) { UI.OpenPaper(h); return; }

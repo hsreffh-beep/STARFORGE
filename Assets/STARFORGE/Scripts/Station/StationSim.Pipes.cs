@@ -109,7 +109,7 @@ namespace Starforge
             switch (cls)
             {
                 case "vent": case "scrubber": case "pump": case "valve": case "filter": case "mixer": case "injector":
-                case "connector": case "thermo": case "gas_tank": case "cryo": return true;
+                case "connector": case "thermo": case "gas_tank": case "cryo": case "relief": return true;
                 default: return false;
             }
         }
@@ -192,7 +192,7 @@ namespace Starforge
                 {
                     if (p.Net < 0 || p.Net >= PipeNets.Count) continue;
                     GasMix g = PipeNets[p.Net];
-                    GasMix s = new GasMix { O2 = g.O2, N2 = g.N2, CO2 = g.CO2, Pl = g.Pl, Temp = g.Temp };
+                    GasMix s = g.Copy();
                     s.Scale(1f / Mathf.Max(1, count[p.Net]));
                     share[p] = s;
                 }
@@ -240,13 +240,73 @@ namespace Starforge
                         m.PipeB = DeviceNode(m, d, layer);
                         break;
                     case "filter": case "mixer":
-                        m.PipeA = DeviceNode(m, Reverse(d), layer);
-                        m.PipeB = DeviceNode(m, d, layer);
-                        m.PipeC = DeviceNode(m, m.Info.flipped ? CounterClockwise(d) : Clockwise(d), layer);
+                    {
+                        // BM trinary getNodeConnects: node1 behind, node2 turn(dir, -90), node3 ahead; flipped swaps 1 and 3
+                        int[] pd = PortDirs(m);
+                        m.PipeA = DeviceNode(m, pd[0], layer);
+                        m.PipeB = DeviceNode(m, pd[1], layer);
+                        m.PipeC = DeviceNode(m, pd[2], layer);
                         break;
+                    }
                     default:
                         m.PipeA = DeviceNode(m, d, layer);
                         break;
+                }
+            }
+            JoinAdjacentDevices();
+        }
+
+        /// <summary>The directions of a device's nodes, in PipeA, PipeB, PipeC order (0: no such node).</summary>
+        static int[] PortDirs(Machine m)
+        {
+            int d = m.Info.dir == 1 || m.Info.dir == 2 || m.Info.dir == 4 || m.Info.dir == 8 ? m.Info.dir : 2;
+            switch (m.Cls)
+            {
+                case "pump": case "valve": return new[] { Reverse(d), d, 0 };
+                // ours: A = node1 (input / input 1), B = node3 (rest / output), C = node2 (filtered / input 2)
+                case "filter": case "mixer": return m.Info.flipped ? new[] { d, Reverse(d), Clockwise(d) } : new[] { Reverse(d), d, Clockwise(d) };
+                default: return new[] { d, 0, 0 };
+            }
+        }
+
+        static int GetPort(Machine m, int k) { return k == 0 ? m.PipeA : k == 1 ? m.PipeB : m.PipeC; }
+        static void SetPort(Machine m, int k, int net) { if (k == 0) m.PipeA = net; else if (k == 1) m.PipeB = net; else m.PipeC = net; }
+
+        /// <summary>BM nodes connect device to device too (a canister port right under a pump): two facing nodes with no
+        /// pipe between them share one small net of their own.</summary>
+        void JoinAdjacentDevices()
+        {
+            Dictionary<int, List<Machine>> at = new Dictionary<int, List<Machine>>();
+            foreach (Machine m in Machines)
+            {
+                if (!IsAtmosDevice(m.Cls)) continue;
+                List<Machine> l;
+                int key = m.X + m.Y * Map.Width;
+                if (!at.TryGetValue(key, out l)) { l = new List<Machine>(); at[key] = l; }
+                l.Add(m);
+            }
+            foreach (Machine m in Machines)
+            {
+                if (!IsAtmosDevice(m.Cls)) continue;
+                int[] dirs = PortDirs(m);
+                for (int k = 0; k < 3; k++)
+                {
+                    if (dirs[k] == 0 || GetPort(m, k) >= 0) continue;
+                    Int2 v = DirVec(dirs[k]);
+                    List<Machine> nb;
+                    if (!at.TryGetValue(m.X + v.x + (m.Y + v.y) * Map.Width, out nb)) continue;
+                    foreach (Machine o in nb)
+                    {
+                        int[] od = PortDirs(o);
+                        for (int j = 0; j < 3; j++)
+                        {
+                            if (od[j] != Reverse(dirs[k])) continue;
+                            int net = GetPort(o, j);
+                            if (net < 0) { net = PipeNets.Count; PipeNets.Add(new GasMix { Volume = ComponentVolume }); SetPort(o, j, net); }
+                            SetPort(m, k, net);
+                        }
+                        if (GetPort(m, k) >= 0) break;
+                    }
                 }
             }
         }
@@ -320,6 +380,7 @@ namespace Starforge
         }
 
         /// <summary>Moles that bring the pressure of a volume from p to target at temperature t (PV = nRT).</summary>
+        public static float MolesForTest(float target, float p, float volume, float t) { return MolesFor(target, p, volume, t); }
         static float MolesFor(float target, float p, float volume, float t) { return Mathf.Max(0f, (target - p) * volume / (AtmosGrid.R * Mathf.Max(2.7f, t))); }
 
         /// <summary>BM release_gas_to(): never above the input pressure, needs 10 kPa of difference, half the gap per cycle.</summary>
@@ -334,6 +395,7 @@ namespace Starforge
         {
             if (pipesDirty) BuildPipeNets();
             SumAreaExtra();   // last cycle's thermomachine draw goes to the APCs
+            TickHeatExchangers();
             int w = Map.Width;
             foreach (Machine m in Machines)
             {
@@ -370,7 +432,9 @@ namespace Starforge
                     {
                         if (a == null || !EnvPowered(m.Area) || a.Pressure >= 50f * 101.325f) break;
                         float ratio = ScrubberRate / AtmosGrid.TileVolume;
-                        GasMix got = ScrubTile(i, ratio);
+                        // the supermatter chamber's scrubbers siphon the whole mix into the hot loop (engine air alarm)
+                        Machine smx = Supermatter;
+                        GasMix got = smx != null && m.Area == smx.Area ? TakeFromTile(i, Atmos.Moles(i) * ratio, false) : ScrubTile(i, ratio);
                         if (got.Moles > 0.001f) { a.Add(got); m.Active = 0.5f; }
                         break;
                     }
@@ -428,6 +492,21 @@ namespace Starforge
                         PutToTile(i, a.TakeRatio(ComponentShare(a) * InjectorRate / ComponentVolume));
                         m.Active = 0.5f;
                         break;
+                    case "relief":
+                    {
+                        // BM relief_valve: opens at open_pressure, closes below close_pressure; open, its 200 L share with the tile
+                        if (a == null) break;
+                        float rp = a.Pressure, openP = 101.325f * 3f, closeP = m.Type.Contains("/atmos") ? 101.325f * 2f : 101.325f;
+                        if (m.Opened && rp < closeP) m.Opened = false;
+                        else if (!m.Opened && rp >= openP) m.Opened = true;
+                        if (!m.Opened || Atmos.IsBlocked(i) || rp - Atmos.Pressure(i) <= 0.1f) break;
+                        GasMix chunk = a.TakeRatio(ComponentShare(a));
+                        float frac = AtmosGrid.TileVolume / (ComponentVolume + AtmosGrid.TileVolume);   // vent_ratio(environment / total volume)
+                        PutToTile(i, chunk.Take(chunk.Moles * frac));
+                        a.Add(chunk);
+                        m.Active = 0.5f;
+                        break;
+                    }
                     case "thermo":
                         // BM thermomachine process_atmos: its heat capacity at the target mixes into the pipe gas
                         if (a == null || !AreaPowered(m.Area)) { m.Draw = 0f; break; }
@@ -461,6 +540,28 @@ namespace Starforge
                         break;
                     }
                 }
+            }
+        }
+
+        /// <summary>BM pipe/heat_exchanging process_atmos → pipeline temperature_interact: each segment shares its 70 L of the
+        /// net's heat with its tile at WINDOW_HEAT_TRANSFER_COEFFICIENT 0.1; space is 2.7 K with HEAT_CAPACITY_VACUUM 7000.</summary>
+        void TickHeatExchangers()
+        {
+            foreach (PipeSeg p in Pipes)
+            {
+                if (p.Kind != "he") continue;
+                GasMix net = PipeNet(p.Net);
+                if (net == null || net.Moles <= 0f || net.Volume <= 0f) continue;
+                int i = Map.Index(p.X, p.Y);
+                bool space = Atmos.IsSpace(i);
+                if (!space && Atmos.IsBlocked(i)) continue;
+                float envT = space ? 2.7f : Atmos.Temp[i];
+                if (Mathf.Abs(envT - net.Temp) <= 0.01f) continue;
+                float total = net.HeatCapacity, partial = total * (PipeVolume / net.Volume), target = space ? 7000f : Atmos.HeatCapacity(i);
+                if (partial <= 0f || target <= 0f) continue;
+                float heat = 0.1f * (net.Temp - envT) * (partial * target / (partial + target));
+                net.Temp -= heat / total;
+                if (!space) { Atmos.Temp[i] += heat / target; Atmos.Activate(i); }
             }
         }
 
