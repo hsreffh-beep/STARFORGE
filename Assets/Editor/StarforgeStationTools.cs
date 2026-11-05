@@ -337,11 +337,93 @@ public static class StarforgeStationTools
         RunEngines(sim);
         RunSmallObjects(sim);
         RunAlarmsAndMounts(sim);
+        RunCurtainsCabinetsKeycards(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Curtains, filing cabinets, keycard authentication (BM watercloset.dm, filingcabinet.dm, keycard_authentication.dm).</summary>
+    static void RunCurtainsCabinetsKeycards(StationSim sim)
+    {
+        bool kFrozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        // curtain: open from the start, a pull closes it (dense, blocks sight), another opens it
+        Machine cu = sim.MachinesOf("curtain").Find(m => m.ObjIndex >= 0);
+        bool cOpen0 = cu != null && cu.Opened && !sim.Map.IsSolid(cu.X, cu.Y);
+        if (cu != null) sim.ToggleCurtain(null, cu);
+        bool cShut = cu != null && !cu.Opened && sim.Map.IsSolid(cu.X, cu.Y) && !sim.CanSee(cu.Center + new Vector2(-1f, 0f), cu.Center + new Vector2(1f, 0f), 5f);
+        if (cu != null) sim.ToggleCurtain(null, cu);
+        Check(sim.MachinesOf("curtain").Count >= 15 && cOpen0 && cShut && cu.Opened && !sim.Map.IsSolid(cu.X, cu.Y),
+              "curtains (" + sim.MachinesOf("curtain").Count + "): open at start, pulled shut they block the way and the view, pulled again they open");
+
+        // filing cabinet: small things in and out; a pen goes in, a toolbox does not; the security cabinet fills with records
+        CrewMember fc = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.InMachine == null && !c.Cuffed);
+        Machine fl = sim.MachinesOf("filing").Find(m => m.Type == "/obj/structure/filingcabinet" || m.Type == "/obj/structure/filingcabinet/filingcabinet");
+        string fNote = "no cabinet";
+        bool fOk = false;
+        if (fl != null && fc != null)
+        {
+            for (int h = 0; h < fc.Hands.Length; h++) if (fc.Hands[h] != null) sim.Destroy(fc.Hands[h]);
+            sim.Teleport(fc, fl.Center + new Vector2(0f, -1f));
+            ItemEntity pen = sim.SpawnItem("/obj/item/pen", fc.Position);
+            sim.PickUp(fc, pen);
+            int n0 = fl.Contents.Count;
+            string put = sim.FilingPut(fc, fl, pen);
+            bool inside = fl.Contents.Contains(pen) && pen.Holder == null && fl.Opened;
+            ItemEntity box = sim.SpawnItem("/obj/item/storage/toolbox/mechanical", fc.Position);
+            sim.PickUp(fc, box);
+            string big = sim.FilingPut(fc, fl, box);
+            sim.FilingTake(fc, fl, pen);
+            fOk = inside && box.Holder == fc && pen.Holder == fc && fl.Contents.Count == n0;
+            fNote = put + " / " + big;
+            sim.Destroy(pen); sim.Destroy(box);
+        }
+        Machine sec = sim.MachinesOf("filing").Find(m => m.Type.Contains("/filingcabinet/security") || m.Type.Contains("/filingcabinet/employment"));
+        int filled = 0;
+        if (sec != null) { sim.OpenFiling(fc, sec); filled = sec.Contents.Count; }
+        int humans = sim.Crew.FindAll(c => !c.IsSilicon).Count;
+        Check(fOk && (sec == null || filled >= humans), "filing cabinets (" + sim.MachinesOf("filing").Count + "): " + fNote + "; " + (sec != null ? sec.Name + " " + sec.Type.Substring(sec.Type.LastIndexOf('/') + 1) + " filled with " + filled + " sheets for " + humans + " crew" : "no record cabinet"));
+
+        // keycard authentication: a head sends Red Alert, a second head's card on another device within 2 s confirms it
+        System.Collections.Generic.List<Machine> kc = sim.MachinesOf("keycard").FindAll(m => sim.Powered(m));
+        System.Collections.Generic.List<CrewMember> heads = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.IdCard != null && c.IdCard.Access != null && c.IdCard.Access.Has(StationSim.AccessKeycardAuth));
+        CrewMember nobody = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.IdCard != null && c.IdCard.Access != null && !c.IdCard.Access.Has(StationSim.AccessKeycardAuth));
+        bool kOk = false;
+        string kNote = kc.Count + " devices, " + heads.Count + " heads";
+        if (kc.Count >= 2 && heads.Count >= 2 && nobody != null)
+        {
+            AlertLevel a0 = sim.Alert;
+            sim.Alert = AlertLevel.Green; sim.KeycardSecuredLevel = AlertLevel.Green;
+            string denied = sim.KeycardRequest(nobody, kc[0], StationSim.KcRedAlert);
+            string sent = sim.KeycardRequest(heads[0], kc[0], StationSim.KcRedAlert);
+            bool lit = kc[1].Opened && kc[1].KcSource == kc[0];
+            string self = sim.KeycardSwipe(heads[0], kc[1]);
+            string ok = sim.KeycardSwipe(heads[1], kc[1]);
+            bool red = sim.Alert == AlertLevel.Red && sim.KeycardSecuredLevel == AlertLevel.Red;
+            // too late: the 2 s window closes
+            for (int k = 0; k < 25; k++) sim.Tick(0.1f);
+            sim.KeycardRequest(heads[0], kc[0], StationSim.KcClearRed);
+            for (int k = 0; k < 25; k++) sim.Tick(0.1f);
+            string late = sim.KeycardSwipe(heads[1], kc[1]);
+            bool stillRed = sim.Alert == AlertLevel.Red;
+            // emergency maintenance access opens the maintenance airlocks to anyone
+            for (int k = 0; k < 25; k++) sim.Tick(0.1f);
+            sim.KeycardRequest(heads[0], kc[0], StationSim.KcMaint);
+            sim.KeycardSwipe(heads[1], kc[1]);
+            DoorState md = null;
+            foreach (DoorState d in sim.Map.Doors) { StationArea ar = sim.Map.AreaAt(d.Info.x, d.Info.y); if (d.Info.kind == "airlock" && ar != null && ar.path.StartsWith("/area/maintenance") && d.Info.access.Length + d.Info.oneAccess.Length > 0) { md = d; break; } }
+            bool maint = sim.EmergencyMaintAccess && md != null && md.Public;
+            sim.SetMaintEmergencyAccess(false);
+            bool back = md != null && !md.Public;
+            kOk = denied.Contains("Доступ") && sent.Contains("2 секунд") && lit && self.Contains("другая") && ok != null && ok.StartsWith("Подтверждено") && red && late.Contains("Нет запроса") && stillRed && maint && back;
+            kNote += ": " + denied + " / " + ok + " / self: " + self + " / late: " + late + " / maint " + maint;
+            sim.Alert = a0; sim.KeycardSecuredLevel = AlertLevel.Green;
+        }
+        Check(kOk, "keycard authentication: " + kNote);
+        sim.CrewAiDisabled = kFrozen;
+    }
+
     /// <summary>Air alarms (airalarm.dm), wall mounts, flashers (flasher.dm), the portable scrubber.</summary>
     static void RunAlarmsAndMounts(StationSim sim)
     {

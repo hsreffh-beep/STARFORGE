@@ -152,6 +152,7 @@ namespace Starforge
             HashSet<int> belts = new HashSet<int>();
             foreach (Machine m in sim.MachinesOf("conveyor")) if (m.ObjIndex >= 0) belts.Add(m.ObjIndex);
             foreach (Machine m in sim.MachinesOf("lever")) if (m.ObjIndex >= 0) belts.Add(m.ObjIndex);   // levers too: one sprite by position
+            foreach (Machine m in sim.Machines) if (m.ObjIndex >= 0 && IsToggleView(m)) belts.Add(m.ObjIndex);   // curtains, cabinets, keycard devices: BuildClosets
             for (int k = 0; k < f.objects.Length; k++)
             {
                 StationObject o = f.objects[k];
@@ -436,6 +437,10 @@ namespace Starforge
         readonly List<KeyValuePair<Machine, SpriteRenderer>> closetViews = new List<KeyValuePair<Machine, SpriteRenderer>>();
         readonly List<SpriteRenderer> mechViews = new List<SpriteRenderer>();
 
+        /// <summary>Objects with a second look the sim switches: curtains (open/closed), filing cabinets (drawer out),
+        /// keycard authentication devices (auth_on).</summary>
+        static bool IsToggleView(Machine m) { return (m.Cls == "curtain" || m.Cls == "filing" || m.Cls == "keycard") && m.Info.spriteOpen >= 0; }
+
         void BuildClosets()
         {
             closetViews.Clear();
@@ -444,13 +449,16 @@ namespace Starforge
             parent.SetParent(root, false);
             foreach (Machine m in sim.Machines)
             {
-                if (m.Cls != "closet" || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
+                if ((m.Cls != "closet" && !IsToggleView(m)) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
                 StationObject o = map.File.objects[m.ObjIndex];
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
                 sr.sprite = atlas.Get(o.s);
-                SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
-                sh.sprite = sr.sprite;
-                sh.color = ShadowColor;
+                if (m.Cls == "closet" || m.Cls == "filing")
+                {
+                    SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
+                    sh.sprite = sr.sprite;
+                    sh.color = ShadowColor;
+                }
                 closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
             }
         }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 
@@ -87,6 +87,7 @@ namespace Starforge
             InitFireAlarms();
             InitAirAlarms();
             InitFlashers();
+            InitSmallObjects();
             InitResearch();
         }
 
@@ -280,6 +281,7 @@ namespace Starforge
             TickFireAlarms(dt);
             TickAnomalies(dt);
             TickFlashers(dt);
+            TickSmallObjects(dt);
             TickDisposals(dt);
             TickComms(dt);
             TickVacuum(dt);

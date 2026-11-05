@@ -62,6 +62,13 @@ namespace Starforge
         public string HeaterSet, HeaterMode;    // space heater: auto / heat / cool; standby / heat / cool now
         public int AlarmMode, Danger;           // air alarm: BM mode, danger level 0–2 of its tile
         public bool AlarmCutForBreach;          // switched off by an atmos tech because the area is open to space
+        // keycard authentication device (BM keycard_auth): the request it sent, or the one it is lit for
+        public string KcEvent = "";
+        public Machine KcSource;
+        public ItemEntity KcFirstId;
+        public CrewMember KcTriggerer;
+        public float KcUntil, KcWaitUntil, KcCooldown;
+        public bool FilingFilled;               // security / medical / employment cabinets fill on first use
         public bool ScrubSiphon, Widenet, ScrubAll, VentSiphon, VentChecks = true;   // scrubbers and vents as their air alarm set them
         public float AmeFuel = -1f, AmeStored, AmeStability = 100f;   // antimatter: the jar (-1: none), W per cycle, a section's stability
         public int AmeInject = 2, AmeCycleCount, AmeCores;             // units per injection, cycles to the next, cores linked

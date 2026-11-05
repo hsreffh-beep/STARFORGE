@@ -1025,6 +1025,15 @@ namespace Starforge
             if (m.Cls == "turbine_computer" || m.Cls == "compressor" || m.Cls == "turbine") { UI.OpenMachine(m); return; }
             if (m.Cls == "fire_alarm") { UI.Toast(Sim.UseFireAlarm(p, m)); return; }
             if (m.Cls == "flasher_button") { UI.Toast(Sim.PressFlashButton(p, m)); return; }
+            if (m.Cls == "curtain") { UI.Toast(Sim.ToggleCurtain(p, m)); return; }
+            if (m.Cls == "filing")
+            {
+                if (p.HeldItem != null) { string put = Sim.FilingPut(p, m, p.HeldItem); if (put != null) UI.Toast(put); return; }
+                string fr = Sim.OpenFiling(p, m);
+                if (fr != null) UI.Toast(fr); else UI.OpenMachine(m);
+                return;
+            }
+            if (m.Cls == "keycard") { UI.OpenMachine(m); return; }
             if (m.Cls == "flasher")
             {
                 bool portable = StationSim.IsPortableFlasher(m);

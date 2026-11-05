@@ -503,7 +503,37 @@ MACHINES = [
     ("suit_storage", "/obj/machinery/suit_storage_unit"), ("door_button", "/obj/machinery/button/door"), ("brig_timer", "/obj/machinery/door_timer"),
     ("flasher_button", "/obj/machinery/button/flasher"), ("flasher", "/obj/machinery/flasher"),
     ("pscrubber", "/obj/machinery/portable_atmospherics/scrubber"), ("ppump", "/obj/machinery/portable_atmospherics/pump"),
+    ("curtain", "/obj/structure/curtain"), ("filing", "/obj/structure/filingcabinet"),
+    ("keycard", "/obj/machinery/keycard_auth"),
 ]
+
+
+def state_sprite(p, ov, direction, st):
+    """The object drawn in another icon_state (with its mapped colour and alpha)."""
+    o = dict(ov)
+    o["icon_state"] = '"%s"' % st
+    return object_sprite(p, o, direction)[0]
+
+
+def curtain_state(p, ov, opened):
+    """modular_splurt bathroom.dm: icon_state is "curtain_open"; closed is the same with "open" → "closed"."""
+    base = state_of(p, ov) or "curtain_open"
+    if "open" not in base:
+        base = base + "_open"
+    return base if opened else base.replace("open", "closed")
+
+
+def second_sprite(cls, p, ov, direction):
+    """The other look of a toggling object: curtain_open, a filing cabinet's "-open" drawer, auth_on."""
+    if cls == "closet":
+        return ATLAS.add(("closet", p, "open"), closet_sprites(p, ov, direction)[1])
+    if cls == "curtain":
+        return state_sprite(p, ov, direction, curtain_state(p, ov, True))
+    if cls == "filing":
+        return state_sprite(p, ov, direction, (state_of(p, ov) or "filingcabinet") + "-open")
+    if cls == "keycard":
+        return state_sprite(p, ov, direction, "auth_on")
+    return -1
 
 
 def machine_class(p):
@@ -882,6 +912,12 @@ for x in range(X0, X1 + 1):
             objects.append({"x": x - X0, "y": y - Y0, "s": sid, "px": px, "py": py, "layer": layer_of(p, ov),
                             "dense": dense, "kind": kind, "type": p, "name": name, "dir": direction})
             cls = machine_class(p)
+            if cls == "curtain":
+                # BM curtain: Initialize() toggles it open; the base sprite is the closed one
+                cs = state_sprite(p, ov, direction, curtain_state(p, ov, False))
+                if cs >= 0:
+                    objects[-1]["s"] = cs
+                objects[-1]["dense"] = False
             if cls:
                 acc = access_list(p, ov)
                 machines.append({"x": x - X0, "y": y - Y0, "cls": cls, "type": p, "name": name, "obj": len(objects) - 1,
@@ -889,7 +925,7 @@ for x in range(X0, X1 + 1):
                                  "access": acc[0], "oneAccess": acc[1],
                                  "products": products_of(p, ov) if cls == "vending" else [],
                                  "contents": closet_contents(p) if cls in ("closet", "suit_storage") else [],
-                                 "spriteOpen": ATLAS.add(("closet", p, "open"), closet_sprites(p, ov, direction)[1]) if cls == "closet" else -1,
+                                 "spriteOpen": second_sprite(cls, p, ov, direction),
                                  "spriteBody": ATLAS.add(("closet", p, "body"), closet_body(p, ov, direction)) if cls == "closet" and closet_body(p, ov, direction) is not None else -1,
                                  "locked": cls == "closet" and num(p, "locked", ov, 0) > 0,
                                  "areaPath": (s_(var(p, "areastring", ov)) or "") if cls == "apc" else "",

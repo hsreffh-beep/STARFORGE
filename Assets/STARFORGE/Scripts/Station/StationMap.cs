@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -49,7 +49,9 @@ namespace Starforge
             Anim = Open ? 1f : 0f;
         }
 
-        public bool Public { get { return Info.access.Length == 0 && Info.oneAccess.Length == 0; } }
+        public bool Public { get { return Info.access.Length == 0 && Info.oneAccess.Length == 0 || EmergencyAccess; } }
+        /// <summary>BM airlock emergency: the keycard «Emergency Maintenance Access» opens the maintenance airlocks to all.</summary>
+        public bool EmergencyAccess;
         /// <summary>Blast doors and shutters move only from their buttons.</summary>
         public bool ButtonOnly { get { return Info.kind == "shutter" || Info.kind == "firelock"; } }
         /// <summary>BM firedoor: shut by the area's fire alarm or a rush of air, opened by a reset or a crowbar.</summary>

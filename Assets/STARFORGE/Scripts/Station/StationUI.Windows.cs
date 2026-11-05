@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -33,7 +33,7 @@ namespace Starforge
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openMachine = null; return; }
             Rect b = new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56);
             DrawConsoleStrip(m, ref b);
-            if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter" && m.Cls != "heater" && m.Cls != "generator" && m.Cls != "phone" && m.Cls != "pscrubber" && m.Cls != "ppump")
+            if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter" && m.Cls != "heater" && m.Cls != "generator" && m.Cls != "phone" && m.Cls != "pscrubber" && m.Cls != "ppump" && m.Cls != "filing")
             {
                 GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Нет питания. Проверьте APC этой зоны или двигатель станции.", UITheme.Amber), theme.Label);
                 return;
@@ -64,6 +64,8 @@ namespace Starforge
                 case "heater": DrawSpaceHeater(m, b); break;
                 case "pscrubber": DrawPortableScrubber(m, b); break;
                 case "ppump": DrawPortablePump(m, b); break;
+                case "filing": DrawFiling(m, b); break;
+                case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;
                 case "air_alarm": DrawAirAlarm(m, b); break;
