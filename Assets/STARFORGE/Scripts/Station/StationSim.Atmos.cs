@@ -124,7 +124,9 @@ namespace Starforge
                         if (Atmos.IsBlocked(i) || Map.File.turfKind[i] != StationFile.TurfFloor) continue;
                         string problem = null;
                         if (Atmos.Fire[i] > 0f) problem = "пожар";
-                        else if (Atmos.Pressure(i) < 60f) problem = "падение давления (" + Atmos.Pressure(i).ToString("0") + " кПа)";
+                        // BM airalarm/engine and airalarm/server carry their own TLVs: the supermatter chamber and the cold
+                        // server room run at low pressure on purpose
+                        else if (Atmos.Pressure(i) < 60f && !(m.Type != null && (m.Type.Contains("/engine") || m.Type.Contains("/server")))) problem = "падение давления (" + Atmos.Pressure(i).ToString("0") + " кПа)";
                         else if (Atmos.Plasma[i] > 1f) problem = "утечка плазмы";
                         if (problem != null && !problems.ContainsKey(m.Area)) { problems[m.Area] = problem; where[m.Area] = i; }
                     }

@@ -151,6 +151,7 @@ namespace Starforge
             // the flaps, shutters or doors that stand on it
             HashSet<int> belts = new HashSet<int>();
             foreach (Machine m in sim.MachinesOf("conveyor")) if (m.ObjIndex >= 0) belts.Add(m.ObjIndex);
+            foreach (Machine m in sim.MachinesOf("lever")) if (m.ObjIndex >= 0) belts.Add(m.ObjIndex);   // levers too: one sprite by position
             for (int k = 0; k < f.objects.Length; k++)
             {
                 StationObject o = f.objects[k];
@@ -423,7 +424,9 @@ namespace Starforge
             doors.SetParent(root, false);
             foreach (DoorState d in map.Doors)
             {
-                SpriteRenderer sr = NewSprite(doors, "Door", new Vector3(d.Info.x, d.Info.y, 0f), OrderDoors);
+                // BM layers: shutters and blast doors (CLOSED_BLASTDOOR_LAYER) cover the airlock or windoor under them,
+                // its status lights included
+                SpriteRenderer sr = NewSprite(doors, "Door", new Vector3(d.Info.x, d.Info.y, 0f), d.ButtonOnly ? OrderDoors + 2 : OrderDoors);
                 sr.sprite = atlas.Get(d.Info.closed);
                 doorViews.Add(sr);
             }
@@ -1125,28 +1128,26 @@ namespace Starforge
                 if (nb >= beltViews.Count) beltViews.Add(NewSprite(root, "Belt", Vector3.zero, OrderObjects - 1));
                 SpriteRenderer s = beltViews[nb++];
                 s.enabled = true;
-                if (m.Active > 0f)
-                {
-                    bool rev = (m.Target < 0f) != m.Info.flipped;
-                    s.sprite = SpriteLibrary.Frame("fx_conveyor_" + (rev ? "rev" : "fwd") + "_" + m.Info.dir, Time.time);
-                    s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
-                }
-                else
-                {
-                    StationObject o = map.File.objects[m.ObjIndex];
-                    s.sprite = atlas.Get(o.s);
-                    s.transform.position = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);
-                }
+                // BM icon_state "conveyor[operating * verted]": conveyor0 still, conveyor1 / conveyor-1 running
+                StationObject bo = map.File.objects[m.ObjIndex];
+                bool rev = (m.Target < 0f) != m.Info.flipped;
+                s.sprite = SpriteLibrary.Frame("fx_conveyor_" + (m.Active > 0f ? (rev ? "rev" : "fwd") : "off") + "_" + m.Info.dir, Time.time);
+                s.transform.position = new Vector3(bo.x + bo.px / 32f + 0.5f, bo.y + bo.py / 32f + 0.5f, 0f);
             }
             for (int i = nb; i < beltViews.Count; i++) beltViews[i].enabled = false;
             foreach (Machine m in sim.MachinesOf("lever"))
             {
-                if (m.Target == 0f || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
+                if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex]) continue;
                 if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
                 SpriteRenderer s = ventViews[n++];
                 s.enabled = true;
-                s.sprite = SpriteLibrary.Get(m.Target > 0f ? "fx_lever_fwd" : "fx_lever_rev");
-                s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+                // BM conveyor_switch update_icon_state: switch-off / -fwd / -rev; a one-way switch facing north or west
+                // shows its forward as "rev" (invert_icon)
+                bool invert = m.Type != null && m.Type.Contains("/oneway") && (m.Info.dir == 1 || m.Info.dir == 8);
+                string st = m.Target == 0f ? "off" : (m.Target > 0f) != invert ? "fwd" : "rev";
+                s.sprite = SpriteLibrary.Get("fx_lever_" + st);
+                StationObject lo = map.File.objects[m.ObjIndex];
+                s.transform.position = new Vector3(lo.x + lo.px / 32f + 0.5f, lo.y + lo.py / 32f + 0.5f, 0f);
             }
             for (int i = n; i < ventViews.Count; i++) ventViews[i].enabled = false;
         }

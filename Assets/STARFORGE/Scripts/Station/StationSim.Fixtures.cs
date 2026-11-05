@@ -62,6 +62,8 @@ namespace Starforge
             lever.Target = state;
             Sfx("button", lever.Center);
             foreach (Machine cv in machinesByClass("conveyor")) if (cv.Info.id == lever.Info.id) cv.Target = state;
+            // BM: every switch with the same id takes the same position
+            foreach (Machine other in machinesByClass("lever")) if (other != lever && other.Info.id == lever.Info.id) { other.Target = state; other.Flip = lever.Flip; }
             return "Конвейер «" + lever.Info.id + "»: " + (state == 0 ? "остановлен" : state > 0 ? "вперёд" : "назад") + ".";
         }
 
@@ -74,8 +76,9 @@ namespace Starforge
                 int state = (int)cv.Target;
                 if (state == 0 || cv.Broken || !AreaPowered(cv.Area)) { cv.Active = 0f; continue; }
                 cv.Active = 0.5f;
-                int d = state > 0 ? ConveyorForward(cv.Info.dir) : ConveyorBackward(cv.Info.dir);
-                if (cv.Info.flipped) d = Reverse(d);
+                // BM update_move_direction: an inverted belt swaps its forwards and backwards (corners included)
+                bool fwd = (state > 0) != cv.Info.flipped;
+                int d = fwd ? ConveyorForward(cv.Info.dir) : ConveyorBackward(cv.Info.dir);
                 Int2 v = DirVec(d);
                 Vector2 push = new Vector2(v.x, v.y) * 1.3f * dt;
                 List<ItemEntity> here = ItemsAt(cv.Cell);

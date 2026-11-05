@@ -549,7 +549,8 @@ namespace Starforge
             PickResult pick = Pick(w);
             List<ItemEntity> items = new List<ItemEntity>();
             if (pick.Item != null) items.Add(pick.Item);
-            Machine mach = pick.Machine ?? (pick.Object < 0 ? Sim.MachineAt(cell) : null);
+            // a wall-mounted button or APC registered on a door's tile must not take the click meant for the door
+            Machine mach = pick.Machine ?? (pick.Object < 0 && pick.Door == null ? Sim.MachineAt(cell) : null);
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
             if (p.BodySprite == "mech_ripley")
             {
@@ -837,8 +838,9 @@ namespace Starforge
         {
             string text;
             List<ItemEntity> items = ItemsUnder(w);
-            Machine m = Sim.MachineAt(cell);
+            PickResult pk = Pick(w);
             DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
+            Machine m = pk.Machine ?? (pk.Object < 0 && d == null ? Sim.MachineAt(cell) : null);
             List<int> objs = Sim.TouchableObjects(cell);
             if (who != null) text = Sim.Examine(who);
             else if (items.Count > 0) text = Sim.DescribeItem(items[0]);

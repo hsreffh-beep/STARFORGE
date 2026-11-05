@@ -320,9 +320,10 @@ namespace Starforge
             if (CrewAiDisabled) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
             // Carried on someone's shoulders or strapped to a seat, bed or table: no walking off on their own.
             // seated with somewhere to be (an order, a task, a call, fleeing...): stand up first, as the player does by moving
-            if (c.BuckledTo >= 0 && !c.BuckledLying && c.CanAct && !c.Cuffed && (c.Obj.FromOrder || c.Obj.Kind == ObjKind.GoTo || c.Obj.Kind == ObjKind.Follow || c.Obj.Kind == ObjKind.Flee
+            // (in a bed too, unless it is a patient getting treated)
+            if (c.BuckledTo >= 0 && c.CanAct && !c.Cuffed && (c.Obj.FromOrder || c.Obj.Kind == ObjKind.GoTo || c.Obj.Kind == ObjKind.Follow || c.Obj.Kind == ObjKind.Flee
                 || c.Obj.Kind == ObjKind.Antag || c.Obj.Kind == ObjKind.Task || c.Obj.Kind == ObjKind.Respond || c.Obj.Kind == ObjKind.Arrest || c.Obj.Kind == ObjKind.Escort
-                || c.Obj.Kind == ObjKind.Phone || c.Obj.Kind == ObjKind.Mail || c.Obj.Kind == ObjKind.SeekHealing)) Unbuckle(c, null);
+                || c.Obj.Kind == ObjKind.Phone || c.Obj.Kind == ObjKind.Mail || (!c.BuckledLying && c.Obj.Kind == ObjKind.SeekHealing))) Unbuckle(c, null);
             if (c.CarriedBy != null || c.InMachine != null || (c.BuckledTo >= 0 && (c.BuckledLying || (c.Obj.Kind != ObjKind.Eat && c.Obj.Kind != ObjKind.Rest)))) { c.Velocity = Vector2.zero; c.Travelling = false; return; }
             if (c.IsSilicon)
             {

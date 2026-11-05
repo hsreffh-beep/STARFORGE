@@ -743,21 +743,24 @@ public static class StarforgeStationTools
             ItemEntity mmLetter = mmCrate2.Contents.Find(x => x.Mail != null);
             for (int h = 0; h < mmC.Hands.Length; h++) if (mmC.Hands[h] != null) sim.Destroy(mmC.Hands[h]);
             sim.Rejuvenate(mmC); sim.Rejuvenate(mlR);   // late in the run everyone is tired: no rest breaks mid-check
-            mmC.Position = mmCrate2.Center + new Vector2(0f, -1f);   // short walks: the worker at the crate, the recipient by the dispenser
+            sim.Teleport(mmC, mmCrate2.Center + new Vector2(0f, -1f));   // short walks (Teleport gets them out of bed first): the worker at the crate, the recipient by the dispenser
             sim.StartMailmatRunForTest(mmC, mmCrate2, mmM2);
             bool mmStarted = mmC.Obj.Kind == ObjKind.Mail;
-            for (int t = 0; t < 900 && mmLetter.Container != mmM2; t++) sim.Tick(0.1f);
+            string mmTrace = "";
+            for (int t = 0; t < 900 && mmLetter.Container != mmM2; t++) { sim.Tick(0.1f); if (t % 60 == 0) mmTrace += " | " + (t / 10) + "s " + mmC.Cell.x + "," + mmC.Cell.y + " " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + (mmC.BuckledTo >= 0 ? " seated" : "") + (mmC.CarriedBy != null ? " carried" : "") + (mmC.InMachine != null ? " in " + mmC.InMachine.Cls : ""); }
+            Debug.Log("MAIL TRACE" + mmTrace);
             bool mmLoaded = mmLetter.Container == mmM2;
+            string mmWhere = " at " + mmC.Cell.x + "," + mmC.Cell.y + " for " + mmM2.X + "," + mmM2.Y + " crate " + mmCrate2.X + "," + mmCrate2.Y + " path " + mmC.Path.Count + (mmC.Travelling ? " T" : "") + " bag " + (mmC.Hands[0] != null ? mmC.Hands[0].Def.name : "-");
             Objective mmRObj = mlR.Obj;
             Vector2 mmR0Pos = mlR.Position;
-            mlR.Position = mmM2.Center + new Vector2(1f, -1f);
+            sim.Teleport(mlR, mmM2.Center + new Vector2(1f, -1f));
             mlR.Obj = new Objective();
             bool mmFetch = false;
             for (int k = 0; k < 40 && !mmFetch; k++) mmFetch = sim.TryFetchMailForTest(mlR);
             for (int t = 0; t < 600 && mmLetter.Holder != mlR && !mmLetter.Mail.Opened; t++) sim.Tick(0.1f);
             Check(mmStarted && mmLoaded && mmFetch && (mmLetter.Holder == mlR || mmLetter.Mail.Opened),
                   "a cargo worker bags the crate's mail and loads the dispenser; " + mlR.FirstName + " walks over and takes the letter out by fingerprint (started " + mmStarted + ", loaded " + mmLoaded
-                  + ", fetch " + mmFetch + ", letter with " + (mmLetter.Holder != null ? mmLetter.Holder.FirstName : mmLetter.Container != null ? mmLetter.Container.Cls : "floor") + ", worker " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + ")");
+                  + ", fetch " + mmFetch + ", letter with " + (mmLetter.Holder != null ? mmLetter.Holder.FirstName : mmLetter.Container != null ? mmLetter.Container.Cls : "floor") + ", worker " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + mmWhere + ")");
             mlR.Obj = mmRObj;
             mlR.Position = mmR0Pos;
             Repower(sim);   // the bots walked for minutes: the station's cells are charged back so later checks start as before

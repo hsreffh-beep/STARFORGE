@@ -114,20 +114,10 @@ namespace Starforge
             for (int d = 0; d < f.doors.Length; d++)
             {
                 Doors[d] = new DoorState(f.doors[d]);
-                int i = f.doors[d].x + f.doors[d].y * Width;
-                if (doorAt[i] >= 0)
-                {
-                    // an airlock under shutters or a firelock: both stand on the tile (DoorAt picks the one that blocks)
-                    List<int> st;
-                    if (!stackedDoors.TryGetValue(i, out st)) { st = new List<int> { doorAt[i] }; stackedDoors[i] = st; }
-                    st.Add(d);
-                }
-                doorAt[i] = d;   // a shutter over a window or a counter stays as solid as what it covers
+                PutDoor(f.doors[d].x + f.doors[d].y * Width, d);   // a shutter over a window or a counter stays as solid as what it covers
                 int sx = f.doors[d].x + f.doors[d].spanX, sy = f.doors[d].y + f.doors[d].spanY;
-                if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy) && doorAt[Index(sx, sy)] < 0)
-                {
-                    doorAt[Index(sx, sy)] = d;
-                }
+                // a double airlock (multi_tile) covers its second tile too, shutters there included
+                if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy)) PutDoor(Index(sx, sy), d);
             }
 
             for (int i = 0; i < n; i++)
@@ -283,6 +273,18 @@ namespace Starforge
         }
 
         readonly Dictionary<int, List<int>> stackedDoors = new Dictionary<int, List<int>>();
+
+        /// <summary>An airlock under shutters or a firelock: every door on the tile is kept (DoorAt picks the one that blocks).</summary>
+        void PutDoor(int i, int d)
+        {
+            if (doorAt[i] >= 0 && doorAt[i] != d)
+            {
+                List<int> st;
+                if (!stackedDoors.TryGetValue(i, out st)) { st = new List<int> { doorAt[i] }; stackedDoors[i] = st; }
+                if (!st.Contains(d)) st.Add(d);
+            }
+            doorAt[i] = d;
+        }
 
         /// <summary>The door that matters on the tile: of several (an airlock with shutters over it), a closed shutter
         /// first, then a closed airlock; when all are open, the airlock.</summary>

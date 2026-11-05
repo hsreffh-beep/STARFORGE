@@ -106,7 +106,7 @@ im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/recycling.
 im = im.convert("RGBA")
 by = {s["name"]: s for s in states}
 DIR8 = [2, 1, 4, 8, 6, 10, 5, 9]
-for st, name in (("conveyor1", "fwd"), ("conveyor-1", "rev")):
+for st, name in (("conveyor1", "fwd"), ("conveyor-1", "rev"), ("conveyor0", "off")):
     s = by[st]
     for di, dm in enumerate(DIR8):
         save("fx_conveyor_%s_%d" % (name, dm), [frame(st, di, f) for f in range(s["frames"])], 8.0)
