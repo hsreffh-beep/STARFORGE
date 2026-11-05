@@ -115,6 +115,13 @@ namespace Starforge
             {
                 Doors[d] = new DoorState(f.doors[d]);
                 int i = f.doors[d].x + f.doors[d].y * Width;
+                if (doorAt[i] >= 0)
+                {
+                    // an airlock under shutters or a firelock: both stand on the tile (DoorAt picks the one that blocks)
+                    List<int> st;
+                    if (!stackedDoors.TryGetValue(i, out st)) { st = new List<int> { doorAt[i] }; stackedDoors[i] = st; }
+                    st.Add(d);
+                }
                 doorAt[i] = d;   // a shutter over a window or a counter stays as solid as what it covers
                 int sx = f.doors[d].x + f.doors[d].spanX, sy = f.doors[d].y + f.doors[d].spanY;
                 if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy) && doorAt[Index(sx, sy)] < 0)
@@ -275,11 +282,39 @@ namespace Starforge
             return InBounds(x, y) ? File.areas[File.area[Index(x, y)]] : null;
         }
 
+        readonly Dictionary<int, List<int>> stackedDoors = new Dictionary<int, List<int>>();
+
+        /// <summary>The door that matters on the tile: of several (an airlock with shutters over it), a closed shutter
+        /// first, then a closed airlock; when all are open, the airlock.</summary>
         public DoorState DoorAt(int x, int y)
         {
             if (!InBounds(x, y)) return null;
-            int d = doorAt[Index(x, y)];
+            int i = Index(x, y);
+            List<int> st;
+            if (stackedDoors.TryGetValue(i, out st))
+            {
+                DoorState pick = null;
+                int rank = -1;
+                foreach (int k in st)
+                {
+                    DoorState s = Doors[k];
+                    int r = !s.Open && s.ButtonOnly ? 3 : !s.Open ? 2 : !s.ButtonOnly ? 1 : 0;
+                    if (r > rank) { rank = r; pick = s; }
+                }
+                return pick;
+            }
+            int d = doorAt[i];
             return d >= 0 ? Doors[d] : null;
+        }
+
+        /// <summary>Every door on the tile (usually one).</summary>
+        public IEnumerable<DoorState> DoorsOn(int x, int y)
+        {
+            if (!InBounds(x, y)) yield break;
+            int i = Index(x, y);
+            List<int> st;
+            if (stackedDoors.TryGetValue(i, out st)) { foreach (int k in st) yield return Doors[k]; yield break; }
+            if (doorAt[i] >= 0) yield return Doors[doorAt[i]];
         }
 
         /// <summary>Static obstacle (wall, space, dense object). Doors are handled separately.</summary>

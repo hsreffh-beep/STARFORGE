@@ -130,12 +130,15 @@ def expand_spawners(objs):
 
 
 expanded = 0
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import import_randoms
+RANDOMS = import_randoms.Randoms(db, ROOT)
 for _x in range(W):
     for _y in range(H):
         before = len(TILES[_x][_y])
-        TILES[_x][_y] = expand_spawners(TILES[_x][_y])
+        TILES[_x][_y] = RANDOMS.expand(expand_spawners(TILES[_x][_y]), _x, _y)
         expanded += len(TILES[_x][_y]) != before
-print("expanded spawner tiles:", expanded)
+print("expanded spawner tiles:", expanded, "loot rolled:", RANDOMS.rolled, "adult left out:", RANDOMS.dropped, "maintenance loot table:", len(RANDOMS.maint))
 
 # ---------------------------------------------------------------- sprites
 

@@ -1039,6 +1039,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/snack/blue",
+   "dir": 2,
+   "sprite": "anim_idle_vending_snackblue_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/camera",
    "dir": 2,
    "sprite": "anim_idle_camera_camera_2",
@@ -1143,9 +1151,25 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/cola/black",
+   "dir": 2,
+   "sprite": "anim_idle_vending_cola_black_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/sovietsoda",
    "dir": 2,
    "sprite": "anim_idle_vending_sovietsoda_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/snack/max_vulpix",
+   "dir": 2,
+   "sprite": "anim_idle_vending_mac_vulpix_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -1323,6 +1347,14 @@
    "dir": 8,
    "sprite": "anim_screen_computer_mining_8",
    "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/snack/orange",
+   "dir": 2,
+   "sprite": "anim_idle_vending_snackorange_2",
+   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -1511,6 +1543,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/snack/green",
+   "dir": 2,
+   "sprite": "anim_idle_vending_snackgreen_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/wardrobe/bridgeofficer_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_objects_commdrobe_2",
@@ -1535,6 +1575,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/snack/teal",
+   "dir": 2,
+   "sprite": "anim_idle_vending_snackteal_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/tool",
    "dir": 2,
    "sprite": "anim_idle_vending_tool_2",
@@ -1554,6 +1602,22 @@
    "type": "/obj/machinery/vending/wardrobe/engi_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_vending_engidrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cola/sodie",
+   "dir": 2,
+   "sprite": "anim_idle_vending_soda_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cola/starkist",
+   "dir": 2,
+   "sprite": "anim_idle_vending_starkist_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -1634,6 +1698,14 @@
    "type": "/obj/machinery/vending/wardrobe/chem_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_vending_chemdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cola/blue",
+   "dir": 2,
+   "sprite": "anim_idle_vending_Cola_Machine_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -1767,6 +1839,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/cola/pwr_game",
+   "dir": 2,
+   "sprite": "anim_idle_vending_pwr_game_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/drugs",
    "dir": 2,
    "sprite": "anim_idle_vending_drug_2",
@@ -1882,6 +1962,14 @@
    "type": "/obj/machinery/vending/wardrobe/chap_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_vending_chapdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/cola/shamblers",
+   "dir": 2,
+   "sprite": "anim_idle_vending_shamblers_juice_2",
    "kind": "idle",
    "w": 32,
    "h": 32

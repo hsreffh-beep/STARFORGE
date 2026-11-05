@@ -76,7 +76,13 @@ namespace Starforge
                 DoorState s = Map.Doors[d];
                 if (s.Open == doorWasOpen[d] || s.Info.windoor) continue;
                 doorWasOpen[d] = s.Open;
-                foreach (int di in DoorTiles(s)) Atmos.SetBlocked(di, !s.Open || PaneAt(di));
+                foreach (int di in DoorTiles(s))
+                {
+                    // the tile stays sealed while any door on it (an airlock under open shutters) is shut
+                    bool shut = false;
+                    foreach (DoorState o in Map.DoorsOn(di % Map.Width, di / Map.Width)) if (!o.Open && !o.Info.windoor) shut = true;
+                    Atmos.SetBlocked(di, shut || !s.Open || PaneAt(di));
+                }
             }
         }
 

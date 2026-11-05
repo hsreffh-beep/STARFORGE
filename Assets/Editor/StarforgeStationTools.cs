@@ -178,6 +178,30 @@ public static class StarforgeStationTools
         }
         StationSim sim = new StationSim(file, cat, 12345);
         StationMap map = sim.Map;
+        // an airlock under shutters: both doors stand on the tile, the closed one decides (it used to be the shutter only)
+        {
+            DoorState stA = null, stS = null;
+            foreach (DoorState d in map.Doors)
+            {
+                if (d.ButtonOnly) continue;
+                foreach (DoorState o in map.DoorsOn(d.Info.x, d.Info.y)) if (o != d && o.ButtonOnly) { stA = d; stS = o; }
+                if (stA != null) break;
+            }
+            bool stOk = false;
+            if (stA != null)
+            {
+                bool sO = stS.Open, aO = stA.Open, aB = stA.Bolted;
+                stS.Open = true; stA.Open = false; stA.Bolted = true;
+                bool blocked = !map.Passable(stA.Info.x, stA.Info.y, null) && map.DoorAt(stA.Info.x, stA.Info.y) == stA;
+                stS.Open = false; stA.Open = true; stA.Bolted = false;
+                bool shut = map.DoorAt(stA.Info.x, stA.Info.y) == stS && !map.Passable(stA.Info.x, stA.Info.y, null);
+                stS.Open = true;
+                bool open = map.Passable(stA.Info.x, stA.Info.y, null) && map.DoorAt(stA.Info.x, stA.Info.y) == stA;
+                stS.Open = sO; stA.Open = aO; stA.Bolted = aB;
+                stOk = blocked && shut && open;
+            }
+            Check(stOk, "an airlock under shutters keeps its collision: a bolted airlock blocks under open shutters, closed shutters block over an open airlock" + (stA != null ? " (" + stA.Info.name + " at " + stA.Info.x + "," + stA.Info.y + ")" : " (none found)"));
+        }
         Check(map.Doors.Length > 300, "doors: " + map.Doors.Length);
         JobDef engineer = cat.Job("engineer"), captain = cat.Job("captain");
         Check(engineer != null && map.SpawnsFor(engineer.title) != null, "engineer spawn points exist");

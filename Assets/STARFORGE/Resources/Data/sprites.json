@@ -6281,6 +6281,14 @@
    "source": "BlueMoon icons/obj/machines/camera.dmi"
   },
   {
+   "name": "anim_idle_vending_snackblue_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -6385,12 +6393,28 @@
    "source": "BlueMoon icons/obj/atmospherics/pipes/meter.dmi"
   },
   {
+   "name": "anim_idle_vending_cola_black_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.98,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_vending_sovietsoda_2",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 8,
    "fps": 5.71,
    "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_mac_vulpix_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.14,
+   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
   },
   {
    "name": "anim_idle_objects_commdrobe_2",
@@ -6511,6 +6535,14 @@
    "frames": 10,
    "fps": 1.64,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackorange_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.83,
+   "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
    "name": "anim_screen_computer_medlaptop_1",
@@ -6673,6 +6705,14 @@
    "source": "BlueMoon icons/obj/machines/camera.dmi"
   },
   {
+   "name": "anim_idle_vending_snackgreen_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_vending_atmosdrobe_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -6686,6 +6726,14 @@
    "frameHeight": 32,
    "frames": 7,
    "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackteal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.48,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -6710,6 +6758,22 @@
    "frameHeight": 32,
    "frames": 7,
    "fps": 2.06,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_soda_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_starkist_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.77,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -6750,6 +6814,14 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_Cola_Machine_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.08,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -6854,6 +6926,14 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 2.67,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_pwr_game_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.9,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -6974,6 +7054,14 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_shamblers_juice_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.7,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {

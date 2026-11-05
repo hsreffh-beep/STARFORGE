@@ -147,10 +147,15 @@ namespace Starforge
             StationFile f = map.File;
             chunkObjects = new List<int>[ChunksX * ChunksY];
             chunkViews = new List<GameObject>[ChunksX * ChunksY];
+            // conveyor belts are drawn under everything else on their tile (RefreshVents), so a rolling belt never covers
+            // the flaps, shutters or doors that stand on it
+            HashSet<int> belts = new HashSet<int>();
+            foreach (Machine m in sim.MachinesOf("conveyor")) if (m.ObjIndex >= 0) belts.Add(m.ObjIndex);
             for (int k = 0; k < f.objects.Length; k++)
             {
                 StationObject o = f.objects[k];
                 if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
+                if (belts.Contains(k)) continue;
                 if (StationSim.IsPhone(o.type) && ObjectAnimView.HasPhoneArt(o.type)) continue;   // the phone overlay draws it whole
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
@@ -167,6 +172,9 @@ namespace Starforge
             chunkViews[c] = new List<GameObject>();
             int cx = c % ChunksX, cy = c / ChunksX;
             Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>();
+            // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
+            // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
+            Dictionary<int, Batch> objsUp = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
@@ -185,12 +193,16 @@ namespace Starforge
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
                     StationSprite sr = atlas.Rect(o.s);
                     if (CastsShadow(o)) Shadow(shadows, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
-                    Quad(o.layer >= 4f ? high : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
+                    Quad(o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c]);
+            int before = chunkViews[c].Count;
+            EmitAll(objsUp, "ObjectsUp", cx, cy, OrderObjects, chunkViews[c]);
+            // same sorting order, nearer the camera: drawn after the lower meshes of the chunk
+            for (int i = before; i < chunkViews[c].Count; i++) { Vector3 p = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(p.x, p.y, p.z - 0.05f); }
             EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c]);
         }
 
@@ -417,6 +429,7 @@ namespace Starforge
             }
         }
 
+        readonly List<SpriteRenderer> beltViews = new List<SpriteRenderer>();
         readonly List<KeyValuePair<Machine, SpriteRenderer>> closetViews = new List<KeyValuePair<Machine, SpriteRenderer>>();
         readonly List<SpriteRenderer> mechViews = new List<SpriteRenderer>();
 
@@ -1105,16 +1118,27 @@ namespace Starforge
                     s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
                 }
             // Running conveyor belts roll (BM conveyor1 / conveyor-1); levers show their position.
+            int nb = 0;
             foreach (Machine m in sim.MachinesOf("conveyor"))
             {
-                if (m.Active <= 0f || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
-                bool rev = (m.Target < 0f) != m.Info.flipped;
-                if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
-                SpriteRenderer s = ventViews[n++];
+                if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex]) continue;
+                if (nb >= beltViews.Count) beltViews.Add(NewSprite(root, "Belt", Vector3.zero, OrderObjects - 1));
+                SpriteRenderer s = beltViews[nb++];
                 s.enabled = true;
-                s.sprite = SpriteLibrary.Frame("fx_conveyor_" + (rev ? "rev" : "fwd") + "_" + m.Info.dir, Time.time);
-                s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+                if (m.Active > 0f)
+                {
+                    bool rev = (m.Target < 0f) != m.Info.flipped;
+                    s.sprite = SpriteLibrary.Frame("fx_conveyor_" + (rev ? "rev" : "fwd") + "_" + m.Info.dir, Time.time);
+                    s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+                }
+                else
+                {
+                    StationObject o = map.File.objects[m.ObjIndex];
+                    s.sprite = atlas.Get(o.s);
+                    s.transform.position = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);
+                }
             }
+            for (int i = nb; i < beltViews.Count; i++) beltViews[i].enabled = false;
             foreach (Machine m in sim.MachinesOf("lever"))
             {
                 if (m.Target == 0f || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry) continue;
