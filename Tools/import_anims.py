@@ -85,6 +85,25 @@ def frames_of(icon, state, dirn):
     return fr, fps
 
 
+def best_offset(base, frame, reach=8):
+    """The (dx, dy) in image pixels that lays the frame over the base sprite best: the most exactly matching opaque
+    pixels. BM bakes each device's piping-layer shift into its map state differently, so it is measured, not guessed."""
+    b, f = base.convert("RGBA").load(), frame.convert("RGBA")
+    w, h = f.size
+    fp = [(x, y, f.getpixel((x, y))) for y in range(h) for x in range(w) if f.getpixel((x, y))[3] > 128]
+    best, bd = 0, (0, 0)
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            n = 0
+            for x, y, c in fp:
+                X, Y = x + dx, y + dy
+                if 0 <= X < w and 0 <= Y < h and b[X, Y] == c:
+                    n += 1
+            if n > best:
+                best, bd = n, (dx, dy)
+    return bd
+
+
 def save(name, frames, fps, src):
     w, h = frames[0].size
     strip = Image.new("RGBA", (w * len(frames), h))
@@ -221,6 +240,8 @@ for m in station["machines"]:
     t = m["type"]
     if not t.startswith("/obj/machinery/atmospherics/components/") or (t, m.get("dir", 2)) in done:
         continue
+    if "/components/unary/" in t:
+        continue   # vents and scrubbers: the map state is grate and pipe, scrub_on only the fan — no exact overlay exists
     done.add((t, m.get("dir", 2)))
     path = icon_of(t)
     icon = load_icon(path) if path else None
@@ -236,7 +257,10 @@ for m in station["machines"]:
     name = "anim_on_%s_%d" % (safe(path.rsplit("/", 1)[-1][:-4] + "_" + st), m.get("dir", 2))
     if name not in {e["name"] for e in entries}:
         save(name, fr, fps, path)
-    anims.append({"type": t, "dir": m.get("dir", 2), "sprite": name, "kind": "on", "w": icon[1], "h": icon[2]})
+    base, _ = frames_of(icon, S(db.var(t, "icon_state")) or "", m.get("dir", 2))
+    dx, dy = best_offset(base[0], fr[0]) if base else (0, 0)
+    # ox / oy in BYOND pixels (y up), added to where the map sprite is drawn
+    anims.append({"type": t, "dir": m.get("dir", 2), "sprite": name, "kind": "on", "w": icon[1], "h": icon[2], "ox": dx, "oy": -dy})
 
 # ------------------------------------------------------------ idle animations and computer screens
 seen = set()

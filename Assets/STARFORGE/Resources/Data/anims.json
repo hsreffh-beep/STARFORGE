@@ -681,44 +681,14 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer3",
-   "dir": 1,
-   "sprite": "anim_on_unary_devices_scrub_on_1",
-   "kind": "on",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer3",
-   "dir": 8,
-   "sprite": "anim_on_unary_devices_scrub_on_8",
-   "kind": "on",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer3",
-   "dir": 2,
-   "sprite": "anim_on_unary_devices_scrub_on_2",
-   "kind": "on",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/atmospherics/components/trinary/filter",
    "dir": 4,
    "sprite": "anim_on_trinary_devices_filter_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer3",
-   "dir": 4,
-   "sprite": "anim_on_unary_devices_scrub_on_4",
-   "kind": "on",
-   "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on",
@@ -726,7 +696,9 @@
    "sprite": "anim_on_binary_devices_pump_on_8",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump",
@@ -734,7 +706,9 @@
    "sprite": "anim_on_binary_devices_pump_on_8",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump",
@@ -742,15 +716,9 @@
    "sprite": "anim_on_binary_devices_pump_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on",
-   "dir": 1,
-   "sprite": "anim_on_unary_devices_scrub_on_1",
-   "kind": "on",
-   "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on",
@@ -758,7 +726,9 @@
    "sprite": "anim_on_binary_devices_pump_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump",
@@ -766,7 +736,9 @@
    "sprite": "anim_on_binary_devices_pump_on_2",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on/layer1",
@@ -774,7 +746,9 @@
    "sprite": "anim_on_binary_devices_pump_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": -5
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/flipped/critical",
@@ -782,7 +756,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_f_8",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/flipped/critical",
@@ -790,15 +766,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_f_4",
    "kind": "on",
    "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on",
-   "dir": 8,
-   "sprite": "anim_on_unary_devices_scrub_on_8",
-   "kind": "on",
-   "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump",
@@ -806,15 +776,9 @@
    "sprite": "anim_on_binary_devices_pump_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/atmospherics/components/unary/vent_scrubber/on",
-   "dir": 4,
-   "sprite": "anim_on_unary_devices_scrub_on_4",
-   "kind": "on",
-   "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2",
@@ -822,7 +786,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on",
@@ -830,7 +796,9 @@
    "sprite": "anim_on_binary_devices_pump_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/o2",
@@ -838,7 +806,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/mixer/airmix/inverse",
@@ -846,7 +816,9 @@
    "sprite": "anim_on_trinary_devices_mixer_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/co2",
@@ -854,7 +826,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/plasma",
@@ -862,7 +836,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/n2o",
@@ -870,7 +846,9 @@
    "sprite": "anim_on_trinary_devices_filter_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on/layer1",
@@ -878,7 +856,9 @@
    "sprite": "anim_on_binary_devices_pump_on_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": -4,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/layer1",
@@ -886,7 +866,9 @@
    "sprite": "anim_on_binary_devices_pump_on_2",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": -5,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/on",
@@ -894,7 +876,9 @@
    "sprite": "anim_on_binary_devices_pump_on_2",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/layer3",
@@ -902,7 +886,9 @@
    "sprite": "anim_on_binary_devices_pump_on_4",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 5
   },
   {
    "type": "/obj/machinery/atmospherics/components/binary/pump/layer3",
@@ -910,7 +896,9 @@
    "sprite": "anim_on_binary_devices_pump_on_2",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 5,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/atmospherics/components/trinary/mixer/flipped",
@@ -918,7 +906,9 @@
    "sprite": "anim_on_trinary_devices_mixer_on_f_1",
    "kind": "on",
    "w": 32,
-   "h": 32
+   "h": 32,
+   "ox": 0,
+   "oy": 0
   },
   {
    "type": "/obj/machinery/camera",

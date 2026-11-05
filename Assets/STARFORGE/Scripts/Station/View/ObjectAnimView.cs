@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    [Serializable] public class AnimBinding { public string type; public int dir; public string sprite; public string kind; public int w; public int h; }
+    [Serializable] public class AnimBinding { public string type; public int dir; public string sprite; public string kind; public int w; public int h; public int ox; public int oy; }
     [Serializable] class AnimFile { public AnimBinding[] anims = new AnimBinding[0]; }
 
     /// <summary>
@@ -23,6 +23,7 @@ namespace Starforge
             public float Phase;
             public bool LastOpen;
             public float Swing = -1f;     // seconds since the door started moving, -1 when still
+            public bool Hidden;            // covered by a higher object on its tile
         }
 
         const float DoorTime = 0.25f;   // BM door_anim_time 1.5 ds, a little slower so it reads at 60 fps
@@ -78,9 +79,10 @@ namespace Starforge
                 Overlay ov = Add(root, b, o, m.X, m.Y);
                 if (b.kind == "on")
                 {
-                    // the "_on" states carry no piping layer shift; BM moves the device by (layer - 2) * 5 px
-                    float shift = (Mathf.Clamp(m.Info.layer, 1, 3) - 2) * 5f / 32f;
-                    ov.View.transform.position += new Vector3(shift, shift, 0f);
+                    // the "_on" states carry no piping layer shift: the importer measured where they sit on the map sprite
+                    ov.View.transform.position += new Vector3(b.ox / 32f, b.oy / 32f, 0f);
+                    // a vent or scrubber under a table, a seat or a machine stays under it (BM layers): no animation on top
+                    if (o != null && CoveredAbove(sim, o)) ov.Hidden = true;
                 }
                 ov.Machine = m;
                 ov.LastOpen = m.Opened;
@@ -95,6 +97,18 @@ namespace Starforge
                 if (b == null) continue;
                 Add(root, b, o, o.x, o.y);
             }
+        }
+
+        /// <summary>Something drawn above the object on its tile that would hide it in BM (a table, a seat, a machine...).</summary>
+        static bool CoveredAbove(StationSim sim, StationObject o)
+        {
+            foreach (int k in sim.Map.ObjectsAt(o.x, o.y))
+            {
+                StationObject p = sim.Map.File.objects[k];
+                if (p == o || sim.Map.Removed[k] || p.layer <= o.layer) continue;
+                if (p.kind == "table" || p.kind == "seat" || p.kind == "bed" || p.kind == "machine" || p.kind == "computer" || p.kind == "closet" || p.dense) return true;
+            }
+            return false;
         }
 
         Overlay Add(Transform root, AnimBinding b, StationObject o, int x, int y)
@@ -172,7 +186,7 @@ namespace Starforge
                     }
                     default:
                     {
-                        bool live = m == null || (sim.Powered(m) && m.On);
+                        bool live = !ov.Hidden && (m == null || (sim.Powered(m) && m.On));
                         ov.View.enabled = live;
                         if (live) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite, t + ov.Phase);
                         break;

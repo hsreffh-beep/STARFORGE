@@ -6065,44 +6065,12 @@
    "source": "BlueMoon icons/obj/robotics.dmi"
   },
   {
-   "name": "anim_on_unary_devices_scrub_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 24,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/atmospherics/components/unary_devices.dmi"
-  },
-  {
-   "name": "anim_on_unary_devices_scrub_on_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 24,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/atmospherics/components/unary_devices.dmi"
-  },
-  {
-   "name": "anim_on_unary_devices_scrub_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 24,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/atmospherics/components/unary_devices.dmi"
-  },
-  {
    "name": "anim_on_trinary_devices_filter_on_4",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 4,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_unary_devices_scrub_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 24,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/atmospherics/components/unary_devices.dmi"
   },
   {
    "name": "anim_on_binary_devices_pump_on_8",
