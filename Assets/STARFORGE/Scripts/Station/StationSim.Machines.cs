@@ -55,6 +55,9 @@ namespace Starforge
         public PlantTray Plant;                 // hydroponics tray or soil
         public ItemEntity Beaker;               // ChemMaster, grinder, chem heater: the container in the slot
         public PhoneLine Phone;                 // telephones (BM /obj/structure/transmitter)
+        public float HeatCap, TMin, TMax, Draw; // thermomachines: J/K, the range (K), what it draws now (kW)
+        public int Sheets, PowerOutput = 1;     // P.A.C.M.A.N.: plasma sheets loaded, output level 1..4
+        public float SheetLeft, GenTimer;       // the burning sheet, time to the next 2 s cycle
         public ReagentHolder Chem;              // ChemMaster: the buffer
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }

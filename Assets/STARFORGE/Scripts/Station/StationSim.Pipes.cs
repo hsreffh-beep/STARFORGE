@@ -333,6 +333,7 @@ namespace Starforge
         void TickPipes(float dt)
         {
             if (pipesDirty) BuildPipeNets();
+            SumAreaExtra();   // last cycle's thermomachine draw goes to the APCs
             int w = Map.Width;
             foreach (Machine m in Machines)
             {
@@ -426,6 +427,11 @@ namespace Starforge
                         if (a == null || a.Moles <= 0.01f || Atmos.IsBlocked(i)) break;
                         PutToTile(i, a.TakeRatio(ComponentShare(a) * InjectorRate / ComponentVolume));
                         m.Active = 0.5f;
+                        break;
+                    case "thermo":
+                        // BM thermomachine process_atmos: its heat capacity at the target mixes into the pipe gas
+                        if (a == null || !AreaPowered(m.Area)) { m.Draw = 0f; break; }
+                        ThermoCycle(m, a);
                         break;
                     case "connector":
                     {

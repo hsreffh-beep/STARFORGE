@@ -943,6 +943,86 @@
    "oy": 0
   },
   {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on",
+   "dir": 2,
+   "sprite": "anim_on_thermomachine_heater_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/power/port_gen/pacman",
+   "dir": 2,
+   "sprite": "anim_on_power_portgen0_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer",
+   "dir": 8,
+   "sprite": "anim_on_thermomachine_freezer_1_8",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer",
+   "dir": 2,
+   "sprite": "anim_on_thermomachine_freezer_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater",
+   "dir": 2,
+   "sprite": "anim_on_thermomachine_heater_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer",
+   "dir": 1,
+   "sprite": "anim_on_thermomachine_freezer_1_1",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
+   "dir": 2,
+   "sprite": "anim_on_thermomachine_freezer_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater",
+   "dir": 8,
+   "sprite": "anim_on_thermomachine_heater_1_8",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
    "type": "/obj/machinery/camera",
    "dir": 1,
    "sprite": "anim_idle_camera_camera_1",

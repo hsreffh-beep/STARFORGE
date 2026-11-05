@@ -253,11 +253,64 @@ public static class StarforgeStationTools
         RunMinerTrip(sim);
         RunChemMachines(sim);
         RunPhones(sim);
+        RunThermoPacman(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>BM thermomachines (thermomachine.dm) and the P.A.C.M.A.N. (port_gen.dm).</summary>
+    static void RunThermoPacman(StationSim sim)
+    {
+        List<Machine> th = sim.MachinesOf("thermo");
+        List<Machine> fr = th.FindAll(m => StationSim.IsFreezer(m)), he = th.FindAll(m => !StationSim.IsFreezer(m));
+        Check(th.Count == 14 && fr.TrueForAll(m => Mathf.Abs(m.TMin - 73.15f) < 0.01f && m.HeatCap == 5000f) && he.TrueForAll(m => Mathf.Abs(m.TMax - 573.15f) < 0.01f)
+              && fr.FindAll(m => m.Type.Contains("/on")).TrueForAll(m => Mathf.Abs(m.Target - 73.15f) < 0.01f),
+              "14 thermomachines with stock parts: 5000 J/K, freezers down to 73.15 K (running ones set there), heaters up to 573.15 K");
+        Machine tf = fr[0];
+        GasMix tg = GasMix.Air(101.325f, 70f);
+        float thc = tg.HeatCapacity, texp = (5000f * 73.15f + thc * tg.Temp) / (5000f + thc), told = tg.Temp;
+        tf.Target = 73.15f;
+        sim.ThermoCycle(tf, tg);
+        Check(Mathf.Abs(tg.Temp - texp) < 0.01f && Mathf.Abs(tf.Draw - 5000f * (told - tg.Temp) / 10f / 1000f) < 0.01f,
+              "one cycle: (5000·73.15 + C·293.15)/(5000 + C) = " + tg.Temp.ToString("0.00") + " K, drawing heat_capacity·ΔT/10 = " + tf.Draw.ToString("0.0") + " kW");
+        Machine tnet = th.Find(m => m.PipeA >= 0 && StationSim.IsFreezer(m));
+        GasMix tpipe = tnet != null ? sim.PipeNet(tnet.PipeA) : null;
+        float tp0 = tpipe != null ? tpipe.Temp : 0f;
+        bool tOn0 = tnet != null && tnet.On;
+        float tT0 = tnet != null ? tnet.Target : 0f;
+        if (tnet != null) { tnet.On = true; tnet.Target = tnet.TMin; }
+        Repower(sim);
+        for (int t = 0; t < 100; t++) sim.Tick(0.1f);
+        Check(tpipe != null && tpipe.Temp < tp0 - 5f, "a running freezer cools its pipe net: " + tp0.ToString("0") + " → " + (tpipe != null ? tpipe.Temp.ToString("0") : "-") + " K in 10 s (" + (tnet != null ? sim.Map.File.areas[tnet.Area].name : "") + ")");
+        if (tnet != null) { tnet.On = tOn0; tnet.Target = tT0; tpipe.Temp = tp0; }
+
+        List<Machine> gens = sim.MachinesOf("generator");
+        Machine g = gens[0];
+        CrewMember gc = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+        string gNoFuel = sim.PacmanToggle(g);
+        ItemEntity gSheets = sim.SpawnItem(StationSim.PlasmaSheet, gc.Position);
+        gSheets.Amount = 60;
+        string gLoad = sim.PacmanFuel(gc, g, gSheets);
+        Check(gens.Count == 3 && !g.On && g.Sheets == 50 && gSheets.Amount == 10, "PACMAN: no start without fuel (" + gNoFuel + "); 60 sheets → 50 loaded, 10 left (" + gLoad + ")");
+        sim.PacmanToggle(g);
+        float gPower = sim.PacmanPower(g);
+        sim.PacmanCycleOnce(g);
+        bool gFirst = g.Sheets == 49 && Mathf.Abs(g.SheetLeft - (1f - 1f / 260f)) < 1e-4f;
+        for (int k = 0; k < 260; k++) sim.PacmanCycleOnce(g);
+        float gHeat = g.Heat;
+        Check(g.On && gPower == 10000f && gFirst && g.Sheets == 48 && gHeat >= 66f && gHeat <= 86f,
+              "output 1: 10 kW, a sheet lasts 260 cycles of 2 s (49 → 48 after 261), heat settles in 66–86 (" + Mathf.RoundToInt(gHeat) + ")");
+        sim.PacmanPowerLevel(g, 10);
+        string gEjectOn = sim.PacmanEject(g);
+        sim.PacmanToggle(g);
+        for (int k = 0; k < 60; k++) sim.PacmanCycleOnce(g);
+        string gEject = sim.PacmanEject(g);
+        foreach (ItemEntity e in sim.Items.ToArray()) if (e.Def.type == StationSim.PlasmaSheet && e.Holder == null && e.Container == null && ((e.Pos - g.Center).magnitude < 1.5f || e == gSheets)) sim.Destroy(e);
+        Check(g.PowerOutput == 4 && sim.PacmanPower(g) == 40000f && gEjectOn.Contains("остановите") && g.Sheets == 0 && g.Heat < gHeat && !g.On,
+              "output tops at 4 (40 kW); fuel comes out only when stopped (" + gEject + "), a stopped generator cools by 2 a cycle");
+    }
+
     static Vector2 FreeNear(StationSim sim, Machine m, CrewMember c, int r0, int r1)
     {
         for (int r = r0; r <= r1; r++)
@@ -446,10 +499,10 @@ public static class StarforgeStationTools
             for (int h = 0; h < mlOther.Hands.Length; h++) if (mlOther.Hands[h] != null) sim.Destroy(mlOther.Hands[h]);
             sim.QueueMail(mlR, mlCookies);
             Machine mlCrate = sim.DeliverMailCrate();
-            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR) : null;
+            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR && e.Def.type == "/obj/item/mail/package") : null;   // SSmail may have queued them an ordinary letter too
             bool mlInBay = mlCrate != null && sim.Map.File.areas[sim.Map.File.area[sim.Map.Index(mlCrate.X, mlCrate.Y)]].department == "supply";
             Check(mlCrate != null && mlMail != null && mlMail.Def.type == "/obj/item/mail/package" && mlInBay && sim.SealedMail.Contains(mlMail),
-                  "the mail crate lands in the cargo bay with a sealed package for its recipient");
+                  "the mail crate lands in the cargo bay with a sealed package for its recipient (crate " + (mlCrate != null ? mlCrate.X + "," + mlCrate.Y : "none") + ", mail " + (mlMail != null ? mlMail.Def.type : "none") + ", bay " + mlInBay + ")");
 
             sim.ToggleCloset(mlOther, mlCrate);
             sim.PickUp(mlOther, mlMail);

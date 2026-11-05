@@ -1012,6 +1012,7 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "generator" && p.HeldItem != null && p.HeldItem.Def.type == StationSim.PlasmaSheet) { UI.Toast(Sim.PacmanFuel(p, m, p.HeldItem)); return; }
             if (m.Cls == "phone")
             {
                 // attack_hand: a ringing phone is picked up; the handset in hand goes back on the hook; otherwise the dial

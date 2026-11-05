@@ -6217,6 +6217,54 @@
    "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
   },
   {
+   "name": "anim_on_thermomachine_heater_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_power_portgen0_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 21,
+   "fps": 14.0,
+   "source": "BlueMoon icons/obj/power.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_heater_1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_1",
    "frameWidth": 32,
    "frameHeight": 32,

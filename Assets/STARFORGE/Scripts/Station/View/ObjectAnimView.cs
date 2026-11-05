@@ -205,7 +205,7 @@ namespace Starforge
                     }
                     default:
                     {
-                        bool live = !ov.Hidden && (m == null || (sim.Powered(m) && m.On));
+                        bool live = !ov.Hidden && (m == null || ((m.Cls == "generator" || sim.Powered(m)) && m.On));
                         ov.View.enabled = live;
                         if (live) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite, t + ov.Phase);
                         break;

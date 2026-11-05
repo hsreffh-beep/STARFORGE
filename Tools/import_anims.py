@@ -283,6 +283,29 @@ for m in station["machines"]:
     # ox / oy in BYOND pixels (y up), added to where the map sprite is drawn
     anims.append({"type": t, "dir": m.get("dir", 2), "sprite": name, "kind": "on", "w": icon[1], "h": icon[2], "ox": dx, "oy": -dy})
 
+# ------------------------------------------------------------ thermomachines and P.A.C.M.A.N.s while running
+# thermomachine update_icon: icon_state_on ("freezer_1", "heater_1"); port_gen: "<base_icon>_1" — same canvas, no shift
+RUNNING = {"thermo": lambda t: "freezer_1" if "/freezer" in t else "heater_1",
+           "generator": lambda t: (S(db.var(t, "base_icon")) or "portgen0") + "_1"}
+seen_run = set()
+for m in station["machines"]:
+    t, dirn = m["type"], m.get("dir", 2)
+    if m["cls"] not in RUNNING or (t, dirn) in seen_run:
+        continue
+    seen_run.add((t, dirn))
+    path = icon_of(t)
+    icon = load_icon(path) if path else None
+    if not icon:
+        continue
+    st = RUNNING[m["cls"]](t)
+    fr, fps = frames_of(icon, st, dirn)
+    if not fr or len(fr) < 2:
+        continue
+    name = "anim_on_%s_%d" % (safe(path.rsplit("/", 1)[-1][:-4] + "_" + st), dirn)
+    if name not in {e["name"] for e in entries}:
+        save(name, fr, fps, path)
+    anims.append({"type": t, "dir": dirn, "sprite": name, "kind": "on", "w": icon[1], "h": icon[2], "ox": 0, "oy": 0})
+
 # ------------------------------------------------------------ idle animations and computer screens
 seen = set()
 counts = collections.Counter()

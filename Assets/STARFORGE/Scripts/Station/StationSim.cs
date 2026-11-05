@@ -82,6 +82,7 @@ namespace Starforge
             InitMailmat();
             InitChemMachines();
             InitPhones();
+            InitThermo();
             InitResearch();
         }
 

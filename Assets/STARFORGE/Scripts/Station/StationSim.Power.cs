@@ -237,13 +237,13 @@ namespace Starforge
             List<Machine> coll = machinesByClass("collector").FindAll(c => c.Net >= 0 && !c.Broken);
             foreach (Machine c in coll) Nets[c.Net].Generation += engine / coll.Count;
             foreach (Machine s in machinesByClass("solar")) if (s.Net >= 0 && !s.Broken) Nets[s.Net].Generation += SolarsAligned ? 0.9f : 0.35f;
-            foreach (Machine g in machinesByClass("generator")) if (g.Net >= 0 && g.On && g.Charge > 0f) { Nets[g.Net].Generation += 40f; g.Charge = Mathf.Max(0f, g.Charge - dt); }
+            TickGenerators(dt);   // P.A.C.M.A.N.: 10 kW per output level while it has plasma
 
             // Demand: APCs (area load + charging their cell) and emitters.
             foreach (Machine a in machinesByClass("apc"))
             {
                 if (a.Net < 0 || a.Broken || !a.On) continue;
-                Nets[a.Net].Demand += a.Load;   // cells charge only from the surplus (below)
+                Nets[a.Net].Demand += a.Load + AreaExtraLoad(a.Area);   // cells charge only from the surplus (below)
             }
             if (EmittersOn) foreach (Machine e in machinesByClass("emitter")) if (e.Net >= 0) Nets[e.Net].Demand += 10f;
 
@@ -303,7 +303,7 @@ namespace Starforge
                 float ratio = a.Broken || !a.On || n == null ? 0f : n.Ratio;
                 a.Supplied = ratio;
                 if (a.Broken || !a.On) { for (int ch = 0; ch < 3; ch++) a.ChannelPowered[ch] = false; continue; }
-                if (ratio < 0.999f) a.Charge = Mathf.Max(0f, a.Charge - a.Load * (1f - ratio) * dt);
+                if (ratio < 0.999f) a.Charge = Mathf.Max(0f, a.Charge - (a.Load + AreaExtraLoad(a.Area)) * (1f - ratio) * dt);
                 float cell = a.Capacity > 0f ? a.Charge / a.Capacity : 0f;
                 bool alive = ratio >= 0.999f || a.Charge > 0f;
                 float[] shed = { 0.3f, 0.15f, 0.05f };

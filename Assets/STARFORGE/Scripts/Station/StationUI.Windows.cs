@@ -50,7 +50,8 @@ namespace Starforge
                 case "crew_monitor": case "med_records": DrawCrewMonitor(b); break;
                 case "cargo": DrawCargo(b); break;
                 case "comms": DrawComms(b); break;
-                case "supermatter": case "emitter": case "generator": DrawEngine(m, b); break;
+                case "supermatter": case "emitter": DrawEngine(m, b); break;
+                case "generator": DrawPacman(m, b); break;
                 case "smes": DrawSmes(m, b); break;
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
@@ -692,6 +693,16 @@ namespace Starforge
                 if (m.Cls == "canister") m.Info.on = !m.Info.on; else m.On = !m.On;
                 Sim.Sfx("button", m.Center);
             }
+            if (m.Cls == "thermo")
+            {
+                GUI.Label(new Rect(b.x + 216, y + 6, b.width - 230, 20), "Цель: <b>" + m.Target.ToString("0.##") + " K</b> (" + (m.Target - 273.15f).ToString("0.#") + " °C)" +
+                          UITheme.Colored("   диапазон " + m.TMin.ToString("0.##") + "–" + m.TMax.ToString("0.##") + " K", UITheme.Dim), theme.Small);
+                float nt = theme.Slider(new Rect(b.x + 216, y + 26, b.width - 230 - 180, 16), m.Target, m.TMin, m.TMax);
+                if (Mathf.Abs(nt - m.Target) > 0.01f) Sim.SetThermoTarget(m, Mathf.Round(nt));
+                if (GUI.Button(new Rect(b.xMax - 170, y + 18, 170, 26), StationSim.IsFreezer(m) ? "Минимум (" + m.TMin.ToString("0") + " K)" : "Максимум (" + m.TMax.ToString("0") + " K)", theme.Button))
+                    Toast(Sim.SetThermoTarget(m, StationSim.IsFreezer(m) ? m.TMin : m.TMax));
+                GUI.Label(new Rect(b.x, y + 48, b.width, 20), UITheme.Colored("Теплоёмкость " + m.HeatCap.ToString("0") + " Дж/К · потребляет сейчас " + (m.On ? m.Draw : 0f).ToString("0.#") + " кВт", UITheme.Dim), theme.Small);
+            }
             if (m.Cls == "pump" || m.Cls == "vent" || m.Cls == "canister")
             {
                 GUI.Label(new Rect(b.x + 216, y + 6, 220, 20), (m.Cls == "vent" ? "Давление в комнате: " : m.Cls == "canister" ? "Выпускать до: " : "Целевое давление: ") + m.Target.ToString("0") + " кПа", theme.Small);
@@ -707,6 +718,7 @@ namespace Starforge
         {
             switch (cls)
             {
+                case "thermo": return "Термомашина каждую секунду смешивает с газом в трубе свою теплоёмкость при целевой температуре: чем больше газа, тем медленнее. Пока она меняет температуру, тянет теплоёмкость × ΔT / 10 Вт.";
                 case "pump": return "Насос гонит газ со входа на выход, пока давление на выходе не дойдёт до целевого.";
                 case "valve": return "Открытый вентиль соединяет две трубы, давление выравнивается.";
                 case "filter": return "Фильтр отделяет один газ в боковую трубу, остальное проходит дальше.";
