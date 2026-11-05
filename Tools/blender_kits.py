@@ -246,27 +246,21 @@ def kit_bin():
 # to them, so the leaves carry their own paint as they go.
 
 def kit_airlock_frame():
-    # thin in depth (y 0.44..0.56): seen from the game's angle the top of the frame is only a sliver, not a ledge
-    for x0, x1 in ((0.0, 0.13), (0.87, 1.0)):
-        box(x0, 0.44, 0.0, x1, 0.56, 0.96, "trim", 0.008, "post")
-        box(x0 + 0.03, 0.435, 0.30, x1 - 0.03, 0.445, 0.62, "light", 0.0, "postlight")
-    box(0.0, 0.44, 0.86, 1.0, 0.56, 0.96, "trim", 0.008, "lintel")
-    box(0.10, 0.435, 0.88, 0.90, 0.445, 0.94, "dark", 0.0, "hazard")
+    # only the floor track: everything with the door's picture on it moves
     box(0.0, 0.46, 0.0, 1.0, 0.54, 0.01, "dark", 0.0, "track")
 
 
-def leaf(x0, x1, name):
-    box(x0, 0.47, 0.0, x1, 0.53, 0.86, "body", 0.006, name)
-    box(x0 + 0.05, 0.465, 0.50, x1 - 0.05, 0.475, 0.76, "glass", 0.0, name + "win")
-    box(x0 + 0.02, 0.465, 0.10, x1 - 0.02, 0.475, 0.16, "trim", 0.0, name + "kick")
+def half(x0, x1, name):
+    """One half of the whole door (posts, lintel and leaf): the two halves part sideways into the wall."""
+    box(x0, 0.47, 0.0, x1, 0.53, 0.98, "body", 0.0, name)   # one slab: the door's own sprite is its detail
 
 
 def kit_airlock_left():
-    leaf(0.13, 0.50, "leafL")
+    half(0.0, 0.5, "halfL")
 
 
 def kit_airlock_right():
-    leaf(0.50, 0.87, "leafR")
+    half(0.5, 1.0, "halfR")
 
 
 def kit_shutter_frame():

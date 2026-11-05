@@ -61,6 +61,7 @@ namespace Starforge
         public int x;
         public int y;
         public int s;
+        public int over = -1;   // seats: the part drawn over whoever sits in it (BM armrest / behind overlay)
         public float px;
         public float py;
         public float layer;
@@ -189,7 +190,47 @@ namespace Starforge
                 list.Add(t);
             }
             sheets = list.ToArray();
+            // HD door frames rendered in Blender from these sprites (Tools/doors_hd.py)
+            TextAsset hdj = Resources.Load<TextAsset>("Stations/" + stationId + "/doors_hd");
+            if (hdj != null)
+            {
+                HdFile hf = JsonUtility.FromJson<HdFile>(hdj.text);
+                hdScale = Mathf.Max(1, hf.scale);
+                hdSheets = new Texture2D[Mathf.Max(1, hf.sheets)];
+                for (int i = 0; i < hdSheets.Length; i++)
+                {
+                    hdSheets[i] = Resources.Load<Texture2D>("Stations/" + stationId + "/doors_hd_" + i);
+                    if (hdSheets[i] == null) continue;
+                    hdSheets[i].filterMode = FilterMode.Bilinear;
+                    hdSheets[i].wrapMode = TextureWrapMode.Clamp;
+                }
+                foreach (HdFrame fr in hf.frames)
+                    if (fr.sheet < hdSheets.Length && hdSheets[fr.sheet] != null && fr.x + fr.w <= hdSheets[fr.sheet].width && fr.y + fr.h <= hdSheets[fr.sheet].height)
+                    { hdRects[fr.id] = new Rect(fr.x, fr.y, fr.w, fr.h); hdSheetOf[fr.id] = fr.sheet; }
+            }
         }
+
+        [Serializable] class HdFrame { public int id, sheet, x, y, w, h; }
+        [Serializable] class HdFile { public int scale = 4; public int sheets = 1; public HdFrame[] frames = new HdFrame[0]; }
+        Texture2D[] hdSheets;
+        int hdScale = 4;
+        readonly Dictionary<int, Rect> hdRects = new Dictionary<int, Rect>();
+        readonly Dictionary<int, int> hdSheetOf = new Dictionary<int, int>();
+        readonly Dictionary<int, Sprite> hdCache = new Dictionary<int, Sprite>();
+
+        /// <summary>The detailed (Blender-rendered) version of a sprite when there is one, else the sprite itself.</summary>
+        public Sprite GetHD(int id)
+        {
+            Rect r;
+            if (hdSheets == null || !hdRects.TryGetValue(id, out r)) return Get(id);
+            Sprite s;
+            if (hdCache.TryGetValue(id, out s)) return s;
+            s = Sprite.Create(hdSheets[hdSheetOf[id]], r, Vector2.zero, 32f * hdScale, 0, SpriteMeshType.FullRect);
+            hdCache[id] = s;
+            return s;
+        }
+
+        public int HdFrames { get { return hdRects.Count; } }
 
         public int SheetCount { get { return sheets.Length; } }
         public Texture2D Sheet(int i) { return sheets[i]; }

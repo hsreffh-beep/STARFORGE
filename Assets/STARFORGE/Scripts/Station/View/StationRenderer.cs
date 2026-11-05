@@ -10,6 +10,10 @@ namespace Starforge
     public class StationRenderer : MonoBehaviour
     {
         public const int Chunk = 16;
+        /// <summary>Layers, bottom to top, as BM orders them: turf, decals (never over anything), wall relief, shadows,
+        /// wall faces, objects by their BM layer, 3D machines, items, doors, mobs, what is drawn over a sitting mob
+        /// (ABOVE_MOB_LAYER: armrests, a chair back), then the high layer, gas, light and glow.</summary>
+        public const int OrderDecals = 1, OrderAboveMob = 21;
         public const int OrderSpace = -100, OrderTurf = 0, OrderObjects = 5, OrderItems = 7, OrderDoors = 8, OrderPawns = 20, OrderHigh = 30,
                          OrderGas = 34, OrderLight = 40, OrderGlow = 41, OrderMarkers = 45;
 
@@ -177,7 +181,7 @@ namespace Starforge
             if (chunkViews[c] != null) foreach (GameObject g in chunkViews[c]) if (g != null) Destroy(g);
             chunkViews[c] = new List<GameObject>();
             int cx = c % ChunksX, cy = c / ChunksX;
-            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>(), decals = new Dictionary<int, Batch>();
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             Dictionary<int, Batch> objsUp = new Dictionary<int, Batch>();
@@ -199,10 +203,11 @@ namespace Starforge
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
                     StationSprite sr = atlas.Rect(o.s);
                     if (CastsShadow(o)) Shadow(shadows, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
-                    Quad(o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
+                    Quad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c]);
             int before = chunkViews[c].Count;
@@ -210,6 +215,41 @@ namespace Starforge
             // same sorting order, nearer the camera: drawn after the lower meshes of the chunk
             for (int i = before; i < chunkViews[c].Count; i++) { Vector3 p = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(p.x, p.y, p.z - 0.05f); }
             EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c]);
+        }
+
+        /// <summary>Paint on the floor (BM TURF_DECAL_LAYER and the like): always the lowest thing over the turf.</summary>
+        static bool IsDecal(StationObject o) { return o.kind == "decal" || (o.layer < 2.2f && o.kind != "lattice"); }
+
+        // ------------------------------------------------------------ seats: what is drawn over the sitter
+
+        readonly Dictionary<int, SpriteRenderer> seatOver = new Dictionary<int, SpriteRenderer>();
+        readonly HashSet<int> seatTaken = new HashSet<int>();
+
+        /// <summary>BM chair.dm: someone buckled into a chair facing north has the whole chair over them (handle_layer);
+        /// comfy chairs, sofas and pews put their armrests over them, some chairs a "behind" overlay (ABOVE_MOB_LAYER).</summary>
+        void RefreshSeatOverlays()
+        {
+            seatTaken.Clear();
+            foreach (CrewMember c in sim.Crew) if (c.BuckledTo >= 0 && !c.BuckledLying) seatTaken.Add(c.BuckledTo);
+            foreach (KeyValuePair<int, SpriteRenderer> kv in seatOver) kv.Value.enabled = false;
+            StationObject[] objs = map.File.objects;
+            foreach (int k in seatTaken)
+            {
+                if (k < 0 || k >= objs.Length || map.Removed[k]) continue;
+                StationObject o = objs[k];
+                if (o.kind != "seat") continue;
+                int s = o.dir == 1 ? o.s : o.over;
+                if (!atlas.Valid(s)) continue;
+                SpriteRenderer sr;
+                if (!seatOver.TryGetValue(k, out sr))
+                {
+                    sr = NewSprite(root, "SeatOver", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderAboveMob);
+                    seatOver[k] = sr;
+                }
+                sr.sprite = atlas.Get(s);
+                sr.transform.position = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);
+                sr.enabled = true;
+            }
         }
 
         static bool CastsShadow(StationObject o)
@@ -433,7 +473,7 @@ namespace Starforge
                 // BM layers: shutters and blast doors (CLOSED_BLASTDOOR_LAYER) cover the airlock or windoor under them,
                 // its status lights included
                 SpriteRenderer sr = NewSprite(doors, "Door", new Vector3(d.Info.x, d.Info.y, 0f), d.ButtonOnly ? OrderDoors + 2 : OrderDoors);
-                sr.sprite = atlas.Get(d.Info.closed);
+                sr.sprite = atlas.GetHD(d.Info.closed);
                 doorViews.Add(sr);
                 // a 3D door: frame and moving leaves (or a rolling shutter) with the door's own sprite on them
                 string dk = Use3D ? Kits3D.DoorKit(d) : null;
@@ -466,6 +506,7 @@ namespace Starforge
         {
             kitObjs = new HashSet<int>();
             kitViews.Clear();
+            seatOver.Clear();
             doorKits.Clear();
             closetKits.Clear();
             if (!Use3D) return;
@@ -677,8 +718,35 @@ namespace Starforge
 
         // ------------------------------------------------------------ lighting
 
+        readonly List<SpriteRenderer> cones = new List<SpriteRenderer>();
+        static Sprite beamSprite;
+
+        /// <summary>A soft fan of light, 1 × 1 unit, pivot at its top centre, opening downward: dust-lit air under a lamp.</summary>
+        static Sprite BeamSprite()
+        {
+            if (beamSprite != null) return beamSprite;
+            const int S = 128;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float u = (x + 0.5f) / S - 0.5f, v = 1f - (y + 0.5f) / S;   // v: 0 at the lamp, 1 at the far end
+                    float width = 0.08f + v * 0.42f;
+                    float across = Mathf.Clamp01(1f - Mathf.Abs(u) / width);
+                    float a = across * across * Mathf.Pow(1f - v, 1.6f) * Mathf.SmoothStep(0f, 1f, v * 6f);
+                    px[y * S + x] = new Color(1f, 1f, 1f, a);
+                }
+            t.SetPixels(px);
+            t.Apply(false);
+            beamSprite = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 1f), S);
+            return beamSprite;
+        }
+
         void BuildLighting()
         {
+            cones.Clear();
             int w = map.Width, h = map.Height, n = w * h;
             lr = new float[n]; lg = new float[n]; lb = new float[n];
             stamp = new int[n];
@@ -716,12 +784,39 @@ namespace Starforge
                 g.sharedMaterial = additive;
                 float s = l.Info.fixture ? 1.2f + l.Info.range * 0.12f : 0.7f;
                 g.transform.localScale = new Vector3(s, s, 1f);
-                Color c = ParseColor(l.Info.color);
+                Color c = PostFX.Mood ? LampColor(l) : ParseColor(l.Info.color);
                 c.a = l.Info.fixture ? 0.28f : 0.18f;
                 g.color = c;
                 glows.Add(g);
+                // a beam of light from a wall lamp into the room (BM fixtures sit on the wall they face away from)
+                SpriteRenderer cone = null;
+                if (l.Info.fixture && PostFX.Mood)
+                {
+                    int d = l.Info.dir;
+                    Vector2 wall = d == 1 ? new Vector2(0f, 0.45f) : d == 2 ? new Vector2(0f, -0.45f) : d == 4 ? new Vector2(0.45f, 0f) : d == 8 ? new Vector2(-0.45f, 0f) : new Vector2(0f, 0.45f);
+                    cone = NewSprite(gl, "Beam", new Vector3(l.Info.x + 0.5f + wall.x, l.Info.y + 0.5f + wall.y, 0f), OrderGlow);
+                    cone.sprite = BeamSprite();
+                    cone.sharedMaterial = additive;
+                    float len = Mathf.Clamp(l.Info.range * 0.75f, 2.5f, 6f);
+                    cone.transform.localScale = new Vector3(len * 0.9f, len, 1f);
+                    cone.transform.rotation = Quaternion.Euler(0f, 0f, d == 2 ? 180f : d == 4 ? -90f : d == 8 ? 90f : 0f);
+                    Color cc = LampColor(l);
+                    cc.a = 0.11f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
+                    cone.color = cc;
+                }
+                cones.Add(cone);
             }
             RecomputeLights();
+        }
+
+        /// <summary>The station's lamps give a warm white (their BM tint kept a little); coloured lamps stay coloured.</summary>
+        static Color LampColor(LightSource l)
+        {
+            Color c = ParseColor(l.Info.color);
+            if (!PostFX.Mood) return c;
+            float sat = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
+            Color warm = new Color(1f, 0.87f, 0.7f);
+            return sat < 0.35f ? Color.Lerp(c, warm, 0.75f) : Color.Lerp(c, warm, 0.25f);
         }
 
         static Color ParseColor(string hex)
@@ -749,7 +844,8 @@ namespace Starforge
                 bool powered = sim.LightPowered(l.Area);
                 bool on = !l.Broken && powered;
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
-                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), ParseColor(l.Info.color), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.15f : 1f));
+                if (k < cones.Count && cones[k] != null) cones[k].enabled = on && Bloom;
+                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.35f : 1f));
                 else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
@@ -841,7 +937,8 @@ namespace Starforge
                 int x = i % w, y = i / w;
                 float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
                 float f = 1f - Mathf.Sqrt(d2) / radius;
-                f = f * f * power;
+                // a lamp lights its area: nearly even inside, then a soft but definite edge
+                f = PostFX.Mood ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f * 1.6f)) * (0.75f + 0.25f * f) * power : f * f * power;
                 lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
                 if (opaque[i] && i != s) continue;
                 for (int k = 0; k < 4; k++)
@@ -888,9 +985,10 @@ namespace Starforge
                 DoorState d = map.Doors[i];
                 Sprite s;
                 int[] anim = d.Info.anim;
-                if (d.Anim <= 0.001f || anim == null || anim.Length == 0) s = atlas.Get(d.Anim >= 0.999f ? d.Info.open : d.Info.closed);
-                else if (d.Anim >= 0.999f) s = atlas.Get(d.Info.open);
-                else s = atlas.Get(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.Get(d.Open ? d.Info.open : d.Info.closed);
+                // BM's own opening frames, in their detailed Blender renders when there are some
+                if (d.Anim <= 0.001f || anim == null || anim.Length == 0) s = atlas.GetHD(d.Anim >= 0.999f ? d.Info.open : d.Info.closed);
+                else if (d.Anim >= 0.999f) s = atlas.GetHD(d.Info.open);
+                else s = atlas.GetHD(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.GetHD(d.Open ? d.Info.open : d.Info.closed);
                 doorViews[i].sprite = s;
                 // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
                 int order = d.Firelock ? (d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2) : doorViews[i].sortingOrder;
@@ -899,7 +997,8 @@ namespace Starforge
                 if (doorKits.TryGetValue(i, out dkv))
                 {
                     // shutters and firelocks rolled all the way up keep BM's slim open frame (they often sit on an airlock)
-                    bool slim = d.ButtonOnly && d.Anim >= 0.99f;
+                    // fully open: BM's own open sprite (the frame of an airlock, the slim frame of a shutter or firelock)
+                    bool slim = d.Anim >= 0.99f;
                     dkv.SetActive(!slim);
                     doorViews[i].enabled = slim && s != null;
                     if (!slim) { dkv.ShowFrac(d.Anim); dkv.SetOrder(order); }
@@ -907,6 +1006,7 @@ namespace Starforge
                 else doorViews[i].enabled = s != null;
             }
             RefreshContainersAndMechs();
+            RefreshSeatOverlays();
             RefreshEffects();
             if (dirtyItemChunks.Count > 0)
             {
@@ -953,7 +1053,7 @@ namespace Starforge
             int n = 0;
             foreach (Mess m in sim.Messes)
             {
-                if (n >= messViews.Count) messViews.Add(NewSprite(root, "Mess", Vector3.zero, OrderItems - 1));
+                if (n >= messViews.Count) messViews.Add(NewSprite(root, "Mess", Vector3.zero, OrderDecals));   // floor dirt: with the decals
                 SpriteRenderer s = messViews[n++];
                 s.enabled = true;
                 float age = sim.Elapsed - m.Born;

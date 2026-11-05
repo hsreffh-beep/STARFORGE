@@ -9,6 +9,7 @@ Shader "Starforge/Kit3D"
         _Body ("Body colour", Color) = (0.5, 0.5, 0.5, 1)
         _Mix ("Model materials over the sprite", Range(0, 1)) = 0.6
         _ClipX ("Clip to the frame (doors)", Float) = 0
+        _ClipTop ("Top of the doorway", Float) = 10
     }
     SubShader
     {
@@ -26,9 +27,9 @@ Shader "Starforge/Kit3D"
             sampler2D _MainTex;
             float4 _Rect;
             fixed4 _Body;
-            float _Mix, _ClipX;
+            float _Mix, _ClipX, _ClipTop;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; float phase : TEXCOORD3; float lx : TEXCOORD4; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; float phase : TEXCOORD3; float lx : TEXCOORD4; float ly : TEXCOORD5; };
             v2f vert (appdata v)
             {
                 v2f o;
@@ -37,6 +38,7 @@ Shader "Starforge/Kit3D"
                 o.n = v.normal;
                 o.slot = v.uv2.x;
                 o.lx = v.vertex.x;
+                o.ly = v.vertex.y;
                 float3 origin = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
                 o.phase = frac(sin(dot(origin.xy, float2(12.9898, 78.233))) * 43758.5453);
                 return o;
@@ -44,7 +46,7 @@ Shader "Starforge/Kit3D"
             fixed4 frag (v2f i) : SV_Target
             {
                 // a door: leaves sliding past the frame go into the wall, they are not drawn over it
-                if (_ClipX > 0.5 && (i.lx < 0.004 || i.lx > 0.996)) discard;
+                if (_ClipX > 0.5 && (i.lx < 0.004 || i.lx > 0.996 || i.ly > _ClipTop)) discard;
                 float2 uv = i.uv;
                 float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
                 // nearest texel of the sprite (pixel art)

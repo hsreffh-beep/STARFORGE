@@ -119,15 +119,18 @@ namespace Starforge
         }
 
         public const int DoorSteps = 8;
+        public static bool UseDoorKits = false;
         public static int Steps(string kit) { return kit != null && kit.StartsWith("door_") ? DoorSteps : SwingSteps; }
 
         /// <summary>The 3D door for a door of the map (null: it stays a sprite).</summary>
         public static string DoorKit(DoorState d)
         {
+            // doors play BM's own frames, detailed in Blender (Tools/doors_hd.py); the 3D door bodies are off
+            if (!UseDoorKits) return null;
             if (d.Info.spanX != 0 || d.Info.spanY != 0) return null;
             if (d.Info.windoor) return d.Info.dir == 1 || d.Info.dir == 2 ? "door_windoor" : null;   // side ones stay sprites
             if (d.Info.kind == "airlock") return "door_airlock";
-            if (d.Info.kind == "firelock") return "door_firelock";
+            if (d.Info.kind == "firelock") return null;   // BM's own frame animation: any 3D roll distorted its picture
             if (d.Info.kind == "shutter") return "door_shutter";
             return null;
         }
@@ -144,9 +147,10 @@ namespace Starforge
                 List<Tri> d = new List<Tri>();
                 if (kit == "door_airlock")
                 {
+                    // the whole door in two rigid halves parting sideways into the wall (cut off at the frame's edges)
                     d.AddRange(Raw("airlock_frame"));
-                    d.AddRange(Moved(Raw("airlock_left"), new Vector3(-0.36f * kd, 0f, 0f)));
-                    d.AddRange(Moved(Raw("airlock_right"), new Vector3(0.36f * kd, 0f, 0f)));
+                    d.AddRange(Moved(Raw("airlock_left"), new Vector3(-0.5f * kd, 0f, 0f)));
+                    d.AddRange(Moved(Raw("airlock_right"), new Vector3(0.5f * kd, 0f, 0f)));
                 }
                 else if (kit == "door_windoor")
                 {
@@ -396,6 +400,7 @@ namespace Starforge
             block.SetVector("_Rect", new Vector4((r.x + fit.Px.x) / tex.width, (r.y + fit.Px.y) / tex.height, fit.Px.width / tex.width, fit.Px.height / tex.height));
             block.SetColor("_Body", fit.Body);
             block.SetFloat("_ClipX", kit.StartsWith("door_") ? 1f : 0f);
+            block.SetFloat("_ClipTop", Kits3D.Get(kit, dir, 0).Bounds.yMax + 0.002f);
             mr.SetPropertyBlock(block);
             sr.SetPropertyBlock(block);
         }

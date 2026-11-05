@@ -56,9 +56,9 @@ namespace Starforge
             mat.SetFloat("_Cavity", Quality >= 2 ? 1.6f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
             // a darker, colder station: exposure down, deep blue shadows, warm lamps, a heavy blue-black vignette
-            mat.SetFloat("_Exposure", Mood ? 0.86f : 1f);
-            mat.SetFloat("_Contrast", Mood ? 1.16f : 1.08f);
-            mat.SetFloat("_Saturation", Mood ? 0.94f : 1.12f);
+            mat.SetFloat("_Exposure", 1f);
+            mat.SetFloat("_Contrast", Mood ? 1.12f : 1.08f);
+            mat.SetFloat("_Saturation", Mood ? 1.0f : 1.12f);
             mat.SetFloat("_NightAmount", Mood ? 1.15f : 0f);
             mat.SetVector("_NightTint", new Vector4(0.5f, 0.64f, 1.0f, 0f));
             mat.SetVector("_NightLift", new Vector4(0.0f, 0.008f, 0.03f, 0f));

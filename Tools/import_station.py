@@ -508,6 +508,32 @@ MACHINES = [
 ]
 
 
+def seat_over(p, ov, direction):
+    """BM chairs draw part of themselves over whoever is buckled in (ABOVE_MOB_LAYER): the "behind" overlay, the
+    armrests of comfy chairs, sofas and pews (chair.dm GetArmrest, sofa.dm "[icon_state]_armrest")."""
+    icon = icon_of(p, ov)
+    if not icon:
+        return -1
+    base = state_of(p, ov) or ""
+    names = []
+    behind = s_(var(p, "behind", ov))
+    if behind:
+        names.append(behind)
+    names.append(base + "_armrest")
+    if p.startswith("/obj/structure/chair/comfy/plywood"):
+        names.append("plywood_chair_armrest")
+    elif p.startswith("/obj/structure/chair/comfy/shuttle"):
+        names.append("shuttle_chair_armrest")
+    elif p.startswith("/obj/structure/chair/comfy"):
+        names.append("comfychair_armrest")
+    if "pew" in p:
+        names += ["pewend_left_armrest" if "left" in p else "pewend_right_armrest"]
+    for n in names:
+        if frame_of(icon, n, direction) is not None:
+            return state_sprite(p, ov, direction, n)
+    return -1
+
+
 def state_sprite(p, ov, direction, st):
     """The object drawn in another icon_state (with its mapped colour and alpha)."""
     o = dict(ov)
@@ -906,6 +932,7 @@ for x in range(X0, X1 + 1):
                 kind = "bed"
             elif p.startswith("/obj/structure/chair"):
                 kind = "seat"
+                over_sid = seat_over(p, ov, direction)
             elif p.startswith("/obj/structure/closet"):
                 kind = "closet"
                 closed_img, open_img = closet_sprites(p, ov, direction)
@@ -913,7 +940,9 @@ for x in range(X0, X1 + 1):
                     sid = ATLAS.add(("closet", p, "closed"), closed_img)
             elif p.startswith("/obj/structure/lattice"):
                 kind = "lattice"
-            objects.append({"x": x - X0, "y": y - Y0, "s": sid, "px": px, "py": py, "layer": layer_of(p, ov),
+            if kind != "seat":
+                over_sid = -1
+            objects.append({"x": x - X0, "y": y - Y0, "s": sid, "over": over_sid, "px": px, "py": py, "layer": layer_of(p, ov),
                             "dense": dense, "kind": kind, "type": p, "name": name, "dir": direction})
             cls = machine_class(p)
             if cls == "curtain":

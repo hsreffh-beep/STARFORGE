@@ -141,7 +141,7 @@ namespace Starforge
                 }
             Debug.Log("STARFORGE wall depth: " + fv.Count / 4 + " faces, " + rv.Count / 4 + " relief, " + gv.Count / 4 + " glass");
             faceGo = MakeMesh("WallFaces", fv, fuv, fuv2, fcol, faceMat, StationRenderer.OrderObjects - 1);
-            reliefGo = MakeMesh("WallRelief", rv, ruv, ruv2, null, reliefMat, StationRenderer.OrderTurf + 1);
+            reliefGo = MakeMesh("WallRelief", rv, ruv, ruv2, null, reliefMat, StationRenderer.OrderDecals + 1);
             glintGo = MakeMesh("WindowGlint", gv, guv, null, null, glintMat, StationRenderer.OrderObjects + 2);
         }
 
