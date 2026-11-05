@@ -59,7 +59,7 @@ namespace Starforge
                 return r;
             }
             r.Door = Sim.Map.DoorAt(cx, cy);
-            if (r.Door != null) r.Name = r.Door.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(r.Door.Info.name) ? "Шлюз" : r.Door.Info.name;
+            if (r.Door != null) r.Name = r.Door.Firelock ? "Пожарная дверь" : r.Door.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(r.Door.Info.name) ? "Шлюз" : r.Door.Info.name;
             r.Machine = r.Door == null ? Sim.MachineAt(new Int2(cx, cy)) : null;
             if (r.Machine != null) r.Name = r.Machine.Name;
             return r;
@@ -296,6 +296,20 @@ namespace Starforge
             return true;
         }
 
+        /// <summary>An anomaly: an analyzer reads its frequency and code (BM anomaly attackby TOOL_ANALYZER).</summary>
+        bool ClickAnomaly(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            Anomaly a = Sim.AnomalyAt(cell);
+            if (a == null) return false;
+            if ((a.Center - p.Position).magnitude > 1.8f) { UI.Toast(char.ToUpper(a.Title[0]) + a.Title.Substring(1) + ". Слишком далеко."); return true; }
+            ItemEntity h = p.HeldItem;
+            if (h != null && (h.Def.tool == "analyzer" || h.Def.type.StartsWith("/obj/item/analyzer"))) { UI.Toast(Sim.AnalyzeAnomaly(a)); return true; }
+            if (h != null && h.Def.type == "/obj/item/anomaly_neutralizer") { Sim.Destroy(h); Sim.NeutralizeAnomaly(a); UI.Toast("Схемы нейтрализатора сгорают, но аномалия погашена!"); return true; }
+            UI.Toast(char.ToUpper(a.Title[0]) + a.Title.Substring(1) + ": узнать частоту и код можно анализатором, погасить — сигналером.");
+            return true;
+        }
+
         /// <summary>A click on an airlock: tools first (screwdriver, crowbar, wirecutters / multitool on the open panel), then open or buzz.</summary>
         bool ClickAirlock(Int2 cell)
         {
@@ -307,9 +321,11 @@ namespace Starforge
             ItemEntity h = p.HeldItem;
             string tool = h != null ? h.Def.tool : null;
             if (tool == "screwdriver") { StartAction(d.PanelOpen ? "Закручиваете панель" : "Откручиваете панель", 1.5f, () => UI.Toast(Sim.TogglePanel(p, d))); return true; }
+            if (tool == "crowbar" && d.Firelock) { StartAction(d.Open ? "Закрываете пожарную дверь" : "Открываете пожарную дверь ломом", d.Open ? 0.5f : Sim.FirelockHoldingPressure(d) ? 1.5f : 0.8f, () => UI.Toast(Sim.PryFirelock(p, d))); return true; }
             if (tool == "crowbar") { StartAction("Раздвигаете створки ломом", 2f, () => UI.Toast(Sim.PryDoor(p, d))); return true; }
             if (d.PanelOpen && (h == null || tool == "wirecutter" || tool == "multitool")) { UI.OpenWires(d); return true; }
             if (d.Open) return false;
+            if (d.Firelock) { Sim.Sfx("knock", at); UI.Toast("Вы стучите по пожарной двери. Открыть её можно ломом или сбросом пожарной тревоги."); return true; }
             if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
             if (d.Unpowered) { UI.Toast("Шлюз обесточен: не реагирует. Можно раздвинуть ломом."); return true; }
             if (d.Bolted) { Sim.DenyAt(d); return true; }

@@ -84,6 +84,7 @@ namespace Starforge
             InitPhones();
             InitThermo();
             InitTurbine();
+            InitFireAlarms();
             InitResearch();
         }
 
@@ -274,6 +275,8 @@ namespace Starforge
             TickBrigCells(dt);
             TickEffects(dt);
             TickFixtures(dt);
+            TickFireAlarms(dt);
+            TickAnomalies(dt);
             TickDisposals(dt);
             TickComms(dt);
             TickVacuum(dt);
@@ -510,7 +513,7 @@ namespace Starforge
                     DoorState d = Map.DoorAt(x, y);
                     if (d == null || d.Passing || ownCell) continue;
                     if (d.Open) { d.CloseTimer = 1.2f; return true; }   // still sliding open
-                    if (d.ButtonOnly) { if (denied != null) denied(d.Info.name + ": закрыто, нужна кнопка управления."); return true; }
+                    if (d.ButtonOnly) { if (denied != null) denied(d.Firelock ? "Пожарная дверь закрыта: открыть можно ломом или сбросом пожарной тревоги." : d.Info.name + ": закрыто, нужна кнопка управления."); return true; }
                     if (d.Unpowered && !d.Bolted && who.BodySprite != "mech_ripley") return true;   // no power: pry it with a crowbar
                     if (!d.Bolted && (d.Public || ScannerCut(d) || who.Access.Allows(d.Info)))
                     {

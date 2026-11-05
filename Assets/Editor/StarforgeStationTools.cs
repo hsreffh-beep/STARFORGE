@@ -335,11 +335,112 @@ public static class StarforgeStationTools
         RunPhones(sim);
         RunThermoPacman(sim);
         RunEngines(sim);
+        RunSmallObjects(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Small station things by BM: the space heater, fire alarms and firelocks, anomalies.</summary>
+    static void RunSmallObjects(StationSim sim)
+    {
+        bool soFrozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        // space heater (spaceheater.dm): heatingPower 30000, efficiency 30000, its own 1000 cell
+        Machine hm = sim.MachinesOf("heater").Find(m => !sim.Atmos.IsBlocked(sim.Map.Index(m.X, m.Y)) && sim.Atmos.Moles(sim.Map.Index(m.X, m.Y)) > 10f);
+        int hi = hm != null ? sim.Map.Index(hm.X, hm.Y) : 0;
+        bool hOk = false;
+        string hNote = "no heater";
+        if (hm != null)
+        {
+            sim.Atmos.Temp[hi] = 273.15f;
+            float hc = sim.Atmos.HeatCapacity(hi);
+            float req = Mathf.Min(20f * hc, 30000f), exp = 273.15f + req / hc;
+            float cell0 = hm.Charge;
+            hm.On = true; hm.Target = 293.15f; hm.HeaterSet = "auto";
+            sim.SpaceHeaterCycle(hm);
+            float got = sim.Atmos.Temp[hi];
+            bool heat = Mathf.Abs(got - exp) < 0.05f && hm.HeaterMode == "heat" && Mathf.Abs(hm.Charge - (cell0 - req / 30000f)) < 0.001f;
+            sim.Atmos.Temp[hi] = 273.15f;
+            hm.HeaterSet = "cool";
+            sim.SpaceHeaterCycle(hm);
+            bool standby = hm.HeaterMode == "standby" && Mathf.Abs(sim.Atmos.Temp[hi] - 273.15f) < 0.01f;
+            hm.Charge = 0.5f; hm.HeaterSet = "auto";
+            sim.SpaceHeaterCycle(hm);
+            bool dead = !hm.On;
+            hm.Charge = hm.Capacity;
+            sim.Atmos.Temp[hi] = 293.15f;
+            hOk = heat && standby && dead;
+            hNote = "273 K → " + got.ToString("0.00") + " K (BM " + exp.ToString("0.00") + "), cell −" + (req / 30000f).ToString("0.000") + "; «cool» idles in the cold; an empty cell switches it off";
+        }
+        Check(hOk && sim.MachinesOf("heater").Count >= 20, "space heater: " + hNote);
+
+        // fire alarm: pulled by hand, the area's firelocks shut; pulled again, they open
+        Machine fa = sim.MachinesOf("fire_alarm").Find(m => sim.Powered(m) && sim.FirelocksOf(m.Area).Count >= 2);
+        bool faOk = false;
+        string faNote = "no alarm with firelocks";
+        if (fa != null)
+        {
+            List<DoorState> fl = sim.FirelocksOf(fa.Area);
+            fa.Timer = 0f;
+            string pull = sim.UseFireAlarm(null, fa);
+            bool shut = sim.AreaFire[fa.Area] && fl.TrueForAll(d => !d.Open || d.Welded) && !sim.Map.Passable(fl[0].Info.x, fl[0].Info.y, null);
+            string reset = sim.UseFireAlarm(null, fa);
+            bool open = !sim.AreaFire[fa.Area] && fl.Exists(d => d.Open);
+            // a crowbar pries a shut firelock open
+            fl[0].Open = false;
+            string pry = sim.PryFirelock(null, fl[0]);
+            bool pried = fl[0].Open;
+            // heat at the alarm sets it off by itself (temperature_expose: above T0C + 200)
+            fa.Timer = 0f;
+            int ti = sim.Map.Index(fa.X, fa.Y);
+            float t0 = sim.Atmos.Temp[ti];
+            sim.Atmos.Temp[ti] = 600f;
+            sim.Tick(0.6f);
+            bool auto = sim.AreaFire[fa.Area];
+            sim.Atmos.Temp[ti] = t0;
+            sim.FireReset(fa.Area);
+            faOk = shut && open && pried && auto;
+            faNote = sim.Map.File.areas[fa.Area].name + ", " + fl.Count + " firelocks: " + pull + " / " + reset + " / " + pry + " / auto at 600 K " + auto;
+        }
+        Check(faOk && sim.FirelockCount > 250 && sim.MachinesOf("fire_alarm").Count > 100, "fire alarms and firelocks (" + sim.FirelockCount + " firelocks): " + faNote);
+
+        // anomalies: the analyzer reads the frequency and code, the right signal neutralizes it and drops its core
+        Int2 an0 = new Int2(-1, -1);
+        foreach (Int2 h in sim.Map.Hallway) if (!sim.Map.IsSolid(h.x, h.y) && sim.Map.DoorAt(h.x, h.y) == null && !sim.Atmos.IsSpace(sim.Map.Index(h.x, h.y))) { an0 = h; break; }
+        Anomaly an = sim.SpawnAnomaly("flux", an0);
+        bool task = sim.Tasks.Exists(t => !t.Done && t.Kind == TaskKind.Anomaly);
+        string read = sim.AnalyzeAnomaly(an);
+        CrewMember aw = sim.Crew.Find(c => !c.IsPlayer && c.CanAct);
+        sim.SendSignal(aw, an.Freq, an.Code == 100 ? 1 : an.Code + 1);
+        bool still = sim.Anomalies.Contains(an);
+        string sent = sim.SendSignal(aw, an.Freq, an.Code);
+        bool gone = !sim.Anomalies.Contains(an) && sim.Items.Exists(e => e.Def.type.StartsWith("/obj/item/assembly/signaler/anomaly") && (e.Pos - an.Center).magnitude < 0.6f);
+        Check(task && read.Contains(StationSim.FormatFreq(an.Freq)) && still && gone,
+              "anomaly: scientists get the job, " + read + " A wrong code does nothing; the right one: " + sent + " (the core drops)");
+        // grav pulls loose things within 4 tiles; pyro breathes plasma and oxygen every 10 s; out of time it detonates
+        Anomaly ga = sim.SpawnAnomaly("grav", an0);
+        ItemEntity pulled = sim.SpawnItem("/obj/item/wrench", ga.Center + new Vector2(3f, 0f));
+        Vector2 p0 = pulled.Pos;
+        sim.AnomalyEffect(ga);
+        bool pulledOk = pulled.Pos != p0 && (pulled.Pos - ga.Center).magnitude < (p0 - ga.Center).magnitude;
+        sim.Anomalies.Remove(ga);
+        sim.Destroy(pulled);
+        Anomaly pa = sim.SpawnAnomaly("pyro", an0);
+        float pl0 = 0f;
+        for (int k = 0; k < 5; k++) { pl0 = sim.Atmos.Plasma[sim.Map.Index(pa.Cell.x, pa.Cell.y)]; sim.AnomalyEffect(pa); }
+        bool pyroOk = sim.Atmos.Plasma[sim.Map.Index(pa.Cell.x, pa.Cell.y)] > pl0 + 1f;
+        sim.Anomalies.Remove(pa);
+        sim.Atmos.Plasma[sim.Map.Index(pa.Cell.x, pa.Cell.y)] = 0f;
+        Anomaly fa2 = sim.SpawnAnomaly("bluespace", an0);
+        fa2.DeathTime = sim.Elapsed;
+        fa2.Timer = 0f;
+        sim.Tick(0.1f);
+        Check(pulledOk && pyroOk && !sim.Anomalies.Contains(fa2), "gravitational anomaly pulls a wrench closer, pyroclastic breathes plasma and oxygen, an anomaly out of its 99 s is gone");
+        foreach (StationTask t in sim.Tasks) if (t.Kind == TaskKind.Anomaly) t.Done = true;
+        sim.CrewAiDisabled = soFrozen;
+    }
+
     /// <summary>The antimatter engine (BM antimatter/control.dm, shielding.dm) and the incinerator turbine (turbine.dm).</summary>
     static void RunEngines(StationSim sim)
     {

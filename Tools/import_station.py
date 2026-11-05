@@ -346,7 +346,8 @@ def role(area):
 
 
 SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/structure/disposalpipe",
-                 "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark", "/obj/machinery/door/firedoor",
+                 "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark",
+                 "/obj/machinery/door/firedoor/border_only", "/obj/machinery/door/firedoor/window",
                  "/obj/effect/baseturf_helper", "/obj/machinery/navbeacon", "/obj/docking_port",
                  "/mob/")
 DECAL_PREFIXES = ("/obj/effect/turf_decal", "/obj/effect/decal")
@@ -631,9 +632,13 @@ def door_entry(p, ov, x, y, name, direction):
     acc = access_list(p, ov)
     windoor = p.startswith("/obj/machinery/door/window")
     pod = p.startswith("/obj/machinery/door/poddoor")
+    fire = p.startswith("/obj/machinery/door/firedoor")   # firelocks: door_closed / door_open / door_opening, open at round start
     multi = p.startswith("/obj/machinery/door/airlock/multi_tile")
     glass = num(p, "glass", ov, 0) > 0 or "glass" in p
-    if windoor:
+    if fire:
+        closed, opened = frame_of(icon, "door_closed", direction), frame_of(icon, "door_open", direction)
+        anim = frames_of(icon, "door_opening", direction)
+    elif windoor:
         st = state_of(p, ov) or "left"
         st = st[:-4] if st.endswith("open") else st
         closed, opened = frame_of(icon, st, direction), frame_of(icon, st + "open", direction)
@@ -650,16 +655,16 @@ def door_entry(p, ov, x, y, name, direction):
                 anim = [Image.alpha_composite(a.copy(), f) for a, f in zip(anim, fills)]
     if len(anim) > 8:                       # shutters have 27 frames; 8 are plenty
         anim = [anim[int(i * len(anim) / 8)] for i in range(8)]
-    key = ("door", icon, glass, direction, windoor, p if pod else "")
+    key = ("door", icon, glass, direction, windoor, p if (pod or fire) else "")
     span = (0, 0)
     if multi:
         span = (1, 0) if direction in (1, 2) else (0, 1)   # the filler tile: EAST of a N/S door, NORTH of an E/W door
     return {"x": x, "y": y, "name": name, "type": p,
-            "kind": "windoor" if windoor else ("shutter" if pod else "airlock"),
+            "kind": "firelock" if fire else "windoor" if windoor else ("shutter" if pod else "airlock"),
             "closed": ATLAS.add(key + ("closed",), closed), "open": ATLAS.add(key + ("open",), opened),
             "anim": [ATLAS.add(key + ("opening", i), a) for i, a in enumerate(anim)],
             "access": acc[0], "oneAccess": acc[1], "windoor": windoor, "dir": direction,
-            "startOpen": bool(pod and num(p, "density", ov, 1) == 0),
+            "startOpen": bool((pod or fire) and num(p, "density", ov, 1) == 0),
             "id": id_of(p, ov), "spanX": span[0], "spanY": span[1]}
 
 
@@ -811,7 +816,7 @@ for x in range(X0, X1 + 1):
             direction = int(num(p, "dir", ov, 2))
             px, py = num(p, "pixel_x", ov, 0), num(p, "pixel_y", ov, 0)
             name = s_(var(p, "name", ov)) or p.split("/")[-1]
-            if p.startswith(("/obj/machinery/door/airlock", "/obj/machinery/door/window", "/obj/machinery/door/poddoor")):
+            if p.startswith(("/obj/machinery/door/airlock", "/obj/machinery/door/window", "/obj/machinery/door/poddoor", "/obj/machinery/door/firedoor")):
                 doors.append(door_entry(p, ov, x - X0, y - Y0, name, direction))
                 continue
             if p.startswith("/obj/machinery/door/password"):

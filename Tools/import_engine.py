@@ -12,7 +12,11 @@ SHIELD = "/obj/machinery/am_shielding"
 
 
 def EXTRA_ITEMS(root):
-    return {"/obj/item/am_containment", "/obj/item/am_shielding_container", "/obj/item/tank/internals/plasma"}
+    return {"/obj/item/am_containment", "/obj/item/am_shielding_container", "/obj/item/tank/internals/plasma",
+            # anomalies: the remote signaler, the analyzer, the one-use neutralizer and the cores they drop
+            "/obj/item/assembly/signaler", "/obj/item/analyzer", "/obj/item/anomaly_neutralizer", "/obj/item/assembly/signaler/anomaly",
+            "/obj/item/assembly/signaler/anomaly/flux", "/obj/item/assembly/signaler/anomaly/grav", "/obj/item/assembly/signaler/anomaly/pyro",
+            "/obj/item/assembly/signaler/anomaly/bluespace", "/obj/item/assembly/signaler/anomaly/vortex"}
 
 
 def SYNTHETIC_ITEMS(db, root):

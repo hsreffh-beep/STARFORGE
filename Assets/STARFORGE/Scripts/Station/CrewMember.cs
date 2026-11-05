@@ -53,6 +53,7 @@ namespace Starforge
         public ModSuitState Mod;    // MOD control units (BM /obj/item/mod/control)
         public MailState Mail;      // envelopes and packages (BM /obj/item/mail)
         public string Label;        // a name given at making it (ChemMaster pills, patches, bottles)
+        public int SigFreq = 1457, SigCode = 30;   // remote signalers: FREQ_SIGNALER 145.7, code 30 (BM defaults)
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)

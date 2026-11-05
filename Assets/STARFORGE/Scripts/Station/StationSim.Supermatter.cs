@@ -159,7 +159,14 @@ namespace Starforge
             }
             else SmPower = Mathf.Max(SmPower, 0f);
 
-            if (SmPower > SmPowerPenalty || SmDamage > SmPenaltyPoint) SupermatterZaps(sm, removed);
+            if (SmPower > SmPowerPenalty || SmDamage > SmPenaltyPoint)
+            {
+                SupermatterZaps(sm, removed);
+                // supermatter_anomaly_gen: flux 5 %, gravitational 5 % above 7000 (else 1 %), pyroclastic 2 % above 7000 (0.3 % above 5000)
+                if (Random01 < 0.05f) SmAnomaly(sm, "flux");
+                if ((SmPower > SmSeverePower && Random01 < 0.05f) || Random01 < 0.01f) SmAnomaly(sm, "grav");
+                if ((SmPower > SmSeverePower && Random01 < 0.02f) || (Random01 < 0.003f && SmPower > SmPowerPenalty)) SmAnomaly(sm, "pyro");
+            }
             EngineHeat = Mathf.Clamp(SmDamage / SmExplosionPoint * 100f, 0f, 100f);
             SupermatterWarnings(sm, archived);
         }
@@ -244,6 +251,18 @@ namespace Starforge
                 Vector2 to = hit != null ? hit.Position : sm.Center + RandInCircle() * range;
                 Effect("beam", sm.Center, to, new Color(1f, 0.85f, 0.3f), 0.3f);
                 if (hit != null && SmPower >= SmSeverePower) { hit.Burn += str / 1000f; if (SmPower >= SmCriticalPower) hit.Stun = Mathf.Max(hit.Stun, 2f); }
+            }
+        }
+
+        void SmAnomaly(Machine sm, string kind)
+        {
+            int range = RandInt(rng, 5, 10);
+            for (int tries = 0; tries < 30; tries++)
+            {
+                int x = sm.X + RandInt(rng, -range, range), y = sm.Y + RandInt(rng, -range, range);
+                if (!Map.InBounds(x, y) || Map.IsSolid(x, y) || Map.DoorAt(x, y) != null || Atmos.IsSpace(Map.Index(x, y))) continue;
+                SpawnAnomaly(kind, new Int2(x, y));
+                return;
             }
         }
 

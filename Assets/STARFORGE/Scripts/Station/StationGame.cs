@@ -539,6 +539,7 @@ namespace Starforge
                     return;
                 }
             }
+            if (left && ClickAnomaly(cell)) return;
             if (ClickCreature(w, left)) return;
             if (left && ClickXenoMachine(cell)) return;
             if (left && ClickKitchenObject(cell)) return;
@@ -1022,6 +1023,7 @@ namespace Starforge
             }
             if (m.Cls == "ame_shield") { UI.Toast(m.AmeCore ? "Ядро реактора: стабильность " + Mathf.RoundToInt(m.AmeStability) + "%." : m.AmeControl != null ? "Секция щита реактора." : "Секция не подключена к блоку управления."); return; }
             if (m.Cls == "turbine_computer" || m.Cls == "compressor" || m.Cls == "turbine") { UI.OpenMachine(m); return; }
+            if (m.Cls == "fire_alarm") { UI.Toast(Sim.UseFireAlarm(p, m)); return; }
             if (m.Cls == "collector")
             {
                 if (p.HeldItem != null && p.HeldItem.Def.type.StartsWith("/obj/item/tank/internals/plasma")) { UI.Toast(Sim.LoadCollector(p, m, p.HeldItem)); return; }
@@ -1178,6 +1180,7 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
+            if (h.Def.type == "/obj/item/assembly/signaler") { UI.OpenSignaler(h); return; }
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }

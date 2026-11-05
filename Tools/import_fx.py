@@ -113,6 +113,34 @@ for st, name in (("conveyor1", "fwd"), ("conveyor-1", "rev"), ("conveyor0", "off
 for st in ("switch-off", "switch-fwd", "switch-rev"):
     save("fx_lever_" + st.split("-")[1], [frame(st)])
 
+# Anomalies (BM effects.dmi flux / pyroclastic / vortex / shield2, projectiles.dmi bluespace)
+for path, pairs in (("icons/effects/effects.dmi", (("flux", "flux"), ("pyroclastic", "pyro"), ("vortex", "vortex"), ("shield2", "grav"))),
+                    ("icons/obj/projectiles.dmi", (("bluespace", "bluespace"),))):
+    im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, path))
+    im = im.convert("RGBA")
+    by = {s["name"]: s for s in states}
+    for st, name in pairs:
+        if st in by:
+            save("fx_anomaly_" + name, [frame(st, 0, f) for f in range(by[st]["frames"])], 6.0)
+
+# Fire alarms (monitors.dmi): the security level light (overlay_green / blue / red) and fire_detected while the area is on alert
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/monitors.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("fire_detected", "overlay_green", "overlay_blue", "overlay_red"):
+    if st not in by:
+        continue
+    for di, dm in enumerate([2, 1, 4, 8]):
+        save("fx_firealarm_%s_%d" % (st, dm), [frame(st, di, f) for f in range(by[st]["frames"])], 2.0)
+
+# The space heater (atmos.dmi sheater-heat / -cool / -standby while on, sheater-open for the hatch)
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/atmos.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("sheater-heat", "sheater-cool", "sheater-standby", "sheater-open"):
+    if st in by:
+        save("fx_" + st.replace("-", "_"), [frame(st)])
+
 im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/mob/screen_alert.dmi"))
 im = im.convert("RGBA")
 by = {s["name"]: s for s in states}

@@ -236,6 +236,7 @@ namespace Starforge
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
             DrawPaperwork(sim);
+            DrawSignaler(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();

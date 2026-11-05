@@ -51,7 +51,11 @@ namespace Starforge
 
         public bool Public { get { return Info.access.Length == 0 && Info.oneAccess.Length == 0; } }
         /// <summary>Blast doors and shutters move only from their buttons.</summary>
-        public bool ButtonOnly { get { return Info.kind == "shutter"; } }
+        public bool ButtonOnly { get { return Info.kind == "shutter" || Info.kind == "firelock"; } }
+        /// <summary>BM firedoor: shut by the area's fire alarm or a rush of air, opened by a reset or a crowbar.</summary>
+        public bool Firelock { get { return Info.kind == "firelock"; } }
+        public bool Welded;
+        public float EmergencyUntil;   // pried open: no emergency close until then
         /// <summary>People can pass once the leaves have mostly moved apart.</summary>
         public bool Passing { get { return Open && Anim > 0.6f; } }
     }

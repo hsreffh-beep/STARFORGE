@@ -59,6 +59,7 @@ namespace Starforge
         public int Sheets, PowerOutput = 1;     // P.A.C.M.A.N.: plasma sheets loaded, output level 1..4
         public float SheetLeft, GenTimer;       // the burning sheet, time to the next 2 s cycle
         public Machine Link;                    // the turbine and its compressor
+        public string HeaterSet, HeaterMode;    // space heater: auto / heat / cool; standby / heat / cool now
         public float AmeFuel = -1f, AmeStored, AmeStability = 100f;   // antimatter: the jar (-1: none), W per cycle, a section's stability
         public int AmeInject = 2, AmeCycleCount, AmeCores;             // units per injection, cycles to the next, cores linked
         public bool AmeCore;                    // a section with the reactor on all eight sides

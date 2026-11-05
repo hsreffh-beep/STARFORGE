@@ -48,7 +48,7 @@ namespace Starforge
             }
             foreach (Machine m in machinesByClass("lever")) { m.On = false; m.Target = 0f; }
             foreach (Machine m in machinesByClass("shower")) m.On = false;
-            foreach (Machine m in machinesByClass("heater")) m.On = false;
+            InitSpaceHeaters();
         }
 
         /// <summary>Lever: off → forward → off → reverse (one-way levers: off ↔ forward), BM conveyor_switch.</summary>
@@ -120,14 +120,7 @@ namespace Starforge
                         c.BloodyHands = false;
                     }
             }
-            foreach (Machine m in machinesByClass("heater"))
-            {
-                if (!m.On || m.Broken) continue;
-                int i = m.X + m.Y * w;
-                if (Atmos.IsBlocked(i) || Atmos.Moles(i) <= 0f) continue;
-                Atmos.Temp[i] = Mathf.MoveTowards(Atmos.Temp[i], AtmosGrid.T20C, dt * 4f);
-                Atmos.Activate(i);
-            }
+            TickSpaceHeaters(dt);   // BM spaceheater.dm (StationSim.SpaceHeater.cs)
         }
 
         /// <summary>A click on a fixture. Returns a message, or null when the click opened a window instead.</summary>
@@ -204,9 +197,7 @@ namespace Starforge
                     Sfx("hiss", m.Center);
                     return "Вы моете руки.";
                 case "heater":
-                    m.On = !m.On;
-                    Sfx("button", m.Center);
-                    return m.On ? "Обогреватель включён: держит в комнате 20 °C." : "Обогреватель выключен.";
+                    return UseSpaceHeater(c, m, out window);
                 case "recharger": case "cell_charger":
                     if (held != null)
                     {

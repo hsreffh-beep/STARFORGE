@@ -126,6 +126,7 @@ namespace Starforge
         public string PryDoor(CrewMember c, DoorState d)
         {
             Vector2 at = new Vector2(d.Info.x + 0.5f, d.Info.y + 0.5f);
+            if (d.Firelock) return PryFirelock(c, d);
             if (d.ButtonOnly) return "Гермозатвор ломом не открыть.";
             if (!d.Unpowered) return "Шлюз под питанием: мотор не даёт раздвинуть створки.";
             if (d.Bolted) return "Болты держат створки.";

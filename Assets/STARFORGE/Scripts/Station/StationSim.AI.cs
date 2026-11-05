@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable, RepairPipe }
+    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable, RepairPipe, Anomaly }
 
     /// <summary>A job on the department board (like Barotrauma reports): fire, breach, broken device, injured crew...</summary>
     public class StationTask
@@ -72,6 +72,7 @@ namespace Starforge
                 case TaskKind.RepairBorg: return "Починить киборга";
                 case TaskKind.RepairCable: return "Восстановить кабель";
                 case TaskKind.RepairPipe: return "Поставить трубу на место";
+                case TaskKind.Anomaly: return "Нейтрализовать аномалию";
                 default: return "Выровнять солнечные панели";
             }
         }
@@ -506,8 +507,10 @@ namespace Starforge
                                 if (Atmos.Pressure(i) < 90f) Atmos.AddGas(i, 6f, 20f, 0f, 0f, AtmosGrid.T20C);
                             }
                         }
+                    FireResetIfSafe(Map.File.area[Map.Index(t.Cell.x, t.Cell.y)]);   // the area safe again: the fire alarm reset
                     break;
                 case TaskKind.SealBreach: SealBreach(t.Cell); break;
+                case TaskKind.Anomaly: CompleteAnomalyTask(c, t); break;
                 case TaskKind.MaintainEngine: MaintainEngine(c, 60f); break;
                 case TaskKind.StartEngine: EngineStartup(c); break;
                 case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;
@@ -1106,7 +1109,8 @@ namespace Starforge
         {
             CrewMember w = null;
             foreach (CrewMember o in Crew)
-                if (o != victim && !o.IsPlayer && o.CanAct && !o.Cuffed && CanSee(o.Position, victim.Position, 7f)) { w = o; break; }
+                if (o != victim && o != victim.LastAttacker && (o.AntagGoal == null || o.AntagGoal.Target != victim)   // not the one who did it
+                    && !o.IsPlayer && o.CanAct && !o.Cuffed && CanSee(o.Position, victim.Position, 7f)) { w = o; break; }
             if (w == null) return;
             Say(w, victim.Dead ? "Тут тело! " + victim.FirstName + " не дышит!" : victim.FirstName + ", держись! Медики!");
             Reply(w, "Медицина", CrewCatalog.Department("medical").Color,

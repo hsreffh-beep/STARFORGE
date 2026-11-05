@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -786,6 +786,8 @@ namespace Starforge
                 else s = atlas.Get(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.Get(d.Open ? d.Info.open : d.Info.closed);
                 doorViews[i].sprite = s;
                 doorViews[i].enabled = s != null;
+                // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
+                if (d.Firelock) doorViews[i].sortingOrder = d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2;
             }
             RefreshContainersAndMechs();
             RefreshEffects();
@@ -1117,6 +1119,7 @@ namespace Starforge
                     if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
                     SpriteRenderer s = ventViews[n++];
                     s.enabled = true;
+                    s.sortingOrder = OrderObjects + 1;
                     s.sprite = SpriteLibrary.Frame("fx_" + state + "_" + d, Time.time + m.Id * 0.13f);
                     s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
                 }
@@ -1135,12 +1138,61 @@ namespace Starforge
                 s.transform.position = new Vector3(bo.x + bo.px / 32f + 0.5f, bo.y + bo.py / 32f + 0.5f, 0f);
             }
             for (int i = nb; i < beltViews.Count; i++) beltViews[i].enabled = false;
+            // anomalies: BM effect sprites, lit and above the floor things
+            foreach (Anomaly an in sim.Anomalies)
+            {
+                if (Mathf.Abs(an.Cell.x - c.x) > rx || Mathf.Abs(an.Cell.y - c.y) > ry) continue;
+                if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer s = ventViews[n++];
+                s.enabled = true;
+                s.sortingOrder = OrderPawns + 1;
+                s.sprite = SpriteLibrary.Frame("fx_anomaly_" + an.Kind, Time.time);
+                s.transform.position = new Vector3(an.Cell.x + 0.5f, an.Cell.y + 0.5f, 0f);
+            }
+            // fire alarms: the security level light, and fire_detected blinking while the area is on alert
+            string level = sim.Alert == AlertLevel.Red ? "red" : sim.Alert == AlertLevel.Blue ? "blue" : "green";
+            foreach (Machine m in sim.MachinesOf("fire_alarm"))
+            {
+                if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex] || m.Broken || !sim.Powered(m)) continue;
+                StationObject fo = map.File.objects[m.ObjIndex];
+                int fd = fo.dir == 1 || fo.dir == 4 || fo.dir == 8 ? fo.dir : 2;
+                bool alert = sim.AreaFire != null && m.Area >= 0 && m.Area < sim.AreaFire.Length && sim.AreaFire[m.Area];
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    string fs = layer == 0 ? "fx_firealarm_overlay_" + level + "_" + fd : (alert ? "fx_firealarm_fire_detected_" + fd : null);
+                    if (fs == null) continue;
+                    if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                    SpriteRenderer s = ventViews[n++];
+                    s.enabled = true;
+                    s.sortingOrder = OrderObjects + 1 + layer;
+                    s.sprite = SpriteLibrary.Frame(fs, Time.time);
+                    s.transform.position = new Vector3(fo.x + fo.px / 32f + 0.5f, fo.y + fo.py / 32f + 0.5f, 0f);
+                }
+            }
+            // space heaters: BM update_icon_state "sheater-[mode]" while on, the hatch overlay when open
+            foreach (Machine m in sim.MachinesOf("heater"))
+            {
+                if ((!m.On && !m.Opened) || Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex]) continue;
+                StationObject ho = map.File.objects[m.ObjIndex];
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    string hs = layer == 0 ? (m.On ? "fx_sheater_" + (m.HeaterMode ?? "standby") : null) : (m.Opened ? "fx_sheater_open" : null);
+                    if (hs == null) continue;
+                    if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                    SpriteRenderer s = ventViews[n++];
+                    s.enabled = true;
+                    s.sprite = SpriteLibrary.Get(hs);
+                    s.sortingOrder = OrderObjects + 1 + layer;
+                    s.transform.position = new Vector3(ho.x + ho.px / 32f + 0.5f, ho.y + ho.py / 32f + 0.5f, 0f);
+                }
+            }
             foreach (Machine m in sim.MachinesOf("lever"))
             {
                 if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex]) continue;
                 if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
                 SpriteRenderer s = ventViews[n++];
                 s.enabled = true;
+                s.sortingOrder = OrderObjects + 1;
                 // BM conveyor_switch update_icon_state: switch-off / -fwd / -rev; a one-way switch facing north or west
                 // shows its forward as "rev" (invert_icon)
                 bool invert = m.Type != null && m.Type.Contains("/oneway") && (m.Info.dir == 1 || m.Info.dir == 8);

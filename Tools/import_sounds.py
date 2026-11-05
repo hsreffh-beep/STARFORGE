@@ -65,6 +65,7 @@ SOUNDS = {
     "talk_phone3": "../modular_bluemoon/sound/machines/telephone/talk_phone3.ogg", "talk_phone4": "../modular_bluemoon/sound/machines/telephone/talk_phone4.ogg",
     "talk_phone5": "../modular_bluemoon/sound/machines/telephone/talk_phone5.ogg", "talk_phone6": "../modular_bluemoon/sound/machines/telephone/talk_phone6.ogg",
     "talk_phone7": "../modular_bluemoon/sound/machines/telephone/talk_phone7.ogg",
+    "firealarm": "../goon/sound/machinery/FireAlarm.ogg", "knock": "effects/Glassknock.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
 }
