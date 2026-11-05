@@ -444,6 +444,56 @@ public static class StarforgeStationTools
             sim.Destroy(behind); sim.Destroy(near);
         }
         Check(reachOk, "reach: nothing is taken through a wall (" + reachNote + ")");
+
+        // airlock cycling (BM cyclelink_helper) and doors that shut over the dead
+        DoorState ca = null;
+        foreach (DoorState d in sim.Map.Doors) if (d.CycleLink != null && !d.Bolted && !d.CycleLink.Bolted) { ca = d; break; }
+        bool cycOk = false, corpseOk = false;
+        string cycNote = sim.Map.CycledPairs + " pairs";
+        if (ca != null)
+        {
+            DoorState cb = ca.CycleLink;
+            ca.Open = true; ca.CloseTimer = 30f;
+            for (int k = 0; k < 3; k++) sim.Tick(0.1f);
+            cb.Open = true; cb.CloseTimer = 30f;   // the second door opens: the first must shut
+            for (int k = 0; k < 12; k++) sim.Tick(0.1f);
+            cycOk = cb.Open && !ca.Open;
+            cycNote += ", " + ca.Info.x + "," + ca.Info.y + " <-> " + cb.Info.x + "," + cb.Info.y + ": first " + (ca.Open ? "open" : "shut") + ", second " + (cb.Open ? "open" : "shut");
+            // a body in the doorway does not hold the door open
+            CrewMember body = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.InMachine == null);
+            Vector2 bp = body.Position;
+            sim.Teleport(body, new Vector2(cb.Info.x + 0.5f, cb.Info.y + 0.5f));
+            body.Knockdown = 5f;
+            cb.CloseTimer = 0.3f;
+            for (int k = 0; k < 20; k++) sim.Tick(0.1f);
+            corpseOk = !cb.Open;
+            body.Knockdown = 0f;
+            sim.Teleport(body, bp);
+        }
+        // someone under shutters that came down (a counter, a firelock) still breathes the room's air, as in BM
+        DoorState shut = null;
+        foreach (DoorState d in sim.Map.Doors)
+            if (d.ButtonOnly && d.Open && !sim.Atmos.IsSpace(sim.Map.Index(d.Info.x, d.Info.y)) && sim.Atmos.Pressure(sim.BreathCell(new Int2(d.Info.x + 1, d.Info.y))) > 90f && sim.Atmos.Pressure(sim.Map.Index(d.Info.x, d.Info.y - 1)) > 90f) { shut = d; break; }
+        bool breathOk = false;
+        string breathNote = "no open shutter";
+        if (shut != null)
+        {
+            CrewMember under = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.InMachine == null && !c.Dead);
+            Vector2 up0 = under.Position;
+            bool ai0 = sim.CrewAiDisabled;
+            sim.CrewAiDisabled = true;
+            sim.Rejuvenate(under);
+            sim.Teleport(under, new Vector2(shut.Info.x + 0.5f, shut.Info.y + 0.5f));
+            shut.Open = false;
+            for (int k = 0; k < 60; k++) sim.Tick(0.1f);
+            breathOk = under.Oxy < 1f && under.Brute < 1f && !under.Dead;
+            breathNote = shut.Info.type + " at " + shut.Info.x + "," + shut.Info.y + ": oxy " + under.Oxy.ToString("0.0") + " brute " + under.Brute.ToString("0.0");
+            shut.Open = true;
+            sim.Teleport(under, up0);
+            sim.CrewAiDisabled = ai0;
+        }
+        Check(breathOk, "under shut shutters you breathe the room's air (" + breathNote + ")");
+        Check(sim.Map.CycledPairs >= 30 && cycOk && corpseOk, "airlock pairs cycle like BM (" + cycNote + "), and shut over someone lying in the doorway: " + corpseOk);
         sim.CrewAiDisabled = kFrozen;
     }
 

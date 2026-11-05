@@ -384,7 +384,7 @@ namespace Starforge
             if (me.PullPerson != null || me.PullItem != null || me.PullCloset != null) cond.Add(UITheme.Colored("Тащите (Ctrl+ЛКМ — отпустить)", UITheme.Teal));
             if (me.BrigTimer > 0f) cond.Add(UITheme.Colored("Срок " + Mathf.CeilToInt(me.BrigTimer) + " с", UITheme.Amber));
             if (me.BodySprite == "mech_ripley") cond.Add(UITheme.Colored("«Рипли» " + Mathf.RoundToInt(me.MechIntegrity / StationSim.MechMax * 100f) + "% · груз " + me.MechCargo.Count + "/15", UITheme.Teal));
-            int ai = sim.Map.Index(me.Cell.x, me.Cell.y);
+            int ai = sim.BreathCell(me.Cell);
             float pressure = sim.Atmos.Pressure(ai), o2 = sim.Atmos.PartialO2(ai);
             if (pressure < 60f) cond.Add(UITheme.Colored("Давление " + pressure.ToString("0") + " кПа", UITheme.Red));
             else if (o2 < 16f) cond.Add(UITheme.Colored("Мало кислорода", UITheme.Red));

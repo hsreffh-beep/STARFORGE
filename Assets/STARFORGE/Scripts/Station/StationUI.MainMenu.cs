@@ -1129,6 +1129,8 @@ namespace Starforge
             if (fs != s.Fullscreen) { s.Fullscreen = fs; s.Apply(); }
             s.VSync = HoloToggle("g.vs", new Rect(x, y + 170, lw, 26), "Вертикальная синхронизация", s.VSync, acc);
             s.ScreenShake = HoloToggle("g.shake", new Rect(x, y + 200, lw, 26), "Тряска экрана (взрывы, удары)", s.ScreenShake, acc);
+            bool k3 = HoloToggle("g.kits", new Rect(x, y + 230, lw, 26), "3D-машины (модели под спрайтами; со следующей смены)", StationRenderer.Use3D, acc);
+            if (k3 != StationRenderer.Use3D) { StationRenderer.Use3D = k3; PlayerPrefs.SetInt("sf.kits3d", k3 ? 1 : 0); PlayerPrefs.Save(); }
             Rect pv = new Rect(x + lw + 30, c.y, c.width - lw - 30, c.height);
             DrawSpacePreview(pv, s);
         }

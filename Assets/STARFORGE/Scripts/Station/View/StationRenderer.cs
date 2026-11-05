@@ -101,9 +101,11 @@ namespace Starforge
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
             additive = addShader != null ? new Material(addShader) : new Material(template);
 
+            ComputeKitObjects();
             BuildStatic();
             BuildDoors();
             BuildClosets();
+            BuildKits();
             objectAnims = new ObjectAnimView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
@@ -158,6 +160,7 @@ namespace Starforge
                 StationObject o = f.objects[k];
                 if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
                 if (belts.Contains(k)) continue;
+                if (kitObjs != null && kitObjs.Contains(k)) continue;   // a 3D kit (BuildKits)
                 if (StationSim.IsPhone(o.type) && ObjectAnimView.HasPhoneArt(o.type)) continue;   // the phone overlay draws it whole
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
@@ -441,6 +444,67 @@ namespace Starforge
         /// keycard authentication devices (auth_on).</summary>
         static bool IsToggleView(Machine m) { return (m.Cls == "curtain" || m.Cls == "filing" || m.Cls == "keycard") && m.Info.spriteOpen >= 0; }
 
+        // ------------------------------------------------------------ 3D machine kits
+
+        /// <summary>3D bodies for machines (PlayerPrefs sf.kits3d, on by default).</summary>
+        public static bool Use3D = PlayerPrefs.GetInt("sf.kits3d", 1) == 1 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfno3d") < 0;
+        HashSet<int> kitObjs;
+        readonly Dictionary<int, KitView> kitViews = new Dictionary<int, KitView>();
+        readonly Dictionary<Machine, KitView> closetKits = new Dictionary<Machine, KitView>();
+        float kitTimer;
+
+        void ComputeKitObjects()
+        {
+            kitObjs = new HashSet<int>();
+            kitViews.Clear();
+            closetKits.Clear();
+            if (!Use3D) return;
+            StationObject[] objs = map.File.objects;
+            for (int k = 0; k < objs.Length; k++)
+            {
+                StationObject o = objs[k];
+                if (o.kind == "closet" || map.Removed[k] || !atlas.Valid(o.s)) continue;
+                string kit = Kits3D.KitFor(o.type);
+                if (kit == null || kit == "locker" || kit == "crate") continue;
+                StationSprite r = atlas.Rect(o.s);
+                if (r.w > 32 || r.h > 64 || !Kits3D.Fit(atlas, o.s).Ok || !Kits3D.Has(kit)) continue;
+                kitObjs.Add(k);
+            }
+        }
+
+        void BuildKits()
+        {
+            if (kitObjs == null || kitObjs.Count == 0) return;
+            Transform parent = new GameObject("Kits3D").transform;
+            parent.SetParent(root, false);
+            foreach (int k in kitObjs)
+            {
+                StationObject o = map.File.objects[k];
+                KitView kv = KitView.Create(parent, atlas, Kits3D.KitFor(o.type), o.dir, o.s, OrderObjects + 1);
+                if (kv == null) continue;
+                kv.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
+                kitViews[k] = kv;
+            }
+            Debug.Log("STARFORGE 3D kits: " + kitViews.Count + " machines, " + closetKits.Count + " closets");
+        }
+
+        /// <summary>Twice a second: kits follow their objects (moved, sprite changed, taken apart).</summary>
+        void RefreshKits(float dt)
+        {
+            kitTimer -= dt;
+            if (kitTimer > 0f) return;
+            kitTimer = 0.5f;
+            foreach (KeyValuePair<int, KitView> kv in kitViews)
+            {
+                StationObject o = map.File.objects[kv.Key];
+                bool on = !map.Removed[kv.Key];
+                kv.Value.SetActive(on);
+                if (!on) continue;
+                kv.Value.Set(atlas, o.s, false);
+                kv.Value.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
+            }
+        }
+
         void BuildClosets()
         {
             closetViews.Clear();
@@ -451,6 +515,13 @@ namespace Starforge
             {
                 if ((m.Cls != "closet" && !IsToggleView(m)) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
                 StationObject o = map.File.objects[m.ObjIndex];
+                if (m.Cls == "closet" && Use3D)
+                {
+                    string kit = Kits3D.KitFor(o.type);
+                    StationSprite ss = atlas.Valid(o.s) ? atlas.Rect(o.s) : null;
+                    KitView kv = kit != null && ss != null && ss.w <= 32 && ss.h <= 64 ? KitView.Create(parent, atlas, kit, o.dir, o.s, OrderObjects + 1) : null;
+                    if (kv != null) { closetKits[m] = kv; kv.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y); continue; }
+                }
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
                 sr.sprite = atlas.Get(o.s);
                 if (m.Cls == "closet" || m.Cls == "filing")
@@ -476,6 +547,14 @@ namespace Starforge
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
             if (vehicles != null) vehicles.Refresh();
+            foreach (KeyValuePair<Machine, KitView> kk in closetKits)
+            {
+                Machine m = kk.Key;
+                StationObject o = map.File.objects[m.ObjIndex];
+                kk.Value.Set(atlas, m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s, m.Opened);
+                kk.Value.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
+                kk.Value.SetActive(!map.Removed[m.ObjIndex]);
+            }
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;
@@ -784,6 +863,7 @@ namespace Starforge
         public void Refresh(Camera cam)
         {
             if (sim == null) return;
+            RefreshKits(Time.deltaTime);
             for (int i = 0; i < doorViews.Count; i++)
             {
                 DoorState d = map.Doors[i];

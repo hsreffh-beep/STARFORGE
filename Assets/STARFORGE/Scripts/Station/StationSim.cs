@@ -252,7 +252,8 @@ namespace Starforge
             Measure("Двери", () =>
             {
                 occupants.Clear();
-                foreach (CrewMember c in Crew) occupants.Add(c.Position);
+                // only someone standing keeps a door open: in BM lying and dead mobs are not dense, the door shuts over them
+                foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null) occupants.Add(c.Position);
                 Map.TickDoors(dt, occupants);
             });
 
@@ -351,12 +352,32 @@ namespace Starforge
             Think(c, dt);
         }
 
+        /// <summary>The air someone at this tile breathes. Under a shut door (shutters over a counter, a firelock that closed
+        /// on them) the tile is walled off in our air grid, but in BM it keeps its own air: breathe the best open neighbour.</summary>
+        public int BreathCell(Int2 cell)
+        {
+            int i = Map.Index(cell.x, cell.y);
+            if (!Atmos.IsBlocked(i)) return i;
+            int best = i;
+            float bp = -1f;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if ((dx == 0 && dy == 0) || !Map.InBounds(cell.x + dx, cell.y + dy)) continue;
+                    int j = Map.Index(cell.x + dx, cell.y + dy);
+                    if (Atmos.IsBlocked(j)) continue;
+                    float pj = Atmos.IsSpace(j) ? 0f : Atmos.Pressure(j);
+                    if (pj > bp) { bp = pj; best = j; }
+                }
+            return best;
+        }
+
         /// <summary>Pressure, oxygen, heat and fire hurt anyone without protection.</summary>
         void Environment(CrewMember c, float dt)
         {
             if (GodMode && c.IsPlayer) { c.Brute = c.Burn = c.Oxy = c.Tox = 0f; return; }
-            int i = Map.Index(c.Cell.x, c.Cell.y);
             if (!Map.InBounds(c.Cell.x, c.Cell.y)) return;
+            int i = BreathCell(c.Cell);
             float p = Atmos.Pressure(i), o2 = Atmos.PartialO2(i), t = Atmos.Temp[i];
             bool species = SpeciesEnvironment(c, i, dt);   // plasmamen, robots and others who breathe differently
             if (!c.PressureProof && !species)

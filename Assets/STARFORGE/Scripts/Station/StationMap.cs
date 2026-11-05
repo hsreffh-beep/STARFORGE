@@ -59,6 +59,10 @@ namespace Starforge
         public bool Firelock { get { return Info.kind == "firelock"; } }
         public bool Welded;
         public float EmergencyUntil;   // pried open: no emergency close until then
+        /// <summary>BM cyclelinkedairlock: the other door of an airlock pair; opening one closes the other.</summary>
+        public DoorState CycleLink;
+        public float OpenedAt;
+        public bool WasOpen;
         /// <summary>People can pass once the leaves have mostly moved apart.</summary>
         public bool Passing { get { return Open && Anim > 0.6f; } }
     }
@@ -126,6 +130,7 @@ namespace Starforge
                 // a double airlock (multi_tile) covers its second tile too, shutters there included
                 if ((f.doors[d].spanX != 0 || f.doors[d].spanY != 0) && InBounds(sx, sy)) PutDoor(Index(sx, sy), d);
             }
+            LinkCycledAirlocks();
 
             for (int i = 0; i < n; i++)
             {
@@ -363,11 +368,46 @@ namespace Starforge
             return jobTitle != null && jobSpawns.TryGetValue(jobTitle, out l) ? l : null;
         }
 
+        /// <summary>BM cyclelinkAirlock: from an airlock with a cyclelink_helper, look up to 6 tiles its way for the airlock
+        /// whose helper points back; the two become a pair.</summary>
+        void LinkCycledAirlocks()
+        {
+            Dictionary<int, DoorState> at = new Dictionary<int, DoorState>();
+            foreach (DoorState d in Doors) if (d.Info.cycleDir != 0 && d.Info.kind == "airlock") at[Index(d.Info.x, d.Info.y)] = d;
+            foreach (DoorState d in Doors)
+            {
+                int dir = d.Info.cycleDir;
+                if (dir == 0 || d.CycleLink != null || d.Info.kind != "airlock") continue;
+                int dx = dir == 4 ? 1 : dir == 8 ? -1 : 0, dy = dir == 1 ? 1 : dir == 2 ? -1 : 0;
+                int back = dir == 1 ? 2 : dir == 2 ? 1 : dir == 4 ? 8 : 4;
+                for (int k = 1; k <= 6; k++)
+                {
+                    int x = d.Info.x + dx * k, y = d.Info.y + dy * k;
+                    if (!InBounds(x, y)) break;
+                    DoorState o;
+                    if (at.TryGetValue(Index(x, y), out o) && o.Info.cycleDir == back && o.CycleLink == null) { d.CycleLink = o; o.CycleLink = d; break; }
+                }
+            }
+        }
+
+        public int CycledPairs { get { int n = 0; foreach (DoorState d in Doors) if (d.CycleLink != null) n++; return n / 2; } }
+
+        float doorClock;
+
         /// <summary>Opens doors touched by an agent and closes empty ones after a delay.</summary>
         public void TickDoors(float dt, List<Vector2> occupants)
         {
+            doorClock += dt;
             foreach (DoorState d in Doors)
             {
+                if (d.Open && !d.WasOpen) d.OpenedAt = doorClock;
+                d.WasOpen = d.Open;
+            }
+            foreach (DoorState d in Doors)
+            {
+                // airlock cycling: the door opened last closes its partner (which still waits for anyone standing in it)
+                if (d.Open && d.CycleLink != null && d.CycleLink.Open && d.OpenedAt > d.CycleLink.OpenedAt && !d.CycleLink.Forced)
+                    d.CycleLink.CloseTimer = Mathf.Min(d.CycleLink.CloseTimer, 0.2f);
                 d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly ? 0.9f : 0.45f));
                 if (d.DeniedFlash > 0f) d.DeniedFlash -= dt;
                 if (!d.Open || d.ButtonOnly || d.Forced || d.Unpowered) continue;

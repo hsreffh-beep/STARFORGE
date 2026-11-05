@@ -850,6 +850,10 @@ for x in range(X0, X1 + 1):
             name = s_(var(p, "name", ov)) or p.split("/")[-1]
             if p.startswith(("/obj/machinery/door/airlock", "/obj/machinery/door/window", "/obj/machinery/door/poddoor", "/obj/machinery/door/firedoor")):
                 doors.append(door_entry(p, ov, x - X0, y - Y0, name, direction))
+                # BM cyclelink_helper on the airlock's tile: the airlock pair (inner/outer) never stands open together
+                for hp, hov in objs:
+                    if hp.startswith("/obj/effect/mapping_helpers/airlock/cyclelink_helper") and p.startswith("/obj/machinery/door/airlock"):
+                        doors[-1]["cycleDir"] = int(num(hp, "dir", hov, 2))
                 continue
             if p.startswith("/obj/machinery/door/password"):
                 continue

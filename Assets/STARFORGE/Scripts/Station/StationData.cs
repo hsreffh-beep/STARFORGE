@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -90,6 +90,7 @@ namespace Starforge
         public string id = "";
         public int spanX;                       // multi-tile airlocks also cover (x + spanX, y + spanY)
         public int spanY;
+        public int cycleDir;                    // BM cyclelink_helper: the linked airlock lies this way (1 N, 2 S, 4 E, 8 W)
     }
 
     /// <summary>One smoothing wall icon: the sprite for each of the 256 combinations of its 8 neighbours
