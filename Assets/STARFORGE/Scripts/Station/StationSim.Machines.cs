@@ -54,6 +54,7 @@ namespace Starforge
         public bool Mucking;                    // microwave: this run ends in muck
         public PlantTray Plant;                 // hydroponics tray or soil
         public ItemEntity Beaker;               // ChemMaster, grinder, chem heater: the container in the slot
+        public PhoneLine Phone;                 // telephones (BM /obj/structure/transmitter)
         public ReagentHolder Chem;              // ChemMaster: the buffer
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }

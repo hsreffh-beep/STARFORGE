@@ -252,11 +252,94 @@ public static class StarforgeStationTools
         RunAtmosBM();
         RunMinerTrip(sim);
         RunChemMachines(sim);
+        RunPhones(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    static Vector2 FreeNear(StationSim sim, Machine m, CrewMember c, int r0, int r1)
+    {
+        for (int r = r0; r <= r1; r++)
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                    if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) == r && sim.Map.Passable(m.X + dx, m.Y + dy, c.Access))
+                        return new Vector2(m.X + dx + 0.5f, m.Y + dy + 0.5f);
+        return m.Center;
+    }
+
+    /// <summary>BM telephones (modular_bluemoon phone.dm): nets, ringing, busy, voicemail, the cord, DND, bots answering.</summary>
+    static void RunPhones(StationSim sim)
+    {
+        List<Machine> ph = sim.Phones;
+        int phCmd = ph.FindAll(m => m.Phone.Category == StationSim.PhoneCommand).Count;
+        Check(ph.Count == 28 && phCmd == 9, "BoxStation's 28 telephones (9 command lines) are on the net (" + ph.Count + ", " + phCmd + ")");
+        Machine pa = ph.Find(m => m.Phone.Category == StationSim.PhonePublic);
+        Machine pb = ph.Find(m => m.Phone.Category == StationSim.PhonePublic && m != pa && (m.Center - pa.Center).magnitude > 25f);
+        Machine pc = ph.Find(m => m.Phone.Category == StationSim.PhoneCommand);
+        List<Machine> bookA = sim.PhoneBook(pa), bookC = sim.PhoneBook(pc);
+        HashSet<string> phIds = new HashSet<string>();
+        foreach (Machine m in ph) phIds.Add(m.Phone.Id);
+        Check(!bookA.Exists(m => m.Phone.Category == StationSim.PhoneCommand) && bookC.Exists(m => m.Phone.Category == StationSim.PhoneCommand) && bookC.Exists(m => m.Phone.Category == StationSim.PhonePublic) && phIds.Count == ph.Count,
+              "the nets go one way: a public phone sees " + bookA.Count + " public lines, a command phone " + bookC.Count + " (both nets); every phone has its own name (\"" + pa.Phone.Id + "\")");
+
+        sim.CrewAiDisabled = true;
+        List<CrewMember> phCrew = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
+        CrewMember a = phCrew[0], b = phCrew[1], x = phCrew[2];
+        sim.Teleport(a, FreeNear(sim, pa, a, 1, 2));
+        sim.Teleport(b, FreeNear(sim, pb, b, 1, 2));
+        sim.Teleport(x, FreeNear(sim, pc, x, 1, 2));
+        foreach (CrewMember c in new[] { a, b, x }) c.Obj = new Objective { Kind = ObjKind.Phone, Timer = 999f };
+        string phDial = sim.CallPhone(a, pa, pb.Phone.Id);
+        Check(pa.Phone.Outbound == pb && pb.Phone.Inbound == pa && pb.Phone.LastCaller == pa.Phone.Id && pb.Phone.Callers.Count == 1 && a.Handset == pa,
+              "a call: the caller takes the handset, the other phone rings with the caller's name (" + phDial + ")");
+        string phBusy = sim.CallPhone(x, pc, pb.Phone.Id);
+        Check(phBusy.Contains("занята") && pc.Phone.Outbound == null, "a ringing phone is a busy line: voicemail (" + phBusy + ")");
+        sim.HangUp(pc);
+        for (int t = 0; t < 310; t++) sim.Tick(0.1f);
+        Check(pa.Phone.Outbound == null && pb.Phone.Inbound == null, "nobody picks up in 30 s: the call goes to voicemail");
+
+        sim.HangUp(pa);
+        sim.CallPhone(a, pa, pb.Phone.Id);
+        string phPick = sim.PickUpPhone(b, pb);
+        sim.Say(a, "проверка связи");
+        string phHeard = pb.Phone.Heard;
+        Check(pb.Phone.Holder == b && pa.Phone.Timeout < 0f && phHeard == "проверка связи", "picked up (" + phPick + "): speech goes from handset to handset (\"" + phHeard + "\")");
+        sim.RaisePhone(b);
+        int phMuffled = sim.PhoneMuffled;
+        sim.Say(a, "второй раз");
+        Check(sim.PhoneMuffled == phMuffled + 1 && pb.Phone.Heard != "второй раз", "a lowered handset hears only muffled sounds");
+        a.Position = pa.Center + new Vector2(5f, 0f);
+        sim.Tick(0.1f);
+        Check(a.Handset == null && pa.Phone.Holder == null && pb.Phone.Inbound == null, "the cord reaches 3 tiles: walk off and the handset goes back, the call ends");
+        sim.HangUp(pb);
+        sim.ToggleDnd(pb);
+        bool phDnd = !sim.PhoneBook(pa).Contains(pb);
+        sim.ToggleDnd(pb);
+        Check(phDnd && sim.PhoneBook(pa).Contains(pb), "Do Not Disturb takes a phone off the phone book");
+        foreach (CrewMember c in new[] { a, b, x }) c.Obj = new Objective();
+        sim.CrewAiDisabled = false;
+
+        // bots: one dials, the ring brings the nearest free crew member, they greet, ask, answer and hang up
+        CrewMember d = phCrew[3];
+        sim.Teleport(a, FreeNear(sim, pa, a, 1, 2));
+        sim.Teleport(d, FreeNear(sim, pb, d, 3, 5));
+        d.Obj = new Objective();
+        a.Obj = new Objective { Kind = ObjKind.Phone, Machine = pa, Dest = pb, Stage = 10, Timer = 60f, Text = "звонит по телефону" };
+        CrewMember phAnswer = null;
+        string phGreet = null, phAsk = null;
+        for (int t = 0; t < 600; t++)
+        {
+            sim.Tick(0.1f);
+            if (pb.Phone.Holder != null && phAnswer == null) phAnswer = pb.Phone.Holder;
+            if (phGreet == null && pa.Phone.Heard != null && pa.Phone.Heard.Contains(pb.Phone.Id)) phGreet = pa.Phone.Heard;
+            if (phAsk == null && pb.Phone.Heard != null && pb.Phone.Heard.Contains(pa.Phone.Id)) phAsk = pb.Phone.Heard;
+            if (phAsk != null && pa.Phone.Holder == null && pb.Phone.Holder == null) break;
+        }
+        Check(phAnswer != null && phAnswer != a && phGreet != null && phAsk != null && pa.Phone.Holder == null && pb.Phone.Holder == null,
+              "bots on the phone: " + (phAnswer != null ? phAnswer.Name : "nobody") + " answers (\"" + phGreet + "\"), the caller asks (\"" + phAsk + "\"), both hang up");
+    }
+
     /// <summary>BM chemistry machines: ChemMaster / CondiMaster, the All-In-One Grinder, the chem heater.</summary>
     static void RunChemMachines(StationSim sim)
     {

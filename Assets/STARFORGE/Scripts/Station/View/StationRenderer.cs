@@ -151,6 +151,7 @@ namespace Starforge
             {
                 StationObject o = f.objects[k];
                 if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
+                if (StationSim.IsPhone(o.type) && ObjectAnimView.HasPhoneArt(o.type)) continue;   // the phone overlay draws it whole
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
                 chunkObjects[c].Add(k);

@@ -81,6 +81,7 @@ namespace Starforge
             InitFixtures();
             InitMailmat();
             InitChemMachines();
+            InitPhones();
             InitResearch();
         }
 
@@ -237,6 +238,7 @@ namespace Starforge
             TickMods(dt);
             TickMail(dt);
             TickChemMachines(dt);
+            TickPhones(dt);
             TickMailRun(dt);
             antagCheck -= dt;
             if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }
@@ -540,6 +542,7 @@ namespace Starforge
             c.Bubble = heard;
             c.BubbleTimer = 3.5f + heard.Length * 0.04f;
             PushLine(c, heard, false);
+            if (c.Handset != null) PhoneRelay(c, text, lang);
             if (Player == null) return;
             float dist = (Player.Position - c.Position).magnitude;
             if (dist > 9f) return;

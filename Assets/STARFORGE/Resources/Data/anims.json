@@ -609,6 +609,38 @@
    "h": 32
   },
   {
+   "type": "/obj/structure/transmitter",
+   "dir": 2,
+   "sprite": "anim_phone_rotary_phone_2",
+   "kind": "phone",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/transmitter/mounted",
+   "dir": 2,
+   "sprite": "anim_phone_wall_phone_2",
+   "kind": "phone",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/transmitter/command",
+   "dir": 2,
+   "sprite": "anim_phone_rotary_phone_2",
+   "kind": "phone",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/transmitter/mounted",
+   "dir": 4,
+   "sprite": "anim_phone_wall_phone_4",
+   "kind": "phone",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/autolathe",
    "dir": 0,
    "sprite": "anim_work_autolathe_n",

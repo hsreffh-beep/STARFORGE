@@ -1012,6 +1012,16 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "phone")
+            {
+                // attack_hand: a ringing phone is picked up; the handset in hand goes back on the hook; otherwise the dial
+                if (p.Handset == m) { Sim.HangUp(m); UI.Toast("Вы кладёте трубку."); return; }
+                if (m.Phone.Holder != null) { UI.Toast("Трубку держит " + Sim.VisibleName(m.Phone.Holder) + "."); return; }
+                string pr = Sim.PickUpPhone(p, m);
+                if (pr != null) { UI.Toast(pr); return; }
+                UI.OpenMachine(m);
+                return;
+            }
             if (m.Cls == "mailmat")
             {
                 ItemEntity mh = p.HeldItem;

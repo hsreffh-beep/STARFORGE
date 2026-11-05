@@ -57,6 +57,7 @@ namespace Starforge
                 case "chem_dispenser": DrawChemDispenser(m, b); break;
                 case "chem_master": DrawChemMaster(m, b); break;
                 case "grinder": DrawGrinder(m, b); break;
+                case "phone": DrawPhone(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;
                 case "air_alarm": DrawAtmos(m, b); break;

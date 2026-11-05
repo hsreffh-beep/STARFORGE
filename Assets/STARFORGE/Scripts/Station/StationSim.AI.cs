@@ -359,6 +359,9 @@ namespace Starforge
                 case ObjKind.Mail:
                     TickMailRunBot(c, o, dt);
                     return;
+                case ObjKind.Phone:
+                    TickPhoneBot(c, o, dt);
+                    return;
                 case ObjKind.Wait:
                     c.Velocity = Vector2.zero;
                     if (o.Timer > 0f) { o.Timer -= dt; if (o.Timer <= 0f) Finish(c); }

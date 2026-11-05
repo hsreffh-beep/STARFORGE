@@ -9,7 +9,7 @@ namespace Starforge
     public enum ObjKind
     {
         None, Work, Eat, Rest, Wander, Socialize, Listen, Task, Follow, Wait, GoTo, Flee, Respond, Arrest, Escort,
-        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag, Mining, Mail
+        Warn, IssueWarrant, Mischief, Recharge, SeekHealing, Date, Carry, Antag, Mining, Mail, Phone
     }
 
     public class Objective
@@ -179,6 +179,7 @@ namespace Starforge
         public CrewMember PullPerson;
         public ItemEntity PullItem;
         public Machine PullCloset;
+        public Machine Handset;              // the telephone whose handset is in this crew member's hand
         public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
         public Vector2 AimDir = Vector2.right;
         public Vector2 Drift;

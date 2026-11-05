@@ -6033,6 +6033,78 @@
    "source": "BlueMoon icons/obj/wallmounts.dmi"
   },
   {
+   "name": "anim_phone_rotary_phone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_rotary_phone_2_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 6.67,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_rotary_phone_2_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
    "name": "anim_work_autolathe_n",
    "frameWidth": 32,
    "frameHeight": 32,

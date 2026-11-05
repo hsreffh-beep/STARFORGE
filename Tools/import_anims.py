@@ -213,6 +213,27 @@ for dirn in sorted({m.get("dir", 2) for m in station["machines"] if m["cls"] == 
     save("anim_extcab_swing_%d" % dirn, [variants["closed"]] + swing + [variants["open"]], 0.0, "icons/obj/wallmounts.dmi")
     anims.append({"type": "/obj/structure/extinguisher_cabinet", "dir": dirn, "sprite": "anim_extcab_%d" % dirn, "kind": "extcab", "w": W, "h": H})
 
+# ------------------------------------------------------------ telephones (BM phone.dm update_icon: "<state>", "_ring", "_ear")
+# The phone is drawn whole by the overlay (the map sprite is skipped), so the handset can leave the hook.
+done = set()
+for o in station["objects"]:
+    t, dirn = o["type"], o.get("dir", 2)
+    if not t.startswith("/obj/structure/transmitter") or (t, dirn) in done:
+        continue
+    done.add((t, dirn))
+    path = icon_of(t)
+    icon = load_icon(path) if path else None
+    st = (db.var(t, "icon_state") or "").strip('"')
+    if not icon or st not in icon[3]:
+        continue
+    name = "anim_phone_%s_%d" % (safe(st), dirn)
+    if name not in {e["name"] for e in entries}:
+        for suffix in ("", "_ring", "_ear"):
+            fr, fps = frames_of(icon, st + suffix, dirn)
+            if fr:
+                save(name + suffix, fr, fps if len(fr) > 1 else 0.0, path)
+    anims.append({"type": t, "dir": dirn, "sprite": name, "kind": "phone", "w": icon[1], "h": icon[2]})
+
 # ------------------------------------------------------------ fabricators while working
 WORK = {"protolathe": ["protolathe_n"], "imprinter": ["circuit_imprinter_ani"], "autolathe": ["autolathe_n"], "mechfab": ["fab-active"]}
 done = set()

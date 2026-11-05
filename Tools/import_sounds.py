@@ -54,6 +54,17 @@ SOUNDS = {
     "step_plating1": "effects/footstep/plating1.ogg", "step_plating2": "effects/footstep/plating2.ogg", "step_plating3": "effects/footstep/plating3.ogg",
     "step_carpet1": "effects/footstep/carpet1.ogg", "step_carpet2": "effects/footstep/carpet2.ogg", "step_carpet3": "effects/footstep/carpet3.ogg",
     "hiss": "machines/hiss.ogg", "ratchet": "items/Ratchet.ogg", "ping": "machines/ping.ogg", "chime": "machines/chime.ogg", "buzzsigh": "machines/buzz-sigh.ogg", "blender": "machines/blender.ogg", "juicer": "machines/juicer.ogg", "liveagain": "voice/liveagain.ogg",
+    # telephones (modular_bluemoon/sound/machines/telephone)
+    "telephone_ring": "../modular_bluemoon/sound/machines/telephone/telephone_ring.ogg", "phone_dial": "../modular_bluemoon/sound/machines/telephone/dial.ogg",
+    "ring_outgoing": "../modular_bluemoon/sound/machines/telephone/ring_outgoing.ogg", "remote_pickup": "../modular_bluemoon/sound/machines/telephone/remote_pickup.ogg",
+    "remote_hangup": "../modular_bluemoon/sound/machines/telephone/remote_hangup.ogg", "callstation_unavailable": "../modular_bluemoon/sound/machines/telephone/callstation_unavailable.ogg",
+    "rtb_handset1": "../modular_bluemoon/sound/machines/telephone/rtb_handset_1.ogg", "rtb_handset2": "../modular_bluemoon/sound/machines/telephone/rtb_handset_2.ogg",
+    "rtb_handset3": "../modular_bluemoon/sound/machines/telephone/rtb_handset_3.ogg", "rtb_handset4": "../modular_bluemoon/sound/machines/telephone/rtb_handset_4.ogg",
+    "rtb_handset5": "../modular_bluemoon/sound/machines/telephone/rtb_handset_5.ogg",
+    "talk_phone1": "../modular_bluemoon/sound/machines/telephone/talk_phone1.ogg", "talk_phone2": "../modular_bluemoon/sound/machines/telephone/talk_phone2.ogg",
+    "talk_phone3": "../modular_bluemoon/sound/machines/telephone/talk_phone3.ogg", "talk_phone4": "../modular_bluemoon/sound/machines/telephone/talk_phone4.ogg",
+    "talk_phone5": "../modular_bluemoon/sound/machines/telephone/talk_phone5.ogg", "talk_phone6": "../modular_bluemoon/sound/machines/telephone/talk_phone6.ogg",
+    "talk_phone7": "../modular_bluemoon/sound/machines/telephone/talk_phone7.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
 }

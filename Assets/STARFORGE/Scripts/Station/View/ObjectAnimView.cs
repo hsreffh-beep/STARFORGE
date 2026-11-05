@@ -46,6 +46,16 @@ namespace Starforge
             return d;
         }
 
+        static Dictionary<string, List<AnimBinding>> cache;
+
+        /// <summary>The importer made the phone's states: the static map sprite is skipped and the overlay draws it.</summary>
+        public static bool HasPhoneArt(string type)
+        {
+            if (cache == null) cache = Load();
+            List<AnimBinding> l;
+            return cache.TryGetValue(type, out l) && l.Exists(b => b.kind == "phone");
+        }
+
         static AnimBinding Find(Dictionary<string, List<AnimBinding>> d, string type, int dir, string kind)
         {
             List<AnimBinding> l;
@@ -71,7 +81,7 @@ namespace Starforge
             foreach (Machine m in sim.Machines)
             {
                 if (m.ObjIndex >= 0) machineObjects.Add(m.ObjIndex);
-                string kind = m.Cls == "closet" ? "closet" : m.Cls == "ext_cabinet" ? "extcab" : null;
+                string kind = m.Cls == "closet" ? "closet" : m.Cls == "ext_cabinet" ? "extcab" : m.Cls == "phone" ? "phone" : null;
                 AnimBinding b = kind != null ? Find(d, m.Type, m.Info.dir, kind) : null;
                 if (b == null) b = Find(d, m.Type, m.Info.dir, "work") ?? Find(d, m.Type, m.Info.dir, "on") ?? Find(d, m.Type, m.Info.dir, "screen") ?? Find(d, m.Type, m.Info.dir, "idle");
                 if (b == null) continue;
@@ -175,6 +185,15 @@ namespace Starforge
                         }
                         string state = m.Opened ? (full ? "open" : "empty_open") : (full ? "closed" : "empty_closed");
                         ov.View.sprite = SpriteLibrary.Get("anim_extcab_" + state + "_" + baseName);
+                        break;
+                    }
+                    case "phone":
+                    {
+                        // BM update_icon: "_ear" while the handset is off the hook, "_ring" while a call comes in
+                        PhoneLine p = m.Phone;
+                        if (p.Holder != null) ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite + "_ear");
+                        else if (p.Inbound != null) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite + "_ring", t);
+                        else ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite);
                         break;
                     }
                     case "work":
