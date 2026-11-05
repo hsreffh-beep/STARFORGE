@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -73,6 +73,7 @@ namespace Starforge
             return Mathf.Max(pDanger, Mathf.Max(tDanger, g));
         }
 
+        float[] alarmTaskAt;
         readonly float[] alarmPartial = new float[7];
         readonly int[] alarmGasDanger = new int[7];
 
@@ -88,21 +89,30 @@ namespace Starforge
                 float p, t; int pd, td;
                 m.Danger = AlarmDanger(m, out p, out t, alarmPartial, alarmGasDanger, out pd, out td);
                 if (m.Danger > 0 && m.Area >= 0 && m.Area < now.Length) { now[m.Area] = true; if (!worst.ContainsKey(m.Area) || worst[m.Area].Danger < m.Danger) worst[m.Area] = m; }
+                // the breach that made an atmos tech cut the vents is sealed: back to filtering
+                if (m.AlarmCutForBreach && !AreaHasBreach(m.Area)) { m.AlarmCutForBreach = false; SetAlarmMode(m, AlarmScrubbing); }
                 // Cycle: once the room is siphoned below 5 % of an atmosphere, back to filtering (and the refill)
                 if (m.AlarmMode == AlarmReplacement && p < OneAtm * 0.05f) SetAlarmMode(m, AlarmScrubbing);
             }
+            if (alarmTaskAt == null || alarmTaskAt.Length != now.Length) alarmTaskAt = new float[now.Length];
             for (int a = 0; a < now.Length; a++)
             {
-                if (now[a] == AreaAtmosAlarm[a]) continue;
+                bool changed = now[a] != AreaAtmosAlarm[a];
                 AreaAtmosAlarm[a] = now[a];
                 if (!now[a]) continue;
+                // the atmos consoles keep showing the alert: while it lasts, the job is put up again every 30 s
+                if (!changed && Elapsed < alarmTaskAt[a]) continue;
+                alarmTaskAt[a] = Elapsed + 30f;
                 Machine m = worst[a];
                 StationArea ar = Map.File.areas[a];
                 int i = Map.Index(m.X, m.Y);
                 string what = Atmos.Fire[i] > 0f ? "пожар" : AlarmProblem(m);
-                Color col;
-                string ch = RadioSystem.ChannelOf("engineering", out col);
-                Radio.Post(new ChatMessage { Time = TimeText, Channel = ch, Color = col, Speaker = "Атмосферная сигнализация", Text = "Атмосферная тревога: " + ar.name + " — " + what + ".", System = true });
+                if (changed)
+                {
+                    Color col;
+                    string ch = RadioSystem.ChannelOf("engineering", out col);
+                    Radio.Post(new ChatMessage { Time = TimeText, Channel = ch, Color = col, Speaker = "Атмосферная сигнализация", Text = "Атмосферная тревога: " + ar.name + " — " + what + ".", System = true });
+                }
                 CreateTask(what == "пожар" ? TaskKind.Extinguish : TaskKind.FixAtmos, "atmos", m.Cell, null, what + " в " + ar.name, m.Danger >= 2 ? 3 : 2);
             }
         }
@@ -157,6 +167,21 @@ namespace Starforge
                     }
                 }
             }
+        }
+
+        public bool AreaHasBreach(int area)
+        {
+            foreach (int i in Breaches) if (Map.File.area[i] == area) return true;
+            return false;
+        }
+
+        /// <summary>What an atmos tech does at a decompressed area's alarm: the vents off, so the distribution loop is not
+        /// pumped out into space through the hole (players set the alarm to Off until the breach is sealed).</summary>
+        public void CutVentsForBreach(int area)
+        {
+            if (!AreaHasBreach(area)) return;
+            foreach (Machine m in machinesByClass("air_alarm"))
+                if (m.Area == area && !NoChecks(m) && m.AlarmMode != AlarmOff) { SetAlarmMode(m, AlarmOff); m.AlarmCutForBreach = true; }
         }
 
         public string UseAirAlarmMode(CrewMember c, Machine m, int mode)

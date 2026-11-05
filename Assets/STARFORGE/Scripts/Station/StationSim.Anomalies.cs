@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -204,15 +204,21 @@ namespace Starforge
                     break;
                 case "vortex":
                 {
-                    // grav(rand(0, 3), ...): a ring of tiles; 25 % of them lose their floor, loose things nearby are flung
+                    // grav(rand(0, 3), rand(2, 3), 50, 25): a ring of tiles, 25 % of them take ex_act at HEAVY or LIGHT force.
+                    // floor/ex_act: LIGHT only cracks the tile; HEAVY picks 1 / 2 / 3 (weights 100 / 75 / 100): 1 and 2 scrape
+                    // the tile down to space, 3 strips it to plating (80 %) or cracks it. Loose things nearby are flung.
                     int rr = RandInt(rng, 0, 3);
+                    bool heavy = RandInt(rng, 2, 3) == 2;
                     for (int t = -rr; t < rr; t++)
                         foreach (Int2 p in new[] { new Int2(a.Cell.x + t, a.Cell.y - rr), new Int2(a.Cell.x - t, a.Cell.y + rr), new Int2(a.Cell.x + rr, a.Cell.y + t), new Int2(a.Cell.x - rr, a.Cell.y - t) })
                         {
                             if (!Map.InBounds(p.x, p.y) || Map.IsSolid(p.x, p.y) || Map.DoorAt(p.x, p.y) != null) continue;
                             int j = Map.Index(p.x, p.y);
                             if (Atmos.IsSpace(j)) continue;
-                            if (Random01 < 0.25f) Breach(p, "вихревая аномалия");
+                            if (!heavy || Random01 >= 0.25f) continue;
+                            float pk = Random01 * 275f;
+                            if (pk < 175f) Breach(p, "вихревая аномалия");
+                            else if (Random01 < 0.8f) StripTile(p);
                         }
                     foreach (ItemEntity e in Items.ToArray())
                     {

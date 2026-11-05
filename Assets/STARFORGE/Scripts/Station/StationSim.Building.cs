@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -77,6 +77,18 @@ namespace Starforge
         }
 
         bool IsPlating(int i) { return System.Array.IndexOf(Map.File.plating, i) >= 0; }
+
+        /// <summary>An explosion strips the tile off a floor (floor/ex_act → ScrapeAway to plating).</summary>
+        public void StripTile(Int2 cell)
+        {
+            int i = Map.Index(cell.x, cell.y);
+            if (Map.File.turfKind[i] != StationFile.TurfFloor || IsPlating(i)) return;
+            if (platingSprite == -2) FindTurfSprites();
+            if (platingSprite >= 0) Map.File.turfSprite[i] = platingSprite;
+            SetPlating(i, true);
+            Map.RecomputeCell(cell.x, cell.y);
+            if (ObjectsChanged != null) ObjectsChanged(cell);
+        }
 
         void SetPlating(int i, bool on)
         {

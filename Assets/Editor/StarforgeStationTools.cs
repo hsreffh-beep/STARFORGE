@@ -375,6 +375,29 @@ public static class StarforgeStationTools
         string denied = sim.UseAirAlarmMode(noAccess, al, StationSim.AlarmOff);
         Check(panic && refill && back && al.AlarmMode == StationSim.AlarmScrubbing && denied.Contains("Доступ"), "air alarm modes drive the area's vents and scrubbers (Panic, Refill, Filtering); without atmos access: " + denied);
 
+        // decompression: an atmos tech switches the area's vents off while it is open to space, back on once sealed
+        Int2 brCell = new Int2(-1, -1);
+        for (int y = -3; y <= 3 && brCell.x < 0; y++)
+            for (int x = -3; x <= 3 && brCell.x < 0; x++)
+            {
+                int bx = al.X + x, by = al.Y + y;
+                if (!sim.Map.InBounds(bx, by) || sim.Map.IsSolid(bx, by) || sim.Map.DoorAt(bx, by) != null) continue;
+                int bi = sim.Map.Index(bx, by);
+                if (sim.Map.File.area[bi] == al.Area && !sim.Atmos.IsBlocked(bi) && !sim.Atmos.IsSpace(bi)) brCell = new Int2(bx, by);
+            }
+        bool cut = false, restored = false;
+        if (brCell.x >= 0)
+        {
+            sim.Breach(brCell, "тест");
+            sim.CutVentsForBreach(al.Area);
+            cut = al.AlarmMode == StationSim.AlarmOff && (av == null || !av.On);
+            sim.SealBreach(brCell);
+            for (int k = 0; k < 25; k++) sim.Tick(0.1f);
+            restored = al.AlarmMode == StationSim.AlarmScrubbing && (av == null || av.On);
+            foreach (StationTask brT in sim.Tasks) if (brT.Kind == TaskKind.SealBreach && brT.Cell == brCell) brT.Done = true;
+        }
+        Check(cut && restored, "a breach in " + sim.Map.File.areas[al.Area].name + ": the atmos tech turns the alarm Off (vents stop feeding space), sealed it goes back to Filtering [cell " + brCell.x + "," + brCell.y + " cut " + cut + " restored " + restored + " mode " + al.AlarmMode + " vent " + (av != null ? av.On.ToString() : "-") + " breach " + sim.AreaHasBreach(al.Area) + "]");
+
         // wall mounts: an APC, a fire alarm, a newscaster belong to the wall, a click on the floor under them is not theirs
         Machine apc = sim.MachinesOf("apc").Find(m => sim.WallMounted(m));
         Check(apc != null && sim.FloorMachineAt(apc.Cell) == null && sim.MachinesOf("fire_alarm").TrueForAll(m => !sim.WallMounted(m) || sim.FloorMachineAt(m.Cell) != m),
@@ -691,7 +714,7 @@ public static class StarforgeStationTools
 
         sim.CrewAiDisabled = true;
         foreach (Machine m in ph) sim.HangUp(m);   // bots may be on the line right now (they call each other every few minutes)
-        List<CrewMember> phCrew = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.Obj.Kind != ObjKind.Phone);
+        List<CrewMember> phCrew = sim.Crew.FindAll(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && !c.Cuffed && c.InMachine == null && c.Obj.Kind != ObjKind.Phone && c.Obj.Kind != ObjKind.Escort);
         CrewMember a = phCrew[0], b = phCrew[1], x = phCrew[2];
         sim.Teleport(a, FreeNear(sim, pa, a, 1, 2));
         sim.Teleport(b, FreeNear(sim, pb, b, 1, 2));
@@ -1266,10 +1289,12 @@ public static class StarforgeStationTools
         }
         // Species (BM /datum/species): modifiers and traits
         Check(CrewCatalog.Instance.Species.Count >= 15, "BM roundstart species: " + CrewCatalog.Instance.Species.Count);
-        CrewMember sp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        CrewMember sp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.InMachine == null && !c.Cuffed);
         if (sp != null)
         {
             string was = sp.Profile.species;
+            bool spAi = sim.CrewAiDisabled;
+            sim.CrewAiDisabled = true;   // the body is under test, not its errands
             sim.Rejuvenate(sp);
             sp.Profile.species = "ethereal";   // brutemod 1.25
             sim.Tick(0.1f);
@@ -1282,14 +1307,14 @@ public static class StarforgeStationTools
             for (int i = 0; i < sim.Map.Width * sim.Map.Height && vac < 0; i++) if (sim.Atmos.IsSpace(i) && sim.Map.File.turfKind[i] == StationFile.TurfSpace) vac = i;
             Vector2 keep = sp.Position;
             sp.Obj = new Objective();
-            sp.Position = new Vector2(vac % sim.Map.Width + 0.5f, vac / sim.Map.Width + 0.5f);
+            sim.Teleport(sp, new Vector2(vac % sim.Map.Width + 0.5f, vac / sim.Map.Width + 0.5f));
             Tick(sim, 5f);
             Check(sp.Oxy < 1f, "IPC in vacuum: NOBREATH, no suffocation (oxy " + sp.Oxy.ToString("0.0") + ")");
             sp.Profile.species = "human";
             sim.Rejuvenate(sp);
             Tick(sim, 3f);
-            Check(sp.Oxy > 3f, "a human in vacuum suffocates (oxy " + sp.Oxy.ToString("0.0") + ")");
-            sp.Position = keep;
+            Check(sp.Oxy > 3f, "a human in vacuum suffocates (oxy " + sp.Oxy.ToString("0.0") + ", at " + sp.Cell.x + "," + sp.Cell.y + " space " + sim.Atmos.IsSpace(sim.Map.Index(sp.Cell.x, sp.Cell.y)) + ")");
+            sim.Teleport(sp, keep);
             sim.Rejuvenate(sp);
             sp.Profile.species = "plasmaman";
             foreach (string slot in new[] { "head", "uniform" }) sp.Worn.Remove(slot);
@@ -1297,6 +1322,7 @@ public static class StarforgeStationTools
             Check(sp.Burn > 3f, "a plasmaman without the envirosuit catches fire in oxygen (burn " + sp.Burn.ToString("0.0") + ")");
             sp.Profile.species = was;
             sim.Rejuvenate(sp);
+            sim.CrewAiDisabled = spAi;
         }
         // Traitors (BM antagonists/traitor): objectives, uplink, bot behaviour
         Check(Antags.Steal.Length >= 15 && Antags.Uplink.Length >= 100, "BM traitor data: " + Antags.Steal.Length + " steal targets, " + Antags.Uplink.Length + " uplink items");

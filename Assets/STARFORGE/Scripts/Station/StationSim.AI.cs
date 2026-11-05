@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -492,6 +492,7 @@ namespace Starforge
                         t.Machine.Target = Mathf.Max(t.Machine.Target, 300f);
                         break;
                     }
+                    CutVentsForBreach(Map.File.area[Map.Index(t.Cell.x, t.Cell.y)]);
                     for (int dy = -4; dy <= 4; dy++)
                         for (int dx = -4; dx <= 4; dx++)
                         {

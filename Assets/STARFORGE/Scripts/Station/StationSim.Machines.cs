@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -61,6 +61,7 @@ namespace Starforge
         public Machine Link;                    // the turbine and its compressor
         public string HeaterSet, HeaterMode;    // space heater: auto / heat / cool; standby / heat / cool now
         public int AlarmMode, Danger;           // air alarm: BM mode, danger level 0–2 of its tile
+        public bool AlarmCutForBreach;          // switched off by an atmos tech because the area is open to space
         public bool ScrubSiphon, Widenet, ScrubAll, VentSiphon, VentChecks = true;   // scrubbers and vents as their air alarm set them
         public float AmeFuel = -1f, AmeStored, AmeStability = 100f;   // antimatter: the jar (-1: none), W per cycle, a section's stability
         public int AmeInject = 2, AmeCycleCount, AmeCores;             // units per injection, cycles to the next, cores linked
