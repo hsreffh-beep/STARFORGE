@@ -85,6 +85,8 @@ namespace Starforge
             InitThermo();
             InitTurbine();
             InitFireAlarms();
+            InitAirAlarms();
+            InitFlashers();
             InitResearch();
         }
 
@@ -277,6 +279,7 @@ namespace Starforge
             TickFixtures(dt);
             TickFireAlarms(dt);
             TickAnomalies(dt);
+            TickFlashers(dt);
             TickDisposals(dt);
             TickComms(dt);
             TickVacuum(dt);

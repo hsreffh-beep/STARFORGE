@@ -1263,6 +1263,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/flasher",
+   "dir": 2,
+   "sprite": "anim_idle_stationobjs_mflash1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/security/mining",
    "dir": 1,
    "sprite": "anim_screen_computer_mining_1",
@@ -2099,14 +2107,6 @@
    "dir": 4,
    "sprite": "anim_screen_computer_bounty_4",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/flasher",
-   "dir": 2,
-   "sprite": "anim_idle_stationobjs_mflash1_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },

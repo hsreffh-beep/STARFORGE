@@ -60,7 +60,7 @@ namespace Starforge
             }
             r.Door = Sim.Map.DoorAt(cx, cy);
             if (r.Door != null) r.Name = r.Door.Firelock ? "Пожарная дверь" : r.Door.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(r.Door.Info.name) ? "Шлюз" : r.Door.Info.name;
-            r.Machine = r.Door == null ? Sim.MachineAt(new Int2(cx, cy)) : null;
+            r.Machine = r.Door == null ? Sim.FloorMachineAt(new Int2(cx, cy)) : null;
             if (r.Machine != null) r.Name = r.Machine.Name;
             return r;
         }

@@ -40,6 +40,7 @@ namespace Starforge
         public string ink = "";       // pens: the colour they write in
         public string stampMark = ""; // rubber stamps: the mark they leave (on_paper_icon_state)
         public float slowdown;
+        public int flashProtect;    // BM flash_protect: sunglasses 1, welding masks 2
         public string verb = "";      // BM attack_verb, in Russian
         public int storage;           // slots of a storage item
         public int storageClass;      // largest w_class it takes

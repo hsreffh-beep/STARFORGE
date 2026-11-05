@@ -1149,6 +1149,20 @@ namespace Starforge
                 s.sprite = SpriteLibrary.Frame("fx_anomaly_" + an.Kind, Time.time);
                 s.transform.position = new Vector3(an.Cell.x + 0.5f, an.Cell.y + 0.5f, 0f);
             }
+            // air alarms: alarm_green / amber / red by the danger level (or the area's alert)
+            foreach (Machine m in sim.MachinesOf("air_alarm"))
+            {
+                if (Mathf.Abs(m.X - c.x) > rx || Mathf.Abs(m.Y - c.y) > ry || m.ObjIndex < 0 || map.Removed[m.ObjIndex] || m.Broken || !sim.EnvPowered(m.Area)) continue;
+                StationObject ao = map.File.objects[m.ObjIndex];
+                int ad = ao.dir == 1 || ao.dir == 4 || ao.dir == 8 ? ao.dir : 2;
+                int lvl = Mathf.Max(m.Danger, sim.AreaInAlarm(m.Area) ? 1 : 0);
+                if (n >= ventViews.Count) ventViews.Add(NewSprite(root, "Vent", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer s = ventViews[n++];
+                s.enabled = true;
+                s.sortingOrder = OrderObjects + 1;
+                s.sprite = SpriteLibrary.Frame("fx_firealarm_alarm_" + (lvl >= 2 ? "red" : lvl == 1 ? "amber" : "green") + "_" + ad, Time.time);
+                s.transform.position = new Vector3(ao.x + ao.px / 32f + 0.5f, ao.y + ao.py / 32f + 0.5f, 0f);
+            }
             // fire alarms: the security level light, and fire_detected blinking while the area is on alert
             string level = sim.Alert == AlertLevel.Red ? "red" : sim.Alert == AlertLevel.Blue ? "blue" : "green";
             foreach (Machine m in sim.MachinesOf("fire_alarm"))

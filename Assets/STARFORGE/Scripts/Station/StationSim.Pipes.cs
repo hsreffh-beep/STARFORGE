@@ -408,7 +408,18 @@ namespace Starforge
                     case "vent":
                     {
                         if (a == null || !EnvPowered(m.Area) || Atmos.IsBlocked(i)) break;
-                        if (IsSiphon(m))
+                        if (!IsSiphon(m) && m.VentSiphon)
+                        {
+                            // siphoning as its air alarm says (Draught, Siphon, Panic, Cycle): EXT_BOUND above the target, or
+                            // everything with the checks off; its 200 L of the tile a cycle, up to the pipe limit
+                            if (a.Pressure >= MaxPipePressure) break;
+                            float tp = Atmos.Pressure(i);
+                            float over = m.VentChecks ? tp - m.Target : tp;
+                            if (over <= 0f) break;
+                            float mol = Mathf.Min(Atmos.Moles(i) * (ComponentVolume / AtmosGrid.TileVolume), over * AtmosGrid.TileVolume / (AtmosGrid.R * Mathf.Max(2.7f, Atmos.Temp[i])));
+                            if (mol > 0.01f) { a.Add(TakeFromTile(i, mol, false)); m.Active = 0.5f; }
+                        }
+                        else if (IsSiphon(m))
                         {
                             // Siphoning vent (tank outlet): pulls the chamber's air into its 200 L, up to the pipe limit.
                             if (a.Pressure >= MaxPipePressure) break;
@@ -434,8 +445,18 @@ namespace Starforge
                         float ratio = ScrubberRate / AtmosGrid.TileVolume;
                         // the supermatter chamber's scrubbers siphon the whole mix into the hot loop (engine air alarm)
                         Machine smx = Supermatter;
-                        GasMix got = smx != null && m.Area == smx.Area ? TakeFromTile(i, Atmos.Moles(i) * ratio, false) : ScrubTile(i, ratio);
-                        if (got.Moles > 0.001f) { a.Add(got); m.Active = 0.5f; }
+                        bool siphon = m.ScrubSiphon || (smx != null && m.Area == smx.Area);
+                        // widenet: the tiles around it too (BM adjacent_turfs)
+                        foreach (Int2 dv in m.Widenet ? WideNet : Here)
+                        {
+                            int wx = m.X + dv.x, wy = m.Y + dv.y;
+                            if (!Map.InBounds(wx, wy)) continue;
+                            int wi = Map.Index(wx, wy);
+                            if (Atmos.IsBlocked(wi) || Atmos.IsSpace(wi)) continue;
+                            GasMix got = siphon ? TakeFromTile(wi, Atmos.Moles(wi) * ratio, false) : ScrubTile(wi, ratio);
+                            if (!siphon && m.ScrubAll) { float h2o = Atmos.H2O[wi] * ratio; Atmos.H2O[wi] -= h2o; got.H2O += h2o; }   // Contaminated: every dangerous gas
+                            if (got.Moles > 0.001f) { a.Add(got); m.Active = 0.5f; }
+                        }
                         break;
                     }
                     case "pump":
@@ -492,6 +513,12 @@ namespace Starforge
                         PutToTile(i, a.TakeRatio(ComponentShare(a) * InjectorRate / ComponentVolume));
                         m.Active = 0.5f;
                         break;
+                    case "pscrubber":
+                        PortableScrubberCycle(m);
+                        break;
+                    case "ppump":
+                        PortablePumpCycle(m);
+                        break;
                     case "relief":
                     {
                         // BM relief_valve: opens at open_pressure, closes below close_pressure; open, its 200 L share with the tile
@@ -515,7 +542,7 @@ namespace Starforge
                     case "connector":
                     {
                         // A canister on a port is part of the pipeline.
-                        Machine can = MachineAtClass(m.Cell, "canister");
+                        Machine can = MachineAtClass(m.Cell, "canister") ?? MachineAtClass(m.Cell, "pscrubber") ?? MachineAtClass(m.Cell, "ppump");
                         if (a == null || can == null || can.Gas == null) break;
                         GasMix.Equalize(a, can.Gas);
                         break;
@@ -564,6 +591,9 @@ namespace Starforge
                 if (!space) { Atmos.Temp[i] += heat / target; Atmos.Activate(i); }
             }
         }
+
+        static readonly Int2[] Here = { new Int2(0, 0) };
+        static readonly Int2[] WideNet = { new Int2(0, 0), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) };
 
         Machine MachineAtClass(Int2 cell, string cls)
         {

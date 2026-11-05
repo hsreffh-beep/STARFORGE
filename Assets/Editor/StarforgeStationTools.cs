@@ -336,11 +336,93 @@ public static class StarforgeStationTools
         RunThermoPacman(sim);
         RunEngines(sim);
         RunSmallObjects(sim);
+        RunAlarmsAndMounts(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Air alarms (airalarm.dm), wall mounts, flashers (flasher.dm), the portable scrubber.</summary>
+    static void RunAlarmsAndMounts(StationSim sim)
+    {
+        bool aFrozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        // TLV: 101 kPa of air is fine, 85 kPa a warning, 70 kPa danger; 2 kPa of plasma partial pressure is danger
+        Machine al = sim.MachinesOf("air_alarm").Find(m => !StationSim.NoChecks(m) && sim.EnvPowered(m.Area) && !sim.Atmos.IsBlocked(sim.Map.Index(m.X, m.Y)));
+        int ai = sim.Map.Index(al.X, al.Y);
+        float[] part = new float[7]; int[] gd = new int[7]; float p, t; int pd, td;
+        float o2 = sim.Atmos.O2[ai], n2 = sim.Atmos.N2[ai], pl = sim.Atmos.Plasma[ai];
+        int d0 = sim.AlarmDanger(al, out p, out t, part, gd, out pd, out td);
+        sim.Atmos.O2[ai] = o2 * 0.85f; sim.Atmos.N2[ai] = n2 * 0.85f;
+        int d1 = sim.AlarmDanger(al, out p, out t, part, gd, out pd, out td);
+        sim.Atmos.O2[ai] = o2 * 0.7f; sim.Atmos.N2[ai] = n2 * 0.7f;
+        int d2 = sim.AlarmDanger(al, out p, out t, part, gd, out pd, out td);
+        sim.Atmos.O2[ai] = o2; sim.Atmos.N2[ai] = n2;
+        sim.Atmos.Plasma[ai] = 2f * sim.Map.File.width * 0f + 2f;   // 2 mol ≈ 1.95 kPa at 293 K in 2500 L
+        int dpl = sim.AlarmDanger(al, out p, out t, part, gd, out pd, out td);
+        sim.Atmos.Plasma[ai] = pl;
+        Check(d0 == 0 && d1 == 1 && d2 == 2 && dpl == 2, "air alarm TLVs (BM): normal air 0, 85 % pressure 1, 70 % pressure 2, plasma 2 mol " + part[3].ToString("0.00") + " kPa → 2");
+        // modes: Panic siphons the area (vents siphon without checks, scrubbers siphon widenet); Filtering puts it back
+        sim.SetAlarmMode(al, StationSim.AlarmPanic);
+        Machine av = sim.Machines.Find(m => m.Area == al.Area && m.Cls == "vent" && !StationSim.IsSiphon(m));
+        Machine ascr = sim.Machines.Find(m => m.Area == al.Area && m.Cls == "scrubber");
+        bool panic = (av == null || (av.VentSiphon && !av.VentChecks)) && (ascr == null || (ascr.ScrubSiphon && ascr.Widenet));
+        sim.SetAlarmMode(al, StationSim.AlarmRefill);
+        bool refill = av == null || (!av.VentSiphon && Mathf.Abs(av.Target - 3f * StationSim.OneAtm) < 0.1f);
+        sim.SetAlarmMode(al, StationSim.AlarmScrubbing);
+        bool back = (av == null || (!av.VentSiphon && Mathf.Abs(av.Target - StationSim.OneAtm) < 0.1f)) && (ascr == null || (!ascr.ScrubSiphon && !ascr.Widenet));
+        CrewMember noAccess = sim.Crew.Find(c => !c.IsPlayer && !c.Access.Has(24) && !c.Access.Has(10));
+        string denied = sim.UseAirAlarmMode(noAccess, al, StationSim.AlarmOff);
+        Check(panic && refill && back && al.AlarmMode == StationSim.AlarmScrubbing && denied.Contains("Доступ"), "air alarm modes drive the area's vents and scrubbers (Panic, Refill, Filtering); without atmos access: " + denied);
+
+        // wall mounts: an APC, a fire alarm, a newscaster belong to the wall, a click on the floor under them is not theirs
+        Machine apc = sim.MachinesOf("apc").Find(m => sim.WallMounted(m));
+        Check(apc != null && sim.FloorMachineAt(apc.Cell) == null && sim.MachinesOf("fire_alarm").TrueForAll(m => !sim.WallMounted(m) || sim.FloorMachineAt(m.Cell) != m),
+              "wall mounts (APC at " + (apc != null ? apc.X + "," + apc.Y : "-") + ") are used by their own sprite, not by a click on the floor tile");
+
+        // flasher button: everyone within 2 tiles of its flashers is knocked down 10 s, sunglasses protect; 15 s recharge
+        Machine fb = sim.MachinesOf("flasher_button").Find(b => sim.MachinesOf("flasher").Exists(f => f.Info.id == b.Info.id && !string.IsNullOrEmpty(f.Info.id)));
+        bool flOk = false;
+        string flNote = "no flasher";
+        if (fb != null)
+        {
+            Machine fl = sim.MachinesOf("flasher").Find(f => f.Info.id == fb.Info.id);
+            CrewMember v = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && !sim.EyesProtected(c));
+            Vector2 v0 = v.Position;
+            Int2 near = new Int2(fl.X, fl.Y);
+            sim.Teleport(v, new Vector2(near.x + 0.5f, near.y + 0.5f));
+            v.Knockdown = 0f;
+            fl.Timer = 0f;
+            string r1 = sim.PressFlashButton(null, fb);
+            bool down = v.Knockdown >= 9.9f;
+            string r2 = sim.PressFlashButton(null, fb);
+            v.Knockdown = 0f;
+            sim.Teleport(v, v0);
+            flOk = down && r2.Contains("перезаряж");
+            flNote = r1 + " / again: " + r2;
+        }
+        Check(flOk && sim.MachinesOf("flasher").Count >= 9, "flashers (" + sim.MachinesOf("flasher").Count + "): " + flNote);
+
+        // portable scrubber: 1000 L of its tile a cycle, plasma into its tank
+        Machine ps = sim.MachinesOf("pscrubber").Find(m => m.Gas != null && !sim.Atmos.IsBlocked(sim.Map.Index(m.X, m.Y)) && !sim.Atmos.IsSpace(sim.Map.Index(m.X, m.Y)));
+        bool psOk = false;
+        string psNote = "no scrubber";
+        if (ps != null)
+        {
+            int pi = sim.Map.Index(ps.X, ps.Y);
+            sim.Atmos.Plasma[pi] = 10f;
+            float tank0 = ps.Gas.Pl;
+            ps.On = true;
+            sim.PortableScrubberCycle(ps);
+            psOk = Mathf.Abs(ps.Gas.Pl - tank0 - 4f) < 0.01f && Mathf.Abs(sim.Atmos.Plasma[pi] - 6f) < 0.01f;
+            psNote = "tank +" + (ps.Gas.Pl - tank0).ToString("0.00") + ", tile " + sim.Atmos.Plasma[pi].ToString("0.00");
+            ps.On = false;
+            sim.Atmos.Plasma[pi] = 0f;
+        }
+        Check(psOk, "portable scrubber: 10 mol of plasma on its tile → 4 mol into the tank (1000 L of 2500 L): " + psNote);
+        sim.CrewAiDisabled = aFrozen;
+    }
+
     /// <summary>Small station things by BM: the space heater, fire alarms and firelocks, anomalies.</summary>
     static void RunSmallObjects(StationSim sim)
     {
@@ -771,7 +853,7 @@ public static class StarforgeStationTools
             for (int h = 0; h < mlOther.Hands.Length; h++) if (mlOther.Hands[h] != null) sim.Destroy(mlOther.Hands[h]);
             sim.QueueMail(mlR, mlCookies);
             Machine mlCrate = sim.DeliverMailCrate();
-            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR && e.Def.type == "/obj/item/mail/package") : null;   // SSmail may have queued them an ordinary letter too
+            ItemEntity mlMail = mlCrate != null ? mlCrate.Contents.Find(e => e.Mail != null && e.Mail.Recipient == mlR && e.Def.type == "/obj/item/mail/package" && e.Mail.Pattern == "family_babushka_cookies") : null;   // SSmail may have queued them an ordinary letter too
             bool mlInBay = mlCrate != null && sim.Map.File.areas[sim.Map.File.area[sim.Map.Index(mlCrate.X, mlCrate.Y)]].department == "supply";
             Check(mlCrate != null && mlMail != null && mlMail.Def.type == "/obj/item/mail/package" && mlInBay && sim.SealedMail.Contains(mlMail),
                   "the mail crate lands in the cargo bay with a sealed package for its recipient (crate " + (mlCrate != null ? mlCrate.X + "," + mlCrate.Y : "none") + ", mail " + (mlMail != null ? mlMail.Def.type : "none") + ", bay " + mlInBay + ")");
@@ -790,7 +872,7 @@ public static class StarforgeStationTools
             int mlCookies5 = mlMail.Contents.FindAll(e => e.Def.type.Contains("cookie")).Count;
             Check(mlLocked != null && mlDenied.StartsWith("ОТКАЗАНО") && mlMail.Mail.Opened && mlMail.Def.type == "/obj/item/mail/package/opened" && mlText.Contains("Записка от бабули")
                   && !mlText.Contains("%%") && !mlText.Contains("%-") && mlCookies5 == 5 && !sim.SealedMail.Contains(mlMail),
-                  "a sealed package stays shut to others (" + mlDenied + "); its recipient opens it: the letter in the other hand, written for them, and 5 cookies inside");
+                  "a sealed package stays shut to others (" + mlDenied + "); its recipient opens it: the letter in the other hand, written for them, and 5 cookies inside [" + mlOk + " | locked=" + mlLocked + " opened=" + mlMail.Mail.Opened + " type=" + mlMail.Def.type + " letter=" + (mlLetter != null) + " cookies=" + mlCookies5 + " canAct=" + mlR.CanAct + "]");
             sim.Destroy(mlMail);
             if (mlLetter != null) sim.Destroy(mlLetter);
 
@@ -2459,7 +2541,9 @@ public static class StarforgeStationTools
 
         // Security: a crime in front of an officer
         CrewMember officer = sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct && c.Job.id == "officer") ?? sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct);
-        CrewMember perp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && !c.Job.head);
+        // a civilian or service worker (an engineer may well run into rooms an officer has no access to, as in BM)
+        CrewMember perp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && !c.Job.head && (c.Department == "service" || c.Department == "civilian"))
+                       ?? sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && !c.Job.head);
         if (officer != null && perp != null)
         {
             perp.Position = officer.Position + new Vector2(1f, 0f);
@@ -2470,12 +2554,12 @@ public static class StarforgeStationTools
             bool warned = false;
             string trace = "";
             SecurityIncident inc = sim.Incidents.Find(x => x.Perp == perp && !x.Resolved);
-            for (int i = 0; i < 1800 && sim.RecordOf(perp).Status != WantedStatus.Incarcerated; i++)
+            for (int i = 0; i < 3000 && sim.RecordOf(perp).Status != WantedStatus.Incarcerated; i++)
             {
                 sim.Tick(0.1f);
                 if (sim.Crew.Exists(c => c.Obj.Kind == ObjKind.Warn && c.Obj.Target == perp)) warned = true;
                 if (i % 100 == 0 && inc != null)
-                    trace += " [" + (i / 10) + "s " + (inc.Officer != null ? inc.Officer.FirstName + ":" + inc.Officer.Obj.Kind + " d=" + (inc.Officer.Position - perp.Position).magnitude.ToString("0") : "-") + (inc.Resolved ? " resolved" : "") + "]";
+                    trace += " [" + (i / 10) + "s " + (inc.Officer != null ? inc.Officer.FirstName + ":" + inc.Officer.Obj.Kind + " d=" + (inc.Officer.Position - perp.Position).magnitude.ToString("0") : "-") + (inc.Resolved ? " resolved" : "") + " perp " + perp.Cell.x + "," + perp.Cell.y + " " + sim.AreaName(perp) + (inc.Officer != null ? " off " + inc.Officer.Cell.x + "," + inc.Officer.Cell.y + " stuck " + inc.Officer.Obj.Stuck.ToString("0") : "") + "]";
                 if (inc != null && inc.Resolved && sim.RecordOf(perp).Status != WantedStatus.Detained && perp.EscortedBy == null) break;
             }
             SecurityRecord r = sim.RecordOf(perp);

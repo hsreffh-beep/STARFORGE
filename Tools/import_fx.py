@@ -127,7 +127,7 @@ for path, pairs in (("icons/effects/effects.dmi", (("flux", "flux"), ("pyroclast
 im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/monitors.dmi"))
 im = im.convert("RGBA")
 by = {s["name"]: s for s in states}
-for st in ("fire_detected", "overlay_green", "overlay_blue", "overlay_red"):
+for st in ("fire_detected", "overlay_green", "overlay_blue", "overlay_red", "alarm_green", "alarm_amber", "alarm_red"):
     if st not in by:
         continue
     for di, dm in enumerate([2, 1, 4, 8]):

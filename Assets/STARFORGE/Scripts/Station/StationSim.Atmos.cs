@@ -108,8 +108,10 @@ namespace Starforge
             if (alarmScan >= 2f) { alarmScan = 0f; ScanAlarms(); }
         }
 
-        /// <summary>Air alarms: an area with low pressure, plasma or fire reports to engineering and creates a task.</summary>
-        void ScanAlarms()
+        /// <summary>Air alarms (StationSim.AirAlarms.cs, BM airalarm.dm).</summary>
+        void ScanAlarms() { AirAlarmsCycle(); }
+
+        void ScanAlarmsOld()
         {
             Dictionary<int, string> problems = new Dictionary<int, string>();
             Dictionary<int, int> where = new Dictionary<int, int>();
@@ -148,7 +150,7 @@ namespace Starforge
             foreach (int k in keys) if (!problems.ContainsKey(k)) areaAlarm[k] -= 2f;
         }
 
-        public bool AreaInAlarm(int area) { float t; return areaAlarm.TryGetValue(area, out t) && t > 0f; }
+        public bool AreaInAlarm(int area) { return AreaAtmosAlarm != null && area >= 0 && area < AreaAtmosAlarm.Length && AreaAtmosAlarm[area]; }
 
         /// <summary>Hull breach: a wall or floor tile opens to space.</summary>
         public void Breach(Int2 cell, string cause)

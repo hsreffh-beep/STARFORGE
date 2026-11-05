@@ -51,6 +51,18 @@ namespace Starforge
         public static bool Breakable(StationObject o) { return o.kind == "window" || o.kind == "grille" || o.kind == "table" || IsBarricade(o); }
 
         /// <summary>Objects a person can point at on a tile, top first (decals last).</summary>
+        /// <summary>A wall mount (APC, newscaster, fire or air alarm, switch, sign...): BM keeps it on the floor tile and
+        /// draws it shifted onto the wall, so it is used by its own sprite, never by a click on the floor.</summary>
+        public bool WallMounted(StationObject o) { return o != null && (Mathf.Abs(o.px) >= 8f || Mathf.Abs(o.py) >= 8f); }
+        public bool WallMounted(Machine m) { return m != null && m.ObjIndex >= 0 && m.ObjIndex < Map.File.objects.Length && WallMounted(Map.File.objects[m.ObjIndex]); }
+
+        /// <summary>The machine standing on a tile that a click on the floor of that tile may use (no wall mounts).</summary>
+        public Machine FloorMachineAt(Int2 cell)
+        {
+            Machine m = MachineAt(cell);
+            return m != null && !WallMounted(m) ? m : null;
+        }
+
         public List<int> TouchableObjects(Int2 cell)
         {
             List<int> l = new List<int>();
@@ -60,6 +72,7 @@ namespace Starforge
                 StationObject o = Map.File.objects[k];
                 if (o.kind == "closet" || o.kind == "machine" || o.kind == "computer") continue;   // listed as machines
                 if (o.kind == "decal" || o.kind == "lattice") continue;                            // floor markings are not things
+                if (WallMounted(o)) continue;                                                       // on the wall: by its sprite only
                 l.Add(k);
             }
             l.Sort((a, b) =>

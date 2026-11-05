@@ -501,6 +501,8 @@ MACHINES = [
     ("teleporter", "/obj/machinery/teleport"), ("gravity", "/obj/machinery/gravity_generator"), ("light_switch", "/obj/machinery/light_switch"),
     ("closet", "/obj/structure/closet"), ("rack", "/obj/structure/rack"),
     ("suit_storage", "/obj/machinery/suit_storage_unit"), ("door_button", "/obj/machinery/button/door"), ("brig_timer", "/obj/machinery/door_timer"),
+    ("flasher_button", "/obj/machinery/button/flasher"), ("flasher", "/obj/machinery/flasher"),
+    ("pscrubber", "/obj/machinery/portable_atmospherics/scrubber"), ("ppump", "/obj/machinery/portable_atmospherics/pump"),
 ]
 
 

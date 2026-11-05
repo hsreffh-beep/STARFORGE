@@ -551,7 +551,7 @@ for t in types:
                   "throwforce": int(num(t, "throwforce", 0)),
                   "sharp": bool(re.search(r'SHARP_EDGED|SHARP_POINTY|IS_SHARP', db.var(t, "sharpness") or "")) and "NONE" not in (db.var(t, "sharpness") or ""),
                   "armor": armor_of(t) if kind == "clothing" else [0, 0, 0],
-                  "slowdown": float(num(t, "slowdown", 0) or 0),
+                  "slowdown": float(num(t, "slowdown", 0) or 0), "flashProtect": int(num(t, "flash_protect", 0) or 0),
                   "verb": verb_of(t),
                   "storage": storage_size(t)[0], "storageClass": storage_size(t)[1],
                   "contents": storage_contents(t) if t.startswith("/obj/item/storage") else [],

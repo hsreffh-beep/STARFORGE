@@ -436,7 +436,8 @@ namespace Starforge
                     Vector2 w = game.MouseWorld();
                     Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
                     ItemEntity it = Sim.NearestFloorItem(w, 0.6f, null);
-                    Machine m = Sim.MachineAt(cell);
+                    StationGame.PickResult hp = game.Pick(w);
+                    Machine m = hp.Machine ?? (hp.Object < 0 && hp.Door == null ? Sim.FloorMachineAt(cell) : null);
                     StationTask task = Sim.Tasks.Find(x => !x.Done && x.Cell == cell);
                     if (it != null) t = "<b>" + it.Def.name + "</b>" + UITheme.Colored("\nЛКМ — поднять", UITheme.Dim);
                     else if (m != null && m.Cls != "camera" && m.Cls != "vent" && m.Cls != "scrubber")

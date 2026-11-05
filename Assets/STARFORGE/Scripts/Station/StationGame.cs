@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -551,7 +551,7 @@ namespace Starforge
             List<ItemEntity> items = new List<ItemEntity>();
             if (pick.Item != null) items.Add(pick.Item);
             // a wall-mounted button or APC registered on a door's tile must not take the click meant for the door
-            Machine mach = pick.Machine ?? (pick.Object < 0 && pick.Door == null ? Sim.MachineAt(cell) : null);
+            Machine mach = pick.Machine ?? (pick.Object < 0 && pick.Door == null ? Sim.FloorMachineAt(cell) : null);
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
             if (p.BodySprite == "mech_ripley")
             {
@@ -841,7 +841,7 @@ namespace Starforge
             List<ItemEntity> items = ItemsUnder(w);
             PickResult pk = Pick(w);
             DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
-            Machine m = pk.Machine ?? (pk.Object < 0 && d == null ? Sim.MachineAt(cell) : null);
+            Machine m = pk.Machine ?? (pk.Object < 0 && d == null ? Sim.FloorMachineAt(cell) : null);
             List<int> objs = Sim.TouchableObjects(cell);
             if (who != null) text = Sim.Examine(who);
             else if (items.Count > 0) text = Sim.DescribeItem(items[0]);
@@ -1024,6 +1024,15 @@ namespace Starforge
             if (m.Cls == "ame_shield") { UI.Toast(m.AmeCore ? "Ядро реактора: стабильность " + Mathf.RoundToInt(m.AmeStability) + "%." : m.AmeControl != null ? "Секция щита реактора." : "Секция не подключена к блоку управления."); return; }
             if (m.Cls == "turbine_computer" || m.Cls == "compressor" || m.Cls == "turbine") { UI.OpenMachine(m); return; }
             if (m.Cls == "fire_alarm") { UI.Toast(Sim.UseFireAlarm(p, m)); return; }
+            if (m.Cls == "flasher_button") { UI.Toast(Sim.PressFlashButton(p, m)); return; }
+            if (m.Cls == "flasher")
+            {
+                bool portable = StationSim.IsPortableFlasher(m);
+                if (portable && p.HeldItem != null && p.HeldItem.Def.type.Contains("/wrench")) { UI.Toast(Sim.WrenchFlasher(m)); return; }
+                UI.Toast(portable ? (m.On ? "Переносная вспышка закреплена: срабатывает на бегущих рядом." : "Переносная вспышка не закреплена — закрепите гаечным ключом.") : "Настенная вспышка: включается кнопкой.");
+                return;
+            }
+            if (m.Cls == "pscrubber" || m.Cls == "ppump") { UI.OpenMachine(m); return; }
             if (m.Cls == "collector")
             {
                 if (p.HeldItem != null && p.HeldItem.Def.type.StartsWith("/obj/item/tank/internals/plasma")) { UI.Toast(Sim.LoadCollector(p, m, p.HeldItem)); return; }

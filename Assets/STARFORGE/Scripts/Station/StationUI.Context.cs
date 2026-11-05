@@ -83,7 +83,9 @@ namespace Starforge
                     l.Add(e);
                 }
 
-            Machine m = sim.MachineAt(cell);
+            // the machine under the cursor (a wall mount only by its own sprite), else the one standing on the tile
+            StationGame.PickResult cpk = game.Pick(game.MouseWorld());
+            Machine m = cpk.Machine ?? (cpk.Object < 0 && cpk.Door == null ? sim.FloorMachineAt(cell) : null);
             if (m != null)
             {
                 Machine mm = m;
