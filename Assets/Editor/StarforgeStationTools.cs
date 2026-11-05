@@ -421,6 +421,29 @@ public static class StarforgeStationTools
             sim.Alert = a0; sim.KeycardSecuredLevel = AlertLevel.Green;
         }
         Check(kOk, "keycard authentication: " + kNote);
+
+        // reach (BM Adjacent): an item behind a wall is out of reach however close; on the next open tile it is not
+        CrewMember rc = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct && c.InMachine == null && !c.Cuffed);
+        Int2 wall = new Int2(-1, -1);
+        for (int y = 2; y < sim.Map.Height - 2 && wall.x < 0; y++)
+            for (int x = 2; x < sim.Map.Width - 2; x++)
+                if (sim.Map.File.turfKind[sim.Map.Index(x, y)] == StationFile.TurfWall && sim.Map.Passable(x - 1, y, null) && sim.Map.Passable(x + 1, y, null)
+                    && sim.Map.DoorAt(x - 1, y) == null && sim.Map.DoorAt(x + 1, y) == null && !sim.Atmos.IsSpace(sim.Map.Index(x - 1, y))) { wall = new Int2(x, y); break; }
+        bool reachOk = false;
+        string reachNote = "no wall";
+        if (rc != null && wall.x > 0)
+        {
+            for (int h = 0; h < rc.Hands.Length; h++) if (rc.Hands[h] != null) sim.Destroy(rc.Hands[h]);
+            sim.Teleport(rc, new Vector2(wall.x - 0.05f, wall.y + 0.5f));   // pressed against the wall
+            ItemEntity behind = sim.SpawnItem("/obj/item/wrench", new Vector2(wall.x + 1.1f, wall.y + 0.5f));
+            bool through = sim.PickUpActive(rc, behind) == null;
+            ItemEntity near = sim.SpawnItem("/obj/item/screwdriver", new Vector2(wall.x - 1.5f, wall.y + 1.5f));
+            bool beside = sim.Map.Passable(wall.x - 1, wall.y + 1, null) ? sim.PickUpActive(rc, near) == null : true;
+            reachOk = !through && beside;
+            reachNote = "wall at " + wall.x + "," + wall.y + ": through it " + through + ", next tile " + beside;
+            sim.Destroy(behind); sim.Destroy(near);
+        }
+        Check(reachOk, "reach: nothing is taken through a wall (" + reachNote + ")");
         sim.CrewAiDisabled = kFrozen;
     }
 

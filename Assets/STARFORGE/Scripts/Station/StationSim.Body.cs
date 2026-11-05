@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -366,7 +366,7 @@ namespace Starforge
         {
             if (!HandsFree(c)) return "Вы не можете тащить.";
             Vector2 at = person != null ? person.Position : item != null ? item.Pos : closet != null ? closet.Center : c.Position;
-            if ((at - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (!Adjacent(c, at)) return "Слишком далеко.";
             bool same = (person != null && c.PullPerson == person) || (item != null && c.PullItem == item) || (closet != null && c.PullCloset == closet);
             StopPull(c);
             if (same) return "Вы отпускаете.";

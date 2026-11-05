@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -150,7 +150,7 @@ namespace Starforge
 
         public bool PickUp(CrewMember c, ItemEntity e)
         {
-            if (e == null || e.Holder != null || (e.Pos - c.Position).magnitude > 1.6f || !c.CanAct) return false;
+            if (e == null || e.Holder != null || !Adjacent(c, e.Pos) || !c.CanAct) return false;
             if (c.Hands[0] != null && c.Hands[1] != null && c.Backpack.Count >= 12) return false;
             Give(c, e);
             if (!string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin) && !EntitledTo(c, e.Origin))

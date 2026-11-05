@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -104,7 +104,7 @@ namespace Starforge
             ItemEntity e = c.HeldItem;
             if (e == null) return "В руке ничего нет.";
             if (to == null || to == c) return "Некому передать: встаньте рядом или наведите курсор на человека.";
-            if ((to.Position - c.Position).magnitude > 1.7f) return "Слишком далеко.";
+            if ((to.Position - c.Position).magnitude > 1.7f || !Adjacent(c, to.Position)) return "Слишком далеко.";
             if (to.Dead || !to.CanAct) return to.FirstName + " не может взять.";
             if (to.Hands[0] != null && to.Hands[1] != null) return "У " + to.FirstName + " заняты руки.";
             if (!to.IsPlayer && to.OpinionOf(c) < -30f) { Say(to, "Не надо мне ничего от тебя."); return null; }

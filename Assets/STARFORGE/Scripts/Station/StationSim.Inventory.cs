@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -97,11 +97,46 @@ namespace Starforge
         }
 
         /// <summary>BM Adjacent(): on your tile or one of the eight around it, not through a window or wall edge (or within 1.6 for loose positions).</summary>
-        public bool Adjacent(CrewMember c, Vector2 pos)
+        /// <summary>BM turf/Adjacent: your own tile or a neighbouring one that is not a wall; a diagonal one only when
+        /// one of the two tiles beside the corner is open; never through a window's edge.</summary>
+        public bool Adjacent(CrewMember c, Vector2 pos) { return AdjacentCells(c.Cell, Cell(pos)); }
+
+        public bool AdjacentCells(Int2 a, Int2 b) { return AdjacentCells(a, b, false); }
+
+        /// <summary>targetSolid: the tile itself may be a wall (hitting or working on it), only the way to it must be open.</summary>
+        public bool AdjacentCells(Int2 a, Int2 b, bool targetSolid)
         {
-            Int2 a = c.Cell, b = Cell(pos);
-            if (Mathf.Abs(a.x - b.x) <= 1 && Mathf.Abs(a.y - b.y) <= 1 && (a == b || !Map.EdgeBlocked(a.x, a.y, b.x, b.y))) return true;
-            return (pos - c.Position).magnitude <= 1.6f;
+            if (a == b) return true;
+            int dx = b.x - a.x, dy = b.y - a.y;
+            if (Mathf.Abs(dx) > 1 || Mathf.Abs(dy) > 1) return false;
+            if (!targetSolid && Blocks(b)) return false;
+            if (dx != 0 && dy != 0)
+            {
+                bool viaX = !Blocks(new Int2(a.x + dx, a.y)) && !Map.EdgeBlocked(a.x, a.y, a.x + dx, a.y) && !Map.EdgeBlocked(a.x + dx, a.y, b.x, b.y);
+                bool viaY = !Blocks(new Int2(a.x, a.y + dy)) && !Map.EdgeBlocked(a.x, a.y, a.x, a.y + dy) && !Map.EdgeBlocked(a.x, a.y + dy, b.x, b.y);
+                return viaX || viaY;
+            }
+            return !Map.EdgeBlocked(a.x, a.y, b.x, b.y);
+        }
+
+        /// <summary>A wall, a full window or a shut door between you and what is on that tile (tables and racks hold things, they do not hide them).</summary>
+        bool Blocks(Int2 t)
+        {
+            if (!Map.InBounds(t.x, t.y)) return true;
+            if (Map.File.turfKind[Map.Index(t.x, t.y)] != StationFile.TurfFloor && !Map.Lattice.Contains(Map.Index(t.x, t.y)) && Map.IsSolid(t.x, t.y)) return true;
+            DoorState d = Map.DoorAt(t.x, t.y);
+            if (d != null && !d.Open) return true;
+            if (Map.IsSolid(t.x, t.y) && !Map.IsTable(t.x, t.y))
+            {
+                // a dense object: a wall-like one (full window, grille) blocks; a dense machine or closet does not hide what sits on it
+                foreach (int k in Map.ObjectsAt(t.x, t.y))
+                {
+                    if (Map.Removed[k]) continue;
+                    StationObject o = Map.File.objects[k];
+                    if (o.dense && (o.kind == "window" || o.kind == "grille" || o.kind == "wall")) return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>The player picks up only into the active hand; a busy hand does not pass the item to the other one.</summary>
@@ -154,7 +189,7 @@ namespace Starforge
         {
             Int2 cell = Cell(at);
             ItemEntity e = c.HeldItem;
-            if (e == null || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            if (e == null || !HandsFree(c) || !AdjacentCells(c.Cell, cell)) return false;
             Unhold(c, e);
             e.Pos = new Vector2(Mathf.Clamp(at.x, cell.x + 0.2f, cell.x + 0.8f), Mathf.Clamp(at.y, cell.y + 0.2f, cell.y + 0.85f));
             AddToCell(e);
@@ -165,7 +200,7 @@ namespace Starforge
         public bool PlaceAt(CrewMember c, Int2 cell)
         {
             ItemEntity e = c.HeldItem;
-            if (e == null || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            if (e == null || !HandsFree(c) || !AdjacentCells(c.Cell, cell)) return false;
             Unhold(c, e);
             e.Pos = new Vector2(cell.x + 0.5f + (Random01 - 0.5f) * 0.3f, cell.y + 0.55f + (Random01 - 0.5f) * 0.2f);
             AddToCell(e);
@@ -245,7 +280,7 @@ namespace Starforge
         /// <summary>Climbing onto a table or counter (BM: drag yourself onto it), after a short action.</summary>
         public bool ClimbOnto(CrewMember c, Int2 cell)
         {
-            if (!Map.IsTable(cell.x, cell.y) || !HandsFree(c) || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return false;
+            if (!Map.IsTable(cell.x, cell.y) || !HandsFree(c) || !AdjacentCells(c.Cell, cell)) return false;
             DoorState shut = Map.DoorAt(cell.x, cell.y);
             if (shut != null && !shut.Open) return false;   // a closed shutter or windoor over the counter
             if (Map.EdgeBlocked(c.Cell.x, c.Cell.y, cell.x, cell.y)) return false;

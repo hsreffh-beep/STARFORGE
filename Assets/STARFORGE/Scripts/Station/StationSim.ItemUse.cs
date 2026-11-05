@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -68,7 +68,7 @@ namespace Starforge
         public bool StorageReach(CrewMember c, ItemEntity box)
         {
             if (box.Holder == c) return true;
-            if (box.Holder == null && box.Container == null && box.InItem == null) return (box.Pos - c.Position).magnitude <= 1.6f;
+            if (box.Holder == null && box.Container == null && box.InItem == null) return Adjacent(c, box.Pos);
             return false;
         }
 
@@ -88,7 +88,7 @@ namespace Starforge
                 Sfx("tap", c.Position);
                 return null;
             }
-            if (e.Holder != c && (e.Pos - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (e.Holder != c && !Adjacent(c, e.Pos)) return "Слишком далеко.";
             if (t.StartsWith("/obj/item/clothing/under"))
             {
                 if (string.IsNullOrEmpty(e.Def.wornAlt)) return e.Def.name + ": этот комбинезон не закатать.";

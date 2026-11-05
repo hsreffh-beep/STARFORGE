@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -191,7 +191,7 @@ namespace Starforge
 
         public bool Cuff(CrewMember officer, CrewMember target)
         {
-            if (target.Cuffed || (officer.Position - target.Position).magnitude > 1.6f) return false;
+            if (target.Cuffed || (officer.Position - target.Position).magnitude > 1.6f || !Adjacent(officer, target.Position)) return false;
             if (target.CanAct && !target.Lying && target.GrabbedBy != officer && Random01 < 0.5f) return false;   // a standing, free person twists away
             ItemEntity cuffs = officer.FindItem(d => d.kind == "cuffs");
             if (cuffs == null && !officer.IsSilicon) return false;

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -127,7 +127,7 @@ namespace Starforge
         public string HitWall(CrewMember c, Int2 cell, ItemEntity w)
         {
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
-            if ((at - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if (!AdjacentCells(c.Cell, Cell(at), true)) return "Слишком далеко.";
             ReadyWeapon(c, w);
             Vector2 dir = (at - c.Position).normalized;
             c.SetFacing(dir);

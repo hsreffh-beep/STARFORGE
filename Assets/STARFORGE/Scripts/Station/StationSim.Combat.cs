@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -212,7 +212,7 @@ namespace Starforge
         {
             if (t == null || t == a || t.Dead) return null;
             if (!HandsFree(a)) return "Руки заняты: вы скованы или не в силах.";
-            if ((t.Position - a.Position).magnitude > 1.6f) return "Слишком далеко.";
+            if ((t.Position - a.Position).magnitude > 1.6f || !Adjacent(a, t.Position)) return "Слишком далеко.";
             if (a.Grabbing != t)
             {
                 ReleaseGrab(a);

@@ -510,7 +510,7 @@ namespace Starforge
             if (GIn.GetMouseButtonDown(1) && (Keybinds.CurrentMods() & Keybinds.Ctrl) != 0 && p.HeldItem != null)
             {
                 // BM ctrl + right click: put the held item exactly where the cursor is (on a table or the floor in reach).
-                if ((w - p.Position).magnitude > 1.6f) { UI.Toast("Слишком далеко."); return; }
+                if (!Sim.Adjacent(p, w)) { UI.Toast("Слишком далеко."); return; }
                 if (!Sim.Map.IsSolid(cell.x, cell.y) || Sim.Map.IsTable(cell.x, cell.y)) { Sim.PlaceAtPos(p, w); Sound.Click(); }
                 return;
             }
@@ -584,10 +584,10 @@ namespace Starforge
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
             }
             // A pen or a stamp on a sheet: read and write it, stamp it.
-            if (items.Count > 0 && p.HeldItem != null && StationSim.IsPaper(items[0].Def) && (StationSim.IsPen(p.HeldItem.Def) || StationSim.IsStamp(p.HeldItem.Def)) && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsPaper(items[0].Def) && (StationSim.IsPen(p.HeldItem.Def) || StationSim.IsStamp(p.HeldItem.Def)) && Sim.Adjacent(p, items[0].Pos))
             { UI.OpenPaper(items[0]); return; }
             // A knife or a rolling pin on food (BM snacks attackby: slice on a table, roll the dough out).
-            if (items.Count > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            if (items.Count > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
             {
                 string kr = Sim.KitchenUse(p, p.HeldItem, items[0]);
                 if (kr != null) { UI.Toast(kr); return; }
@@ -614,9 +614,9 @@ namespace Starforge
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
             if (items.Count > 0 && Sim.Adjacent(p, items[0].Pos) && p.HeldItem == null) { ClickItem(items[0]); return; }
             if (items.Count > 0 && p.HeldItem == null && !Sim.Adjacent(p, items[0].Pos)) { UI.Toast("Слишком далеко — подойдите ближе."); return; }
-            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
-            if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && (items[0].Pos - p.Position).magnitude <= 1.6f)
+            if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickBuild(cell)) return;
@@ -968,7 +968,7 @@ namespace Starforge
             bool ranged = weapon != null && (weapon.Def.kind == "gun");
             if (ranged) { if (attackCooldown > 0f) return; attackCooldown = 0.35f; UI.Toast(Sim.Fire(p, weapon, who.Position)); return; }
             float dist = (who.Position - p.Position).magnitude;
-            if (ranged ? (dist > 8f || !Sim.CanSee(p.Position, who.Position, 8f)) : dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
+            if (ranged ? (dist > 8f || !Sim.CanSee(p.Position, who.Position, 8f)) : (dist > 1.6f || !Sim.Adjacent(p, who.Position))) { UI.Toast("Слишком далеко."); return; }
             if (attackCooldown > 0f) return;
             attackCooldown = ranged ? 0.5f : 0.8f;   // BM click cooldown
             Sim.Attack(p, who, weapon);
