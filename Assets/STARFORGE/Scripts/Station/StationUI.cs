@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -32,9 +32,9 @@ namespace Starforge
         string tip;
 
         /// <summary>The HUD is laid out for 1080 lines and scaled to the window, times the player's interface size.</summary>
-        float Scale { get { return game.Settings.UiScale * Mathf.Clamp(Screen.height / 1080f, 0.55f, 2.2f); } }
-        float W { get { return Screen.width / Scale; } }
-        float H { get { return Screen.height / Scale; } }
+        float Scale { get { return netScale > 0f ? netScale : game.Settings.UiScale * Mathf.Clamp(Screen.height / 1080f, 0.55f, 2.2f); } }
+        float W { get { return netScale > 0f ? netW : Screen.width / Scale; } }
+        float H { get { return netScale > 0f ? netH : Screen.height / Scale; } }
         StationSim Sim { get { return game.Sim; } }
 
         public void Setup(StationGame g) { game = g; }
@@ -72,6 +72,7 @@ namespace Starforge
         public void Toast(string text)
         {
             if (string.IsNullOrEmpty(text)) return;
+            if (ToastSink != null) { ToastSink(text); return; }
             toast = text;
             toastUntil = Time.unscaledTime + 3f;
         }
@@ -165,6 +166,7 @@ namespace Starforge
         void OnGUI()
         {
             if (theme == null) theme = new UITheme();
+            NetGuiHook();
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
             if (Event.current.type == EventType.Layout) nextBlockers.Clear();
@@ -175,7 +177,7 @@ namespace Starforge
                 case GamePhase.Creator: DrawCreator(); break;
                 case GamePhase.Jobs: DrawJobs(); break;
                 case GamePhase.Loading: DrawLoading(); break;
-                case GamePhase.Playing: DrawHud(); break;
+                case GamePhase.Playing: DrawHud(); DrawNetBadge(); break;
             }
             if (game.FadeTimer > 0f) DrawFade();
             DrawTransition();
@@ -366,6 +368,7 @@ namespace Starforge
             List<GUIContent> shown = new List<GUIContent>();
             foreach (ChatMessage m in sim.Radio.Log)
             {
+                if (m.ForCrew != 0 && sim.Player != null && m.ForCrew != sim.Player.Id) continue;   // another player's notice
                 if (chatTab == 1 && (m.Local || m.System)) continue;
                 if (chatTab == 2 && !m.Local) continue;
                 if (chatTab == 3 && !m.System) continue;
@@ -398,7 +401,7 @@ namespace Starforge
                 if (Time.frameCount == typingStartedFrame && (e.type == EventType.KeyDown || e.type == EventType.KeyUp)) e.Use();
                 if (e.type == EventType.KeyDown && (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter))
                 {
-                    if (chatInput.Trim().Length > 0) sim.PlayerSpeaks(chatInput);
+                    if (chatInput.Trim().Length > 0) { if (game.NetRole == NetRole.Client) game.NetSendChat(chatInput); else sim.PlayerSpeaks(chatInput); }
                     chatInput = "";
                     Typing = false;
                     e.Use();

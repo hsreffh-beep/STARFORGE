@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -527,16 +527,16 @@ namespace Starforge
 
         // ------------------------------------------------------------ main menu
 
-        static readonly string[] MenuLabels = { "НОВАЯ СМЕНА", "ПРОДОЛЖИТЬ", "ЗАГРУЗИТЬ", "РЕДАКТОР ПЕРСОНАЖА", "НАСТРОЙКИ", "ВЫХОД" };
-        static readonly string[] MenuSubs = { "Брифинг, экипаж, длина смены", "Последняя роль — сразу на станцию", "Сохранённые персонажи", "Внешность, раса, прошлое", "Графика, звук, управление, экипаж", "Отключиться от станции" };
-        static readonly string[] MenuIcons = { "▶", "»", "▤", "☺", "≡", "✕" };
+        static readonly string[] MenuLabels = { "НОВАЯ СМЕНА", "ПРОДОЛЖИТЬ", "ЗАГРУЗИТЬ", "РЕДАКТОР ПЕРСОНАЖА", "НАСТРОЙКИ", "СЕТЕВАЯ ИГРА", "ВЫХОД" };
+        static readonly string[] MenuSubs = { "Брифинг, экипаж, длина смены", "Последняя роль — сразу на станцию", "Сохранённые персонажи", "Внешность, раса, прошлое", "Графика, звук, управление, экипаж", "Сервер или подключение по IP (LAN, Radmin VPN)", "Отключиться от станции" };
+        static readonly string[] MenuIcons = { "▶", "»", "▤", "☺", "≡", "⇄", "✕" };
         static readonly Color[] MenuColors =
         {
             new Color(0.25f, 1f, 0.75f), new Color(0.25f, 0.85f, 1f), new Color(0.35f, 0.6f, 1f), new Color(0.75f, 0.45f, 1f),
-            new Color(1f, 0.72f, 0.26f), new Color(1f, 0.32f, 0.3f),
+            new Color(1f, 0.72f, 0.26f), new Color(0.35f, 1f, 0.45f), new Color(1f, 0.32f, 0.3f),
         };
-        const int ExitPanel = 5;
-        public const string Version = "v0.28";
+        const int ExitPanel = 6, NetPanel = 5;
+        public const string Version = "v0.38";
         int menuFocusIndex = -1;
 
         /// <summary>Keyboard navigation of the menu: ↑/↓ (or W/S) move the focus, Enter opens, Esc closes the panel.</summary>
@@ -713,6 +713,7 @@ namespace Starforge
                 case 2: PanelLoad(c, acc); break;
                 case 3: PanelEditor(c, acc); break;
                 case 4: PanelQuickSettings(c, acc); break;
+                case NetPanel: PanelNetwork(c, acc); break;
                 case ExitPanel: PanelExit(c, acc); break;
             }
             GUI.EndGroup();

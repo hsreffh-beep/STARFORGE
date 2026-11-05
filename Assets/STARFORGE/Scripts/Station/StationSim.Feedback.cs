@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -26,13 +26,25 @@ namespace Starforge
 
         public void Sfx(string id, Vector2 pos)
         {
+            if (MirrorMode) return;   // a client hears the host's sounds
             if (SoundAt != null) SoundAt(id, pos);
         }
 
+        /// <summary>Raised for every visual effect (the network host sends them to its clients).</summary>
+        public event System.Action<VisualEffect> EffectAdded;
+
         public void Effect(string kind, Vector2 from, Vector2 to, Color color, float life)
         {
+            if (MirrorMode) return;   // a client sees only the host's effects
+            EffectNet(kind, from, to, color, life);
+        }
+
+        public void EffectNet(string kind, Vector2 from, Vector2 to, Color color, float life)
+        {
             if (Effects.Count > 64) Effects.RemoveAt(0);
-            Effects.Add(new VisualEffect { Kind = kind, From = from, To = to, Color = color, Life = life });
+            VisualEffect fx = new VisualEffect { Kind = kind, From = from, To = to, Color = color, Life = life };
+            Effects.Add(fx);
+            if (EffectAdded != null) EffectAdded(fx);
         }
 
         string Voice(CrewMember c, string what)

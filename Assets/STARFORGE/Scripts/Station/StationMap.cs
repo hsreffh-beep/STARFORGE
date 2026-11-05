@@ -11,6 +11,7 @@ namespace Starforge
         public AccessSet(IEnumerable<int> access) { if (access != null) foreach (int a in access) ids.Add(a); }
         public bool Has(int id) { return ids.Contains(id); }
         public int Count { get { return ids.Count; } }
+        public int[] Ids() { int[] a = new int[ids.Count]; ids.CopyTo(a); return a; }
 
         /// <summary>req_access: all listed; req_one_access: at least one listed.</summary>
         public bool Allows(StationDoor d)

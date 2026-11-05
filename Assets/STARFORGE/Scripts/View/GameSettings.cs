@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -62,6 +62,7 @@ namespace Starforge
         public static int CurrentMods()
         {
             int m = 0;
+            if (GIn.V != null) return GIn.V.Mods;
             if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) m |= Shift;
             if (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)) m |= Ctrl;
             if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt)) m |= Alt;
@@ -83,11 +84,12 @@ namespace Starforge
         public static bool Down(string action)
         {
             int i = Index(action);
+            if (GIn.V != null) return GIn.V.Actions.Contains(action);   // a network client's own bindings, resolved there
             return i >= 0 && keys[i] != KeyCode.None && Input.GetKeyDown(keys[i]) && CurrentMods() == mods[i];
         }
 
         /// <summary>Held, modifiers ignored (movement, block).</summary>
-        public static bool Held(string action) { return Input.GetKey(Get(action)); }
+        public static bool Held(string action) { return GIn.V != null ? GIn.V.HeldActions.Contains(action) : Input.GetKey(Get(action)); }
 
         public static string Label(string action)
         {

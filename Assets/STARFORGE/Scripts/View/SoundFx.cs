@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -49,7 +49,7 @@ namespace Starforge
 
         public void Hover() { if (source != null) source.PlayOneShot(hover, Volume); }
         public void Whoosh() { if (source != null) source.PlayOneShot(whoosh, Volume); }
-        public void RadioBeep() { if (source != null) source.PlayOneShot(radioBeep, RadioVolume); }
+        public void RadioBeep() { if (source != null && !Suppress) source.PlayOneShot(radioBeep, RadioVolume); }
 
         void Update()
         {
@@ -145,8 +145,12 @@ namespace Starforge
         public void Error() { Play(error); }
         public void Click() { Play(click); }
 
+        /// <summary>A network host running a remote player's action: the interface sounds are theirs, not the host's.</summary>
+        public static bool Suppress;
+
         void Play(AudioClip c)
         {
+            if (Suppress) return;
             if (source != null && c != null) source.PlayOneShot(c);
         }
 

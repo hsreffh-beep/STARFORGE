@@ -106,6 +106,7 @@ namespace Starforge
         void Start()
         {
             StationDemo.AttachIfRequested(this);
+            StationNetDemo.AttachIfRequested(this);
             BuildMenuBackground();
         }
 
@@ -172,6 +173,7 @@ namespace Starforge
         public void StartShift()
         {
             LoadError = null;
+            if (NetBeforeShift()) return;   // joining someone else's shift: the host sends the station
             try
             {
                 EnsureStation();
@@ -189,8 +191,7 @@ namespace Starforge
                 Sim.Threats = Settings.Threats;
                 Sim.PlayerAntagMode = Settings.PlayerAntag;
                 Sound.InMenu = false;
-                Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && Sim.Player != null && m.Speaker != Sim.Player.Name) Sound.RadioBeep(); };
-                Sim.SoundAt += (id, pos) => { if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position); };
+                HookLocalSound();
                 Renderer.Build(Sim, atlas);
                 SpawnPawns();
                 CameraRig.Target = Sim.Player;
@@ -199,6 +200,7 @@ namespace Starforge
                 Sim.Announce("Код угрозы: ЗЕЛЁНЫЙ. Экипаж: " + Sim.Crew.Count + ". Рация: ; общий  :e инж.  :s СБ  :m мед.  :n наука  :u карго  :v сервис  :c командование.");
                 Phase = GamePhase.Playing;
                 CharacterSlots.SaveCurrent(Profile);
+                NetAfterShift();
             }
             catch (Exception e)
             {
@@ -208,8 +210,19 @@ namespace Starforge
             }
         }
 
+        /// <summary>The radio beep and positional sounds, heard where the local player stands.</summary>
+        void HookLocalSound()
+        {
+            Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && LocalPlayer != null && m.Speaker != LocalPlayer.Name && (m.ForCrew == 0 || m.ForCrew == LocalPlayer.Id)) Sound.RadioBeep(); };
+            Sim.SoundAt += (id, pos) => { if (Sim != null && LocalPlayer != null) Sound.PlayAt(id, pos, LocalPlayer.Position); };
+        }
+
+        /// <summary>This computer's player (on a network host Sim.Player is briefly another player's while their input runs).</summary>
+        public CrewMember LocalPlayer { get { return localPlayerOverride ?? (Sim != null ? Sim.Player : null); } }
+
         public void QuitToMenu()
         {
+            NetShutdown();
             CurrentAction = null;
             Phase = GamePhase.MainMenu;
             Sound.InMenu = true;
@@ -219,11 +232,12 @@ namespace Starforge
         void Update()
         {
             if (FadeTimer > 0f) FadeTimer -= Time.unscaledDeltaTime;
+            NetPoll();
             if (Sim == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (Phase != GamePhase.Playing)
             {
-                Sim.Tick(dt);
+                if (NetRole == NetRole.Client) Sim.MirrorTick(dt); else Sim.Tick(dt);
                 menuPan += dt * 0.6f;
                 if (Sim.Player == null) CameraRig.FreeFocus = new Vector2(file.width * 0.45f + Mathf.Sin(menuPan * 0.05f) * 30f, file.height * 0.55f + Mathf.Sin(menuPan * 0.035f) * 18f);
                 Renderer.Refresh(CameraRig.Cam);
@@ -235,10 +249,10 @@ namespace Starforge
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
                 Vector2 g = Vector2.zero;
-                if (Keybinds.Held("left") || Input.GetKey(KeyCode.LeftArrow)) g.x -= 1f;
-                if (Keybinds.Held("right") || Input.GetKey(KeyCode.RightArrow)) g.x += 1f;
-                if (Keybinds.Held("up") || Input.GetKey(KeyCode.UpArrow)) g.y += 1f;
-                if (Keybinds.Held("down") || Input.GetKey(KeyCode.DownArrow)) g.y -= 1f;
+                if (Keybinds.Held("left") || GIn.GetKey(KeyCode.LeftArrow)) g.x -= 1f;
+                if (Keybinds.Held("right") || GIn.GetKey(KeyCode.RightArrow)) g.x += 1f;
+                if (Keybinds.Held("up") || GIn.GetKey(KeyCode.UpArrow)) g.y += 1f;
+                if (Keybinds.Held("down") || GIn.GetKey(KeyCode.DownArrow)) g.y -= 1f;
                 if (ghostWatch != null && g != Vector2.zero) ghostWatch = null;
                 ghostPos += g * Time.unscaledDeltaTime * ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 ? 30f : 14f);
                 if (ghostWatch != null) ghostPos = ghostWatch.Position;
@@ -250,16 +264,7 @@ namespace Starforge
 
             if (!blocked)
             {
-                Vector2 input = Vector2.zero;
-                if (Keybinds.Held("left") || Input.GetKey(KeyCode.LeftArrow)) input.x -= 1f;
-                if (Keybinds.Held("right") || Input.GetKey(KeyCode.RightArrow)) input.x += 1f;
-                if (Keybinds.Held("up") || Input.GetKey(KeyCode.UpArrow)) input.y += 1f;
-                if (Keybinds.Held("down") || Input.GetKey(KeyCode.DownArrow)) input.y -= 1f;
-                if ((Keybinds.CurrentMods() & Keybinds.Ctrl) != 0)
-                {
-                    if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
-                    input = Vector2.zero;
-                }
+                Vector2 input = ReadMoveInput();
                 if (Sim.Player.InMachine != null && input != Vector2.zero) { Sim.Resist(Sim.Player); input = Vector2.zero; }
                 Sim.MovePlayer(input, dt, Denied);
                 HandleModifierKeys();
@@ -270,11 +275,14 @@ namespace Starforge
             else if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
 
             TickAction(dt);
-            if (!UI.PauseOpen)
+            if (NetRole == NetRole.Host) NetHostFrame(dt);
+            if (NetRole == NetRole.Client) { NetClientFrame(dt, blocked); Sim.MirrorTick(dt); }
+            else if (!UI.PauseOpen || NetRole == NetRole.Host)   // a network game does not pause
             {
-                float t = dt * TimeScale;
+                float t = dt * (NetRole == NetRole.Host ? 1f : TimeScale);
                 while (t > 0f) { float step = Mathf.Min(t, 0.1f); Sim.Tick(step); t -= step; }
             }
+            if (NetRole == NetRole.Host) NetHostSnapshots(dt);
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
             Renderer.Refresh(CameraRig.Cam);
         }
@@ -288,6 +296,24 @@ namespace Starforge
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
+        }
+
+        /// <summary>The walking direction from the movement keys (Ctrl turns on the spot instead).</summary>
+        Vector2 ReadMoveInput()
+        {
+            Vector2 input = Vector2.zero;
+            if (Keybinds.Held("left") || GIn.GetKey(KeyCode.LeftArrow)) input.x -= 1f;
+            if (Keybinds.Held("right") || GIn.GetKey(KeyCode.RightArrow)) input.x += 1f;
+            if (Keybinds.Held("up") || GIn.GetKey(KeyCode.UpArrow)) input.y += 1f;
+            if (Keybinds.Held("down") || GIn.GetKey(KeyCode.DownArrow)) input.y -= 1f;
+            if (GIn.V == null && demoHold != null)
+                input += demoHold == "left" ? Vector2.left : demoHold == "right" ? Vector2.right : demoHold == "up" ? Vector2.up : Vector2.down;
+            if ((Keybinds.CurrentMods() & Keybinds.Ctrl) != 0)
+            {
+                if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
+                input = Vector2.zero;
+            }
+            return input;
         }
 
         void Denied(string message)
@@ -326,7 +352,7 @@ namespace Starforge
         {
             Vector2 w = MouseWorld();
             Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
-            bool left = Input.GetMouseButtonDown(0), right = Input.GetMouseButtonDown(1);
+            bool left = GIn.GetMouseButtonDown(0), right = GIn.GetMouseButtonDown(1);
             if (UI.BuildClick(left, right, w, cell)) return;
             if (left && UI.TryVVPick(Pick(w), cell)) return;
             if (left && UI.TryCommandPick(cell)) return;
@@ -341,13 +367,13 @@ namespace Starforge
             if (attackCooldown > 0f) attackCooldown -= Time.deltaTime;
             if (Sim.PlayerDemand == null && Keybinds.CurrentMods() == 0)
                 for (int k = 0; k < 4; k++)
-                    if (Input.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
+                    if (GIn.GetKeyDown(KeyCode.Alpha1 + k)) SetIntent(k);
             // A key pressed with Shift held is a Shift+key action, not the walk toggle.
-            if ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 && Input.anyKeyDown && !Input.GetKeyDown(KeyCode.LeftShift) && !Input.GetKeyDown(KeyCode.RightShift)) MarkShiftUsed();
+            if ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 && GIn.anyKeyDown && !GIn.GetKeyDown(KeyCode.LeftShift) && !GIn.GetKeyDown(KeyCode.RightShift)) MarkShiftUsed();
             for (int z = 0; z < TargetKeys.Length; z++)
                 if (Keybinds.Down(TargetKeys[z])) { p.Zone = TargetZones[z]; Sound.Click(); UI.Toast("Цель: " + StationSim.ZoneName(p.Zone) + (z == 2 ? " (пах)" : "") + "."); }
             if (Keybinds.Down("resist")) Resist();
-            if (Keybinds.Down("stoppull") || Input.GetKeyDown(KeyCode.Delete)) { if (p.PullPerson != null || p.PullItem != null || p.PullCloset != null) { Sim.StopPull(p); UI.Toast("Вы перестаёте тащить."); } }
+            if (Keybinds.Down("stoppull") || GIn.GetKeyDown(KeyCode.Delete)) { if (p.PullPerson != null || p.PullItem != null || p.PullCloset != null) { Sim.StopPull(p); UI.Toast("Вы перестаёте тащить."); } }
             if (Keybinds.Down("jump")) { string j = Sim.Jump(p); if (j != null) UI.Toast(j); }
             p.Blocking = Keybinds.Held("block") && (Keybinds.CurrentMods() & Keybinds.Ctrl) == 0 && StationSim.HandsFree(p) && !UI.Typing;
             if (Keybinds.Down("rest")) ToggleRest();
@@ -431,9 +457,9 @@ namespace Starforge
         void HandleItemDrag()
         {
             CrewMember p = Sim.Player;
-            if (Input.GetMouseButton(0))
+            if (GIn.GetMouseButton(0))
             {
-                if ((Input.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;
+                if ((GIn.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;
                 return;
             }
             ItemEntity e = DragItem;
@@ -460,9 +486,9 @@ namespace Starforge
             // a bed, a table, the floor or yourself. Without movement it is an ordinary click.
             if (DragPerson != null)
             {
-                if (Input.GetMouseButton(0))
+                if (GIn.GetMouseButton(0))
                 {
-                    if ((Input.mousePosition - dragStart).magnitude > 10f) Dragging = true;
+                    if ((GIn.mousePosition - dragStart).magnitude > 10f) Dragging = true;
                     DragHint = Dragging ? DropHintAt(p, DragPerson, cell, who) : null;
                     return;
                 }
@@ -473,7 +499,7 @@ namespace Starforge
                 DropDragged(p, dragged, cell, who);
                 return;
             }
-            if (Input.GetMouseButtonDown(2))
+            if (GIn.GetMouseButtonDown(2))
             {
                 int mm = Keybinds.CurrentMods();
                 if ((mm & Keybinds.Shift) != 0) { MarkShiftUsed(); PickResult pr = Pick(w); Sim.Point(p, pr.Crew != null ? pr.Crew.Position : w, pr.Crew != null ? pr.Crew.FirstName : pr.Name); }
@@ -481,17 +507,17 @@ namespace Starforge
                 else SwapHands();
                 return;
             }
-            if (Input.GetMouseButtonDown(1) && (Keybinds.CurrentMods() & Keybinds.Ctrl) != 0 && p.HeldItem != null)
+            if (GIn.GetMouseButtonDown(1) && (Keybinds.CurrentMods() & Keybinds.Ctrl) != 0 && p.HeldItem != null)
             {
                 // BM ctrl + right click: put the held item exactly where the cursor is (on a table or the floor in reach).
                 if ((w - p.Position).magnitude > 1.6f) { UI.Toast("Слишком далеко."); return; }
                 if (!Sim.Map.IsSolid(cell.x, cell.y) || Sim.Map.IsTable(cell.x, cell.y)) { Sim.PlaceAtPos(p, w); Sound.Click(); }
                 return;
             }
-            if (UI.BuildClick(Input.GetMouseButtonDown(0), Input.GetMouseButtonDown(1), w, cell)) return;
+            if (UI.BuildClick(GIn.GetMouseButtonDown(0), GIn.GetMouseButtonDown(1), w, cell)) return;
             bool replay = replayLeft;
             replayLeft = false;
-            bool left = Input.GetMouseButtonDown(0) || replay, right = Input.GetMouseButtonDown(1);
+            bool left = GIn.GetMouseButtonDown(0) || replay, right = GIn.GetMouseButtonDown(1);
             if (!left && !right) return;
             if (Sim.ArmedPower != null)
             {
@@ -501,25 +527,25 @@ namespace Starforge
                 if (pr != null) UI.Toast(pr);
                 return;
             }
-            if (left && !replay && who == null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
+            if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftControl) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
             {
                 PickResult dpk = Pick(w);
                 if (dpk.Item != null && dpk.Item.Holder == null && Sim.Adjacent(p, dpk.Item.Pos) && !dpk.Item.Def.anchored)
                 {
                     DragItem = dpk.Item;
                     DragItemMoved = false;
-                    dragItemStart = Input.mousePosition;
+                    dragItemStart = GIn.mousePosition;
                     return;
                 }
             }
-            if (left && !replay && who != null && !Input.GetKey(KeyCode.LeftShift) && !Input.GetKey(KeyCode.LeftControl) && !Input.GetKey(KeyCode.LeftAlt)
+            if (left && !replay && who != null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftControl) && !GIn.GetKey(KeyCode.LeftAlt)
                 && (who == p || p.Grabbing == who || p.PullPerson == who || p.Carrying == who || (who.Lying && (who.Position - p.Position).magnitude < 1.7f && p.Intent == StationSim.IntentHelp)))
             {
                 DragPerson = who;
-                dragStart = Input.mousePosition;
+                dragStart = GIn.mousePosition;
                 return;
             }
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool shift = GIn.GetKey(KeyCode.LeftShift) || GIn.GetKey(KeyCode.RightShift);
             if (left && UI.TryVVPick(Pick(w), cell)) return;
             if (HandleModifierClick(left, right, w, cell, who)) return;
             if ((left || (right && CombatMode)) && shift) { ExamineAt(cell, who, w); return; }
@@ -875,7 +901,7 @@ namespace Starforge
                 return;
             }
             if (StationSim.IsPaperBin(e.Def) && p.HeldItem == null && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f) { UI.Toast(Sim.TakePaper(p, e)); return; }   // BM paper_bin attack_hand
-            if (StationSim.IsPaper(e.Def) && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f && Input.GetKey(KeyCode.LeftAlt)) { UI.OpenPaper(e); return; }
+            if (StationSim.IsPaper(e.Def) && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f && GIn.GetKey(KeyCode.LeftAlt)) { UI.OpenPaper(e); return; }
             if (p.HeldItem != null && (e.Holder == p || (e.Pos - p.Position).magnitude <= 1.6f))
             {
                 string mr = Sim.ModUse(p, p.HeldItem, e);   // MOD shell assembly, the control unit's panel, modules and cell
@@ -950,7 +976,8 @@ namespace Starforge
 
         public Vector2 MouseWorld()
         {
-            Vector3 w = CameraRig.Cam.ScreenToWorldPoint(Input.mousePosition);
+            if (GIn.V != null) return GIn.V.World;   // a network client's cursor, in its own camera
+            Vector3 w = CameraRig.Cam.ScreenToWorldPoint(GIn.mousePosition);
             return new Vector2(w.x, w.y);
         }
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -16,6 +16,7 @@ namespace Starforge
         public bool System;
         public string Verb;       // local speech: "говорит", "шипит", "спрашивает"… ("" — an emote)
         public string Language;   // shown as [Драконий] unless the language hides its icon
+        public int ForCrew;       // a personal system notice: only this crew member's player sees it (network games)
     }
 
     /// <summary>
@@ -66,7 +67,12 @@ namespace Starforge
             return d.Channel;
         }
 
-        public void Post(ChatMessage m)
+        /// <summary>A network client's mirror: only messages from the host are logged.</summary>
+        public bool Mirror;
+
+        public void Post(ChatMessage m) { if (!Mirror) PostNet(m); }
+
+        public void PostNet(ChatMessage m)
         {
             Log.Add(m);
             if (Log.Count > MaxLog) Log.RemoveAt(0);

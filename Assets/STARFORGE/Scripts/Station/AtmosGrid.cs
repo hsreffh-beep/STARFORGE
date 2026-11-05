@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -156,6 +156,9 @@ namespace Starforge
             if (b) Fire[i] = 0f;
             ActivateAround(i);
         }
+
+        /// <summary>A network client's mirror: the host says which tiles are space or walled off.</summary>
+        public void MirrorFlags(int i, bool isSpace, bool isBlocked) { space[i] = isSpace; blocked[i] = isBlocked; }
 
         /// <summary>Turns a tile into open space (hull breach).</summary>
         public void Breach(int i)

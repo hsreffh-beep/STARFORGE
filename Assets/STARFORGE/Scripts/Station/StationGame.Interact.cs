@@ -122,8 +122,8 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             // Shift tapped alone toggles walk / run; held with a click it examines.
-            if (Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.RightShift)) shiftUsed = false;
-            if ((Input.GetKeyUp(KeyCode.LeftShift) || Input.GetKeyUp(KeyCode.RightShift)) && !shiftUsed)
+            if (GIn.GetKeyDown(KeyCode.LeftShift) || GIn.GetKeyDown(KeyCode.RightShift)) shiftUsed = false;
+            if ((GIn.GetKeyUp(KeyCode.LeftShift) || GIn.GetKeyUp(KeyCode.RightShift)) && !shiftUsed)
             {
                 p.Walking = !p.Walking;
                 Sound.Click();
@@ -131,7 +131,7 @@ namespace Starforge
             if (Keybinds.Down("combat")) ToggleCombat();
             if (!UI.PointerOverUI)
             {
-                wheelAcc += Input.GetAxis("Mouse ScrollWheel") * Settings.WheelSensitivity;
+                wheelAcc += GIn.GetAxis("Mouse ScrollWheel") * Settings.WheelSensitivity;
                 float wheel = wheelAcc;
                 if (Mathf.Abs(wheel) > 0.08f)
                 {
@@ -160,9 +160,9 @@ namespace Starforge
         bool HandleModifierClick(bool left, bool right, Vector2 w, Int2 cell, CrewMember who)
         {
             CrewMember p = Sim.Player;
-            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-            bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
-            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            bool ctrl = GIn.GetKey(KeyCode.LeftControl) || GIn.GetKey(KeyCode.RightControl);
+            bool alt = GIn.GetKey(KeyCode.LeftAlt) || GIn.GetKey(KeyCode.RightAlt);
+            bool shift = GIn.GetKey(KeyCode.LeftShift) || GIn.GetKey(KeyCode.RightShift);
             if (shift) shiftUsed = true;
             if (left && ctrl)
             {

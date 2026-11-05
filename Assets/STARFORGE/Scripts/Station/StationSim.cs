@@ -447,9 +447,11 @@ namespace Starforge
         }
 
         /// <summary>Player movement with wall sliding and doors that open for the right ID card.</summary>
-        public void MovePlayer(Vector2 input, float dt, System.Action<string> denied)
+        public void MovePlayer(Vector2 input, float dt, System.Action<string> denied) { MoveCrew(Player, input, dt, denied); }
+
+        /// <summary>Walking by a player's input (the local one, or a network client's on the host).</summary>
+        public void MoveCrew(CrewMember p, Vector2 input, float dt, System.Action<string> denied)
         {
-            CrewMember p = Player;
             if (p == null) return;
             if (p.BuckledTo >= 0 && input.sqrMagnitude > 0.01f && p.CanAct && !p.Cuffed) { Unbuckle(p, null); Notice(p.FirstName + " встаёт.", p); }
             if (p.Vehicle != null)
@@ -612,6 +614,7 @@ namespace Starforge
             m.Speaker = "";
             m.Text = text;
             m.System = true;
+            m.ForCrew = Player != null ? Player.Id : 0;   // in a network game, the player whose action it answers
             Radio.Post(m);
         }
 
