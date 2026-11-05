@@ -246,18 +246,19 @@ def kit_bin():
 # to them, so the leaves carry their own paint as they go.
 
 def kit_airlock_frame():
+    # thin in depth (y 0.44..0.56): seen from the game's angle the top of the frame is only a sliver, not a ledge
     for x0, x1 in ((0.0, 0.13), (0.87, 1.0)):
-        box(x0, 0.30, 0.0, x1, 0.70, 0.98, "trim", 0.02, "post")
-        box(x0 + 0.03, 0.29, 0.30, x1 - 0.03, 0.31, 0.62, "light", 0.003, "postlight")
-    box(0.0, 0.30, 0.86, 1.0, 0.70, 1.02, "trim", 0.02, "lintel")
-    box(0.10, 0.28, 0.90, 0.90, 0.31, 0.97, "dark", 0.0, "hazard")
-    box(0.0, 0.40, 0.0, 1.0, 0.60, 0.015, "dark", 0.0, "track")
+        box(x0, 0.44, 0.0, x1, 0.56, 0.96, "trim", 0.008, "post")
+        box(x0 + 0.03, 0.435, 0.30, x1 - 0.03, 0.445, 0.62, "light", 0.0, "postlight")
+    box(0.0, 0.44, 0.86, 1.0, 0.56, 0.96, "trim", 0.008, "lintel")
+    box(0.10, 0.435, 0.88, 0.90, 0.445, 0.94, "dark", 0.0, "hazard")
+    box(0.0, 0.46, 0.0, 1.0, 0.54, 0.01, "dark", 0.0, "track")
 
 
 def leaf(x0, x1, name):
-    box(x0, 0.43, 0.0, x1, 0.57, 0.87, "body", 0.012, name)
-    box(x0 + 0.05, 0.42, 0.50, x1 - 0.05, 0.44, 0.76, "glass", 0.004, name + "win")
-    box(x0 + 0.02, 0.42, 0.10, x1 - 0.02, 0.44, 0.16, "trim", 0.0, name + "kick")
+    box(x0, 0.47, 0.0, x1, 0.53, 0.86, "body", 0.006, name)
+    box(x0 + 0.05, 0.465, 0.50, x1 - 0.05, 0.475, 0.76, "glass", 0.0, name + "win")
+    box(x0 + 0.02, 0.465, 0.10, x1 - 0.02, 0.475, 0.16, "trim", 0.0, name + "kick")
 
 
 def kit_airlock_left():
@@ -289,9 +290,11 @@ def kit_firelock_frame():
 
 
 def kit_firelock_panel():
-    box(0.07, 0.47, 0.0, 0.93, 0.53, 0.84, "body", 0.008, "panel")
-    for i in range(4):
-        box(0.12, 0.465, 0.14 + i * 0.18, 0.88, 0.475, 0.2 + i * 0.18, "light" if i % 2 == 0 else "dark", 0.0, "stripe")
+    # six sections, so it goes up into the housing one by one like the shutter slats
+    for i in range(6):
+        z = i * 0.14
+        box(0.07, 0.47, z + 0.004, 0.93, 0.53, z + 0.136, "body", 0.006, "section")
+        box(0.12, 0.465, z + 0.05, 0.88, 0.475, z + 0.09, "light" if i % 2 == 0 else "dark", 0.0, "stripe")
 
 
 def kit_windoor_frame():

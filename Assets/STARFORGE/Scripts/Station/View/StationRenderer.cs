@@ -474,6 +474,7 @@ namespace Starforge
             {
                 StationObject o = objs[k];
                 if (o.kind == "closet" || map.Removed[k] || !atlas.Valid(o.s)) continue;
+                if (Mathf.Abs(o.px) >= 8f || Mathf.Abs(o.py) >= 8f) continue;   // hung on a wall: a floor-standing body does not fit
                 string kit = Kits3D.KitFor(o.type);
                 if (kit == null || kit == "locker" || kit == "crate") continue;
                 StationSprite r = atlas.Rect(o.s);

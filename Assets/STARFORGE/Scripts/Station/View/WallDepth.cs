@@ -123,7 +123,7 @@ namespace Starforge
                     int i = map.Index(x, y);
                     bool openS = OpenFloor(x, y - 1), openN = OpenFloor(x, y + 1), openE = OpenFloor(x + 1, y), openW = OpenFloor(x - 1, y);
                     // the face hanging down into the floor tile south of it
-                    if (openS)
+                    if (openS && k != 3)   // doors have their own 3D frame; a dark face under them read as a black bar
                     {
                         Color c = k == 2 ? new Color(0.55f, 0.75f, 0.85f) : WallTint(i);
                         if (k == 3) c = Color.Lerp(WallTint(i), new Color(0.3f, 0.32f, 0.36f), 0.5f);

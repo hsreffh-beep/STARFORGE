@@ -8,6 +8,7 @@ Shader "Starforge/Kit3D"
         _Rect ("Sprite rect in the atlas", Vector) = (0, 0, 1, 1)
         _Body ("Body colour", Color) = (0.5, 0.5, 0.5, 1)
         _Mix ("Model materials over the sprite", Range(0, 1)) = 0.6
+        _ClipX ("Clip to the frame (doors)", Float) = 0
     }
     SubShader
     {
@@ -25,9 +26,9 @@ Shader "Starforge/Kit3D"
             sampler2D _MainTex;
             float4 _Rect;
             fixed4 _Body;
-            float _Mix;
+            float _Mix, _ClipX;
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; float2 uv2 : TEXCOORD1; };
-            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; float phase : TEXCOORD3; };
+            struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 n : TEXCOORD1; float slot : TEXCOORD2; float phase : TEXCOORD3; float lx : TEXCOORD4; };
             v2f vert (appdata v)
             {
                 v2f o;
@@ -35,12 +36,15 @@ Shader "Starforge/Kit3D"
                 o.uv = v.uv;
                 o.n = v.normal;
                 o.slot = v.uv2.x;
+                o.lx = v.vertex.x;
                 float3 origin = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
                 o.phase = frac(sin(dot(origin.xy, float2(12.9898, 78.233))) * 43758.5453);
                 return o;
             }
             fixed4 frag (v2f i) : SV_Target
             {
+                // a door: leaves sliding past the frame go into the wall, they are not drawn over it
+                if (_ClipX > 0.5 && (i.lx < 0.004 || i.lx > 0.996)) discard;
                 float2 uv = i.uv;
                 float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
                 // nearest texel of the sprite (pixel art)
@@ -64,12 +68,14 @@ Shader "Starforge/Kit3D"
                 float sky = saturate(n.z);
                 float rim = pow(1.0 - saturate(dot(n, V)), 3.0) * 0.12;
                 float light = 0.48 + 0.66 * dif + 0.1 * sky;
+                // doors are faces in a wall: even light, no lit cap on top that would stand out from the wall line
+                light = lerp(light, 0.92 + 0.12 * saturate(-n.y), _ClipX);
                 float glass = step(3.5, s) * step(s, 4.5);
                 float metal = step(2.5, s) * step(s, 3.5);
                 float glow = step(4.5, s);
                 float3 H = normalize(L + V);
-                float spec = pow(saturate(dot(n, H)), lerp(18.0, 48.0, glass)) * (0.06 + 0.3 * metal + 0.55 * glass);
-                fixed3 col = alb * light + spec + rim * alb;
+                float spec = pow(saturate(dot(n, H)), lerp(18.0, 48.0, glass)) * (0.06 + 0.3 * metal + 0.55 * glass) * (1.0 - 0.7 * _ClipX);
+                fixed3 col = alb * light + spec + rim * alb * (1.0 - _ClipX);
                 // screens flicker a little and show a rolling scanline; lamps and buttons blink, each machine in its own beat
                 float screen = step(4.5, s) * step(s, 5.5);
                 float lamp = step(5.5, s);

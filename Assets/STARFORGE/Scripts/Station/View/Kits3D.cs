@@ -88,21 +88,35 @@ namespace Starforge
                 yield return new Tri { Slot = t.Slot, A = pivot + q * (t.A - pivot), B = pivot + q * (t.B - pivot), C = pivot + q * (t.C - pivot), N = q * t.N, UA = t.UA, UB = t.UB, UC = t.UC };
         }
 
+        /// <summary>The firelock's roll: the panel squeezes up toward its housing as k goes to 1.</summary>
+        static IEnumerable<Tri> Squeezed(List<Tri> src, float top, float k)
+        {
+            float s = Mathf.Max(0.04f, 1f - k);
+            foreach (Tri t in src)
+                yield return new Tri { Slot = t.Slot, A = Sq(t.A, top, s), B = Sq(t.B, top, s), C = Sq(t.C, top, s), N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+        }
+
+        static Vector3 Sq(Vector3 p, float top, float s) { return new Vector3(p.x, p.y, top - (top - p.z) * s); }
+
         static IEnumerable<Tri> Moved(List<Tri> src, Vector3 by)
         {
             foreach (Tri t in src)
                 yield return new Tri { Slot = t.Slot, A = t.A + by, B = t.B + by, C = t.C + by, N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
         }
 
-        /// <summary>A shutter rolling up into its housing: everything squeezes toward the top as k goes to 1.</summary>
-        static IEnumerable<Tri> Rolled(List<Tri> src, float top, float k)
+        /// <summary>A shutter going up into its housing as a solid sheet: it slides up by k of its height and whatever has
+        /// passed the housing's lower edge is gone (slat by slat), so the picture on it never squeezes.</summary>
+        static IEnumerable<Tri> Rolled(List<Tri> src, float housing, float k)
         {
-            float s = Mathf.Max(0.04f, 1f - k);
+            float up = k * housing;
             foreach (Tri t in src)
-                yield return new Tri { Slot = t.Slot, A = Roll(t.A, top, s), B = Roll(t.B, top, s), C = Roll(t.C, top, s), N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+            {
+                float lo = Mathf.Min(t.A.z, Mathf.Min(t.B.z, t.C.z)) + up;
+                if (lo >= housing - 0.005f) continue;   // inside the housing
+                Vector3 by = new Vector3(0f, 0f, up);
+                yield return new Tri { Slot = t.Slot, A = t.A + by, B = t.B + by, C = t.C + by, N = t.N, UA = t.UA, UB = t.UB, UC = t.UC };
+            }
         }
-
-        static Vector3 Roll(Vector3 p, float top, float s) { return new Vector3(p.x, p.y, top - (top - p.z) * s); }
 
         public const int DoorSteps = 8;
         public static int Steps(string kit) { return kit != null && kit.StartsWith("door_") ? DoorSteps : SwingSteps; }
@@ -142,12 +156,12 @@ namespace Starforge
                 else if (kit == "door_shutter")
                 {
                     d.AddRange(Raw("shutter_frame"));
-                    d.AddRange(Rolled(Raw("shutter_panel"), 0.9f, kd));
+                    d.AddRange(Rolled(Raw("shutter_panel"), 0.86f, kd));
                 }
                 else
                 {
                     d.AddRange(Raw("firelock_frame"));
-                    d.AddRange(Rolled(Raw("firelock_panel"), 0.86f, kd));
+                    d.AddRange(Squeezed(Raw("firelock_panel"), 0.86f, kd));
                 }
                 return d;
             }
@@ -381,6 +395,7 @@ namespace Starforge
             block.SetTexture("_MainTex", tex);
             block.SetVector("_Rect", new Vector4((r.x + fit.Px.x) / tex.width, (r.y + fit.Px.y) / tex.height, fit.Px.width / tex.width, fit.Px.height / tex.height));
             block.SetColor("_Body", fit.Body);
+            block.SetFloat("_ClipX", kit.StartsWith("door_") ? 1f : 0f);
             mr.SetPropertyBlock(block);
             sr.SetPropertyBlock(block);
         }
