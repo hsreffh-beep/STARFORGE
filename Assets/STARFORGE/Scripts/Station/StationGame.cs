@@ -552,6 +552,8 @@ namespace Starforge
             if (ThrowMode && left) { ThrowMode = false; string r = Sim.Throw(p, w); if (r != null) UI.Toast(r); else Sound.Click(); return; }
             // Right click: what is on this tile and what can be done with each thing (disarm intent keeps the shove).
             if (right && !(who != null && who != p && p.Intent == StationSim.IntentDisarm)) { UI.OpenTileMenu(cell, who); return; }
+            if (who != null && who != p && left && p.HeldItem != null && StationSim.IsSpraycan(p.HeldItem.Def) && p.Intent != StationSim.IntentHelp)
+            { UI.Toast(Sim.SprayAt(p, p.HeldItem, who.Position, who.Cell, -1, null, who)); return; }
             if (who != null && who != p) { ClickPerson(who, left); return; }
             if (left)
             {
@@ -579,6 +581,13 @@ namespace Starforge
             // a wall-mounted button or APC registered on a door's tile must not take the click meant for the door
             Machine mach = pick.Machine ?? (pick.Object < 0 && pick.Door == null ? Sim.FloorMachineAt(cell) : null);
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
+            if (p.HeldItem != null && StationSim.IsSpraycan(p.HeldItem.Def) && p.Intent != StationSim.IntentHarm && items.Count == 0)
+            {
+                int pobj = pick.Object >= 0 ? pick.Object : mach != null ? mach.ObjIndex : -1;
+                string sr = Sim.SprayAt(p, p.HeldItem, w, cell, pobj, pick.Door, null);
+                if (sr != null) UI.Toast(sr);
+                return;
+            }
             if (p.BodySprite == "mech_ripley")
             {
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
@@ -1226,6 +1235,7 @@ namespace Starforge
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
             if (h.Def.type == "/obj/item/assembly/signaler") { UI.OpenSignaler(h); return; }
+            if (StationSim.IsSpraycan(h.Def)) { UI.OpenSpray(h); return; }
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }

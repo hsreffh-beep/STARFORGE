@@ -472,7 +472,7 @@ namespace Starforge
                 case TaskKind.Repair: if (t.Machine != null) t.Machine.Broken = false; break;
                 case TaskKind.FixPower: if (t.Machine != null) { t.Machine.Broken = false; t.Machine.On = true; } UpdateAreaPower(); break;
                 case TaskKind.ReplaceLight: if (t.Light != null) t.Light.Broken = false; PowerDirty = true; break;
-                case TaskKind.Clean: Messes.RemoveAll(m => Mathf.Abs(m.Cell.x - t.Cell.x) <= 1 && Mathf.Abs(m.Cell.y - t.Cell.y) <= 1); if (MessesChanged != null) MessesChanged(); break;
+                case TaskKind.Clean: Messes.RemoveAll(m => Mathf.Abs(m.Cell.x - t.Cell.x) <= 1 && Mathf.Abs(m.Cell.y - t.Cell.y) <= 1); if (MessesChanged != null) MessesChanged(); CleanGraffiti(t.Cell); break;
                 case TaskKind.Medical:
                     if (t.Target != null)
                     {

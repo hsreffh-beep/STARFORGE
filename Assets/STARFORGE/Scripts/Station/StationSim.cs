@@ -69,6 +69,7 @@ namespace Starforge
             Atmos = new AtmosGrid(Map.Width, Map.Height);
             InitAtmos();
             InitItems();
+            InitSprayCans();
             InitMachines();
             InitContainers();
             InitPower();

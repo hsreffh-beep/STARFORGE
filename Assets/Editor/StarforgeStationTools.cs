@@ -338,11 +338,84 @@ public static class StarforgeStationTools
         RunSmallObjects(sim);
         RunAlarmsAndMounts(sim);
         RunCurtainsCabinetsKeycards(sim);
+        RunSprayCans(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Spray cans (BM crayons.dm, SPLURT bluespace can): capped does nothing, graffiti on floor and wall costs 1,
+    /// painting an object 2 and refuses a too dark colour, the bluespace can recolours a lamp; cans lie in Art Supply Storage.</summary>
+    static void RunSprayCans(StationSim sim)
+    {
+        bool frozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        CrewMember c = sim.Crew.Find(x => !x.IsPlayer && !x.IsSilicon && x.CanAct && x.InMachine == null && !x.Cuffed);
+        int inArt = sim.Items.FindAll(i => StationSim.IsSpraycan(i.Def) && sim.Map.AreaAt(Mathf.FloorToInt(i.Pos.x), Mathf.FloorToInt(i.Pos.y)) != null
+                                           && sim.Map.AreaAt(Mathf.FloorToInt(i.Pos.x), Mathf.FloorToInt(i.Pos.y)).name == "Art Supply Storage").Count;
+        string note = "no crew";
+        bool ok = false;
+        if (c != null)
+        {
+            for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+            // a floor tile with a wall next to it and an object nearby
+            Int2 floor = new Int2(-1, -1), wall = new Int2(-1, -1);
+            for (int y = 2; y < sim.Map.Height - 2 && floor.x < 0; y++)
+                for (int x = 2; x < sim.Map.Width - 2; x++)
+                {
+                    if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfFloor || sim.Map.IsSolid(x, y)) continue;
+                    if (sim.Map.File.turfKind[sim.Map.Index(x, y + 1)] != StationFile.TurfWall) continue;
+                    floor = new Int2(x, y); wall = new Int2(x, y + 1); break;
+                }
+            sim.Teleport(c, new Vector2(floor.x + 0.5f, floor.y + 0.5f));
+            ItemEntity can = sim.SpawnItem("/obj/item/toy/crayon/spraycan", c.Position);
+            sim.PickUp(c, can);
+            SprayState st = sim.Spray(can);
+            int g0 = sim.GraffitiList.Count;
+            string capped = sim.SprayAt(c, can, c.Position, floor, -1, null, null);
+            st.Capped = false;
+            st.Stencil = "star";
+            st.Color = new Color(0.9f, 0.2f, 0.2f);
+            sim.SprayAt(c, can, c.Position, floor, -1, null, null);
+            sim.SprayAt(c, can, new Vector2(wall.x + 0.5f, wall.y + 0.5f), wall, -1, null, null);
+            bool graffiti = sim.GraffitiList.Count == g0 + 2 && sim.GraffitiList[sim.GraffitiList.Count - 1].Wall && st.Charges == 28 && capped != null;
+            int obj = -1;
+            for (int k = 0; k < sim.Map.File.objects.Length && obj < 0; k++)
+            {
+                StationObject o = sim.Map.File.objects[k];
+                if (!sim.Map.Removed[k] && Mathf.Abs(o.x - floor.x) + Mathf.Abs(o.y - floor.y) <= 1 && o.kind != "window" && o.kind != "grille") obj = k;
+            }
+            if (obj < 0)
+                for (int k = 0; k < sim.Map.File.objects.Length && obj < 0; k++) if (!sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "table") obj = k;
+            StationObject to = sim.Map.File.objects[obj];
+            sim.Teleport(c, new Vector2(to.x + 0.5f, to.y - 0.5f));
+            st.Color = new Color(0.05f, 0.05f, 0.05f);
+            string dark = sim.SprayAt(c, can, new Vector2(to.x + 0.5f, to.y + 0.5f), new Int2(to.x, to.y), obj, null, null);
+            st.Color = new Color(0.2f, 0.6f, 1f);
+            sim.SprayAt(c, can, new Vector2(to.x + 0.5f, to.y + 0.5f), new Int2(to.x, to.y), obj, null, null);
+            bool painted = sim.ObjectPaint.ContainsKey(obj) && dark != null && dark.Contains("тёмн") && st.Charges == 26;
+            // the bluespace can changes a lamp's colour
+            LightSource lamp = sim.Lights.Find(l => l.Info.fixture);
+            ItemEntity bsCan = sim.SpawnItem("/obj/item/toy/crayon/spraycan/bluespace", c.Position);
+            sim.PickUp(c, bsCan);
+            bool lit = false;
+            if (lamp != null)
+            {
+                sim.Teleport(c, new Vector2(lamp.Info.x + 0.5f, lamp.Info.y + 0.5f));
+                SprayState bs = sim.Spray(bsCan);
+                bs.Capped = false; bs.LightMode = true; bs.Color = new Color(1f, 0.4f, 0.6f);
+                sim.SprayAt(c, bsCan, c.Position, new Int2(lamp.Info.x, lamp.Info.y), -1, null, null);
+                lit = lamp.Painted && lamp.Info.color.ToUpperInvariant() == "#FF6699" && bs.Charges == 58;
+            }
+            ok = graffiti && painted && lit;
+            note = "graffiti " + graffiti + ", paint " + painted + " (" + dark + "), lamp " + lit;
+            sim.Destroy(can);
+            sim.Destroy(bsCan);
+        }
+        Check(ok && inArt >= 2, "spray cans: " + note + ", cans in Art Supply Storage " + inArt);
+        sim.CrewAiDisabled = frozen;
+    }
+
     /// <summary>Curtains, filing cabinets, keycard authentication (BM watercloset.dm, filingcabinet.dm, keycard_authentication.dm).</summary>
     static void RunCurtainsCabinetsKeycards(StationSim sim)
     {

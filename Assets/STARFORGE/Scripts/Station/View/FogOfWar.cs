@@ -25,6 +25,7 @@ namespace Starforge
         readonly SpriteRenderer view;
         float timer;
         Int2 lastCell = new Int2(-999, -999);
+        Vector2 lastPos = new Vector2(-999f, -999f);
 
         public FogOfWar(StationSim sim, Transform root, int order)
         {
@@ -43,6 +44,8 @@ namespace Starforge
             tex.wrapMode = TextureWrapMode.Clamp;
             view = StationRenderer.NewSprite(root, "FogOfWar", Vector3.zero, order);
             view.sprite = Sprite.Create(tex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+            Shader soft = Resources.Load<Shader>("Shaders/FogSoft");
+            if (soft != null) view.sharedMaterial = new Material(soft);   // blurred edges, no tile steps
             for (int i = 0; i < px.Length; i++) px[i] = new Color32(2, 4, 12, 242);   // all dark until seen
             Current = this;
             Refresh(0f, true);
@@ -76,21 +79,25 @@ namespace Starforge
             view.enabled = Enabled && me != null;
             if (!view.enabled) return;
             timer -= dt;
-            if (timer <= 0f || force || me.Cell != lastCell)
+            // rays from where the eyes really are (not the tile centre), recast as soon as the person has moved a little:
+            // the edge of sight slides with them instead of jumping a tile at a time
+            Vector2 pos = me.Position;
+            if (timer <= 0f || force || me.Cell != lastCell || (pos - lastPos).sqrMagnitude > 0.04f)
             {
                 timer = 0.1f;
                 lastCell = me.Cell;
-                Cast(me.Cell);
+                lastPos = pos;
+                Cast(me.Cell, pos);
             }
-            // fade toward what is seen now: things come out of the dark softly
-            float k = force ? 1f : Mathf.Clamp01(dt * 10f);
+            // fade toward what is seen now: things come out of the dark softly and sink back a little slower
+            float kIn = force ? 1f : Mathf.Clamp01(dt * 7f), kOut = force ? 1f : Mathf.Clamp01(dt * 4f);
             int x0 = Mathf.Max(0, lastCell.x - Radius - 2), x1 = Mathf.Min(w - 1, lastCell.x + Radius + 2);
             int y0 = Mathf.Max(0, lastCell.y - Radius - 2), y1 = Mathf.Min(h - 1, lastCell.y + Radius + 2);
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                 {
                     int i = x + y * w;
-                    vis[i] += (target[i] - vis[i]) * k;
+                    vis[i] += (target[i] - vis[i]) * (target[i] > vis[i] ? kIn : kOut);
                     byte a = (byte)(Mathf.Clamp01(1f - vis[i]) * 242f);
                     px[i] = new Color32(2, 4, 12, a);   // the dark of space, a little blue
                 }
@@ -101,8 +108,11 @@ namespace Starforge
         int[] stampOf;
         int stampGen;
 
-        void Cast(Int2 c)
+        Vector2 eye;
+
+        void Cast(Int2 c, Vector2 eyePos)
         {
+            eye = eyePos;
             int x0 = Mathf.Max(0, c.x - Radius - 2), x1 = Mathf.Min(w - 1, c.x + Radius + 2);
             int y0 = Mathf.Max(0, c.y - Radius - 2), y1 = Mathf.Min(h - 1, c.y + Radius + 2);
             for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) target[x + y * w] = 0f;
@@ -133,7 +143,12 @@ namespace Starforge
             int steps = Mathf.CeilToInt(Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * 2f);
             if (steps == 0) return;
             float sx = dx / steps, sy = dy / steps;
-            float x = c.x + 0.5f, y = c.y + 0.5f;
+            float x = eye.x, y = eye.y;
+            if (Mathf.FloorToInt(x) != c.x || Mathf.FloorToInt(y) != c.y) { x = c.x + 0.5f; y = c.y + 0.5f; }
+            dx = tx + 0.5f - x; dy = ty + 0.5f - y;
+            steps = Mathf.CeilToInt(Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) * 2f);
+            if (steps == 0) return;
+            sx = dx / steps; sy = dy / steps;
             float r2 = Radius * Radius;
             for (int s = 0; s < steps; s++)
             {

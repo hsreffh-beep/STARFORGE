@@ -247,6 +247,7 @@ namespace Starforge
                 foreach (OutfitItem o in c.Job.outfit) WearNew(c, o.type, o.slot);
                 foreach (string type in c.Job.backpack) PackNew(c, type);
             }
+            if (c.Profile != null && c.Profile.quirks != null && c.Profile.quirks.Contains("tagger")) PackNew(c, "/obj/item/toy/crayon/spraycan");
             if (!c.Worn.ContainsKey("uniform")) WearNew(c, "/obj/item/clothing/under/color/grey", "uniform");
             if (!c.Worn.ContainsKey("id")) WearNew(c, "/obj/item/card/id", "id");
             if (!c.Worn.ContainsKey("back")) WearNew(c, "/obj/item/storage/backpack", "back");

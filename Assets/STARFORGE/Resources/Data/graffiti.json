@@ -1,0 +1,1039 @@
+{
+"stencils": [
+{
+"id": "amyjon",
+"name": "amyjon",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 0,
+"y": 992,
+"oriented": false
+},
+{
+"id": "face",
+"name": "лицо",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 32,
+"y": 992,
+"oriented": false
+},
+{
+"id": "matt",
+"name": "matt",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 64,
+"y": 992,
+"oriented": false
+},
+{
+"id": "revolution",
+"name": "revolution",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 96,
+"y": 992,
+"oriented": false
+},
+{
+"id": "engie",
+"name": "engie",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 128,
+"y": 992,
+"oriented": false
+},
+{
+"id": "guy",
+"name": "guy",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 160,
+"y": 992,
+"oriented": false
+},
+{
+"id": "end",
+"name": "end",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 192,
+"y": 992,
+"oriented": false
+},
+{
+"id": "dwarf",
+"name": "dwarf",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 224,
+"y": 992,
+"oriented": false
+},
+{
+"id": "uboa",
+"name": "uboa",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 256,
+"y": 992,
+"oriented": false
+},
+{
+"id": "body",
+"name": "силуэт тела",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 288,
+"y": 992,
+"oriented": false
+},
+{
+"id": "cyka",
+"name": "cyka",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 320,
+"y": 992,
+"oriented": false
+},
+{
+"id": "star",
+"name": "звезда",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 352,
+"y": 992,
+"oriented": false
+},
+{
+"id": "prolizard",
+"name": "prolizard",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 384,
+"y": 992,
+"oriented": false
+},
+{
+"id": "antilizard",
+"name": "antilizard",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 416,
+"y": 992,
+"oriented": false
+},
+{
+"id": "tile",
+"name": "плитка",
+"group": "graffiti",
+"groupName": "Граффити",
+"x": 448,
+"y": 992,
+"oriented": false
+},
+{
+"id": "danger",
+"name": "опасность",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 480,
+"y": 992,
+"oriented": false
+},
+{
+"id": "firedanger",
+"name": "огнеопасно",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 512,
+"y": 992,
+"oriented": false
+},
+{
+"id": "electricdanger",
+"name": "высокое напряжение",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 544,
+"y": 992,
+"oriented": false
+},
+{
+"id": "biohazard",
+"name": "биоугроза",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 576,
+"y": 992,
+"oriented": false
+},
+{
+"id": "radiation",
+"name": "радиация",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 608,
+"y": 992,
+"oriented": false
+},
+{
+"id": "safe",
+"name": "безопасно",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 640,
+"y": 992,
+"oriented": false
+},
+{
+"id": "evac",
+"name": "эвакуация",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 672,
+"y": 992,
+"oriented": false
+},
+{
+"id": "space",
+"name": "космос",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 704,
+"y": 992,
+"oriented": false
+},
+{
+"id": "med",
+"name": "медицина",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 736,
+"y": 992,
+"oriented": false
+},
+{
+"id": "trade",
+"name": "торговля",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 768,
+"y": 992,
+"oriented": false
+},
+{
+"id": "shop",
+"name": "магазин",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 800,
+"y": 992,
+"oriented": false
+},
+{
+"id": "food",
+"name": "еда",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 832,
+"y": 992,
+"oriented": false
+},
+{
+"id": "peace",
+"name": "мир",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 864,
+"y": 992,
+"oriented": false
+},
+{
+"id": "like",
+"name": "лайк",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 896,
+"y": 992,
+"oriented": false
+},
+{
+"id": "skull",
+"name": "череп",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 928,
+"y": 992,
+"oriented": false
+},
+{
+"id": "nay",
+"name": "нет",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 960,
+"y": 992,
+"oriented": false
+},
+{
+"id": "heart",
+"name": "сердце",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 992,
+"y": 992,
+"oriented": false
+},
+{
+"id": "credit",
+"name": "кредиты",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 0,
+"y": 960,
+"oriented": false
+},
+{
+"id": "scp",
+"name": "scp",
+"group": "symbols",
+"groupName": "Знаки",
+"x": 32,
+"y": 960,
+"oriented": false
+},
+{
+"id": "smallbrush",
+"name": "малая кисть",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 64,
+"y": 960,
+"oriented": false
+},
+{
+"id": "brush",
+"name": "кисть",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 96,
+"y": 960,
+"oriented": false
+},
+{
+"id": "largebrush",
+"name": "большая кисть",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 128,
+"y": 960,
+"oriented": false
+},
+{
+"id": "splatter",
+"name": "клякса",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 160,
+"y": 960,
+"oriented": false
+},
+{
+"id": "snake",
+"name": "змея",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 192,
+"y": 960,
+"oriented": false
+},
+{
+"id": "stickman",
+"name": "человечек",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 224,
+"y": 960,
+"oriented": false
+},
+{
+"id": "carp",
+"name": "карп",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 256,
+"y": 960,
+"oriented": false
+},
+{
+"id": "ghost",
+"name": "призрак",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 288,
+"y": 960,
+"oriented": false
+},
+{
+"id": "clown",
+"name": "клоун",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 320,
+"y": 960,
+"oriented": false
+},
+{
+"id": "taser",
+"name": "тазер",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 352,
+"y": 960,
+"oriented": false
+},
+{
+"id": "disk",
+"name": "диск",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 384,
+"y": 960,
+"oriented": false
+},
+{
+"id": "fireaxe",
+"name": "пожарный топор",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 416,
+"y": 960,
+"oriented": false
+},
+{
+"id": "toolbox",
+"name": "ящик с инструментами",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 448,
+"y": 960,
+"oriented": false
+},
+{
+"id": "corgi",
+"name": "корги",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 480,
+"y": 960,
+"oriented": false
+},
+{
+"id": "cat",
+"name": "кот",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 512,
+"y": 960,
+"oriented": false
+},
+{
+"id": "toilet",
+"name": "унитаз",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 544,
+"y": 960,
+"oriented": false
+},
+{
+"id": "blueprint",
+"name": "чертёж",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 576,
+"y": 960,
+"oriented": false
+},
+{
+"id": "beepsky",
+"name": "Бипски",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 608,
+"y": 960,
+"oriented": false
+},
+{
+"id": "scroll",
+"name": "свиток",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 640,
+"y": 960,
+"oriented": false
+},
+{
+"id": "bottle",
+"name": "бутылка",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 672,
+"y": 960,
+"oriented": false
+},
+{
+"id": "shotgun",
+"name": "дробовик",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 704,
+"y": 960,
+"oriented": false
+},
+{
+"id": "bdragon",
+"name": "дракон",
+"group": "drawings",
+"groupName": "Рисунки",
+"x": 736,
+"y": 960,
+"oriented": false
+},
+{
+"id": "arrow",
+"name": "стрелка",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 768,
+"y": 960,
+"oriented": true
+},
+{
+"id": "line",
+"name": "линия",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 800,
+"y": 960,
+"oriented": true
+},
+{
+"id": "thinline",
+"name": "тонкая линия",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 832,
+"y": 960,
+"oriented": true
+},
+{
+"id": "shortline",
+"name": "короткая линия",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 864,
+"y": 960,
+"oriented": true
+},
+{
+"id": "body",
+"name": "силуэт тела",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 896,
+"y": 960,
+"oriented": true
+},
+{
+"id": "chevron",
+"name": "шеврон",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 928,
+"y": 960,
+"oriented": true
+},
+{
+"id": "footprint",
+"name": "след ноги",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 960,
+"y": 960,
+"oriented": true
+},
+{
+"id": "clawprint",
+"name": "след когтей",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 992,
+"y": 960,
+"oriented": true
+},
+{
+"id": "pawprint",
+"name": "след лапы",
+"group": "oriented",
+"groupName": "Стрелки и линии",
+"x": 0,
+"y": 928,
+"oriented": true
+},
+{
+"id": "rune1",
+"name": "руна 1",
+"group": "runes",
+"groupName": "Руны",
+"x": 32,
+"y": 928,
+"oriented": false
+},
+{
+"id": "rune2",
+"name": "руна 2",
+"group": "runes",
+"groupName": "Руны",
+"x": 64,
+"y": 928,
+"oriented": false
+},
+{
+"id": "rune3",
+"name": "руна 3",
+"group": "runes",
+"groupName": "Руны",
+"x": 96,
+"y": 928,
+"oriented": false
+},
+{
+"id": "rune4",
+"name": "руна 4",
+"group": "runes",
+"groupName": "Руны",
+"x": 128,
+"y": 928,
+"oriented": false
+},
+{
+"id": "rune5",
+"name": "руна 5",
+"group": "runes",
+"groupName": "Руны",
+"x": 160,
+"y": 928,
+"oriented": false
+},
+{
+"id": "rune6",
+"name": "руна 6",
+"group": "runes",
+"groupName": "Руны",
+"x": 192,
+"y": 928,
+"oriented": false
+},
+{
+"id": "a",
+"name": "A",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 224,
+"y": 928,
+"oriented": false
+},
+{
+"id": "b",
+"name": "B",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 256,
+"y": 928,
+"oriented": false
+},
+{
+"id": "c",
+"name": "C",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 288,
+"y": 928,
+"oriented": false
+},
+{
+"id": "d",
+"name": "D",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 320,
+"y": 928,
+"oriented": false
+},
+{
+"id": "e",
+"name": "E",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 352,
+"y": 928,
+"oriented": false
+},
+{
+"id": "f",
+"name": "F",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 384,
+"y": 928,
+"oriented": false
+},
+{
+"id": "g",
+"name": "G",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 416,
+"y": 928,
+"oriented": false
+},
+{
+"id": "h",
+"name": "H",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 448,
+"y": 928,
+"oriented": false
+},
+{
+"id": "i",
+"name": "I",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 480,
+"y": 928,
+"oriented": false
+},
+{
+"id": "j",
+"name": "J",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 512,
+"y": 928,
+"oriented": false
+},
+{
+"id": "k",
+"name": "K",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 544,
+"y": 928,
+"oriented": false
+},
+{
+"id": "l",
+"name": "L",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 576,
+"y": 928,
+"oriented": false
+},
+{
+"id": "m",
+"name": "M",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 608,
+"y": 928,
+"oriented": false
+},
+{
+"id": "n",
+"name": "N",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 640,
+"y": 928,
+"oriented": false
+},
+{
+"id": "o",
+"name": "O",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 672,
+"y": 928,
+"oriented": false
+},
+{
+"id": "p",
+"name": "P",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 704,
+"y": 928,
+"oriented": false
+},
+{
+"id": "q",
+"name": "Q",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 736,
+"y": 928,
+"oriented": false
+},
+{
+"id": "r",
+"name": "R",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 768,
+"y": 928,
+"oriented": false
+},
+{
+"id": "s",
+"name": "S",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 800,
+"y": 928,
+"oriented": false
+},
+{
+"id": "t",
+"name": "T",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 832,
+"y": 928,
+"oriented": false
+},
+{
+"id": "u",
+"name": "U",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 864,
+"y": 928,
+"oriented": false
+},
+{
+"id": "v",
+"name": "V",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 896,
+"y": 928,
+"oriented": false
+},
+{
+"id": "w",
+"name": "W",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 928,
+"y": 928,
+"oriented": false
+},
+{
+"id": "x",
+"name": "X",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 960,
+"y": 928,
+"oriented": false
+},
+{
+"id": "y",
+"name": "Y",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 992,
+"y": 928,
+"oriented": false
+},
+{
+"id": "z",
+"name": "Z",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 0,
+"y": 896,
+"oriented": false
+},
+{
+"id": "0",
+"name": "0",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 32,
+"y": 896,
+"oriented": false
+},
+{
+"id": "1",
+"name": "1",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 64,
+"y": 896,
+"oriented": false
+},
+{
+"id": "2",
+"name": "2",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 96,
+"y": 896,
+"oriented": false
+},
+{
+"id": "3",
+"name": "3",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 128,
+"y": 896,
+"oriented": false
+},
+{
+"id": "4",
+"name": "4",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 160,
+"y": 896,
+"oriented": false
+},
+{
+"id": "5",
+"name": "5",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 192,
+"y": 896,
+"oriented": false
+},
+{
+"id": "6",
+"name": "6",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 224,
+"y": 896,
+"oriented": false
+},
+{
+"id": "7",
+"name": "7",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 256,
+"y": 896,
+"oriented": false
+},
+{
+"id": "8",
+"name": "8",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 288,
+"y": 896,
+"oriented": false
+},
+{
+"id": "9",
+"name": "9",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 320,
+"y": 896,
+"oriented": false
+},
+{
+"id": "!",
+"name": "!",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 352,
+"y": 896,
+"oriented": false
+},
+{
+"id": "?",
+"name": "?",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 384,
+"y": 896,
+"oriented": false
+},
+{
+"id": "+",
+"name": "+",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 416,
+"y": 896,
+"oriented": false
+},
+{
+"id": "-",
+"name": "-",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 448,
+"y": 896,
+"oriented": false
+},
+{
+"id": "=",
+"name": "=",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 480,
+"y": 896,
+"oriented": false
+},
+{
+"id": "#",
+"name": "#",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 512,
+"y": 896,
+"oriented": false
+},
+{
+"id": "%",
+"name": "%",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 544,
+"y": 896,
+"oriented": false
+},
+{
+"id": "&",
+"name": "&",
+"group": "letters",
+"groupName": "Буквы и цифры",
+"x": 576,
+"y": 896,
+"oriented": false
+}
+]
+}

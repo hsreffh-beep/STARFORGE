@@ -38,7 +38,7 @@ namespace Starforge
                 b1 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 RenderTexture b2 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 b1.filterMode = FilterMode.Bilinear; b2.filterMode = FilterMode.Bilinear;
-                mat.SetFloat("_Threshold", Quality >= 3 ? 0.6f : 0.56f);
+                mat.SetFloat("_Threshold", Quality >= 3 ? 0.74f : 0.7f);
                 Graphics.Blit(src, b1, mat, 0);
                 for (int i = 0; i < 2; i++)
                 {
@@ -51,7 +51,7 @@ namespace Starforge
                 mat.SetTexture("_BloomTex", b1);
             }
             else mat.SetTexture("_BloomTex", Texture2D.blackTexture);
-            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.75f : 0.8f) : 0f);
+            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.45f : 0.5f) : 0f);
             mat.SetFloat("_Relief", Quality >= 3 ? 1.1f : Quality >= 2 ? 0.75f : 0f);
             mat.SetFloat("_Cavity", Quality >= 2 ? 1.6f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));

@@ -23,6 +23,7 @@ namespace Starforge
         public int Area;
         public int ObjIndex;
         public bool Broken;
+        public bool Painted;   // recoloured with a spraycan (BM: spraying a light changes its colour)
         public bool On = true;
         public float Charge, Capacity;
         public float Heat;
@@ -84,6 +85,7 @@ namespace Starforge
         public StationLight Info;
         public int Area;
         public bool Broken;
+        public bool Painted;   // recoloured with a spraycan (BM: spraying a light changes its colour)
     }
 
     public class CargoPack

@@ -161,6 +161,8 @@ namespace Starforge
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
             sim.ObjectsChanged += OnObjectsChanged;
+            sim.GraffitiChanged += OnGraffitiChanged;
+            sim.LightsRepainted += OnLightsRepainted;
             knownObjects = map.File.objects.Length;
             wallDamage = new WallDamageView(sim, root);
             for (int c = 0; c < ChunksX * ChunksY; c++) dirtyItemChunks.Add(c);
@@ -242,7 +244,9 @@ namespace Starforge
                     StationObject o = f.objects[k];
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
-                    ObjQuad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, o.s, o.x, o.y, o.px, o.py, Color.white);
+                    Color paint;
+                    if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
+                    ObjQuad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, o.s, o.x, o.y, o.px, o.py, paint);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
@@ -314,6 +318,44 @@ namespace Starforge
         int knownObjects;
         WallDamageView wallDamage;
 
+        readonly List<SpriteRenderer> graffitiViews = new List<SpriteRenderer>();
+        Transform graffitiRoot;
+
+        /// <summary>Spray-can graffiti: on the floor just above the decals, on walls above the wall (BM ABOVE_WALL_PLANE).</summary>
+        void OnGraffitiChanged()
+        {
+            if (graffitiRoot == null) { graffitiRoot = new GameObject("Graffiti").transform; graffitiRoot.SetParent(transform, false); }
+            List<Graffiti> l = sim.GraffitiList;
+            while (graffitiViews.Count < l.Count) graffitiViews.Add(NewSprite(graffitiRoot, "Graffiti", Vector3.zero, OrderDecals));
+            for (int i = 0; i < graffitiViews.Count; i++)
+            {
+                SpriteRenderer sr = graffitiViews[i];
+                sr.enabled = i < l.Count;
+                if (!sr.enabled) continue;
+                Graffiti g = l[i];
+                sr.sprite = GraffitiDB.Sprite(g.Stencil);
+                Color c = g.Color;
+                c.a = 0.88f;
+                sr.color = c;
+                sr.sortingOrder = g.Wall ? 3 : OrderDecals;   // walls: above the wall relief (2), below objects
+                sr.transform.position = new Vector3(g.X + 0.5f, g.Y + 0.5f, -0.01f);
+                sr.transform.rotation = Quaternion.Euler(0f, 0f, g.Rot);
+            }
+        }
+
+        void OnLightsRepainted()
+        {
+            for (int k = 0; k < sim.Lights.Count && k < glows.Count; k++)
+            {
+                LightSource l = sim.Lights[k];
+                Color c = PostFX.Mood ? LampColor(l) : ParseColor(l.Info.color);
+                c.a = glows[k].color.a;
+                glows[k].color = c;
+                if (k < cones.Count && cones[k] != null) { Color cc = c; cc.a = cones[k].color.a; cones[k].color = cc; }
+            }
+            RecomputeLights();
+        }
+
         void OnObjectsChanged(Int2 cell)
         {
             if (walls != null) walls.Dirty = true;   // a wall built or taken down: the faces follow (throttled)
@@ -344,7 +386,7 @@ namespace Starforge
             {
                 if (e.Kind == "drop" || e.Kind.StartsWith("anim:")) continue;
                 float t = e.Age / Mathf.Max(0.01f, e.Life);
-                int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : 1;
+                int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : e.Kind == "mist" ? 6 : 1;
                 for (int p = 0; p < parts; p++)
                 {
                     if (n >= effectViews.Count)
@@ -358,7 +400,23 @@ namespace Starforge
                     Color c = e.Color;
                     c.a = 1f - t;
                     v.color = c;
-                    if (e.Kind == "tracer")
+                    if (e.Kind == "mist")
+                    {
+                        // spray paint: a soft cone of droplets from the nozzle to the target, spreading and thinning out
+                        Vector2 d = e.To - e.From;
+                        Vector2 side = new Vector2(-d.y, d.x).normalized;
+                        float k = Mathf.Clamp01(t * 1.1f + p * 0.04f);
+                        float spread = ((p % 3) - 1) * 0.12f * k + Mathf.Sin(p * 1.7f + t * 9f) * 0.03f;
+                        Vector2 at = e.From + d * Mathf.Lerp(0.25f, 0.95f, k) + side * spread;
+                        v.sprite = glow;
+                        v.transform.position = new Vector3(at.x, at.y + 0.15f, 0f);
+                        v.transform.rotation = Quaternion.identity;
+                        float sz = Mathf.Lerp(0.12f, 0.42f, k);
+                        v.transform.localScale = new Vector3(sz, sz, 1f);
+                        c.a = (1f - t) * 0.42f;
+                        v.color = c;
+                    }
+                    else if (e.Kind == "tracer")
                     {
                         Vector2 d = e.To - e.From;
                         v.sprite = white;
@@ -825,7 +883,7 @@ namespace Starforge
                 float s = l.Info.fixture ? 1.2f + l.Info.range * 0.12f : 0.7f;
                 g.transform.localScale = new Vector3(s, s, 1f);
                 Color c = PostFX.Mood ? LampColor(l) : ParseColor(l.Info.color);
-                c.a = l.Info.fixture ? 0.28f : 0.18f;
+                c.a = l.Info.fixture ? 0.15f : 0.1f;
                 g.color = c;
                 glows.Add(g);
                 // a beam of light from a wall lamp into the room (BM fixtures sit on the wall they face away from)
@@ -841,7 +899,7 @@ namespace Starforge
                     cone.transform.localScale = new Vector3(len * 0.9f, len, 1f);
                     cone.transform.rotation = Quaternion.Euler(0f, 0f, d == 2 ? 180f : d == 4 ? -90f : d == 8 ? 90f : 0f);
                     Color cc = LampColor(l);
-                    cc.a = 0.11f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
+                    cc.a = 0.075f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
                     cone.color = cc;
                 }
                 cones.Add(cone);
@@ -855,8 +913,10 @@ namespace Starforge
             Color c = ParseColor(l.Info.color);
             if (!PostFX.Mood) return c;
             float sat = Mathf.Max(c.r, Mathf.Max(c.g, c.b)) - Mathf.Min(c.r, Mathf.Min(c.g, c.b));
-            Color warm = new Color(1f, 0.87f, 0.7f);
-            return sat < 0.35f ? Color.Lerp(c, warm, 0.75f) : Color.Lerp(c, warm, 0.25f);
+            // incandescent: a soft yellow-orange, easy on the eyes; painted lamps (spraycan) keep their own colour
+            if (l.Painted) return c;
+            Color warm = new Color(1f, 0.7f, 0.4f);
+            return sat < 0.35f ? Color.Lerp(c, warm, 0.95f) : Color.Lerp(c, warm, 0.3f);
         }
 
         static Color ParseColor(string hex)
@@ -885,7 +945,7 @@ namespace Starforge
                 bool on = !l.Broken && powered;
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
                 if (k < cones.Count && cones[k] != null) cones[k].enabled = on && Bloom;
-                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.35f : 1f));
+                if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.12f : 1f));
                 else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
@@ -933,8 +993,10 @@ namespace Starforge
         /// overlapping lamps, bounce and fire approach 1.25 (× 2.5 at most on screen) instead of burning out.</summary>
         static float ToneLight(float v)
         {
-            if (v <= 0.8f) return Mathf.Max(0f, v);
-            return 0.8f + 0.45f * (1f - Mathf.Exp(-(v - 0.8f) / 0.5f));
+            // a lamp lights its room to about natural brightness; overlapping lamps only ease up to ×1.8, so a white
+            // table under a lamp is bright, not a burnt-out flash
+            if (v <= 0.6f) return Mathf.Max(0f, v);
+            return 0.6f + 0.3f * (1f - Mathf.Exp(-(v - 0.6f) / 0.45f));
         }
 
         float[] br, bg, bb;
@@ -1031,6 +1093,8 @@ namespace Starforge
                 else if (d.Anim >= 0.999f) s = atlas.GetHD(d.Info.open);
                 else s = atlas.GetHD(anim[Mathf.Clamp((int)(d.Anim * anim.Length), 0, anim.Length - 1)]) ?? atlas.GetHD(d.Open ? d.Info.open : d.Info.closed);
                 doorViews[i].sprite = s;
+                Color dp;
+                doorViews[i].color = sim.DoorPaint.TryGetValue(d, out dp) ? dp : Color.white;
                 // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
                 int order = d.Firelock ? (d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2) : doorViews[i].sortingOrder;
                 if (d.Firelock) doorViews[i].sortingOrder = order;

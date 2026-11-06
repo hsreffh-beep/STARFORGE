@@ -1,4 +1,4 @@
-// Screen post-processing for the station camera: bright-pass and blur for bloom, then one composite pass with
+﻿// Screen post-processing for the station camera: bright-pass and blur for bloom, then one composite pass with
 // bloom, colour grading (contrast, saturation, cool shadows / warm highlights), chromatic fringe at the edges,
 // vignette and fine animated grain. Pixel art stays crisp: the scene itself is sampled point-filtered.
 Shader "Starforge/PostFX"
@@ -67,6 +67,9 @@ Shader "Starforge/PostFX"
         c *= _Exposure;
         float3 bloom = tex2D(_BloomTex, uv).rgb;
         c += bloom * _BloomAmount;
+        // filmic shoulder: highlights roll off softly instead of clipping to white (lit white tables, glass, chrome)
+        float3 over = max(c - 0.62, 0);
+        c = min(c, 0.62) + 0.4 * (1 - exp(-over / 0.4));
 
         float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = lerp(lum.xxx, c, _Saturation);
@@ -77,7 +80,7 @@ Shader "Starforge/PostFX"
         c = lerp(c, c * _NightTint.rgb + _NightLift.rgb, saturate(shadowW * _NightAmount));
         c += _Shadows.rgb * (1.0 - t) * (1.0 - t) + _Highlights.rgb * t * t;
         // a little haze around the lamps
-        c += bloom * bloom * 0.35 * _BloomAmount;
+        c += bloom * bloom * 0.18 * _BloomAmount * float3(1.0, 0.82, 0.6);
 
         float vig = _Vignette * smoothstep(0.12, 0.8, edge * 1.6);
         c *= lerp(float3(1, 1, 1), _VigColor.rgb, vig);
