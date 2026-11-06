@@ -104,8 +104,10 @@ namespace Starforge
             if (!p.female && p.species == "human" && beards.Count > 0 && rng.NextDouble() < 0.3) p.facial = beards[rng.Next(beards.Count)].id;
             AppearanceDef uw = AppearanceDB.Underwear.Find(a => a.color && a.gender != "FEMALE");
             if (uw != null) { p.underwear = uw.id; p.underwearColor = new Color(0.9f, 0.9f, 0.92f); }
+            // height and build are not drawn (stretching broke the pixel art); the draws stay so the crew rolls the same
             p.height = 0.95f + (float)rng.NextDouble() * 0.1f;
             p.build = 0.96f + (float)rng.NextDouble() * 0.08f;
+
             if (p.species == "lizard")
             {
                 List<AccessoryDef> list = ContentDB.Instance.Accessories;

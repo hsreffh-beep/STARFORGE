@@ -70,6 +70,22 @@ namespace Starforge
         }
 
         public const int HdKey = 1000;   // batches of HD sheets: HdKey + sheet
+        public static bool SurfaceDetailOn = PlayerPrefs.GetInt("sf.surface", 1) == 1;
+        Material[] floorMaterials, structMaterials;
+        static Material[] structHdMaterials = new Material[0];
+
+        static Material[] Variant(Material[] src, Shader sh, float mode)
+        {
+            if (sh == null || src == null) return src;
+            Material[] m = new Material[src.Length];
+            for (int i = 0; i < src.Length; i++)
+            {
+                m[i] = new Material(sh);
+                m[i].mainTexture = src[i].mainTexture;
+                m[i].SetFloat("_Mode", mode);
+            }
+            return m;
+        }
         static Material[] hdMaterials = new Material[0];
         static int hdScale = 4;
 
@@ -139,6 +155,11 @@ namespace Starforge
                 hdMaterials[i] = new Material(template);
                 hdMaterials[i].mainTexture = atlas.HdSheet(i);
             }
+            // surface detail: floors get wear, seams and lamp reflections, structures a metal glint (SurfaceDetail.shader)
+            Shader surf = SurfaceDetailOn ? Resources.Load<Shader>("Shaders/SurfaceDetail") : null;
+            floorMaterials = Variant(materials, surf, 0f);
+            structMaterials = Variant(materials, surf, 1f);
+            structHdMaterials = Variant(hdMaterials, surf, 1f);
             Shader lightShader = Resources.Load<Shader>("Shaders/LightOverlay");
             Shader addShader = Resources.Load<Shader>("Shaders/Additive");
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
@@ -227,11 +248,13 @@ namespace Starforge
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             Dictionary<int, Batch> objsUp = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
                     int s = f.turfSprite[x + y * f.width];
-                    if (atlas.Valid(s)) Quad(turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
+                    bool wallTile = f.turfKind[x + y * f.width] == StationFile.TurfWall || f.turfKind[x + y * f.width] == StationFile.TurfSpace;   // walls and space: plain
+                    if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
                     if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
                         Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
                 }
@@ -249,15 +272,16 @@ namespace Starforge
                     ObjQuad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, o.s, o.x, o.y, o.px, o.py, paint);
                 }
             }
-            EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c], floorMaterials, hdMaterials);
+            EmitAll(wallTurf, "Walls", cx, cy, OrderTurf, chunkViews[c]);
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
-            EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c]);
+            EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c], structMaterials, structHdMaterials);
             int before = chunkViews[c].Count;
-            EmitAll(objsUp, "ObjectsUp", cx, cy, OrderObjects, chunkViews[c]);
+            EmitAll(objsUp, "ObjectsUp", cx, cy, OrderObjects, chunkViews[c], structMaterials, structHdMaterials);
             // same sorting order, nearer the camera: drawn after the lower meshes of the chunk
             for (int i = before; i < chunkViews[c].Count; i++) { Vector3 p = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(p.x, p.y, p.z - 0.05f); }
-            EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c]);
+            EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c], structMaterials, structHdMaterials);
         }
 
         /// <summary>Paint on the floor (BM TURF_DECAL_LAYER and the like): always the lowest thing over the turf.</summary>
@@ -304,13 +328,13 @@ namespace Starforge
             }
         }
 
-        void EmitAll(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, List<GameObject> into)
+        void EmitAll(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, List<GameObject> into, Material[] mats = null, Material[] hd = null)
         {
             foreach (KeyValuePair<int, Batch> kv in batches)
             {
                 Dictionary<int, Batch> one = new Dictionary<int, Batch>();
                 one.Add(kv.Key, kv.Value);
-                GameObject g = Emit(one, label, cx, cy, order, materials, root);
+                GameObject g = Emit(one, label, cx, cy, order, mats ?? materials, root, hd);
                 if (g != null) into.Add(g);
             }
         }
@@ -537,7 +561,7 @@ namespace Starforge
             b.col.Add(color); b.col.Add(color); b.col.Add(color); b.col.Add(color);
         }
 
-        static GameObject Emit(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, Material[] mats, Transform parent)
+        static GameObject Emit(Dictionary<int, Batch> batches, string label, int cx, int cy, int order, Material[] mats, Transform parent, Material[] hd = null)
         {
             GameObject last = null;
             foreach (KeyValuePair<int, Batch> kv in batches)
@@ -552,7 +576,8 @@ namespace Starforge
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = kv.Key >= HdKey && kv.Key - HdKey < hdMaterials.Length ? hdMaterials[kv.Key - HdKey] : mats[Mathf.Min(kv.Key, mats.Length - 1)];
+                Material[] hm = hd != null && hd.Length == hdMaterials.Length ? hd : hdMaterials;
+                mr.sharedMaterial = kv.Key >= HdKey && kv.Key - HdKey < hm.Length ? hm[kv.Key - HdKey] : mats[Mathf.Min(kv.Key, mats.Length - 1)];
                 mr.sortingOrder = order;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
@@ -856,6 +881,8 @@ namespace Starforge
 
             lightTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
             lightTex.filterMode = FilterMode.Bilinear;
+            Shader.SetGlobalTexture("_SF_LightMap", lightTex);   // floors and structures read it for reflections (SurfaceDetail)
+            Shader.SetGlobalVector("_SF_MapSize", new Vector4(w, h, 0f, 0f));
             lightTex.wrapMode = TextureWrapMode.Clamp;
             lightPx = new Color32[n];
             if (lightMaterial != null)

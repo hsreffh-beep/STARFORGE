@@ -268,17 +268,14 @@ namespace Starforge
 
         static Sprite[] Make(Color32[] px)
         {
-            // detailed: 4x upscale with volume lighting (SpriteDetail); flat BM pixels when it is off
-            int k = SpriteDetail.Enabled ? SpriteDetail.Scale : 1;
-            if (k > 1) px = SpriteDetail.Detail(px, W, H);
-            Texture2D tex = new Texture2D(W * k, H * k, TextureFormat.RGBA32, false);
-            tex.filterMode = k > 1 ? FilterMode.Bilinear : FilterMode.Point;
+            Texture2D tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Point;
             tex.wrapMode = TextureWrapMode.Clamp;
             tex.SetPixels32(px);
             tex.Apply();
             Sprite[] s = new Sprite[4];
             for (int d = 0; d < 4; d++)
-                s[d] = Sprite.Create(tex, new Rect(d * 32 * k, 0, 32 * k, 32 * k), new Vector2(0.5f, 0.3f), 32f * k, 0, SpriteMeshType.FullRect);
+                s[d] = Sprite.Create(tex, new Rect(d * 32, 0, 32, 32), new Vector2(0.5f, 0.3f), 32f, 0, SpriteMeshType.FullRect);
             return s;
         }
 
@@ -408,9 +405,6 @@ namespace Starforge
             body.sprite = frames[fall > 0.5f ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
             float bounce = down && fall >= 1f ? 0f : Mathf.Sin(fall * Mathf.PI) * 0.04f;
             body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
-            float hs = Mathf.Clamp(Member.Profile.height <= 0f ? 1f : Member.Profile.height, 0.9f, 1.1f);
-            float bs = Mathf.Clamp(Member.Profile.build <= 0f ? 1f : Member.Profile.build, 0.9f, 1.12f);
-            body.transform.localScale = Member.BodySprite == null ? new Vector3(bs, hs, 1f) : Vector3.one;
 
             // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.
             Vector2 offset = Vector2.zero;

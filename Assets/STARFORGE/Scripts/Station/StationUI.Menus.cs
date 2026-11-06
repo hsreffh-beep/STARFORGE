@@ -272,13 +272,7 @@ namespace Starforge
                 if (!p.facialMatchHair) p.facialColor = ColorRow("facial", x, ref y, w, "Цвет бороды", CharacterProfile.HairColors, p.facialColor);
             }
             p.eyes = ColorRow("eyes", x, ref y, w, "Глаза", CharacterProfile.EyeColors, p.eyes);
-            GUI.Label(new Rect(x, y + 4, 130, 20), "Рост: " + Mathf.RoundToInt(p.height * 175f) + " см", theme.Label);
-            p.height = theme.Slider(new Rect(x + 130, y + 6, w - 130, 20), p.height <= 0f ? 1f : p.height, 0.92f, 1.08f);
-            y += 32;
-            GUI.Label(new Rect(x, y + 4, 130, 20), "Сложение", theme.Label);
-            p.build = theme.Slider(new Rect(x + 130, y + 6, w - 130, 20), p.build <= 0f ? 1f : p.build, 0.92f, 1.1f);
-            GUI.Label(new Rect(x + 130, y + 24, w - 130, 18), UITheme.Colored(p.build < 0.97f ? "худощавое" : p.build > 1.04f ? "крепкое" : "среднее", UITheme.Dim), theme.Small);
-            y += 44;
+            y += 6;
             y += 6;
             GUI.Label(new Rect(x, y, w, 40), UITheme.Colored("Клик по названию или «Найти» — список с поиском. Квадрат справа от цветов раскрывает точную настройку: оттенок, насыщенность, яркость, код #RRGGBB и «★ В мою палитру» — ваши цвета появятся во всех строках.", UITheme.Dim), theme.Small);
             y += 46;

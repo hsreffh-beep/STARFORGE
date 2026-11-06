@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,6 +24,67 @@ namespace Starforge
             public bool LastOpen;
             public float Swing = -1f;     // seconds since the door started moving, -1 when still
             public bool Hidden;            // covered by a higher object on its tile
+            public SpriteRenderer Glow;    // screens: the light they spill on the floor in front; workshops: the work glow
+            public SpriteRenderer[] Sparks;
+            public Vector3 Home;
+            public Color GlowColor;
+        }
+
+        static Material additive;
+
+        /// <summary>The colour a console's screen casts, by what it is for (BM computer light_color, roughly).</summary>
+        static Color ScreenColor(string type)
+        {
+            string t = (type ?? "").ToLowerInvariant();
+            if (t.Contains("med") || t.Contains("crew") || t.Contains("operating")) return new Color(0.4f, 1f, 0.7f);
+            if (t.Contains("secur") || t.Contains("prisoner") || t.Contains("brig") || t.Contains("warrant")) return new Color(1f, 0.38f, 0.32f);
+            if (t.Contains("engine") || t.Contains("power") || t.Contains("atmos") || t.Contains("alert") || t.Contains("monitor")) return new Color(1f, 0.72f, 0.3f);
+            if (t.Contains("rdconsole") || t.Contains("research") || t.Contains("robotics") || t.Contains("xeno")) return new Color(0.8f, 0.5f, 1f);
+            if (t.Contains("cargo") || t.Contains("supply") || t.Contains("mining")) return new Color(1f, 0.85f, 0.4f);
+            return new Color(0.45f, 0.8f, 1f);
+        }
+
+        void AddGlow(Transform root, Overlay ov, StationObject o, int x, int y)
+        {
+            if (additive == null) { Shader a = Resources.Load<Shader>("Shaders/Additive"); additive = new Material(a != null ? a : Shader.Find("Sprites/Default")); }
+            Sprite glow = SpriteLibrary.Get("glow");
+            if (glow == null) return;
+            Vector2 d = Vector2.zero;
+            int dir = o != null ? o.dir : 2;
+            if (ov.Bind.kind == "screen") d = dir == 1 ? new Vector2(0f, 0.6f) : dir == 4 ? new Vector2(0.6f, 0f) : dir == 8 ? new Vector2(-0.6f, 0f) : new Vector2(0f, -0.55f);
+            float px = o != null ? o.px / 32f : 0f, py = o != null ? o.py / 32f : 0f;
+            SpriteRenderer g = StationRenderer.NewSprite(root, "ScreenGlow", new Vector3(x + 0.5f + px + d.x, y + 0.5f + py + d.y, 0f), StationRenderer.OrderGlow);
+            g.sprite = glow;
+            g.sharedMaterial = additive;
+            float s = ov.Bind.kind == "screen" ? 1.1f : 1.3f;
+            g.transform.localScale = new Vector3(s, s * 0.8f, 1f);
+            ov.Glow = g;
+            ov.GlowColor = ov.Bind.kind == "screen" ? ScreenColor(o != null ? o.type : null) : new Color(1f, 0.62f, 0.3f);
+            ov.Home = ov.View.transform.position;
+            if (ov.Bind.kind == "work")
+            {
+                ov.Sparks = new SpriteRenderer[3];
+                for (int i = 0; i < 3; i++)
+                {
+                    SpriteRenderer sp = StationRenderer.NewSprite(root, "Spark", g.transform.position, StationRenderer.OrderGlow);
+                    sp.sprite = glow;
+                    sp.sharedMaterial = additive;
+                    sp.enabled = false;
+                    ov.Sparks[i] = sp;
+                }
+            }
+        }
+
+        /// <summary>Screen glow breathing, with a rare short flicker; the glow follows the machine's power.</summary>
+        static void ScreenLight(Overlay ov, bool live, float t)
+        {
+            if (ov.Glow == null) return;
+            ov.Glow.enabled = live;
+            if (!live) return;
+            float flick = Mathf.PerlinNoise(t * 3.1f + ov.Phase * 10f, ov.Phase) > 0.83f ? 0.55f : 1f;
+            Color c = ov.GlowColor;
+            c.a = (0.11f + 0.025f * Mathf.Sin(t * 1.9f + ov.Phase * 5f)) * flick;
+            ov.Glow.color = c;
         }
 
         const float DoorTime = 0.25f;   // BM door_anim_time 1.5 ds, a little slower so it reads at 60 fps
@@ -87,6 +148,7 @@ namespace Starforge
                 if (b == null) continue;
                 StationObject o = m.ObjIndex >= 0 && m.ObjIndex < f.objects.Length ? f.objects[m.ObjIndex] : null;
                 Overlay ov = Add(root, b, o, m.X, m.Y);
+                if (b.kind == "screen" || b.kind == "work") AddGlow(root, ov, o, m.X, m.Y);
                 if (b.kind == "on")
                 {
                     // the "_on" states carry no piping layer shift: the importer measured where they sit on the map sprite
@@ -105,7 +167,8 @@ namespace Starforge
                 if (o.kind == "decal" || o.kind == "lattice") continue;
                 AnimBinding b = Find(d, o.type, o.dir, "idle") ?? Find(d, o.type, o.dir, "screen");
                 if (b == null) continue;
-                Add(root, b, o, o.x, o.y);
+                Overlay ov2 = Add(root, b, o, o.x, o.y);
+                if (b.kind == "screen") AddGlow(root, ov2, o, o.x, o.y);
             }
         }
 
@@ -201,6 +264,28 @@ namespace Starforge
                         bool working = m != null && m.Queue.Count > 0 && sim.Powered(m);
                         ov.View.enabled = working;
                         if (working) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite, t);
+                        // a working fabricator hums: a faint shake, a warm pulsing glow and sparks hopping off the work
+                        ov.View.transform.position = working ? ov.Home + new Vector3((Mathf.PerlinNoise(t * 30f, ov.Phase) - 0.5f) / 32f, (Mathf.PerlinNoise(ov.Phase, t * 30f) - 0.5f) / 48f, 0f) : ov.Home;
+                        if (ov.Glow != null)
+                        {
+                            ov.Glow.enabled = working;
+                            if (working) { Color gc = ov.GlowColor; gc.a = 0.1f + 0.06f * Mathf.Abs(Mathf.Sin(t * 4.3f + ov.Phase)); ov.Glow.color = gc; }
+                        }
+                        if (ov.Sparks != null)
+                            for (int i = 0; i < ov.Sparks.Length; i++)
+                            {
+                                SpriteRenderer sp = ov.Sparks[i];
+                                float life = Mathf.Repeat(t * 1.7f + i * 0.37f + ov.Phase, 1f);
+                                sp.enabled = working && life < 0.45f;
+                                if (!sp.enabled) continue;
+                                float k = life / 0.45f;
+                                float side = (Mathf.Repeat(Mathf.Floor(t * 1.7f + i * 0.37f + ov.Phase) * 0.618f + i * 0.31f, 1f) - 0.5f) * 0.7f;
+                                Vector3 basePos = ov.Glow != null ? ov.Glow.transform.position : ov.Home;
+                                sp.transform.position = basePos + new Vector3(side * k, 0.15f + 0.35f * k - 0.5f * k * k, 0f);
+                                float sz = 0.09f * (1f - k) + 0.03f;
+                                sp.transform.localScale = new Vector3(sz, sz, 1f);
+                                sp.color = new Color(1f, 0.8f, 0.4f, 0.9f * (1f - k));
+                            }
                         break;
                     }
                     default:
@@ -208,6 +293,7 @@ namespace Starforge
                         bool live = !ov.Hidden && (m == null || ((m.Cls == "generator" || sim.Powered(m)) && m.On));
                         ov.View.enabled = live;
                         if (live) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite, t + ov.Phase);
+                        ScreenLight(ov, live, t);
                         break;
                     }
                 }

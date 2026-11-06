@@ -348,6 +348,16 @@ namespace Starforge
                         if (Mathf.Abs(d.Info.x - sim.Player.Position.x) < 14f && Mathf.Abs(d.Info.y - sim.Player.Position.y) < 9f) { d.Open = !d.Open || d.ButtonOnly ? !d.Open : d.Open; d.CloseTimer = 30f; d.Anim = d.Open ? 0f : 1f; }
                     yield return Wait(after);
                 }
+                int closetArg = Array.IndexOf(sa, "-sfopenclosets");
+                if (closetArg >= 0)
+                {
+                    // -sfopenclosets SECONDS: open every other closet around (the rest stay shut), picture that long after
+                    float after = float.Parse(sa[closetArg + 1], System.Globalization.CultureInfo.InvariantCulture);
+                    int n = 0;
+                    foreach (Machine m in sim.Machines)
+                        if (m.Cls == "closet" && Mathf.Abs(m.X - sim.Player.Position.x) < 14f && Mathf.Abs(m.Y - sim.Player.Position.y) < 9f && (n++ % 2 == 0)) m.Opened = true;
+                    yield return Wait(after);
+                }
                 yield return Shot("spot");
                 Application.Quit();
                 yield break;

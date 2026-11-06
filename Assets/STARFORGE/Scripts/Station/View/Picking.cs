@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -62,8 +62,11 @@ namespace Starforge
                     {
                         // sprite origin: pivot (0.5, 0.3) of a 32 px frame placed at (x, y - 0.2)
                         float x0 = c.Position.x - 0.5f, y0 = c.Position.y - 0.2f - 0.3f;
-                        int ix = Mathf.FloorToInt((w.x - x0) * 32f), iy = Mathf.FloorToInt((w.y - y0) * 32f);
-                        hit = ix >= 0 && iy >= 0 && ix < 32 && iy < 32 && Opaque(s.texture, (int)s.rect.x + ix, (int)s.rect.y + iy);
+                        // the frame may be detailed (upscaled k times): read its pixels at its own resolution
+                        float k = s.rect.width / 32f;
+                        int size = Mathf.RoundToInt(s.rect.width);
+                        int ix = Mathf.FloorToInt((w.x - x0) * 32f * k), iy = Mathf.FloorToInt((w.y - y0) * 32f * k);
+                        hit = ix >= 0 && iy >= 0 && ix < size && iy < size && Opaque(s.texture, (int)s.rect.x + ix, (int)s.rect.y + iy);
                     }
                 }
                 // Overlapping people: the one in front (lower on the screen) wins, like the draw order.
