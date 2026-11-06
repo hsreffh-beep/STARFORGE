@@ -219,6 +219,8 @@ namespace Starforge
             if (r.Result == "barricade") return BuildBarricade(c, sheet) ?? "Баррикада готова.";
             if (r.Result == "coffin") { Machine made; return BuildCoffin(c, sheet, out made) ?? "Гроб сколочен."; }
             if (sheet == null || sheet.Holder != c) return "Листы должны быть в руке.";
+            string framed = PlaceFrame(c, sheet, r.Result, r.Cost);   // girder, machine frame, computer frame (StationSim.Construction)
+            if (framed != null) return framed;
             if (r.Structure) return BuildStructure(c, sheet, r) ?? r.Name + ": готово.";
             times = Mathf.Min(times, sheet.Amount / r.Cost);
             if (times <= 0) return "Не хватает листов: нужно " + r.Cost + ".";

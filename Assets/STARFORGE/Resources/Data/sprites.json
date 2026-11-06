@@ -7951,6 +7951,262 @@
    "frames": 1,
    "fps": 0,
    "source": "bluemoon"
+  },
+  {
+   "name": "fx_girder",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_girder_displaced",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_girder_reinforced",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_mframe_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_mframe_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_mframe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_0_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_0_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_0_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_0_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_1_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_1_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_1_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_1_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_2_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_2_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_2_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_2_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_3_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_3_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_3_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_3_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_4_S",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_4_N",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_4_E",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_cframe_4_W",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_rwall_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
   }
  ]
 }

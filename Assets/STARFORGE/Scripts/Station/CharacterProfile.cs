@@ -99,14 +99,13 @@ namespace Starforge
             p.age = 20 + rng.Next(35);
             p.mutant1 = HairColors[rng.Next(HairColors.Length)];
             p.mutant2 = SkinTones[rng.Next(SkinTones.Length)];
-            // a beard on some men, plain underwear on everyone (BM random_underwear), a slight spread of height and build
+            // a beard on some men, plain underwear on everyone (BM random_underwear): drawn from the person's own name,
+            // not from the shift's generator, so adding looks never changes who comes on shift or what happens on it
+            System.Random look = new System.Random(p.name.GetHashCode() ^ 0x5f3759df);
             List<AppearanceDef> beards = AppearanceDB.Facial;
-            if (!p.female && p.species == "human" && beards.Count > 0 && rng.NextDouble() < 0.3) p.facial = beards[rng.Next(beards.Count)].id;
+            if (!p.female && p.species == "human" && beards.Count > 0 && look.NextDouble() < 0.3) p.facial = beards[look.Next(beards.Count)].id;
             AppearanceDef uw = AppearanceDB.Underwear.Find(a => a.color && a.gender != "FEMALE");
             if (uw != null) { p.underwear = uw.id; p.underwearColor = new Color(0.9f, 0.9f, 0.92f); }
-            // height and build are not drawn (stretching broke the pixel art); the draws stay so the crew rolls the same
-            p.height = 0.95f + (float)rng.NextDouble() * 0.1f;
-            p.build = 0.96f + (float)rng.NextDouble() * 0.08f;
 
             if (p.species == "lizard")
             {

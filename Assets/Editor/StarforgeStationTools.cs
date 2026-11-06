@@ -341,11 +341,158 @@ public static class StarforgeStationTools
         RunSprayCans(sim);
         RunSuitStorage(sim);
         RunPdaAndBaton(sim);
+        RunConstruction(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    static string DoStep(StationSim sim, CrewMember c, Int2 cell, ItemEntity h, int obj, Machine m)
+    {
+        BuildStep st = sim.PlanBuild(c, cell, h, obj, m, null);
+        return st == null ? "(нет шага)" : st.Do() ?? "(null)";
+    }
+
+    static ItemEntity Hold(StationSim sim, CrewMember c, string type, int amount)
+    {
+        for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+        ItemEntity e = sim.SpawnItem(type, c.Position);
+        if (e == null) return null;
+        e.Amount = amount;
+        sim.PickUp(c, e);
+        if (e.Def.tool == "welder") e.On = true;
+        return e;
+    }
+
+    /// <summary>Building by hand (BM girders.dm, walls.dm, r_wall d_state, constructable_frame.dm, buildandrepair.dm).</summary>
+    static void RunConstruction(StationSim sim)
+    {
+        bool frozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        CrewMember c = sim.Crew.Find(x => !x.IsPlayer && !x.IsSilicon && x.CanAct && x.InMachine == null && !x.Cuffed);
+        List<string> notes = new List<string>();
+        bool ok = c != null;
+        if (c != null)
+        {
+            Int2 spot = new Int2(-1, -1);
+            for (int y = 3; y < sim.Map.Height - 3 && spot.x < 0; y++)
+                for (int x = 3; x < sim.Map.Width - 3; x++)
+                {
+                    Int2 a = new Int2(x, y);
+                    if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfFloor || sim.Map.File.turfKind[sim.Map.Index(x, y - 1)] != StationFile.TurfFloor) continue;
+                    if (sim.Map.IsSolid(x, y) || sim.Map.IsSolid(x, y - 1) || sim.Map.ObjectsAt(x, y).Count > 0 || sim.MachineAt(a) != null || sim.Map.DoorAt(x, y) != null) continue;
+                    if (sim.ItemsAt(a) != null && sim.ItemsAt(a).Count > 0) continue;
+                    spot = a; break;
+                }
+            sim.Teleport(c, new Vector2(spot.x + 0.5f, spot.y - 0.5f));
+            c.Facing = 1;
+            ItemEntity metal = Hold(sim, c, StationSim.Metal, 20);
+            sim.PlaceFrame(c, metal, "/obj/structure/girder", 2);
+            Frame gf = sim.FrameAt(spot);
+            DoStep(sim, c, spot, metal, -1, null);
+            bool wall = sim.Map.File.turfKind[sim.Map.Index(spot.x, spot.y)] == StationFile.TurfWall && sim.FrameAt(spot) == null;
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/weldingtool", 1), -1, null);
+            bool sliced = sim.Map.File.turfKind[sim.Map.Index(spot.x, spot.y)] == StationFile.TurfFloor && sim.FrameAt(spot) != null;
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/wrench", 1), -1, null);
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/screwdriver", 1), -1, null);
+            bool girderGone = sim.FrameAt(spot) == null && !sim.Map.IsSolid(spot.x, spot.y);
+            notes.Add("girder/wall " + (gf != null) + "/" + wall + "/" + sliced + "/" + girderGone);
+            ok &= gf != null && wall && sliced && girderGone;
+
+            metal = Hold(sim, c, StationSim.Metal, 10);
+            sim.PlaceFrame(c, metal, "/obj/structure/girder", 2);
+            ItemEntity plas = Hold(sim, c, StationSim.Plasteel, 5);
+            DoStep(sim, c, spot, plas, -1, null);
+            DoStep(sim, c, spot, plas, -1, null);
+            bool rwall = sim.IsReinforcedWall(spot);
+            string[] seq = { "/obj/item/wirecutters", "/obj/item/screwdriver", "/obj/item/weldingtool", "/obj/item/crowbar", "/obj/item/wrench", "/obj/item/weldingtool", "/obj/item/crowbar" };
+            foreach (string t in seq) DoStep(sim, c, spot, Hold(sim, c, t, 1), -1, null);
+            Frame rg = sim.FrameAt(spot);
+            bool rdown = !sim.IsReinforcedWall(spot) && sim.Map.File.turfKind[sim.Map.Index(spot.x, spot.y)] == StationFile.TurfFloor && rg != null && rg.State == 2;
+            notes.Add("r-wall " + rwall + "/" + rdown);
+            ok &= rwall && rdown;
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/screwdriver", 1), -1, null);
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/wirecutters", 1), -1, null);
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/wrench", 1), -1, null);
+            DoStep(sim, c, spot, Hold(sim, c, "/obj/item/screwdriver", 1), -1, null);
+            ok &= sim.FrameAt(spot) == null;
+
+            Machine con = sim.Machines.Find(m => m.ObjIndex >= 0 && !m.Broken && StationSim.Rebuildable(m) && ConstructionDB.BoardFor(m.Type) != null && ConstructionDB.BoardFor(m.Type).frame == "computer");
+            if (con != null)
+            {
+                Int2 cc = con.Cell;
+                string type = con.Type;
+                sim.Teleport(c, con.Center + new Vector2(0f, -1f));
+                DoStep(sim, c, cc, Hold(sim, c, "/obj/item/screwdriver", 1), con.ObjIndex, con);
+                Frame cf = sim.FrameAt(cc);
+                bool apart = cf != null && cf.Kind == "computer" && cf.Board != null && sim.MachineAt(cc) == null;
+                string cfin = DoStep(sim, c, cc, Hold(sim, c, "/obj/item/screwdriver", 1), -1, null);
+                Machine back = sim.MachineAt(cc);
+                bool rebuilt = back != null && back.Type == ConstructionDB.BoardFor(type).build && sim.FrameAt(cc) == null;   // the board's build path
+                notes.Add("console " + type.Substring(type.LastIndexOf('/') + 1) + " " + apart + "/" + rebuilt + " (" + cfin + ", state " + (cf != null ? cf.State : -1) + ")");
+                ok &= apart && rebuilt;
+            }
+
+            Machine mach = sim.Machines.Find(m => m.ObjIndex >= 0 && !m.Broken && StationSim.Rebuildable(m) && ConstructionDB.BoardFor(m.Type) != null && ConstructionDB.BoardFor(m.Type).frame == "machine" && ConstructionDB.BoardFor(m.Type).parts.Count > 0);
+            if (mach != null)
+            {
+                Int2 mc = mach.Cell;
+                string type = mach.Type;
+                BoardDef bd = ConstructionDB.BoardFor(type);
+                sim.Teleport(c, mach.Center + new Vector2(0f, -1f));
+                DoStep(sim, c, mc, Hold(sim, c, "/obj/item/screwdriver", 1), mach.ObjIndex, mach);
+                DoStep(sim, c, mc, Hold(sim, c, "/obj/item/crowbar", 1), mach.ObjIndex, mach);
+                Frame mf = sim.FrameAt(mc);
+                bool apart = mf != null && mf.Kind == "machine" && mf.State == 2 && sim.MachineAt(mc) == null;
+                for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+                List<ItemEntity> here = new List<ItemEntity>(sim.ItemsAt(mc) ?? new List<ItemEntity>());
+                ItemEntity board = here.Find(e => e.Def.type == bd.type);
+                if (board != null) { sim.PickUp(c, board); DoStep(sim, c, mc, board, -1, null); }
+                foreach (ItemEntity e in here)
+                {
+                    if (e == board || e.Holder != null || e.Container != null) continue;
+                    if (!bd.parts.Exists(r => e.Def.type == r.type || e.Def.type.StartsWith(r.type + "/"))) continue;
+                    for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+                    sim.PickUp(c, e);
+                    DoStep(sim, c, mc, e, -1, null);
+                }
+                string fin = DoStep(sim, c, mc, Hold(sim, c, "/obj/item/screwdriver", 1), -1, null);
+                Machine back = sim.MachineAt(mc);
+                bool rebuilt = back != null && back.Type == bd.build;
+                notes.Add("machine " + type.Substring(type.LastIndexOf('/') + 1) + " " + apart + "/" + rebuilt + " (" + fin + ")");
+                ok &= apart && rebuilt;
+            }
+
+            int win = -1;
+            for (int k = 0; k < sim.Map.File.objects.Length && win < 0; k++)
+            {
+                StationObject o = sim.Map.File.objects[k];
+                if (sim.Map.Removed[k] || o.kind != "window" || !o.type.Contains("fulltile") || o.type.Contains("plasma")) continue;
+                bool grille = false;
+                foreach (int j in sim.Map.ObjectsAt(o.x, o.y)) if (!sim.Map.Removed[j] && sim.Map.File.objects[j].kind == "grille") grille = true;
+                if (grille && !sim.Map.IsSolid(o.x, o.y - 1)) win = k;
+            }
+            if (win >= 0)
+            {
+                StationObject wo = sim.Map.File.objects[win];
+                Int2 wc = new Int2(wo.x, wo.y);
+                sim.Teleport(c, new Vector2(wo.x + 0.5f, wo.y - 0.5f));
+                DoStep(sim, c, wc, Hold(sim, c, "/obj/item/screwdriver", 1), win, null);
+                DoStep(sim, c, wc, Hold(sim, c, "/obj/item/wrench", 1), win, null);
+                bool off = sim.Map.Removed[win];
+                ItemEntity glass = Hold(sim, c, wo.type.Contains("reinforced") ? StationSim.RGlass : StationSim.Glass, 2);
+                DoStep(sim, c, wc, glass, -1, null);
+                bool again = false;
+                foreach (int j in sim.Map.ObjectsAt(wc.x, wc.y)) if (!sim.Map.Removed[j] && sim.Map.File.objects[j].kind == "window") again = true;
+                notes.Add("window " + off + "/" + again);
+                ok &= off && again;
+            }
+            for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+        }
+        Check(ok, "construction by hand: " + string.Join(", ", notes.ToArray()));
+        sim.CrewAiDisabled = frozen;
+    }
+
     /// <summary>PDA (BM modular PDA): the card goes in the slot, a PDA in the ID slot gives its access, the flashlight
     /// lights, a message reaches the other PDA. Stun baton: switches on only charged, off it does not stun.</summary>
     static void RunPdaAndBaton(StationSim sim)

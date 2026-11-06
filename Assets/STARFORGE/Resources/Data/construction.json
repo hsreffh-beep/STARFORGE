@@ -1,0 +1,2259 @@
+{
+"boards": [
+{
+"type": "/obj/item/circuitboard/computer/aifixer",
+"build": "/obj/machinery/computer/aifixer",
+"frame": "computer",
+"parts": [],
+"name": "AI Integrity Restorer (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/aiupload",
+"build": "/obj/machinery/computer/upload/ai",
+"frame": "computer",
+"parts": [],
+"name": "AI Upload (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/apc_control",
+"build": "/obj/machinery/computer/apc_control",
+"frame": "computer",
+"parts": [],
+"name": "Power Flow Control Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/arcade/battle",
+"build": "/obj/machinery/computer/arcade/battle",
+"frame": "computer",
+"parts": [],
+"name": "Arcade Battle (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/arcade/orion_trail",
+"build": "/obj/machinery/computer/arcade/orion_trail",
+"frame": "computer",
+"parts": [],
+"name": "Orion Trail (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/arcade/tetris",
+"build": "/obj/machinery/computer/arcade/tetris",
+"frame": "computer",
+"parts": [],
+"name": "Tetris (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/atmos_alert",
+"build": "/obj/machinery/computer/atmos_alert",
+"frame": "computer",
+"parts": [],
+"name": "Atmospheric Alert (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/atmos_control",
+"build": "/obj/machinery/computer/atmos_control",
+"frame": "computer",
+"parts": [],
+"name": "Atmospheric Monitor (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/borgupload",
+"build": "/obj/machinery/computer/upload/borg",
+"frame": "computer",
+"parts": [],
+"name": "Cyborg Upload (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/bounty",
+"build": "/obj/machinery/computer/bounty",
+"frame": "computer",
+"parts": [],
+"name": "Nanotrasen Bounty Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/bountypad",
+"build": "/obj/machinery/computer/piratepad_control/civilian",
+"frame": "computer",
+"parts": [],
+"name": "Bounty Pad (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/cargo",
+"build": "/obj/machinery/computer/cargo",
+"frame": "computer",
+"parts": [],
+"name": "Supply Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/cargo/request",
+"build": "/obj/machinery/computer/cargo/request",
+"frame": "computer",
+"parts": [],
+"name": "Supply Request Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/cloning",
+"build": "/obj/machinery/computer/cloning",
+"frame": "computer",
+"parts": [],
+"name": "Cloning (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/comm_monitor",
+"build": "/obj/machinery/computer/telecomms/monitor",
+"frame": "computer",
+"parts": [],
+"name": "Telecommunications Monitor (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/comm_server",
+"build": "/obj/machinery/computer/telecomms/server",
+"frame": "computer",
+"parts": [],
+"name": "Telecommunications Server Monitor (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/communications",
+"build": "/obj/machinery/computer/communications",
+"frame": "computer",
+"parts": [],
+"name": "Communications (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/crew",
+"build": "/obj/machinery/computer/crew",
+"frame": "computer",
+"parts": [],
+"name": "Crew Monitoring Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/libraryconsole",
+"build": "/obj/machinery/computer/library/checkout",
+"frame": "computer",
+"parts": [],
+"name": "Library Check/Out Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/mech_bay_power_console",
+"build": "/obj/machinery/computer/mech_bay_power_console",
+"frame": "computer",
+"parts": [],
+"name": "Mech Bay Power Control Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/mecha_control",
+"build": "/obj/machinery/computer/mecha",
+"frame": "computer",
+"parts": [],
+"name": "Exosuit Control Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/med_data",
+"build": "/obj/machinery/computer/med_data",
+"frame": "computer",
+"parts": [],
+"name": "Medical Records Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/message_monitor",
+"build": "/obj/machinery/computer/message_monitor",
+"frame": "computer",
+"parts": [],
+"name": "Message Monitor (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/mining",
+"build": "/obj/machinery/computer/security/mining",
+"frame": "computer",
+"parts": [],
+"name": "Outpost Status Display (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/mining_shuttle",
+"build": "/obj/machinery/computer/shuttle/mining",
+"frame": "computer",
+"parts": [],
+"name": "Mining Shuttle (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/operating",
+"build": "/obj/machinery/computer/operating",
+"frame": "computer",
+"parts": [],
+"name": "Operating Computer (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/pandemic",
+"build": "/obj/machinery/computer/pandemic",
+"frame": "computer",
+"parts": [],
+"name": "PanD.E.M.I.C. 2200 (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/powermonitor",
+"build": "/obj/machinery/computer/monitor",
+"frame": "computer",
+"parts": [],
+"name": "Power Monitor (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/prisoner",
+"build": "/obj/machinery/computer/prisoner/management",
+"frame": "computer",
+"parts": [],
+"name": "Prisoner Management Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/rdconsole",
+"build": "/obj/machinery/computer/rdconsole/core",
+"frame": "computer",
+"parts": [],
+"name": "R&D Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/rdservercontrol",
+"build": "/obj/machinery/computer/rdservercontrol",
+"frame": "computer",
+"parts": [],
+"name": "R&D Server Control (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/robotics",
+"build": "/obj/machinery/computer/robotics",
+"frame": "computer",
+"parts": [],
+"name": "Robotics Control (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/scan_consolenew",
+"build": "/obj/machinery/computer/scan_consolenew",
+"frame": "computer",
+"parts": [],
+"name": "DNA Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/secure_data",
+"build": "/obj/machinery/computer/secure_data",
+"frame": "computer",
+"parts": [],
+"name": "Security Records Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/security",
+"build": "/obj/machinery/computer/security",
+"frame": "computer",
+"parts": [],
+"name": "Security Cameras (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/slot_machine",
+"build": "/obj/machinery/computer/slot_machine",
+"frame": "computer",
+"parts": [],
+"name": "Slot Machine (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/solar_control",
+"build": "/obj/machinery/power/solar_control",
+"frame": "computer",
+"parts": [],
+"name": "Solar Control (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/stationalert",
+"build": "/obj/machinery/computer/station_alert",
+"frame": "computer",
+"parts": [],
+"name": "Station Alerts (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/teleporter",
+"build": "/obj/machinery/computer/teleporter",
+"frame": "computer",
+"parts": [],
+"name": "Teleporter (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/turbine_computer",
+"build": "/obj/machinery/computer/turbine_computer",
+"frame": "computer",
+"parts": [],
+"name": "Turbine Computer (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/computer/xenobiology",
+"build": "/obj/machinery/computer/camera_advanced/xenobio",
+"frame": "computer",
+"parts": [],
+"name": "Xenobiology Console (Computer Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/announcement_system",
+"build": "/obj/machinery/announcement_system",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Announcement System (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/aug_manipulator",
+"build": "/obj/machinery/aug_manipulator",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+}
+],
+"name": "Augment manipulator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/autolathe",
+"build": "/obj/machinery/autolathe",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 3
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Autolathe (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/bepis",
+"build": "/obj/machinery/rnd/bepis",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+}
+],
+"name": "BEPIS Chamber (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/biogenerator",
+"build": "/obj/machinery/biogenerator",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Biogenerator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/bloodbankgen",
+"build": "/obj/machinery/bloodbankgen",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Blood Bank Generator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/bountypad",
+"build": "/obj/machinery/piratepad/civilian",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+}
+],
+"name": "Civilian Bounty Pad (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/cell_charger",
+"build": "/obj/machinery/cell_charger",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "Cell Charger (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/chem_dispenser",
+"build": "/obj/machinery/chem_dispenser",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/cell",
+"count": 1
+}
+],
+"name": "Chem Dispenser (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/chem_dispenser/drinks",
+"build": "/obj/machinery/chem_dispenser/drinks",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/cell",
+"count": 1
+}
+],
+"name": "Soda Dispenser (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/chem_dispenser/drinks/beer",
+"build": "/obj/machinery/chem_dispenser/drinks/beer",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/cell",
+"count": 1
+}
+],
+"name": "Booze Dispenser (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/chem_heater",
+"build": "/obj/machinery/chem_heater",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Chemical Heater (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/chem_master",
+"build": "/obj/machinery/chem_master",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "ChemMaster 3000 (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/circuit_imprinter",
+"build": "/obj/machinery/rnd/production/circuit_imprinter",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Circuit Imprinter (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/circuit_imprinter/department/science",
+"build": "/obj/machinery/rnd/production/circuit_imprinter/department/science",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Circuit Imprinter - Science (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/circuit_imprinter/department/science/robotic",
+"build": "/obj/machinery/rnd/production/circuit_imprinter/department/science/robotic",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Circuit Imprinter - Robotics (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/clonepod",
+"build": "/obj/machinery/clonepod",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Clone Pod (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/clonescanner",
+"build": "/obj/machinery/dna_scannernew",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+}
+],
+"name": "Cloning Scanner (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/colormate",
+"build": "/obj/machinery/gear_painter",
+"frame": "machine",
+"parts": [],
+"name": "Colormate (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/cryo_tube",
+"build": "/obj/machinery/atmospherics/components/unary/cryo_cell",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 4
+}
+],
+"name": "Cryotube (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/cyborgrecharger",
+"build": "/obj/machinery/recharge_station",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/cell",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Cyborg Recharger (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/deep_fryer",
+"build": "/obj/machinery/deepfryer",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+}
+],
+"name": "circuit board (Deep Fryer)"
+},
+{
+"type": "/obj/item/circuitboard/machine/destructive_analyzer",
+"build": "/obj/machinery/rnd/destructive_analyzer",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+}
+],
+"name": "Destructive Analyzer (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/electrolyzer",
+"build": "/obj/machinery/electrolyzer",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 2
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Electrolyzer (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/emitter",
+"build": "/obj/machinery/power/emitter",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Emitter (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/experimentor",
+"build": "/obj/machinery/rnd/experimentor",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 2
+}
+],
+"name": "E.X.P.E.R.I-MENTOR (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/gibber",
+"build": "/obj/machinery/gibber",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Gibber (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/holopad",
+"build": "/obj/machinery/holopad",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "AI Holopad (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/hydroponics",
+"build": "/obj/machinery/hydroponics/constructable",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Hydroponics Tray (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/limbgrower",
+"build": "/obj/machinery/limbgrower",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Limb Grower (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/mech_recharger",
+"build": "/obj/machinery/mech_bay_recharge_port",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 5
+}
+],
+"name": "Mechbay Recharger (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/mechfab",
+"build": "/obj/machinery/mecha_part_fabricator",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Exosuit Fabricator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/microwave",
+"build": "/obj/machinery/microwave",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+}
+],
+"name": "Microwave (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/mining_equipment_vendor",
+"build": "/obj/machinery/mineral/equipment_vendor",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 3
+}
+],
+"name": "Mining Equipment Vendor (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/monkey_recycler",
+"build": "/obj/machinery/monkey_recycler",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Monkey Recycler (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/ntnet_relay",
+"build": "/obj/machinery/ntnet_relay",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/subspace/filter",
+"count": 1
+}
+],
+"name": "NTNet Relay (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/ore_redemption",
+"build": "/obj/machinery/mineral/ore_redemption",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/assembly/igniter",
+"count": 1
+}
+],
+"name": "Ore Redemption (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/ore_silo",
+"build": "/obj/machinery/ore_silo",
+"frame": "machine",
+"parts": [],
+"name": "Ore Silo (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/pacman",
+"build": "/obj/machinery/power/port_gen/pacman",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "PACMAN-type Generator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/pdapainter",
+"build": "/obj/machinery/pdapainter",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+}
+],
+"name": "PDA painter (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/plantgenes",
+"build": "/obj/machinery/plantgenes",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+}
+],
+"name": "Plant DNA Manipulator (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/plantgenes/vault",
+"build": "/obj/machinery/plantgenes",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+}
+],
+"name": "alien board (Plant DNA Manipulator)"
+},
+{
+"type": "/obj/item/circuitboard/machine/power_compressor",
+"build": "/obj/machinery/power/compressor",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 6
+}
+],
+"name": "Power Compressor (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/power_turbine",
+"build": "/obj/machinery/power/turbine",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 6
+}
+],
+"name": "Power Turbine (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/processor",
+"build": "/obj/machinery/processor",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Food Processor (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/rdserver",
+"build": "/obj/machinery/rnd/server",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 1
+}
+],
+"name": "R&D Server (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/recharger",
+"build": "/obj/machinery/recharger",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "Weapon Recharger (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/recycler",
+"build": "/obj/machinery/recycler",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Recycler (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/seed_extractor",
+"build": "/obj/machinery/seed_extractor",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+}
+],
+"name": "Seed Extractor (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/sleeper",
+"build": "/obj/machinery/sleeper",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 1
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+}
+],
+"name": "Sleeper (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/smartfridge",
+"build": "/obj/machinery/smartfridge",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+}
+],
+"name": "Smartfridge (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/smes",
+"build": "/obj/machinery/power/smes",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+},
+{
+"type": "/obj/item/stock_parts/cell",
+"count": 5
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "SMES (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/space_heater",
+"build": "/obj/machinery/space_heater",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 3
+}
+],
+"name": "Space Heater (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/stacking_machine",
+"build": "/obj/machinery/mineral/stacking_machine",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+}
+],
+"name": "Stacking Machine (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/stacking_unit_console",
+"build": "/obj/machinery/mineral/stacking_unit_console",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 5
+}
+],
+"name": "Stacking Machine Console (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/stasis",
+"build": "/obj/machinery/stasis",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 3
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 1
+}
+],
+"name": "Lifeform Stasis Unit (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/techfab/department/security",
+"build": "/obj/machinery/rnd/production/techfab/department/security",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Techfab (Machine Board) - Security"
+},
+{
+"type": "/obj/item/circuitboard/machine/telecomms/message_server",
+"build": "/obj/machinery/telecomms/message_server",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/subspace/filter",
+"count": 1
+}
+],
+"name": "Message Server (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/teleporter_hub",
+"build": "/obj/machinery/teleport/hub",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/ore/bluespace_crystal",
+"count": 3
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+}
+],
+"name": "Teleporter Hub (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/teleporter_station",
+"build": "/obj/machinery/teleport/station",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/ore/bluespace_crystal",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/capacitor",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+}
+],
+"name": "Teleporter Station (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/vr_sleeper",
+"build": "/obj/machinery/vr_sleeper",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/scanning_module",
+"count": 2
+},
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 2
+}
+],
+"name": "VR Sleeper (Machine Board)"
+}
+],
+"machines": [
+{
+"type": "/obj/machinery/announcement_system",
+"board": "/obj/item/circuitboard/machine/announcement_system"
+},
+{
+"type": "/obj/machinery/atmospherics/components/unary/cryo_cell",
+"board": "/obj/item/circuitboard/machine/cryo_tube"
+},
+{
+"type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer",
+"board": "/obj/item/circuitboard/machine/thermomachine/freezer"
+},
+{
+"type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
+"board": "/obj/item/circuitboard/machine/thermomachine/freezer"
+},
+{
+"type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater",
+"board": "/obj/item/circuitboard/machine/thermomachine/heater"
+},
+{
+"type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on",
+"board": "/obj/item/circuitboard/machine/thermomachine/heater"
+},
+{
+"type": "/obj/machinery/aug_manipulator",
+"board": "/obj/item/circuitboard/machine/aug_manipulator"
+},
+{
+"type": "/obj/machinery/autolathe",
+"board": "/obj/item/circuitboard/machine/autolathe"
+},
+{
+"type": "/obj/machinery/autolathe/hacked",
+"board": "/obj/item/circuitboard/machine/autolathe"
+},
+{
+"type": "/obj/machinery/biogenerator",
+"board": "/obj/item/circuitboard/machine/biogenerator"
+},
+{
+"type": "/obj/machinery/bloodbankgen",
+"board": "/obj/item/circuitboard/machine/bloodbankgen"
+},
+{
+"type": "/obj/machinery/cell_charger",
+"board": "/obj/item/circuitboard/machine/cell_charger"
+},
+{
+"type": "/obj/machinery/chem_dispenser",
+"board": "/obj/item/circuitboard/machine/chem_dispenser"
+},
+{
+"type": "/obj/machinery/chem_dispenser/drinks",
+"board": "/obj/item/circuitboard/machine/chem_dispenser/drinks"
+},
+{
+"type": "/obj/machinery/chem_dispenser/drinks/beer",
+"board": "/obj/item/circuitboard/machine/chem_dispenser/drinks/beer"
+},
+{
+"type": "/obj/machinery/chem_heater",
+"board": "/obj/item/circuitboard/machine/chem_heater"
+},
+{
+"type": "/obj/machinery/chem_master",
+"board": "/obj/item/circuitboard/machine/chem_master"
+},
+{
+"type": "/obj/machinery/chem_master/condimaster",
+"board": "/obj/item/circuitboard/machine/chem_master"
+},
+{
+"type": "/obj/machinery/clonepod",
+"board": "/obj/item/circuitboard/machine/clonepod"
+},
+{
+"type": "/obj/machinery/computer/aifixer",
+"board": "/obj/item/circuitboard/computer/aifixer"
+},
+{
+"type": "/obj/machinery/computer/apc_control",
+"board": "/obj/item/circuitboard/computer/apc_control"
+},
+{
+"type": "/obj/machinery/computer/arcade/battle",
+"board": "/obj/item/circuitboard/computer/arcade/battle"
+},
+{
+"type": "/obj/machinery/computer/arcade/orion_trail",
+"board": "/obj/item/circuitboard/computer/arcade/orion_trail"
+},
+{
+"type": "/obj/machinery/computer/arcade/tetris",
+"board": "/obj/item/circuitboard/computer/arcade/tetris"
+},
+{
+"type": "/obj/machinery/computer/atmos_alert",
+"board": "/obj/item/circuitboard/computer/atmos_alert"
+},
+{
+"type": "/obj/machinery/computer/atmos_control",
+"board": "/obj/item/circuitboard/computer/atmos_control"
+},
+{
+"type": "/obj/machinery/computer/bounty",
+"board": "/obj/item/circuitboard/computer/bounty"
+},
+{
+"type": "/obj/machinery/computer/camera_advanced/xenobio",
+"board": "/obj/item/circuitboard/computer/xenobiology"
+},
+{
+"type": "/obj/machinery/computer/cargo",
+"board": "/obj/item/circuitboard/computer/cargo"
+},
+{
+"type": "/obj/machinery/computer/cargo/request",
+"board": "/obj/item/circuitboard/computer/cargo/request"
+},
+{
+"type": "/obj/machinery/computer/cloning",
+"board": "/obj/item/circuitboard/computer/cloning"
+},
+{
+"type": "/obj/machinery/computer/communications",
+"board": "/obj/item/circuitboard/computer/communications"
+},
+{
+"type": "/obj/machinery/computer/crew",
+"board": "/obj/item/circuitboard/computer/crew"
+},
+{
+"type": "/obj/machinery/computer/mech_bay_power_console",
+"board": "/obj/item/circuitboard/computer/mech_bay_power_console"
+},
+{
+"type": "/obj/machinery/computer/mecha",
+"board": "/obj/item/circuitboard/computer/mecha_control"
+},
+{
+"type": "/obj/machinery/computer/med_data",
+"board": "/obj/item/circuitboard/computer/med_data"
+},
+{
+"type": "/obj/machinery/computer/med_data/laptop",
+"board": "/obj/item/circuitboard/computer/med_data"
+},
+{
+"type": "/obj/machinery/computer/message_monitor",
+"board": "/obj/item/circuitboard/computer/message_monitor"
+},
+{
+"type": "/obj/machinery/computer/monitor",
+"board": "/obj/item/circuitboard/computer/powermonitor"
+},
+{
+"type": "/obj/machinery/computer/operating",
+"board": "/obj/item/circuitboard/computer/operating"
+},
+{
+"type": "/obj/machinery/computer/pandemic",
+"board": "/obj/item/circuitboard/computer/pandemic"
+},
+{
+"type": "/obj/machinery/computer/piratepad_control/civilian",
+"board": "/obj/item/circuitboard/computer/bountypad"
+},
+{
+"type": "/obj/machinery/computer/prisoner/management",
+"board": "/obj/item/circuitboard/computer/prisoner"
+},
+{
+"type": "/obj/machinery/computer/rdconsole/core",
+"board": "/obj/item/circuitboard/computer/rdconsole"
+},
+{
+"type": "/obj/machinery/computer/rdconsole/experiment",
+"board": "/obj/item/circuitboard/computer/rdconsole"
+},
+{
+"type": "/obj/machinery/computer/rdconsole/robotics",
+"board": "/obj/item/circuitboard/computer/rdconsole"
+},
+{
+"type": "/obj/machinery/computer/rdservercontrol",
+"board": "/obj/item/circuitboard/computer/rdservercontrol"
+},
+{
+"type": "/obj/machinery/computer/robotics",
+"board": "/obj/item/circuitboard/computer/robotics"
+},
+{
+"type": "/obj/machinery/computer/scan_consolenew",
+"board": "/obj/item/circuitboard/computer/scan_consolenew"
+},
+{
+"type": "/obj/machinery/computer/secure_data",
+"board": "/obj/item/circuitboard/computer/secure_data"
+},
+{
+"type": "/obj/machinery/computer/secure_data/laptop",
+"board": "/obj/item/circuitboard/computer/secure_data"
+},
+{
+"type": "/obj/machinery/computer/security",
+"board": "/obj/item/circuitboard/computer/security"
+},
+{
+"type": "/obj/machinery/computer/security/mining",
+"board": "/obj/item/circuitboard/computer/mining"
+},
+{
+"type": "/obj/machinery/computer/security/wooden_tv",
+"board": "/obj/item/circuitboard/computer/security"
+},
+{
+"type": "/obj/machinery/computer/shuttle/mining",
+"board": "/obj/item/circuitboard/computer/mining_shuttle"
+},
+{
+"type": "/obj/machinery/computer/slot_machine",
+"board": "/obj/item/circuitboard/computer/slot_machine"
+},
+{
+"type": "/obj/machinery/computer/station_alert",
+"board": "/obj/item/circuitboard/computer/stationalert"
+},
+{
+"type": "/obj/machinery/computer/telecomms/monitor",
+"board": "/obj/item/circuitboard/computer/comm_monitor"
+},
+{
+"type": "/obj/machinery/computer/telecomms/server",
+"board": "/obj/item/circuitboard/computer/comm_server"
+},
+{
+"type": "/obj/machinery/computer/teleporter",
+"board": "/obj/item/circuitboard/computer/teleporter"
+},
+{
+"type": "/obj/machinery/computer/turbine_computer",
+"board": "/obj/item/circuitboard/computer/turbine_computer"
+},
+{
+"type": "/obj/machinery/computer/upload/ai",
+"board": "/obj/item/circuitboard/computer/aiupload"
+},
+{
+"type": "/obj/machinery/computer/upload/borg",
+"board": "/obj/item/circuitboard/computer/borgupload"
+},
+{
+"type": "/obj/machinery/dna_scannernew",
+"board": "/obj/item/circuitboard/machine/clonescanner"
+},
+{
+"type": "/obj/machinery/electrolyzer",
+"board": "/obj/item/circuitboard/machine/electrolyzer"
+},
+{
+"type": "/obj/machinery/gear_painter",
+"board": "/obj/item/circuitboard/machine/colormate"
+},
+{
+"type": "/obj/machinery/gibber",
+"board": "/obj/item/circuitboard/machine/gibber"
+},
+{
+"type": "/obj/machinery/holopad",
+"board": "/obj/item/circuitboard/machine/holopad"
+},
+{
+"type": "/obj/machinery/holopad/secure",
+"board": "/obj/item/circuitboard/machine/holopad"
+},
+{
+"type": "/obj/machinery/hydroponics/constructable",
+"board": "/obj/item/circuitboard/machine/hydroponics"
+},
+{
+"type": "/obj/machinery/limbgrower",
+"board": "/obj/item/circuitboard/machine/limbgrower"
+},
+{
+"type": "/obj/machinery/mech_bay_recharge_port",
+"board": "/obj/item/circuitboard/machine/mech_recharger"
+},
+{
+"type": "/obj/machinery/mecha_part_fabricator",
+"board": "/obj/item/circuitboard/machine/mechfab"
+},
+{
+"type": "/obj/machinery/microwave",
+"board": "/obj/item/circuitboard/machine/microwave"
+},
+{
+"type": "/obj/machinery/mineral/equipment_vendor",
+"board": "/obj/item/circuitboard/machine/mining_equipment_vendor"
+},
+{
+"type": "/obj/machinery/mineral/ore_redemption",
+"board": "/obj/item/circuitboard/machine/ore_redemption"
+},
+{
+"type": "/obj/machinery/mineral/stacking_machine",
+"board": "/obj/item/circuitboard/machine/stacking_machine"
+},
+{
+"type": "/obj/machinery/mineral/stacking_unit_console",
+"board": "/obj/item/circuitboard/machine/stacking_unit_console"
+},
+{
+"type": "/obj/machinery/monkey_recycler",
+"board": "/obj/item/circuitboard/machine/monkey_recycler"
+},
+{
+"type": "/obj/machinery/ntnet_relay",
+"board": "/obj/item/circuitboard/machine/ntnet_relay"
+},
+{
+"type": "/obj/machinery/ore_silo",
+"board": "/obj/item/circuitboard/machine/ore_silo"
+},
+{
+"type": "/obj/machinery/pdapainter",
+"board": "/obj/item/circuitboard/machine/pdapainter"
+},
+{
+"type": "/obj/machinery/piratepad/civilian",
+"board": "/obj/item/circuitboard/machine/bountypad"
+},
+{
+"type": "/obj/machinery/plantgenes",
+"board": "/obj/item/circuitboard/machine/plantgenes"
+},
+{
+"type": "/obj/machinery/power/compressor",
+"board": "/obj/item/circuitboard/machine/power_compressor"
+},
+{
+"type": "/obj/machinery/power/emitter",
+"board": "/obj/item/circuitboard/machine/emitter"
+},
+{
+"type": "/obj/machinery/power/emitter/anchored",
+"board": "/obj/item/circuitboard/machine/emitter"
+},
+{
+"type": "/obj/machinery/power/port_gen/pacman",
+"board": "/obj/item/circuitboard/machine/pacman"
+},
+{
+"type": "/obj/machinery/power/rad_collector/anchored",
+"board": "/obj/item/circuitboard/machine/rad_collector"
+},
+{
+"type": "/obj/machinery/power/smes",
+"board": "/obj/item/circuitboard/machine/smes"
+},
+{
+"type": "/obj/machinery/power/smes/engineering",
+"board": "/obj/item/circuitboard/machine/smes"
+},
+{
+"type": "/obj/machinery/power/turbine",
+"board": "/obj/item/circuitboard/machine/power_turbine"
+},
+{
+"type": "/obj/machinery/processor",
+"board": "/obj/item/circuitboard/machine/processor"
+},
+{
+"type": "/obj/machinery/reagentgrinder",
+"board": "/obj/item/circuitboard/machine/reagentgrinder"
+},
+{
+"type": "/obj/machinery/recharge_station",
+"board": "/obj/item/circuitboard/machine/cyborgrecharger"
+},
+{
+"type": "/obj/machinery/recharger",
+"board": "/obj/item/circuitboard/machine/recharger"
+},
+{
+"type": "/obj/machinery/recycler",
+"board": "/obj/item/circuitboard/machine/recycler"
+},
+{
+"type": "/obj/machinery/rnd/bepis",
+"board": "/obj/item/circuitboard/machine/bepis"
+},
+{
+"type": "/obj/machinery/rnd/destructive_analyzer",
+"board": "/obj/item/circuitboard/machine/destructive_analyzer"
+},
+{
+"type": "/obj/machinery/rnd/experimentor",
+"board": "/obj/item/circuitboard/machine/experimentor"
+},
+{
+"type": "/obj/machinery/rnd/production/circuit_imprinter",
+"board": "/obj/item/circuitboard/machine/circuit_imprinter"
+},
+{
+"type": "/obj/machinery/rnd/production/circuit_imprinter/department/science",
+"board": "/obj/item/circuitboard/machine/circuit_imprinter/department/science"
+},
+{
+"type": "/obj/machinery/rnd/production/circuit_imprinter/department/science/robotic",
+"board": "/obj/item/circuitboard/machine/circuit_imprinter/department/science/robotic"
+},
+{
+"type": "/obj/machinery/rnd/production/techfab/department/security",
+"board": "/obj/item/circuitboard/machine/techfab/department/security"
+},
+{
+"type": "/obj/machinery/rnd/server",
+"board": "/obj/item/circuitboard/machine/rdserver"
+},
+{
+"type": "/obj/machinery/seed_extractor",
+"board": "/obj/item/circuitboard/machine/seed_extractor"
+},
+{
+"type": "/obj/machinery/sleeper",
+"board": "/obj/item/circuitboard/machine/sleeper"
+},
+{
+"type": "/obj/machinery/smartfridge",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/chemistry/preloaded",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/chemistry/virology/preloaded",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/disks",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/drinks",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/extract/preloaded",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/food",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/organ",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/space_heater",
+"board": "/obj/item/circuitboard/machine/space_heater"
+},
+{
+"type": "/obj/machinery/stasis",
+"board": "/obj/item/circuitboard/machine/stasis"
+},
+{
+"type": "/obj/machinery/telecomms/broadcaster/preset_left",
+"board": "/obj/item/circuitboard/machine/telecomms/broadcaster"
+},
+{
+"type": "/obj/machinery/telecomms/broadcaster/preset_right",
+"board": "/obj/item/circuitboard/machine/telecomms/broadcaster"
+},
+{
+"type": "/obj/machinery/telecomms/bus/preset_four",
+"board": "/obj/item/circuitboard/machine/telecomms/bus"
+},
+{
+"type": "/obj/machinery/telecomms/bus/preset_one",
+"board": "/obj/item/circuitboard/machine/telecomms/bus"
+},
+{
+"type": "/obj/machinery/telecomms/bus/preset_three",
+"board": "/obj/item/circuitboard/machine/telecomms/bus"
+},
+{
+"type": "/obj/machinery/telecomms/bus/preset_two",
+"board": "/obj/item/circuitboard/machine/telecomms/bus"
+},
+{
+"type": "/obj/machinery/telecomms/hub/preset",
+"board": "/obj/item/circuitboard/machine/telecomms/hub"
+},
+{
+"type": "/obj/machinery/telecomms/message_server",
+"board": "/obj/item/circuitboard/machine/telecomms/message_server"
+},
+{
+"type": "/obj/machinery/telecomms/processor/preset_four",
+"board": "/obj/item/circuitboard/machine/telecomms/processor"
+},
+{
+"type": "/obj/machinery/telecomms/processor/preset_one",
+"board": "/obj/item/circuitboard/machine/telecomms/processor"
+},
+{
+"type": "/obj/machinery/telecomms/processor/preset_three",
+"board": "/obj/item/circuitboard/machine/telecomms/processor"
+},
+{
+"type": "/obj/machinery/telecomms/processor/preset_two",
+"board": "/obj/item/circuitboard/machine/telecomms/processor"
+},
+{
+"type": "/obj/machinery/telecomms/receiver/preset_left",
+"board": "/obj/item/circuitboard/machine/telecomms/receiver"
+},
+{
+"type": "/obj/machinery/telecomms/receiver/preset_right",
+"board": "/obj/item/circuitboard/machine/telecomms/receiver"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/command",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/common",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/engineering",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/medical",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/science",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/security",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/service",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/telecomms/server/presets/supply",
+"board": "/obj/item/circuitboard/machine/telecomms/server"
+},
+{
+"type": "/obj/machinery/teleport/hub",
+"board": "/obj/item/circuitboard/machine/teleporter_hub"
+},
+{
+"type": "/obj/machinery/teleport/station",
+"board": "/obj/item/circuitboard/machine/teleporter_station"
+},
+{
+"type": "/obj/machinery/vending/assist",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/autodrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/autodrobe/all_access",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/barkbox",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/boozeomat",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/brigdoc_vendomat",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cart",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cigarette",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/clothing",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/coffee",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/black",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/blue",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/pwr_game",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/red",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/shamblers",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/sodie",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/starkist",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/dinnerware",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/drugs",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/engivend",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/games",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/hydronutrients",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/hydroseeds",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/medical",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/security",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/snack/blue",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/snack/green",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/snack/max_vulpix",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/snack/orange",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/snack/teal",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/sovietsoda",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/sustenance",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/tool",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wallmed",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/atmos_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/bar_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/blueshield_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/bridgeofficer_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/cap_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/cargo_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/chap_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/chef_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/chem_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/curator_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/det_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/engi_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/gene_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/hos_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/hydro_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/jani_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/law_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/medi_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/robo_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/science_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/sec_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wardrobe/viro_wardrobe",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vr_sleeper",
+"board": "/obj/item/circuitboard/machine/vr_sleeper"
+}
+]
+}

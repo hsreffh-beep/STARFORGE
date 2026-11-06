@@ -591,6 +591,17 @@ namespace Starforge
                 if (sr != null) UI.Toast(sr);
                 return;
             }
+            // tools and stacks on walls, girders, frames, machines, windows: building and taking apart by hand (BM tool_act)
+            if (p.HeldItem != null && p.Intent != StationSim.IntentHarm)
+            {
+                BuildStep bs = Sim.PlanBuild(p, cell, p.HeldItem, pick.Object, mach ?? pick.Machine, pick.Door);
+                if (bs != null)
+                {
+                    if (bs.Seconds <= 0f) { string br = bs.Do(); if (br != null) UI.Toast(br); }
+                    else StartAction(bs.Label, bs.Seconds, () => { string br = bs.Do(); if (br != null) { UI.Toast(br); Sound.Build(); } });
+                    return;
+                }
+            }
             if (p.BodySprite == "mech_ripley")
             {
                 if (items.Count > 0) { string r = Sim.ClampItem(p, items[0]); UI.Toast(r ?? "Зажим: " + items[0].Def.name + " в грузовом отсеке (" + p.MechCargo.Count + "/15)."); return; }
@@ -696,6 +707,7 @@ namespace Starforge
             if (h != null && h.Def.tool == "welder" && p.Intent != StationSim.IntentHarm)
             {
                 if (!h.On) { UI.Toast("Сначала зажгите сварку (Z)."); return true; }
+                if (Sim.IsReinforcedWall(cell)) { UI.Toast("Армированную стену сразу не разрезать: начните с кусачек."); return true; }
                 StartAction("Разрезаете стену сваркой", 8f, () => { Sim.BreakWall(cell, p, false); Sound.Build(); });
                 return true;
             }
@@ -1180,7 +1192,9 @@ namespace Starforge
             if (t == null) return;
             if (t.Kind == TaskKind.Medical) { UI.Toast("Используйте аптечку на пострадавшем (колесо взаимодействия)."); return; }
             string tool = ToolFor(t.Kind);
-            if (tool != null && !p.HasTool(tool)) { UI.Toast("Нужен инструмент: " + ToolName(tool) + "."); return; }
+            // by hand, as in BM: the tool must be in the active hand (a welder lit), not just somewhere on the belt
+            if (tool != null && (p.HeldItem == null || p.HeldItem.Def.tool != tool)) { UI.Toast("Возьмите в руку: " + ToolName(tool) + "."); return; }
+            if (tool == "welder" && !p.HeldItem.On) { UI.Toast("Сначала зажгите сварку (Z)."); return; }
             if (t.Kind == TaskKind.Extinguish && p.FindItem(d => d.type.Contains("extinguisher")) == null) { UI.Toast("Нужен огнетушитель."); return; }
             float skill = p.Job != null ? p.Job.Skill("engineering") : 10f;
             StartAction(StationSim.TaskName(t.Kind), Mathf.Lerp(7f, 3f, skill / 100f), () => { Sim.CompleteTask(p, t); Sound.Build(); });

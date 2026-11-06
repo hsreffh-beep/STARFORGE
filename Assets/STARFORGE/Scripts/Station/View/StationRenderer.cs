@@ -175,6 +175,7 @@ namespace Starforge
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
             chargers = new ChargerView(sim, root);
+            construction = new ConstructionView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
@@ -725,6 +726,7 @@ namespace Starforge
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
         ChargerView chargers;
+        ConstructionView construction;
         CreatureView creatures;
         PlantView plants;
         MineralView minerals;
@@ -735,6 +737,7 @@ namespace Starforge
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
             if (suitStorage != null) suitStorage.Refresh();
             if (chargers != null) chargers.Refresh();
+            if (construction != null) construction.Refresh();
             if (creatures != null) creatures.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
