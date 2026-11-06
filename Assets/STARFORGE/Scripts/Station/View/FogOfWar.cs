@@ -14,6 +14,10 @@ namespace Starforge
         /// <summary>Off: see the whole station (admins).</summary>
         public static bool Enabled = PlayerPrefs.GetInt("sf.fov", 1) == 1;
         public const int Radius = 22;
+        /// <summary>Looking through a security camera: sight is cast from the camera, not from the body.</summary>
+        public static Vector2? ViewFrom;
+        /// <summary>A ghost (admin observer) sees everything, as BM observers do.</summary>
+        public static bool SeeAll;
 
         readonly StationSim sim;
         readonly StationMap map;
@@ -65,7 +69,7 @@ namespace Starforge
         /// <summary>Is this point seen by the player now (always when the fog is off)?</summary>
         public bool Sees(Vector2 p)
         {
-            if (!Enabled) return true;
+            if (!Enabled || SeeAll) return true;
             int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
             if (x < 0 || y < 0 || x >= w || y >= h) return false;
             return target[x + y * w] > 0.5f;
@@ -76,18 +80,27 @@ namespace Starforge
         public void Refresh(float dt, bool force)
         {
             CrewMember me = sim.Player;
-            view.enabled = Enabled && me != null;
+            view.enabled = Enabled && me != null && !SeeAll;
             if (!view.enabled) return;
             timer -= dt;
             // rays from where the eyes really are (not the tile centre), recast as soon as the person has moved a little:
             // the edge of sight slides with them instead of jumping a tile at a time
-            Vector2 pos = me.Position;
-            if (timer <= 0f || force || me.Cell != lastCell || (pos - lastPos).sqrMagnitude > 0.04f)
+            Vector2 pos = ViewFrom ?? me.Position;
+            Int2 cell = new Int2(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y));
+            bool jump = (pos - lastPos).sqrMagnitude > 9f;   // switched to a camera or back: no slow fade across the map
+            if (timer <= 0f || force || cell != lastCell || (pos - lastPos).sqrMagnitude > 0.04f)
             {
                 timer = 0.1f;
-                lastCell = me.Cell;
+                lastCell = cell;
                 lastPos = pos;
-                Cast(me.Cell, pos);
+                if (jump) System.Array.Clear(target, 0, target.Length);
+                Cast(cell, pos);
+                if (jump)
+                {
+                    // everything around the old point of view goes dark at once, the new view shows at once
+                    for (int i = 0; i < vis.Length; i++) { if (target[i] <= 0f) vis[i] = 0f; px[i] = new Color32(2, 4, 12, (byte)(target[i] > 0f ? 0 : 242)); }
+                    force = true;
+                }
             }
             // fade toward what is seen now: things come out of the dark softly and sink back a little slower
             float kIn = force ? 1f : Mathf.Clamp01(dt * 7f), kOut = force ? 1f : Mathf.Clamp01(dt * 4f);
@@ -157,7 +170,7 @@ namespace Starforge
                 if (ix < 0 || iy < 0 || ix >= w || iy >= h) return;
                 if ((ix - c.x) * (ix - c.x) + (iy - c.y) * (iy - c.y) > r2) return;
                 target[ix + iy * w] = 1f;
-                if (Opaque(ix, iy)) return;
+                if (Opaque(ix, iy) && (ix != c.x || iy != c.y)) return;   // a wall camera looks out of its own tile
             }
         }
     }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -53,8 +53,9 @@ namespace Starforge
             if (r.Object >= 0)
             {
                 StationObject o = f.objects[r.Object];
-                Machine m = Sim.MachineAt(new Int2(o.x, o.y));
-                if (m != null && m.ObjIndex == r.Object) { r.Machine = m; r.Name = m.Name; }
+                // several machines can share a tile (a portable pump on its connector): take the one this sprite is
+                Machine m = Sim.MachineOfObject(r.Object);
+                if (m != null) { r.Machine = m; r.Name = m.Name; }
                 else r.Name = Sim.ObjectTitle(r.Object);
                 return r;
             }

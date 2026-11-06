@@ -294,6 +294,9 @@ namespace Starforge
             CameraRig.Target = Sim != null ? Sim.Player : null;
             if (AGhost) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
+            // fog of war: seen from the camera while looking through one; a ghost sees it all
+            FogOfWar.ViewFrom = UI != null && UI.CameraView != null ? (Vector2?)UI.CameraView.Center : null;
+            FogOfWar.SeeAll = AGhost;
             if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
         }
@@ -1128,13 +1131,7 @@ namespace Starforge
                 if (r != null) UI.Toast(r); else Sound.Click();
                 return;
             }
-            if (m.Cls == "suit_storage")
-            {
-                if (m.Contents.Count == 0) { UI.Toast(m.Name + ": пусто."); return; }
-                Sim.ToggleCloset(p, m);
-                UI.Toast(m.Name + ": содержимое выдано.");
-                return;
-            }
+            if (m.Cls == "suit_storage") { UI.Toast(Sim.UseSuitStorage(p, m)); return; }   // BM: open, take or put back, shut
             if (m.Broken)
             {
                 StationTask t = Sim.Tasks.Find(x => !x.Done && x.Machine == m);

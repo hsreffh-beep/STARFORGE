@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -57,6 +57,22 @@ namespace Starforge
         public bool WallMounted(Machine m) { return m != null && m.ObjIndex >= 0 && m.ObjIndex < Map.File.objects.Length && WallMounted(Map.File.objects[m.ObjIndex]); }
 
         /// <summary>The machine standing on a tile that a click on the floor of that tile may use (no wall mounts).</summary>
+        System.Collections.Generic.Dictionary<int, Machine> machineByObject;
+        int machineByObjectCount = -1;
+
+        /// <summary>The machine a map object is (null for plain structures).</summary>
+        public Machine MachineOfObject(int obj)
+        {
+            if (machineByObject == null || machineByObjectCount != Machines.Count)
+            {
+                machineByObject = new System.Collections.Generic.Dictionary<int, Machine>();
+                foreach (Machine mm in Machines) if (mm.ObjIndex >= 0 && !machineByObject.ContainsKey(mm.ObjIndex)) machineByObject[mm.ObjIndex] = mm;
+                machineByObjectCount = Machines.Count;
+            }
+            Machine m;
+            return machineByObject.TryGetValue(obj, out m) ? m : null;
+        }
+
         public Machine FloorMachineAt(Int2 cell)
         {
             Machine m = MachineAt(cell);

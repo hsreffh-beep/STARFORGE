@@ -652,8 +652,14 @@ def closet_sprites(p, ov, direction):
         opened = frame_of(icon, base + "open", direction)
         return body, (opened if opened is not None else body)
     out = []
-    for suffix in ("_door", "_open"):
-        over = frame_of(icon, (door or "") + suffix, direction)
+    # BM closet_update_overlays: shut, "[icon_door || icon_state]_door"; open, "[icon_state]_open" (the door's
+    # own "_open" only when the state has none)
+    for names in ((door + "_door",), (base + "_open", door + "_open")):
+        over = None
+        for n in names:
+            over = frame_of(icon, n, direction)
+            if over is not None:
+                break
         out.append(Image.alpha_composite(body.copy(), over) if over is not None and over.size == body.size else body)
     return out[0], out[1]
 

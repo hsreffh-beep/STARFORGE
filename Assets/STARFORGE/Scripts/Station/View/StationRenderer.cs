@@ -173,6 +173,7 @@ namespace Starforge
             walls = PostFX.Mood || Use3D ? new WallDepth(sim, atlas, root) : null;
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
+            suitStorage = new SuitStorageView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
@@ -710,6 +711,7 @@ namespace Starforge
         }
 
         ObjectAnimView objectAnims;
+        SuitStorageView suitStorage;
         CreatureView creatures;
         PlantView plants;
         MineralView minerals;
@@ -718,6 +720,7 @@ namespace Starforge
         void RefreshContainersAndMechs()
         {
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
+            if (suitStorage != null) suitStorage.Refresh();
             if (creatures != null) creatures.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();

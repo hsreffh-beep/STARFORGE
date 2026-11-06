@@ -339,11 +339,50 @@ public static class StarforgeStationTools
         RunAlarmsAndMounts(sim);
         RunCurtainsCabinetsKeycards(sim);
         RunSprayCans(sim);
+        RunSuitStorage(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Suit storage (BM suit_storage_unit.dm): opens without spilling, gives the suit then the helmet into the hand,
+    /// takes a suit back, shuts when empty-handed with nothing left; a portable pump on a connector is found by its sprite.</summary>
+    static void RunSuitStorage(StationSim sim)
+    {
+        bool frozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        Machine u = sim.MachinesOf("suit_storage").Find(m => m.Contents.Count >= 2 && !m.Opened);
+        CrewMember c = sim.Crew.Find(x => !x.IsPlayer && !x.IsSilicon && x.CanAct && x.InMachine == null && !x.Cuffed);
+        string note = u == null ? "no unit" : c == null ? "no crew" : "";
+        bool ok = false;
+        if (u != null && c != null)
+        {
+            for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]);
+            int n0 = u.Contents.Count;
+            List<ItemEntity> floor0 = sim.ItemsAt(u.Cell);
+            int f0 = floor0 != null ? floor0.Count : 0;
+            sim.UseSuitStorage(c, u);
+            List<ItemEntity> floor1 = sim.ItemsAt(u.Cell);
+            bool noSpill = u.Opened && u.Contents.Count == n0 && (floor1 != null ? floor1.Count : 0) == f0;
+            sim.UseSuitStorage(c, u);
+            ItemEntity first = c.HeldItem;
+            bool tookSuit = first != null && (StationSim.SsuSlot(first.Def) == "suit" || sim.SsuItem(u, "suit") == null) && u.Contents.Count == n0 - 1;
+            sim.UseSuitStorage(c, u);   // hand full: puts it back
+            bool back = c.HeldItem == null && u.Contents.Count == n0;
+            int guard = 0;
+            while (u.Contents.Count > 0 && guard++ < 8) { sim.UseSuitStorage(c, u); for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) sim.Destroy(c.Hands[h]); }
+            sim.UseSuitStorage(c, u);
+            bool shut = !u.Opened && u.Contents.Count == 0;
+            ok = noSpill && tookSuit && back && shut;
+            note = "no spill " + noSpill + ", suit first " + tookSuit + ", put back " + back + ", shut " + shut;
+        }
+        // a portable pump or scrubber on a connector: its own object maps to it, not to the connector under it
+        Machine pump = sim.MachinesOf("ppump").Find(m => m.ObjIndex >= 0 && sim.MachinesOf("connector").Exists(k => k.Cell == m.Cell));
+        bool picks = pump != null && sim.MachineOfObject(pump.ObjIndex) == pump;
+        Check(ok && picks, "suit storage: " + note + "; pump on a connector found by its sprite " + picks);
+        sim.CrewAiDisabled = frozen;
+    }
+
     /// <summary>Spray cans (BM crayons.dm, SPLURT bluespace can): capped does nothing, graffiti on floor and wall costs 1,
     /// painting an object 2 and refuses a too dark colour, the bluespace can recolours a lamp; cans lie in Art Supply Storage.</summary>
     static void RunSprayCans(StationSim sim)

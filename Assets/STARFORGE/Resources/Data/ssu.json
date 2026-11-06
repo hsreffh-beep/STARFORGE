@@ -1,0 +1,148 @@
+{
+"units": [
+{
+"type": "/obj/machinery/suit_storage_unit",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/atmos",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/captain",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/cmo",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/corporate",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ert/command",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ert/engineer",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ert/medical",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ert/security",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ftu_combat",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/ftu_work",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/hos",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/industrial",
+"base": "industrial"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/industrial/ancient",
+"base": "industrial"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/industrial/ancient/mason",
+"base": "industrial"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/industrial/atmos",
+"base": "industrial"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/industrial/ce",
+"base": "industrial"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/inteq_spacesuit",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/mining",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/mining/eva",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/open",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/paramedic",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/pirate",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/pirate/captain",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/radsuit",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/rd",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/security",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/sol_combat",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/sol_combat/elite",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/standard_unit",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/syndicate",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/syndicate/chameleon",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/syndicate/cybersun",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/syndicate/inteq",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/syndicate/softsuit",
+"base": "classic"
+},
+{
+"type": "/obj/machinery/suit_storage_unit/winter_syndicate",
+"base": "classic"
+}
+]
+}
