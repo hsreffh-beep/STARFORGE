@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -312,9 +312,10 @@ namespace Starforge
             else transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
             body.sortingOrder = carrier != null ? StationRenderer.OrderPawns + 2 : StationRenderer.OrderPawns;
             shadow.enabled = carrier == null;
-            bool hidden = Member.InMachine != null;
+            // inside a machine, or out of the player's sight (fog of war: behind walls and shut doors)
+            bool hidden = Member.InMachine != null || (Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
             body.enabled = !hidden;
-            if (hidden) { shadow.enabled = false; held.enabled = false; alert.enabled = false; cuffs.enabled = false; return; }
+            if (hidden) { shadow.enabled = false; held.enabled = false; alert.enabled = false; cuffs.enabled = false; status.enabled = false; wanted.enabled = false; return; }
             alert.enabled = Member.BuckledTo >= 0 || carrier != null;
             if (alert.enabled) alert.color = carrier != null ? new Color(1f, 0.8f, 0.4f) : Color.white;
             bool down = Member.Lying && !Member.IsSilicon && Member.BodySprite == null;

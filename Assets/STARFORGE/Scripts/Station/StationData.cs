@@ -190,8 +190,8 @@ namespace Starforge
                 list.Add(t);
             }
             sheets = list.ToArray();
-            // HD door frames rendered in Blender from these sprites (Tools/doors_hd.py)
-            TextAsset hdj = Resources.Load<TextAsset>("Stations/" + stationId + "/doors_hd");
+            // HD versions rendered in Blender from these sprites (Tools/doors_hd.py): doors, machines, closets, furniture
+            TextAsset hdj = Resources.Load<TextAsset>("Stations/" + stationId + "/hd");
             if (hdj != null)
             {
                 HdFile hf = JsonUtility.FromJson<HdFile>(hdj.text);
@@ -199,7 +199,7 @@ namespace Starforge
                 hdSheets = new Texture2D[Mathf.Max(1, hf.sheets)];
                 for (int i = 0; i < hdSheets.Length; i++)
                 {
-                    hdSheets[i] = Resources.Load<Texture2D>("Stations/" + stationId + "/doors_hd_" + i);
+                    hdSheets[i] = Resources.Load<Texture2D>("Stations/" + stationId + "/hd_" + i);
                     if (hdSheets[i] == null) continue;
                     hdSheets[i].filterMode = FilterMode.Bilinear;
                     hdSheets[i].wrapMode = TextureWrapMode.Clamp;
@@ -231,6 +231,19 @@ namespace Starforge
         }
 
         public int HdFrames { get { return hdRects.Count; } }
+        public int HdScale { get { return hdScale; } }
+        public int HdSheetCount { get { return hdSheets != null ? hdSheets.Length : 0; } }
+        public Texture2D HdSheet(int i) { return hdSheets[i]; }
+
+        /// <summary>The HD rect of a sprite (sheet = its HD sheet index), when it has one.</summary>
+        public bool TryHd(int id, out StationSprite r)
+        {
+            Rect rr;
+            r = null;
+            if (hdSheets == null || !hdRects.TryGetValue(id, out rr)) return false;
+            r = new StationSprite { sheet = hdSheetOf[id], x = (int)rr.x, y = (int)rr.y, w = (int)rr.width, h = (int)rr.height };
+            return true;
+        }
 
         public int SheetCount { get { return sheets.Length; } }
         public Texture2D Sheet(int i) { return sheets[i]; }

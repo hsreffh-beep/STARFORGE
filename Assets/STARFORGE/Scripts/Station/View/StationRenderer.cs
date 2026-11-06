@@ -69,6 +69,39 @@ namespace Starforge
             return defaultSprite;
         }
 
+        public const int HdKey = 1000;   // batches of HD sheets: HdKey + sheet
+        static Material[] hdMaterials = new Material[0];
+        static int hdScale = 4;
+
+        /// <summary>An object's quad: its HD render when there is one, else its sprite.</summary>
+        void ObjQuad(Dictionary<int, Batch> batches, int s, float x, float y, float px, float py, Color color)
+        {
+            StationSprite hr;
+            if (atlas.TryHd(s, out hr) && hr.sheet < hdMaterials.Length)
+            {
+                hdScale = atlas.HdScale;
+                QuadPpu(batches, HdKey + hr.sheet, hr, atlas.HdSheet(hr.sheet), x, y, px, py, color, 32f * atlas.HdScale);
+                return;
+            }
+            StationSprite r = atlas.Rect(s);
+            Quad(batches, r, atlas.Sheet(r.sheet), x, y, px, py, color);
+        }
+
+        static void QuadPpu(Dictionary<int, Batch> batches, int key, StationSprite r, Texture2D sheet, float x, float y, float px, float py, Color color, float ppu)
+        {
+            Batch b;
+            if (!batches.TryGetValue(key, out b)) { b = new Batch(); batches.Add(key, b); }
+            float x0 = x + px / 32f, y0 = y + py / 32f, x1 = x0 + r.w / ppu, y1 = y0 + r.h / ppu;
+            float u0 = r.x / (float)sheet.width, v0 = r.y / (float)sheet.height;
+            float u1 = (r.x + r.w) / (float)sheet.width, v1 = (r.y + r.h) / (float)sheet.height;
+            int i = b.v.Count;
+            b.v.Add(new Vector3(x0, y0)); b.v.Add(new Vector3(x0, y1)); b.v.Add(new Vector3(x1, y1)); b.v.Add(new Vector3(x1, y0));
+            b.uv.Add(new Vector2(u0, v0)); b.uv.Add(new Vector2(u0, v1)); b.uv.Add(new Vector2(u1, v1)); b.uv.Add(new Vector2(u1, v0));
+            b.tri.Add(i); b.tri.Add(i + 1); b.tri.Add(i + 2);
+            b.tri.Add(i); b.tri.Add(i + 2); b.tri.Add(i + 3);
+            b.col.Add(color); b.col.Add(color); b.col.Add(color); b.col.Add(color);
+        }
+
         class Batch
         {
             public readonly List<Vector3> v = new List<Vector3>();
@@ -100,6 +133,12 @@ namespace Starforge
                 itemMaterials[i] = new Material(template);
                 itemMaterials[i].mainTexture = ContentDB.Instance.ItemSheet(i);
             }
+            hdMaterials = new Material[atlas.HdSheetCount];
+            for (int i = 0; i < hdMaterials.Length; i++)
+            {
+                hdMaterials[i] = new Material(template);
+                hdMaterials[i].mainTexture = atlas.HdSheet(i);
+            }
             Shader lightShader = Resources.Load<Shader>("Shaders/LightOverlay");
             Shader addShader = Resources.Load<Shader>("Shaders/Additive");
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
@@ -111,6 +150,7 @@ namespace Starforge
             BuildClosets();
             BuildKits();
             walls = PostFX.Mood || Use3D ? new WallDepth(sim, atlas, root) : null;
+            fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
@@ -201,9 +241,8 @@ namespace Starforge
                 {
                     StationObject o = f.objects[k];
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
-                    StationSprite sr = atlas.Rect(o.s);
-                    if (CastsShadow(o)) Shadow(shadows, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
-                    Quad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, sr, atlas.Sheet(sr.sheet), o.x, o.y, o.px, o.py);
+                    if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
+                    ObjQuad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, o.s, o.x, o.y, o.px, o.py, Color.white);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c]);
@@ -246,7 +285,7 @@ namespace Starforge
                     sr = NewSprite(root, "SeatOver", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderAboveMob);
                     seatOver[k] = sr;
                 }
-                sr.sprite = atlas.Get(s);
+                sr.sprite = atlas.GetHD(s);
                 sr.transform.position = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);
                 sr.enabled = true;
             }
@@ -455,7 +494,7 @@ namespace Starforge
                 go.transform.SetParent(parent, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 MeshRenderer mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = mats[Mathf.Min(kv.Key, mats.Length - 1)];
+                mr.sharedMaterial = kv.Key >= HdKey && kv.Key - HdKey < hdMaterials.Length ? hdMaterials[kv.Key - HdKey] : mats[Mathf.Min(kv.Key, mats.Length - 1)];
                 mr.sortingOrder = order;
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 mr.receiveShadows = false;
@@ -494,12 +533,13 @@ namespace Starforge
         // ------------------------------------------------------------ 3D machine kits
 
         /// <summary>3D bodies for machines (PlayerPrefs sf.kits3d, on by default).</summary>
-        public static bool Use3D = PlayerPrefs.GetInt("sf.kits3d", 1) == 1 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfno3d") < 0;
+        public static bool Use3D = PlayerPrefs.GetInt("sf.kits3d2", 0) == 1 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfno3d") < 0;
         HashSet<int> kitObjs;
         readonly Dictionary<int, KitView> kitViews = new Dictionary<int, KitView>();
         readonly Dictionary<Machine, KitView> closetKits = new Dictionary<Machine, KitView>();
         float kitTimer;
         WallDepth walls;
+        FogOfWar fog;
         readonly Dictionary<int, KitView> doorKits = new Dictionary<int, KitView>();
 
         void ComputeKitObjects()
@@ -575,7 +615,7 @@ namespace Starforge
                     if (kv != null) { closetKits[m] = kv; kv.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y); continue; }
                 }
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
-                sr.sprite = atlas.Get(o.s);
+                sr.sprite = atlas.GetHD(o.s);
                 if (m.Cls == "closet" || m.Cls == "filing")
                 {
                     SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
@@ -615,7 +655,7 @@ namespace Starforge
                 // the open or closed door must not show at the same time.
                 bool swinging = objectAnims != null && objectAnims.ClosetSwinging(m);
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
-                Sprite sp = atlas.Get(s);
+                Sprite sp = atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps
@@ -980,6 +1020,7 @@ namespace Starforge
             if (sim == null) return;
             RefreshKits(Time.deltaTime);
             if (walls != null) walls.Tick(Time.deltaTime);
+            if (fog != null) fog.Refresh(Time.deltaTime, false);
             for (int i = 0; i < doorViews.Count; i++)
             {
                 DoorState d = map.Doors[i];

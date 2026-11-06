@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -225,6 +225,7 @@ namespace Starforge
             Cmd("killall", "", "убить всех ботов", 0, a => { int n = 0; foreach (CrewMember c in Sim.Crew) if (!c.IsPlayer && !c.Dead) { Sim.Kill(c); n++; } return "Убито: " + n; });
             Cmd("godmode", "", "режим бога", 0, a => { Sim.GodMode = !Sim.GodMode; return "Режим бога: " + (Sim.GodMode ? "вкл" : "выкл"); });
             Cmd("noclip", "", "сквозь стены", 0, a => { Sim.NoClip = !Sim.NoClip; return "No-clip: " + (Sim.NoClip ? "вкл" : "выкл"); });
+            Cmd("fov", "", "туман войны: видно только то, что видит персонаж (вкл/выкл)", 0, a => { FogOfWar.Enabled = !FogOfWar.Enabled; PlayerPrefs.SetInt("sf.fov", FogOfWar.Enabled ? 1 : 0); PlayerPrefs.Save(); return "Туман войны: " + (FogOfWar.Enabled ? "вкл" : "выкл"); });
             Cmd("freecam", "", "админ-призрак, свободная камера (F5)", 0, a => { game.ToggleAGhost(); return "Призрак: " + (game.AGhost ? "вкл" : "выкл"); });
             Alias("aghost", "freecam");
             Cmd("control", "<имя>", "вселиться в персонажа (Barotrauma control)", 1, a => { string r = Sim.Possess(Sim.FindCrew(Rest(a, 0))); return r != null ? "!" + r : "Теперь вы — " + Sim.Player.Name + "."; });

@@ -52,6 +52,8 @@ Shader "Starforge/Kit3D"
                 // nearest texel of the sprite (pixel art)
                 fixed4 t = tex2D(_MainTex, _Rect.xy + saturate(uv) * _Rect.zw);
                 float useTex = inside * step(0.4, t.a);
+                // only the machine's own silhouette: where its sprite has no pixel the model is not drawn (no colour blobs)
+                if (useTex < 0.5) discard;
                 fixed3 spr = lerp(_Body.rgb * 0.85, t.rgb, useTex);
                 float s = i.slot;
                 // the kit's own surfaces in the machine's colours: body, darker trim, near-black, steel, tinted glass

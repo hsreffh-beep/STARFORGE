@@ -484,8 +484,8 @@ namespace Starforge
                 {
                     victim.Position = near.Position + new Vector2(1f, 0f);
                     sim.Player.Position = near.Position + new Vector2(0.5f, -1.6f);
-                    int oldScale = game.CameraRig.PixelScale;
-                    game.CameraRig.PixelScale = Mathf.Min(5, oldScale + 1);
+                    float oldScale = game.CameraRig.PixelScale;
+                    game.CameraRig.PixelScale = Mathf.Min(5f, oldScale + 1f);
                     near.Zone = "chest";
                     for (int h = 0; h < 6; h++) { sim.Attack(near, victim, null); yield return Wait(0.35f); }
                     sim.Attack(near, victim, null);

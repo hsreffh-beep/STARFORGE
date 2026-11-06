@@ -14,7 +14,7 @@ namespace Starforge
         const float LeadSmooth = 3f;
 
         public readonly Camera Cam;
-        public int PixelScale = 2;
+        public float PixelScale = 2f;   // screen pixels per art pixel (2.5: between the old view and the close one)
         public CrewMember Target;
         public Vector2 FreeFocus;
         Vector2 lead;
@@ -34,7 +34,7 @@ namespace Starforge
         float shake;
         public void AddShake(float amount) { shake = Mathf.Min(1f, Mathf.Max(shake, amount)); }
 
-        public void Zoom(int delta) { PixelScale = Mathf.Clamp(PixelScale + delta, 1, 5); }
+        public void Zoom(int delta) { PixelScale = Mathf.Clamp(PixelScale + delta * 0.5f, 1f, 5f); }
 
         /// <summary>Moves the camera one frame towards the target (or the free focus point when there is none).</summary>
         public void Step(float dt)

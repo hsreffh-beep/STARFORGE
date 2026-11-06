@@ -16,9 +16,22 @@ STATION = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets
 
 
 def frame_ids(d):
+    """Door frames, and the sprites of machines, consoles, closets (shut and open), tables, seats (and what goes over
+    the sitter), beds and other objects up to 64 × 64."""
     ids = set()
     for x in d["doors"]:
         ids.add(x["closed"]); ids.add(x["open"]); ids.update(x["anim"])
+    sp = d["sprites"]
+    for o in d["objects"]:
+        if o["kind"] in ("machine", "computer", "closet", "table", "seat", "bed", "object") and o["s"] >= 0:
+            r = sp[o["s"]]
+            if r["w"] <= 64 and r["h"] <= 64:
+                ids.add(o["s"])
+            if o.get("over", -1) >= 0:
+                ids.add(o["over"])
+    for m in d["machines"]:
+        if m.get("spriteOpen", -1) >= 0:
+            ids.add(m["spriteOpen"])
     ids.discard(-1)
     return sorted(ids)
 
@@ -79,6 +92,8 @@ def render(work):
     bsdf.inputs["Metallic"].default_value = 0.25
 
     for fid in frames:
+        if os.path.exists(os.path.join(out, "%d.png" % fid)):
+            continue   # rendered before
         img = bpy.data.images.load(os.path.join(work, "frames", "%d.png" % fid))
         w, h = img.size
         px = list(img.pixels)   # bottom-up rows, RGBA, linear? (PNG is sRGB: Blender gives display values here)
@@ -140,8 +155,8 @@ def pack(work):
     items.sort(key=lambda t: (-t[1].height, t[0]))
     S = 2048
     for old in os.listdir(STATION):
-        if old.startswith("doors_hd") and old.endswith(".png") and old != "doors_hd_0.png":
-            pass
+        if old.startswith(("doors_hd", "hd_")) or old == "hd.json":
+            os.remove(os.path.join(STATION, old))
     sheets, out = [], []
     x = y = row = 0
     cur = Image.new("RGBA", (S, S), (0, 0, 0, 0))
@@ -158,8 +173,8 @@ def pack(work):
         row = max(row, im.height)
     sheets.append(cur)
     for i, sh in enumerate(sheets):
-        sh.save(os.path.join(STATION, "doors_hd_%d.png" % i))
-    with open(os.path.join(STATION, "doors_hd.json"), "w", encoding="utf-8") as f:
+        sh.save(os.path.join(STATION, "hd_%d.png" % i))
+    with open(os.path.join(STATION, "hd.json"), "w", encoding="utf-8") as f:
         json.dump({"scale": SCALE, "sheets": len(sheets), "frames": out}, f)
     print("packed", len(out), "into", len(sheets), "sheets")
 

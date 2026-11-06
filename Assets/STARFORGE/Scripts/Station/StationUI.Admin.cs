@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -34,7 +34,9 @@ namespace Starforge
                     {
                         float y = b.y;
                         Sim.GodMode = theme.Toggle(new Rect(b.x, y, b.width, 26), "Режим бога (без урона, все доступы на консолях)", Sim.GodMode); y += 32;
-                        Sim.NoClip = theme.Toggle(new Rect(b.x, y, b.width, 26), "Сквозь стены (no-clip)", Sim.NoClip); y += 36;
+                        Sim.NoClip = theme.Toggle(new Rect(b.x, y, b.width, 26), "Сквозь стены (no-clip)", Sim.NoClip); y += 32;
+                        bool fov = theme.Toggle(new Rect(b.x, y, b.width, 26), "Туман войны (видно только то, что видит персонаж)", FogOfWar.Enabled); y += 36;
+                        if (fov != FogOfWar.Enabled) { FogOfWar.Enabled = fov; PlayerPrefs.SetInt("sf.fov", fov ? 1 : 0); PlayerPrefs.Save(); }
                         if (GUI.Button(new Rect(b.x, y, 250, 28), "Полный доступ на ID-карте", theme.Button)) { List<int> all = new List<int>(); for (int a = 1; a < 300; a++) all.Add(a); p.Access = new AccessSet(all); Toast("Все доступы выданы."); }
                         if (GUI.Button(new Rect(b.x + 260, y, 250, 28), "Вылечить себя", theme.Button)) { p.Brute = p.Burn = p.Oxy = p.Tox = 0f; p.Dead = false; p.Stun = 0f; p.Cuffed = false; p.EscortedBy = null; p.BrigTimer = 0f; }
                         y += 34;
