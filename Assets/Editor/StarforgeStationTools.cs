@@ -2910,6 +2910,9 @@ public static class StarforgeStationTools
             sim.Rejuvenate(miBot);
             int miVeins0 = sim.Minerals.Count;
             float miBank0 = sim.OrmPoints;
+            // the trip starts from the supply department (earlier tests may have left the bot somewhere it has no access out of)
+            List<Int2> sup = sim.Map.DepartmentSpots("supply");
+            if (sup != null && sup.Count > 0) sim.Teleport(miBot, new Vector2(sup[0].x + 0.5f, sup[0].y + 0.5f));
             bool miPath = sim.PathTo(miBot, new Int2((int)sim.MiningDock.x, (int)sim.MiningDock.y));
             miBot.Travelling = false;
             miBot.Obj = new Objective { Kind = ObjKind.Mining, Timer = 400f };

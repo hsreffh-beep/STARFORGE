@@ -88,6 +88,16 @@ namespace Starforge
 
         public bool IsSpace(int i) { return space[i]; }
         public bool IsBlocked(int i) { return blocked[i]; }
+        public bool IsActive(int i) { return active[i]; }
+
+        /// <summary>Tiles flagged active that are not queued: they would never be processed again (must be 0).</summary>
+        public int StuckCount()
+        {
+            HashSet<int> queued = new HashSet<int>(activeList);
+            int n = 0;
+            for (int i = 0; i < active.Length; i++) if (active[i] && !queued.Contains(i)) n++;
+            return n;
+        }
 
         public float Moles(int i)
         {
@@ -297,7 +307,12 @@ namespace Starforge
                 if (React(i)) keep = true;
                 if (keep) next.Add(i);
             }
+            // Tiles the fires set going after the sweep (HotspotExpose → Activate on a neighbour) are in the list but
+            // were not processed: carry them over. Clearing them while their flag stays set froze them for good —
+            // a burnt tile kept its 25 000 K and its pressure forever and nothing could wake it again.
+            int swept = activeList.Count;
             ProcessHotspots();
+            for (int k = swept; k < activeList.Count; k++) { active[activeList[k]] = false; next.Add(activeList[k]); }
             activeList.Clear();
             foreach (int i in next) Activate(i);
             foreach (int i in hotspots) Activate(i);
@@ -391,8 +406,10 @@ namespace Starforge
             float hcI = ArchHeatCapacity(i), hcJ = ArchHeatCapacity(j);
             if (hcI <= MinHeatCapacity || hcJ <= MinHeatCapacity) return;
             float heat = coefficient * d * (hcI * hcJ / (hcI + hcJ));
+            // BM temperature_share: from the current temperatures. Starting the sharer from its archived one threw away
+            // what the gas exchange had just done to it and made heat from nothing (sealed fires ran up to 40 000 °C)
             Temp[i] = Mathf.Max(Temp[i] - heat / hcI, TCMB);
-            Temp[j] = Mathf.Max(archT[j] + heat / hcJ, TCMB);
+            Temp[j] = Mathf.Max(Temp[j] + heat / hcJ, TCMB);
         }
 
         // ------------------------------------------------------------ combustion (auxmos generic fire)

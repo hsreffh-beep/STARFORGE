@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEditor;
@@ -153,11 +153,24 @@ public static class StarforgeAudit
             Line(sim.PipeNet(thPump.PipeB) != null && sim.PipeNet(thPump.PipeB).Pl > 0f && plasma > 0.1f, "насос гонит плазму по трубе, инжектор выпускает её в комнату (" + plasma.ToString("0.0") + " моль на клетке)");
             sim.Atmos.AddGas(ii, 60f, 0f, 0f, 40f, 300f);
             sim.Atmos.Ignite(ii, 900f);
-            Tick(sim, 2f, 0.2f);
-            int fires = sim.Atmos.FireCount;
+            int fires = 0;
+            for (float ft = 0f; ft < 2f; ft += 0.2f) { sim.Tick(0.2f); fires = Mathf.Max(fires, sim.Atmos.FireCount); }
             float temp = sim.Atmos.Temp[ii];
             Line(fires > 0 && temp > 400f, "огонь горит и греет воздух: очагов " + fires + ", " + (temp - 273f).ToString("0") + " °C, CO₂ " + sim.Atmos.CO2[ii].ToString("0.0") + " моль");
             thPump.On = false; thInj.On = false;
+            // after the fire: the heat spreads through the room (no tile left frozen hot, as before v0.51)
+            Tick(sim, 180f, 0.2f);
+            float hotT = 0f, coldT = float.MaxValue;
+            for (int y = th.y + 1; y < th.y + th.h - 1; y++)
+                for (int x = th.x + 1; x < th.x + th.w - 1; x++)
+                {
+                    int i = sim.Map.Index(x, y);
+                    if (sim.Atmos.IsBlocked(i)) continue;
+                    hotT = Mathf.Max(hotT, sim.Atmos.Temp[i]);
+                    coldT = Mathf.Min(coldT, sim.Atmos.Temp[i]);
+                }
+            int stuck = sim.Atmos.StuckCount();
+            Line(stuck == 0 && hotT < coldT * 2f + 50f, "после пожара жар расходится по комнате: через 3 мин " + (coldT - 273f).ToString("0") + "…" + (hotT - 273f).ToString("0") + " °C, застывших клеток " + stuck);
             for (int y = th.y + 1; y < th.y + th.h - 1; y++)
                 for (int x = th.x + 1; x < th.x + th.w - 1; x++) { int i = sim.Map.Index(x, y); sim.Atmos.Plasma[i] = 0f; sim.Atmos.Fire[i] = 0f; sim.Atmos.Temp[i] = AtmosGrid.T20C; }
         }
