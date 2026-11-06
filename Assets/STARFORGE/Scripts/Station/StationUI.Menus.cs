@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -95,7 +95,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ character editor
 
-        static readonly string[] CreatorTabs = { "Общее", "Внешность", "Тело", "Особенности", "Прошлое", "Экипировка" };
+        static readonly string[] CreatorTabs = { "Общее", "Внешность", "Тело", "Бельё", "Особенности", "Прошлое", "Экипировка" };
 
         void DrawCreator()
         {
@@ -150,7 +150,8 @@ namespace Starforge
                 for (int tx = 0; tx < 3; tx++)
                     theme.Fill(new Rect(stage.x + tx * 90 + 1, stage.y + ty * 75 + 1, 88, 73), (tx + ty) % 2 == 0 ? new Color(0.22f, 0.24f, 0.27f) : new Color(0.25f, 0.27f, 0.3f));
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
-            Sprite[] frames = CharacterSprites.Get(p, job, previewUniform);
+            // the underwear tab shows the person without the outfit
+            Sprite[] frames = creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform);
             theme.Sprite(new Rect(stage.x + 15, stage.y + 20, 240, 240), frames[previewDir]);
             string[] dirs = { "Спереди", "Сзади", "Справа", "Слева" };
             if (GUI.Button(new Rect(pv.x + 8, stage.yMax + 8, 40, 28), "◄", theme.Button)) previewDir = (previewDir + 3) % 4;
@@ -170,9 +171,10 @@ namespace Starforge
                 case 0: CreatorGeneral(p, body); break;
                 case 1: CreatorLooks(p, body); break;
                 case 2: CreatorBody(p, body); break;
-                case 3: CreatorQuirks(p, body); break;
-                case 4: CreatorBio(p, body); break;
-                case 5: CreatorLoadout(p, body); break;
+                case 3: CreatorUnder(p, body); break;
+                case 4: CreatorQuirks(p, body); break;
+                case 5: CreatorBio(p, body); break;
+                case 6: CreatorLoadout(p, body); break;
             }
 
             if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
@@ -257,7 +259,26 @@ namespace Starforge
             if (game.Catalog.Hair.Count > 0) p.hair = OptionRow(x, y, w, "Причёска", HairOptions(), p.hair, false, id => hp.hair = id);
             y += 38;
             p.hairColor = ColorRow("hair", x, ref y, w, "Цвет волос", CharacterProfile.HairColors, p.hairColor);
+            // BM hair gradient: a second colour fading in over the hair
+            p.gradient = OptionRow(x, y, w, "Градиент", AppOptions(AppearanceDB.Gradients), p.gradient, true, id => hp.gradient = id);
+            y += 38;
+            if (!string.IsNullOrEmpty(p.gradient)) p.gradientColor = ColorRow("grad", x, ref y, w, "Цвет градиента", CharacterProfile.HairColors, p.gradientColor);
+            p.facial = OptionRow(x, y, w, "Борода, усы", AppOptions(AppearanceDB.Facial), p.facial, true, id => hp.facial = id);
+            y += 38;
+            if (!string.IsNullOrEmpty(p.facial))
+            {
+                p.facialMatchHair = theme.Toggle(new Rect(x + 130, y, 300, 24), "Цвет как у волос", p.facialMatchHair);
+                y += 30;
+                if (!p.facialMatchHair) p.facialColor = ColorRow("facial", x, ref y, w, "Цвет бороды", CharacterProfile.HairColors, p.facialColor);
+            }
             p.eyes = ColorRow("eyes", x, ref y, w, "Глаза", CharacterProfile.EyeColors, p.eyes);
+            GUI.Label(new Rect(x, y + 4, 130, 20), "Рост: " + Mathf.RoundToInt(p.height * 175f) + " см", theme.Label);
+            p.height = theme.Slider(new Rect(x + 130, y + 6, w - 130, 20), p.height <= 0f ? 1f : p.height, 0.92f, 1.08f);
+            y += 32;
+            GUI.Label(new Rect(x, y + 4, 130, 20), "Сложение", theme.Label);
+            p.build = theme.Slider(new Rect(x + 130, y + 6, w - 130, 20), p.build <= 0f ? 1f : p.build, 0.92f, 1.1f);
+            GUI.Label(new Rect(x + 130, y + 24, w - 130, 18), UITheme.Colored(p.build < 0.97f ? "худощавое" : p.build > 1.04f ? "крепкое" : "среднее", UITheme.Dim), theme.Small);
+            y += 44;
             y += 6;
             GUI.Label(new Rect(x, y, w, 40), UITheme.Colored("Клик по названию или «Найти» — список с поиском. Квадрат справа от цветов раскрывает точную настройку: оттенок, насыщенность, яркость, код #RRGGBB и «★ В мою палитру» — ваши цвета появятся во всех строках.", UITheme.Dim), theme.Small);
             y += 46;
@@ -279,7 +300,8 @@ namespace Starforge
             p.snout = OptionRow(x, y, w, "Морда", AccessoryOptions("snouts"), p.snout, true, id => bp.snout = id); y += 36;
             p.horns = OptionRow(x, y, w, "Рога", AccessoryOptions("horns"), p.horns, true, id => bp.horns = id); y += 36;
             p.frills = OptionRow(x, y, w, "Гребень", AccessoryOptions("frills"), p.frills, true, id => bp.frills = id); y += 36;
-            p.wings = OptionRow(x, y, w, "Крылья", AccessoryOptions("wings"), p.wings, true, id => bp.wings = id); y += 44;
+            p.wings = OptionRow(x, y, w, "Крылья", AccessoryOptions("wings"), p.wings, true, id => bp.wings = id); y += 36;
+            p.marking = OptionRow(x, y, w, "Узор тела", AppOptions(AppearanceDB.Markings), p.marking, true, id => bp.marking = id); y += 44;
             theme.Fill(new Rect(x, y, w, 1), UITheme.Line);
             y += 10;
             GUI.Label(new Rect(x, y, 500, 22), "<b>Окрас</b>  " + UITheme.Colored("шерсть, пятна и полосы, рога и когти (матричные части берут все три)", UITheme.Dim), theme.H2);
@@ -291,6 +313,59 @@ namespace Starforge
             y += 40;
             if (Event.current.type == EventType.Repaint) bodyHeight = y + 20;
             GUI.EndScrollView();
+        }
+
+        /// <summary>Underwear, undershirt and socks (BM character setup), each with its colour when BM lets you colour it.</summary>
+        void CreatorUnder(CharacterProfile p, Rect b)
+        {
+            Rect view = new Rect(b.x + 4, b.y + 4, b.width - 8, b.height - 8);
+            creatorScroll = GUI.BeginScrollView(view, creatorScroll, new Rect(0, 0, view.width - 20, underHeight));
+            float x = 10, y = 8, w = view.width - 40;
+            GUI.Label(new Rect(x, y, 600, 22), "<b>Нижнее бельё</b>  " + UITheme.Colored("видно, когда персонаж без униформы; превью — «Повседневное»", UITheme.Dim), theme.H2);
+            y += 32;
+            CharacterProfile up = p;
+            AppearanceDef d;
+            p.undershirt = OptionRow(x, y, w, "Верх", AppOptions(AppearanceDB.Undershirt), p.undershirt, true, id => up.undershirt = id); y += 38;
+            d = AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt);
+            if (d != null && d.color) p.undershirtColor = ColorRow("ushirt", x, ref y, w, "Цвет верха", ClothColors, p.undershirtColor);
+            p.underwear = OptionRow(x, y, w, "Низ", AppOptions(AppearanceDB.Underwear), p.underwear, true, id => up.underwear = id); y += 38;
+            d = AppearanceDB.Find(AppearanceDB.Underwear, p.underwear);
+            if (d != null && d.color) p.underwearColor = ColorRow("uwear", x, ref y, w, "Цвет низа", ClothColors, p.underwearColor);
+            p.socks = OptionRow(x, y, w, "Носки", AppOptions(AppearanceDB.Socks), p.socks, true, id => up.socks = id); y += 38;
+            d = AppearanceDB.Find(AppearanceDB.Socks, p.socks);
+            if (d != null && d.color) p.socksColor = ColorRow("socks", x, ref y, w, "Цвет носков", ClothColors, p.socksColor);
+            y += 8;
+            if (GUI.Button(new Rect(x + 130, y, 200, 28), "Случайный комплект", theme.Button))
+            {
+                System.Random rng = new System.Random();
+                List<AppearanceDef> tops = AppearanceDB.Undershirt, bots = AppearanceDB.Underwear, sk = AppearanceDB.Socks;
+                if (tops.Count > 0) p.undershirt = tops[rng.Next(tops.Count)].id;
+                if (bots.Count > 0) p.underwear = bots[rng.Next(bots.Count)].id;
+                if (sk.Count > 0) p.socks = sk[rng.Next(sk.Count)].id;
+                p.undershirtColor = ClothColors[rng.Next(ClothColors.Length)];
+                p.underwearColor = ClothColors[rng.Next(ClothColors.Length)];
+                p.socksColor = ClothColors[rng.Next(ClothColors.Length)];
+            }
+            if (GUI.Button(new Rect(x + 336, y, 140, 28), "Снять всё", theme.Button)) { p.undershirt = ""; p.underwear = ""; p.socks = ""; }
+            y += 40;
+            if (Event.current.type == EventType.Repaint) underHeight = y + 20;
+            GUI.EndScrollView();
+        }
+
+        float underHeight = 400f;
+
+        static readonly Color[] ClothColors =
+        {
+            new Color(0.95f, 0.95f, 0.95f), new Color(0.15f, 0.15f, 0.17f), new Color(0.55f, 0.56f, 0.6f), new Color(0.2f, 0.3f, 0.6f),
+            new Color(0.62f, 0.14f, 0.14f), new Color(0.2f, 0.45f, 0.25f), new Color(0.85f, 0.7f, 0.25f), new Color(0.45f, 0.3f, 0.55f),
+            new Color(0.95f, 0.6f, 0.65f), new Color(0.4f, 0.75f, 0.85f),
+        };
+
+        List<KeyValuePair<string, string>> AppOptions(List<AppearanceDef> list)
+        {
+            List<KeyValuePair<string, string>> l = new List<KeyValuePair<string, string>>();
+            foreach (AppearanceDef a in list) l.Add(new KeyValuePair<string, string>(a.id, AppearanceDB.Ru(a.name)));
+            return l;
         }
 
         string AccessoryPicker(float x, float y, string group, string label, string current)

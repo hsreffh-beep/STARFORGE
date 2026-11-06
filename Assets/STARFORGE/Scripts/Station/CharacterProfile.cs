@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System;
 using UnityEngine;
 
@@ -25,6 +25,17 @@ namespace Starforge
         public List<string> quirks = new List<string>();
         public List<string> loadout = new List<string>();
         public List<string> languages = new List<string>();   // BM additional languages (character setup, max_languages)
+        // BM character setup, more of it (Tools/import_appearance.py): facial hair, underwear, hair gradient, markings
+        public string facial = "";
+        public Color facialColor = new Color(0.35f, 0.22f, 0.12f);
+        public bool facialMatchHair = true;
+        public string gradient = "";
+        public Color gradientColor = new Color(0.85f, 0.75f, 0.6f);
+        public string underwear = "", undershirt = "", socks = "";
+        public Color underwearColor = Color.white, undershirtColor = Color.white, socksColor = Color.white;
+        public string marking = "";
+        public float height = 1f;           // 0.92 .. 1.08: a slightly shorter or taller person
+        public float build = 1f;            // 0.92 .. 1.1: slimmer or broader (width)
 
         public static readonly Color[] SkinTones =
         {
@@ -88,6 +99,13 @@ namespace Starforge
             p.age = 20 + rng.Next(35);
             p.mutant1 = HairColors[rng.Next(HairColors.Length)];
             p.mutant2 = SkinTones[rng.Next(SkinTones.Length)];
+            // a beard on some men, plain underwear on everyone (BM random_underwear), a slight spread of height and build
+            List<AppearanceDef> beards = AppearanceDB.Facial;
+            if (!p.female && p.species == "human" && beards.Count > 0 && rng.NextDouble() < 0.3) p.facial = beards[rng.Next(beards.Count)].id;
+            AppearanceDef uw = AppearanceDB.Underwear.Find(a => a.color && a.gender != "FEMALE");
+            if (uw != null) { p.underwear = uw.id; p.underwearColor = new Color(0.9f, 0.9f, 0.92f); }
+            p.height = 0.95f + (float)rng.NextDouble() * 0.1f;
+            p.build = 0.96f + (float)rng.NextDouble() * 0.08f;
             if (p.species == "lizard")
             {
                 List<AccessoryDef> list = ContentDB.Instance.Accessories;
@@ -114,7 +132,10 @@ namespace Starforge
             {
                 return species + (female ? "f" : "m") + ColorUtility.ToHtmlStringRGB(skin) + hair + ColorUtility.ToHtmlStringRGB(hairColor)
                        + ColorUtility.ToHtmlStringRGB(eyes) + jobId + ears + tail + snout + horns + frills + wings
-                       + ColorUtility.ToHtmlStringRGB(mutant1) + ColorUtility.ToHtmlStringRGB(mutant2) + ColorUtility.ToHtmlStringRGB(mutant3);
+                       + ColorUtility.ToHtmlStringRGB(mutant1) + ColorUtility.ToHtmlStringRGB(mutant2) + ColorUtility.ToHtmlStringRGB(mutant3)
+                       + "|" + facial + (facialMatchHair ? "" : ColorUtility.ToHtmlStringRGB(facialColor)) + "|" + gradient + ColorUtility.ToHtmlStringRGB(gradientColor)
+                       + "|" + underwear + ColorUtility.ToHtmlStringRGB(underwearColor) + "|" + undershirt + ColorUtility.ToHtmlStringRGB(undershirtColor)
+                       + "|" + socks + ColorUtility.ToHtmlStringRGB(socksColor) + "|" + marking;
             }
         }
     }

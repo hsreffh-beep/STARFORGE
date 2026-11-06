@@ -34,7 +34,7 @@ namespace Starforge
         float shake;
         public void AddShake(float amount) { shake = Mathf.Min(1f, Mathf.Max(shake, amount)); }
 
-        public void Zoom(int delta) { PixelScale = Mathf.Clamp(PixelScale + delta * 0.5f, 1f, 5f); }
+        public void Zoom(int delta) { PixelScale = Mathf.Clamp(PixelScale + delta * 0.25f, 1f, 5f); }
 
         /// <summary>Moves the camera one frame towards the target (or the free focus point when there is none).</summary>
         public void Step(float dt)

@@ -135,7 +135,7 @@ namespace Starforge
         public bool Fullscreen = true;
         public bool VSync = true;
         public int Quality = -1;
-        public float UiScale = 1.15f;
+        public float UiScale = 1.3f;
         public string CritEmote = "задыхается!";
         public string DeathEmote = "";        // empty: the default "Его тело застывает..."
         public bool ShowOverlays = true;
@@ -155,7 +155,7 @@ namespace Starforge
         public static readonly string[] AiNames = { "Простое", "Обычное", "Живое" };
         public static readonly int[] ShiftChoices = { 0, 30, 45, 60, 90 };
 
-        public static readonly float[] UiScales = { 0.85f, 1f, 1.15f, 1.3f };
+        public static readonly float[] UiScales = { 0.85f, 1f, 1.15f, 1.3f, 1.45f, 1.6f };
         public int ResWidth, ResHeight;   // 0 = keep the current one
 
         public static GameSettings Load()
@@ -165,7 +165,7 @@ namespace Starforge
             s.Fullscreen = PlayerPrefs.GetInt("sf.fullscreen", Screen.fullScreen ? 1 : 0) == 1;
             s.VSync = PlayerPrefs.GetInt("sf.vsync", 1) == 1;
             s.Quality = PlayerPrefs.GetInt("sf.quality", QualitySettings.GetQualityLevel());
-            s.UiScale = Mathf.Clamp(PlayerPrefs.GetFloat("sf.uiscale2", 1.15f), 0.85f, 1.3f);
+            s.UiScale = Mathf.Clamp(PlayerPrefs.GetFloat("sf.uiscale3", 1.3f), 0.85f, 1.6f);
             s.ResWidth = PlayerPrefs.GetInt("sf.resw", 0);
             s.ResHeight = PlayerPrefs.GetInt("sf.resh", 0);
             s.ShowOverlays = PlayerPrefs.GetInt("sf.overlays", 1) == 1;
@@ -198,7 +198,7 @@ namespace Starforge
             PlayerPrefs.SetInt("sf.fullscreen", Fullscreen ? 1 : 0);
             PlayerPrefs.SetInt("sf.vsync", VSync ? 1 : 0);
             PlayerPrefs.SetInt("sf.quality", Quality);
-            PlayerPrefs.SetFloat("sf.uiscale2", UiScale);
+            PlayerPrefs.SetFloat("sf.uiscale3", UiScale);
             PlayerPrefs.SetInt("sf.resw", ResWidth);
             PlayerPrefs.SetInt("sf.resh", ResHeight);
             PlayerPrefs.SetInt("sf.overlays", ShowOverlays ? 1 : 0);

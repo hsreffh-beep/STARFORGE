@@ -3053,8 +3053,7 @@ public static class StarforgeStationTools
     {
         System.Random rng = new System.Random(7);
         string[] jobs = { "assistant", "scientist", "engineer", "officer", "doctor", "captain" };
-        Texture2D sheet = new Texture2D(32 * 4, 32 * jobs.Length * 2, TextureFormat.RGBA32, false);
-        sheet.SetPixels32(new Color32[sheet.width * sheet.height]);
+        Texture2D sheet = null;
         int legs = 0;
         for (int j = 0; j < jobs.Length; j++)
             for (int u = 0; u < 2; u++)
@@ -3064,10 +3063,12 @@ public static class StarforgeStationTools
                 Sprite[] s = CharacterSprites.Get(p, cat.Job(jobs[j]), u == 0);
                 Texture2D tex = s[0].texture;
                 Color32[] px = tex.GetPixels32();
-                sheet.SetPixels32(0, (j * 2 + u) * 32, 128, 32, px);
+                int tw = tex.width, th = tex.height, k = th / 32;   // detailed sprites are upscaled k times
+                if (sheet == null) { sheet = new Texture2D(tw, th * jobs.Length * 2, TextureFormat.RGBA32, false); sheet.SetPixels32(new Color32[sheet.width * sheet.height]); }
+                sheet.SetPixels32(0, (j * 2 + u) * th, tw, th, px);
                 // legs: something opaque in the bottom rows of the front frame
                 bool hasLegs = false;
-                for (int y = 0; y < 6 && !hasLegs; y++) for (int x = 8; x < 24; x++) if (px[y * 128 + x].a > 0) { hasLegs = true; break; }
+                for (int y = 0; y < 6 * k && !hasLegs; y++) for (int x = 8 * k; x < 24 * k; x++) if (px[y * tw + x].a > 0) { hasLegs = true; break; }
                 if (hasLegs) legs++;
             }
         sheet.Apply();

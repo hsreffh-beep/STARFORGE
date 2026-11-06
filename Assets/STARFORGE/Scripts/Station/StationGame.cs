@@ -99,7 +99,7 @@ namespace Starforge
             Post = cam.GetComponent<PostFX>() ?? cam.gameObject.AddComponent<PostFX>();
             Post.enabled = true;
             CameraRig = new FollowCamera(cam);
-            CameraRig.PixelScale = Screen.height >= 1300 ? 3.5f : 2.5f;   // half a step closer to the character than it used to be
+            CameraRig.PixelScale = Screen.height >= 1300 ? 3.25f : 2.25f;   // a little further out than the close view
             Post.PixelStep = Mathf.Max(1, Mathf.RoundToInt(CameraRig.PixelScale));
         }
 

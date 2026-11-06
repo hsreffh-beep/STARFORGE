@@ -1,0 +1,3048 @@
+{
+ "facial": [
+  {
+   "id": "abe",
+   "name": "Beard (Abraham Lincoln)",
+   "sprite": "app/facial_0",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "brokenman",
+   "name": "Beard (Broken Man)",
+   "sprite": "app/facial_1",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "chaplin",
+   "name": "Moustache (Square)",
+   "sprite": "app/facial_2",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "cool_nikolay",
+   "name": "Based Nikolay",
+   "sprite": "app/facial_3",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "ver2",
+   "name": "Based Nikolay (Second)",
+   "sprite": "app/facial_4",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "dwarf",
+   "name": "Beard (Dwarf)",
+   "sprite": "app/facial_5",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "elvis",
+   "name": "Sideburns (Elvis)",
+   "sprite": "app/facial_6",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "fiveoclock",
+   "name": "Beard (5 o\\'Clock)",
+   "sprite": "app/facial_7",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "fiveoclockm",
+   "name": "Beard (5 o\\'Clock with Moustache)",
+   "sprite": "app/facial_8",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "fu",
+   "name": "Moustache (Fu Manchu)",
+   "sprite": "app/facial_9",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "fullbeard",
+   "name": "Beard (Full)",
+   "sprite": "app/facial_10",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "goatee",
+   "name": "Beard (Goatee 2)",
+   "sprite": "app/facial_11",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "gt",
+   "name": "Beard (Goatee)",
+   "sprite": "app/facial_12",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "hip",
+   "name": "Beard (Hipster)",
+   "sprite": "app/facial_13",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "hogan",
+   "name": "Moustache (Hulk Hogan)",
+   "sprite": "app/facial_14",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "jensen",
+   "name": "Beard (Jensen)",
+   "sprite": "app/facial_15",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "longbeard",
+   "name": "Beard (Long)",
+   "sprite": "app/facial_16",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "martialartist",
+   "name": "Beard (Martial Artist)",
+   "sprite": "app/facial_17",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "moonshiner",
+   "name": "Beard (Moonshiner)",
+   "sprite": "app/facial_18",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "moustache",
+   "name": "Moustache",
+   "sprite": "app/facial_19",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "mutton",
+   "name": "Mutton Chops",
+   "sprite": "app/facial_20",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "muttonmus",
+   "name": "Mutton Chops with Moustache",
+   "sprite": "app/facial_21",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "neckbeard",
+   "name": "Beard (Neckbeard)",
+   "sprite": "app/facial_22",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "pencil",
+   "name": "Moustache (Pencil)",
+   "sprite": "app/facial_23",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "selleck",
+   "name": "Moustache (Selleck)",
+   "sprite": "app/facial_24",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "sevenoclock",
+   "name": "Beard (7 o\\'Clock)",
+   "sprite": "app/facial_25",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "sevenoclockm",
+   "name": "Beard (7 o\\'Clock with Moustache)",
+   "sprite": "app/facial_26",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "sideburn",
+   "name": "Sideburns",
+   "sprite": "app/facial_27",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "teshari",
+   "name": "Teshari Beard",
+   "sprite": "app/facial_28",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "chops",
+   "name": "Teshari Chops",
+   "sprite": "app/facial_29",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "scraggly",
+   "name": "Teshari Scraggly",
+   "sprite": "app/facial_30",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "threeoclock",
+   "name": "Beard (3 o\\'Clock)",
+   "sprite": "app/facial_31",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "tribeard",
+   "name": "Beard (Tribeard)",
+   "sprite": "app/facial_32",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "vandyke",
+   "name": "Moustache (Van Dyke)",
+   "sprite": "app/facial_33",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "vlongbeard",
+   "name": "Beard (Very Long)",
+   "sprite": "app/facial_34",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "volaju",
+   "name": "Beard (Volaju)",
+   "sprite": "app/facial_35",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "walrus",
+   "name": "Moustache (Walrus)",
+   "sprite": "app/facial_36",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "watson",
+   "name": "Moustache (Watson)",
+   "sprite": "app/facial_37",
+   "color": false,
+   "gender": "MALE"
+  }
+ ],
+ "underwear": [
+  {
+   "id": "boxer_briefs",
+   "name": "Boxer Briefs",
+   "sprite": "app/underwear_0",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "boxers",
+   "name": "Boxers",
+   "sprite": "app/underwear_1",
+   "color": true,
+   "gender": "MALE"
+  },
+  {
+   "id": "briefs",
+   "name": "Briefs",
+   "sprite": "app/underwear_2",
+   "color": true,
+   "gender": "MALE"
+  },
+  {
+   "id": "longjon",
+   "name": "Long John Bottoms",
+   "sprite": "app/underwear_3",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "male_bee",
+   "name": "Boxers - Bee",
+   "sprite": "app/underwear_4",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "male_commie",
+   "name": "Boxers - Striped Communist",
+   "sprite": "app/underwear_5",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "male_hearts",
+   "name": "Boxers - Heart",
+   "sprite": "app/underwear_6",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "male_stripe",
+   "name": "Boxers - Striped",
+   "sprite": "app/underwear_7",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "male_uk",
+   "name": "Boxers - Striped UK",
+   "sprite": "app/underwear_8",
+   "color": false,
+   "gender": "MALE"
+  },
+  {
+   "id": "male_usastripe",
+   "name": "Boxers - Striped Freedom",
+   "sprite": "app/underwear_9",
+   "color": false,
+   "gender": "MALE"
+  }
+ ],
+ "undershirt": [
+  {
+   "id": "alienshirt",
+   "name": "Shirt - Alien",
+   "sprite": "app/undershirt_0",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bluejersey",
+   "name": "Shirt, Jersey - Blue",
+   "sprite": "app/undershirt_1",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "blueshirtsport",
+   "name": "Shirt, Sports - Blue",
+   "sprite": "app/undershirt_2",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bowling",
+   "name": "Shirt, Bowling - Red",
+   "sprite": "app/undershirt_3",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bowlinga",
+   "name": "Shirt, Bowling - Aqua",
+   "sprite": "app/undershirt_4",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bowlingp",
+   "name": "Shirt, Bowling - Pink",
+   "sprite": "app/undershirt_5",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bowlingw",
+   "name": "Shirt - Bowling",
+   "sprite": "app/undershirt_6",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "clownshirt",
+   "name": "Shirt - Clown",
+   "sprite": "app/undershirt_7",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "commie",
+   "name": "Shirt - Commie",
+   "sprite": "app/undershirt_8",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "cowboyshirt",
+   "name": "Cowboy Shirt Black",
+   "sprite": "app/undershirt_9",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "navy",
+   "name": "Cowboy Shirt Navy",
+   "sprite": "app/undershirt_10",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "s",
+   "name": "Cowboy Shirt Shortsleeved Navy",
+   "sprite": "app/undershirt_11",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "red",
+   "name": "Cowboy Shirt Red",
+   "sprite": "app/undershirt_12",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "s",
+   "name": "Cowboy Shirt Shortsleeved Red",
+   "sprite": "app/undershirt_13",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "s",
+   "name": "Cowboy Shirt Shortsleeved Black",
+   "sprite": "app/undershirt_14",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "white",
+   "name": "Cowboy Shirt White",
+   "sprite": "app/undershirt_15",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "s",
+   "name": "Cowboy Shirt Shortsleeved White",
+   "sprite": "app/undershirt_16",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "greenshirtsport",
+   "name": "Shirt, Sports - Green",
+   "sprite": "app/undershirt_17",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "ian",
+   "name": "Shirt - Ian",
+   "sprite": "app/undershirt_18",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "ilovent",
+   "name": "Shirt - I Love NT",
+   "sprite": "app/undershirt_19",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "longjon",
+   "name": "Long John Shirt",
+   "sprite": "app/undershirt_20",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "longstripe_black",
+   "name": "Longsleeve Striped Shirt - Black",
+   "sprite": "app/undershirt_21",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "longstripe_blue",
+   "name": "Longsleeve Striped Shirt - Blue",
+   "sprite": "app/undershirt_22",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "lover",
+   "name": "Shirt - Lover",
+   "sprite": "app/undershirt_23",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "matroska",
+   "name": "Shirt - Matroska",
+   "sprite": "app/undershirt_24",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "meat",
+   "name": "Shirt - Meat",
+   "sprite": "app/undershirt_25",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "mondmondjaja",
+   "name": "Shirt - Band",
+   "sprite": "app/undershirt_26",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "nano",
+   "name": "Shirt - Nanotrasen",
+   "sprite": "app/undershirt_27",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "pacman",
+   "name": "Shirt - Pogoman",
+   "sprite": "app/undershirt_28",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "peace",
+   "name": "Shirt - Peace",
+   "sprite": "app/undershirt_29",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "polo",
+   "name": "Shirt - Polo",
+   "sprite": "app/undershirt_30",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "question",
+   "name": "Shirt - Question",
+   "sprite": "app/undershirt_31",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "redjersey",
+   "name": "Shirt, Jersey - Red",
+   "sprite": "app/undershirt_32",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "redshirtsport",
+   "name": "Shirt, Sports - Red",
+   "sprite": "app/undershirt_33",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "shirt",
+   "name": "Shirt",
+   "sprite": "app/undershirt_34",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "shirt_bee",
+   "name": "Shirt - Bee",
+   "sprite": "app/undershirt_35",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "shortsleeve",
+   "name": "Shirt - Short Sleeved",
+   "sprite": "app/undershirt_36",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "skull",
+   "name": "Shirt - Skull",
+   "sprite": "app/undershirt_37",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "ss13",
+   "name": "Shirt - SS13",
+   "sprite": "app/undershirt_38",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "stripe",
+   "name": "Shirt - Striped",
+   "sprite": "app/undershirt_39",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tank_top_sun",
+   "name": "Tank top - Sun",
+   "sprite": "app/undershirt_40",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tankfire",
+   "name": "Tank Top - Fire",
+   "sprite": "app/undershirt_41",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tankstripe",
+   "name": "Tank Top - Striped",
+   "sprite": "app/undershirt_42",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tanktop",
+   "name": "Tank Top",
+   "sprite": "app/undershirt_43",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tanktop_alt",
+   "name": "Tank Top - Alt",
+   "sprite": "app/undershirt_44",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "tiedye",
+   "name": "Shirt - Tie-dye",
+   "sprite": "app/undershirt_45",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "uk",
+   "name": "Shirt - UK",
+   "sprite": "app/undershirt_46",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "usa",
+   "name": "Shirt - USA",
+   "sprite": "app/undershirt_47",
+   "color": false,
+   "gender": "NEUTER"
+  }
+ ],
+ "socks": [
+  {
+   "id": "bee_knee",
+   "name": "Knee-high - Bee",
+   "sprite": "app/socks_0",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "bee_norm",
+   "name": "Normal - Bee",
+   "sprite": "app/socks_1",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "candycaneg_knee",
+   "name": "Knee-High - Green Candy Cane",
+   "sprite": "app/socks_2",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "candycaneg_norm",
+   "name": "Normal - Green Candy Cane",
+   "sprite": "app/socks_3",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "candycaner_knee",
+   "name": "Knee-High - Red Candy Cane",
+   "sprite": "app/socks_4",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "candycaner_norm",
+   "name": "Normal - Red Candy Cane",
+   "sprite": "app/socks_5",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "christmas_knee",
+   "name": "Knee-High - Christmas",
+   "sprite": "app/socks_6",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "christmas_norm",
+   "name": "Normal - Christmas",
+   "sprite": "app/socks_7",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "commie_knee",
+   "name": "Knee-High - Commie",
+   "sprite": "app/socks_8",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "rainbow_knee",
+   "name": "Knee-high - Rainbow",
+   "sprite": "app/socks_9",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "socks_knee",
+   "name": "Knee-high",
+   "sprite": "app/socks_10",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "socks_norm",
+   "name": "Normal",
+   "sprite": "app/socks_11",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "socks_short",
+   "name": "Short",
+   "sprite": "app/socks_12",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "striped_knee",
+   "name": "Knee-high - Striped",
+   "sprite": "app/socks_13",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "thin_knee",
+   "name": "Knee-high - Thin",
+   "sprite": "app/socks_14",
+   "color": true,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "uk_knee",
+   "name": "Knee-High - UK",
+   "sprite": "app/socks_15",
+   "color": false,
+   "gender": "NEUTER"
+  },
+  {
+   "id": "usa_knee",
+   "name": "Knee-High - Freedom",
+   "sprite": "app/socks_16",
+   "color": false,
+   "gender": "NEUTER"
+  }
+ ],
+ "gradients": [
+  {
+   "id": "bottomflat",
+   "name": "Horizontal Split",
+   "sprite": "app/gradient_0",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fadedown",
+   "name": "Fade Down",
+   "sprite": "app/gradient_1",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fadeup",
+   "name": "Fade Up",
+   "sprite": "app/gradient_2",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "full",
+   "name": "Full",
+   "sprite": "app/gradient_3",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "long_fade_down",
+   "name": "Long Fade Down",
+   "sprite": "app/gradient_4",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "long_fade_up",
+   "name": "Long Fade Up",
+   "sprite": "app/gradient_5",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "reflected_high",
+   "name": "Reflected",
+   "sprite": "app/gradient_6",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "reflected_inverse_high",
+   "name": "Reflected Inverse",
+   "sprite": "app/gradient_7",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "short_fade_down",
+   "name": "Short Fade Down",
+   "sprite": "app/gradient_8",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "short_fade_up",
+   "name": "Short Fade Up",
+   "sprite": "app/gradient_9",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "vsplit",
+   "name": "Vertical Split",
+   "sprite": "app/gradient_10",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "wavy",
+   "name": "Wavy",
+   "sprite": "app/gradient_11",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "wavy_spiked",
+   "name": "Spiked Wavy",
+   "sprite": "app/gradient_12",
+   "color": true,
+   "gender": ""
+  }
+ ],
+ "markings": [
+  {
+   "id": "abs",
+   "name": "Abdominals",
+   "sprite": "app/marking_0",
+   "spriteF": "app/marking_1",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "absarms",
+   "name": "Abdominals Three-Tones",
+   "sprite": "app/marking_2",
+   "spriteF": "app/marking_3",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "absbelly",
+   "name": "Abdominals Two-Tones",
+   "sprite": "app/marking_4",
+   "spriteF": "app/marking_5",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "akula_hands",
+   "name": "Partial - Akula (hands)",
+   "sprite": "app/marking_6",
+   "spriteF": "app/marking_7",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "akula_highlight",
+   "name": "Partial - Akula Highlight",
+   "sprite": "app/marking_8",
+   "spriteF": "app/marking_9",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "akula",
+   "name": "Partial - Akula",
+   "sprite": "app/marking_10",
+   "spriteF": "app/marking_11",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "animeeyes",
+   "name": "Anime Eyes",
+   "sprite": "app/marking_12",
+   "spriteF": "app/marking_13",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bat",
+   "name": "Bat",
+   "sprite": "app/marking_14",
+   "spriteF": "app/marking_15",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "belly",
+   "name": "Belly",
+   "sprite": "app/marking_16",
+   "spriteF": "app/marking_17",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bellyslim",
+   "name": "Bellyslim",
+   "sprite": "app/marking_18",
+   "spriteF": "app/marking_19",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "blushnormal",
+   "name": "Blush - Normal",
+   "sprite": "app/marking_20",
+   "spriteF": "app/marking_21",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "blushsmall",
+   "name": "Blush - Small",
+   "sprite": "app/marking_22",
+   "spriteF": "app/marking_23",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "blushsmallALT",
+   "name": "Blush - Small (Alt)",
+   "sprite": "app/marking_24",
+   "spriteF": "app/marking_25",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "chemlight",
+   "name": "RadDog",
+   "sprite": "app/marking_26",
+   "spriteF": "app/marking_27",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "colouredlips",
+   "name": "Coloured Lips",
+   "sprite": "app/marking_28",
+   "spriteF": "app/marking_29",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "colourednose",
+   "name": "Coloured Nose",
+   "sprite": "app/marking_30",
+   "spriteF": "app/marking_31",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corgi",
+   "name": "Corgi",
+   "sprite": "app/marking_32",
+   "spriteF": "app/marking_33",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corvid",
+   "name": "Corvid",
+   "sprite": "app/marking_34",
+   "spriteF": "app/marking_35",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bovine",
+   "name": "Bovine",
+   "sprite": "app/marking_36",
+   "spriteF": "app/marking_37",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "curvscarleyelong",
+   "name": "Curved long scar under left eye",
+   "sprite": "app/marking_38",
+   "spriteF": "app/marking_39",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "curvscarleyeshort",
+   "name": "Curved short scar under left eye",
+   "sprite": "app/marking_40",
+   "spriteF": "app/marking_41",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "curvscarleyeshortalt",
+   "name": "Curved short scar under left eye - ALT",
+   "sprite": "app/marking_42",
+   "spriteF": "app/marking_43",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dalmation",
+   "name": "Dalmation",
+   "sprite": "app/marking_44",
+   "spriteF": "app/marking_45",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "deer",
+   "name": "Deer",
+   "sprite": "app/marking_46",
+   "spriteF": "app/marking_47",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "deoxys",
+   "name": "Deoxys",
+   "sprite": "app/marking_48",
+   "spriteF": "app/marking_49",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "sprite": "app/marking_50",
+   "spriteF": "app/marking_51",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dtiger",
+   "name": "Dark Tiger Body",
+   "sprite": "app/marking_52",
+   "spriteF": "app/marking_53",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "easternd",
+   "name": "Eastern Dragon",
+   "sprite": "app/marking_54",
+   "spriteF": "app/marking_55",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "eevee",
+   "name": "Eevee",
+   "sprite": "app/marking_56",
+   "spriteF": "app/marking_57",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "facescarl",
+   "name": "Left face scar",
+   "sprite": "app/marking_58",
+   "spriteF": "app/marking_59",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "facescarr",
+   "name": "Right face scar",
+   "sprite": "app/marking_60",
+   "spriteF": "app/marking_61",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "floof",
+   "name": "Belly Fur (Floof)",
+   "sprite": "app/marking_62",
+   "spriteF": "app/marking_63",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "foreheadmark",
+   "name": "Forehead Mark",
+   "sprite": "app/marking_64",
+   "spriteF": "app/marking_65",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fox",
+   "name": "Fox",
+   "sprite": "app/marking_66",
+   "spriteF": "app/marking_67",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "frog",
+   "name": "Frog",
+   "sprite": "app/marking_68",
+   "spriteF": "app/marking_69",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "goat",
+   "name": "Goat",
+   "sprite": "app/marking_70",
+   "spriteF": "app/marking_71",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "guilmon",
+   "name": "Guilmon",
+   "sprite": "app/marking_72",
+   "spriteF": "app/marking_73",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "handsfeet",
+   "name": "Handsfeet",
+   "sprite": "app/marking_74",
+   "spriteF": "app/marking_75",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hawk",
+   "name": "Hawk",
+   "sprite": "app/marking_76",
+   "spriteF": "app/marking_77",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "heart",
+   "name": "Heart",
+   "sprite": "app/marking_78",
+   "spriteF": "app/marking_79",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "husky",
+   "name": "Husky",
+   "sprite": "app/marking_80",
+   "spriteF": "app/marking_81",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hyena",
+   "name": "Hyena",
+   "sprite": "app/marking_82",
+   "spriteF": "app/marking_83",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "lab",
+   "name": "Lab",
+   "sprite": "app/marking_84",
+   "spriteF": "app/marking_85",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "lbelly",
+   "name": "Light Belly",
+   "sprite": "app/marking_86",
+   "spriteF": "app/marking_87",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "ltiger",
+   "name": "Light Tiger Body",
+   "sprite": "app/marking_88",
+   "spriteF": "app/marking_89",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "noodledragon",
+   "name": "Noodle Dragon",
+   "sprite": "app/marking_90",
+   "spriteF": "app/marking_91",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "orca",
+   "name": "Orca",
+   "sprite": "app/marking_92",
+   "spriteF": "app/marking_93",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "anklet",
+   "name": "Partial - Anklet",
+   "sprite": "app/marking_94",
+   "spriteF": "app/marking_95",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bands",
+   "name": "Partial - Color Bands",
+   "sprite": "app/marking_96",
+   "spriteF": "app/marking_97",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bands_foot",
+   "name": "Partial - Color Bands (Foot)",
+   "sprite": "app/marking_98",
+   "spriteF": "app/marking_99",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bands_hands",
+   "name": "Partial - Color Bands (Hands)",
+   "sprite": "app/marking_100",
+   "spriteF": "app/marking_101",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "blankface",
+   "name": "Partial - Blank round face (use with monster mouth)",
+   "sprite": "app/marking_102",
+   "spriteF": "app/marking_103",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "brows",
+   "name": "Partial - Brows",
+   "sprite": "app/marking_104",
+   "spriteF": "app/marking_105",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "drakebone",
+   "name": "Partial - Drake Bone",
+   "sprite": "app/marking_106",
+   "spriteF": "app/marking_107",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "eyeliner",
+   "name": "Partial - Eyeliner",
+   "sprite": "app/marking_108",
+   "spriteF": "app/marking_109",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "flushed_cheeks",
+   "name": "Partial - Flushed Cheeks",
+   "sprite": "app/marking_110",
+   "spriteF": "app/marking_111",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "monster",
+   "name": "Partial - Monster Mouth",
+   "sprite": "app/marking_112",
+   "spriteF": "app/marking_113",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nose_blemish",
+   "name": "Partial - Nose Blemish",
+   "sprite": "app/marking_114",
+   "spriteF": "app/marking_115",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sergal_alt",
+   "name": "Sergal body alt",
+   "sprite": "app/marking_116",
+   "spriteF": "app/marking_117",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tonage",
+   "name": "Partial - Body Tonage",
+   "sprite": "app/marking_118",
+   "spriteF": "app/marking_118",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otie",
+   "name": "Otie",
+   "sprite": "app/marking_119",
+   "spriteF": "app/marking_120",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otter",
+   "name": "Otter",
+   "sprite": "app/marking_121",
+   "spriteF": "app/marking_122",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "owlbarn",
+   "name": "Owl",
+   "sprite": "app/marking_123",
+   "spriteF": "app/marking_124",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "owlhorned",
+   "name": "Horned Owl",
+   "sprite": "app/marking_125",
+   "spriteF": "app/marking_126",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "panther",
+   "name": "Panther",
+   "sprite": "app/marking_127",
+   "spriteF": "app/marking_128",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scolipede",
+   "name": "Scolipede",
+   "sprite": "app/marking_129",
+   "spriteF": "app/marking_130",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "pigeon",
+   "name": "Pigeon",
+   "sprite": "app/marking_131",
+   "spriteF": "app/marking_132",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "pilot",
+   "name": "Pilot",
+   "sprite": "app/marking_133",
+   "spriteF": "app/marking_134",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "pilotjaw",
+   "name": "Pilot Jaw",
+   "sprite": "app/marking_135",
+   "spriteF": "app/marking_136",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "plain",
+   "name": "Plain",
+   "sprite": "app/marking_137",
+   "spriteF": "app/marking_138",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "arms_outerline",
+   "name": "Partial - Plain - Arms Outerline",
+   "sprite": "app/marking_139",
+   "spriteF": "app/marking_140",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "arms_outerline_reversed",
+   "name": "Partial - Plain - Arms Outerline (Reversed)",
+   "sprite": "app/marking_141",
+   "spriteF": "app/marking_142",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_base",
+   "name": "Pertial - Plain - Nape Base",
+   "sprite": "app/marking_143",
+   "spriteF": "app/marking_144",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_ears_addition",
+   "name": "Pertial - Plain - Nape Ears Addition",
+   "sprite": "app/marking_145",
+   "spriteF": "app/marking_146",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_ears_addition_alt",
+   "name": "Pertial - Plain - Nape Ears Addition (Alt)",
+   "sprite": "app/marking_147",
+   "spriteF": "app/marking_148",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_ears_merge",
+   "name": "Pertial - Plain - Nape Ears Merge",
+   "sprite": "app/marking_149",
+   "spriteF": "app/marking_150",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_ears_merge_alt",
+   "name": "Pertial - Plain - Nape Ears Merge (Alt)",
+   "sprite": "app/marking_151",
+   "spriteF": "app/marking_152",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_base",
+   "name": "Pertial - Plain - Nape Lower",
+   "sprite": "app/marking_153",
+   "spriteF": "app/marking_154",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "nape_lower_alt",
+   "name": "Pertial - Plain - Nape Lower (Alt)",
+   "sprite": "app/marking_155",
+   "spriteF": "app/marking_156",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tattoo_shoulder_lines",
+   "name": "Tattoo - Shoulder Lines",
+   "sprite": "app/marking_157",
+   "spriteF": "app/marking_158",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tattoo_arm_lines",
+   "name": "Tattoo - Arms Lines",
+   "sprite": "app/marking_159",
+   "spriteF": "app/marking_160",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tattoo_upper_torso_lines",
+   "name": "Tattoo - Upper Torso Lines",
+   "sprite": "app/marking_161",
+   "spriteF": "app/marking_162",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tattoo_upper_torso_lines_short",
+   "name": "Tattoo - Upper Torso Lines (Short)",
+   "sprite": "app/marking_163",
+   "spriteF": "app/marking_164",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "torso_highlight_1",
+   "name": "Partial - Plain - Torso Highlight 1",
+   "sprite": "app/marking_165",
+   "spriteF": "app/marking_166",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides",
+   "name": "Partial - Plain - Abdomen Sides",
+   "sprite": "app/marking_167",
+   "spriteF": "app/marking_168",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides_alt",
+   "name": "Partial - Plain - Abdomen Sides (Alt)",
+   "sprite": "app/marking_169",
+   "spriteF": "app/marking_170",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides_line",
+   "name": "Partial - Plain - Abdomen Sides Line",
+   "sprite": "app/marking_171",
+   "spriteF": "app/marking_172",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides_narrow",
+   "name": "Partial - Plain - Abdomen Sides Narrow",
+   "sprite": "app/marking_173",
+   "spriteF": "app/marking_174",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides_wide",
+   "name": "Partial - Plain - Abdomen Sides Wide",
+   "sprite": "app/marking_175",
+   "spriteF": "app/marking_176",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "abdomen_sides_wide_alt",
+   "name": "Partial - Plain - Abdomen Sides Wide (Alt)",
+   "sprite": "app/marking_177",
+   "spriteF": "app/marking_178",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "light_abdominals",
+   "name": "Partial - Plain - Light Abdominals",
+   "sprite": "app/marking_179",
+   "spriteF": "app/marking_180",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "back",
+   "name": "Partial - Plain - Back",
+   "sprite": "app/marking_181",
+   "spriteF": "app/marking_182",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "back_upper",
+   "name": "Partial - Plain - Back (Upper)",
+   "sprite": "app/marking_183",
+   "spriteF": "app/marking_184",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "chest_highlight_1",
+   "name": "Partial - Plain - Chest Highlight 1",
+   "sprite": "app/marking_185",
+   "spriteF": "app/marking_186",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_deepth",
+   "name": "Partial - Plain - Spine Deepth",
+   "sprite": "app/marking_187",
+   "spriteF": "app/marking_188",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_deepth_light",
+   "name": "Partial - Plain - Spine Deepth (Light)",
+   "sprite": "app/marking_189",
+   "spriteF": "app/marking_190",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_line",
+   "name": "Partial - Plain - Spine Line",
+   "sprite": "app/marking_191",
+   "spriteF": "app/marking_192",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_line_alt",
+   "name": "Partial - Plain - Spine Line (Alt)",
+   "sprite": "app/marking_193",
+   "spriteF": "app/marking_194",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_narrow",
+   "name": "Partial - Plain - Spine Narrow",
+   "sprite": "app/marking_195",
+   "spriteF": "app/marking_196",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_narrow_alt",
+   "name": "Partial - Plain - Spine Narrow (Alt)",
+   "sprite": "app/marking_197",
+   "spriteF": "app/marking_198",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide",
+   "name": "Partial - Plain - Spine Wide",
+   "sprite": "app/marking_199",
+   "spriteF": "app/marking_200",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_alt",
+   "name": "Partial - Plain - Spine Wide (Alt)",
+   "sprite": "app/marking_201",
+   "spriteF": "app/marking_202",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_low",
+   "name": "Partial - Plain - Spine Wide Low",
+   "sprite": "app/marking_203",
+   "spriteF": "app/marking_204",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_low_alt",
+   "name": "Partial - Plain - Spine Wide Low (Alt)",
+   "sprite": "app/marking_205",
+   "spriteF": "app/marking_206",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_shoulders",
+   "name": "Partial - Plain - Spine Wide Shoulders",
+   "sprite": "app/marking_207",
+   "spriteF": "app/marking_208",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_shoulders_alt",
+   "name": "Partial - Plain - Spine Wide Shoulders (Alt)",
+   "sprite": "app/marking_209",
+   "spriteF": "app/marking_210",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_up",
+   "name": "Partial - Plain - Spine Wide Up",
+   "sprite": "app/marking_211",
+   "spriteF": "app/marking_212",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "spine_wide_up_alt",
+   "name": "Partial - Plain - Spine Wide Up (Alt)",
+   "sprite": "app/marking_213",
+   "spriteF": "app/marking_214",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "upper_abdomen_gradient_light",
+   "name": "Partial - Plain - Upper Abdomen Gradient (light)",
+   "sprite": "app/marking_215",
+   "spriteF": "app/marking_216",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "upper_chest_gradient",
+   "name": "Partial - Plain - Upper Chest Gradient",
+   "sprite": "app/marking_217",
+   "spriteF": "app/marking_218",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "upper_chest_gradient_alt_1",
+   "name": "Partial - Plain - Upper Chest Gradient (Alt 1)",
+   "sprite": "app/marking_219",
+   "spriteF": "app/marking_220",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "upper_chest_gradient_alt_2",
+   "name": "Partial - Plain - Upper Chest Gradient (Alt 2)",
+   "sprite": "app/marking_221",
+   "spriteF": "app/marking_222",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "upper_chest_gradient_alt_3",
+   "name": "Partial - Plain - Upper Chest Gradient (Alt 3)",
+   "sprite": "app/marking_223",
+   "spriteF": "app/marking_224",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "possum",
+   "name": "Possum",
+   "sprite": "app/marking_225",
+   "spriteF": "app/marking_226",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "raccoon",
+   "name": "Raccoon",
+   "sprite": "app/marking_227",
+   "spriteF": "app/marking_228",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "redpanda",
+   "name": "Redpanda",
+   "sprite": "app/marking_229",
+   "spriteF": "app/marking_230",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "renamon",
+   "name": "Renamon",
+   "sprite": "app/marking_231",
+   "spriteF": "app/marking_232",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sabresune",
+   "name": "Sabresune",
+   "sprite": "app/marking_233",
+   "spriteF": "app/marking_234",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarleyelong",
+   "name": "Long scar under left eye",
+   "sprite": "app/marking_235",
+   "spriteF": "app/marking_236",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarleyeshort",
+   "name": "Short scar under left eye",
+   "sprite": "app/marking_237",
+   "spriteF": "app/marking_238",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarleyeshortalt",
+   "name": "Short scar under left eye - ALT",
+   "sprite": "app/marking_239",
+   "spriteF": "app/marking_240",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarreyelong",
+   "name": "Long scar under right eye",
+   "sprite": "app/marking_241",
+   "spriteF": "app/marking_242",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarreyeshort",
+   "name": "Short scar under right eye",
+   "sprite": "app/marking_243",
+   "spriteF": "app/marking_244",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scarreyeshortalt",
+   "name": "Short scar under right eye - ALT",
+   "sprite": "app/marking_245",
+   "spriteF": "app/marking_246",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bat",
+   "name": "Partial - Bat",
+   "sprite": "app/marking_247",
+   "spriteF": "app/marking_248",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bee",
+   "name": "Partial - Bee",
+   "sprite": "app/marking_249",
+   "spriteF": "app/marking_250",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "belly",
+   "name": "Partial - Belly",
+   "sprite": "app/marking_251",
+   "spriteF": "app/marking_252",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bellyslim",
+   "name": "Partial - Belly Slim",
+   "sprite": "app/marking_253",
+   "spriteF": "app/marking_254",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bellyslim_alt",
+   "name": "Partial - Belly Slim Alternative",
+   "sprite": "app/marking_255",
+   "spriteF": "app/marking_256",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bovine",
+   "name": "Partial - Bovine",
+   "sprite": "app/marking_257",
+   "spriteF": "app/marking_258",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bovine_hands",
+   "name": "Partial - Bovine (hands)",
+   "sprite": "app/marking_259",
+   "spriteF": "app/marking_260",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corgi",
+   "name": "Partial - Corgi",
+   "sprite": "app/marking_261",
+   "spriteF": "app/marking_262",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corgi_hands",
+   "name": "Partial - Corgi (hands)",
+   "sprite": "app/marking_263",
+   "spriteF": "app/marking_264",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corvid",
+   "name": "Partial - Corvid",
+   "sprite": "app/marking_265",
+   "spriteF": "app/marking_266",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dalmation",
+   "name": "Partial - Dalmatian",
+   "sprite": "app/marking_267",
+   "spriteF": "app/marking_268",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dalmation_hands",
+   "name": "Partial - Dalmatian (hands)",
+   "sprite": "app/marking_269",
+   "spriteF": "app/marking_270",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "datashark",
+   "name": "Partial - Datashark",
+   "sprite": "app/marking_271",
+   "spriteF": "app/marking_272",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "deer",
+   "name": "Partial - Deer",
+   "sprite": "app/marking_273",
+   "spriteF": "app/marking_274",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "deer_hands",
+   "name": "Partial - Deer (hands)",
+   "sprite": "app/marking_275",
+   "spriteF": "app/marking_276",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dog",
+   "name": "Partial - Dog",
+   "sprite": "app/marking_277",
+   "spriteF": "app/marking_278",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dog_hands",
+   "name": "Partial - Dog (hands)",
+   "sprite": "app/marking_279",
+   "spriteF": "app/marking_280",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "eevee",
+   "name": "Partial - Eevee",
+   "sprite": "app/marking_281",
+   "spriteF": "app/marking_282",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fennec",
+   "name": "Partial - Fennec",
+   "sprite": "app/marking_283",
+   "spriteF": "app/marking_284",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fennec_hands",
+   "name": "Partial - Fennec (hands)",
+   "sprite": "app/marking_285",
+   "spriteF": "app/marking_286",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "floof",
+   "name": "Partial - Floof",
+   "sprite": "app/marking_287",
+   "spriteF": "app/marking_288",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fox",
+   "name": "Partial - Fox",
+   "sprite": "app/marking_289",
+   "spriteF": "app/marking_290",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "frog",
+   "name": "Partial - Frog",
+   "sprite": "app/marking_291",
+   "spriteF": "app/marking_292",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "frog_hands",
+   "name": "Partial - Frog (hands)",
+   "sprite": "app/marking_293",
+   "spriteF": "app/marking_294",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "gradient",
+   "name": "Partial - Gradient",
+   "sprite": "app/marking_295",
+   "spriteF": "app/marking_296",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "gradient_hands",
+   "name": "Partial - Gradient (hands)",
+   "sprite": "app/marking_297",
+   "spriteF": "app/marking_298",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "guilmon",
+   "name": "Partial - Guilmon",
+   "sprite": "app/marking_299",
+   "spriteF": "app/marking_300",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "guilmon_hands",
+   "name": "Partial - Guilmon (hands)",
+   "sprite": "app/marking_301",
+   "spriteF": "app/marking_302",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "handsfeet",
+   "name": "Partial - Hands Feet",
+   "sprite": "app/marking_303",
+   "spriteF": "app/marking_304",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "harlequin",
+   "name": "Partial - Harlequin",
+   "sprite": "app/marking_305",
+   "spriteF": "app/marking_306",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "harlequin_hands",
+   "name": "Partial - Harlequin (hands)",
+   "sprite": "app/marking_307",
+   "spriteF": "app/marking_308",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "harlequin_reversed",
+   "name": "Partial - Harlequin Reversed",
+   "sprite": "app/marking_309",
+   "spriteF": "app/marking_310",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "harlequin_reversed_hands",
+   "name": "Partial - Harlequin Reversed (hands)",
+   "sprite": "app/marking_311",
+   "spriteF": "app/marking_312",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hawk",
+   "name": "Partial - Hawk",
+   "sprite": "app/marking_313",
+   "spriteF": "app/marking_314",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "husky",
+   "name": "Partial - Husky",
+   "sprite": "app/marking_315",
+   "spriteF": "app/marking_316",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "husky_hands",
+   "name": "Partial - Husky (hands)",
+   "sprite": "app/marking_317",
+   "spriteF": "app/marking_318",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hyena",
+   "name": "Partial - Hyena",
+   "sprite": "app/marking_319",
+   "spriteF": "app/marking_320",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hyena_hands",
+   "name": "Partial - Hyena (hands)",
+   "sprite": "app/marking_321",
+   "spriteF": "app/marking_322",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "leopard1",
+   "name": "Partial - Leopard",
+   "sprite": "app/marking_323",
+   "spriteF": "app/marking_324",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "leopard1_hands",
+   "name": "Partial - Leopard (hands)",
+   "sprite": "app/marking_325",
+   "spriteF": "app/marking_326",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "leopard2",
+   "name": "Partial - Leopard (alt)",
+   "sprite": "app/marking_327",
+   "spriteF": "app/marking_328",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "orca",
+   "name": "Partial - Orca",
+   "sprite": "app/marking_329",
+   "spriteF": "app/marking_330",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otie",
+   "name": "Partial - Otie",
+   "sprite": "app/marking_331",
+   "spriteF": "app/marking_332",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otter",
+   "name": "Partial - Otter",
+   "sprite": "app/marking_333",
+   "spriteF": "app/marking_334",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "panther",
+   "name": "Partial - Panther",
+   "sprite": "app/marking_335",
+   "spriteF": "app/marking_336",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "panther_hands",
+   "name": "Partial - Panther (hands)",
+   "sprite": "app/marking_337",
+   "spriteF": "app/marking_338",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "plain",
+   "name": "Partial - Plain",
+   "sprite": "app/marking_339",
+   "spriteF": "app/marking_340",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "plain_hands",
+   "name": "Partial - Plain (hands)",
+   "sprite": "app/marking_341",
+   "spriteF": "app/marking_342",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "possum",
+   "name": "Partial - Possum",
+   "sprite": "app/marking_343",
+   "spriteF": "app/marking_344",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "raccoon",
+   "name": "Partial - Raccoon",
+   "sprite": "app/marking_345",
+   "spriteF": "app/marking_346",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "rat",
+   "name": "Partial - Rat Paw",
+   "sprite": "app/marking_347",
+   "spriteF": "app/marking_348",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "rat_hands",
+   "name": "Partial - Rat Paw (hands)",
+   "sprite": "app/marking_349",
+   "spriteF": "app/marking_350",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "redpanda",
+   "name": "Partial - Red Panda",
+   "sprite": "app/marking_351",
+   "spriteF": "app/marking_352",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "redpanda_hands",
+   "name": "Partial - Red Panda (hands)",
+   "sprite": "app/marking_353",
+   "spriteF": "app/marking_354",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sabresune",
+   "name": "Partial - Sabresune",
+   "sprite": "app/marking_355",
+   "spriteF": "app/marking_356",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sabresune_hands",
+   "name": "Partial - Sabresune (hands)",
+   "sprite": "app/marking_357",
+   "spriteF": "app/marking_358",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scolipede",
+   "name": "Partial - Scolipede",
+   "sprite": "app/marking_359",
+   "spriteF": "app/marking_360",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scolipede_hands",
+   "name": "Partial - Scolipede (hands)",
+   "sprite": "app/marking_361",
+   "spriteF": "app/marking_362",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sergal",
+   "name": "Partial - Sergal",
+   "sprite": "app/marking_363",
+   "spriteF": "app/marking_364",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shark",
+   "name": "Partial - Shark",
+   "sprite": "app/marking_365",
+   "spriteF": "app/marking_366",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shepherd",
+   "name": "Partial - Shepherd",
+   "sprite": "app/marking_367",
+   "spriteF": "app/marking_368",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "skunk",
+   "name": "Partial - Skunk",
+   "sprite": "app/marking_369",
+   "spriteF": "app/marking_370",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tajaran",
+   "name": "Partial - Tajaran",
+   "sprite": "app/marking_371",
+   "spriteF": "app/marking_372",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari",
+   "name": "Partial - Teshari",
+   "sprite": "app/marking_373",
+   "spriteF": "app/marking_374",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_coat",
+   "name": "Partial - Teshari Coat",
+   "sprite": "app/marking_375",
+   "spriteF": "app/marking_376",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_feathers_female",
+   "name": "Partial - Teshari Feathers (Female)",
+   "sprite": "app/marking_377",
+   "spriteF": "app/marking_378",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_feathers_male",
+   "name": "Partial - Teshari Feathers (Male)",
+   "sprite": "app/marking_379",
+   "spriteF": "app/marking_380",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_plain",
+   "name": "Partial - Teshari Plain",
+   "sprite": "app/marking_381",
+   "spriteF": "app/marking_382",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_short",
+   "name": "Partial - Teshari Short",
+   "sprite": "app/marking_383",
+   "spriteF": "app/marking_384",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshari_underfluff",
+   "name": "Partial - Teshari Underfluff",
+   "sprite": "app/marking_385",
+   "spriteF": "app/marking_386",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tiger",
+   "name": "Partial - Tiger Spot",
+   "sprite": "app/marking_387",
+   "spriteF": "app/marking_388",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "wolf",
+   "name": "Partial - Wolf",
+   "sprite": "app/marking_389",
+   "spriteF": "app/marking_390",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "xeno",
+   "name": "Partial - Xeno",
+   "sprite": "app/marking_391",
+   "spriteF": "app/marking_392",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sergal",
+   "name": "Sergal",
+   "sprite": "app/marking_393",
+   "spriteF": "app/marking_394",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shark",
+   "name": "Shark",
+   "sprite": "app/marking_395",
+   "spriteF": "app/marking_396",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shepherd",
+   "name": "Shepherd",
+   "sprite": "app/marking_397",
+   "spriteF": "app/marking_398",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shrike",
+   "name": "Shrike",
+   "sprite": "app/marking_399",
+   "spriteF": "app/marking_400",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sixpack",
+   "name": "Six-pack only abs",
+   "sprite": "app/marking_401",
+   "spriteF": "app/marking_402",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sixpacktwo",
+   "name": "Six-pack only abs - TWO",
+   "sprite": "app/marking_403",
+   "spriteF": "app/marking_404",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "skunk",
+   "name": "Skunk",
+   "sprite": "app/marking_405",
+   "spriteF": "app/marking_406",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sloog",
+   "name": "Sloog",
+   "sprite": "app/marking_407",
+   "spriteF": "app/marking_408",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizscutes",
+   "name": "Synthetic Lizard - Plates",
+   "sprite": "app/marking_409",
+   "spriteF": "app/marking_410",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizpecs",
+   "name": "Synthetic Lizard - Pecs",
+   "sprite": "app/marking_411",
+   "spriteF": "app/marking_412",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizpecslight",
+   "name": "Synthetic Lizard - Pecs Light",
+   "sprite": "app/marking_413",
+   "spriteF": "app/marking_414",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizlights",
+   "name": "Partial - Synth Chest Lights",
+   "sprite": "app/marking_415",
+   "spriteF": "app/marking_416",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizpecslight",
+   "name": "Partial - Synth Collar Lights",
+   "sprite": "app/marking_417",
+   "spriteF": "app/marking_418",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "synthlizlights",
+   "name": "Partial - Synth Lights",
+   "sprite": "app/marking_419",
+   "spriteF": "app/marking_420",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tajaran",
+   "name": "Tajaran",
+   "sprite": "app/marking_421",
+   "spriteF": "app/marking_422",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_campbell",
+   "name": "Tattoo - Circuit",
+   "sprite": "app/marking_423",
+   "spriteF": "app/marking_424",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_camolines",
+   "name": "Face camouflage lines",
+   "sprite": "app/marking_425",
+   "spriteF": "app/marking_426",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_heart",
+   "name": "Tattoo - Heart",
+   "sprite": "app/marking_427",
+   "spriteF": "app/marking_428",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_hive",
+   "name": "Tattoo - Hive",
+   "sprite": "app/marking_429",
+   "spriteF": "app/marking_430",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_infinity",
+   "name": "Tattoo - Infinity",
+   "sprite": "app/marking_431",
+   "spriteF": "app/marking_432",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_silverburgh",
+   "name": "Tattoo - Silverburgh",
+   "sprite": "app/marking_433",
+   "spriteF": "app/marking_434",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_tiger",
+   "name": "Tattoo - Tiger",
+   "sprite": "app/marking_435",
+   "spriteF": "app/marking_436",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tat_uppoints",
+   "name": "Up points",
+   "sprite": "app/marking_437",
+   "spriteF": "app/marking_438",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bat",
+   "name": "Partial - Bat Mark",
+   "sprite": "app/marking_439",
+   "spriteF": "app/marking_440",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "bovine",
+   "name": "Partial - Bovine Spot",
+   "sprite": "app/marking_441",
+   "spriteF": "app/marking_442",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "corvid",
+   "name": "Partial - Corvid Talon",
+   "sprite": "app/marking_443",
+   "spriteF": "app/marking_444",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "deer",
+   "name": "Partial - Deer Hoof",
+   "sprite": "app/marking_445",
+   "spriteF": "app/marking_446",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dog",
+   "name": "Partial - Dog Spot",
+   "sprite": "app/marking_447",
+   "spriteF": "app/marking_448",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "dtiger",
+   "name": "Partial - Dark Tiger Body",
+   "sprite": "app/marking_449",
+   "spriteF": "app/marking_450",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "floofer",
+   "name": "Partial - Floofer Sock",
+   "sprite": "app/marking_451",
+   "spriteF": "app/marking_452",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "floofer_hands",
+   "name": "Partial - Floofer Sock (hands)",
+   "sprite": "app/marking_453",
+   "spriteF": "app/marking_454",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fox",
+   "name": "Partial - Fox Sock",
+   "sprite": "app/marking_455",
+   "spriteF": "app/marking_456",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "fox_hands",
+   "name": "Partial - Fox Sock (hands)",
+   "sprite": "app/marking_457",
+   "spriteF": "app/marking_458",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "goat",
+   "name": "Partial - Goat Hoof",
+   "sprite": "app/marking_459",
+   "spriteF": "app/marking_460",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "guilmon",
+   "name": "Partial - Guilmon Mark",
+   "sprite": "app/marking_461",
+   "spriteF": "app/marking_462",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "guilmon_hands",
+   "name": "Partial - Guilmon Mark (hands)",
+   "sprite": "app/marking_463",
+   "spriteF": "app/marking_464",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hawk",
+   "name": "Partial - Hawk Talon",
+   "sprite": "app/marking_465",
+   "spriteF": "app/marking_466",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "hyena",
+   "name": "Partial - Hyena Side",
+   "sprite": "app/marking_467",
+   "spriteF": "app/marking_468",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "lbelly",
+   "name": "Partial - Light Belly",
+   "sprite": "app/marking_469",
+   "spriteF": "app/marking_470",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "ltiger",
+   "name": "Partial - Light Tiger Body",
+   "sprite": "app/marking_471",
+   "spriteF": "app/marking_472",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otie",
+   "name": "Partial - Otie Spot",
+   "sprite": "app/marking_473",
+   "spriteF": "app/marking_474",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otie_hands",
+   "name": "Partial - Otie Spot (hands)",
+   "sprite": "app/marking_475",
+   "spriteF": "app/marking_476",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "otter",
+   "name": "Partial - Otter Head",
+   "sprite": "app/marking_477",
+   "spriteF": "app/marking_478",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "possum",
+   "name": "Partial - Possum Sock",
+   "sprite": "app/marking_479",
+   "spriteF": "app/marking_480",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "raccoon",
+   "name": "Partial - Raccoon Spot",
+   "sprite": "app/marking_481",
+   "spriteF": "app/marking_482",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "rat",
+   "name": "Partial - Rat Spot",
+   "sprite": "app/marking_483",
+   "spriteF": "app/marking_484",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "redpanda",
+   "name": "Partial - Red Panda Head",
+   "sprite": "app/marking_485",
+   "spriteF": "app/marking_486",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "scolipede",
+   "name": "Partial - Scolipede Spikes",
+   "sprite": "app/marking_487",
+   "spriteF": "app/marking_488",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "shepherd",
+   "name": "Partial - Shepherd Spot",
+   "sprite": "app/marking_489",
+   "spriteF": "app/marking_490",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "sloth",
+   "name": "Partial - Sloth Head",
+   "sprite": "app/marking_491",
+   "spriteF": "app/marking_492",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tiger",
+   "name": "Partial - Tiger Stripe",
+   "sprite": "app/marking_493",
+   "spriteF": "app/marking_494",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tiger_hands",
+   "name": "Partial - Tiger Stripe (hands)",
+   "sprite": "app/marking_495",
+   "spriteF": "app/marking_496",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "wolf",
+   "name": "Partial - Wolf Spot",
+   "sprite": "app/marking_497",
+   "spriteF": "app/marking_498",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "xeno",
+   "name": "Partial - Xeno Head",
+   "sprite": "app/marking_499",
+   "spriteF": "app/marking_500",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_feathers",
+   "name": "Teshari Feathers",
+   "sprite": "app/marking_501",
+   "spriteF": "app/marking_502",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_skull",
+   "name": "Teshari Skull Face",
+   "sprite": "app/marking_503",
+   "spriteF": "app/marking_504",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_sf",
+   "name": "Teshari small wingfeathers",
+   "sprite": "app/marking_505",
+   "spriteF": "app/marking_506",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tiger",
+   "name": "Tiger",
+   "sprite": "app/marking_507",
+   "spriteF": "app/marking_508",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "toeclaws",
+   "name": "Toe Claws",
+   "sprite": "app/marking_509",
+   "spriteF": "app/marking_510",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "turian",
+   "name": "Turian",
+   "sprite": "app/marking_511",
+   "spriteF": "app/marking_512",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "vox_hands",
+   "name": "Partial - Vox Talon (Hands)",
+   "sprite": "app/marking_513",
+   "spriteF": "app/marking_514",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "voxheart",
+   "name": "Partial - Vox Heart Tattoo",
+   "sprite": "app/marking_515",
+   "spriteF": "app/marking_516",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "voxhive",
+   "name": "Partial - Vox Hive Tattoo",
+   "sprite": "app/marking_517",
+   "spriteF": "app/marking_518",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "voxnightling",
+   "name": "Partial - Vox Nightling Tattoo",
+   "sprite": "app/marking_519",
+   "spriteF": "app/marking_520",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "voxtiger",
+   "name": "Partial - Vox Tiger Tattoo",
+   "sprite": "app/marking_521",
+   "spriteF": "app/marking_522",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "vox",
+   "name": "Partial - Vox Talon",
+   "sprite": "app/marking_523",
+   "spriteF": "app/marking_524",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_coat",
+   "name": "Teshari coat",
+   "sprite": "app/marking_525",
+   "spriteF": "app/marking_526",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "teshlarge_eyes",
+   "name": "Teshari large eyes",
+   "sprite": "app/marking_527",
+   "spriteF": "app/marking_528",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_pattern_fem",
+   "name": "Teshari female pattern",
+   "sprite": "app/marking_529",
+   "spriteF": "app/marking_530",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "tesh_pattern_male",
+   "name": "Teshari male pattern",
+   "sprite": "app/marking_531",
+   "spriteF": "app/marking_532",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "wolf",
+   "name": "Wolf",
+   "sprite": "app/marking_533",
+   "spriteF": "app/marking_534",
+   "color": true,
+   "gender": ""
+  },
+  {
+   "id": "xeno",
+   "name": "Xeno",
+   "sprite": "app/marking_535",
+   "spriteF": "app/marking_536",
+   "color": true,
+   "gender": ""
+  }
+ ]
+}

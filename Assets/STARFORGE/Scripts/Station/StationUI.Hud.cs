@@ -32,7 +32,7 @@ namespace Starforge
         static readonly Color[] IntentColors = { new Color(0.3f, 0.9f, 0.55f), new Color(0.35f, 0.6f, 1f), new Color(1f, 0.78f, 0.25f), new Color(1f, 0.35f, 0.3f) };
 
         float ChatRight { get { return 10f + ChatWidth; } }
-        float ChatWidth { get { return Mathf.Clamp(W * 0.28f, 340f, 520f); } }
+        float ChatWidth { get { return Mathf.Clamp(W * 0.32f, 380f, 640f); } }
         const float ClusterWidth = 404f;
 
         void DrawHotbar(StationSim sim)
