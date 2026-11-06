@@ -52,7 +52,29 @@ namespace Starforge
             if (soft != null) view.sharedMaterial = new Material(soft);   // blurred edges, no tile steps
             for (int i = 0; i < px.Length; i++) px[i] = new Color32(2, 4, 12, 242);   // all dark until seen
             Current = this;
+            sim.ObjectsChanged += OnObjectsChanged;
             Refresh(0f, true);
+        }
+
+        /// <summary>A wall built or taken down, a window put in or smashed: sight follows at once.</summary>
+        void OnObjectsChanged(Int2 cell)
+        {
+            if (Current != this) { sim.ObjectsChanged -= OnObjectsChanged; return; }
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = cell.x + dx, y = cell.y + dy;
+                    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                    bool window = false;
+                    foreach (int k in map.ObjectsAt(x, y))
+                    {
+                        if (map.Removed[k]) continue;
+                        string kind = map.File.objects[k].kind;
+                        if (kind == "window" || kind == "grille") { window = true; break; }
+                    }
+                    wallOpaque[x + y * w] = map.File.turfKind[x + y * w] == StationFile.TurfWall && !window;
+                }
+            timer = 0f;   // recast on the next frame
         }
 
         bool Opaque(int x, int y)

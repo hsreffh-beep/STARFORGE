@@ -249,6 +249,7 @@ namespace Starforge
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             Dictionary<int, Batch> objsUp = new Dictionary<int, Batch>();
+            SortedDictionary<int, Dictionary<int, Batch>> bands = new SortedDictionary<int, Dictionary<int, Batch>>();
             Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
@@ -270,19 +271,29 @@ namespace Starforge
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
                     Color paint;
                     if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
-                    ObjQuad(IsDecal(o) ? decals : o.layer >= 4f ? high : o.layer >= 3f ? objsUp : objs, o.s, o.x, o.y, o.px, o.py, paint);
+                    if (IsDecal(o)) { ObjQuad(decals, o.s, o.x, o.y, o.px, o.py, paint); continue; }
+                    // one mesh per BM layer (and atlas sheet): a cell charger (2.9) is always drawn over its table (2.8)
+                    // even when they sit on different sheets or one of them has an HD render
+                    int band = Mathf.RoundToInt(o.layer * 100f);
+                    Dictionary<int, Batch> bb;
+                    if (!bands.TryGetValue(band, out bb)) { bb = new Dictionary<int, Batch>(); bands.Add(band, bb); }
+                    ObjQuad(bb, o.s, o.x, o.y, o.px, o.py, paint);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c], floorMaterials, hdMaterials);
             EmitAll(wallTurf, "Walls", cx, cy, OrderTurf, chunkViews[c]);
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
-            EmitAll(objs, "Objects", cx, cy, OrderObjects, chunkViews[c], structMaterials, structHdMaterials);
-            int before = chunkViews[c].Count;
-            EmitAll(objsUp, "ObjectsUp", cx, cy, OrderObjects, chunkViews[c], structMaterials, structHdMaterials);
-            // same sorting order, nearer the camera: drawn after the lower meshes of the chunk
-            for (int i = before; i < chunkViews[c].Count; i++) { Vector3 p = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(p.x, p.y, p.z - 0.05f); }
-            EmitAll(high, "High", cx, cy, OrderHigh, chunkViews[c], structMaterials, structHdMaterials);
+            // layer by layer, each a little nearer the camera than the one below (same sorting order: drawn after it)
+            int rank = 0;
+            foreach (KeyValuePair<int, Dictionary<int, Batch>> band in bands)
+            {
+                int before = chunkViews[c].Count;
+                bool hi = band.Key >= 400;
+                EmitAll(band.Value, hi ? "High" : "Objects", cx, cy, hi ? OrderHigh : OrderObjects, chunkViews[c], structMaterials, structHdMaterials);
+                rank++;
+                for (int i = before; i < chunkViews[c].Count; i++) { Vector3 q = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(q.x, q.y, q.z - 0.004f * rank); }
+            }
         }
 
         /// <summary>Paint on the floor (BM TURF_DECAL_LAYER and the like): always the lowest thing over the turf.</summary>
