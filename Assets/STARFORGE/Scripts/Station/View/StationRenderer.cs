@@ -174,6 +174,7 @@ namespace Starforge
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
+            chargers = new ChargerView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
@@ -723,6 +724,7 @@ namespace Starforge
 
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
+        ChargerView chargers;
         CreatureView creatures;
         PlantView plants;
         MineralView minerals;
@@ -732,6 +734,7 @@ namespace Starforge
         {
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
             if (suitStorage != null) suitStorage.Refresh();
+            if (chargers != null) chargers.Refresh();
             if (creatures != null) creatures.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
@@ -791,13 +794,13 @@ namespace Starforge
                     foreach (ItemEntity e in l)
                     {
                         if (e.Def.kind == "mech") continue;
-                        StationSprite r = db.ItemRect(e.Def);
+                        StationSprite r = db.ItemRect(e);
                         if (r != null && db.ItemSheet(r.sheet) != null) Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f + 1.5f / 32f, e.Pos.y - r.h / 64f - 2f / 32f, 0f, 0f, new Color(0f, 0f, 0.02f, 0.3f));
                     }
                     foreach (ItemEntity e in l)
                     {
                         if (e.Def.kind == "mech") continue;   // drawn whole by RefreshContainersAndMechs
-                        StationSprite r = db.ItemRect(e.Def);
+                        StationSprite r = db.ItemRect(e);
                         if (r == null || db.ItemSheet(r.sheet) == null) continue;
                         Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
                     }
@@ -1484,7 +1487,12 @@ namespace Starforge
                     s.enabled = true;
                     s.sortingOrder = OrderObjects + 1;
                     s.sprite = SpriteLibrary.Frame("fx_" + state + "_" + d, Time.time + m.Id * 0.13f);
-                    s.transform.position = new Vector3(m.X + 0.5f, m.Y + 0.5f, 0f);
+                    // BM PIPING_LAYER_SHIFT: a vent on piping layer 1 or 3 is drawn 5 px off (along x when it faces north or
+                    // south, along y east or west); the map sprite has it, the fan overlay must sit on the same grate
+                    int layer = m.Type.Contains("/layer1") ? 1 : m.Type.Contains("/layer3") ? 3 : 2;
+                    float shift = (layer - 2) * 5f / 32f;
+                    bool ns = m.Info.dir == 1 || m.Info.dir == 2;
+                    s.transform.position = new Vector3(m.X + 0.5f + (ns ? shift : 0f), m.Y + 0.5f + (ns ? 0f : shift), 0f);
                 }
             // Running conveyor belts roll (BM conveyor1 / conveyor-1); levers show their position.
             int nb = 0;

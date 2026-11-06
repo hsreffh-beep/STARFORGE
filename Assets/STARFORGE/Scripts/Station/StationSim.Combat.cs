@@ -75,10 +75,16 @@ namespace Starforge
                 return;
             }
             float pain;
+            if (stamina && kind == "baton" && !weapon.On)
+            {
+                if (!attacker.IsPlayer && weapon.Charge >= 100f) ToggleBaton(attacker, weapon);   // officers switch it on first
+                else stamina = false;   // BM: a baton that is off only bludgeons
+            }
             if (stamina && kind == "baton")
             {
-                if (weapon.Charge < 100f) { Sfx("tap", target.Position); Notice(attacker.FirstName + " тычет разряженной дубинкой — без толку.", attacker); AfterScuffle(attacker, target, 1); return; }
+                if (weapon.Charge < 100f) { weapon.On = false; Sfx("tap", target.Position); Notice(attacker.FirstName + " тычет разряженной дубинкой — без толку.", attacker); AfterScuffle(attacker, target, 1); return; }
                 weapon.Charge -= 100f;   // ten hits per cell, then the recharger
+                if (weapon.Charge < 100f) weapon.On = false;   // BM deductcharge: switches off when the cell can't take another hit
             }
             if (stamina)
             {

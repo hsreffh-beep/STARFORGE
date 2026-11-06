@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -25,6 +25,7 @@ namespace Starforge
         public int rating;
         public bool anchored;      // can't be picked up (Hilbert's hotel and the like)
         public string worn = "";   // Resources/Characters strip drawn on the body when worn
+        public int sOn = -1;       // sprite while switched on (stun baton "_active"; Tools/import_chargers.py)
         public string wornAlt = "";   // jumpsuits rolled down
         public int throwforce;
         public bool sharp;            // cuts: wounds bleed
@@ -203,6 +204,27 @@ namespace Starforge
         public Texture2D ItemSheet(int i) { return i < itemSheets.Length ? itemSheets[i] : null; }
         public int ItemSheetCount { get { return itemSheets.Length; } }
         public StationSprite ItemRect(ItemDef def) { return def != null && def.s >= 0 && def.s < itemRects.Length ? itemRects[def.s] : null; }
+
+        /// <summary>The item as it looks now: a switched-on baton shows its active sprite.</summary>
+        public StationSprite ItemRect(ItemEntity e)
+        {
+            if (e != null && e.On && e.Def.sOn >= 0 && e.Def.sOn < itemRects.Length) return itemRects[e.Def.sOn];
+            return ItemRect(e != null ? e.Def : null);
+        }
+
+        public Sprite ItemSprite(ItemEntity e)
+        {
+            if (e == null) return null;
+            if (!e.On || e.Def.sOn < 0 || e.Def.sOn >= itemRects.Length) return ItemSprite(e.Def);
+            Sprite s;
+            int key = -2 - e.Def.sOn;
+            if (spriteCache.TryGetValue(key, out s)) return s;
+            StationSprite r = itemRects[e.Def.sOn];
+            if (r.sheet >= itemSheets.Length) return ItemSprite(e.Def);
+            s = Sprite.Create(itemSheets[r.sheet], new Rect(r.x, r.y, r.w, r.h), new Vector2(0.5f, 0.5f), 32f, 0, SpriteMeshType.FullRect);
+            spriteCache[key] = s;
+            return s;
+        }
 
         public AccessoryDef Accessory(string id)
         {

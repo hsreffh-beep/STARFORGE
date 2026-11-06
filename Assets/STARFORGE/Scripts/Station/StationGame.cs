@@ -1233,6 +1233,7 @@ namespace Starforge
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
             if (h.Def.type == "/obj/item/assembly/signaler") { UI.OpenSignaler(h); return; }
             if (StationSim.IsSpraycan(h.Def)) { UI.OpenSpray(h); return; }
+            if (StationSim.IsPda(h.Def)) { UI.OpenPda(h); return; }
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }

@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -200,7 +200,10 @@ namespace Starforge
             {
                 ItemEntity e;
                 if (Worn.TryGetValue("id", out e) && e != null && e.Def.kind == "id") return e;
+                ItemEntity inPda = e != null ? StationSim.CardIn(e) : null;   // a PDA with a card in the ID slot
+                if (inPda != null) return inPda;
                 foreach (ItemEntity h in Hands) if (h != null && h.Def.kind == "id") return h;
+                foreach (ItemEntity h in Hands) { ItemEntity c2 = StationSim.CardIn(h); if (c2 != null) return c2; }
                 return null;
             }
         }

@@ -7871,6 +7871,86 @@
    "frames": 2,
    "fps": 2.0,
    "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "fx_ccharger_o0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_ccharger_o1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_ccharger_o2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_ccharger_o3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_ccharger_o4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_recharger_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_recharger_charging",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_recharger_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 6.67,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_recharger_fail",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 6.67,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_recharger_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
   }
  ]
 }

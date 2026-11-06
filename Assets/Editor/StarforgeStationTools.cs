@@ -340,11 +340,66 @@ public static class StarforgeStationTools
         RunCurtainsCabinetsKeycards(sim);
         RunSprayCans(sim);
         RunSuitStorage(sim);
+        RunPdaAndBaton(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>PDA (BM modular PDA): the card goes in the slot, a PDA in the ID slot gives its access, the flashlight
+    /// lights, a message reaches the other PDA. Stun baton: switches on only charged, off it does not stun.</summary>
+    static void RunPdaAndBaton(StationSim sim)
+    {
+        bool frozen = sim.CrewAiDisabled;
+        sim.CrewAiDisabled = true;
+        List<CrewMember> people = sim.Crew.FindAll(x => !x.IsPlayer && !x.IsSilicon && x.CanAct && x.InMachine == null && !x.Cuffed);
+        string note = "need two crew";
+        bool ok = false;
+        if (people.Count >= 2)
+        {
+            CrewMember a = people[0], b = people[1];
+            for (int h = 0; h < a.Hands.Length; h++) if (a.Hands[h] != null) sim.Destroy(a.Hands[h]);
+            ItemEntity pda = sim.SpawnItem("/obj/item/modular_computer/pda", a.Position);
+            sim.PickUp(a, pda);
+            ItemEntity oldId;
+            a.Worn.TryGetValue("id", out oldId);
+            if (oldId != null) { a.Worn.Remove("id"); oldId.Holder = null; }
+            ItemEntity card = sim.SpawnItem("/obj/item/card/id", a.Position);
+            card.Access = new AccessSet(new[] { 12 });
+            card.Registered = a.Name;
+            sim.PickUp(a, card);
+            string ins = sim.InsertId(a, pda, card);
+            bool inside = StationSim.CardIn(pda) == card && card.Holder == null && a.Hands[0] != card && a.Hands[1] != card;
+            bool access = a.Access.Has(12);   // PDA in hand with the card
+            bool owner = sim.PdaOwner(pda).StartsWith(a.Name);
+            bool used;
+            sim.UseInHand(a, pda, out used);
+            bool lit = pda.On && StationSim.ItemLight(pda) > 0f;
+            if (StationSim.PdaOf(b) == null) { ItemEntity bp = sim.SpawnItem("/obj/item/modular_computer/pda", b.Position); sim.PickUp(b, bp); }
+            sim.SendPdaMessage(a, pda, b, "проверка");
+            bool got = sim.Pda(StationSim.PdaOf(b)).Messages.Exists(m => m.Contains("проверка"));
+            string ej = sim.EjectId(a, pda);
+            bool back = StationSim.CardIn(pda) == null && (a.Hands[0] == card || a.Hands[1] == card || a.Backpack.Contains(card));
+            // baton
+            ItemEntity baton = sim.SpawnItem("/obj/item/melee/baton/loaded", a.Position);
+            baton.Charge = 50f;
+            sim.ToggleBaton(a, baton);
+            bool deadCell = !baton.On;
+            baton.Charge = 1000f;
+            sim.ToggleBaton(a, baton);
+            bool on = baton.On && baton.Def.sOn >= 0;
+            sim.ToggleBaton(a, baton);
+            ok = inside && access && owner && lit && got && back && deadCell && on && !baton.On;
+            note = "card in " + inside + ", access " + access + ", owner " + owner + ", light " + lit + ", message " + got + ", eject " + back
+                   + ", baton: no charge stays off " + deadCell + ", on with sprite " + on;
+            sim.Destroy(pda);
+            sim.Destroy(baton);
+            if (oldId != null) { a.Worn["id"] = oldId; oldId.Holder = a; }
+        }
+        Check(ok, "PDA and baton: " + note);
+        sim.CrewAiDisabled = frozen;
+    }
+
     /// <summary>Suit storage (BM suit_storage_unit.dm): opens without spilling, gives the suit then the helmet into the hand,
     /// takes a suit back, shuts when empty-handed with nothing left; a portable pump on a connector is found by its sprite.</summary>
     static void RunSuitStorage(StationSim sim)

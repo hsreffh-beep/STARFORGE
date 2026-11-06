@@ -240,6 +240,7 @@ namespace Starforge
             DrawPaperwork(sim);
             DrawSignaler(sim);
             DrawSpray(sim);
+            DrawPda(sim);
             if (BuildMode >= 0) DrawBuildmode();
             if (ShowHelp) DrawHelp();
             if (ShowFps) DrawFps();
@@ -301,7 +302,7 @@ namespace Starforge
             theme.Fill(new Rect(r.x + 3, r.yMax - 3, r.width - 6, 2), border);
             if (item != null)
             {
-                theme.Sprite(new Rect(r.x + 6, r.y + 4, r.width - 12, r.height - 12), ContentDB.Instance.ItemSprite(item.Def));
+                theme.Sprite(new Rect(r.x + 6, r.y + 4, r.width - 12, r.height - 12), ContentDB.Instance.ItemSprite(item));
                 if (r.Contains(Event.current.mousePosition)) Tip(item.Def.name + (item.Amount > 1 ? " ×" + item.Amount : "") + "\n" + item.Def.desc);
             }
             else GUI.Label(new Rect(r.x, r.y + r.height * 0.5f - 8, r.width, 16), UITheme.Colored(label, UITheme.Dim), Mini(theme.Center));

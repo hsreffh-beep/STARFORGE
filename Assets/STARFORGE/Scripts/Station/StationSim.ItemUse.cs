@@ -168,7 +168,8 @@ namespace Starforge
             string t = e.Def.type;
             if (e.Mail != null && !e.Mail.Opened) return OpenMail(c, e);   // attack_self: the fingerprint scanner
             if (e.Def.storage > 0) { openStorage = true; return null; }
-            if (t.StartsWith("/obj/item/flashlight") || t.StartsWith("/obj/item/pda"))
+            if (e.Def.kind == "baton") return ToggleBaton(c, e);
+            if (t.StartsWith("/obj/item/flashlight") || IsPda(e.Def))
             {
                 e.On = !e.On;
                 Sfx("button", c.Position);
@@ -189,6 +190,16 @@ namespace Starforge
             return null;
         }
 
+        /// <summary>BM baton attack_self: on only with charge for a hit (cell >= hitcost), sparks as it comes alive.</summary>
+        public string ToggleBaton(CrewMember c, ItemEntity e)
+        {
+            if (!e.On && e.Charge < 100f) { Sfx("button", c.Position); return e.Def.name + " не включается — батарея разряжена."; }
+            e.On = !e.On;
+            Sfx(e.On ? "sparks" : "button", c.Position);
+            if (e.On) Effect("spark", c.Position + new Vector2(0.15f, 0.2f), c.Position, new Color(0.6f, 0.85f, 1f), 0.25f);
+            return e.Def.name + (e.On ? " включена." : " выключена.");
+        }
+
         /// <summary>A light the item gives off (flashlights, PDA light, lit welders), with its radius in tiles.</summary>
         public static float ItemLight(ItemEntity e)
         {
@@ -196,7 +207,7 @@ namespace Starforge
             if (e == null || !e.On) return 0f;
             string t = e.Def.type;
             if (t.StartsWith("/obj/item/flashlight")) return t.Contains("seclite") ? 4.5f : t.Contains("pen") ? 2f : 4f;
-            if (t.StartsWith("/obj/item/pda")) return 2.5f;
+            if (IsPda(e.Def)) return 2.5f;   // BM modular computer flashlight, range 2.3
             if (e.Def.tool == "welder") return 1.5f;
             return 0f;
         }
