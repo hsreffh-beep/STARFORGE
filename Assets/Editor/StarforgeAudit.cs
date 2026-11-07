@@ -251,7 +251,10 @@ public static class StarforgeAudit
         md.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         int areasWithLights = 0;
         HashSet<int> lit = new HashSet<int>();
-        foreach (LightSource l in sim.Lights) lit.Add(l.Area);
+        // the station's own zones: the deep space ruins (derelicts, unpowered, often airless) are not the station
+        StationSector stationSector = System.Array.Find(sim.Map.File.sectors ?? new StationSector[0], s => s.kind == "station");
+        int stationW = stationSector != null ? stationSector.w : sim.Map.Width;
+        foreach (LightSource l in sim.Lights) if (l.Info.x < stationW) lit.Add(l.Area);
         areasWithLights = lit.Count;
         float worstLight = 1f, worstDistro = 9999f, startDistro = sim.DistroNet != null ? sim.DistroNet.Pressure : 0f;
         int worstUnsafe = 0;
@@ -268,7 +271,7 @@ public static class StarforgeAudit
             for (int a = 0; a < sim.AreaPower.Length; a++) if (sim.AreaPower[a]) powered++;
             int unsafeTiles = 0;
             for (int i = 0; i < sim.Map.Width * sim.Map.Height; i++)
-                if (file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f) unsafeTiles++;
+                if (i % sim.Map.Width < stationW && file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f) unsafeTiles++;
             PowerNet mn = sim.MainNet;
             GasMix dn = sim.DistroNet, wn = sim.WasteNet;
             int dead = sim.Crew.FindAll(c => c.Dead).Count;

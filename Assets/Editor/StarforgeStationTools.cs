@@ -342,11 +342,54 @@ public static class StarforgeStationTools
         RunSuitStorage(sim);
         RunPdaAndBaton(sim);
         RunConstruction(sim);
+        RunSectors(sim);
         RunMail(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
     }
+    /// <summary>Deep space sectors (BM space ruins stamped east of the station) and the map's edge, crossed like BM's linked space levels.</summary>
+    static void RunSectors(StationSim sim)
+    {
+        StationSector[] all = sim.Map.File.sectors;
+        int ruins = 0, built = 0;
+        foreach (StationSector s in all)
+        {
+            if (s.kind != "ruin") continue;
+            ruins++;
+            int solid = 0;
+            for (int y = s.y; y < s.y + s.h; y++)
+                for (int x = s.x; x < s.x + s.w; x++) if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfSpace) solid++;
+            if (solid > 10) built++;
+        }
+        StationSector first = System.Array.Find(all, s => s.kind == "ruin");
+        bool lookup = first != null && sim.SectorAt(new Vector2(first.x + first.w * 0.5f, first.y + first.h * 0.5f)) == first;
+        // drift off the east edge of space: back in from the west
+        CrewMember p = sim.Player;
+        Vector2 keep = p.Position;
+        bool wrapped = false;
+        int ey = -1;
+        for (int y = 10; y < sim.Map.Height - 10 && ey < 0; y++)
+        {
+            bool clear = true;
+            for (int x = sim.Map.Width - 6; x < sim.Map.Width && clear; x++) if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfSpace) clear = false;
+            if (clear) ey = y;
+        }
+        if (ey >= 0)
+        {
+            sim.Rejuvenate(p);
+            p.Cuffed = false; p.BuckledTo = -1; p.Resting = false; p.Knockdown = 0f; p.Stun = 0f;
+            sim.Teleport(p, new Vector2(sim.Map.Width - 2.6f, ey + 0.5f));
+            p.Drift = Vector2.zero;
+            for (int k = 0; k < 20 && p.Position.x > sim.Map.Width * 0.5f; k++) sim.MovePlayer(new Vector2(1f, 0f), 0.1f, null);
+            wrapped = p.Position.x < sim.Map.Width - 20f;   // out on the other side (the west edge, or where deep space begins)
+            if (!wrapped) Debug.Log("STARFORGE STATION TEST      edge crossing: at " + p.Position + " row " + ey + " width " + sim.Map.Width + " canMove " + p.CanMove + " vehicle " + (p.Vehicle != null) + " machine " + (p.InMachine != null) + " vel " + p.Velocity + " body " + p.BodySprite + " carried " + (p.CarriedBy != null) + " grabbedBy " + (p.GrabbedBy != null) + " pull " + (p.PullPerson != null));
+            sim.Teleport(p, keep);
+            p.Drift = Vector2.zero;
+        }
+        Check(ruins >= 10 && built == ruins && lookup && wrapped, "deep space sectors: " + ruins + " BM ruins stamped (" + built + " with structure), sector lookup " + lookup + ", edge crossing " + wrapped);
+    }
+
     static string DoStep(StationSim sim, CrewMember c, Int2 cell, ItemEntity h, int obj, Machine m)
     {
         BuildStep st = sim.PlanBuild(c, cell, h, obj, m, null);

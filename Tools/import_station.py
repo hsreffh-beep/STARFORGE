@@ -115,6 +115,76 @@ def stamp_rooms():
 
 stamp_rooms()
 
+# ---------------------------------------------------------------- deep space sectors (BM space ruin z-levels)
+# BM loads its space ruins (_maps/RandomRuins/SpaceRuins, code/datums/ruins/space.dm) onto separate space z-levels that
+# wrap into each other. STARFORGE keeps one map: the map grows to the east into "deep space" and a set of BM ruins is
+# stamped there, each its own sector. The station's columns come first, so the station's sprite ids do not change.
+RUINS = [
+    ("bigderelict1.dmm", "Заброшенная торговая станция", "Когда-то шумный торговый пост: импорт, экспорт, контрабанда. Теперь тишина."),
+    ("spacediner.dmm", "Космическая закусочная", "Присядь, путник: напиток, отдых и вид на звёзды."),
+    ("whiteshipruin_box.dmm", "Медицинский корабль НТ", "Древний корабль — один из первых найденных дрейфующих обломков."),
+    ("djstation.dmm", "Пиратская радиостанция", "До недавнего времени отсюда вещали пираты."),
+    ("abandonedzoo.dmm", "Биологическое хранилище", "На случай, если цивилизация рухнет: здесь берегли образцы фауны."),
+    ("nicelittlenest.dmm", "Уютный дом", "Тихое место для путников: здесь можно отдохнуть."),
+    ("abandonedteleporter.dmm", "Заброшенный телепорт", "В космическом строительстве телепорт часто ставят первым."),
+    ("arcade.dmm", "Космическая аркада", "Одинокий игровой зал в глубинах космоса."),
+    ("cloning_facility.dmm", "Древняя лаборатория клонирования", "Экспериментальная лаборатория, оторванная от древнего корабля."),
+    ("bus.dmm", "Застрявшие автобусы", "Пара автобусов остановилась на ремонт — и так и не уехала."),
+    ("asteroid5.dmm", "Астероид 5", "Огромная глыба камня посреди пустоты."),
+    ("asteroid3.dmm", "Астероид 3", "У этого астероида нет даже официального названия."),
+]
+SECTORS = []
+STATION_X1 = None
+
+
+def stamp_ruins():
+    global W, TILES, STATION_X1
+    xs, ys = [], []
+    for x in range(W):
+        for y in range(H):
+            objs = TILES[x][y]
+            turf = next((p for p, _ in objs if p.startswith("/turf")), "")
+            if not turf.startswith("/turf/open/space") or any(p.startswith("/obj/structure/lattice") for p, _ in objs):
+                xs.append(x)
+                ys.append(y)
+    sx1, sy0, sy1 = max(xs) + 3, min(ys), max(ys)
+    STATION_X1 = sx1
+    blank = list(TILES[0][0])
+    gap = 14
+    cx, cy, colw = sx1 + 40, sy0 + 6, 0
+    placed = []
+    for name, ru, desc in RUINS:
+        path = os.path.join(ROOT, "_maps", "RandomRuins", "SpaceRuins", name)
+        if not os.path.isfile(path):
+            continue
+        tw, th, tt = parse_dmm(path)
+        if cy + th > sy1 - 6:
+            cx, cy, colw = cx + colw + gap * 2, sy0 + 6, 0
+        need = cx + tw + 8
+        while W < need:
+            TILES.append([list(blank) for _ in range(H)])
+            W += 1
+        for tx in range(tw):
+            for ty in range(th):
+                src = tt[tx][ty]
+                turf = next((o for o in src if o[0].startswith("/turf")), None)
+                area = next((o for o in src if o[0].startswith("/area")), None)
+                base = TILES[cx + tx][cy + ty]
+                if turf is None or turf[0] == "/turf/template_noop":
+                    turf = next((o for o in base if o[0].startswith("/turf")), turf)
+                if area is None or area[0] == "/area/template_noop":
+                    area = next((o for o in base if o[0].startswith("/area")), area)
+                new = [o for o in src if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")]
+                TILES[cx + tx][cy + ty] = new + [o for o in (turf, area) if o is not None]
+        placed.append({"name": ru, "desc": desc, "source": name, "x": cx, "y": cy, "w": tw, "h": th})
+        print("deep space ruin:", name, tw, "x", th, "at", cx, cy)
+        cy += th + gap
+        colw = max(colw, tw)
+    SECTORS.extend(placed)
+
+
+stamp_ruins()
+
 
 def expand_spawners(objs):
     """Structure spawners (windows) create their spawn_list at round start in DM; do it here."""
@@ -991,8 +1061,9 @@ TEST_ITEMS = ["/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", 
 
 
 def find_empty(w, h):
+    limit = min(OW, STATION_X1 - X0 + 1) if STATION_X1 is not None else OW
     for y0 in range(4, OH - h - 4, 2):
-        for x0 in range(4, OW - w - 4, 2):
+        for x0 in range(4, limit - w - 4, 2):
             ok = True
             for yy in range(y0 - 3, y0 + h + 3):
                 for xx in range(x0 - 3, x0 + w + 3):
@@ -1199,6 +1270,8 @@ data = {
     "items": items, "machines": machines, "lights": lights,
     "thunderhome": thunderhome,
     "asteroid": asteroid,
+    "sectors": [{"name": "Станция NTSS Box", "desc": "Станция и её окрестности.", "kind": "station", "x": 0, "y": 0, "w": (STATION_X1 - X0 + 1) if STATION_X1 is not None else OW, "h": OH}]
+               + [{"name": r["name"], "desc": r["desc"], "kind": "ruin", "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in SECTORS],
     "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}

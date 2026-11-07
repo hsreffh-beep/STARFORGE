@@ -33,6 +33,7 @@ namespace Starforge
         bool messesDirty = true;
         Transform root;
         Material spaceMaterial;
+        ParallaxView parallax;
         Transform spaceQuad;
         Texture2D lightTex, gasTex;
         Color32[] lightPx, gasPx;
@@ -180,7 +181,8 @@ namespace Starforge
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
             vehicles = new VehicleView(sim, root);
-            BuildSpace();
+            parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
+            if (parallax == null) BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
@@ -982,7 +984,7 @@ namespace Starforge
                 bool spaceTile = f.turfKind[i] == StationFile.TurfSpace && !sim.Atmos.IsBlocked(i);
                 float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
                 lr[i] = lg[i] = lb[i] = amb;
-                if (!spaceTile && PostFX.Mood && LightQuality >= 2) { lr[i] = 0.13f; lg[i] = 0.17f; lb[i] = 0.3f; }   // the dark is the blue night of space
+                if (!spaceTile && PostFX.Mood && LightQuality >= 2) { lr[i] = 0.26f; lg[i] = 0.29f; lb[i] = 0.38f; }   // the dark of an unlit room: dim blue, still readable   // the dark is the blue night of space
             }
             int fireLights = 0;
             for (int k = 0; k < sim.Lights.Count; k++)
@@ -1187,7 +1189,8 @@ namespace Starforge
             if (gasTimer <= 0f) { gasTimer = 0.4f; RecomputeGas(); }
             UpdateMarkers();
 
-            if (cam != null && spaceQuad != null)
+            if (parallax != null) parallax.Refresh(cam);
+            else if (cam != null && spaceQuad != null)
             {
                 float h = cam.orthographicSize * 2f, w = h * cam.aspect;
                 Vector3 c = cam.transform.position;

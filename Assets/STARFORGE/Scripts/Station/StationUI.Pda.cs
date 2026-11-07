@@ -15,7 +15,7 @@ namespace Starforge
         string pdaDraft = "";
         CrewMember pdaTo;
 
-        static readonly string[] PdaApps = { "Главная", "Сообщения", "Заметки", "Манифест", "Атмосфера" };
+        static readonly string[] PdaApps = { "Главная", "Сообщения", "Заметки", "Манифест", "Атмосфера", "Навигация" };
 
         public void OpenPda(ItemEntity e) { openPda = e; pdaScroll = Vector2.zero; }
 
@@ -76,6 +76,7 @@ namespace Starforge
                 case 2: PdaNotes(st, body); break;
                 case 3: PdaManifest(sim, body); break;
                 case 4: PdaAtmos(sim, me, body); break;
+                case 5: PdaNav(sim, me, body); break;
             }
         }
 
@@ -146,6 +147,28 @@ namespace Starforge
                 if (p[0] != dept) { dept = p[0]; GUI.Label(new Rect(6, y, view.width - 30, 20), "<b>" + dept + "</b>", theme.Label); y += 22; }
                 GUI.Label(new Rect(18, y, view.width - 40, 20), p[1] + UITheme.Colored(" — " + p[2], UITheme.Dim), theme.Small);
                 y += 20;
+            }
+            GUI.EndScrollView();
+        }
+
+        /// <summary>GPS (BM gps / NtOS): where you are, the sector, and the way to every sector of space.</summary>
+        void PdaNav(StationSim sim, CrewMember me, Rect b)
+        {
+            float y = b.y + 8;
+            GUI.Label(new Rect(b.x + 10, y, b.width - 20, 22), "<b>Навигация</b> — " + sim.SectorName(me.Position), theme.H2); y += 26;
+            GUI.Label(new Rect(b.x + 10, y, b.width - 20, 20), "Координаты: " + me.Cell.x + ", " + me.Cell.y + UITheme.Colored("   (за краем космоса — выход с другой стороны)", UITheme.Dim), theme.Small); y += 24;
+            Rect view = new Rect(b.x + 4, y, b.width - 8, b.yMax - y - 4);
+            StationSector[] all = sim.Map.File.sectors ?? new StationSector[0];
+            pdaScroll = GUI.BeginScrollView(view, pdaScroll, new Rect(0, 0, view.width - 20, all.Length * 46 + 6));
+            float ry = 2;
+            foreach (StationSector s in all)
+            {
+                Vector2 c = new Vector2(s.x + s.w * 0.5f, s.y + s.h * 0.5f);
+                Vector2 d = c - me.Position;
+                string dir = d.magnitude < 8f ? "здесь" : (Mathf.Abs(d.y) > Mathf.Abs(d.x) * 0.5f ? (d.y > 0 ? "север" : "юг") : "") + (Mathf.Abs(d.x) > Mathf.Abs(d.y) * 0.5f ? (d.y != 0f && Mathf.Abs(d.y) > Mathf.Abs(d.x) * 0.5f ? "о-" : "") + (d.x > 0 ? "восток" : "запад") : "");
+                GUI.Label(new Rect(6, ry, view.width - 30, 20), "<b>" + s.name + "</b>" + UITheme.Colored("  " + Mathf.RoundToInt(d.magnitude) + " м, " + dir + " · (" + Mathf.RoundToInt(c.x) + ", " + Mathf.RoundToInt(c.y) + ")", UITheme.Dim), theme.Label);
+                GUI.Label(new Rect(6, ry + 20, view.width - 30, 22), UITheme.Colored(s.desc ?? "", UITheme.Dim), theme.Small);
+                ry += 46;
             }
             GUI.EndScrollView();
         }

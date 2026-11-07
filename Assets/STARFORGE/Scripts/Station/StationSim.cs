@@ -492,7 +492,8 @@ namespace Starforge
             float speed = p.Vehicle != null ? VehicleSpeed(p, p.Vehicle) : PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
                           * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + Slowdown(p) * 0.5f);
             Vector2 vel = input * speed;
-            if (!Gravity && !Magboots(p))
+            // weightless: the station's gravity is off (magboots hold you to the deck), or you are out in open space
+            if ((!Gravity && !Magboots(p)) || OpenSpaceCell(p.Cell.x, p.Cell.y))
             {
                 // Weightless: you push off and keep drifting; changing course is slow.
                 p.Drift = Vector2.MoveTowards(p.Drift, input * speed * 0.6f, dt * (input.sqrMagnitude > 0f ? 1.6f : 0.05f));
@@ -506,10 +507,12 @@ namespace Starforge
             if (NoClip || !Blocked(nx, p, denied)) pos = nx; else p.Drift.x = -p.Drift.x * 0.3f;
             Vector2 ny = new Vector2(pos.x, pos.y + move.y);
             if (NoClip || !Blocked(ny, p, denied)) pos = ny; else p.Drift.y = -p.Drift.y * 0.3f;
+            WrapSpace(p, ref pos);
             pos.x = Mathf.Clamp(pos.x, 0.5f, Map.Width - 0.5f);
             pos.y = Mathf.Clamp(pos.y, 0.5f, Map.Height - 0.5f);
             if (pos != p.Position) CheckTrespass(p, pos);
             p.Position = pos;
+            NoteSector(p);
         }
 
         static float DistToCell(Vector2 p, int x, int y)
@@ -538,7 +541,7 @@ namespace Starforge
                 for (int x = x0; x <= x1; x++)
                 {
                     bool ownCell = x == own.x && y == own.y;
-                    if (Map.IsSolid(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y)) && !Leaving(who.Position, pos, x, y)) return true;
+                    if (Map.IsSolid(x, y) && !OpenSpaceCell(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y)) && !Leaving(who.Position, pos, x, y)) return true;
                     DoorState d = Map.DoorAt(x, y);
                     if (d == null || d.Passing || ownCell) continue;
                     if (d.Open) { d.CloseTimer = 1.2f; return true; }   // still sliding open

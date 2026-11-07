@@ -5,7 +5,7 @@ Shader "Starforge/FogSoft"
     Properties
     {
         _MainTex ("Visibility", 2D) = "white" {}
-        _Color ("Dark", Color) = (0.008, 0.016, 0.047, 0.95)
+        _Color ("Dark", Color) = (0.02, 0.035, 0.08, 0.86)
         _Spread ("Blur in texels", Float) = 0.75
     }
     SubShader

@@ -56,15 +56,15 @@ namespace Starforge
             mat.SetFloat("_Cavity", Quality >= 2 ? 1.6f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
             // a darker, colder station: exposure down, deep blue shadows, warm lamps, a heavy blue-black vignette
-            mat.SetFloat("_Exposure", 1f);
-            mat.SetFloat("_Contrast", Mood ? 1.12f : 1.08f);
+            mat.SetFloat("_Exposure", 1.08f);
+            mat.SetFloat("_Contrast", Mood ? 1.04f : 1.06f);
             mat.SetFloat("_Saturation", Mood ? 1.0f : 1.12f);
-            mat.SetFloat("_NightAmount", Mood ? 1.15f : 0f);
+            mat.SetFloat("_NightAmount", Mood ? 0.6f : 0f);
             mat.SetVector("_NightTint", new Vector4(0.5f, 0.64f, 1.0f, 0f));
             mat.SetVector("_NightLift", new Vector4(0.0f, 0.008f, 0.03f, 0f));
             mat.SetVector("_Shadows", new Vector4(-0.015f, 0.0f, 0.035f, 0f));
             mat.SetVector("_Highlights", new Vector4(0.035f + Pulse * 0.25f, 0.015f - Pulse * 0.05f, -0.02f - Pulse * 0.05f, 0f));
-            mat.SetFloat("_Vignette", (Mood ? 0.62f : 0.42f) + Pulse * 0.4f);
+            mat.SetFloat("_Vignette", (Mood ? 0.34f : 0.3f) + Pulse * 0.4f);
             mat.SetVector("_VigColor", new Vector4(0.08f, 0.11f, 0.2f, 1f));
             mat.SetFloat("_Fringe", Quality >= 3 ? 0.012f : 0f);
             mat.SetFloat("_Grain", Quality >= 3 ? 0.03f : Quality >= 2 ? 0.02f : 0f);

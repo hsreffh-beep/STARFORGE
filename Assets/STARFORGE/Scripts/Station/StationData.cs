@@ -16,6 +16,9 @@ namespace Starforge
     [Serializable] public class StationPipe { public int x; public int y; public int dirs; public int layer; public string kind; public string color; public bool visible; }
     [Serializable] public class StationRect { public int x; public int y; public int w; public int h; }
 
+    /// <summary>A sector of space (import_station.py): the station's own, or a deep-space BM ruin (BM space ruin z-levels).</summary>
+    [Serializable] public class StationSector { public string name, desc, kind; public int x, y, w, h; }
+
     /// <summary>The mining asteroid carved by import_station.py (BM CaveGenerator): its rock, the indestructible ring, the pad and the dock.</summary>
     [Serializable]
     public class StationAsteroid
@@ -144,6 +147,7 @@ namespace Starforge
         public StationPipe[] pipes = new StationPipe[0];
         public StationRect thunderhome = new StationRect { x = -1, y = -1 };
         public StationAsteroid asteroid = new StationAsteroid();
+        public StationSector[] sectors = new StationSector[0];
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
