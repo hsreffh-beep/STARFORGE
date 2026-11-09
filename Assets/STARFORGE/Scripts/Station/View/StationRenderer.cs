@@ -88,7 +88,6 @@ namespace Starforge
             return m;
         }
         static Material[] hdMaterials = new Material[0];
-        static int hdScale = 4;
 
         /// <summary>An object's quad: its HD render when there is one, else its sprite.</summary>
         void ObjQuad(Dictionary<int, Batch> batches, int s, float x, float y, float px, float py, Color color)
@@ -96,7 +95,6 @@ namespace Starforge
             StationSprite hr;
             if (atlas.TryHd(s, out hr) && hr.sheet < hdMaterials.Length)
             {
-                hdScale = atlas.HdScale;
                 QuadPpu(batches, HdKey + hr.sheet, hr, atlas.HdSheet(hr.sheet), x, y, px, py, color, 32f * atlas.HdScale);
                 return;
             }
@@ -166,12 +164,11 @@ namespace Starforge
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
             additive = addShader != null ? new Material(addShader) : new Material(template);
 
-            ComputeKitObjects();
+            seatOver.Clear();
             BuildStatic();
             BuildDoors();
             BuildClosets();
-            BuildKits();
-            walls = PostFX.Mood || Use3D ? new WallDepth(sim, atlas, root) : null;
+            walls = PostFX.Mood ? new WallDepth(sim, atlas, root) : null;
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
@@ -233,7 +230,6 @@ namespace Starforge
                 StationObject o = f.objects[k];
                 if (o.kind == "closet") continue;   // drawn by BuildClosets so they can open
                 if (belts.Contains(k)) continue;
-                if (kitObjs != null && kitObjs.Contains(k)) continue;   // a 3D kit (BuildKits)
                 if (StationSim.IsPhone(o.type) && ObjectAnimView.HasPhoneArt(o.type)) continue;   // the phone overlay draws it whole
                 int c = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
@@ -249,10 +245,9 @@ namespace Starforge
             if (chunkViews[c] != null) foreach (GameObject g in chunkViews[c]) if (g != null) Destroy(g);
             chunkViews[c] = new List<GameObject>();
             int cx = c % ChunksX, cy = c / ChunksX;
-            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), objs = new Dictionary<int, Batch>(), high = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>(), decals = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> turf = new Dictionary<int, Batch>(), shadows = new Dictionary<int, Batch>(), decals = new Dictionary<int, Batch>();
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
-            Dictionary<int, Batch> objsUp = new Dictionary<int, Batch>();
             SortedDictionary<int, Dictionary<int, Batch>> bands = new SortedDictionary<int, Dictionary<int, Batch>>();
             Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
@@ -613,11 +608,6 @@ namespace Starforge
                 SpriteRenderer sr = NewSprite(doors, "Door", new Vector3(d.Info.x, d.Info.y, 0f), d.ButtonOnly ? OrderDoors + 2 : OrderDoors);
                 sr.sprite = atlas.GetHD(d.Info.closed);
                 doorViews.Add(sr);
-                // a 3D door: frame and moving leaves (or a rolling shutter) with the door's own sprite on them
-                string dk = Use3D ? Kits3D.DoorKit(d) : null;
-                StationSprite ds = dk != null && atlas.Valid(d.Info.closed) ? atlas.Rect(d.Info.closed) : null;
-                KitView kv = ds != null && ds.w <= 32 && ds.h <= 32 ? KitView.Create(doors, atlas, dk, 2, d.Info.closed, d.ButtonOnly ? OrderDoors + 2 : OrderDoors) : null;
-                if (kv != null) { kv.Place(new Vector2(d.Info.x, d.Info.y), d.Info.y); kv.ShowFrac(d.Anim); doorKits[doorViews.Count - 1] = kv; }
             }
         }
 
@@ -629,72 +619,8 @@ namespace Starforge
         /// keycard authentication devices (auth_on).</summary>
         static bool IsToggleView(Machine m) { return (m.Cls == "curtain" || m.Cls == "filing" || m.Cls == "keycard") && m.Info.spriteOpen >= 0; }
 
-        // ------------------------------------------------------------ 3D machine kits
-
-        /// <summary>3D bodies for machines (PlayerPrefs sf.kits3d, on by default).</summary>
-        public static bool Use3D = PlayerPrefs.GetInt("sf.kits3d2", 0) == 1 && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sfno3d") < 0;
-        HashSet<int> kitObjs;
-        readonly Dictionary<int, KitView> kitViews = new Dictionary<int, KitView>();
-        readonly Dictionary<Machine, KitView> closetKits = new Dictionary<Machine, KitView>();
-        float kitTimer;
         WallDepth walls;
         FogOfWar fog;
-        readonly Dictionary<int, KitView> doorKits = new Dictionary<int, KitView>();
-
-        void ComputeKitObjects()
-        {
-            kitObjs = new HashSet<int>();
-            kitViews.Clear();
-            seatOver.Clear();
-            doorKits.Clear();
-            closetKits.Clear();
-            if (!Use3D) return;
-            StationObject[] objs = map.File.objects;
-            for (int k = 0; k < objs.Length; k++)
-            {
-                StationObject o = objs[k];
-                if (o.kind == "closet" || map.Removed[k] || !atlas.Valid(o.s)) continue;
-                if (Mathf.Abs(o.px) >= 8f || Mathf.Abs(o.py) >= 8f) continue;   // hung on a wall: a floor-standing body does not fit
-                string kit = Kits3D.KitFor(o.type);
-                if (kit == null || kit == "locker" || kit == "crate") continue;
-                StationSprite r = atlas.Rect(o.s);
-                if (r.w > 32 || r.h > 64 || !Kits3D.Fit(atlas, o.s).Ok || !Kits3D.Has(kit)) continue;
-                kitObjs.Add(k);
-            }
-        }
-
-        void BuildKits()
-        {
-            if (kitObjs == null || kitObjs.Count == 0) return;
-            Transform parent = new GameObject("Kits3D").transform;
-            parent.SetParent(root, false);
-            foreach (int k in kitObjs)
-            {
-                StationObject o = map.File.objects[k];
-                KitView kv = KitView.Create(parent, atlas, Kits3D.KitFor(o.type), o.dir, o.s, OrderObjects + 1);
-                if (kv == null) continue;
-                kv.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
-                kitViews[k] = kv;
-            }
-            Debug.Log("STARFORGE 3D kits: " + kitViews.Count + " machines, " + closetKits.Count + " closets");
-        }
-
-        /// <summary>Twice a second: kits follow their objects (moved, sprite changed, taken apart).</summary>
-        void RefreshKits(float dt)
-        {
-            kitTimer -= dt;
-            if (kitTimer > 0f) return;
-            kitTimer = 0.5f;
-            foreach (KeyValuePair<int, KitView> kv in kitViews)
-            {
-                StationObject o = map.File.objects[kv.Key];
-                bool on = !map.Removed[kv.Key];
-                kv.Value.SetActive(on);
-                if (!on) continue;
-                kv.Value.Set(atlas, o.s, false);
-                kv.Value.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
-            }
-        }
 
         void BuildClosets()
         {
@@ -706,13 +632,6 @@ namespace Starforge
             {
                 if ((m.Cls != "closet" && !IsToggleView(m)) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
                 StationObject o = map.File.objects[m.ObjIndex];
-                if (m.Cls == "closet" && Use3D)
-                {
-                    string kit = Kits3D.KitFor(o.type);
-                    StationSprite ss = atlas.Valid(o.s) ? atlas.Rect(o.s) : null;
-                    KitView kv = kit != null && ss != null && ss.w <= 32 && ss.h <= 64 ? KitView.Create(parent, atlas, kit, o.dir, o.s, OrderObjects + 1) : null;
-                    if (kv != null) { closetKits[m] = kv; kv.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y); continue; }
-                }
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
                 sr.sprite = atlas.GetHD(o.s);
                 if (m.Cls == "closet" || m.Cls == "filing")
@@ -744,14 +663,6 @@ namespace Starforge
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
             if (vehicles != null) vehicles.Refresh();
-            foreach (KeyValuePair<Machine, KitView> kk in closetKits)
-            {
-                Machine m = kk.Key;
-                StationObject o = map.File.objects[m.ObjIndex];
-                kk.Value.Set(atlas, m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s, m.Opened);
-                kk.Value.Place(new Vector2(o.x + o.px / 32f, o.y + o.py / 32f), o.y);
-                kk.Value.SetActive(!map.Removed[m.ObjIndex]);
-            }
             foreach (KeyValuePair<Machine, SpriteRenderer> kv in closetViews)
             {
                 Machine m = kv.Key;
@@ -1129,7 +1040,6 @@ namespace Starforge
         public void Refresh(Camera cam)
         {
             if (sim == null) return;
-            RefreshKits(Time.deltaTime);
             if (walls != null) walls.Tick(Time.deltaTime);
             if (fog != null) fog.Refresh(Time.deltaTime, false);
             for (int i = 0; i < doorViews.Count; i++)
@@ -1147,17 +1057,7 @@ namespace Starforge
                 // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
                 int order = d.Firelock ? (d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2) : doorViews[i].sortingOrder;
                 if (d.Firelock) doorViews[i].sortingOrder = order;
-                KitView dkv;
-                if (doorKits.TryGetValue(i, out dkv))
-                {
-                    // shutters and firelocks rolled all the way up keep BM's slim open frame (they often sit on an airlock)
-                    // fully open: BM's own open sprite (the frame of an airlock, the slim frame of a shutter or firelock)
-                    bool slim = d.Anim >= 0.99f;
-                    dkv.SetActive(!slim);
-                    doorViews[i].enabled = slim && s != null;
-                    if (!slim) { dkv.ShowFrac(d.Anim); dkv.SetOrder(order); }
-                }
-                else doorViews[i].enabled = s != null;
+                doorViews[i].enabled = s != null;
             }
             RefreshContainersAndMechs();
             RefreshSeatOverlays();

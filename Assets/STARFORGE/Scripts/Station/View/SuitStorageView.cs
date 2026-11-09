@@ -10,7 +10,9 @@ namespace Starforge
     /// </summary>
     public class SuitStorageView
     {
+#pragma warning disable 0649   // filled by JsonUtility
         [Serializable] class Unit { public string type, @base; }
+#pragma warning restore 0649
         [Serializable] class FileData { public List<Unit> units = new List<Unit>(); }
 
         class View

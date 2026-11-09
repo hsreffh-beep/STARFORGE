@@ -132,7 +132,6 @@ public static class StarforgeAudit
                 }
             float canBefore = thCan.Gas.Moles;
             Tick(sim, 60f, 0.2f);
-            int vi = sim.Map.Index(thVent.X, thVent.Y);
             GasMix pipe = sim.PipeNet(thVent.PipeA);
             float room = 0f;
             for (int y = th.y + 1; y < th.y + th.h - 1; y++)

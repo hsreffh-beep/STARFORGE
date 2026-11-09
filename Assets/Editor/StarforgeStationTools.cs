@@ -54,10 +54,8 @@ public static class StarforgeStationTools
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
 
-        List<EditorBuildSettingsScene> list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-        list.RemoveAll(s => s.path == ScenePath);
-        list.Insert(0, new EditorBuildSettingsScene(ScenePath, true));
-        EditorBuildSettings.scenes = list.ToArray();
+        // the game is this one scene
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         AssetDatabase.SaveAssets();
         Debug.Log("STARFORGE: Station scene created at " + ScenePath);
     }
@@ -558,7 +556,7 @@ public static class StarforgeStationTools
             card.Access = new AccessSet(new[] { 12 });
             card.Registered = a.Name;
             sim.PickUp(a, card);
-            string ins = sim.InsertId(a, pda, card);
+            sim.InsertId(a, pda, card);
             bool inside = StationSim.CardIn(pda) == card && card.Holder == null && a.Hands[0] != card && a.Hands[1] != card;
             bool access = a.Access.Has(12);   // PDA in hand with the card
             bool owner = sim.PdaOwner(pda).StartsWith(a.Name);
@@ -568,7 +566,7 @@ public static class StarforgeStationTools
             if (StationSim.PdaOf(b) == null) { ItemEntity bp = sim.SpawnItem("/obj/item/modular_computer/pda", b.Position); sim.PickUp(b, bp); }
             sim.SendPdaMessage(a, pda, b, "проверка");
             bool got = sim.Pda(StationSim.PdaOf(b)).Messages.Exists(m => m.Contains("проверка"));
-            string ej = sim.EjectId(a, pda);
+            sim.EjectId(a, pda);
             bool back = StationSim.CardIn(pda) == null && (a.Hands[0] == card || a.Hands[1] == card || a.Backpack.Contains(card));
             // baton
             ItemEntity baton = sim.SpawnItem("/obj/item/melee/baton/loaded", a.Position);
@@ -1326,7 +1324,7 @@ public static class StarforgeStationTools
         ItemEntity wheat = sim.SpawnItem(sim.Content.Item("/obj/item/reagent_containers/food/snacks/grown/wheat"), cmC.Position, true);
         float wheatNut = wheat.Chem != null ? wheat.Chem.Amount("/datum/reagent/consumable/nutriment") : 0f;
         sim.Give(cmC, wheat);
-        string grIn = sim.GrinderInsert(cmC, gr, wheat);
+        sim.GrinderInsert(cmC, gr, wheat);
         ItemEntity glass = sim.SpawnItem(sim.Content.Item("/obj/item/stack/sheet/plasmaglass"), cmC.Position, true);
         glass.Amount = 2;
         sim.Give(cmC, glass);
@@ -1443,7 +1441,7 @@ public static class StarforgeStationTools
                   "the mail bag (40) sweeps the 3 letters off the crate's tile, the dispenser takes them from the bag (" + mmLoad + ") and gives " + mlOther.FirstName + " only theirs (" + mmOtherRes + ")");
             Int2 mmCell = mmM.Cell;
             int mmBefore = mmM.Contents.Count;
-            string mmFold = sim.MailmatFold(mmC, mmM);
+            sim.MailmatFold(mmC, mmM);
             ItemEntity mmDeployer = sim.Items.Find(x => x.Def.type == StationSim.MailmatDeployer);
             bool mmGone = sim.MailmatNear(mlR.Position) == null && mmM.Contents.Count == 0;
             sim.Destroy(mmBag);
@@ -2332,7 +2330,7 @@ public static class StarforgeStationTools
             bsT.Mesmerized = 0f;
 
             // Trespass: two steps through a door, never through a wall.
-            BloodPower bsTres = sim.BuyPower(bsV, "trespass");
+            sim.BuyPower(bsV, "trespass");
             Int2 bsDoor = new Int2(-1, -1), bsFrom = bsDoor, bsTo = bsDoor, bsWall = bsDoor, bsWallFrom = bsDoor;
             for (int x = 2; x < sim.Map.Width - 2 && bsDoor.x < 0; x++)
                 for (int y = 2; y < sim.Map.Height - 2 && bsDoor.x < 0; y++)
@@ -3000,8 +2998,6 @@ public static class StarforgeStationTools
         Check(f.CO2[8] > 0.5f, "the fire spreads to the next tiles along the corridor (CO2 at the far end " + f.CO2[8].ToString("0.0") + ")");
 
         // Vent: into a vacuum room it does nothing (BM vent_pump returns on zero environment pressure).
-        StationSim sim2 = null;
-        try
         {
             // Use the pipeline formulas directly: a pressure pump fills 200 L per cycle toward its target.
             GasMix input = GasMix.Air(4000f, 2000f), output = new GasMix { Volume = 2000f };
@@ -3016,7 +3012,7 @@ public static class StarforgeStationTools
             GasMix.Equalize(va, vb);
             Check(Mathf.Abs(va.Pressure - vb.Pressure) < 0.5f && Mathf.Abs(va.Pressure - 175f) < 1f, "open valve: two pipelines become one (" + va.Pressure.ToString("0") + " = " + vb.Pressure.ToString("0") + " kPa)");
         }
-        finally { sim2 = null; }
+
     }
 
     static void RunSystems(StationSim sim)
@@ -3182,7 +3178,6 @@ public static class StarforgeStationTools
         int dressed = 0, humans = 0;
         foreach (CrewMember c in sim.Crew) if (!c.IsSilicon) { humans++; if (c.Worn.ContainsKey("uniform") && c.Worn.ContainsKey("feet") && c.Worn.ContainsKey("id")) dressed++; }
         Check(dressed == humans, "crew wear uniform, shoes and ID in slots (" + dressed + "/" + humans + ")");
-        CrewMember sec = sim.Crew.Find(c => !c.IsSilicon && c.Job != null && c.Job.id == "officer");
         ItemEntity belt;
         Check(sim.Crew.Exists(c => c.Job != null && c.Job.id == "officer" && c.Worn.TryGetValue("belt", out belt) && belt.Def.kind == "baton"), "officers carry the baton on the belt");
         Sprite[] dressedSprite = CharacterSprites.ForCrew(boxer);
@@ -3351,7 +3346,6 @@ public static class StarforgeStationTools
 
         // Atmos: breach vents a room, sealing lets vents refill it
         Int2 cell = sim.Map.Hallway[sim.Map.Hallway.Count / 2];
-        int ci = sim.Map.Index(cell.x, cell.y);
         Int2 probe = new Int2(cell.x + 1, cell.y);
         int pi = sim.Map.Index(probe.x, probe.y);
         float p0 = sim.Atmos.Pressure(pi);

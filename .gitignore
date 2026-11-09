@@ -31,3 +31,7 @@ __pycache__/
 # OS
 .DS_Store
 Thumbs.db
+
+# Generated reports
+AUDIT.md
+preview*.png

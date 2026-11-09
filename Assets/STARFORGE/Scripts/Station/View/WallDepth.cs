@@ -16,7 +16,6 @@ namespace Starforge
     public class WallDepth
     {
         public const float FaceHeight = 0.45f;
-        readonly StationSim sim;
         readonly StationMap map;
         readonly StationAtlas atlas;
         readonly Transform root;
@@ -29,7 +28,6 @@ namespace Starforge
 
         public WallDepth(StationSim sim, StationAtlas atlas, Transform root)
         {
-            this.sim = sim;
             map = sim.Map;
             this.atlas = atlas;
             this.root = root;

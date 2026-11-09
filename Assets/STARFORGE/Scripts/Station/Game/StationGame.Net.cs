@@ -1,0 +1,1324 @@
+﻿﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+
+namespace Starforge
+{
+    public enum NetRole { None, Host, Client }
+
+    /// <summary>A mouse or wheel event in a client's interface, replayed in the host's copy of that interface.</summary>
+    public class GuiEvt
+    {
+        public EventType Type;
+        public Vector2 Pos, Delta;
+        public int Button, Clicks;
+        public EventModifiers Mods;
+        public float Scale, W, H;
+        public Dictionary<string, string> Strings;
+    }
+
+    /// <summary>Per-player input state of StationGame (drags, throw mode, the running action...), swapped in while the host
+    /// runs a remote player's input.</summary>
+    public class PlayerCtx
+    {
+        public CrewMember DragPerson; public ItemEntity DragItem; public bool DragItemMoved, Dragging, ReplayLeft, CombatMode, ThrowMode, ShiftUsed;
+        public Vector3 DragItemStart, DragStart; public string DragHint; public float WheelAcc, AttackCooldown, DeniedCooldown;
+        public PlayerAction CurrentAction;
+    }
+
+    /// <summary>A player connected to this host: their crew member, their copy of the interface and what was sent to them.</summary>
+    public class RemotePlayer
+    {
+        public NetPeer Peer;
+        public string Name;
+        public CrewMember Crew;
+        public StationUI UI;
+        public readonly PlayerCtx Ctx = new PlayerCtx();
+        public readonly Queue<VirtualInput> Frames = new Queue<VirtualInput>();
+        public VirtualInput Last = new VirtualInput();
+        public readonly Queue<GuiEvt> Gui = new Queue<GuiEvt>();
+        public int Hot;
+        public bool Ready;
+        // what this client already has
+        public readonly Dictionary<int, object[]> CrewLast = new Dictionary<int, object[]>();
+        public readonly Dictionary<int, string> InvLast = new Dictionary<int, string>();
+        public readonly Dictionary<int, byte[]> ItemLast = new Dictionary<int, byte[]>();
+        public byte[] DoorLast;
+        public long[] MachLast;
+        public object[] SimLast;
+        public object[] OpenLast;
+        public int OpenId;
+        public int[] TurfKind, TurfSprite;
+        public long[] ObjLast;
+        public int Objects, Machines;
+        public string AreasLast;
+        public readonly Dictionary<int, object[]> CreatureLast = new Dictionary<int, object[]>();
+        public string UiLast;
+    }
+
+    /// <summary>
+    /// Network play over a LAN or a virtual LAN (Radmin VPN, Hamachi, ZeroTier): one player hosts the shift, the others
+    /// join by the host's IP address. The host runs the whole simulation; each client gets a crew member of its own.
+    ///  • A client sends its input (keys, mouse in world space, interface clicks, chat) and also plays it on its own copy
+    ///    of the station at once, so menus and windows answer immediately.
+    ///  • The host runs the same input as that player (StationGame and a StationUI of its own for them) and sends back
+    ///    snapshots — crew, items, doors, machines, map changes, the air around them — that put the copy right.
+    /// </summary>
+    public partial class StationGame
+    {
+        public const int DefaultPort = 7777;
+        public NetRole NetRole;
+        public string NetStatus = "";
+        public bool NetHostPending, NetJoinPending;
+        public string NetJoinAddress = "127.0.0.1";
+        public int NetPortNumber = DefaultPort;
+        NetListener netListener;
+        NetPeer netServer;
+        readonly List<RemotePlayer> remotes = new List<RemotePlayer>();
+        readonly List<NetPeer> netPending = new List<NetPeer>();
+        CrewMember localPlayerOverride;
+        float snapTimer, slowSnapTimer, airTimer, sendTimer;
+        int clientCrewId;
+        bool clientWelcomed;
+        VirtualInput clientFrame = new VirtualInput();
+        bool clientFrameDirty;
+
+        public IList<RemotePlayer> Remotes { get { return remotes; } }
+
+        static FieldTable crewTable, simTable, machTable, uiTable, creatureTable;
+
+        static void EnsureTables()
+        {
+            if (crewTable != null) return;
+            crewTable = new FieldTable(typeof(CrewMember), BindingFlags.Public | BindingFlags.Instance,
+                new HashSet<string> { "Profile", "Job", "Traits", "Obj", "Order", "Path", "Chem", "Antag", "AntagGoal", "Surgery", "Talk", "Vehicle",
+                                      "ThinkTimer", "StayTimer", "PathIndex", "TalkStep", "TalkTimer", "RadioCooldown", "MischiefCooldown", "Travelling" }, null);
+            simTable = new FieldTable(typeof(StationSim), BindingFlags.Public | BindingFlags.Instance,
+                new HashSet<string> { "Player", "GodMode", "NoClip", "MirrorMode", "CrewAiDisabled", "Seed", "LogEvents", "PendingShake", "ArmedPower" }, null);
+            machTable = new FieldTable(typeof(Machine), BindingFlags.Public | BindingFlags.Instance, new HashSet<string> { "Id", "Cls", "Type", "X", "Y", "ObjIndex", "Info" }, null);
+            creatureTable = new FieldTable(typeof(Creature), BindingFlags.Public | BindingFlags.Instance, new HashSet<string> { "Id", "Kind", "PreyAnimal" }, null);
+            uiTable = new FieldTable(typeof(StationUI), BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance, null,
+                f => f.FieldType == typeof(string) && f.DeclaringType == typeof(StationUI) && !f.Name.StartsWith("<") && f.Name != "toast" && f.Name != "tip" && f.Name != "chatInput");
+        }
+
+        // ------------------------------------------------------------ starting and stopping
+
+        /// <summary>After the job is picked: host (the shift starts and the port opens) or join (connect to the host).</summary>
+        bool NetBeforeShift()
+        {
+            if (NetJoinPending)
+            {
+                NetJoinPending = false;
+                NetStartClient(NetJoinAddress, NetPortNumber);
+                return true;
+            }
+            return false;
+        }
+
+        void NetAfterShift()
+        {
+            if (!NetHostPending) return;
+            NetHostPending = false;
+            try
+            {
+                EnsureTables();
+                netListener = new NetListener(NetPortNumber, Array.IndexOf(Environment.GetCommandLineArgs(), "-sfnetlocal") >= 0);
+                NetRole = NetRole.Host;
+                Sim.Radio.Received += NetOnChat;
+                Sim.SoundAt += NetOnSound;
+                Sim.EffectAdded += NetOnEffect;
+                List<string> ips = NetListener.LocalAddresses();
+                NetStatus = "Сервер открыт на порту " + NetPortNumber + ". Адрес для друзей: " + (ips.Count > 0 ? string.Join(", ", ips.ToArray()) : "этот компьютер");
+                Sim.Notice(NetStatus);
+                Debug.Log("STARFORGE NET host on " + NetPortNumber + " " + NetStatus);
+            }
+            catch (Exception e)
+            {
+                NetStatus = "Не удалось открыть порт " + NetPortNumber + ": " + e.Message;
+                Sim.Notice(NetStatus);
+                Debug.LogWarning("STARFORGE NET " + NetStatus);
+            }
+        }
+
+        public void NetShutdown()
+        {
+            if (NetRole == NetRole.Client && netServer != null) { MemoryStream ms; BinaryWriter w = NetIO.Begin(NetMsg.Bye, out ms); netServer.Send(NetIO.End(w, ms)); netServer.Close(); }
+            foreach (RemotePlayer rp in remotes) { rp.Peer.Close(); if (rp.UI != null) Destroy(rp.UI); }
+            remotes.Clear();
+            foreach (NetPeer p in netPending) p.Close();
+            netPending.Clear();
+            if (netListener != null) netListener.Stop();
+            netListener = null;
+            netServer = null;
+            NetRole = NetRole.None;
+            clientWelcomed = false;
+            localPlayerOverride = null;
+            GIn.V = null;
+        }
+
+        void OnApplicationQuit() { NetShutdown(); }
+
+        public void NetStartClient(string address, int port)
+        {
+            EnsureTables();
+            try
+            {
+                NetStatus = "Подключение к " + address + ":" + port + "…";
+                netServer = NetPeer.Connect(address, port, 4000);
+                NetRole = NetRole.Client;
+                clientWelcomed = false;
+                MemoryStream ms;
+                BinaryWriter w = NetIO.Begin(NetMsg.Hello, out ms);
+                w.Write(NetMsg.Version);
+                w.Write(JsonUtility.ToJson(Profile));
+                JobDef job = SelectedJob ?? Catalog.Job(Profile.jobId) ?? Catalog.Job("assistant");
+                w.Write(job != null ? job.id : "assistant");
+                netServer.Send(NetIO.End(w, ms));
+                Phase = GamePhase.Loading;
+                Debug.Log("STARFORGE NET connected to " + address + ":" + port);
+            }
+            catch (Exception e)
+            {
+                NetStatus = "Не удалось подключиться: " + e.Message;
+                LoadError = NetStatus;
+                NetRole = NetRole.None;
+                Phase = GamePhase.MainMenu;
+                Debug.LogWarning("STARFORGE NET " + NetStatus);
+            }
+        }
+
+        /// <summary>Every frame, before anything else: messages in, connections up or down.</summary>
+        void NetPoll()
+        {
+            if (NetRole == NetRole.Host) NetHostReceive();
+            else if (NetRole == NetRole.Client) NetClientReceive();
+        }
+
+        // ------------------------------------------------------------ host: players
+
+        void NetHostReceive()
+        {
+            NetPeer np;
+            while (netListener != null && (np = netListener.Poll()) != null) netPending.Add(np);
+            for (int i = netPending.Count - 1; i >= 0; i--)
+            {
+                NetPeer p = netPending[i];
+                byte[] b;
+                if (!p.Alive) { netPending.RemoveAt(i); continue; }
+                if (!p.TryReceive(out b)) continue;
+                netPending.RemoveAt(i);
+                try { NetAccept(p, b); }
+                catch (Exception e) { Debug.LogException(e); p.Close(); }
+            }
+            for (int i = remotes.Count - 1; i >= 0; i--)
+            {
+                RemotePlayer rp = remotes[i];
+                byte[] b;
+                int guard = 0;
+                while (rp.Peer.TryReceive(out b) && guard++ < 400)
+                {
+                    try { NetHostMessage(rp, b); }
+                    catch (Exception e) { Debug.LogException(e); }
+                }
+                if (!rp.Peer.Alive) NetDrop(rp, rp.Peer.Error ?? "отключился");
+            }
+        }
+
+        void NetAccept(NetPeer p, byte[] hello)
+        {
+            BinaryReader r = new BinaryReader(new MemoryStream(hello));
+            if (r.ReadByte() != NetMsg.Hello) { p.Close(); return; }
+            int ver = r.ReadInt32();
+            if (ver != NetMsg.Version || Sim == null || Phase != GamePhase.Playing)
+            {
+                MemoryStream ms0;
+                BinaryWriter w0 = NetIO.Begin(NetMsg.Refuse, out ms0);
+                w0.Write(ver != NetMsg.Version ? "другая версия игры у хоста" : "смена ещё не началась");
+                p.Send(NetIO.End(w0, ms0));
+                p.Close();
+                return;
+            }
+            CharacterProfile prof = JsonUtility.FromJson<CharacterProfile>(r.ReadString());
+            string jobId = r.ReadString();
+            JobDef job = Catalog.Job(jobId) ?? Catalog.Job("assistant");
+            CrewMember c = Sim.AddMember(prof, job, false);
+            c.IsPlayer = true;
+            RemotePlayer rp = new RemotePlayer { Peer = p, Name = prof.name, Crew = c };
+            rp.UI = gameObject.AddComponent<StationUI>();
+            rp.UI.enabled = false;
+            rp.UI.Setup(this);
+            RemotePlayer captured = rp;
+            rp.UI.ToastSink = t => NetSendToast(captured, t);
+            rp.TurfKind = (int[])file.turfKind.Clone();
+            rp.TurfSprite = (int[])file.turfSprite.Clone();
+            rp.Objects = file.objects.Length;
+            rp.Machines = file.machines.Length;
+            rp.ObjLast = new long[file.objects.Length];
+            for (int k = 0; k < file.objects.Length; k++) rp.ObjLast[k] = ObjKey(file.objects[k], false);
+            remotes.Add(rp);
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Welcome, out ms);
+            w.Write(Sim.Seed);
+            w.Write(c.Id);
+            w.Write(Sim.StationName ?? "");
+            p.Send(NetIO.End(w, ms));
+            Sim.Announce(c.Name + ", " + c.JobName.ToLower() + ", прибыл(а) на станцию (" + p.Address + ").");
+            Debug.Log("STARFORGE NET player joined: " + c.Name + " from " + p.Address);
+        }
+
+        void NetDrop(RemotePlayer rp, string why)
+        {
+            remotes.Remove(rp);
+            rp.Peer.Close();
+            if (rp.UI != null) Destroy(rp.UI);
+            if (rp.Crew != null && Sim != null)
+            {
+                rp.Crew.IsPlayer = false;   // the crew member stays on as a bot, like a ghosted player's body in BM… but walking
+                Sim.Announce(rp.Crew.Name + " покидает смену (" + why + ").");
+            }
+            Debug.Log("STARFORGE NET player left: " + rp.Name + " " + why);
+        }
+
+        void NetHostMessage(RemotePlayer rp, byte[] b)
+        {
+            BinaryReader r = new BinaryReader(new MemoryStream(b));
+            byte kind = r.ReadByte();
+            switch (kind)
+            {
+                case NetMsg.Input:
+                    {
+                        VirtualInput v = ReadInput(r);
+                        rp.Frames.Enqueue(v);
+                        rp.Last = v;
+                        break;
+                    }
+                case NetMsg.Gui:
+                    {
+                        GuiEvt e = new GuiEvt();
+                        e.Type = (EventType)r.ReadInt32();
+                        e.Pos = NetIO.ReadVec(r);
+                        e.Delta = NetIO.ReadVec(r);
+                        e.Button = r.ReadInt32();
+                        e.Clicks = r.ReadInt32();
+                        e.Mods = (EventModifiers)r.ReadInt32();
+                        e.Scale = r.ReadSingle(); e.W = r.ReadSingle(); e.H = r.ReadSingle();
+                        int n = r.ReadInt32();
+                        e.Strings = new Dictionary<string, string>();
+                        for (int i = 0; i < n; i++) e.Strings[r.ReadString()] = NetIO.ReadStr(r);
+                        if (rp.Gui.Count < 64) rp.Gui.Enqueue(e);
+                        break;
+                    }
+                case NetMsg.Chat:
+                    {
+                        string text = r.ReadString();
+                        BeginRemote(rp);
+                        try { Sim.PlayerSpeaks(text); }
+                        finally { EndRemote(rp); }
+                        break;
+                    }
+                case NetMsg.Bye: NetDrop(rp, "вышел"); break;
+            }
+        }
+
+        static VirtualInput ReadInput(BinaryReader r)
+        {
+            VirtualInput v = new VirtualInput();
+            int n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Held.Add(r.ReadInt32());
+            n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Down.Add(r.ReadInt32());
+            n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Up.Add(r.ReadInt32());
+            n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Actions.Add(r.ReadString());
+            n = r.ReadInt32(); for (int i = 0; i < n; i++) v.HeldActions.Add(r.ReadString());
+            for (int i = 0; i < 3; i++) { v.Mouse[i] = r.ReadBoolean(); v.MouseDown[i] = r.ReadBoolean(); }
+            v.World = NetIO.ReadVec(r);
+            v.Screen = NetIO.ReadVec(r);
+            v.OverUI = r.ReadBoolean();
+            v.Mods = r.ReadInt32();
+            v.Move = NetIO.ReadVec(r);
+            return v;
+        }
+
+        static void WriteInput(BinaryWriter w, VirtualInput v)
+        {
+            w.Write(v.Held.Count); foreach (int k in v.Held) w.Write(k);
+            w.Write(v.Down.Count); foreach (int k in v.Down) w.Write(k);
+            w.Write(v.Up.Count); foreach (int k in v.Up) w.Write(k);
+            w.Write(v.Actions.Count); foreach (string a in v.Actions) w.Write(a);
+            w.Write(v.HeldActions.Count); foreach (string a in v.HeldActions) w.Write(a);
+            for (int i = 0; i < 3; i++) { w.Write(v.Mouse[i]); w.Write(v.MouseDown[i]); }
+            NetIO.WriteVec(w, v.World);
+            NetIO.WriteVec(w, v.Screen);
+            w.Write(v.OverUI);
+            w.Write(v.Mods);
+            NetIO.WriteVec(w, v.Move);
+        }
+
+        // ------------------------------------------------------------ host: running a remote player's input
+
+        readonly PlayerCtx hostCtx = new PlayerCtx();
+        CrewMember savedPlayer;
+        StationUI savedUI;
+        int remoteDepth;
+
+        void SaveCtx(PlayerCtx c)
+        {
+            c.DragPerson = DragPerson; c.DragItem = DragItem; c.DragItemMoved = DragItemMoved; c.Dragging = Dragging; c.ReplayLeft = replayLeft;
+            c.CombatMode = CombatMode; c.ThrowMode = ThrowMode; c.ShiftUsed = shiftUsed; c.DragItemStart = dragItemStart; c.DragStart = dragStart;
+            c.DragHint = DragHint; c.WheelAcc = wheelAcc; c.AttackCooldown = attackCooldown; c.DeniedCooldown = deniedCooldown; c.CurrentAction = CurrentAction;
+        }
+
+        void LoadCtx(PlayerCtx c)
+        {
+            DragPerson = c.DragPerson; DragItem = c.DragItem; DragItemMoved = c.DragItemMoved; Dragging = c.Dragging; replayLeft = c.ReplayLeft;
+            CombatMode = c.CombatMode; ThrowMode = c.ThrowMode; shiftUsed = c.ShiftUsed; dragItemStart = c.DragItemStart; dragStart = c.DragStart;
+            DragHint = c.DragHint; wheelAcc = c.WheelAcc; attackCooldown = c.AttackCooldown; deniedCooldown = c.DeniedCooldown; CurrentAction = c.CurrentAction;
+        }
+
+        /// <summary>From here until <see cref="EndRemote"/> the game acts for that player: their crew member is Sim.Player,
+        /// their interface is UI, the input is theirs and the interface sounds are silent here.</summary>
+        void BeginRemote(RemotePlayer rp)
+        {
+            if (remoteDepth++ > 0) return;
+            SaveCtx(hostCtx);
+            LoadCtx(rp.Ctx);
+            localPlayerOverride = Sim.Player;
+            savedPlayer = Sim.Player;
+            savedUI = UI;
+            Sim.Player = rp.Crew;
+            UI = rp.UI;
+            SoundFx.Suppress = true;
+            GIn.V = rp.Last;
+        }
+
+        void EndRemote(RemotePlayer rp)
+        {
+            if (--remoteDepth > 0) return;
+            SaveCtx(rp.Ctx);
+            LoadCtx(hostCtx);
+            Sim.Player = savedPlayer;
+            UI = savedUI;
+            localPlayerOverride = null;
+            SoundFx.Suppress = false;
+            GIn.V = null;
+        }
+
+        /// <summary>Each host frame: every remote player walks by their keys and their clicks and key presses run.</summary>
+        void NetHostFrame(float dt)
+        {
+            foreach (RemotePlayer rp in remotes.ToArray())
+            {
+                if (rp.Crew == null) continue;
+                int frames = Mathf.Clamp(rp.Frames.Count, 1, 6);
+                for (int f = 0; f < frames; f++)
+                {
+                    VirtualInput v = rp.Frames.Count > 0 ? rp.Frames.Dequeue() : null;
+                    BeginRemote(rp);
+                    try
+                    {
+                        if (v != null) GIn.V = v;
+                        else { GIn.V = rp.Last; rp.Last.ClearEdges(); }
+                        if (f == 0)
+                        {
+                            Vector2 move = rp.Crew.Dead ? Vector2.zero : ReadMoveInput();
+                            if (rp.Crew.InMachine != null && move != Vector2.zero) { Sim.Resist(rp.Crew); move = Vector2.zero; }
+                            Sim.MoveCrew(rp.Crew, move, dt, msg => UI.Toast(msg));
+                        }
+                        if (v != null && !rp.Crew.Dead)
+                        {
+                            HandleModifierKeys();
+                            HandleKeys();
+                            if (DragItem != null) HandleItemDrag();
+                            else if (!v.OverUI) HandleMouse();
+                            // a press that turned out to be a plain click (no drag) is replayed at once, where it was made
+                            if (replayLeft && !v.OverUI) { v.ClearEdges(); HandleMouse(); }
+                        }
+                        if (f == 0) TickAction(dt);
+                    }
+                    catch (Exception e) { Debug.LogException(e); }
+                    finally { EndRemote(rp); }
+                }
+            }
+        }
+
+        /// <summary>Host interface pass: one queued interface event of each remote player runs in their copy of the HUD.
+        /// Called first thing in OnGUI, so control ids line up between a press and its release.</summary>
+        public void NetReplayGui()
+        {
+            if (NetRole != NetRole.Host || Phase != GamePhase.Playing) return;
+            foreach (RemotePlayer rp in remotes.ToArray())
+            {
+                if (rp.Gui.Count == 0 || rp.Crew == null) continue;
+                GuiEvt e = rp.Gui.Dequeue();
+                int hot = GUIUtility.hotControl, kb = GUIUtility.keyboardControl;
+                BeginRemote(rp);
+                try
+                {
+                    GIn.V = rp.Last;
+                    GUIUtility.hotControl = rp.Hot;
+                    if (e.Strings != null) foreach (FieldTable.F f in uiTable.Fields) { string s; if (e.Strings.TryGetValue(f.Info.Name, out s)) f.Info.SetValue(rp.UI, s); }
+                    rp.UI.RemoteEvent(e);
+                    rp.Hot = GUIUtility.hotControl;
+                }
+                catch (Exception x) { Debug.LogException(x); }
+                finally
+                {
+                    EndRemote(rp);
+                    GUIUtility.hotControl = hot;
+                    GUIUtility.keyboardControl = kb;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------ host: what goes out
+
+        void NetSendToast(RemotePlayer rp, string text)
+        {
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Toast, out ms);
+            w.Write(text);
+            rp.Peer.Send(NetIO.End(w, ms));
+        }
+
+        void NetOnChat(ChatMessage m)
+        {
+            byte[] msg = null;
+            foreach (RemotePlayer rp in remotes)
+            {
+                if (m.ForCrew != 0 && (rp.Crew == null || m.ForCrew != rp.Crew.Id)) continue;
+                if (msg == null)
+                {
+                    MemoryStream ms;
+                    BinaryWriter w = NetIO.Begin(NetMsg.ChatOut, out ms);
+                    NetIO.WriteStr(w, m.Time); NetIO.WriteStr(w, m.Channel); NetIO.WriteColor(w, m.Color); NetIO.WriteStr(w, m.Speaker); NetIO.WriteStr(w, m.Job);
+                    NetIO.WriteStr(w, m.Text); w.Write(m.Local); w.Write(m.System); NetIO.WriteStr(w, m.Verb); NetIO.WriteStr(w, m.Language); w.Write(m.ForCrew);
+                    msg = NetIO.End(w, ms);
+                }
+                rp.Peer.Send(msg);
+            }
+        }
+
+        void NetOnSound(string id, Vector2 pos)
+        {
+            foreach (RemotePlayer rp in remotes)
+            {
+                if (rp.Crew == null || (rp.Crew.Position - pos).sqrMagnitude > 24f * 24f) continue;
+                MemoryStream ms;
+                BinaryWriter w = NetIO.Begin(NetMsg.Sound, out ms);
+                w.Write(id); NetIO.WriteVec(w, pos);
+                rp.Peer.Send(NetIO.End(w, ms));
+            }
+        }
+
+        void NetOnEffect(VisualEffect fx)
+        {
+            foreach (RemotePlayer rp in remotes)
+            {
+                if (rp.Crew == null || (rp.Crew.Position - fx.From).sqrMagnitude > 30f * 30f) continue;
+                MemoryStream ms;
+                BinaryWriter w = NetIO.Begin(NetMsg.Effect, out ms);
+                NetIO.WriteStr(w, fx.Kind); NetIO.WriteVec(w, fx.From); NetIO.WriteVec(w, fx.To); NetIO.WriteColor(w, fx.Color); w.Write(fx.Life); NetIO.WriteStr(w, fx.Land);
+                rp.Peer.Send(NetIO.End(w, ms));
+            }
+        }
+
+        void NetHostSnapshots(float dt)
+        {
+            snapTimer -= dt; slowSnapTimer -= dt; airTimer -= dt;
+            bool snap = snapTimer <= 0f, slow = slowSnapTimer <= 0f, air = airTimer <= 0f;
+            if (snap) snapTimer = 0.1f;
+            if (slow) slowSnapTimer = 0.5f;
+            if (air) airTimer = 0.5f;
+            if (!snap && !slow && !air) return;
+            foreach (RemotePlayer rp in remotes)
+            {
+                if (rp.Peer.Pending > 30) continue;   // a slow link: let it catch up
+                try
+                {
+                    if (slow || !rp.Ready) NetSendMap(rp);
+                    if (snap || !rp.Ready) NetSendSnap(rp, slow || !rp.Ready);
+                    if (air || !rp.Ready) NetSendAir(rp);
+                    rp.Ready = true;
+                }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+        }
+
+        // ------------------------------------------------------------ snapshot
+
+        static string SlotOf(CrewMember c, ItemEntity e)
+        {
+            if (c.Hands[0] == e) return "h0";
+            if (c.Hands[1] == e) return "h1";
+            foreach (KeyValuePair<string, ItemEntity> kv in c.Worn) if (kv.Value == e) return "w:" + kv.Key;
+            if (c.Backpack.Contains(e)) return "bp";
+            if (c.MechCargo.Contains(e)) return "mc";
+            return "";
+        }
+
+        static string InvKey(CrewMember c)
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            sb.Append(c.Hands[0] != null ? c.Hands[0].Id : 0).Append(',').Append(c.Hands[1] != null ? c.Hands[1].Id : 0).Append('|');
+            foreach (KeyValuePair<string, ItemEntity> kv in c.Worn) if (kv.Value != null) sb.Append(kv.Key).Append('=').Append(kv.Value.Id).Append(';');
+            sb.Append('|');
+            foreach (ItemEntity e in c.Backpack) sb.Append(e.Id).Append(',');
+            sb.Append('|');
+            foreach (ItemEntity e in c.MechCargo) sb.Append(e.Id).Append(',');
+            return sb.ToString();
+        }
+
+        /// <summary>One item as the client needs it to draw and handle it.</summary>
+        byte[] ItemRecord(ItemEntity e, MemoryStream buf)
+        {
+            buf.SetLength(0);
+            BinaryWriter w = new BinaryWriter(buf);
+            w.Write(e.Def.type);
+            bool floor = e.Holder == null && e.Container == null && e.InItem == null && !InsideSomething(e);
+            w.Write(floor);
+            if (floor) NetIO.WriteVec(w, e.Pos);
+            w.Write(e.Holder != null ? e.Holder.Id : 0);
+            w.Write(e.Container != null ? e.Container.Id : 0);
+            w.Write(e.InItem != null ? e.InItem.Id : 0);
+            w.Write(e.Amount); w.Write(e.On); w.Write(e.Mode); w.Write(e.Rounds); w.Write(e.HasMag); w.Write(e.Charge);
+            w.Write(e.Rolled); w.Write(e.Bloody); w.Write(e.Papers); w.Write(e.Uses); w.Write(e.SigFreq); w.Write(e.SigCode); w.Write(e.MiningPoints);
+            NetIO.WriteStr(w, e.Label); NetIO.WriteStr(w, e.Text); NetIO.WriteStr(w, e.Registered); NetIO.WriteStr(w, e.Assignment);
+            w.Write(e.Stamps != null ? e.Stamps.Count : 0); if (e.Stamps != null) foreach (string s in e.Stamps) w.Write(s);
+            int[] acc = e.Access != null ? e.Access.Ids() : null;
+            w.Write(acc != null ? acc.Length : -1); if (acc != null) foreach (int a in acc) w.Write(a);
+            w.Write(e.Chem != null ? e.Chem.List.Count : -1);
+            if (e.Chem != null) { w.Write(e.Chem.Volume); w.Write(e.Chem.Temperature); foreach (ReagentAmount ra in e.Chem.List) { w.Write(ra.id ?? ""); w.Write(ra.amount); } }
+            w.Flush();
+            return buf.ToArray();
+        }
+
+        bool InsideSomething(ItemEntity e)
+        {
+            // carried in a mech's clamp, or in a crate/closet handled by Container: everything else on the floor is in the cell index
+            return Sim.ItemsAt(Cell(e.Pos)) == null || !Sim.ItemsAt(Cell(e.Pos)).Contains(e);
+        }
+
+        static Int2 Cell(Vector2 p) { return new Int2(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y)); }
+
+        static long ObjKey(StationObject o, bool removed)
+        {
+            unchecked
+            {
+                long h = o.s;
+                h = h * 31 + o.x; h = h * 31 + o.y; h = h * 31 + (o.dense ? 1 : 0); h = h * 31 + (removed ? 1 : 0);
+                h = h * 31 + Mathf.RoundToInt(o.px * 4f); h = h * 31 + Mathf.RoundToInt(o.py * 4f); h = h * 31 + o.dir;
+                return h;
+            }
+        }
+
+        void NetSendSnap(RemotePlayer rp, bool slow)
+        {
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Snap, out ms);
+            w.Write(Sim.Elapsed);
+            w.Write(Sim.Clock);
+            // crew
+            w.Write(Sim.Crew.Count);
+            foreach (CrewMember c in Sim.Crew)
+            {
+                w.Write(c.Id);
+                object[] last;
+                bool known = rp.CrewLast.TryGetValue(c.Id, out last);
+                w.Write(!known);
+                if (!known)
+                {
+                    w.Write(JsonUtility.ToJson(c.Profile));
+                    w.Write(c.Job != null ? c.Job.id : "");
+                }
+                crewTable.WriteDelta(w, c, ref last);
+                rp.CrewLast[c.Id] = last;
+            }
+            // items
+            MemoryStream buf = new MemoryStream();
+            List<KeyValuePair<int, byte[]>> changed = new List<KeyValuePair<int, byte[]>>();
+            HashSet<int> alive = new HashSet<int>();
+            foreach (ItemEntity e in Sim.Items)
+            {
+                alive.Add(e.Id);
+                byte[] rec = ItemRecord(e, buf);
+                byte[] prev;
+                if (rp.ItemLast.TryGetValue(e.Id, out prev) && SameBytes(prev, rec)) continue;
+                rp.ItemLast[e.Id] = rec;
+                changed.Add(new KeyValuePair<int, byte[]>(e.Id, rec));
+            }
+            List<int> gone = new List<int>();
+            foreach (int id in rp.ItemLast.Keys) if (!alive.Contains(id)) gone.Add(id);
+            foreach (int id in gone) rp.ItemLast.Remove(id);
+            w.Write(changed.Count);
+            foreach (KeyValuePair<int, byte[]> kv in changed) { w.Write(kv.Key); w.Write(kv.Value.Length); w.Write(kv.Value); }
+            w.Write(gone.Count);
+            foreach (int id in gone) w.Write(id);
+            // inventories (after the items, so the client has them)
+            List<CrewMember> inv = new List<CrewMember>();
+            foreach (CrewMember c in Sim.Crew) { string k = InvKey(c), was; if (!rp.InvLast.TryGetValue(c.Id, out was) || was != k) { rp.InvLast[c.Id] = k; inv.Add(c); } }
+            w.Write(inv.Count);
+            foreach (CrewMember c in inv)
+            {
+                w.Write(c.Id);
+                w.Write(c.Hands[0] != null ? c.Hands[0].Id : 0); w.Write(c.Hands[1] != null ? c.Hands[1].Id : 0);
+                int wn = 0; foreach (ItemEntity e in c.Worn.Values) if (e != null) wn++;
+                w.Write(wn);
+                foreach (KeyValuePair<string, ItemEntity> kv in c.Worn) if (kv.Value != null) { w.Write(kv.Key); w.Write(kv.Value.Id); }
+                w.Write(c.Backpack.Count); foreach (ItemEntity e in c.Backpack) w.Write(e.Id);
+                w.Write(c.MechCargo.Count); foreach (ItemEntity e in c.MechCargo) w.Write(e.Id);
+            }
+            // doors
+            DoorState[] doors = Sim.Map.Doors;
+            if (rp.DoorLast == null || rp.DoorLast.Length != doors.Length) { rp.DoorLast = new byte[doors.Length]; for (int i = 0; i < doors.Length; i++) rp.DoorLast[i] = 255; }
+            List<int> dch = new List<int>();
+            for (int i = 0; i < doors.Length; i++)
+            {
+                DoorState d = doors[i];
+                byte f = (byte)((d.Open ? 1 : 0) | (d.Bolted ? 2 : 0) | (d.Welded ? 4 : 0) | (d.Unpowered ? 8 : 0) | (d.Forced ? 16 : 0) | (d.EmergencyAccess ? 32 : 0) | (d.DeniedFlash > 0f ? 64 : 0));
+                if (rp.DoorLast[i] != f) { rp.DoorLast[i] = f; dch.Add(i); }
+            }
+            w.Write(dch.Count);
+            foreach (int i in dch) { w.Write(i); w.Write(rp.DoorLast[i]); }
+            // machines (twice a second): the visible state; the window a player has open, in full
+            w.Write(slow);
+            if (slow)
+            {
+                List<Machine> ms2 = Sim.Machines;
+                if (rp.MachLast == null || rp.MachLast.Length < ms2.Count) { long[] n = new long[ms2.Count]; if (rp.MachLast != null) Array.Copy(rp.MachLast, n, rp.MachLast.Length); for (int i = rp.MachLast != null ? rp.MachLast.Length : 0; i < n.Length; i++) n[i] = long.MinValue; rp.MachLast = n; }
+                List<int> mch = new List<int>();
+                for (int i = 0; i < ms2.Count; i++) { long k = MachKey(ms2[i]); if (rp.MachLast[i] != k) { rp.MachLast[i] = k; mch.Add(i); } }
+                w.Write(mch.Count);
+                foreach (int i in mch)
+                {
+                    Machine m = ms2[i];
+                    w.Write(m.Id);
+                    w.Write(m.On); w.Write(m.Opened); w.Write(m.Broken); w.Write(m.Locked); w.Write(m.Active); w.Write(m.Charge); w.Write(m.Target);
+                    w.Write(m.AlarmMode); w.Write(m.Danger); w.Write(m.Occupant != null ? m.Occupant.Id : 0); w.Write(m.Timer);
+                }
+                Machine open = rp.UI != null ? rp.UI.OpenMachineNow : null;
+                int openId = open != null ? open.Id : 0;
+                if (openId != rp.OpenId) { rp.OpenId = openId; rp.OpenLast = null; }
+                w.Write(openId);
+                if (open != null) machTable.WriteDelta(w, open, ref rp.OpenLast);
+                simTable.WriteDelta(w, Sim, ref rp.SimLast);
+                // areas: power, light, environment, fire and air alarms; broken lights
+                string areas = AreaString();
+                bool aCh = areas != rp.AreasLast;
+                w.Write(aCh);
+                if (aCh) { rp.AreasLast = areas; w.Write(areas); }
+                // animals and slimes, rideable vehicles, anomalies
+                w.Write(Sim.Creatures.Count);
+                HashSet<int> liveC = new HashSet<int>();
+                foreach (Creature cr in Sim.Creatures)
+                {
+                    liveC.Add(cr.Id);
+                    object[] last;
+                    rp.CreatureLast.TryGetValue(cr.Id, out last);
+                    w.Write(cr.Id); w.Write(cr.Kind ?? "");
+                    creatureTable.WriteDelta(w, cr, ref last);
+                    rp.CreatureLast[cr.Id] = last;
+                }
+                List<int> goneC = new List<int>();
+                foreach (int id in rp.CreatureLast.Keys) if (!liveC.Contains(id)) goneC.Add(id);
+                foreach (int id in goneC) rp.CreatureLast.Remove(id);
+                w.Write(Sim.VehicleList.Count);
+                foreach (Vehicle v in Sim.VehicleList) { NetIO.WriteVec(w, v.Pos); w.Write(v.Dir); w.Write(v.Rider != null ? v.Rider.Id : 0); w.Write(v.Charge); }
+                w.Write(Sim.Anomalies.Count);
+                foreach (Anomaly an in Sim.Anomalies) { w.Write(an.Kind); w.Write(an.Cell.x); w.Write(an.Cell.y); w.Write(an.Freq); w.Write(an.Code); w.Write(an.Announced); NetIO.WriteStr(w, an.AreaName); w.Write(an.DeathTime); }
+            }
+            rp.Peer.Send(NetIO.End(w, ms));
+        }
+
+        string AreaString()
+        {
+            System.Text.StringBuilder sb = new System.Text.StringBuilder();
+            int n = Sim.Map.File.areas.Length;
+            for (int a = 0; a < n; a++)
+            {
+                int f = (Sim.AreaPowered(a) ? 1 : 0) | (Sim.LightPowered(a) ? 2 : 0) | (Sim.EnvPowered(a) ? 4 : 0)
+                      | (Sim.AreaFire != null && a < Sim.AreaFire.Length && Sim.AreaFire[a] ? 8 : 0) | (Sim.AreaInAlarm(a) ? 16 : 0);
+                sb.Append((char)('A' + f));
+            }
+            sb.Append('|');
+            foreach (LightSource l in Sim.Lights) sb.Append(l.Broken ? '1' : '0');
+            return sb.ToString();
+        }
+
+        static long MachKey(Machine m)
+        {
+            unchecked
+            {
+                long h = (m.On ? 1 : 0) | (m.Opened ? 2 : 0) | (m.Broken ? 4 : 0) | (m.Locked ? 8 : 0) | (m.Active > 0f ? 16 : 0);
+                h = h * 31 + Mathf.RoundToInt(m.Charge); h = h * 31 + Mathf.RoundToInt(m.Target); h = h * 31 + m.AlarmMode; h = h * 31 + m.Danger;
+                h = h * 31 + (m.Occupant != null ? m.Occupant.Id : 0); h = h * 31 + Mathf.RoundToInt(m.Timer * 2f);
+                return h;
+            }
+        }
+
+        static bool SameBytes(byte[] a, byte[] b)
+        {
+            if (a.Length != b.Length) return false;
+            for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+            return true;
+        }
+
+        /// <summary>Changes to the map since the client's copy: turfs, objects (new, moved, removed), new machines.</summary>
+        void NetSendMap(RemotePlayer rp)
+        {
+            StationFile f = Sim.Map.File;
+            List<int> turfs = new List<int>();
+            for (int i = 0; i < f.turfKind.Length; i++)
+                if (f.turfKind[i] != rp.TurfKind[i] || f.turfSprite[i] != rp.TurfSprite[i]) { rp.TurfKind[i] = f.turfKind[i]; rp.TurfSprite[i] = f.turfSprite[i]; turfs.Add(i); }
+            List<int> newObjs = new List<int>();
+            for (int k = rp.Objects; k < f.objects.Length; k++) newObjs.Add(k);
+            if (rp.ObjLast.Length < f.objects.Length) { long[] n = new long[f.objects.Length]; Array.Copy(rp.ObjLast, n, rp.ObjLast.Length); for (int k = rp.ObjLast.Length; k < n.Length; k++) n[k] = long.MinValue; rp.ObjLast = n; }
+            List<int> objCh = new List<int>();
+            for (int k = 0; k < f.objects.Length; k++)
+            {
+                if (k >= rp.Objects) { rp.ObjLast[k] = ObjKey(f.objects[k], Sim.Map.Removed[k]); continue; }
+                long key = ObjKey(f.objects[k], Sim.Map.Removed[k]);
+                if (key != rp.ObjLast[k]) { rp.ObjLast[k] = key; objCh.Add(k); }
+            }
+            List<Machine> newMach = new List<Machine>();
+            for (int i = rp.Machines; i < Sim.Machines.Count; i++) newMach.Add(Sim.Machines[i]);
+            if (turfs.Count == 0 && newObjs.Count == 0 && objCh.Count == 0 && newMach.Count == 0 && rp.Ready) return;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Map, out ms);
+            w.Write(turfs.Count);
+            foreach (int i in turfs) { w.Write(i); w.Write(f.turfKind[i]); w.Write(f.turfSprite[i]); }
+            w.Write(newObjs.Count);
+            foreach (int k in newObjs) { w.Write(JsonUtility.ToJson(f.objects[k])); w.Write(Sim.Map.Removed[k]); }
+            rp.Objects = f.objects.Length;
+            w.Write(objCh.Count);
+            foreach (int k in objCh)
+            {
+                StationObject o = f.objects[k];
+                w.Write(k); w.Write(o.x); w.Write(o.y); w.Write(o.s); w.Write(o.px); w.Write(o.py); w.Write(o.dense); w.Write(o.dir); w.Write(Sim.Map.Removed[k]);
+            }
+            w.Write(newMach.Count);
+            foreach (Machine m in newMach) { w.Write(m.Id); w.Write(JsonUtility.ToJson(m.Info)); }
+            rp.Machines = Sim.Machines.Count;
+            rp.Peer.Send(NetIO.End(w, ms));
+        }
+
+        /// <summary>The air around the player: gases, temperature, fire and which tiles are space or walled.</summary>
+        void NetSendAir(RemotePlayer rp)
+        {
+            if (rp.Crew == null) return;
+            const int RW = 25, RH = 17;
+            Int2 c = rp.Crew.Cell;
+            int x0 = Mathf.Max(0, c.x - RW), y0 = Mathf.Max(0, c.y - RH), x1 = Mathf.Min(Sim.Map.Width - 1, c.x + RW), y1 = Mathf.Min(Sim.Map.Height - 1, c.y + RH);
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Air, out ms);
+            w.Write(x0); w.Write(y0); w.Write(x1); w.Write(y1);
+            AtmosGrid a = Sim.Atmos;
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int i = Sim.Map.Index(x, y);
+                    byte fl = (byte)((a.IsSpace(i) ? 1 : 0) | (a.IsBlocked(i) ? 2 : 0) | (a.Fire[i] > 0f ? 4 : 0));
+                    w.Write(fl);
+                    if ((fl & 3) != 0) continue;
+                    w.Write(a.O2[i]); w.Write(a.N2[i]); w.Write(a.CO2[i]); w.Write(a.Plasma[i]); w.Write(a.N2O[i]); w.Write(a.H2O[i]); w.Write(a.Trit[i]); w.Write(a.Temp[i]);
+                    if ((fl & 4) != 0) { w.Write(a.Fire[i]); w.Write(a.FireTemp_[i]); }
+                }
+            rp.Peer.Send(NetIO.End(w, ms));
+        }
+
+        // ------------------------------------------------------------ client
+
+        public void NetSendChat(string text)
+        {
+            if (netServer == null) return;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Chat, out ms);
+            w.Write(text);
+            netServer.Send(NetIO.End(w, ms));
+        }
+
+        public void NetSendGui(GuiEvt e, StationUI ui)
+        {
+            if (netServer == null || !clientWelcomed) return;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Gui, out ms);
+            w.Write((int)e.Type); NetIO.WriteVec(w, e.Pos); NetIO.WriteVec(w, e.Delta); w.Write(e.Button); w.Write(e.Clicks); w.Write((int)e.Mods);
+            w.Write(e.Scale); w.Write(e.W); w.Write(e.H);
+            List<KeyValuePair<string, string>> strs = new List<KeyValuePair<string, string>>();
+            foreach (FieldTable.F f in uiTable.Fields) strs.Add(new KeyValuePair<string, string>(f.Info.Name, (string)f.Info.GetValue(ui)));
+            w.Write(strs.Count);
+            foreach (KeyValuePair<string, string> kv in strs) { w.Write(kv.Key); NetIO.WriteStr(w, kv.Value); }
+            netServer.Send(NetIO.End(w, ms));
+        }
+
+        /// <summary>The client's own frame: collect this frame's input for the host (it already ran here).</summary>
+        void NetClientFrame(float dt, bool blocked)
+        {
+            if (netServer == null || !clientWelcomed || Sim.Player == null) return;
+            VirtualInput v = clientFrame;
+            v.Held.Clear(); v.HeldActions.Clear();
+            if (!blocked)
+            {
+                foreach (KeyCode k in AllKeys)
+                {
+                    if (Input.GetKey(k)) v.Held.Add((int)k);
+                    if (Input.GetKeyDown(k)) { v.Down.Add((int)k); clientFrameDirty = true; }
+                    if (Input.GetKeyUp(k)) { v.Up.Add((int)k); clientFrameDirty = true; }
+                }
+                foreach (string a in Keybinds.Actions) { if (Keybinds.Down(a)) { v.Actions.Add(a); clientFrameDirty = true; } if (Keybinds.Held(a)) v.HeldActions.Add(a); }
+            }
+            if (demoHold != null) v.HeldActions.Add(demoHold);
+            bool over = UI.PointerOverUI;
+            for (int i = 0; i < 3; i++)
+            {
+                v.Mouse[i] = Input.GetMouseButton(i);
+                if (Input.GetMouseButtonDown(i) || Input.GetMouseButtonUp(i)) clientFrameDirty = true;
+                if (Input.GetMouseButtonDown(i)) v.MouseDown[i] = true;
+            }
+            v.World = MouseWorld();
+            v.Screen = Input.mousePosition;
+            v.OverUI = over || blocked;
+            v.Mods = Keybinds.CurrentMods();
+            sendTimer -= dt;
+            if (!clientFrameDirty && sendTimer > 0f) return;
+            sendTimer = 0.05f;
+            clientFrameDirty = false;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Input, out ms);
+            WriteInput(w, v);
+            netServer.Send(NetIO.End(w, ms));
+            v.ClearEdges();
+        }
+
+        string demoHold;
+
+        /// <summary>Self-test: hold a movement direction (null releases it).</summary>
+        public void NetDemoHold(string dir) { demoHold = dir; }
+
+        /// <summary>Self-test: a click at a world position, sent to the host as this frame's input.</summary>
+        public void NetDemoClick(Vector2 world, int button)
+        {
+            if (netServer == null) return;
+            VirtualInput v = new VirtualInput();
+            v.MouseDown[button] = true;
+            v.World = world;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Input, out ms);
+            WriteInput(w, v);
+            netServer.Send(NetIO.End(w, ms));
+            VirtualInput up = new VirtualInput();
+            up.World = world;
+            w = NetIO.Begin(NetMsg.Input, out ms);
+            WriteInput(w, up);
+            netServer.Send(NetIO.End(w, ms));
+        }
+
+        static KeyCode[] allKeys;
+        static KeyCode[] AllKeys
+        {
+            get
+            {
+                if (allKeys == null)
+                {
+                    List<KeyCode> l = new List<KeyCode>();
+                    foreach (KeyCode k in Enum.GetValues(typeof(KeyCode))) if (k != KeyCode.None && (int)k < (int)KeyCode.Mouse0) l.Add(k);
+                    allKeys = l.ToArray();
+                }
+                return allKeys;
+            }
+        }
+
+        readonly Dictionary<int, object[]> clientCrewVals = new Dictionary<int, object[]>();
+        object[] clientSimVals, clientOpenVals;
+
+        void NetClientReceive()
+        {
+            if (netServer == null) return;
+            byte[] b;
+            int guard = 0;
+            while (netServer.TryReceive(out b) && guard++ < 200)
+            {
+                try { NetClientMessage(b); }
+                catch (Exception e) { Debug.LogException(e); }
+            }
+            if (!netServer.Alive)
+            {
+                string why = netServer.Error ?? "соединение потеряно";
+                NetShutdown();
+                LoadError = "Связь с хостом потеряна: " + why;
+                NetStatus = LoadError;
+                QuitToMenu();
+            }
+        }
+
+        void NetClientMessage(byte[] b)
+        {
+            BinaryReader r = new BinaryReader(new MemoryStream(b));
+            byte kind = r.ReadByte();
+            switch (kind)
+            {
+                case NetMsg.Refuse:
+                    {
+                        string why = r.ReadString();
+                        NetShutdown();
+                        LoadError = "Хост отказал: " + why;
+                        NetStatus = LoadError;
+                        QuitToMenu();
+                        return;
+                    }
+                case NetMsg.Welcome: NetClientWelcome(r); return;
+                case NetMsg.Snap: if (clientWelcomed) NetClientSnap(r); return;
+                case NetMsg.Map: if (clientWelcomed) NetClientMap(r); return;
+                case NetMsg.Air: if (clientWelcomed) NetClientAir(r); return;
+                case NetMsg.ChatOut:
+                    {
+                        ChatMessage m = new ChatMessage();
+                        m.Time = NetIO.ReadStr(r); m.Channel = NetIO.ReadStr(r); m.Color = NetIO.ReadColor(r); m.Speaker = NetIO.ReadStr(r); m.Job = NetIO.ReadStr(r);
+                        m.Text = NetIO.ReadStr(r); m.Local = r.ReadBoolean(); m.System = r.ReadBoolean(); m.Verb = NetIO.ReadStr(r); m.Language = NetIO.ReadStr(r); m.ForCrew = r.ReadInt32();
+                        if (Sim != null) Sim.Radio.PostNet(m);
+                        return;
+                    }
+                case NetMsg.Sound:
+                    {
+                        string id = r.ReadString(); Vector2 pos = NetIO.ReadVec(r);
+                        if (Sim != null && Sim.Player != null) Sound.PlayAt(id, pos, Sim.Player.Position);
+                        return;
+                    }
+                case NetMsg.Effect:
+                    {
+                        string k = NetIO.ReadStr(r); Vector2 from = NetIO.ReadVec(r), to = NetIO.ReadVec(r); Color col = NetIO.ReadColor(r); float life = r.ReadSingle(); string land = NetIO.ReadStr(r);
+                        if (Sim != null) { Sim.EffectNet(k, from, to, col, life); if (Sim.Effects.Count > 0) Sim.Effects[Sim.Effects.Count - 1].Land = land; }
+                        return;
+                    }
+                case NetMsg.Toast: UI.NetToast(r.ReadString()); return;
+            }
+        }
+
+        void NetClientWelcome(BinaryReader r)
+        {
+            int seed = r.ReadInt32();
+            clientCrewId = r.ReadInt32();
+            string stationName = r.ReadString();
+            EnsureStation();
+            Sim = new StationSim(file, Catalog, seed);
+            Sim.MirrorBegin();
+            Sim.StationName = stationName;
+            HookLocalSound();
+            Renderer.Build(Sim, atlas);
+            SpawnPawns();
+            clientCrewVals.Clear();
+            clientItems.Clear(); clientInv.Clear(); clientMach.Clear(); clientDoors = null; clientCreatures.Clear();
+            clientSimVals = null;
+            clientOpenVals = null;
+            clientWelcomed = true;
+            UI.ToastSink = t => { };   // the host answers with its own messages
+            NetStatus = "Подключено к хосту.";
+            Debug.Log("STARFORGE NET welcome: crew " + clientCrewId + " seed " + seed);
+        }
+
+        void NetClientSnap(BinaryReader r)
+        {
+            Sim.Elapsed = r.ReadSingle();
+            Sim.Clock = r.ReadSingle();
+            CrewMember me = Sim.Player;
+            Vector2 myPos = me != null ? me.Position : Vector2.zero, myVel = me != null ? me.Velocity : Vector2.zero;
+            int myFacing = me != null ? me.Facing : 0;
+            int n = r.ReadInt32();
+            for (int i = 0; i < n; i++)
+            {
+                int id = r.ReadInt32();
+                bool isNew = r.ReadBoolean();
+                if (isNew)
+                {
+                    // a crew member the client has not seen yet: build its mirror
+                    CharacterProfile prof = JsonUtility.FromJson<CharacterProfile>(r.ReadString());
+                    string job = r.ReadString();
+                    Sim.MirrorCrew(id, prof, Catalog.Job(job));
+                }
+                object[] vals;
+                if (!clientCrewVals.TryGetValue(id, out vals)) { vals = new object[crewTable.Fields.Count]; clientCrewVals[id] = vals; }
+                crewTable.ReadDelta(r, vals);
+            }
+            // items
+            int ni = r.ReadInt32();
+            for (int i = 0; i < ni; i++)
+            {
+                int id = r.ReadInt32();
+                int len = r.ReadInt32();
+                byte[] rec = r.ReadBytes(len);
+                clientItems[id] = rec;
+                ApplyItem(id, rec);
+            }
+            int ng = r.ReadInt32();
+            for (int i = 0; i < ng; i++) { int gid = r.ReadInt32(); clientItems.Remove(gid); ItemEntity e = Sim.MirrorItemById(gid); if (e != null) Sim.MirrorRemove(e); }
+            Sim.MirrorDropLocalItems();
+            // crew values (references to items and crew now resolve)
+            foreach (CrewMember c in Sim.Crew)
+            {
+                object[] vals;
+                if (clientCrewVals.TryGetValue(c.Id, out vals)) crewTable.Apply(c, vals, Sim);
+            }
+            if (Sim.Player == null || Sim.Player.Id != clientCrewId)
+            {
+                Sim.Player = Sim.Crew.Find(x => x.Id == clientCrewId);
+                if (Sim.Player != null) { Sim.Player.IsPlayer = true; CameraRig.Target = Sim.Player; CameraRig.SnapTo(Sim.Player.Position); Phase = GamePhase.Playing; Sound.InMenu = false; }
+            }
+            else if (me != null)
+            {
+                // the player's own walking is predicted here: keep it unless the host disagrees by more than a tile
+                // or something else moves them (pulled, carried, knocked down, buckled)
+                if (me.CanMove && (me.Position - myPos).magnitude < 1.2f) { me.Position = Vector2.Lerp(myPos, me.Position, 0.08f); me.Velocity = myVel; me.Facing = myFacing; }
+            }
+            // inventories
+            int nv = r.ReadInt32();
+            for (int i = 0; i < nv; i++)
+            {
+                int cid = r.ReadInt32();
+                int h0 = r.ReadInt32(), h1 = r.ReadInt32();
+                int wn = r.ReadInt32();
+                List<KeyValuePair<string, int>> worn = new List<KeyValuePair<string, int>>();
+                for (int k = 0; k < wn; k++) worn.Add(new KeyValuePair<string, int>(r.ReadString(), r.ReadInt32()));
+                int bn = r.ReadInt32(); List<int> bp = new List<int>(); for (int k = 0; k < bn; k++) bp.Add(r.ReadInt32());
+                int mn = r.ReadInt32(); List<int> mc = new List<int>(); for (int k = 0; k < mn; k++) mc.Add(r.ReadInt32());
+                clientInv[cid] = new InvRec { H0 = h0, H1 = h1, Worn = worn, Bp = bp, Mc = mc };
+            }
+            foreach (CrewMember c in Sim.Crew)
+            {
+                InvRec iv;
+                if (!clientInv.TryGetValue(c.Id, out iv)) continue;
+                c.Hands[0] = Sim.MirrorItemById(iv.H0); c.Hands[1] = Sim.MirrorItemById(iv.H1);
+                c.Worn.Clear();
+                foreach (KeyValuePair<string, int> kv in iv.Worn) { ItemEntity e = Sim.MirrorItemById(kv.Value); if (e != null) c.Worn[kv.Key] = e; }
+                c.Backpack.Clear(); foreach (int id in iv.Bp) { ItemEntity e = Sim.MirrorItemById(id); if (e != null) c.Backpack.Add(e); }
+                c.MechCargo.Clear(); foreach (int id in iv.Mc) { ItemEntity e = Sim.MirrorItemById(id); if (e != null) c.MechCargo.Add(e); }
+            }
+            // doors
+            int nd = r.ReadInt32();
+            DoorState[] doors = Sim.Map.Doors;
+            if (clientDoors == null || clientDoors.Length != doors.Length) { clientDoors = new byte[doors.Length]; for (int i = 0; i < doors.Length; i++) clientDoors[i] = 255; }
+            for (int i = 0; i < nd; i++)
+            {
+                int k = r.ReadInt32(); byte f = r.ReadByte();
+                if (k >= 0 && k < doors.Length) clientDoors[k] = f;
+            }
+            for (int k = 0; k < doors.Length; k++)
+            {
+                byte f = clientDoors[k];
+                if (f == 255) continue;
+                DoorState d = doors[k];
+                d.Open = (f & 1) != 0; d.Bolted = (f & 2) != 0; d.Welded = (f & 4) != 0; d.Unpowered = (f & 8) != 0; d.Forced = (f & 16) != 0; d.EmergencyAccess = (f & 32) != 0;
+                if ((f & 64) != 0 && d.DeniedFlash <= 0f) d.DeniedFlash = 0.4f;
+            }
+            bool slowPart = r.ReadBoolean();
+            if (slowPart || Time.unscaledTime > clientItemsResync)
+            {
+                // whatever the client did to items on its own is put back to what the host last said
+                clientItemsResync = Time.unscaledTime + 0.5f;
+                foreach (KeyValuePair<int, byte[]> kv in clientItems) ApplyItem(kv.Key, kv.Value);
+            }
+            if (!slowPart) { RebuildContainers(); return; }
+            int nm = r.ReadInt32();
+            for (int i = 0; i < nm; i++)
+            {
+                Machine m = Sim.MirrorMachine(r.ReadInt32());
+                bool on = r.ReadBoolean(), opened = r.ReadBoolean(), broken = r.ReadBoolean(), locked = r.ReadBoolean();
+                float active = r.ReadSingle(), charge = r.ReadSingle(), target = r.ReadSingle();
+                int mode = r.ReadInt32(), danger = r.ReadInt32(), occ = r.ReadInt32();
+                float timer = r.ReadSingle();
+                if (m == null) continue;
+                clientMach[m.Id] = new MachRec { On = on, Opened = opened, Broken = broken, Locked = locked, Active = active, Charge = charge, Target = target, Mode = mode, Danger = danger, Occ = occ, Timer = timer };
+            }
+            foreach (KeyValuePair<int, MachRec> kv in clientMach)
+            {
+                Machine m = Sim.MirrorMachine(kv.Key);
+                if (m == null) continue;
+                MachRec v = kv.Value;
+                m.On = v.On; m.Opened = v.Opened; m.Broken = v.Broken; m.Locked = v.Locked; m.Active = v.Active; m.Charge = v.Charge; m.Target = v.Target;
+                m.AlarmMode = v.Mode; m.Danger = v.Danger; int occ = v.Occ; m.Occupant = occ != 0 ? Sim.Crew.Find(x => x.Id == occ) : null; m.Timer = v.Timer;
+            }
+            int openId = r.ReadInt32();
+            if (openId != 0)
+            {
+                Machine open = Sim.MirrorMachine(openId);
+                if (clientOpenVals == null || clientOpenVals.Length != machTable.Fields.Count || lastOpenId != openId) { clientOpenVals = new object[machTable.Fields.Count]; lastOpenId = openId; }
+                machTable.ReadDelta(r, clientOpenVals);
+                if (open != null) machTable.Apply(open, clientOpenVals, Sim);
+            }
+            if (clientSimVals == null) clientSimVals = new object[simTable.Fields.Count];
+            simTable.ReadDelta(r, clientSimVals);
+            simTable.Apply(Sim, clientSimVals, Sim);
+            if (r.ReadBoolean()) ApplyAreas(r.ReadString());
+            int ncr = r.ReadInt32();
+            HashSet<int> liveC = new HashSet<int>();
+            for (int i = 0; i < ncr; i++)
+            {
+                int id = r.ReadInt32(); string kind = r.ReadString();
+                liveC.Add(id);
+                object[] vals;
+                if (!clientCreatures.TryGetValue(id, out vals)) { vals = new object[creatureTable.Fields.Count]; clientCreatures[id] = vals; }
+                creatureTable.ReadDelta(r, vals);
+                Creature cr = Sim.Creatures.Find(x => x.Id == id);
+                if (cr == null) { cr = new Creature { Id = id, Kind = kind }; Sim.Creatures.Add(cr); }
+                creatureTable.Apply(cr, vals, Sim);
+            }
+            Sim.Creatures.RemoveAll(x => !liveC.Contains(x.Id));
+            int nveh = r.ReadInt32();
+            for (int i = 0; i < nveh; i++)
+            {
+                Vector2 pos = NetIO.ReadVec(r); int dir = r.ReadInt32(), rider = r.ReadInt32(); float ch = r.ReadSingle();
+                if (i >= Sim.VehicleList.Count) continue;
+                Vehicle v = Sim.VehicleList[i];
+                v.Pos = pos; v.Dir = dir; v.Rider = rider != 0 ? Sim.Crew.Find(x => x.Id == rider) : null; v.Charge = ch;
+            }
+            int nan = r.ReadInt32();
+            Sim.Anomalies.Clear();
+            for (int i = 0; i < nan; i++)
+            {
+                Anomaly an = new Anomaly { Kind = r.ReadString(), Cell = new Int2(r.ReadInt32(), r.ReadInt32()), Freq = r.ReadInt32(), Code = r.ReadInt32(), Announced = r.ReadBoolean(), AreaName = NetIO.ReadStr(r), DeathTime = r.ReadSingle() };
+                Sim.Anomalies.Add(an);
+            }
+            RebuildContainers();
+        }
+
+        readonly Dictionary<int, object[]> clientCreatures = new Dictionary<int, object[]>();
+
+        int lastOpenId;
+        class InvRec { public int H0, H1; public List<KeyValuePair<string, int>> Worn; public List<int> Bp, Mc; }
+        class MachRec { public bool On, Opened, Broken, Locked; public float Active, Charge, Target, Timer; public int Mode, Danger, Occ; }
+        readonly Dictionary<int, byte[]> clientItems = new Dictionary<int, byte[]>();
+        readonly Dictionary<int, InvRec> clientInv = new Dictionary<int, InvRec>();
+        readonly Dictionary<int, MachRec> clientMach = new Dictionary<int, MachRec>();
+        byte[] clientDoors;
+        float clientItemsResync;
+
+        void ApplyItem(int id, byte[] rec)
+        {
+            BinaryReader r = new BinaryReader(new MemoryStream(rec));
+            string type = r.ReadString();
+            ItemDef def = Sim.Content.Item(type) ?? Sim.Content.ItemLike(type);
+            if (def == null) return;
+            ItemEntity e = Sim.MirrorItem(id, def);
+            bool floor = r.ReadBoolean();
+            Vector2 pos = floor ? NetIO.ReadVec(r) : e.Pos;
+            int holder = r.ReadInt32(), cont = r.ReadInt32(), inItem = r.ReadInt32();
+            e.Holder = holder != 0 ? Sim.Crew.Find(x => x.Id == holder) : null;
+            e.Container = cont != 0 ? Sim.MirrorMachine(cont) : null;
+            e.InItem = inItem != 0 ? Sim.MirrorItemById(inItem) : null;
+            if (e.InItem == null && inItem != 0) pendingInItem[e] = inItem;
+            if (e.Holder != null) pos = e.Holder.Position;
+            else if (e.Container != null) pos = e.Container.Center;
+            Sim.MirrorPlace(e, pos, floor);
+            e.Amount = r.ReadInt32(); e.On = r.ReadBoolean(); e.Mode = r.ReadInt32(); e.Rounds = r.ReadInt32(); e.HasMag = r.ReadBoolean(); e.Charge = r.ReadSingle();
+            e.Rolled = r.ReadBoolean(); e.Bloody = r.ReadBoolean(); e.Papers = r.ReadInt32(); e.Uses = r.ReadInt32(); e.SigFreq = r.ReadInt32(); e.SigCode = r.ReadInt32(); e.MiningPoints = r.ReadInt32();
+            e.Label = NetIO.ReadStr(r); e.Text = NetIO.ReadStr(r); e.Registered = NetIO.ReadStr(r); e.Assignment = NetIO.ReadStr(r);
+            int ns = r.ReadInt32();
+            if (ns > 0) { e.Stamps = new List<string>(); for (int i = 0; i < ns; i++) e.Stamps.Add(r.ReadString()); } else e.Stamps = null;
+            int na = r.ReadInt32();
+            if (na >= 0) { int[] acc = new int[na]; for (int i = 0; i < na; i++) acc[i] = r.ReadInt32(); e.Access = new AccessSet(acc); } else e.Access = null;
+            int nr = r.ReadInt32();
+            if (nr < 0) e.Chem = null;
+            else
+            {
+                float vol = r.ReadSingle(), temp = r.ReadSingle();
+                if (e.Chem == null) e.Chem = new ReagentHolder(vol);
+                e.Chem.Volume = vol; e.Chem.Temperature = temp;
+                e.Chem.List.Clear();
+                for (int i = 0; i < nr; i++) e.Chem.List.Add(new ReagentAmount { id = r.ReadString(), amount = r.ReadSingle() });
+            }
+        }
+
+        readonly Dictionary<ItemEntity, int> pendingInItem = new Dictionary<ItemEntity, int>();
+
+        /// <summary>Closets' and storage items' contents from the items' own records.</summary>
+        void RebuildContainers()
+        {
+            foreach (KeyValuePair<ItemEntity, int> kv in pendingInItem) kv.Key.InItem = Sim.MirrorItemById(kv.Value);
+            pendingInItem.Clear();
+            foreach (Machine m in Sim.Machines) m.Contents.Clear();
+            foreach (ItemEntity e in Sim.Items) e.Contents.Clear();
+            foreach (ItemEntity e in Sim.Items)
+            {
+                if (e.Container != null) e.Container.Contents.Add(e);
+                if (e.InItem != null) e.InItem.Contents.Add(e);
+            }
+        }
+
+        void ApplyAreas(string s)
+        {
+            int bar = s.IndexOf('|');
+            int n = Sim.Map.File.areas.Length;
+            for (int a = 0; a < n && a < bar; a++)
+            {
+                int f = s[a] - 'A';
+                if (Sim.AreaPower != null && a < Sim.AreaPower.Length) Sim.AreaPower[a] = (f & 1) != 0;
+                if (Sim.AreaLight != null && a < Sim.AreaLight.Length) Sim.AreaLight[a] = (f & 2) != 0;
+                if (Sim.AreaEnv != null && a < Sim.AreaEnv.Length) Sim.AreaEnv[a] = (f & 4) != 0;
+                if (Sim.AreaFire != null && a < Sim.AreaFire.Length) Sim.AreaFire[a] = (f & 8) != 0;
+                if (Sim.AreaAtmosAlarm != null && a < Sim.AreaAtmosAlarm.Length) Sim.AreaAtmosAlarm[a] = (f & 16) != 0;
+            }
+            for (int i = 0; i < Sim.Lights.Count && bar + 1 + i < s.Length; i++) Sim.Lights[i].Broken = s[bar + 1 + i] == '1';
+        }
+
+        void NetClientMap(BinaryReader r)
+        {
+            StationFile f = Sim.Map.File;
+            int nt = r.ReadInt32();
+            for (int k = 0; k < nt; k++)
+            {
+                int i = r.ReadInt32(), kind = r.ReadInt32(), spr = r.ReadInt32();
+                f.turfKind[i] = kind; f.turfSprite[i] = spr;
+                Sim.Map.RecomputeCell(i % Sim.Map.Width, i / Sim.Map.Width);
+                Sim.RaiseObjectsChanged(new Int2(i % Sim.Map.Width, i / Sim.Map.Width));
+            }
+            int no = r.ReadInt32();
+            for (int k = 0; k < no; k++)
+            {
+                StationObject o = JsonUtility.FromJson<StationObject>(r.ReadString());
+                bool removed = r.ReadBoolean();
+                int idx = Sim.Map.AddObject(o);
+                if (removed) Sim.Map.RemoveObject(idx);
+                Sim.RaiseObjectsChanged(new Int2(o.x, o.y));
+            }
+            int nc = r.ReadInt32();
+            for (int k = 0; k < nc; k++)
+            {
+                int idx = r.ReadInt32();
+                int x = r.ReadInt32(), y = r.ReadInt32(), s = r.ReadInt32();
+                float px = r.ReadSingle(), py = r.ReadSingle();
+                bool dense = r.ReadBoolean(); int dir = r.ReadInt32(); bool removed = r.ReadBoolean();
+                if (idx < 0 || idx >= f.objects.Length) continue;
+                StationObject o = f.objects[idx];
+                Int2 old = new Int2(o.x, o.y);
+                if (o.x != x || o.y != y) Sim.Map.MoveObject(idx, x, y);
+                o.s = s; o.px = px; o.py = py; o.dir = dir;
+                Sim.Map.SetDense(idx, dense);
+                if (removed && !Sim.Map.Removed[idx]) Sim.Map.RemoveObject(idx);
+                Sim.Map.RecomputeCell(x, y);
+                Sim.RaiseObjectsChanged(old);
+                Sim.RaiseObjectsChanged(new Int2(x, y));
+            }
+            int nm = r.ReadInt32();
+            for (int k = 0; k < nm; k++)
+            {
+                int id = r.ReadInt32();
+                StationMachine sm = JsonUtility.FromJson<StationMachine>(r.ReadString());
+                if (Sim.MirrorMachine(id) == null) Sim.MirrorAddMachine(sm);
+            }
+        }
+
+        void NetClientAir(BinaryReader r)
+        {
+            int x0 = r.ReadInt32(), y0 = r.ReadInt32(), x1 = r.ReadInt32(), y1 = r.ReadInt32();
+            AtmosGrid a = Sim.Atmos;
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int i = Sim.Map.Index(x, y);
+                    byte fl = r.ReadByte();
+                    a.MirrorFlags(i, (fl & 1) != 0, (fl & 2) != 0);
+                    if ((fl & 3) != 0) { a.Fire[i] = 0f; continue; }
+                    a.O2[i] = r.ReadSingle(); a.N2[i] = r.ReadSingle(); a.CO2[i] = r.ReadSingle(); a.Plasma[i] = r.ReadSingle(); a.N2O[i] = r.ReadSingle(); a.H2O[i] = r.ReadSingle(); a.Trit[i] = r.ReadSingle(); a.Temp[i] = r.ReadSingle();
+                    if ((fl & 4) != 0) { a.Fire[i] = r.ReadSingle(); a.FireTemp_[i] = r.ReadSingle(); } else a.Fire[i] = 0f;
+                }
+        }
+    }
+}

@@ -285,9 +285,11 @@ namespace Starforge
     /// <summary>BM in-hand sprites (Tools/import_inhands.py): per item, a 4-direction strip for each hand.</summary>
     public static class Inhands
     {
+#pragma warning disable 0649   // filled by JsonUtility
         [System.Serializable] class Strip { public int sheet, x, y; }
         [System.Serializable] class Entry { public string type; public int l, r; }
         [System.Serializable] class FileData { public int sheets; public Strip[] strips = new Strip[0]; public Entry[] items = new Entry[0]; }
+#pragma warning restore 0649
         static Dictionary<string, Entry> byType;
         static Strip[] strips;
         static Texture2D[] sheets;
