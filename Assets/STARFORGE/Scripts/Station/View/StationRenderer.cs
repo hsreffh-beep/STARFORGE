@@ -456,7 +456,7 @@ namespace Starforge
                 {
                     if (n >= effectViews.Count)
                     {
-                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderMarkers - 1);
+                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderGlow + 1);   // under the fog of war
                         sr.sharedMaterial = additive;
                         effectViews.Add(sr);
                     }
@@ -511,7 +511,7 @@ namespace Starforge
                 {
                     if (n >= effectViews.Count)
                     {
-                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderMarkers - 1);
+                        SpriteRenderer sr = NewSprite(root, "Fx", Vector3.zero, OrderGlow + 1);   // under the fog of war
                         sr.sharedMaterial = additive;
                         effectViews.Add(sr);
                     }
@@ -1663,6 +1663,7 @@ namespace Starforge
                 bool broken = m.Broken && m.Cls != "camera" && m.Cls != "vent" && m.Cls != "scrubber";
                 bool busy = m.Queue.Count > 0;
                 if (!broken && !busy) continue;
+                if (!FogOfWar.Visible(m.Center)) continue;   // the fog hides it: no marker through walls
                 if (k >= markers.Count) markers.Add(NewSprite(root, "Marker", Vector3.zero, OrderMarkers));
                 SpriteRenderer s = markers[k++];
                 s.enabled = true;

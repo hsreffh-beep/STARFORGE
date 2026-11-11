@@ -41,6 +41,7 @@ namespace Starforge
             CrewMember me = sim.Player;
             List<TileEntry> l = new List<TileEntry>();
             Vector2 center = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if (!FogOfWar.Visible(center)) { tileMenu = null; Toast("Отсюда не видно."); return; }   // fog of war: no peeking by menu
 
             List<CrewMember> people = sim.Crew.FindAll(c => c.Cell == cell || c == who);
             foreach (CrewMember c in people)

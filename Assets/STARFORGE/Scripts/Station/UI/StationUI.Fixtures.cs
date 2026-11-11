@@ -132,15 +132,17 @@ namespace Starforge
             Camera cam = game.CameraRig.Cam;
             foreach (BrigCell cell in sim.BrigCells)
             {
+                if (!FogOfWar.Visible(cell.Timer.Center) || !FogOfWar.Visible(SpriteCenter(sim, cell.Timer))) continue;
                 string txt = cell.Prisoner != null ? Clock(cell.Prisoner.BrigTimer) : cell.Name;
                 ScreenText(cam, SpriteCenter(sim, cell.Timer), txt, cell.Prisoner != null ? new Color(1f, 0.35f, 0.3f) : new Color(0.4f, 1f, 0.5f), 0.8f);
             }
             foreach (Machine m in sim.MachinesOf("status_display"))
+                if (FogOfWar.Visible(m.Center) && FogOfWar.Visible(SpriteCenter(sim, m)))
                 ScreenText(cam, SpriteCenter(sim, m), StatusText(m), new Color(0.45f, 0.9f, 1f), 0.8f);
             CrewMember me = sim.Player;
             foreach (Machine m in sim.MachinesOf("meter"))
             {
-                if ((m.Center - me.Position).magnitude > 4f) continue;
+                if ((m.Center - me.Position).magnitude > 4f || !FogOfWar.Visible(m.Center)) continue;
                 List<PipeSeg> l = sim.PipesAt(m.Cell);
                 GasMix g = l != null && l.Count > 0 ? sim.PipeNet(l[0].Net) : null;
                 if (g != null) WorldLabel(cam, m.Center + new Vector2(0f, 0.45f), g.Pressure.ToString("0") + " кПа", new Color(1f, 0.85f, 0.4f));

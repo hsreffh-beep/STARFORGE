@@ -1009,7 +1009,9 @@ namespace Starforge
         public CrewMember CrewUnderMouse()
         {
             if (Sim == null) return null;
-            return Picking.CrewAt(Sim, MouseWorld());
+            CrewMember c = Picking.CrewAt(Sim, MouseWorld());
+            if (c != null && c != Sim.Player && GIn.V == null && !FogOfWar.Visible(c.Position)) return null;   // hidden by the fog of war
+            return c;
         }
 
         /// <summary>E: interact with the machine, item or task right next to the player.</summary>

@@ -23,6 +23,17 @@ namespace Starforge
         /// <summary>The topmost thing whose sprite covers the point: people, then items, then objects by layer, then doors.</summary>
         public PickResult Pick(Vector2 w)
         {
+            PickResult r = PickAny(w);
+            // fog of war: what this player cannot see cannot be pointed at (hover names, clicks, the right-click menu).
+            // A network client's cursor (GIn.V) is judged by that client, not by the host's fog.
+            if (GIn.V == null && (!FogOfWar.Visible(w) || (r.Crew != null && r.Crew != Sim.Player && !FogOfWar.Visible(r.Crew.Position))
+                || (r.Item != null && !FogOfWar.Visible(r.Item.Pos)) || (r.Machine != null && !FogOfWar.Visible(r.Machine.Center))))
+                return new PickResult();
+            return r;
+        }
+
+        PickResult PickAny(Vector2 w)
+        {
             PickResult r = new PickResult();
             r.Crew = Picking.CrewAt(Sim, w);
             if (r.Crew != null) { r.Name = r.Crew.Name; return r; }

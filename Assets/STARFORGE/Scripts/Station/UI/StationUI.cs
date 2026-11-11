@@ -489,6 +489,7 @@ namespace Starforge
                 {
                     Vector2 w = game.MouseWorld();
                     Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
+                    if (!FogOfWar.Visible(w)) { tip = null; return; }   // nothing to tell about what the fog hides
                     ItemEntity it = Sim.NearestFloorItem(w, 0.6f, null);
                     StationGame.PickResult hp = game.Pick(w);
                     Machine m = hp.Machine ?? (hp.Object < 0 && hp.Door == null ? Sim.FloorMachineAt(cell) : null);
