@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
@@ -264,6 +264,31 @@ namespace Starforge
         }
 
         /// <summary>What the listener makes of a line: the words if they know the language, its scramble otherwise.</summary>
+        /// <summary>
+        /// What one listener makes of a local line at a distance (each client decides for its own player): a language it does
+        /// not know comes out as BM syllables, a whisper beyond 1.6 tiles and speech beyond 4.5 tiles break up. Seeded from
+        /// the message, so the same line reads the same on every repaint and the shift's RNG is never touched.
+        /// </summary>
+        public string LocalTextFor(CrewMember listener, ChatMessage m, float distance)
+        {
+            string text = m.Text ?? "";
+            if (!m.Local || m.System) return text;
+            int seed = (m.Speaker ?? "").GetHashCode() ^ (m.Time ?? "").GetHashCode() ^ m.Origin.GetHashCode();
+            if (listener != null && m.Speaker != VisibleName(listener) && !string.IsNullOrEmpty(m.Language) && !Understands(listener, m.Language))
+            {
+                LanguageDef l = Languages.Get(m.Language);
+                if (l != null) text = Languages.Scramble(l, text, new System.Random(seed ^ 0x2A57));
+            }
+            if (m.Verb == "шепчет" && distance > 1.6f)
+                text = Garble(text, 0.6f, new System.Random(seed ^ 0x5F31));
+            else if (!string.IsNullOrEmpty(m.Verb) && distance > 4.5f)
+            {
+                float range = Mathf.Max(4.51f, m.HearingRange);
+                text = Garble(text, Mathf.Clamp01((distance - 4.5f) / (range - 4.5f)), new System.Random(seed ^ 0x19C3));
+            }
+            return text;
+        }
+
         public string HeardText(CrewMember listener, string lang, string text)
         {
             if (listener == null || Understands(listener, lang)) return text;

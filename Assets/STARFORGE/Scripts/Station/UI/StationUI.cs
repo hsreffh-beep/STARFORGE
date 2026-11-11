@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -22,7 +22,7 @@ namespace Starforge
         Vector2 manifestScroll, chatScroll, taskScroll;
         int chatTab;
         readonly Dictionary<ChatMessage, float> bubbleBorn = new Dictionary<ChatMessage, float>();
-        readonly Dictionary<ChatMessage, string> chatDisplayText = new Dictionary<ChatMessage, string>();
+        readonly Dictionary<ChatMessage, KeyValuePair<string, string>> chatDisplayText = new Dictionary<ChatMessage, KeyValuePair<string, string>>();
         readonly List<Rect> blockers = new List<Rect>();
         readonly List<Rect> nextBlockers = new List<Rect>();
 
@@ -334,30 +334,17 @@ namespace Starforge
             return string.IsNullOrEmpty(label) ? "" : UITheme.Colored("[" + label + "] ", UITheme.Dim);
         }
 
-        /// <summary>Local speech is localized and garbled per listener, not once on the host.</summary>
+        /// <summary>Local speech as this client's player hears it (StationSim.LocalTextFor), cached per message while what
+        /// decides it (understanding the language, the distance band) stays the same.</summary>
         string LocalChatText(StationSim sim, ChatMessage m, float distance)
         {
-            string cached;
-            if (chatDisplayText.TryGetValue(m, out cached)) return cached;
-            string text = m.Text ?? "";
-            int seed = (m.Speaker ?? "").GetHashCode() ^ (m.Time ?? "").GetHashCode() ^ m.Origin.GetHashCode();
-            // Use a message-local PRNG; UI repaint frequency must never advance the simulation's gameplay RNG.
-            if (m.Local && !m.System && sim.Player != null && m.Speaker != sim.VisibleName(sim.Player) && !string.IsNullOrEmpty(m.Language))
-            {
-                LanguageDef language = Languages.Get(m.Language);
-                if (language != null && !sim.Understands(sim.Player, m.Language))
-                    text = Languages.Scramble(language, text, new System.Random(seed ^ 0x2A57));
-            }
-            if (m.Local && !m.System && m.Verb == "шепчет" && distance > 1.6f)
-                text = StationSim.Garble(text, 0.6f, new System.Random(seed ^ 0x5F31));
-            else if (m.Local && !m.System && !string.IsNullOrEmpty(m.Verb) && distance > 4.5f)
-            {
-                float range = Mathf.Max(4.51f, m.HearingRange);
-                float amount = Mathf.Clamp01((distance - 4.5f) / (range - 4.5f));
-                text = StationSim.Garble(text, amount, new System.Random(seed ^ 0x19C3));
-            }
+            bool understood = sim.Player == null || string.IsNullOrEmpty(m.Language) || sim.Understands(sim.Player, m.Language);
+            string key = (understood ? "u" : "s") + Mathf.FloorToInt(distance * 2f);
+            KeyValuePair<string, string> cached;
+            if (chatDisplayText.TryGetValue(m, out cached) && cached.Key == key) return cached.Value;
+            string text = sim.LocalTextFor(sim.Player, m, distance);
             if (chatDisplayText.Count > 256) chatDisplayText.Clear();
-            chatDisplayText[m] = text;
+            chatDisplayText[m] = new KeyValuePair<string, string>(key, text);
             return text;
         }
 

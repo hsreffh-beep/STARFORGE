@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 
 /// <summary>Builds a Windows player of the Station scene. Batch: -executeMethod StarforgeBuild.BuildWindows</summary>

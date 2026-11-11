@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -265,8 +265,10 @@ namespace Starforge
                     float dx = x + 0.5f - eyePos.x, dy = y + 0.5f - eyePos.y;
                     float distance = Mathf.Sqrt(dx * dx + dy * dy);
                     if (distance > Radius - 2.8f)
+                    {
                         float edge = Mathf.InverseLerp(Radius - 2.8f, Radius - 0.05f, distance);
                         target[i] = 1f - Mathf.SmoothStep(0f, 1f, edge);
+                    }
                 }
         }
 

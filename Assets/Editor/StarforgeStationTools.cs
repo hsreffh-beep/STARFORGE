@@ -1459,7 +1459,10 @@ public static class StarforgeStationTools
             ItemEntity mmLetter = mmCrate2.Contents.Find(x => x.Mail != null);
             for (int h = 0; h < mmC.Hands.Length; h++) if (mmC.Hands[h] != null) sim.Destroy(mmC.Hands[h]);
             sim.Rejuvenate(mmC); sim.Rejuvenate(mlR);   // late in the run everyone is tired: no rest breaks mid-check
+            // earlier checks (security, combat) may have left either of them on record: officers would come for them mid-check
+            foreach (CrewMember mmWho in new[] { mmC, mlR }) { SecurityRecord mmRec = sim.RecordOf(mmWho); mmRec.Status = WantedStatus.None; mmRec.Warrant = false; }
             sim.Teleport(mmC, mmCrate2.Center + new Vector2(0f, -1f));   // short walks (Teleport gets them out of bed first): the worker at the crate, the recipient by the dispenser
+            sim.Teleport(mlR, mmM2.Center + new Vector2(1f, -1f));   // wherever the run left them (even out in space), they wait by the dispenser
             sim.StartMailmatRunForTest(mmC, mmCrate2, mmM2);
             bool mmStarted = mmC.Obj.Kind == ObjKind.Mail;
             string mmTrace = "";
@@ -1476,7 +1479,7 @@ public static class StarforgeStationTools
             for (int t = 0; t < 600 && mmLetter.Holder != mlR && !mmLetter.Mail.Opened; t++) sim.Tick(0.1f);
             Check(mmStarted && mmLoaded && mmFetch && (mmLetter.Holder == mlR || mmLetter.Mail.Opened),
                   "a cargo worker bags the crate's mail and loads the dispenser; " + mlR.FirstName + " walks over and takes the letter out by fingerprint (started " + mmStarted + ", loaded " + mmLoaded
-                  + ", fetch " + mmFetch + ", letter with " + (mmLetter.Holder != null ? mmLetter.Holder.FirstName : mmLetter.Container != null ? mmLetter.Container.Cls : "floor") + ", worker " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + mmWhere + ")");
+                  + ", fetch " + mmFetch + ", letter with " + (mmLetter.Holder != null ? mmLetter.Holder.FirstName : mmLetter.Container != null ? mmLetter.Container.Cls : "floor") + ", worker " + mmC.Obj.Kind + "/" + mmC.Obj.Stage + mmWhere + "; recipient " + mlR.Obj.Kind + " at " + mlR.Cell + " " + sim.Atmos.Pressure(sim.Map.Index(mlR.Cell.x, mlR.Cell.y)).ToString("0") + " kPa " + sim.Atmos.Temp[sim.Map.Index(mlR.Cell.x, mlR.Cell.y)].ToString("0") + " K, dead " + mlR.Dead + " canAct " + mlR.CanAct + " brute " + mlR.Brute.ToString("0") + " burn " + mlR.Burn.ToString("0") + ")");
             mlR.Obj = mmRObj;
             mlR.Position = mmR0Pos;
             Repower(sim);   // the bots walked for minutes: the station's cells are charged back so later checks start as before
@@ -2146,9 +2149,14 @@ public static class StarforgeStationTools
             p.Profile.languages.Add("draconic");
             sim.Say(laLiz, "Ссспокойной смены всем", "draconic");
             ChatMessage laClear = sim.Radio.Log[sim.Radio.Log.Count - 1];
-            Check(!sim.Understands(laHum, "draconic") && sim.Understands(laLiz, "draconic") && laHeard.Text != "Ссспокойной смены всем" && laHeard.Language == "Драконий"
-                  && laClear.Text == "Ссспокойной смены всем" && laClear.Verb == "шипит" && sim.SpokenLanguage(laLiz) == "common",
-                  "a lizard's Draconic is a jumble of syllables to a human and plain once the language is learned; lizards hiss and still default to Common (" + laHeard.Text + ")");
+            // the log keeps the line as said (each client hears it its own way): what the player reads is LocalTextFor
+            p.Profile.languages.Clear();
+            string laJumble = sim.LocalTextFor(p, laHeard, 1f);
+            p.Profile.languages.Add("draconic");
+            string laPlain = sim.LocalTextFor(p, laClear, 1f);
+            Check(!sim.Understands(laHum, "draconic") && sim.Understands(laLiz, "draconic") && laHeard.Language == "draconic" && laJumble != "Ссспокойной смены всем"
+                  && laPlain == "Ссспокойной смены всем" && laClear.Verb == "шипит" && sim.SpokenLanguage(laLiz) == "common",
+                  "a lizard's Draconic is a jumble of syllables to a human and plain once the language is learned; lizards hiss and still default to Common (" + laJumble + ")");
 
             // ",o": spoken only if the speaker knows the language, the prefix goes either way; after the radio prefix too.
             p.Profile.languages.Clear();

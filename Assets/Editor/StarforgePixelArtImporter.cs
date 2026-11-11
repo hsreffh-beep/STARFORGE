@@ -1,4 +1,4 @@
-using UnityEditor;
+﻿using UnityEditor;
 using UnityEngine;
 
 /// <summary>Imports STARFORGE sprite strips as crisp, uncompressed, readable pixel art.</summary>
