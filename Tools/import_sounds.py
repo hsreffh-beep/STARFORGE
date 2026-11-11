@@ -68,6 +68,15 @@ SOUNDS = {
     "firealarm": "../goon/sound/machinery/FireAlarm.ogg", "flash": "weapons/flash.ogg", "knock": "effects/Glassknock.ogg", "curtain": "effects/curtain.ogg", "auth": "machines/auth.ogg",
     # surgery
     "bonesetter": "surgery/retractor1.ogg", "bonegel": "surgery/organ1.ogg",
+    # guns, grenades (v0.58)
+    "gunshot1": "weapons/Gunshot.ogg", "gunshot2": "weapons/Gunshot2.ogg", "gunshot3": "weapons/Gunshot3.ogg", "gunshot4": "weapons/Gunshot4.ogg",
+    "gunshot_smg": "weapons/Gunshot_smg.ogg", "shotgun": "weapons/gunshotshotgunshot.ogg", "dryfire": "weapons/empty.ogg",
+    "magin1": "weapons/gun_magazine_insert_empty_1.ogg", "magin2": "weapons/gun_magazine_insert_empty_2.ogg",
+    "magout1": "weapons/gun_magazine_remove_empty_1.ogg", "magout2": "weapons/gun_magazine_remove_empty_2.ogg",
+    "bulletinsert": "weapons/bulletinsert.ogg", "flyby1": "weapons/bulletflyby.ogg", "flyby2": "weapons/bulletflyby2.ogg", "flyby3": "weapons/bulletflyby3.ogg",
+    "armbomb": "weapons/armbomb.ogg", "flashbang": "weapons/flashbang.ogg", "empulse": "effects/EMPulse.ogg", "smoke": "effects/smoke.ogg",
+    "glassdrop": "items/handling/drinkglass_drop.ogg", "glasspickup": "items/handling/drinkglass_pickup.ogg",
+    "hyperspace_begin": "effects/hyperspace_begin.ogg", "hyperspace_progress": "effects/hyperspace_progress.ogg", "hyperspace_end": "effects/hyperspace_end.ogg",
 }
 
 n = 0

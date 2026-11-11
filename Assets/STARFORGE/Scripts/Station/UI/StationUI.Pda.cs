@@ -26,7 +26,7 @@ namespace Starforge
             CrewMember me = sim.Player;
             if (me == null || e.Holder != me) { openPda = null; return; }
             PdaState st = sim.Pda(e);
-            Rect r = new Rect((W - 460) * 0.5f, 70, 460, Mathf.Min(H - 120, 600));
+            Rect r = UIKit.Movable("pda", new Rect((W - 460) * 0.5f, 70, 460, Mathf.Min(H - 120, 600)), 40f, 56f, W, H);
             theme.Panel(r, "NtOS · " + e.Def.name, UITheme.NeonCyan);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openPda = null; return; }

@@ -41,7 +41,7 @@ namespace Starforge
             ItemEntity pen = null, stamp = null;
             foreach (ItemEntity h in me.Hands)
                 if (h != null && h != e) { if (StationSim.IsPen(h.Def)) pen = h; if (StationSim.IsStamp(h.Def)) stamp = h; }
-            Rect r = new Rect((W - 560) * 0.5f, 60, 560, Mathf.Min(H - 120, 640));
+            Rect r = UIKit.Movable("paper", new Rect((W - 560) * 0.5f, 60, 560, Mathf.Min(H - 120, 640)), 40f, 56f, W, H);
             theme.Panel(r, e.Def.name, new Color(0.9f, 0.85f, 0.7f));
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openPaper = null; paperTyping = false; return; }
@@ -108,7 +108,7 @@ namespace Starforge
             int k = ShowCopier;
             StationObject o = sim.Map.File.objects[k];
             if ((new Vector2(o.x + 0.5f, o.y + 0.5f) - me.Position).magnitude > 2.5f) { ShowCopier = -1; return; }
-            Rect r = new Rect((W - 620) * 0.5f, 70, 620, Mathf.Min(H - 140, 600));
+            Rect r = UIKit.Movable("paperwork", new Rect((W - 620) * 0.5f, 70, 620, Mathf.Min(H - 140, 600)), 40f, 56f, W, H);
             theme.Panel(r, "Копир", new Color(0.6f, 0.6f, 0.65f));
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowCopier = -1; return; }

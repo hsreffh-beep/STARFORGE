@@ -294,6 +294,18 @@ namespace Starforge
             yield return Wait(0.8f);
             yield return Shot("03_jobs");
             game.StartShift();
+            bool showIntro = Array.IndexOf(Environment.GetCommandLineArgs(), "-sfintro") >= 0;
+            if (!showIntro) game.UI.SkipArrival();   // demos and spot checks look at the station, not the opening titles
+            else
+            {
+                // -sfintro: two pictures of the opening: in bluespace and the title card, then quit
+                yield return Wait(1.6f);
+                yield return Shot("intro_transit");
+                yield return Wait(4.2f);
+                yield return Shot("intro_title");
+                Application.Quit();
+                yield break;
+            }
             StationSim sim = game.Sim;
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
@@ -358,7 +370,22 @@ namespace Starforge
                         if (m.Cls == "closet" && Mathf.Abs(m.X - sim.Player.Position.x) < 14f && Mathf.Abs(m.Y - sim.Player.Position.y) < 9f && (n++ % 2 == 0)) m.Opened = true;
                     yield return Wait(after);
                 }
-                if (Array.IndexOf(sa, "-sfwardrobe") >= 0) { game.UI.MinimalHud = false; game.UI.SetWardrobe(true); yield return Wait(0.3f); }   // -sfwardrobe: the clothing panel open
+                if (Array.IndexOf(sa, "-sfwardrobe") >= 0) { game.UI.MinimalHud = false; game.UI.SetWardrobe(true, true); sim.PlayerSpeaks("Проверка: облачко следует за мной"); yield return Wait(0.8f); }   // -sfwardrobe: the clothing panel open
+                if (Array.IndexOf(sa, "-sfrnd") >= 0)
+                {
+                    // -sfrnd: the R&D console's tech map, a few nodes researched, one selected
+                    Machine rc = sim.MachinesOf("rnd_console").Count > 0 ? sim.MachinesOf("rnd_console")[0] : null;
+                    if (rc != null)
+                    {
+                        sim.Player.Position = rc.Center + new Vector2(0f, -1f);
+                        sim.ResearchPoints += 60000f;
+                        int rndDone = 0;
+                        foreach (TechNode tn in ContentDB.Instance.Nodes) if (rndDone < 9 && sim.CanResearch(tn) && sim.Research(tn, sim.Player)) rndDone++;
+                        game.UI.MinimalHud = false;
+                        game.UI.OpenMachine(rc);
+                        yield return Wait(1.2f);
+                    }
+                }
                 if (Array.IndexOf(sa, "-sfmeteors") >= 0)
                 {
                     // -sfmeteors: five BM meteors streak past the player and a wrench is thrown; the picture is mid-flight

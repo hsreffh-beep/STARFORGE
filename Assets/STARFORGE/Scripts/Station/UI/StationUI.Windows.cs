@@ -25,7 +25,19 @@ namespace Starforge
         void DrawMachine(Machine m)
         {
             if ((m.Center - Sim.Player.Position).magnitude > 2.6f) { openMachine = null; return; }
-            Rect r = new Rect((W - 780) * 0.5f, 70, 780, Mathf.Min(H - 150, 600));
+            Rect r = UIKit.Movable("machine", new Rect((W - 780) * 0.5f, 70, 780, Mathf.Min(H - 150, 600)), 40f, 56f, W, H);   // drag the title bar
+            if (m != lastShownMachine) { UIKit.Reset("machine_open"); lastShownMachine = m; }
+            float fly = UIKit.Ease("machine_open", true, 7f);
+            r.y += (1f - fly) * 22f;
+            Color keepColor = GUI.color;
+            GUI.color = new Color(keepColor.r, keepColor.g, keepColor.b, keepColor.a * Mathf.Clamp01(fly * 1.4f));
+            try { DrawMachineInside(m, r); } finally { GUI.color = keepColor; }
+        }
+
+        Machine lastShownMachine;
+
+        void DrawMachineInside(Machine m, Rect r)
+        {
             DepartmentInfo dep = CrewCatalog.Department(string.IsNullOrEmpty(m.Dept) ? "science" : m.Dept);
             StationArea mArea = Sim.Map.AreaAt(m.X, m.Y);
             theme.CyberPanel(r, m.Name, Color.Lerp(dep.Color, UITheme.NeonCyan, 0.55f), "NT-" + m.Id.ToString("X4") + " :: " + (mArea != null ? mArea.name.ToUpperInvariant() : "") + " :: " + Sim.TimeText);
@@ -75,6 +87,7 @@ namespace Starforge
                 case "vending": DrawVending(m, b); break;
                 case "brig_timer": DrawBrigTimer(m, b); break;
                 case "id_console": DrawIdConsole(m, b); break;
+                case "solar_control": DrawSolarControl(m, b); break;
                 case "robotics": case "mech_console": DrawRoboticsConsole(b); break;
                 default:
                     GUI.Label(new Rect(b.x, b.y, b.width, 44), MachineDescription(m), theme.Label);
@@ -245,13 +258,14 @@ namespace Starforge
         {
             GUI.Label(new Rect(b.x, b.y, b.width, 20), "Очки исследований: <b>" + Mathf.FloorToInt(Sim.ResearchPoints) + "</b>  " +
                       UITheme.Colored("(+" + Sim.ResearchRate.ToString("0") + "/с от серверов и учёных)", UITheme.Dim) + "   Изучено: " + Sim.Researched.Count + "/" + ContentDB.Instance.Nodes.Count, theme.Label);
-            string[] tabs = { "Доступные", "Изученные", "Анализатор" };
+            string[] tabs = { "Карта технологий", "Анализатор" };
+            if (machineTab > 1) machineTab = 0;
             for (int i = 0; i < tabs.Length; i++)
-                if (GUI.Button(new Rect(b.x + i * 130, b.y + 26, 124, 26), tabs[i], machineTab == i ? theme.TabActive : theme.Tab)) machineTab = i;
+                if (GUI.Button(new Rect(b.x + i * 150, b.y + 26, 144, 26), tabs[i], machineTab == i ? theme.TabActive : theme.Tab)) machineTab = i;
             bool canUse = HasAccess(7) || HasAccess(29) || Sim.Player.Department == "science" || Sim.Player.Department == "robotics";
-            // the access note gets its own line under the list instead of sitting on its last row
+            // the access note gets its own line under the board
             Rect view = new Rect(b.x, b.y + 58, b.width, b.height - 58 - (canUse ? 0 : 24));
-            if (machineTab == 2)
+            if (machineTab == 1)
             {
                 ItemEntity h = Sim.Player.HeldItem;
                 GUI.Label(new Rect(view.x, view.y, view.width, 40), UITheme.Colored("Деструктивный анализатор разбирает предмет в руке и даёт очки. Детали робототехники и редкие предметы ценнее.", UITheme.Dim), theme.Small);
@@ -259,27 +273,7 @@ namespace Starforge
                     Toast("+" + Sim.AnalyzeItem(h, Sim.Player) + " очков исследований.");
                 return;
             }
-            List<TechNode> nodes = ContentDB.Instance.Nodes.FindAll(n => machineTab == 0 ? Sim.CanResearch(n) : Sim.Researched.Contains(n.id));
-            nodes.Sort((a, c) => a.cost.CompareTo(c.cost));
-            machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, nodes.Count * 60));
-            float y = 0;
-            foreach (TechNode n in nodes)
-            {
-                Rect row = new Rect(0, y, view.width - 22, 56);
-                theme.BoxLight(row);
-                GUI.Label(new Rect(row.x + 10, row.y + 4, row.width - 170, 18), "<b>" + n.name + "</b>  " + UITheme.Colored(n.designs.Length + " чертежей", UITheme.Dim), theme.Small);
-                GUI.Label(new Rect(row.x + 10, row.y + 22, row.width - 170, 32), UITheme.Colored(n.desc, UITheme.Dim), theme.Small);
-                if (machineTab == 0)
-                {
-                    GUI.Label(new Rect(row.xMax - 156, row.y + 4, 146, 18), n.cost + " очков", theme.Right);
-                    GUI.enabled = canUse && Sim.ResearchPoints >= n.cost;
-                    if (GUI.Button(new Rect(row.xMax - 156, row.y + 24, 146, 26), "Изучить", theme.ButtonPrimary))
-                        if (Sim.Research(n, Sim.Player)) { Toast("Изучено: " + n.name); game.Sound.Build(); }
-                    GUI.enabled = true;
-                }
-                y += 60;
-            }
-            GUI.EndScrollView();
+            DrawResearchTree(m, view, canUse);
             if (!canUse) GUI.Label(new Rect(b.x, b.yMax - 20, b.width, 18), UITheme.Colored("Нужен доступ научного отдела.", UITheme.Amber), theme.Small);
         }
 
@@ -853,6 +847,49 @@ namespace Starforge
         /// Identification console (BM /obj/machinery/computer/card): the HoP or captain picks someone at the desk,
         /// assigns a job (its access comes with it), adds or removes department access, or terminates the card.
         /// </summary>
+        /// <summary>
+        /// BM solar_control: the panels on this console's grid, what they make, and the tracking (off / auto). The dial
+        /// shows the sun's bearing moving round the station and where the panels point.
+        /// </summary>
+        void DrawSolarControl(Machine m, Rect b)
+        {
+            int panels = 0, broken = 0;
+            foreach (Machine s in Sim.MachinesOf("solar"))
+            {
+                if (m.Net >= 0 && s.Net != m.Net) continue;
+                if (s.Broken) broken++; else panels++;
+            }
+            float kw = panels * (Sim.SolarsAligned ? 0.9f : 0.35f);
+            GUI.Label(new Rect(b.x, b.y, b.width, 24), "<b>" + m.Name + "</b>", theme.H2);
+            GUI.Label(new Rect(b.x, b.y + 30, 360, 20), "Панелей в сети: " + panels + (broken > 0 ? UITheme.Colored("  разбито: " + broken, UITheme.Red) : ""), theme.Label);
+            GUI.Label(new Rect(b.x, b.y + 54, 360, 20), "Выработка: " + UITheme.Colored(kw.ToString("0.0") + " кВт", UITheme.Green), theme.Label);
+            GUI.Label(new Rect(b.x, b.y + 78, 360, 20), "Слежение: " + (Sim.SolarsAligned ? UITheme.Colored("автоматическое", UITheme.Teal) : UITheme.Colored("выключено — панели смотрят мимо солнца", UITheme.Amber)), theme.Label);
+            if (GUI.Button(new Rect(b.x, b.y + 110, 180, 30), "Автослежение", Sim.SolarsAligned ? theme.TabActive : theme.ButtonPrimary))
+            {
+                Sim.SetSolarTracking(true);
+                Toast("Панели поворачиваются за солнцем.");
+            }
+            if (GUI.Button(new Rect(b.x + 190, b.y + 110, 130, 30), "Выключить", theme.Button)) Sim.SetSolarTracking(false);
+            // the dial: the sun goes round once in ten minutes, the panels follow it when tracking
+            Vector2 c = new Vector2(b.x + 520, b.y + 120);
+            float R = 90f;
+            UIKit.GlowAt(c, R + 30f, new Color(0.3f, 0.6f, 1f, 0.12f));
+            for (int i = 0; i < 48; i++)
+            {
+                float a = i / 48f * Mathf.PI * 2f;
+                theme.Fill(new Rect(c.x + Mathf.Cos(a) * R - 1f, c.y + Mathf.Sin(a) * R - 1f, 2f, 2f), new Color(0.4f, 0.7f, 1f, i % 12 == 0 ? 0.9f : 0.35f));
+            }
+            float sun = (Time.unscaledTime / 600f) % 1f * Mathf.PI * 2f;
+            float aim = Sim.SolarsAligned ? sun : sun + 1.1f;
+            UIKit.GlowAt(c + new Vector2(Mathf.Cos(sun), Mathf.Sin(sun)) * R, 18f, new Color(1f, 0.85f, 0.3f, 0.9f));
+            for (int i = 0; i < 12; i++)
+            {
+                Vector2 p = c + new Vector2(Mathf.Cos(aim), Mathf.Sin(aim)) * (i * 6f);
+                theme.Fill(new Rect(p.x - 1.5f, p.y - 1.5f, 3f, 3f), new Color(0.4f, 1f, 0.9f, 0.8f));
+            }
+            GUI.Label(new Rect(c.x - 60, c.y + R + 12, 120, 18), UITheme.Colored("азимут " + Mathf.RoundToInt(sun * Mathf.Rad2Deg) + "°", UITheme.Dim), theme.Center);
+        }
+
         void DrawIdConsole(Machine m, Rect b)
         {
             CrewMember me = Sim.Player;

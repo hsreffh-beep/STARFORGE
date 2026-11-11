@@ -1,0 +1,3092 @@
+{
+"source": "BlueMoon drinkingglass.dm, glass.dm, bottle.dm; icons/obj/drinks.dmi, reagentfillings.dmi",
+"columns": 24,
+"cells": [
+{
+"name": "drink:glass_empty",
+"i": 0
+},
+{
+"name": "drink:glassoverlay",
+"i": 1
+},
+{
+"name": "drink:glass_red",
+"i": 2
+},
+{
+"name": "drink:glass_yellow",
+"i": 3
+},
+{
+"name": "drink:americano",
+"i": 4
+},
+{
+"name": "drink:banana",
+"i": 5
+},
+{
+"name": "drink:berryjuice",
+"i": 6
+},
+{
+"name": "drink:bluecherryshake",
+"i": 7
+},
+{
+"name": "drink:buzz_fuzz",
+"i": 8
+},
+{
+"name": "drink:cafe_latte",
+"i": 9
+},
+{
+"name": "drink:carrotjuice",
+"i": 10
+},
+{
+"name": "drink:teaglass",
+"i": 11
+},
+{
+"name": "drink:cherryshake",
+"i": 12
+},
+{
+"name": "drink:strawberryshake_alt",
+"i": 13
+},
+{
+"name": "drink:chocolatepudding",
+"i": 14
+},
+{
+"name": "drink:glass_white",
+"i": 15
+},
+{
+"name": "drink:glass_brown",
+"i": 16
+},
+{
+"name": "drink:cream_soda",
+"i": 17
+},
+{
+"name": "drink:doctorsdelightglass",
+"i": 18
+},
+{
+"name": "drink:dr_gibb_glass",
+"i": 19
+},
+{
+"name": "drink:nog3",
+"i": 20
+},
+{
+"name": "drink:absinthe",
+"i": 21
+},
+{
+"name": "drink:acidspitglass",
+"i": 22
+},
+{
+"name": "drink:admiralty",
+"i": 23
+},
+{
+"name": "drink:aleglass",
+"i": 24
+},
+{
+"name": "drink:alexander",
+"i": 25
+},
+{
+"name": "drink:alliescocktail",
+"i": 26
+},
+{
+"name": "drink:aloe",
+"i": 27
+},
+{
+"name": "drink:amarettoglass",
+"i": 28
+},
+{
+"name": "drink:alexanderam",
+"i": 29
+},
+{
+"name": "drink:amasecglass",
+"i": 30
+},
+{
+"name": "drink:andalusia",
+"i": 31
+},
+{
+"name": "drink:antifreeze",
+"i": 32
+},
+{
+"name": "drink:applejack_glass",
+"i": 33
+},
+{
+"name": "drink:atomicbombglass",
+"i": 34
+},
+{
+"name": "drink:b52glass",
+"i": 35
+},
+{
+"name": "drink:bacchusblessing",
+"i": 36
+},
+{
+"name": "drink:bahama_mama",
+"i": 37
+},
+{
+"name": "drink:bananahonkglass",
+"i": 38
+},
+{
+"name": "drink:b&p",
+"i": 39
+},
+{
+"name": "drink:bastion_bourbon",
+"i": 40
+},
+{
+"name": "drink:beepskysmashglass",
+"i": 41
+},
+{
+"name": "drink:greenbeerglass",
+"i": 42
+},
+{
+"name": "drink:between_the_sheets",
+"i": 43
+},
+{
+"name": "drink:bitters",
+"i": 44
+},
+{
+"name": "drink:blackrussianglass",
+"i": 45
+},
+{
+"name": "drink:blank_paper",
+"i": 46
+},
+{
+"name": "drink:blazaamglass",
+"i": 47
+},
+{
+"name": "drink:bloodymaryglass",
+"i": 48
+},
+{
+"name": "drink:booger",
+"i": 49
+},
+{
+"name": "drink:minted_fernet",
+"i": 50
+},
+{
+"name": "drink:bravebullglass",
+"i": 51
+},
+{
+"name": "drink:bug_spray",
+"i": 52
+},
+{
+"name": "drink:champagne_glass",
+"i": 53
+},
+{
+"name": "drink:changelingsting",
+"i": 54
+},
+{
+"name": "drink:cogchamp",
+"i": 55
+},
+{
+"name": "drink:cognacglass",
+"i": 56
+},
+{
+"name": "drink:commander_and_chief",
+"i": 57
+},
+{
+"name": "drink:glass_green",
+"i": 58
+},
+{
+"name": "drink:crevice_spike",
+"i": 59
+},
+{
+"name": "drink:cubalibreglass",
+"i": 60
+},
+{
+"name": "drink:curacao",
+"i": 61
+},
+{
+"name": "drink:dark_and_stormy",
+"i": 62
+},
+{
+"name": "drink:demonsblood",
+"i": 63
+},
+{
+"name": "drink:devilskiss",
+"i": 64
+},
+{
+"name": "drink:driestmartiniglass",
+"i": 65
+},
+{
+"name": "drink:drunkenblumpkin",
+"i": 66
+},
+{
+"name": "drink:duplex",
+"i": 67
+},
+{
+"name": "drink:erikasurprise",
+"i": 68
+},
+{
+"name": "drink:fanciulli",
+"i": 69
+},
+{
+"name": "drink:godlyblend",
+"i": 70
+},
+{
+"name": "drink:fetching_fizz",
+"i": 71
+},
+{
+"name": "drink:fringe_weaver",
+"i": 72
+},
+{
+"name": "drink:gargleblasterglass",
+"i": 73
+},
+{
+"name": "drink:ginvodkaglass",
+"i": 74
+},
+{
+"name": "drink:ginfizzglass",
+"i": 75
+},
+{
+"name": "drink:gingeramaretto",
+"i": 76
+},
+{
+"name": "drink:gintonicglass",
+"i": 77
+},
+{
+"name": "drink:godfather",
+"i": 78
+},
+{
+"name": "drink:godmother",
+"i": 79
+},
+{
+"name": "drink:goldschlagerglass",
+"i": 80
+},
+{
+"name": "drink:grappa",
+"i": 81
+},
+{
+"name": "drink:grasshopper",
+"i": 82
+},
+{
+"name": "drink:grogglass",
+"i": 83
+},
+{
+"name": "drink:gunfire",
+"i": 84
+},
+{
+"name": "drink:whiskeyglass",
+"i": 85
+},
+{
+"name": "drink:hearty_punch",
+"i": 86
+},
+{
+"name": "drink:hellfire",
+"i": 87
+},
+{
+"name": "drink:hippiesdelightglass",
+"i": 88
+},
+{
+"name": "drink:hiveminderaser",
+"i": 89
+},
+{
+"name": "drink:glass_brown2",
+"i": 90
+},
+{
+"name": "drink:hotlime_miami",
+"i": 91
+},
+{
+"name": "drink:iced_beerglass",
+"i": 92
+},
+{
+"name": "drink:irishcreamglass",
+"i": 93
+},
+{
+"name": "drink:irishcarbomb",
+"i": 94
+},
+{
+"name": "drink:irishcoffeeglass",
+"i": 95
+},
+{
+"name": "drink:jack_rose",
+"i": 96
+},
+{
+"name": "drink:kahluaglass",
+"i": 97
+},
+{
+"name": "drink:kamikaze",
+"i": 98
+},
+{
+"name": "drink:lean",
+"i": 99
+},
+{
+"name": "drink:liz_fizz",
+"i": 100
+},
+{
+"name": "drink:plumwineglass",
+"i": 101
+},
+{
+"name": "drink:long_haul",
+"i": 102
+},
+{
+"name": "drink:long_john_silver",
+"i": 103
+},
+{
+"name": "drink:longislandicedteaglass",
+"i": 104
+},
+{
+"name": "drink:malibu_sunset",
+"i": 105
+},
+{
+"name": "drink:manhattanglass",
+"i": 106
+},
+{
+"name": "drink:proj_manhattanglass",
+"i": 107
+},
+{
+"name": "drink:manlydorfglass",
+"i": 108
+},
+{
+"name": "drink:margaritaglass",
+"i": 109
+},
+{
+"name": "drink:martiniglass",
+"i": 110
+},
+{
+"name": "drink:mauna_loa",
+"i": 111
+},
+{
+"name": "drink:meadglass",
+"i": 112
+},
+{
+"name": "drink:miami_vice",
+"i": 113
+},
+{
+"name": "drink:milliecum",
+"i": 114
+},
+{
+"name": "drink:mojito",
+"i": 115
+},
+{
+"name": "drink:glass_clear",
+"i": 116
+},
+{
+"name": "drink:moscow_mule",
+"i": 117
+},
+{
+"name": "drink:narsour",
+"i": 118
+},
+{
+"name": "drink:neurotoxinglass",
+"i": 119
+},
+{
+"name": "drink:old_timer",
+"i": 120
+},
+{
+"name": "drink:painkiller",
+"i": 121
+},
+{
+"name": "drink:patronglass",
+"i": 122
+},
+{
+"name": "drink:peppermint_patty",
+"i": 123
+},
+{
+"name": "drink:pina_colada",
+"i": 124
+},
+{
+"name": "drink:pinotmort",
+"i": 125
+},
+{
+"name": "drink:planet_cracker",
+"i": 126
+},
+{
+"name": "drink:quadruple_sec",
+"i": 127
+},
+{
+"name": "drink:quintuple_sec",
+"i": 128
+},
+{
+"name": "drink:red_meadglass",
+"i": 129
+},
+{
+"name": "drink:rubberneck",
+"i": 130
+},
+{
+"name": "drink:rumglass",
+"i": 131
+},
+{
+"name": "drink:whiskeycolaglass",
+"i": 132
+},
+{
+"name": "drink:sakecup",
+"i": 133
+},
+{
+"name": "drink:salt_and_swell",
+"i": 134
+},
+{
+"name": "drink:sbitenglass",
+"i": 135
+},
+{
+"name": "drink:screwdriverglass",
+"i": 136
+},
+{
+"name": "drink:sidecar",
+"i": 137
+},
+{
+"name": "drink:silencerglass",
+"i": 138
+},
+{
+"name": "drink:singulo",
+"i": 139
+},
+{
+"name": "drink:sins_delight",
+"i": 140
+},
+{
+"name": "drink:snowwhite",
+"i": 141
+},
+{
+"name": "drink:abduction_fruit",
+"i": 142
+},
+{
+"name": "drink:bug_zapper",
+"i": 143
+},
+{
+"name": "drink:coldscales",
+"i": 144
+},
+{
+"name": "drink:darkbrew",
+"i": 145
+},
+{
+"name": "drink:frisky_kitty",
+"i": 146
+},
+{
+"name": "drink:hollow_bone",
+"i": 147
+},
+{
+"name": "drink:jell_wyrm",
+"i": 148
+},
+{
+"name": "drink:mush_crush",
+"i": 149
+},
+{
+"name": "drink:nord_king",
+"i": 150
+},
+{
+"name": "drink:oil_drum",
+"i": 151
+},
+{
+"name": "drink:velvet_kiss",
+"i": 152
+},
+{
+"name": "drink:squirt_cider",
+"i": 153
+},
+{
+"name": "drink:stinger",
+"i": 154
+},
+{
+"name": "drink:strawberry_daiquiri",
+"i": 155
+},
+{
+"name": "drink:sugar_rush",
+"i": 156
+},
+{
+"name": "drink:syndicatebomb",
+"i": 157
+},
+{
+"name": "drink:tequilaglass",
+"i": 158
+},
+{
+"name": "drink:tequilasunriseglass",
+"i": 159
+},
+{
+"name": "drink:thirteen_loko_glass",
+"i": 160
+},
+{
+"name": "drink:threemileislandglass",
+"i": 161
+},
+{
+"name": "drink:tich_toch",
+"i": 162
+},
+{
+"name": "drink:tiltaellen",
+"i": 163
+},
+{
+"name": "drink:toxinsspecialglass",
+"i": 164
+},
+{
+"name": "drink:trappistglass",
+"i": 165
+},
+{
+"name": "drink:glass_orange",
+"i": 166
+},
+{
+"name": "drink:tropical_storm",
+"i": 167
+},
+{
+"name": "drink:turbo",
+"i": 168
+},
+{
+"name": "drink:vermouthglass",
+"i": 169
+},
+{
+"name": "drink:vodkatonicglass",
+"i": 170
+},
+{
+"name": "drink:whiskey_sour",
+"i": 171
+},
+{
+"name": "drink:whiskeysodaglass2",
+"i": 172
+},
+{
+"name": "drink:whiterussianglass",
+"i": 173
+},
+{
+"name": "drink:wineglass",
+"i": 174
+},
+{
+"name": "drink:wizz_fizz",
+"i": 175
+},
+{
+"name": "drink:gibbfloats",
+"i": 176
+},
+{
+"name": "drink:grey_bull_glass",
+"i": 177
+},
+{
+"name": "drink:chocolateglass",
+"i": 178
+},
+{
+"name": "drink:iceglass",
+"i": 179
+},
+{
+"name": "drink:iced_americano",
+"i": 180
+},
+{
+"name": "drink:icedcoffeeglass",
+"i": 181
+},
+{
+"name": "drink:iced_latte",
+"i": 182
+},
+{
+"name": "drink:iced_raf",
+"i": 183
+},
+{
+"name": "drink:icedteaglass",
+"i": 184
+},
+{
+"name": "drink:lemonpitcher",
+"i": 185
+},
+{
+"name": "drink:lemonglass",
+"i": 186
+},
+{
+"name": "drink:milkglass",
+"i": 187
+},
+{
+"name": "drink:pinkmilk",
+"i": 188
+},
+{
+"name": "drink:bananashake",
+"i": 189
+},
+{
+"name": "drink:bananashake_alt",
+"i": 190
+},
+{
+"name": "drink:vanillashake",
+"i": 191
+},
+{
+"name": "drink:choccyshake",
+"i": 192
+},
+{
+"name": "drink:strawberryshake",
+"i": 193
+},
+{
+"name": "drink:monkey_energy_glass",
+"i": 194
+},
+{
+"name": "drink:non_alcoholic_beer",
+"i": 195
+},
+{
+"name": "drink:nothing",
+"i": 196
+},
+{
+"name": "drink:nuka_colaglass",
+"i": 197
+},
+{
+"name": "drink:orangecreamsicle",
+"i": 198
+},
+{
+"name": "drink:poisonberryjuice",
+"i": 199
+},
+{
+"name": "drink:pumpkin_latte",
+"i": 200
+},
+{
+"name": "drink:raf",
+"i": 201
+},
+{
+"name": "drink:red_queen",
+"i": 202
+},
+{
+"name": "drink:soy_latte",
+"i": 203
+},
+{
+"name": "drink:space-up_glass",
+"i": 204
+},
+{
+"name": "drink:Space_mountain_wind_glass",
+"i": 205
+},
+{
+"name": "drink:synthanolglass",
+"i": 206
+},
+{
+"name": "drink:codelibre",
+"i": 207
+},
+{
+"name": "drink:hoticecoffee",
+"i": 208
+},
+{
+"name": "drink:irishempbomb",
+"i": 209
+},
+{
+"name": "drink:restart",
+"i": 210
+},
+{
+"name": "drink:robottearsglass",
+"i": 211
+},
+{
+"name": "drink:synthignon",
+"i": 212
+},
+{
+"name": "drink:synthnsoda",
+"i": 213
+},
+{
+"name": "drink:trinaryglass",
+"i": 214
+},
+{
+"name": "drink:wockyslush",
+"i": 215
+},
+{
+"name": "drink:uplink",
+"i": 216
+},
+{
+"name": "drink:roboticcoffee",
+"i": 217
+},
+{
+"name": "drink:arnold_palmer",
+"i": 218
+},
+{
+"name": "drink:tea_forest",
+"i": 219
+},
+{
+"name": "drink:tea_green",
+"i": 220
+},
+{
+"name": "drink:tea_mush",
+"i": 221
+},
+{
+"name": "drink:pinktea",
+"i": 222
+},
+{
+"name": "drink:tea_red",
+"i": 223
+},
+{
+"name": "drink:toechtauese_syrup",
+"i": 224
+},
+{
+"name": "drink:triplecitrus",
+"i": 225
+},
+{
+"name": "drink:vanillapudding",
+"i": 226
+},
+{
+"name": "drink:glass_cucumber",
+"i": 227
+},
+{
+"name": "drink:beerglass",
+"i": 228
+},
+{
+"name": "fill:beaker-10",
+"i": 229
+},
+{
+"name": "fill:beaker10",
+"i": 230
+},
+{
+"name": "fill:beaker25",
+"i": 231
+},
+{
+"name": "fill:beaker50",
+"i": 232
+},
+{
+"name": "fill:beaker75",
+"i": 233
+},
+{
+"name": "fill:beaker80",
+"i": 234
+},
+{
+"name": "fill:beaker100",
+"i": 235
+},
+{
+"name": "fill:beakerlarge-10",
+"i": 236
+},
+{
+"name": "fill:beakerlarge10",
+"i": 237
+},
+{
+"name": "fill:beakerlarge25",
+"i": 238
+},
+{
+"name": "fill:beakerlarge50",
+"i": 239
+},
+{
+"name": "fill:beakerlarge75",
+"i": 240
+},
+{
+"name": "fill:beakerlarge80",
+"i": 241
+},
+{
+"name": "fill:beakerlarge100",
+"i": 242
+},
+{
+"name": "fill:syringe1",
+"i": 243
+},
+{
+"name": "fill:syringe5",
+"i": 244
+},
+{
+"name": "fill:syringe10",
+"i": 245
+},
+{
+"name": "fill:syringe15",
+"i": 246
+},
+{
+"name": "fill:dropper",
+"i": 247
+},
+{
+"name": "fill:backpackmob-10",
+"i": 248
+},
+{
+"name": "fill:backpackmob50",
+"i": 249
+},
+{
+"name": "fill:backpackmob100",
+"i": 250
+},
+{
+"name": "fill:backpack-10",
+"i": 251
+},
+{
+"name": "fill:backpack50",
+"i": 252
+},
+{
+"name": "fill:backpack100",
+"i": 253
+},
+{
+"name": "fill:bottle-10",
+"i": 254
+},
+{
+"name": "fill:bottle25",
+"i": 255
+},
+{
+"name": "fill:bottle50",
+"i": 256
+},
+{
+"name": "fill:bottle75",
+"i": 257
+},
+{
+"name": "fill:bottle100",
+"i": 258
+},
+{
+"name": "fill:pill",
+"i": 259
+},
+{
+"name": "fill:powderpile",
+"i": 260
+},
+{
+"name": "fill:splashed",
+"i": 261
+},
+{
+"name": "fill:smallbottle-10",
+"i": 262
+},
+{
+"name": "fill:smallbottle10",
+"i": 263
+},
+{
+"name": "fill:smallbottle25",
+"i": 264
+},
+{
+"name": "fill:smallbottle50",
+"i": 265
+},
+{
+"name": "fill:smallbottle75",
+"i": 266
+},
+{
+"name": "fill:smallbottle100",
+"i": 267
+},
+{
+"name": "fill:largebottle-10",
+"i": 268
+},
+{
+"name": "fill:largebottle10",
+"i": 269
+},
+{
+"name": "fill:largebottle25",
+"i": 270
+},
+{
+"name": "fill:largebottle50",
+"i": 271
+},
+{
+"name": "fill:largebottle75",
+"i": 272
+},
+{
+"name": "fill:largebottle100",
+"i": 273
+},
+{
+"name": "fill:largebottle80",
+"i": 274
+},
+{
+"name": "fill:smallbottle80",
+"i": 275
+},
+{
+"name": "fill:bloodpack1",
+"i": 276
+},
+{
+"name": "fill:bloodpack2",
+"i": 277
+},
+{
+"name": "fill:bloodpack3",
+"i": 278
+},
+{
+"name": "fill:bloodpack4",
+"i": 279
+},
+{
+"name": "fill:bloodpack5",
+"i": 280
+},
+{
+"name": "fill:bloodpack6",
+"i": 281
+},
+{
+"name": "fill:bloodpack7",
+"i": 282
+},
+{
+"name": "fill:bloodpack8",
+"i": 283
+},
+{
+"name": "fill:bloodpack9",
+"i": 284
+},
+{
+"name": "fill:bloodpack10",
+"i": 285
+},
+{
+"name": "fill:beakergold-10",
+"i": 286
+},
+{
+"name": "fill:beakergold10",
+"i": 287
+},
+{
+"name": "fill:beakergold25",
+"i": 288
+},
+{
+"name": "fill:beakergold50",
+"i": 289
+},
+{
+"name": "fill:beakergold75",
+"i": 290
+},
+{
+"name": "fill:beakergold80",
+"i": 291
+},
+{
+"name": "fill:beakergold100",
+"i": 292
+},
+{
+"name": "fill:hypovial-10",
+"i": 293
+},
+{
+"name": "fill:hypovial25",
+"i": 294
+},
+{
+"name": "fill:hypovial50",
+"i": 295
+},
+{
+"name": "fill:hypovial75",
+"i": 296
+},
+{
+"name": "fill:hypovial80",
+"i": 297
+},
+{
+"name": "fill:hypovial100",
+"i": 298
+},
+{
+"name": "fill:hypoviallarge-10",
+"i": 299
+},
+{
+"name": "fill:hypoviallarge25",
+"i": 300
+},
+{
+"name": "fill:hypoviallarge50",
+"i": 301
+},
+{
+"name": "fill:hypoviallarge75",
+"i": 302
+},
+{
+"name": "fill:hypoviallarge100",
+"i": 303
+},
+{
+"name": "fill:maunafilling25",
+"i": 304
+},
+{
+"name": "fill:chempack1",
+"i": 305
+},
+{
+"name": "fill:chempack2",
+"i": 306
+},
+{
+"name": "fill:chempack3",
+"i": 307
+},
+{
+"name": "fill:chempack4",
+"i": 308
+},
+{
+"name": "fill:chempack5",
+"i": 309
+},
+{
+"name": "fill:chempack6",
+"i": 310
+},
+{
+"name": "fill:chempack7",
+"i": 311
+},
+{
+"name": "fill:chempack8",
+"i": 312
+},
+{
+"name": "fill:chempack9",
+"i": 313
+},
+{
+"name": "fill:chempack10",
+"i": 314
+},
+{
+"name": "fill:wataur10",
+"i": 315
+},
+{
+"name": "fill:wataur25",
+"i": 316
+},
+{
+"name": "fill:wataur50",
+"i": 317
+},
+{
+"name": "fill:wataur75",
+"i": 318
+},
+{
+"name": "fill:wataur100",
+"i": 319
+},
+{
+"name": "fill:wataur80",
+"i": 320
+},
+{
+"name": "fill:beakerbluespace-10",
+"i": 321
+},
+{
+"name": "fill:beakerbluespace10",
+"i": 322
+},
+{
+"name": "fill:beakerbluespace25",
+"i": 323
+},
+{
+"name": "fill:beakerbluespace50",
+"i": 324
+},
+{
+"name": "fill:beakerbluespace75",
+"i": 325
+},
+{
+"name": "fill:beakerbluespace80",
+"i": 326
+},
+{
+"name": "fill:beakerbluespace100",
+"i": 327
+},
+{
+"name": "fill:glassbottle90",
+"i": 328
+},
+{
+"name": "fill:glassbottle80",
+"i": 329
+},
+{
+"name": "fill:glassbottle70",
+"i": 330
+},
+{
+"name": "fill:glassbottle60",
+"i": 331
+},
+{
+"name": "fill:glassbottle50",
+"i": 332
+},
+{
+"name": "fill:glassbottle40",
+"i": 333
+},
+{
+"name": "fill:glassbottle30",
+"i": 334
+},
+{
+"name": "fill:glassbottle20",
+"i": 335
+},
+{
+"name": "fill:glassbottle10",
+"i": 336
+},
+{
+"name": "fill:glassbottle0",
+"i": 337
+},
+{
+"name": "fill:glassbottlesmall90",
+"i": 338
+},
+{
+"name": "fill:glassbottlesmall80",
+"i": 339
+},
+{
+"name": "fill:glassbottlesmall70",
+"i": 340
+},
+{
+"name": "fill:glassbottlesmall60",
+"i": 341
+},
+{
+"name": "fill:glassbottlesmall50",
+"i": 342
+},
+{
+"name": "fill:glassbottlesmall40",
+"i": 343
+},
+{
+"name": "fill:glassbottlesmall30",
+"i": 344
+},
+{
+"name": "fill:glassbottlesmall20",
+"i": 345
+},
+{
+"name": "fill:glassbottlesmall10",
+"i": 346
+},
+{
+"name": "fill:glassbottlesmall0",
+"i": 347
+},
+{
+"name": "fill:unipitcher90",
+"i": 348
+},
+{
+"name": "fill:unipitcher80",
+"i": 349
+},
+{
+"name": "fill:unipitcher70",
+"i": 350
+},
+{
+"name": "fill:unipitcher60",
+"i": 351
+},
+{
+"name": "fill:unipitcher50",
+"i": 352
+},
+{
+"name": "fill:unipitcher40",
+"i": 353
+},
+{
+"name": "fill:unipitcher30",
+"i": 354
+},
+{
+"name": "fill:unipitcher20",
+"i": 355
+},
+{
+"name": "fill:unipitcher10",
+"i": 356
+},
+{
+"name": "fill:unipitcher0",
+"i": 357
+}
+],
+"glasses": [
+{
+"id": "/datum/reagent/blood",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/blood/fancy",
+"state": "glass_red",
+"name": "glass of Vampire Delight"
+},
+{
+"id": "/datum/reagent/blood/jellyblood",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/blood/oil",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/blood/synthetics",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/blood/tomato",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/consumable/aloejuice",
+"state": "glass_yellow",
+"name": "glass of aloe juice"
+},
+{
+"id": "/datum/reagent/consumable/americano",
+"state": "americano",
+"name": "glass of americano"
+},
+{
+"id": "/datum/reagent/consumable/banana",
+"state": "banana",
+"name": "glass of banana juice"
+},
+{
+"id": "/datum/reagent/consumable/berryjuice",
+"state": "berryjuice",
+"name": "glass of berry juice"
+},
+{
+"id": "/datum/reagent/consumable/bluecherryshake",
+"state": "bluecherryshake",
+"name": "blue cherry shake"
+},
+{
+"id": "/datum/reagent/consumable/bungojuice",
+"state": "glass_yellow",
+"name": "glass of bungo juice"
+},
+{
+"id": "/datum/reagent/consumable/buzz_fuzz",
+"state": "buzz_fuzz",
+"name": "honeycomb of Buzz Fuzz"
+},
+{
+"id": "/datum/reagent/consumable/cafe_latte",
+"state": "cafe_latte",
+"name": "cafe latte"
+},
+{
+"id": "/datum/reagent/consumable/carrotjuice",
+"state": "carrotjuice",
+"name": "glass of  carrot juice"
+},
+{
+"id": "/datum/reagent/consumable/catnip_tea",
+"state": "teaglass",
+"name": "glass of catnip tea"
+},
+{
+"id": "/datum/reagent/consumable/cherryshake",
+"state": "cherryshake",
+"name": "cherry shake"
+},
+{
+"id": "/datum/reagent/consumable/choccyshake/lactose_free",
+"state": "strawberryshake_alt",
+"name": "glass of ...what?"
+},
+{
+"id": "/datum/reagent/consumable/chocolatepudding",
+"state": "chocolatepudding",
+"name": "chocolate pudding"
+},
+{
+"id": "/datum/reagent/consumable/coconutmilk",
+"state": "glass_white",
+"name": "glass of coconut milk"
+},
+{
+"id": "/datum/reagent/consumable/coffee",
+"state": "glass_brown",
+"name": "glass of coffee"
+},
+{
+"id": "/datum/reagent/consumable/cream",
+"state": "glass_white",
+"name": "glass of cream"
+},
+{
+"id": "/datum/reagent/consumable/cream_soda",
+"state": "cream_soda",
+"name": "Cream Soda"
+},
+{
+"id": "/datum/reagent/consumable/doctor_delight",
+"state": "doctorsdelightglass",
+"name": "Doctor's Delight"
+},
+{
+"id": "/datum/reagent/consumable/dr_gibb",
+"state": "dr_gibb_glass",
+"name": "glass of Dr. Gibb"
+},
+{
+"id": "/datum/reagent/consumable/eggnog",
+"state": "nog3",
+"name": "eggnog"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/absinthe",
+"state": "absinthe",
+"name": "glass of absinthe"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/acid_spit",
+"state": "acidspitglass",
+"name": "Acid Spit"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/admiralty",
+"state": "admiralty",
+"name": "Admiralty"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/ale",
+"state": "aleglass",
+"name": "glass of ale"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/alexander",
+"state": "alexander",
+"name": "Alexander"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/alliescocktail",
+"state": "alliescocktail",
+"name": "Allies cocktail"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/aloe",
+"state": "aloe",
+"name": "Aloe"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/amaretto",
+"state": "amarettoglass",
+"name": "glass of amaretto"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/amaretto_alexander",
+"state": "alexanderam",
+"name": "Amaretto Alexander"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/amasec",
+"state": "amasecglass",
+"name": "Amasec"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/andalusia",
+"state": "andalusia",
+"name": "Andalusia"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/antifreeze",
+"state": "antifreeze",
+"name": "Anti-freeze"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/applejack",
+"state": "applejack_glass",
+"name": "Applejack"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/atomicbomb",
+"state": "atomicbombglass",
+"name": "Atomic Bomb"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/b52",
+"state": "b52glass",
+"name": "B-52"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bacchus_blessing",
+"state": "bacchusblessing",
+"name": "Bacchus' Blessing"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bahama_mama",
+"state": "bahama_mama",
+"name": "Bahama Mama"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bananahonk",
+"state": "bananahonkglass",
+"name": "Banana Honk"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/barefoot",
+"state": "b&p",
+"name": "Barefoot"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bastion_bourbon",
+"state": "bastion_bourbon",
+"name": "Bastion Bourbon"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/beepsky_smash",
+"state": "beepskysmashglass",
+"name": "Beepsky Smash"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/beer/green",
+"state": "greenbeerglass",
+"name": "glass of green beer"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/between_the_sheets",
+"state": "between_the_sheets",
+"name": "Between the Sheets"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bilk",
+"state": "glass_brown",
+"name": "glass of bilk"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bitters",
+"state": "bitters",
+"name": "glass of bitters"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/black_russian",
+"state": "blackrussianglass",
+"name": "Black Russian"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/blank_paper",
+"state": "blank_paper",
+"name": "glass of blank paper"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/blazaam",
+"state": "blazaamglass",
+"name": "Blazaam"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bloody_mary",
+"state": "bloodymaryglass",
+"name": "Bloody Mary"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/booger",
+"state": "booger",
+"name": "Booger"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/branca_menta",
+"state": "minted_fernet",
+"name": "glass of branca menta"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/brave_bull",
+"state": "bravebullglass",
+"name": "Brave Bull"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/bug_spray",
+"state": "bug_spray",
+"name": "Bug Spray"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/champagne",
+"state": "champagne_glass",
+"name": "Champagne"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/changelingsting",
+"state": "changelingsting",
+"name": "Changeling Sting"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/cogchamp",
+"state": "cogchamp",
+"name": "CogChamp"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/cognac",
+"state": "cognacglass",
+"name": "glass of cognac"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/commander_and_chief",
+"state": "commander_and_chief",
+"name": "Commander and Chief"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/creme_de_cacao",
+"state": "glass_brown",
+"name": "Creme de Cacao"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/creme_de_coconut",
+"state": "glass_white",
+"name": "Creme de Coconut"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/creme_de_menthe",
+"state": "glass_green",
+"name": "Creme de Menthe"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/crevice_spike",
+"state": "crevice_spike",
+"name": "Crevice Spike"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/cuba_libre",
+"state": "cubalibreglass",
+"name": "Cuba Libre"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/curacao",
+"state": "curacao",
+"name": "glass of curaçao"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/dark_and_stormy",
+"state": "dark_and_stormy",
+"name": "Dark and Stormy"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/demonsblood",
+"state": "demonsblood",
+"name": "Demons Blood"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/devilskiss",
+"state": "devilskiss",
+"name": "Devils Kiss"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/driestmartini",
+"state": "driestmartiniglass",
+"name": "Driest Martini"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/drunkenblumpkin",
+"state": "drunkenblumpkin",
+"name": "Drunken Blumpkin"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/duplex",
+"state": "duplex",
+"name": "Duplex"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/eggnog",
+"state": "nog3",
+"name": "spiked eggnog"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/erikasurprise",
+"state": "erikasurprise",
+"name": "Erika Surprise"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/fanciulli",
+"state": "fanciulli",
+"name": "glass of fanciulli"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/fernet_cola",
+"state": "godlyblend",
+"name": "glass of fernet cola"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/fetching_fizz",
+"state": "fetching_fizz",
+"name": "Fetching Fizz"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/fringe_weaver",
+"state": "fringe_weaver",
+"name": "Fringe Weaver"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/gargle_blaster",
+"state": "gargleblasterglass",
+"name": "Pan-Galactic Gargle Blaster"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/gin",
+"state": "ginvodkaglass",
+"name": "glass of gin"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/ginfizz",
+"state": "ginfizzglass",
+"name": "gin fizz"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/ginger_amaretto",
+"state": "gingeramaretto",
+"name": "Ginger Amaretto"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/gintonic",
+"state": "gintonicglass",
+"name": "Gin and Tonic"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/godfather",
+"state": "godfather",
+"name": "Godfather"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/godmother",
+"state": "godmother",
+"name": "Godmother"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/goldschlager",
+"state": "goldschlagerglass",
+"name": "glass of goldschlager"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/grappa",
+"state": "grappa",
+"name": "glass of grappa"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/grasshopper",
+"state": "grasshopper",
+"name": "Grasshopper"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/grog",
+"state": "grogglass",
+"name": "Grog"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/gunfire",
+"state": "gunfire",
+"name": "Gunfire"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hcider",
+"state": "whiskeyglass",
+"name": "hard cider"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hearty_punch",
+"state": "hearty_punch",
+"name": "Hearty Punch"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hellfire",
+"state": "hellfire",
+"name": "Hellfire"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hippies_delight",
+"state": "hippiesdelightglass",
+"name": "Hippie's Delight"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hiveminderaser",
+"state": "hiveminderaser",
+"name": "Hivemind Eraser"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hooch",
+"state": "glass_brown2",
+"name": "Hooch"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/hotlime_miami",
+"state": "hotlime_miami",
+"name": "Hotlime Miami"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/iced_beer",
+"state": "iced_beerglass",
+"name": "iced beer"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/irish_cream",
+"state": "irishcreamglass",
+"name": "Irish Cream"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/irishcarbomb",
+"state": "irishcarbomb",
+"name": "Irish Car Bomb"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/irishcoffee",
+"state": "irishcoffeeglass",
+"name": "Irish Coffee"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/jack_rose",
+"state": "jack_rose",
+"name": "Jack Rose"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/kahlua",
+"state": "kahluaglass",
+"name": "glass of RR coffee liquor"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/kamikaze",
+"state": "kamikaze",
+"name": "Kamikaze"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/lean",
+"state": "lean",
+"name": "Lean"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/liz_fizz",
+"state": "liz_fizz",
+"name": "Liz Fizz"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/lizardwine",
+"state": "plumwineglass",
+"name": "glass of Lizard wine"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/long_haul",
+"state": "long_haul",
+"name": "Long Haul"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/long_john_silver",
+"state": "long_john_silver",
+"name": "Long John Silver"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/longislandicedtea",
+"state": "longislandicedteaglass",
+"name": "Long Island Iced Tea"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/malibu_sunset",
+"state": "malibu_sunset",
+"name": "Malibu Sunset"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/manhattan",
+"state": "manhattanglass",
+"name": "Manhattan"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/manhattan_proj",
+"state": "proj_manhattanglass",
+"name": "Manhattan Project"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/manly_dorf",
+"state": "manlydorfglass",
+"name": "The Manly Dorf"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/margarita",
+"state": "margaritaglass",
+"name": "Margarita"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/martini",
+"state": "martiniglass",
+"name": "Classic Martini"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/mauna_loa",
+"state": "mauna_loa",
+"name": "Mauna Loa"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/mead",
+"state": "meadglass",
+"name": "Mead"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/miami_vice",
+"state": "miami_vice",
+"name": "Miami Vice"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/millie_kiss",
+"state": "milliecum",
+"name": "glass of Millie Kiss"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/mojito",
+"state": "mojito",
+"name": "Mojito"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/moonshine",
+"state": "glass_clear",
+"name": "Moonshine"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/moscow_mule",
+"state": "moscow_mule",
+"name": "Moscow Mule"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/narsour",
+"state": "narsour",
+"name": "Nar'Sour"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/navy_rum",
+"state": "ginvodkaglass",
+"name": "glass of navy rum"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/neurotoxin",
+"state": "neurotoxinglass",
+"name": "Neurotoxin"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/old_timer",
+"state": "old_timer",
+"name": "Old Timer"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/painkiller",
+"state": "painkiller",
+"name": "Painkiller"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/patron",
+"state": "patronglass",
+"name": "glass of patron"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/peppermint_patty",
+"state": "peppermint_patty",
+"name": "Peppermint Patty"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/pina_colada",
+"state": "pina_colada",
+"name": "Pina Colada"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/pinotmort",
+"state": "pinotmort",
+"name": "Pinot Mort"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/planet_cracker",
+"state": "planet_cracker",
+"name": "Planet Cracker"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/quadruple_sec",
+"state": "quadruple_sec",
+"name": "Quadruple Sec"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/quintuple_sec",
+"state": "quintuple_sec",
+"name": "Quintuple Sec"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/red_mead",
+"state": "red_meadglass",
+"name": "Red Mead"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/rubberneck",
+"state": "rubberneck",
+"name": "Rubberneck"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/rum",
+"state": "rumglass",
+"name": "glass of rum"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/rum_coke",
+"state": "whiskeycolaglass",
+"name": "Rum and Coke"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/sake",
+"state": "sakecup",
+"name": "cup of sake"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/salt_and_swell",
+"state": "salt_and_swell",
+"name": "Salt and Swell"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/sbiten",
+"state": "sbitenglass",
+"name": "Sbiten"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/screwdrivercocktail",
+"state": "screwdriverglass",
+"name": "Screwdriver"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/sidecar",
+"state": "sidecar",
+"name": "Sidecar"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/silencer",
+"state": "silencerglass",
+"name": "Silencer"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/singulo",
+"state": "singulo",
+"name": "Singulo"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/sins_delight",
+"state": "sins_delight",
+"name": "Sin's Delight"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/snowwhite",
+"state": "snowwhite",
+"name": "Snow White"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/abduction_fruit",
+"state": "abduction_fruit",
+"name": "glass of Abduction Fruit"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/bug_zapper",
+"state": "bug_zapper",
+"name": "glass of Bug Zapper"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/coldscales",
+"state": "coldscales",
+"name": "glass of Coldscales"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/darkbrew",
+"state": "darkbrew",
+"name": "glass of Darkbrew"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/frisky_kitty",
+"state": "frisky_kitty",
+"name": "cup of Drisky Kitty"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/hollow_bone",
+"state": "hollow_bone",
+"name": "skull of Hollow Bone"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/jell_wyrm",
+"state": "jell_wyrm",
+"name": "glass of Jell Wyrm"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/mush_crush",
+"state": "mush_crush",
+"name": "glass of Mush Crush"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/nord_king",
+"state": "nord_king",
+"name": "Keg of Nord King"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/oil_drum",
+"state": "oil_drum",
+"name": "Drum of oil"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/species_drink/velvet_kiss",
+"state": "velvet_kiss",
+"name": "glass of Velvet Kiss"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/squirt_cider",
+"state": "squirt_cider",
+"name": "Squirt Cider"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/stinger",
+"state": "stinger",
+"name": "Stinger"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/strawberry_daiquiri",
+"state": "strawberry_daiquiri",
+"name": "Strawberry Daiquiri"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/sugar_rush",
+"state": "sugar_rush",
+"name": "Sugar Rush"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/syndicatebomb",
+"state": "syndicatebomb",
+"name": "Syndicate Bomb"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/tequila",
+"state": "tequilaglass",
+"name": "glass of tequila"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/tequila_sunrise",
+"state": "tequilasunriseglass",
+"name": "tequila Sunrise"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/thirteenloko",
+"state": "thirteen_loko_glass",
+"name": "glass of Thirteen Loko"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/threemileisland",
+"state": "threemileislandglass",
+"name": "Three Mile Island Ice Tea"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/tich_toch",
+"state": "tich_toch",
+"name": "Tich Toch"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/tiltaellen",
+"state": "tiltaellen",
+"name": "glass of tiltällen"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/toxins_special",
+"state": "toxinsspecialglass",
+"name": "Toxins Special"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/trappist",
+"state": "trappistglass",
+"name": "Trappist Beer"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/triple_sec",
+"state": "glass_orange",
+"name": "Triple Sec"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/tropical_storm",
+"state": "tropical_storm",
+"name": "Tropical Storm"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/turbo",
+"state": "turbo",
+"name": "Turbo"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/vermouth",
+"state": "vermouthglass",
+"name": "glass of vermouth"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/vodka",
+"state": "ginvodkaglass",
+"name": "glass of vodka"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/vodkamartini",
+"state": "martiniglass",
+"name": "Vodka martini"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/vodkatonic",
+"state": "vodkatonicglass",
+"name": "vodka and tonic"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/whiskey",
+"state": "whiskeyglass",
+"name": "glass of whiskey"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/whiskey_cola",
+"state": "whiskeycolaglass",
+"name": "whiskey cola"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/whiskey_sour",
+"state": "whiskey_sour",
+"name": "whiskey sour"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/whiskeysoda",
+"state": "whiskeysodaglass2",
+"name": "whiskey soda"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/white_russian",
+"state": "whiterussianglass",
+"name": "White Russian"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/wine",
+"state": "wineglass",
+"name": "glass of wine"
+},
+{
+"id": "/datum/reagent/consumable/ethanol/wizz_fizz",
+"state": "wizz_fizz",
+"name": "Wizz Fizz"
+},
+{
+"id": "/datum/reagent/consumable/gibbfloats",
+"state": "gibbfloats",
+"name": "Gibbfloat"
+},
+{
+"id": "/datum/reagent/consumable/grey_bull",
+"state": "grey_bull_glass",
+"name": "glass of Grey Bull"
+},
+{
+"id": "/datum/reagent/consumable/hot_coco",
+"state": "chocolateglass",
+"name": "glass of chocolate"
+},
+{
+"id": "/datum/reagent/consumable/ice",
+"state": "iceglass",
+"name": "glass of ice"
+},
+{
+"id": "/datum/reagent/consumable/iceamericano",
+"state": "iced_americano",
+"name": "glass of americano"
+},
+{
+"id": "/datum/reagent/consumable/icecoffee",
+"state": "icedcoffeeglass",
+"name": "iced coffee"
+},
+{
+"id": "/datum/reagent/consumable/icelatte",
+"state": "iced_latte",
+"name": "glass of iced latte"
+},
+{
+"id": "/datum/reagent/consumable/iceraf",
+"state": "iced_raf",
+"name": "glass of iced raf"
+},
+{
+"id": "/datum/reagent/consumable/icetea",
+"state": "icedteaglass",
+"name": "iced tea"
+},
+{
+"id": "/datum/reagent/consumable/lemon_lime",
+"state": "glass_yellow",
+"name": "glass of lemon-lime"
+},
+{
+"id": "/datum/reagent/consumable/lemonade",
+"state": "lemonpitcher",
+"name": "pitcher of lemonade"
+},
+{
+"id": "/datum/reagent/consumable/lemonjuice",
+"state": "lemonglass",
+"name": "glass of lemon juice"
+},
+{
+"id": "/datum/reagent/consumable/limejuice",
+"state": "glass_green",
+"name": "glass of lime juice"
+},
+{
+"id": "/datum/reagent/consumable/melonjuice",
+"state": "glass_yellow",
+"name": "glass of melon juice"
+},
+{
+"id": "/datum/reagent/consumable/menthol",
+"state": "glass_green",
+"name": "glass of menthol"
+},
+{
+"id": "/datum/reagent/consumable/milk",
+"state": "milkglass",
+"name": "glass of milk"
+},
+{
+"id": "/datum/reagent/consumable/milk/chocolate_milk",
+"state": "milkglass",
+"name": "glass of milk"
+},
+{
+"id": "/datum/reagent/consumable/milk/pinkmilk",
+"state": "pinkmilk",
+"name": "tall glass of strawberry milk"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_banana",
+"state": "bananashake",
+"name": "glass of Banana Milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_banana/lactose_free",
+"state": "bananashake_alt",
+"name": "glass of Banana Milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_base",
+"state": "vanillashake",
+"name": "glass of plain milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_choc",
+"state": "choccyshake",
+"name": "glass of chocolate milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_strawberry",
+"state": "strawberryshake",
+"name": "glass of strawberry milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_strawberry/lactose_free",
+"state": "strawberryshake_alt",
+"name": "glass of strawberry milkshake"
+},
+{
+"id": "/datum/reagent/consumable/milkshake_vanilla",
+"state": "vanillashake",
+"name": "glass of vanilla milkshake"
+},
+{
+"id": "/datum/reagent/consumable/monkey_energy",
+"state": "monkey_energy_glass",
+"name": "glass of Monkey Energy"
+},
+{
+"id": "/datum/reagent/consumable/non_alcoholic_beer",
+"state": "non_alcoholic_beer",
+"name": "glass of citrus beer"
+},
+{
+"id": "/datum/reagent/consumable/nothing",
+"state": "nothing",
+"name": "nothing"
+},
+{
+"id": "/datum/reagent/consumable/nuka_cola",
+"state": "nuka_colaglass",
+"name": "glass of Nuka Cola"
+},
+{
+"id": "/datum/reagent/consumable/orange_creamsicle",
+"state": "orangecreamsicle",
+"name": "Orange Creamsicle"
+},
+{
+"id": "/datum/reagent/consumable/orangejuice",
+"state": "glass_orange",
+"name": "glass of orange juice"
+},
+{
+"id": "/datum/reagent/consumable/poisonberryjuice",
+"state": "poisonberryjuice",
+"name": "glass of berry juice"
+},
+{
+"id": "/datum/reagent/consumable/potato_juice",
+"state": "glass_brown",
+"name": "glass of potato juice"
+},
+{
+"id": "/datum/reagent/consumable/pumpkin_latte",
+"state": "pumpkin_latte",
+"name": "pumpkin latte"
+},
+{
+"id": "/datum/reagent/consumable/pwr_game",
+"state": "glass_red",
+"name": "glass of Pwr Game"
+},
+{
+"id": "/datum/reagent/consumable/raf",
+"state": "raf",
+"name": "glass of raf"
+},
+{
+"id": "/datum/reagent/consumable/red_queen",
+"state": "red_queen",
+"name": "Red Queen"
+},
+{
+"id": "/datum/reagent/consumable/shamblers",
+"state": "glass_red",
+"name": "glass of Shambler's juice"
+},
+{
+"id": "/datum/reagent/consumable/sodawater",
+"state": "glass_clear",
+"name": "glass of soda water"
+},
+{
+"id": "/datum/reagent/consumable/soy_latte",
+"state": "soy_latte",
+"name": "soy latte"
+},
+{
+"id": "/datum/reagent/consumable/soymilk",
+"state": "glass_white",
+"name": "glass of soy milk"
+},
+{
+"id": "/datum/reagent/consumable/space_cola",
+"state": "glass_brown",
+"name": "glass of Space Cola"
+},
+{
+"id": "/datum/reagent/consumable/space_up",
+"state": "space-up_glass",
+"name": "glass of Space-Up"
+},
+{
+"id": "/datum/reagent/consumable/spacemountainwind",
+"state": "Space_mountain_wind_glass",
+"name": "glass of Space Mountain Wind"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol",
+"state": "synthanolglass",
+"name": "glass of Synthanol"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/codelibre",
+"state": "codelibre",
+"name": "Code Libre"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/database_dropper",
+"state": "hoticecoffee",
+"name": "glass of Database Dropper"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/liquid_emp",
+"state": "irishempbomb",
+"name": "glass of Liquid EMP"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/restart",
+"state": "restart",
+"name": "glass of Restart"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/restart/hard",
+"state": "restart",
+"name": "glass of Restart"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/robottears",
+"state": "robottearsglass",
+"name": "glass of Robot Tears"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/synthignon",
+"state": "synthignon",
+"name": "glass of Synthignon"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/synthnsoda",
+"state": "synthnsoda",
+"name": "glass of Synth 'n Soda"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/trinary",
+"state": "trinaryglass",
+"name": "glass of Trinary"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/ultralube",
+"state": "wockyslush",
+"name": "glass of Ultra Lube"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthanol/uplink",
+"state": "uplink",
+"name": "glass of Uplink"
+},
+{
+"id": "/datum/reagent/consumable/synthdrink/synthcoffee",
+"state": "roboticcoffee",
+"name": "glass of Robotic Coffee"
+},
+{
+"id": "/datum/reagent/consumable/tea",
+"state": "teaglass",
+"name": "glass of tea"
+},
+{
+"id": "/datum/reagent/consumable/tea/arnold_palmer",
+"state": "arnold_palmer",
+"name": "Arnold Palmer"
+},
+{
+"id": "/datum/reagent/consumable/tea/forest",
+"state": "tea_forest",
+"name": "glass of forest tea"
+},
+{
+"id": "/datum/reagent/consumable/tea/green",
+"state": "tea_green",
+"name": "glass of tea"
+},
+{
+"id": "/datum/reagent/consumable/tea/mush",
+"state": "tea_mush",
+"name": "glass of mush tea"
+},
+{
+"id": "/datum/reagent/consumable/tea/pinktea",
+"state": "pinktea",
+"name": "mug of strawberry tea"
+},
+{
+"id": "/datum/reagent/consumable/tea/red",
+"state": "tea_red",
+"name": "glass of red tea"
+},
+{
+"id": "/datum/reagent/consumable/toechtauese_juice",
+"state": "toechtauese_syrup",
+"name": "glass of töchtaüse juice"
+},
+{
+"id": "/datum/reagent/consumable/toechtauese_syrup",
+"state": "toechtauese_syrup",
+"name": "glass of töchtaüse syrup"
+},
+{
+"id": "/datum/reagent/consumable/tomatojuice",
+"state": "glass_red",
+"name": "glass of tomato juice"
+},
+{
+"id": "/datum/reagent/consumable/tonic",
+"state": "glass_clear",
+"name": "glass of tonic water"
+},
+{
+"id": "/datum/reagent/consumable/triple_citrus",
+"state": "triplecitrus",
+"name": "glass of triple citrus"
+},
+{
+"id": "/datum/reagent/consumable/vanillapudding",
+"state": "vanillapudding",
+"name": "vanilla pudding"
+},
+{
+"id": "/datum/reagent/consumable/watermelonjuice",
+"state": "glass_red",
+"name": "glass of watermelon juice"
+},
+{
+"id": "/datum/reagent/consumable/wockyslush",
+"state": "wockyslush",
+"name": "Wocky Slush"
+},
+{
+"id": "/datum/reagent/fuel",
+"state": "dr_gibb_glass",
+"name": "glass of welder fuel"
+},
+{
+"id": "/datum/reagent/fuel/holyoil",
+"state": "dr_gibb_glass",
+"name": "glass of welder fuel"
+},
+{
+"id": "/datum/reagent/pax/catnip",
+"state": "glass_cucumber",
+"name": "glass of catnip"
+},
+{
+"id": "/datum/reagent/toxin/fakebeer",
+"state": "beerglass",
+"name": "glass of beer"
+},
+{
+"id": "/datum/reagent/water",
+"state": "glass_clear",
+"name": "glass of water"
+},
+{
+"id": "/datum/reagent/water/hollowwater",
+"state": "glass_clear",
+"name": "glass of water"
+},
+{
+"id": "/datum/reagent/water/holywater",
+"state": "glass_clear",
+"name": "glass of holy water"
+},
+{
+"id": "/datum/reagent/water/salt",
+"state": "glass_clear",
+"name": "glass of water"
+}
+],
+"fills": [
+{
+"type": "/obj/item/reagent_containers/blood",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/AMinus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/APlus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/BMinus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/BPlus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/OMinus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/OPlus",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/insect",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/jellyblood",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/lizard",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/oilblood",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/blood/synthetics",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/chem_pack",
+"base": "chempack",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/food/drinks/bottle/blank",
+"base": "glassbottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/food/drinks/bottle/blank/pitcher",
+"base": "unipitcher",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/food/drinks/bottle/blank/small",
+"base": "glassbottlesmall",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/food/drinks/bottle/blank/vampire_bottle",
+"base": "glassbottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"base": "beaker",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/bluespace",
+"base": "beakerbluespace",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/cryoxadone",
+"base": "beaker",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/large",
+"base": "beakerlarge",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/meta",
+"base": "beakergold",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/sulphuric",
+"base": "beaker",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/synthflesh",
+"base": "beaker",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/waterbottle",
+"base": "smallbottle",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/empty",
+"base": "smallbottle",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large",
+"base": "largebottle",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/large/empty",
+"base": "largebottle",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/amanitin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ammonia",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/charcoal",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/coniine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/curare",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/cyanide",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/epinephrine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ethanol",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/facid",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/fentanyl",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/formaldehyde",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/gbs",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/histamine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/initropidril",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/morphine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nutrient/ez",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nutrient/l4z",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nutrient/rh",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/pancuronium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/polonium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/potass_iodide",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/sodium_thiopental",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/spewium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/synthblood_deluxe",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/system_cleaner",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/toxin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/venom",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/vial/large",
+"base": "hypoviallarge",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/vial/small",
+"base": "hypovial",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/vial/small/tricord",
+"base": "hypovial",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/pill",
+"base": "pill",
+"family": "beaker"
+}
+]
+}

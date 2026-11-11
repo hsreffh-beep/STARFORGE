@@ -377,6 +377,7 @@ namespace Starforge
             if (closet != null && !MachineMovable(closet)) return closet.Cls == "closet" ? "Прикручено к полу — не сдвинуть." : "Это не сдвинуть.";
             if (obj >= 0 && !ObjectMovable(obj)) return "Прикручено к полу — не сдвинуть.";
             c.PullPerson = person; c.PullItem = item; c.PullCloset = closet; c.PullObj = obj;
+            BeginDrag(c);
             c.PullLastCell = c.Cell;
             c.PullVel = Vector2.zero;
             Sfx("swing", at);
@@ -392,7 +393,11 @@ namespace Starforge
             return t != null && t.Lying && t.BuckledTo < 0 ? 0.6f : 0f;
         }
 
-        public void StopPull(CrewMember c) { c.PullPerson = null; c.PullItem = null; c.PullCloset = null; c.PullObj = -1; }
+        public void StopPull(CrewMember c)
+        {
+            if (c.PullObj >= 0 || c.PullCloset != null) EndDrag(c);
+            c.PullPerson = null; c.PullItem = null; c.PullCloset = null; c.PullObj = -1; c.HasPullTarget = false;
+        }
 
         /// <summary>Weightless here: no gravity without magboots, or out in open space (pulled things keep drifting).</summary>
         bool WeightlessAt(CrewMember who, Vector2 at)
@@ -451,23 +456,7 @@ namespace Starforge
         {
             if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null && c.PullObj < 0) return;
             if (!HandsFree(c)) { StopPull(c); return; }
-            if (c.PullObj >= 0)
-            {
-                // BM pulling: the loose object steps into the tile its puller just left
-                int k = c.PullObj;
-                if (!ObjectMovable(k)) { StopPull(c); return; }
-                StationObject o = Map.File.objects[k];
-                Int2 pc = c.Cell, oc = new Int2(o.x, o.y);
-                if (Mathf.Abs(pc.x - oc.x) > 3 || Mathf.Abs(pc.y - oc.y) > 3) { StopPull(c); return; }
-                Int2 prev = c.PullLastCell;
-                c.PullLastCell = pc;
-                if (Mathf.Max(Mathf.Abs(pc.x - oc.x), Mathf.Abs(pc.y - oc.y)) <= 1) return;
-                if (prev != pc && prev != oc && Mathf.Abs(prev.x - oc.x) + Mathf.Abs(prev.y - oc.y) == 1 && MoveObj(k, prev)) return;
-                int sx = System.Math.Sign(pc.x - oc.x), sy = System.Math.Sign(pc.y - oc.y);
-                if (sx != 0 && sy != 0) { if (Mathf.Abs(pc.x - oc.x) >= Mathf.Abs(pc.y - oc.y)) sy = 0; else sx = 0; }
-                if (!MoveObj(k, new Int2(oc.x + sx, oc.y + sy)) && sx != 0 && pc.y != oc.y) MoveObj(k, new Int2(oc.x, oc.y + System.Math.Sign(pc.y - oc.y)));
-                return;
-            }
+            if (c.PullObj >= 0 || c.PullCloset != null) { TickDragBody(c, dt); return; }   // StationSim.Dragging: rope physics
             if (c.PullPerson != null)
             {
                 CrewMember t = c.PullPerson;
@@ -497,20 +486,6 @@ namespace Starforge
                 e.Pos = to;
                 AddToCell(e);
                 if (ItemsChanged != null) { ItemsChanged(a); if (a != b) ItemsChanged(b); }
-            }
-            else
-            {
-                // BM pulling: when the puller leaves a tile, the pulled closet moves into that tile right away
-                Machine m = c.PullCloset;
-                Int2 pc = c.Cell;
-                if (Mathf.Abs(pc.x - m.X) > 3 || Mathf.Abs(pc.y - m.Y) > 3) { StopPull(c); return; }
-                Int2 prev = c.PullLastCell;
-                c.PullLastCell = pc;
-                if (Mathf.Max(Mathf.Abs(pc.x - m.X), Mathf.Abs(pc.y - m.Y)) <= 1) return;   // still next to the puller
-                if (prev != pc && prev != m.Cell && Mathf.Abs(prev.x - m.X) + Mathf.Abs(prev.y - m.Y) == 1 && MoveCloset(m, prev)) return;
-                int dx = System.Math.Sign(pc.x - m.X), dy = System.Math.Sign(pc.y - m.Y);
-                if (dx != 0 && dy != 0) { if (Mathf.Abs(pc.x - m.X) >= Mathf.Abs(pc.y - m.Y)) dy = 0; else dx = 0; }
-                MoveCloset(m, new Int2(m.X + dx, m.Y + dy));
             }
         }
 
@@ -573,8 +548,16 @@ namespace Starforge
             c.AttackRanged = true;
             Color col = kind == "disabler" ? new Color(0.35f, 0.75f, 1f) : kind == "laser" ? new Color(1f, 0.2f, 0.15f) : new Color(1f, 0.9f, 0.5f);
             Projectiles.Add(new Projectile { Pos = c.Position + new Vector2(0f, 0.25f) + shot * 0.35f, Dir = shot, Owner = c, Kind = kind, Color = col, Speed = kind == "bullet" ? 30f : 22f });
-            Sfx(kind == "disabler" ? "disabler" : kind == "laser" ? "laser" : "genhit", c.Position);
+            Sfx(kind == "disabler" ? "disabler" : kind == "laser" ? "laser" : gun.Def.type.Contains("shotgun") ? "shotgun" : "gunshot", c.Position);
             Effect("spark", c.Position + new Vector2(0f, 0.25f) + shot * 0.45f, c.Position, col, 0.12f);
+            Effect("muzzle", c.Position + new Vector2(0f, 0.25f) + shot * 0.5f, c.Position + new Vector2(0f, 0.25f) + shot * 1.2f, col, 0.08f);
+            if (kind == "bullet")
+            {
+                // the spent casing jumps out to the right of the barrel and rattles on the deck (sound: Tools/gen_sounds.py)
+                Vector2 side = new Vector2(shot.y, -shot.x);
+                Effect("casing", c.Position + new Vector2(0f, 0.2f), c.Position + side * 0.8f - shot * 0.2f, new Color(0.85f, 0.65f, 0.25f), 2.5f);
+                Sfx("casing", c.Position + side * 0.8f);
+            }
             return null;
         }
 

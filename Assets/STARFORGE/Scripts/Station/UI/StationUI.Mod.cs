@@ -29,7 +29,7 @@ namespace Starforge
             ModSuitState m = StationSim.WornMod(p);
             if (m == null) { ShowMod = false; return; }
             theme.BeginCyber();
-            Rect r = new Rect(W - 560f, 90f, 540f, Mathf.Min(H - 200f, 620f));
+            Rect r = UIKit.Movable("mod", new Rect(W - 560f, 90f, 540f, Mathf.Min(H - 200f, 620f)), 40f, 56f, W, H);
             string code = "MOD/" + m.Theme.id.ToUpperInvariant() + " :: NAKAMURA ENG.";
             theme.CyberPanel(r, "MODsuit · " + m.Theme.name, m.Active ? UITheme.NeonCyan : m.Activating ? UITheme.NeonYellow : UITheme.NeonPink, code);
             Block(r);

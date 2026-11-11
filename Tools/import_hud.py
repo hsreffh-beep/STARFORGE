@@ -1,83 +1,83 @@
-"""BlueMoon HUD art (BlueMoon_HUD_PNG.zip, concept PNGs) into Resources/UI/hud.
+"""HUD pictures into Resources/UI/hud.
 
-Usage: python -E Tools/import_hud.py <folder with the unpacked PNGs> <Unity Resources dir>
+Usage: python -E Tools/import_hud.py <BlueMoon root> <folder with the unpacked BlueMoon_HUD_PNG concept pack> <Unity Resources dir>
 
-The pack is concept art with sample text, numbers and a body silhouette painted in. The frames, slots, icons and glow are
-kept; everything the game draws live is wiped by filling each row of the area between the colours just left and right
-of it (the panels are smooth gradients, so the seam does not show):
-  - clothing panel: the silhouette (the player's own sprite goes there), the 9th slot's label and icon (suit storage);
-  - chat panel: the tab row (separate tab pictures are used), the sample messages and the gear, the input placeholder;
-  - status panel: the round, time, shuttle, station name and the four values;
-  - chat tabs: their labels (ours are drawn on them);
-  - one hotbar slot without its icon, as the frame for pockets and other slots that have no picture of their own.
+  - Empty-slot silhouettes from BlueMoon's own HUD (icons/mob/screen_midnight.dmi and the modular extra inventory
+    modular_sand/icons/hud/screen_midnight/base.dmi): each slot icon minus its "template" background, so only the
+    figure is left (head, mask, glasses, uniform, suit, gloves, shoes, ears, neck, belt, back, id, pocket,
+    suit storage, hands; underwear, socks, shirt, second ear, wrists). The game draws them pixel-sharp, 2x.
+  - Small pictograms cut at their own size from the concept pack (no scaling, no repainting): the hanger, the
+    planet, heart, fork, drop, thermometer, the chat bubble, smiley and send arrow. The panels themselves are drawn by
+    the game (UIKit), crisp at any size.
 """
 import os, sys
 from PIL import Image
 
-SRC, RES = sys.argv[1], sys.argv[2]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dmi
+
+BM, PACK, RES = sys.argv[1], sys.argv[2], sys.argv[3]
 OUT = os.path.join(RES, "UI", "hud")
 os.makedirs(OUT, exist_ok=True)
 
 
-def load(name):
-    return Image.open(os.path.join(SRC, name)).convert("RGBA")
+def states(path):
+    im, W, H, st = dmi.read_meta(path)
+    im = im.convert("RGBA")
+    by = {s["name"]: s for s in st}
+    return lambda name: dmi.frame(im, W, H, by[name]["index"]).convert("RGBA")
 
 
-def wipe(im, x0, y0, x1, y1):
-    """Fill [x0, x1) x [y0, y1) row by row, blending from the pixel left of it to the pixel right of it."""
+def silhouette(icon, template):
+    """Pixels that differ from the empty slot: the figure, kept with its own shade, brightened a little."""
+    out = Image.new("RGBA", icon.size, (0, 0, 0, 0))
+    a, t, o = icon.load(), template.load(), out.load()
+    for y in range(icon.height):
+        for x in range(icon.width):
+            p, q = a[x, y], t[x, y]
+            differs = abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2]) > 24 or q[3] == 0
+            bluish = p[2] - p[0] > 15 and p[0] + p[1] + p[2] > 150   # the figures are light blue; frames and stripes are grey
+            if p[3] > 0 and differs and bluish:
+                o[x, y] = (min(255, p[0] + 40), min(255, p[1] + 50), min(255, p[2] + 60), 255)
+    return out
+
+
+main = states(os.path.join(BM, "icons/mob/screen_midnight.dmi"))
+extra = states(os.path.join(BM, "modular_sand/icons/hud/screen_midnight/base.dmi"))
+tpl = main("template")
+for name in ("head", "mask", "glasses", "uniform", "suit", "gloves", "shoes", "ears", "neck", "belt", "back", "id", "pocket", "suit_storage", "hand_l", "hand_r"):
+    silhouette(main(name), tpl).save(os.path.join(OUT, "slot_" + name + ".png"))
+tpl2 = extra("template")
+for name in ("underwear", "socks", "shirt", "ears_extra", "wrists"):
+    silhouette(extra(name), tpl2).save(os.path.join(OUT, "slot_" + name + ".png"))
+
+# pictograms from the concept pack, cut at their own pixel size
+cuts = {
+    "icon_hanger": ("01_odezhda_panel.png", (36, 30, 104, 82)),
+    "icon_planet": ("04_status_panel.png", (16, 30, 92, 100)),
+    "icon_heart": ("04_status_panel.png", (288, 18, 322, 50)),
+    "icon_food": ("04_status_panel.png", (290, 50, 320, 80)),
+    "icon_water": ("04_status_panel.png", (292, 80, 318, 108)),
+    "icon_temp": ("04_status_panel.png", (292, 108, 318, 140)),
+    "icon_chat": ("12_chat_tab_ic.png", (14, 12, 52, 44)),
+    "icon_smile": ("02_chat_panel.png", (420, 244, 462, 286)),
+    "icon_send": ("02_chat_panel.png", (474, 246, 524, 284)),
+}
+def key_out(im):
+    """The concept art has the panel behind each pictogram: take the corner colour as background and fade it out."""
     px = im.load()
-    w = x1 - x0
-    for y in range(y0, y1):
-        a = px[max(0, x0 - 1), y]
-        b = px[min(im.width - 1, x1), y]
-        for x in range(x0, x1):
-            t = (x - x0 + 0.5) / w
-            px[x, y] = tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(4))
+    w, h = im.size
+    corners = [px[0, 0], px[w - 1, 0], px[0, h - 1], px[w - 1, h - 1]]
+    bg = tuple(sorted(c[i] for c in corners)[1] for i in range(3))
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            d = (abs(r - bg[0]) + abs(g - bg[1]) + abs(b - bg[2])) / 3.0
+            k = max(0.0, min(1.0, (d - 18.0) / 50.0))
+            px[x, y] = (r, g, b, int(a * k))
+    return im
 
 
-def save(im, name):
-    im.save(os.path.join(OUT, name + ".png"))
-    print(name, im.size)
-
-
-# clothing panel 435 x 615: silhouette between the slot columns, the 9th slot (right, third) emptied
-p = load("01_odezhda_panel.png")
-wipe(p, 140, 132, 302, 528)
-wipe(p, 316, 314, 388, 386)
-save(p, "hud_wardrobe")
-
-# chat panel 555 x 305: the tab row goes (its own pictures), then the messages, gear and placeholder
-c = load("02_chat_panel.png")
-wipe(c, 30, 66, 532, 214)
-wipe(c, 92, 248, 300, 280)
-c = c.crop((0, 56, c.width, c.height))
-save(c, "hud_chat")
-
-# chat tabs: labels wiped (the IC tab keeps its speech-bubble icon)
-for src, name, box in (("12_chat_tab_ic.png", "hud_tab_a", (58, 12, 84, 44)), ("13_chat_tab_ooc.png", "hud_tab_b", (14, 14, 72, 42)),
-                       ("14_chat_tab_admin.png", "hud_tab_c", (10, 14, 66, 42)), ("16_chat_tab_whisper.png", "hud_tab_d", (12, 14, 90, 42))):
-    t = load(src)
-    wipe(t, *box)
-    save(t, name)
-
-# status panel 430 x 175
-s = load("04_status_panel.png")
-wipe(s, 112, 24, 268, 110)
-wipe(s, 24, 112, 176, 138)
-wipe(s, 322, 18, 396, 144)
-save(s, "hud_status")
-
-# hotbar slots: the pictured ones as they are, and an empty frame from the belt slot
-for src, name in (("05_hotbar_slot_backpack.png", "hud_slot_back"), ("06_hotbar_slot_belt.png", "hud_slot_belt"),
-                  ("07_hotbar_slot_mask.png", "hud_slot_mask"), ("08_hotbar_slot_uniform.png", "hud_slot_uniform"),
-                  ("09_hotbar_slot_left_hand.png", "hud_slot_hand0"), ("10_hotbar_slot_right_hand.png", "hud_slot_hand1"),
-                  ("11_hotbar_slot_id_card.png", "hud_slot_id")):
-    save(load(src), name)
-e = load("06_hotbar_slot_belt.png")
-wipe(e, 14, 16, e.width - 14, e.height - 16)
-save(e, "hud_slot_empty")
-
-# the bar behind the hotbar slots: the panel with its slots wiped, stretched in the middle by the game
-h = load("03_hotbar_panel.png")
-wipe(h, 14, 30, h.width - 14, h.height - 12)
-save(h, "hud_hotbar")
+for name, (src, box) in cuts.items():
+    key_out(Image.open(os.path.join(PACK, src)).convert("RGBA").crop(box)).save(os.path.join(OUT, name + ".png"))
+print("slots and pictograms written to", OUT)

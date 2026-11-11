@@ -307,6 +307,7 @@ namespace Starforge
                 return true;
             }
             if (l == null || l.Count == 0) return false;
+            if ((h.Def.tool == "wirecutter" || h.Def.tool == "multitool") && !Sim.UnderfloorExposed(cell)) { UI.Toast("Кабель под плиткой: сначала снимите её ломом."); return true; }
             if (h.Def.tool == "wirecutter")
             {
                 Cable top = l[l.Count - 1];

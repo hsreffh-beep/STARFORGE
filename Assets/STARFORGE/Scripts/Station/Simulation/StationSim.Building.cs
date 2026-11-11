@@ -78,6 +78,17 @@ namespace Starforge
 
         bool IsPlating(int i) { return System.Array.IndexOf(Map.File.plating, i) >= 0; }
 
+        /// <summary>BM turf.intact: cables and pipes under a floor tile can't be reached (or seen without a T-ray) until
+        /// the tile is pried up; on bare plating, lattice or open space they lie exposed.</summary>
+        public bool UnderfloorExposed(Int2 cell)
+        {
+            if (!Map.InBounds(cell.x, cell.y)) return false;
+            int i = Map.Index(cell.x, cell.y);
+            int t = Map.File.turfKind[i];
+            if (t == StationFile.TurfWall) return false;
+            return t != StationFile.TurfFloor || IsPlating(i) || Breaches.Contains(i);
+        }
+
         /// <summary>An explosion strips the tile off a floor (floor/ex_act → ScrapeAway to plating).</summary>
         public void StripTile(Int2 cell)
         {

@@ -209,8 +209,11 @@ public static class StarforgeAudit
         }
         CrewMember dirty = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.Worn.ContainsKey("uniform"));
         Machine shower = sim.MachinesOf("shower")[0];
+        sim.Rejuvenate(dirty);   // not bleeding: a wound would stain it again in the same tick
+        dirty.BuckledTo = -1; dirty.Resting = false;
         dirty.Worn["uniform"].Bloody = true;
         dirty.Position = shower.Center;
+        shower.On = false;   // whatever the shift left it at: this click turns it on
         sim.UseFixture(p, shower, out openW);
         sim.Tick(0.1f);
         Line(!dirty.Worn["uniform"].Bloody, "душ смывает кровь с одежды");

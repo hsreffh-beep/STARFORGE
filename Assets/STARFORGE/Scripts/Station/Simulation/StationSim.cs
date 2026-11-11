@@ -283,6 +283,7 @@ namespace Starforge
             TickFireAlarms(dt);
             TickAnomalies(dt);
             TickMeteors(dt);
+            TickGrenades(dt);
             TickFlashers(dt);
             TickSmallObjects(dt);
             TickDisposals(dt);
@@ -405,6 +406,13 @@ namespace Starforge
             DoorState door = Map.DoorAt(next.x, next.y);
             if (door != null && !door.Passing)
             {
+                if (!door.Open && door.Firelock && !door.Bolted && CanPryFirelocks(c))
+                {
+                    // BM try_to_crowbar: the firelock is pried open (it shuts again on its own if the air is still bad)
+                    door.Open = true;
+                    door.CloseTimer = 2.5f;
+                    Sfx("crowbar", new Vector2(next.x + 0.5f, next.y + 0.5f));
+                }
                 if (!door.Open && (door.Bolted || door.ButtonOnly || door.Unpowered || !(door.Public || ScannerCut(door) || c.Access.Allows(door.Info))))
                 {
                     c.Travelling = false;
@@ -490,6 +498,12 @@ namespace Starforge
             }
             else if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
+            if (p.Confused > 0f && input.sqrMagnitude > 0.01f)
+            {
+                // BM confusion: the step wanders up to 70° off (more the more confused), without the shift's RNG
+                float wob = Mathf.Sin(Elapsed * 3.1f + p.Id * 1.7f) * Mathf.Clamp(p.Confused / 20f, 0.25f, 1f) * 70f * Mathf.Deg2Rad;
+                input = new Vector2(input.x * Mathf.Cos(wob) - input.y * Mathf.Sin(wob), input.x * Mathf.Sin(wob) + input.y * Mathf.Cos(wob));
+            }
             float speed = p.Vehicle != null ? VehicleSpeed(p, p.Vehicle) : PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
                           * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + (Slowdown(p) + PullSlowdown(p)) * 0.5f);
             Vector2 vel = input * speed;
@@ -538,10 +552,12 @@ namespace Starforge
             int x0 = Mathf.FloorToInt(pos.x - Radius), x1 = Mathf.FloorToInt(pos.x + Radius);
             int y0 = Mathf.FloorToInt(pos.y - Radius), y1 = Mathf.FloorToInt(pos.y + Radius);
             Int2 own = who.Cell;
+            int dragged = who.PullObj >= 0 ? who.PullObj : who.PullCloset != null ? who.PullCloset.ObjIndex : -1;
+            Int2 draggedCell = dragged >= 0 ? new Int2(Map.File.objects[dragged].x, Map.File.objects[dragged].y) : new Int2(-9, -9);
             for (int y = y0; y <= y1; y++)
                 for (int x = x0; x <= x1; x++)
                 {
-                    bool ownCell = x == own.x && y == own.y;
+                    bool ownCell = (x == own.x && y == own.y) || (x == draggedCell.x && y == draggedCell.y);   // what you drag never blocks you
                     if (Map.IsSolid(x, y) && !OpenSpaceCell(x, y) && !BrokenWall(x, y) && !ownCell && !(Map.IsTable(x, y) && Map.IsTable(who.Cell.x, who.Cell.y)) && !Leaving(who.Position, pos, x, y)) return true;
                     DoorState d = Map.DoorAt(x, y);
                     if (d == null || d.Passing || ownCell) continue;
@@ -656,6 +672,7 @@ namespace Starforge
             m.HasOrigin = true;
             m.Origin = c.Position;
             m.HearingRange = 9f;
+            m.SpeakerId = c.Id;
             return m;
         }
 

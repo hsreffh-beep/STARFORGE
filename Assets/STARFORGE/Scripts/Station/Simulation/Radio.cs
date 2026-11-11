@@ -20,6 +20,7 @@ namespace Starforge
         public bool HasOrigin;    // local speech/emotes carry their source so each client can apply its own LOS filter
         public Vector2 Origin;
         public float HearingRange = 9f;
+        public int SpeakerId = -1;   // the speaker: their chat bubble follows them as they walk
     }
 
     /// <summary>

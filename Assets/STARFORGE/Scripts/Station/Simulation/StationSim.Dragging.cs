@@ -37,6 +37,135 @@ namespace Starforge
         /// <summary>A network client moved an object from a host update: the same notice a local drag gives.</summary>
         public void RaiseObjectMoved(int k, Int2 from, Int2 to) { if (ObjectMoved != null) ObjectMoved(k, from, to); }
 
+        /// <summary>Map objects being dragged right now: the renderer draws them on their own at their real position.</summary>
+        public readonly HashSet<int> DraggedObjects = new HashSet<int>();
+        public bool IsDragged(int k) { return DraggedObjects.Contains(k); }
+
+        int DragIndex(CrewMember c) { return c.PullObj >= 0 ? c.PullObj : c.PullCloset != null ? c.PullCloset.ObjIndex : -1; }
+
+        /// <summary>A drag starts: the object's real position is its tile's centre, its own sprite offset is kept.</summary>
+        void BeginDrag(CrewMember c)
+        {
+            int k = DragIndex(c);
+            if (k < 0 || k >= Map.File.objects.Length) return;
+            StationObject o = Map.File.objects[k];
+            c.PullBody = new Vector2(o.x + 0.5f, o.y + 0.5f);
+            c.PullBase = new Vector2(o.px, o.py);
+            c.PullVel = Vector2.zero;
+            c.HasPullTarget = false;
+            if (c.PullObj >= 0) { DraggedObjects.Add(k); if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y)); }
+        }
+
+        /// <summary>The drag ends: the object settles on its tile.</summary>
+        void EndDrag(CrewMember c)
+        {
+            int k = DragIndex(c);
+            if (k < 0 || k >= Map.File.objects.Length) return;
+            StationObject o = Map.File.objects[k];
+            o.px = c.PullBase.x; o.py = c.PullBase.y;
+            foreach (CrewMember b in Crew) if (b.BuckledTo == k) b.Position = new Vector2(o.x + 0.5f, o.y + 0.5f);
+            if (c.PullObj >= 0) DraggedObjects.Remove(k);
+            if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
+        }
+
+        /// <summary>
+        /// Can the dragged thing's box (0.84 tiles) stand with its centre at p? Not in walls, tables, shut doors or another
+        /// machine, not across a window edge or railing, not into people (dense things). An open airlock it overlaps is held
+        /// open, so it never shuts on the closet in its frame.
+        /// </summary>
+        bool BodyFree(int k, Machine self, Vector2 p, bool dense)
+        {
+            const float half = 0.42f;
+            StationObject o = Map.File.objects[k];
+            Int2 own = new Int2(o.x, o.y);
+            int x0 = Mathf.FloorToInt(p.x - half), x1 = Mathf.FloorToInt(p.x + half), y0 = Mathf.FloorToInt(p.y - half), y1 = Mathf.FloorToInt(p.y + half);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    if (!Map.InBounds(x, y)) return false;
+                    Int2 cc = new Int2(x, y);
+                    if (cc != own)
+                    {
+                        if (Map.IsSolid(x, y) && !BrokenWall(x, y)) return false;
+                        Machine mm = MachineAt(cc);
+                        if (mm != null && mm != self && !WallMounted(mm)) return false;
+                        if (Map.EdgeBlocked(own.x, own.y, x, y)) return false;
+                    }
+                    DoorState d = Map.DoorAt(x, y);
+                    if (d != null)
+                    {
+                        if (!d.Open && cc != own) return false;
+                        if (d.Open) d.CloseTimer = Mathf.Max(d.CloseTimer, 0.6f);
+                    }
+                }
+            if (dense)
+                foreach (CrewMember t in Crew)
+                {
+                    if (t.InMachine != null || t.BuckledTo == k) continue;
+                    Vector2 d = t.Position - p;
+                    if (Mathf.Abs(d.x) < half + 0.26f && Mathf.Abs(d.y) < half + 0.26f) return false;
+                }
+            return true;
+        }
+
+        /// <summary>
+        /// Dragging a loose object or a closet like a body: a rope (RopeVelocity) with floor friction pulls it; it slides
+        /// along walls, rounds corners, goes through open airlocks; its tile follows its centre. Ctrl+click instead steers it
+        /// to the clicked tile. If it is stuck and the puller walks off, the grip slips.
+        /// </summary>
+        void TickDragBody(CrewMember c, float dt)
+        {
+            Machine m = c.PullCloset;
+            int k = DragIndex(c);
+            if (k < 0 || (c.PullObj >= 0 && !ObjectMovable(k)) || (m != null && !MachineMovable(m))) { StopPull(c); return; }
+            StationObject o = Map.File.objects[k];
+            bool dense = m != null || o.dense;
+            Vector2 body = c.PullBody;
+            if ((body - c.Position).magnitude > 2.8f)
+            {
+                string what = m != null ? m.Name : o.name;
+                StopPull(c);
+                Notice(c.FirstName + " не удерживает " + what + " — застряло.", c);
+                return;
+            }
+            Vector2 vel;
+            if (c.HasPullTarget)
+            {
+                Vector2 d = c.PullTarget - body;
+                if (d.magnitude < 0.05f) { c.HasPullTarget = false; vel = Vector2.zero; }
+                else vel = d.normalized * Mathf.Min(3.2f, d.magnitude * 9f);
+            }
+            else
+            {
+                float friction = WeightlessAt(null, body) ? 0.1f : 9f;
+                vel = RopeVelocity(c.Position, c.Velocity, body, c.PullVel, 1.0f, friction, dt);
+            }
+            Vector2 next = body + vel * dt;
+            if (!BodyFree(k, m, next, dense))
+            {
+                Vector2 nx = new Vector2(next.x, body.y), ny = new Vector2(body.x, next.y);
+                if (BodyFree(k, m, nx, dense)) { next = nx; vel.y = 0f; }
+                else if (BodyFree(k, m, ny, dense)) { next = ny; vel.x = 0f; }
+                else { next = body; vel = Vector2.zero; c.HasPullTarget = false; }
+            }
+            Int2 cur = new Int2(o.x, o.y), nc = Cell(next);
+            if (nc != cur)
+            {
+                bool moved = m != null ? MoveCloset(m, nc) : MoveObj(k, nc);
+                if (!moved)
+                {
+                    // the next tile won't take it: it stays in its own, pressed against the edge
+                    next = new Vector2(Mathf.Clamp(next.x, cur.x + 0.08f, cur.x + 0.92f), Mathf.Clamp(next.y, cur.y + 0.08f, cur.y + 0.92f));
+                    vel = Vector2.zero;
+                }
+            }
+            c.PullVel = vel;
+            c.PullBody = next;
+            o.px = c.PullBase.x + (next.x - (o.x + 0.5f)) * 32f;
+            o.py = c.PullBase.y + (next.y - (o.y + 0.5f)) * 32f;
+            foreach (CrewMember b in Crew) if (b.BuckledTo == k) b.Position = next;
+        }
+
         public static bool Pulling(CrewMember c) { return c.PullPerson != null || c.PullItem != null || c.PullCloset != null || c.PullObj >= 0; }
 
         Frame FrameOfObject(int k) { return k < 0 ? null : Frames.Find(x => x.Obj == k); }
@@ -95,7 +224,7 @@ namespace Starforge
         {
             StationObject o = Map.File.objects[k];
             Int2 from = new Int2(o.x, o.y);
-            if (Mathf.Abs(to.x - from.x) + Mathf.Abs(to.y - from.y) != 1 || !DragFree(from, to, o.dense)) return false;
+            if (Mathf.Max(Mathf.Abs(to.x - from.x), Mathf.Abs(to.y - from.y)) != 1 || !DragFree(from, to, o.dense)) return false;
             Map.MoveObject(k, to.x, to.y);
             Frame f = FrameOfObject(k);
             if (f != null) { f.X = to.x; f.Y = to.y; if (FramesChanged != null) FramesChanged(); }
@@ -155,6 +284,13 @@ namespace Starforge
             if (!PulledCell(c, out at)) return null;
             Int2 pc = c.Cell;
             if (target == pc || Mathf.Max(Mathf.Abs(target.x - pc.x), Mathf.Abs(target.y - pc.y)) > 1) return "Можно передвинуть только на соседнюю клетку.";
+            if (c.PullObj >= 0 || c.PullCloset != null)
+            {
+                // a dragged object or closet is steered there physically (TickDragBody)
+                c.PullTarget = new Vector2(target.x + 0.5f, target.y + 0.5f);
+                c.HasPullTarget = true;
+                return null;
+            }
             for (int n = 0; n < 3 && at != target; n++)
             {
                 int dx = Math.Sign(target.x - at.x), dy = Math.Sign(target.y - at.y);

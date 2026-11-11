@@ -225,8 +225,8 @@ namespace Starforge
             const float cell = 44f;
             int cols = Mathf.Min(7, Mathf.Max(1, box.Def.storage));
             int rows = Mathf.CeilToInt(box.Def.storage / (float)cols);
-            Rect r = new Rect((W - (cols * (cell + 4) + 24)) * 0.5f, H - 230 - rows * (cell + 4), cols * (cell + 4) + 24, rows * (cell + 4) + 74);
-            theme.Box(r);
+            Rect r = UIKit.Movable("storage", new Rect((W - (cols * (cell + 4) + 24)) * 0.5f, H - 230 - rows * (cell + 4), cols * (cell + 4) + 24, rows * (cell + 4) + 74), 26f, 36f, W, H);
+            UIKit.Panel9(r);
             Block(r);
             GUI.Label(new Rect(r.x + 10, r.y + 6, r.width - 50, 20), "<b>" + box.Def.name + "</b> " + UITheme.Colored(box.Contents.Count + "/" + box.Def.storage, UITheme.Dim), theme.Small);
             if (GUI.Button(new Rect(r.xMax - 30, r.y + 4, 24, 20), "×", theme.ButtonGhost)) { storageOpen = null; return; }

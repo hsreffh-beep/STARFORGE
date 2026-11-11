@@ -182,6 +182,8 @@ namespace Starforge
             itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
             ambient = new AmbientFxView(sim, root);
             meteors = new MeteorView(sim, root);
+            containers = new ContainerView(sim, root);
+            power = new PowerView(sim, root);
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -210,6 +212,8 @@ namespace Starforge
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
+            containers = null;
+            power = null;
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
@@ -228,6 +232,7 @@ namespace Starforge
             DestroyMaterials(structMaterials); structMaterials = null;
             DestroyMaterials(structHdMaterials); structHdMaterials = new Material[0];
             DestroyMaterials(hdMaterials); hdMaterials = new Material[0];
+            draggedViews.Clear();
             doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1; pipeViews.Clear(); ventViews.Clear(); pipeVersion = -1; atmosViews.Clear(); fireGlows.Clear(); handLights.Clear();
             dirtyItemChunks.Clear();
         }
@@ -298,6 +303,7 @@ namespace Starforge
                 {
                     StationObject o = f.objects[k];
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
+                    if (sim.IsDragged(k)) continue;   // drawn on its own while it is being dragged (RefreshDragged)
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
                     Color paint;
                     if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
@@ -491,6 +497,29 @@ namespace Starforge
                         v.transform.localScale = new Vector3(sz, sz, 1f);
                         c.a = (1f - t) * 0.42f;
                         v.color = c;
+                    }
+                    else if (e.Kind == "muzzle")
+                    {
+                        // a short flame out of the barrel, gone in a blink
+                        Vector2 d = e.To - e.From;
+                        v.sprite = glow;
+                        v.transform.position = new Vector3(e.From.x + d.x * 0.3f, e.From.y + d.y * 0.3f, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                        v.transform.localScale = new Vector3(0.55f * (1f - t * 0.5f), 0.22f * (1f - t), 1f);
+                        v.color = new Color(1f, 0.85f, 0.45f, 1f - t);
+                    }
+                    else if (e.Kind == "casing")
+                    {
+                        // the spent casing: an arc out of the ejection port, two bounces, a glint, lying until it fades
+                        float fly = Mathf.Clamp01(t / 0.18f);
+                        Vector2 at = Vector2.Lerp(e.From, e.To, 1f - (1f - fly) * (1f - fly));
+                        float hop = fly < 1f ? Mathf.Sin(fly * Mathf.PI) * 0.35f : Mathf.Abs(Mathf.Sin(Mathf.Clamp01((t - 0.18f) / 0.12f) * Mathf.PI)) * 0.08f * (t < 0.3f ? 1f : 0f);
+                        v.sprite = white;
+                        float wpx = white.rect.width / white.pixelsPerUnit;
+                        v.transform.position = new Vector3(at.x, at.y + hop - 0.25f, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, fly < 1f ? fly * 720f : 35f + e.From.x * 40f % 90f);
+                        v.transform.localScale = new Vector3(0.11f / wpx, 0.045f / wpx, 1f);
+                        v.color = new Color(1f, 0.78f, 0.35f, t < 0.85f ? 0.85f : (1f - t) / 0.15f * 0.85f);
                     }
                     else if (e.Kind == "tracer")
                     {
@@ -694,6 +723,39 @@ namespace Starforge
         MineralView minerals;
         VehicleView vehicles;
 
+        readonly List<SpriteRenderer> draggedViews = new List<SpriteRenderer>();
+
+        /// <summary>Loose objects being dragged: drawn at their real (continuous) position with their shadow, not baked.</summary>
+        void RefreshDragged()
+        {
+            int n = 0;
+            foreach (int k in sim.DraggedObjects)
+            {
+                if (k < 0 || k >= map.File.objects.Length || map.Removed[k]) continue;
+                StationObject o = map.File.objects[k];
+                Sprite sp = atlas.GetHD(o.s);
+                if (sp == null) continue;
+                if (n >= draggedViews.Count)
+                {
+                    SpriteRenderer sr = NewSprite(root, "Dragged", Vector3.zero, OrderObjects + 1);
+                    SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
+                    sh.color = ShadowColor;
+                    draggedViews.Add(sr);
+                }
+                SpriteRenderer v = draggedViews[n++];
+                v.enabled = true;
+                v.sprite = sp;
+                v.sortingOrder = o.layer >= 4f ? OrderHigh : OrderObjects + 1;
+                SpriteRenderer shadow = v.transform.GetChild(0).GetComponent<SpriteRenderer>();
+                shadow.sprite = sp;
+                shadow.enabled = true;
+                Color paint;
+                v.color = sim.ObjectPaint.TryGetValue(k, out paint) ? paint : Color.white;
+                v.transform.position = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, -0.01f);
+            }
+            for (int i = n; i < draggedViews.Count; i++) { draggedViews[i].enabled = false; draggedViews[i].transform.GetChild(0).GetComponent<SpriteRenderer>().enabled = false; }
+        }
+
         void RefreshContainersAndMechs()
         {
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
@@ -738,6 +800,8 @@ namespace Starforge
         ItemMotionView itemMotion;
         AmbientFxView ambient;
         MeteorView meteors;
+        ContainerView containers;
+        PowerView power;
 
         void RebuildItemChunk(int c)
         {
@@ -1117,11 +1181,14 @@ namespace Starforge
                 doorViews[i].enabled = s != null;
             }
             RefreshContainersAndMechs();
+            RefreshDragged();
             RefreshSeatOverlays();
             RefreshEffects();
             if (itemMotion != null) itemMotion.Update(Time.deltaTime);
             if (ambient != null) ambient.Update(Time.deltaTime);
             if (meteors != null) meteors.Update(Time.deltaTime);
+            if (containers != null) containers.Update(Time.deltaTime);
+            if (power != null) power.Update();
             if (dirtyItemChunks.Count > 0)
             {
                 foreach (int c in dirtyItemChunks) RebuildItemChunk(c);
@@ -1196,15 +1263,15 @@ namespace Starforge
         bool cableXray;
         float cableTimer;
 
-        /// <summary>Is the engineering view on: a T-ray scanner, cable tools in hand or meson goggles show cables under the tiles.</summary>
+        /// <summary>Is the engineering view on: only a T-ray scanner in hand, a MOD T-ray or meson visor, or meson goggles
+        /// show what lies under the tiles (BM t_scanner); other tools see cables only where the floor is open.</summary>
         bool XRay()
         {
             CrewMember p = sim.Player;
             if (p == null) return false;
             if (StationSim.ModOn(p, "t_ray") || StationSim.ModOn(p, "meson")) return true;   // MOD T-ray / meson visor
             ItemEntity h = p.HeldItem;
-            if (h != null && (h.Def.type.StartsWith("/obj/item/t_scanner") || h.Def.type.StartsWith("/obj/item/stack/cable_coil") || h.Def.tool == "wirecutter" || h.Def.tool == "multitool"
-                              || h.Def.tool == "wrench" || h.Def.tool == "analyzer")) return true;
+            if (h != null && h.Def.type.StartsWith("/obj/item/t_scanner")) return true;
             ItemEntity eyes;
             return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("meson");
         }

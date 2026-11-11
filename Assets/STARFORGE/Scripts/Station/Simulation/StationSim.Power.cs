@@ -421,6 +421,7 @@ namespace Starforge
             if (coil == null || !coil.Def.type.StartsWith("/obj/item/stack/cable_coil")) return "Нужен моток кабеля в руке.";
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             if (!Map.InBounds(cell.x, cell.y) || Map.File.turfKind[Map.Index(cell.x, cell.y)] == StationFile.TurfWall) return "Здесь кабель не проложить.";
+            if (!UnderfloorExposed(cell)) return "Кабель кладут под плитку: сначала снимите её ломом.";   // BM: T.intact
             Int2 me = c.Cell;
             int dx = me.x - cell.x, dy = me.y - cell.y;
             if (Mathf.Abs(dx) > 1 || Mathf.Abs(dy) > 1) return "Подойдите ближе.";

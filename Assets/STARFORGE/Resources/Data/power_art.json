@@ -1,0 +1,260 @@
+{
+"source": "BlueMoon icons/obj/power.dmi, icons/obj/machines/smes.dmi",
+"columns": 16,
+"states": [
+{
+"name": "apcox-0",
+"frames": [
+0
+],
+"delay": 0.1
+},
+{
+"name": "apcox-1",
+"frames": [
+1
+],
+"delay": 0.1
+},
+{
+"name": "apco3-0",
+"frames": [
+2,
+3
+],
+"delay": 0.1
+},
+{
+"name": "apco3-1",
+"frames": [
+4,
+5,
+6,
+7,
+8,
+9
+],
+"delay": 0.1
+},
+{
+"name": "apco3-2",
+"frames": [
+10,
+11
+],
+"delay": 0.1
+},
+{
+"name": "apco0-0",
+"frames": [
+12
+],
+"delay": 0.1
+},
+{
+"name": "apco0-1",
+"frames": [
+13
+],
+"delay": 0.1
+},
+{
+"name": "apco0-2",
+"frames": [
+14
+],
+"delay": 0.1
+},
+{
+"name": "apco0-3",
+"frames": [
+15
+],
+"delay": 0.1
+},
+{
+"name": "apco1-0",
+"frames": [
+16
+],
+"delay": 0.1
+},
+{
+"name": "apco1-1",
+"frames": [
+17
+],
+"delay": 0.1
+},
+{
+"name": "apco1-2",
+"frames": [
+18
+],
+"delay": 0.1
+},
+{
+"name": "apco1-3",
+"frames": [
+19
+],
+"delay": 0.1
+},
+{
+"name": "apco2-0",
+"frames": [
+20
+],
+"delay": 0.1
+},
+{
+"name": "apco2-1",
+"frames": [
+21
+],
+"delay": 0.1
+},
+{
+"name": "apco2-2",
+"frames": [
+22
+],
+"delay": 0.1
+},
+{
+"name": "apco2-3",
+"frames": [
+23
+],
+"delay": 0.1
+},
+{
+"name": "cell-o1",
+"frames": [
+24
+],
+"delay": 0.1
+},
+{
+"name": "cell-o2",
+"frames": [
+25
+],
+"delay": 0.1
+},
+{
+"name": "cell-o1_blink",
+"frames": [
+26,
+27
+],
+"delay": 0.1
+},
+{
+"name": "smes:charge1",
+"frames": [
+28,
+29
+],
+"delay": 0.1
+},
+{
+"name": "smes:charge2",
+"frames": [
+30,
+31
+],
+"delay": 0.1
+},
+{
+"name": "smes:charge3",
+"frames": [
+32,
+33
+],
+"delay": 0.1
+},
+{
+"name": "smes:charge4",
+"frames": [
+34,
+35
+],
+"delay": 0.1
+},
+{
+"name": "smes:charge5",
+"frames": [
+36
+],
+"delay": 0.1
+},
+{
+"name": "smes:input-off",
+"frames": [
+37
+],
+"delay": 0.1
+},
+{
+"name": "smes:input-0",
+"frames": [
+38,
+39
+],
+"delay": 0.1
+},
+{
+"name": "smes:input-1",
+"frames": [
+40
+],
+"delay": 0.1
+},
+{
+"name": "smes:input-2",
+"frames": [
+41
+],
+"delay": 0.1
+},
+{
+"name": "smes:output0",
+"frames": [
+42
+],
+"delay": 0.1
+},
+{
+"name": "smes:output1",
+"frames": [
+43,
+44,
+45,
+46,
+47,
+48
+],
+"delay": 0.1
+},
+{
+"name": "smes:output2",
+"frames": [
+49,
+50,
+51,
+52,
+53,
+54
+],
+"delay": 0.1
+},
+{
+"name": "smes:panel",
+"frames": [
+55
+],
+"delay": 0.1
+}
+]
+}

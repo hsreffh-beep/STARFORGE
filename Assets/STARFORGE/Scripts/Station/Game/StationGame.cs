@@ -199,6 +199,7 @@ namespace Starforge
                 Sim.Announce(Sim.Player.Name + ", " + Sim.Player.JobName.ToLower() + ", прибыл(а) на станцию " + Sim.StationName + ".");
                 Sim.Announce("Код угрозы: ЗЕЛЁНЫЙ. Экипаж: " + Sim.Crew.Count + ". Рация: ; общий  :e инж.  :s СБ  :m мед.  :n наука  :u карго  :v сервис  :c командование.");
                 Phase = GamePhase.Playing;
+                UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
                 CharacterSlots.SaveCurrent(Profile);
                 NetAfterShift();
             }
@@ -633,6 +634,9 @@ namespace Starforge
                 string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
+            // A container in hand on an open container (a bottle on a glass standing on the bar): pour, don't put it down.
+            if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
             // The item under the cursor is taken; others on the tile are in the right-click menu.
             if (items.Count > 0 && Sim.Map.IsTable(cell.x, cell.y) && p.HeldItem != null && p.Intent == StationSim.IntentHelp) { Sim.PlaceAtPos(p, w); Sound.Click(); return; }
             if (items.Count > 0 && Sim.Adjacent(p, items[0].Pos) && p.HeldItem == null) { ClickItem(items[0]); return; }
@@ -1249,6 +1253,7 @@ namespace Starforge
                 if (lr != null) { UI.Toast(lr); return; }
             }
             if (StationSim.IsBallistic(h)) { UI.Toast(Sim.EjectMag(p, h)); return; }
+            if (StationSim.IsGrenade(h.Def)) { UI.Toast(Sim.PrimeGrenade(p, h)); return; }   // BM attack_self: arm it, then throw (G)
             if (h.Def.type == "/obj/item/assembly/signaler") { UI.OpenSignaler(h); return; }
             if (StationSim.IsSpraycan(h.Def)) { UI.OpenSpray(h); return; }
             if (StationSim.IsPda(h.Def)) { UI.OpenPda(h); return; }

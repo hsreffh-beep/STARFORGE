@@ -187,6 +187,9 @@ namespace Starforge
             Choose(c);
         }
 
+        /// <summary>Ends what a bot is doing (tests and admin tools).</summary>
+        public void FinishObjective(CrewMember c) { Finish(c); }
+
         void Finish(CrewMember c)
         {
             if (c.Obj.Task != null && c.Obj.Task.Assignee == c && !c.Obj.Task.Done) c.Obj.Task.Assignee = null;
@@ -405,6 +408,64 @@ namespace Starforge
             Finish(c);
         }
 
+        public static bool CanPryFirelocks(CrewMember c) { return c.IsSilicon || c.FindItem(d => d.tool == "crowbar") != null; }
+
+        bool Vacuum(Int2 cell)
+        {
+            return Map.InBounds(cell.x, cell.y) && Atmos.Pressure(Map.Index(cell.x, cell.y)) < 50f;
+        }
+
+        /// <summary>A walkable tile with air, at most a step from the goal (a breach is sealed from the edge of the hole).</summary>
+        bool AiredNear(Int2 goal, CrewMember c, out Int2 dry)
+        {
+            dry = goal;
+            float best = 99f;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    Int2 q = new Int2(goal.x + dx, goal.y + dy);
+                    if ((dx == 0 && dy == 0) || !Map.InBounds(q.x, q.y) || !Map.Passable(q.x, q.y, c.Access) || Vacuum(q) || Map.EdgeBlocked(goal.x, goal.y, q.x, q.y)) continue;
+                    float d = (new Vector2(q.x + 0.5f, q.y + 0.5f) - c.Position).sqrMagnitude;
+                    if (d < best) { best = d; dry = q; }
+                }
+            return best < 99f;
+        }
+
+        /// <summary>
+        /// Suiting up for vacuum work (BM: engineers take a hardsuit from their suit storage): walk to the nearest suit
+        /// storage or locker holding a pressure-proof suit and helmet, put them on. 1 — on the way or dressed, 0 — none.
+        /// </summary>
+        int SuitUp(CrewMember c)
+        {
+            Machine best = null;
+            float bd = 1e9f;
+            foreach (Machine m in Machines)
+            {
+                if ((m.Cls != "suit_storage" && m.Cls != "closet") || m.Locked) continue;
+                if (!m.Contents.Exists(e => e.Def.slot == "suit" && e.Def.pressureProof) || !m.Contents.Exists(e => e.Def.slot == "head" && e.Def.pressureProof)) continue;
+                float d = (m.Center - c.Position).sqrMagnitude;
+                if (d < bd) { bd = d; best = m; }
+            }
+            if (best == null) return 0;
+            if ((best.Center - c.Position).magnitude <= 1.6f)
+            {
+                foreach (string slot in new[] { "suit", "head" })
+                {
+                    ItemEntity e = best.Contents.Find(x => x.Def.slot == slot && x.Def.pressureProof);
+                    ItemEntity old;
+                    if (c.Worn.TryGetValue(slot, out old) && old != null) { c.Worn.Remove(slot); old.Container = best; best.Contents.Add(old); }
+                    best.Contents.Remove(e);
+                    e.Container = null;
+                    e.Holder = null;
+                    c.Worn[slot] = e;
+                }
+                Notice(c.FirstName + " надевает скафандр.", c);
+                return 1;
+            }
+            Int2 near = NearFreeCell(best.Cell, c);
+            return PathTo(c, near) ? 1 : 0;
+        }
+
         bool ReachTask(CrewMember c, Objective o)
         {
             StationTask t = o.Task;
@@ -420,7 +481,26 @@ namespace Starforge
                 return true;
             }
             Int2 stand = Map.Passable(goal.x, goal.y, c.Access) ? goal : NearFreeCell(goal, c);
-            if (!PathTo(c, stand))
+            // BM engineers don't walk into vacuum in a jumpsuit: work from a tile that still has air next to it, or suit up first
+            if ((t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos) && !c.PressureProof && Vacuum(stand))
+            {
+                Int2 dry;
+                if (AiredNear(goal, c, out dry)) stand = dry;
+                else
+                {
+                    int suited = SuitUp(c);
+                    if (suited > 0) return true;    // on the way to the suit storage, or just dressed: next tick goes on
+                    t.Assignee = null;              // no suit to be had: leave it to someone who has one
+                    t.Unreachable[c] = Elapsed + 45f;
+                    return false;
+                }
+            }
+            // a breach behind shut firelocks: whoever has a crowbar (or is a cyborg) pries them on the way
+            bool pry = (t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos) && CanPryFirelocks(c);
+            c.Access.Firelocks = pry;
+            bool routed = PathTo(c, stand);
+            c.Access.Firelocks = false;
+            if (!routed)
             {
                 t.Assignee = null;
                 t.Unreachable[c] = Elapsed + 60f;
@@ -1181,7 +1261,7 @@ namespace Starforge
             {
                 SmMatterPower += 3000f;   // something got into the crystal (BM Consume: matter power)
             }
-            else if (Elapsed > 3600f && Wave == null && r > 0.985f)
+            else if (Elapsed > 3600f && Wave == null && r > 0.985f && Crew.Count >= 40)   // BM meteor_wave: min_players 40, earliest_start 60 MINUTES
             {
                 StartMeteorWave("normal", -1, 300f);   // BM meteor_wave: earliest_start 60 MINUTES, a rare one
             }

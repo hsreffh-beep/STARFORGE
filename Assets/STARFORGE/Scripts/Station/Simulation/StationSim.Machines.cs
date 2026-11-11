@@ -115,6 +115,14 @@ namespace Starforge
         public bool EngineDestroyed;
         public bool SolarsAligned;
 
+        /// <summary>The solar control console's tracking: on, the panels follow the sun (BM SOLAR_TRACK_AUTO).</summary>
+        public void SetSolarTracking(bool on)
+        {
+            SolarsAligned = on;
+            if (on) foreach (StationTask t in Tasks) if (!t.Done && t.Kind == TaskKind.AlignSolars) t.Done = true;
+            PowerDirty = true;
+        }
+
         // Research
         public float ResearchPoints = 2000f;
         public readonly HashSet<string> Researched = new HashSet<string>();
@@ -180,6 +188,7 @@ namespace Starforge
                 if (m.Cls == "apc") AreaHasApc[m.Area] = true;
                 if (m.Cls == "smes") { m.Capacity = 60000f; m.Charge = m.Capacity * 0.35f; }
             }
+            AdoptModularConsoles(ref id);
             foreach (StationLight l in f.lights)
             {
                 LightSource s = new LightSource();
@@ -191,6 +200,34 @@ namespace Starforge
             BuildCargoPacks();
             RecalcSmes();
             UpdateAreaPower();
+        }
+
+        /// <summary>
+        /// BlueMoon's modular computer consoles (machinery/modular_computer/console/preset) stand on the map as plain
+        /// objects: give them the program their preset runs — the identification console its ID card program (card_mod),
+        /// the engineering one the power monitor, the command one ID cards too, the research director's the R&D console.
+        /// </summary>
+        void AdoptModularConsoles(ref int id)
+        {
+            StationFile f = Map.File;
+            for (int k = 0; k < f.objects.Length; k++)
+            {
+                StationObject o = f.objects[k];
+                if (Map.Removed[k] || o.type == null || !o.type.StartsWith("/obj/machinery/modular_computer/console/preset/")) continue;
+                string preset = o.type.Substring("/obj/machinery/modular_computer/console/preset/".Length);
+                string cls = preset == "id" || preset == "command" ? "id_console" : preset == "engineering" ? "power_monitor" : preset == "research" ? "rnd_console" : null;
+                if (cls == null) continue;
+                StationMachine sm = new StationMachine { x = o.x, y = o.y, cls = cls, type = o.type, name = o.name, obj = k, dir = o.dir };
+                Machine m = new Machine { Id = id++, Cls = cls, Type = o.type, X = o.x, Y = o.y, Name = o.name, ObjIndex = k, Info = sm };
+                m.Area = f.area[o.x + o.y * f.width];
+                m.Dept = cls == "id_console" ? "command" : cls == "power_monitor" ? "engineering" : "science";
+                Machines.Add(m);
+                List<Machine> l;
+                if (!byClass.TryGetValue(m.Cls, out l)) { l = new List<Machine>(); byClass[m.Cls] = l; }
+                l.Add(m);
+                int key = m.X + m.Y * Map.Width;
+                if (!machineAt.ContainsKey(key)) machineAt[key] = m;
+            }
         }
 
         /// <summary>A machine built during the shift (a coffin from planks): into the lists the map's machines live in.</summary>

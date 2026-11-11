@@ -179,7 +179,7 @@ namespace Starforge
                 case GamePhase.Creator: DrawCreator(); break;
                 case GamePhase.Jobs: DrawJobs(); break;
                 case GamePhase.Loading: DrawLoading(); break;
-                case GamePhase.Playing: DrawHud(); DrawNetBadge(); break;
+                case GamePhase.Playing: DrawHud(); DrawNetBadge(); DrawArrival(Sim); break;
             }
             if (game.FadeTimer > 0f) DrawFade();
             DrawTransition();
@@ -315,7 +315,7 @@ namespace Starforge
             theme.Fill(new Rect(r.x + 3, r.yMax - 3, r.width - 6, 2), border);
             if (item != null)
             {
-                theme.Sprite(new Rect(r.x + 6, r.y + 4, r.width - 12, r.height - 12), ContentDB.Instance.ItemSprite(item));
+                ItemPicture(new Rect(r.x + 6, r.y + 4, r.width - 12, r.height - 12), item);
                 if (r.Contains(Event.current.mousePosition)) Tip(item.Def.name + (item.Amount > 1 ? " ×" + item.Amount : "") + "\n" + item.Def.desc);
             }
             else GUI.Label(new Rect(r.x, r.y + r.height * 0.5f - 8, r.width, 16), UITheme.Colored(label, UITheme.Dim), Mini(theme.Center));
@@ -380,13 +380,21 @@ namespace Starforge
                 float range = Mathf.Max(0f, m.HearingRange);
                 Vector2 delta = sim.Player.Position - m.Origin;
                 if (delta.sqrMagnitude > range * range || !FogOfWar.Visible(m.Origin)) continue;
+                // the bubble rides over the speaker's head as they move (BM runechat follows its atom)
+                Vector2 at = m.Origin;
+                CrewMember speaker = m.SpeakerId >= 0 ? sim.Crew.Find(x => x.Id == m.SpeakerId) : null;
+                if (speaker != null)
+                {
+                    if (speaker != sim.Player && !FogOfWar.Visible(speaker.Position)) continue;
+                    at = (speaker.CarriedBy != null ? speaker.CarriedBy.Position : speaker.Position);
+                }
                 string who = m.Speaker ?? "";
                 int count;
                 shownBySpeaker.TryGetValue(who, out count);
                 if (count >= 3) continue;
                 shownBySpeaker[who] = count + 1;
 
-                Vector3 sp = cam.WorldToScreenPoint(new Vector3(m.Origin.x, m.Origin.y + 0.95f, 0f));
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y + 0.95f, 0f));
                 if (sp.x < 0 || sp.x > Screen.width || sp.y < 0 || sp.y > Screen.height) continue;
                 float y;
                 if (!stackY.TryGetValue(who, out y)) y = (Screen.height - sp.y) / Scale;
@@ -410,12 +418,22 @@ namespace Starforge
 
         static readonly string[] ChatTabs = { "Все", "Рация", "Рядом", "Станция" };
 
+        GUIStyle chatLine;
+        GUIStyle ChatLineStyle()
+        {
+            if (chatLine == null) { chatLine = new GUIStyle(theme.Small); chatLine.fontSize = Mathf.Max(theme.Small.fontSize, 13); chatLine.wordWrap = true; chatLine.richText = true; }
+            return chatLine;
+        }
+
+        static readonly System.Text.RegularExpressions.Regex colorTag = new System.Text.RegularExpressions.Regex("</?color[^>]*>");
+        static string ChatShadow(string text) { return "<color=#000000c8>" + colorTag.Replace(text, "") + "</color>"; }
+
         void DrawChat(StationSim sim)
         {
             float w = ChatWidth, h = 250f;
             Rect box = new Rect(10, H - h - 10, w, h);
             Rect view, input, send = new Rect();
-            bool art = HudArt && Hud("hud_chat") != null;
+            bool art = HudArt;
             if (art) view = DrawChatFrameArt(box, out input, out send);
             else
             {
@@ -450,13 +468,16 @@ namespace Starforge
             }
             float total = 0f;
             float[] heights = new float[shown.Count];
-            for (int i = 0; i < shown.Count; i++) { heights[i] = theme.Small.CalcHeight(shown[i], view.width - 22) + 2; total += heights[i]; }
+            GUIStyle lineStyle = ChatLineStyle();
+            for (int i = 0; i < shown.Count; i++) { heights[i] = lineStyle.CalcHeight(shown[i], view.width - 22) + 3; total += heights[i]; }
             bool atBottom = chatScroll.y >= total - view.height - 30f;
             chatScroll = GUI.BeginScrollView(view, chatScroll, new Rect(0, 0, view.width - 18, Mathf.Max(total, view.height)));
             float y = Mathf.Max(0f, view.height - total);
             for (int i = 0; i < shown.Count; i++)
             {
-                GUI.Label(new Rect(2, y, view.width - 22, heights[i]), shown[i], theme.Small);
+                // a dark shadow under every line: crisp on any background
+                GUI.Label(new Rect(3, y + 1, view.width - 22, heights[i]), ChatShadow(shown[i].text), lineStyle);
+                GUI.Label(new Rect(2, y, view.width - 22, heights[i]), shown[i], lineStyle);
                 y += heights[i];
             }
             GUI.EndScrollView();

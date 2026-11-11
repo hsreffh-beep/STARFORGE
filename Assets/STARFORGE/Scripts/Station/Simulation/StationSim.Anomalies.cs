@@ -51,6 +51,7 @@ namespace Starforge
 
         static readonly string[] AnomalyKinds = { "flux", "flux", "grav", "pyro", "bluespace", "vortex" };
         static readonly int[] AnomalyWeights = { 15, 20, 25, 20, 15, 10 };   // weak flux, hyper flux, grav, pyro, bluespace, vortex
+        static readonly int[] AnomalyMinPlayers = { 0, 10, 0, 0, 0, 20 };   // BM round_event_control min_players (anomaly_flux.dm, anomaly_vortex.dm)
 
         public static string AnomalyCore(string kind)
         {
@@ -76,10 +77,13 @@ namespace Starforge
         /// <summary>The anomaly event: a random hallway or room tile with air (anomaly_placer is_valid_destination).</summary>
         public Anomaly AnomalyEvent()
         {
+            // a kind BM keeps for bigger crews is left out of a small shift
+            int[] weights = new int[AnomalyWeights.Length];
             int total = 0;
-            foreach (int w in AnomalyWeights) total += w;
+            for (int j = 0; j < weights.Length; j++) { weights[j] = Crew.Count >= AnomalyMinPlayers[j] ? AnomalyWeights[j] : 0; total += weights[j]; }
+            if (total <= 0) return null;
             int r = rng.Next(total), k = 0;
-            while (r >= AnomalyWeights[k]) { r -= AnomalyWeights[k]; k++; }
+            while (r >= weights[k]) { r -= weights[k]; k++; }
             List<Int2> spots = new List<Int2>(Map.Hallway);
             for (int tries = 0; tries < 50 && spots.Count > 0; tries++)
             {

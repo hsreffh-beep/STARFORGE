@@ -4,147 +4,151 @@ using UnityEngine;
 namespace Starforge
 {
     /// <summary>
-    /// The BlueMoon HUD art (Resources/UI/hud, Tools/import_hud.py): the hotbar of pictured slots, the folding wardrobe
-    /// with the player's own sprite in the middle (it changes as clothes go on and shows a try-on preview while a held item
-    /// that fits is over a slot), the chat frame with its tabs, and the round status panel. The art is drawn 9-sliced, so
-    /// frames keep their corners at any size; everything written on it is live.
+    /// The HUD in the BlueMoon style, drawn with UIKit (crisp, generated panels): the hotbar with BlueMoon's own slot
+    /// silhouettes, the wardrobe (a window you can drag anywhere, folding open and shut) with the player's own sprite in
+    /// the middle — it changes as clothes go on and shows a try-on preview while a held item that fits is over a slot —
+    /// and BlueMoon's extra inventory drawer below it (underwear, undershirt, socks), the chat frame with its tabs and the
+    /// round status panel. An empty slot shows what goes there; once something is in it, only the thing is drawn.
     /// </summary>
     public partial class StationUI
     {
         Texture2D Hud(string name) { return Tex("hud/" + name); }
-        bool HudArt { get { return Hud("hud_hotbar") != null && Hud("hud_wardrobe") != null; } }
+        bool HudArt { get { return Hud("slot_head") != null; } }
 
         int dollFacing;   // 0 south, 1 north, 2 east, 3 west (DMI order)
-        public void SetWardrobe(bool open) { showWardrobe = open; }
+        GUIStyle miniC, miniR, miniL;
+        GUIStyle MiniOf(ref GUIStyle s, TextAnchor a) { if (s == null) { s = new GUIStyle(theme.Small); s.fontSize = 10; s.wordWrap = false; s.alignment = a; s.richText = true; } return s; }
+        GUIStyle MiniC() { return MiniOf(ref miniC, TextAnchor.MiddleCenter); }
+        GUIStyle MiniR() { return MiniOf(ref miniR, TextAnchor.MiddleRight); }
+        GUIStyle MiniL() { return MiniOf(ref miniL, TextAnchor.MiddleLeft); }
+        bool showExtra;   // BM "toggle extra inventory": the underwear drawer
 
-        /// <summary>Draws a part of a texture (art pixels, y down) into a screen rect.</summary>
-        static void Part(Rect dest, Texture2D t, float x, float y, float w, float h)
+        public void SetWardrobe(bool open, bool extra = false) { showWardrobe = open; showExtra = extra; }
+
+        static string SlotIcon(string slot)
         {
-            if (t == null || dest.width <= 0f || dest.height <= 0f || Event.current.type != EventType.Repaint) return;
-            GUI.DrawTextureWithTexCoords(dest, t, new Rect(x / t.width, 1f - (y + h) / t.height, w / t.width, h / t.height), true);
+            switch (slot)
+            {
+                case "eyes": return "slot_glasses";
+                case "feet": return "slot_shoes";
+                case "pocket_l": case "pocket_r": return "slot_pocket";
+                case "hand0": return "slot_hand_l";
+                case "hand1": return "slot_hand_r";
+                default: return "slot_" + slot;
+            }
         }
 
-        /// <summary>9-slice: borders l, top, r, bottom in art pixels, drawn at s screen units per art pixel.</summary>
-        static void Slice(Rect r, Texture2D t, float l, float top, float rt, float b, float s)
+        /// <summary>A slot: the frame (lit for the active hand, green when the held thing fits), the silhouette of what goes
+        /// there while it is empty, the thing itself once it is in.</summary>
+        void NeoSlot(Rect r, string slot, ItemEntity e, bool active, bool fits)
         {
-            if (t == null) return;
-            float tw = t.width, th = t.height;
-            float[] sx = { 0f, l, tw - rt, tw }, sy = { 0f, top, th - b, th };
-            float[] dx = { r.x, r.x + l * s, r.xMax - rt * s, r.xMax }, dy = { r.y, r.y + top * s, r.yMax - b * s, r.yMax };
-            for (int j = 0; j < 3; j++)
-                for (int i = 0; i < 3; i++)
-                    Part(new Rect(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j]), t, sx[i], sy[j], sx[i + 1] - sx[i], sy[j + 1] - sy[j]);
+            bool hover = r.Contains(Event.current.mousePosition);
+            if (active) UIKit.GlowAt(r.center, r.width * 0.75f, new Color(0.3f, 0.95f, 1f, 0.25f));
+            UIKit.Draw9(r, active ? UIKit.SlotHot : fits ? UIKit.SlotGood : UIKit.Slot, 10f);
+            if (hover && !active) UIKit.Draw9(r, UIKit.SlotHot, 10f);
+            Rect inner = new Rect(r.x + 5f, r.y + 5f, r.width - 10f, r.height - 10f);
+            if (e != null) ItemPicture(inner, e);
+            else UIKit.Pixel(inner, Hud(SlotIcon(slot)), new Color(1f, 1f, 1f, hover ? 0.75f : 0.45f));
         }
 
-        /// <summary>Art pixels of a fixed-size picture drawn at s from origin o, to screen.</summary>
-        static Rect ArtRect(Vector2 o, float s, float x0, float y0, float x1, float y1)
+        /// <summary>An item as it looks now: a filled glass shows its drink, a beaker its coloured filling.</summary>
+        void ItemPicture(Rect r, ItemEntity e)
         {
-            return new Rect(o.x + x0 * s, o.y + y0 * s, (x1 - x0) * s, (y1 - y0) * s);
+            Sprite whole, overlay;
+            Color tint;
+            bool look = ContainerArt.Look(e, out whole, out overlay, out tint);
+            theme.Sprite(r, whole ?? ContentDB.Instance.ItemSprite(e));
+            Sprite cell = PowerArt.CellOverlay(e, Time.unscaledTime);
+            if (cell != null) theme.Sprite(r, cell);
+            if (!look || whole != null || overlay == null) return;
+            Color keep = GUI.color;
+            GUI.color = new Color(keep.r * tint.r, keep.g * tint.g, keep.b * tint.b, keep.a * tint.a);
+            theme.Sprite(r, overlay);
+            GUI.color = keep;
         }
 
-        // ------------------------------------------------------------ hotbar and wardrobe
+        // ------------------------------------------------------------ hotbar
 
         static readonly string[] HotbarSlots = { "back", "belt", "pocket_l", "pocket_r", "hand0", "hand1", "id" };
+        const float HotSlot = 52f;
 
         void DrawSlotBarArt(StationSim sim, CrewMember me)
         {
             if (Event.current.type == EventType.Layout) slotRects.Clear();
             HudDragEvents(sim, me);
-            Texture2D bar = Hud("hud_hotbar");
-            const float s = 0.75f;                     // screen units per art pixel
-            float sw = 75f * s, sh = 80f * s, gap = 4f;
-            float barH = (bar.height - 26f) * s;
-            float total = HotbarSlots.Length * (sw + gap) - gap + 2f * 26f;
+            float gap = 6f;
+            float total = HotbarSlots.Length * (HotSlot + gap) - gap + 28f;
             float free = (W - ClusterWidth - 20f) - (ChatRight + 12f);
             float x0 = ChatRight + 12f + Mathf.Max(0f, (free - total) * 0.5f);
-            Rect box = new Rect(x0, H - barH - 8f, total, barH);
-            // the bar (its top tab is drawn on its own: the middle of a 9-slice would stretch it)
-            if (Event.current.type == EventType.Repaint)
-            {
-                float tw = bar.width, bh = bar.height - 26f;
-                float l = 40f, rt = 40f;
-                Part(new Rect(box.x, box.y, l * s, box.height), bar, 0f, 26f, l, bh);
-                Part(new Rect(box.x + l * s, box.y, box.width - (l + rt) * s, box.height), bar, l, 26f, tw - l - rt, bh);
-                Part(new Rect(box.xMax - rt * s, box.y, rt * s, box.height), bar, tw - rt, 26f, rt, bh);
-            }
+            Rect box = new Rect(x0, H - HotSlot - 30f, total, HotSlot + 20f);
+            UIKit.Panel9(box);
             Block(box);
-            // the tab on top folds the wardrobe out and back in
-            Rect tab = new Rect(box.center.x - 102f * s * 0.5f, box.y - 22f * s, 102f * s, 30f * s);
-            Color keep = GUI.color;
-            if (showWardrobe) GUI.color = new Color(0.75f, 1f, 1f, 1f);
-            Part(tab, bar, 228f, 0f, 102f, 30f);
-            GUI.color = keep;
-            Block(tab);
-            if (tab.Contains(Event.current.mousePosition)) tip = showWardrobe ? "Свернуть одежду" : "Одежда";
-            if (GUI.Button(tab, "", GUIStyle.none)) showWardrobe = !showWardrobe;
 
-            float x = box.x + 26f, y = box.y + (box.height - sh) * 0.5f;
+            // the wardrobe's tab on top of the bar
+            Rect tab = new Rect(box.x + 14f, box.y - 27f, 128f, 30f);
+            float wk = UIKit.Ease("wardrobe_tab", showWardrobe, 9f);
+            UIKit.Draw9(tab, showWardrobe ? UIKit.TabOn : UIKit.Tab, 9f);
+            if (wk > 0.01f) UIKit.GlowAt(tab.center, 70f, new Color(0.3f, 0.9f, 1f, 0.18f * wk));
+            UIKit.Picture(new Rect(tab.x + 8f, tab.y + 4f, 22f, 20f), Hud("icon_hanger"));
+            GUI.Label(new Rect(tab.x + 34f, tab.y + 5f, 70f, 20f), "Одежда", theme.Small);
+            GUI.Label(new Rect(tab.xMax - 24f, tab.y + 5f, 18f, 20f), showWardrobe ? "▾" : "▴", theme.Center);
+            Block(tab);
+            if (tab.Contains(Event.current.mousePosition)) tip = showWardrobe ? "Свернуть одежду" : "Одежда (бельё — кнопкой внизу панели)";
+            if (GUI.Button(tab, "", GUIStyle.none)) { showWardrobe = !showWardrobe; game.Sound.Click(); }
+
+            float x = box.x + 14f, y = box.y + 10f;
             foreach (string slot in HotbarSlots)
             {
-                Rect r = new Rect(x, y, sw, sh);
+                Rect r = new Rect(x, y, HotSlot, HotSlot);
                 slotRects[slot] = r;
-                Texture2D art = Hud("hud_slot_" + slot);
-                bool pictured = art != null;
-                if (art == null) art = Hud("hud_slot_empty");
-                if (art != null) GUI.DrawTexture(r, art, ScaleMode.StretchToFill, true);
-                Rect inner = new Rect(r.x + 10f, r.y + 11f, r.width - 20f, r.height - 22f);
                 if (slot.StartsWith("hand"))
                 {
                     int h = slot == "hand0" ? 0 : 1;
                     ItemEntity hi = me.Hands[h];
-                    ItemOnArt(inner, hi);
-                    if (h == me.ActiveHand) { Outline(new Rect(r.x + 4f, r.y + 5f, r.width - 8f, r.height - 10f), UITheme.Teal); theme.Fill(new Rect(r.x + 10f, r.yMax - 7f, r.width - 20f, 2f), UITheme.Teal); }
+                    NeoSlot(r, slot, hi, h == me.ActiveHand, false);
                     if (hi != null && (StationSim.IsBallistic(hi) || hi.Def.kind == "ammo"))
-                        GUI.Label(new Rect(r.x, r.yMax - 22, r.width - 9, 14), UITheme.Colored(StationSim.IsBallistic(hi) && !hi.Def.internalMag && !hi.HasMag ? "—" : hi.Rounds.ToString(), hi.Rounds > 0 ? UITheme.Amber : UITheme.Red), theme.Right);
+                        GUI.Label(new Rect(r.x, r.yMax - 17, r.width - 5, 14), UITheme.Colored(StationSim.IsBallistic(hi) && !hi.Def.internalMag && !hi.HasMag ? "—" : hi.Rounds.ToString(), hi.Rounds > 0 ? UITheme.Amber : UITheme.Red), theme.Right);
                     else if (hi != null && hi.Def.volume > 0f)
-                        GUI.Label(new Rect(r.x, r.yMax - 22, r.width - 9, 14), UITheme.Colored(Mathf.RoundToInt(hi.Units) + "/" + Mathf.RoundToInt(hi.Def.volume), hi.Units > 0f ? UITheme.Teal : UITheme.Dim), theme.Right);
+                        GUI.Label(new Rect(r.x, r.yMax - 17, r.width - 5, 14), UITheme.Colored(Mathf.RoundToInt(hi.Units) + "/" + Mathf.RoundToInt(hi.Def.volume), hi.Units > 0f ? UITheme.Teal : UITheme.Dim), MiniR());
                     else if (hi != null && hi.Amount > 1)
-                        GUI.Label(new Rect(r.x, r.yMax - 22, r.width - 9, 14), UITheme.Colored(hi.Amount.ToString(), UITheme.Text), theme.Right);
+                        GUI.Label(new Rect(r.x, r.yMax - 17, r.width - 5, 14), UITheme.Colored(hi.Amount.ToString(), UITheme.Text), theme.Right);
                     if (hi != null && r.Contains(Event.current.mousePosition)) Tip(hi.Def.name + (hi.Amount > 1 ? " ×" + hi.Amount : "") + "\n" + hi.Def.desc);
                     else if (r.Contains(Event.current.mousePosition)) tip = h == 0 ? "Левая рука" : "Правая рука";
                     if (GUI.Button(r, "", GUIStyle.none))
                     {
                         if (Event.current.button == 1 && me.Hands[h] != null) Toast(me.Hands[h].Def.name + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else if (me.Hands[h] != null && me.HeldItem != null && me.HeldItem.Def.volume > 0f && (me.Hands[h].Def.volume > 0f || StationSim.IsSlimeExtract(me.Hands[h].Def)))
+                        { Toast(sim.Pour(me, me.HeldItem, me.Hands[h])); }   // from the bottle in this hand into the glass in the other (BM afterattack on a held container)
                         else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)
                         { string mr = sim.ModUse(me, me.HeldItem, me.Hands[h]); if (!string.IsNullOrEmpty(mr)) Toast(mr); game.Sound.Click(); }
                         else me.ActiveHand = h;
                     }
                     if (h == 0)
                     {
-                        Rect swap = new Rect(r.xMax - 9f, r.y - 16f, 22f, 18f);
-                        if (GUI.Button(swap, "⇄", theme.ButtonGhost)) me.ActiveHand = 1 - me.ActiveHand;
+                        Rect sb = new Rect(r.xMax - 6f, r.y - 22f, 20f, 18f);
+                        if (GUI.Button(sb, "⇄", theme.ButtonGhost)) me.ActiveHand = 1 - me.ActiveHand;
+                        if (sb.Contains(Event.current.mousePosition)) tip = "Сменить руку (X)";
                     }
                 }
                 else
                 {
                     ItemEntity e;
                     me.Worn.TryGetValue(slot, out e);
-                    ItemOnArt(inner, e);
-                    if (e == null && !pictured) GUI.Label(new Rect(r.x, r.y + r.height * 0.5f - 8f, r.width, 16f), UITheme.Colored(StationSim.SlotName(slot), UITheme.Dim), Mini(theme.Center));
+                    NeoSlot(r, slot, e, false, e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot));
                     EquipSlotInput(sim, me, slot, r, e);
                 }
-                x += sw + gap;
+                x += HotSlot + gap;
             }
-            if (showWardrobe) DrawWardrobeArt(sim, me, box);
+            DrawWardrobeArt(sim, me, box);
             if (showPack) DrawPackStrip(sim, me, new Rect(box.x - 60f, box.y - 12f, box.width, box.height));
         }
 
-        /// <summary>An item over a pictured slot: the slot's own icon dimmed away under it.</summary>
-        void ItemOnArt(Rect inner, ItemEntity e)
-        {
-            if (e == null) return;
-            theme.Fill(inner, new Color(0.02f, 0.05f, 0.1f, 0.88f));
-            theme.Sprite(new Rect(inner.x + 2f, inner.y + 2f, inner.width - 4f, inner.height - 4f), ContentDB.Instance.ItemSprite(e));
-        }
-
-        /// <summary>Clicks, tooltips and the "fits" glow of a body or belt slot (the old DrawEquipSlot without its look).</summary>
+        /// <summary>Clicks, tooltips and the bag counter of a body or belt slot.</summary>
         void EquipSlotInput(StationSim sim, CrewMember me, string slot, Rect r, ItemEntity e)
         {
             slotRects[slot] = r;
-            bool fits = e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot);
-            if (fits) Outline(new Rect(r.x + 4f, r.y + 5f, r.width - 8f, r.height - 10f), UITheme.Green);
-            if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 6, r.width - 8, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), Mini(theme.Right));
+            if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 3, r.width - 5, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), MiniR());
             if (r.Contains(Event.current.mousePosition)) tip = e != null ? e.Def.name : StationSim.SlotName(slot);
             if (!GUI.Button(r, "", GUIStyle.none)) return;
             if (Event.current.button == 1) { if (e != null) Toast(e.Def.name + (string.IsNullOrEmpty(e.Def.desc) ? "" : " — " + e.Def.desc)); return; }
@@ -162,65 +166,118 @@ namespace Starforge
             if (res != null) Toast(res); else game.Sound.Click();
         }
 
-        // where each body slot sits on hud_wardrobe (art pixels): left column, right column
-        static readonly string[] WardrobeSlots = { "head", "mask", "eyes", "uniform", "suit", "ears", "gloves", "suit_storage", "feet" };
-        static readonly Rect[] WardrobeBoxes =
-        {
-            new Rect(48, 115, 82, 85), new Rect(48, 217, 82, 83), new Rect(48, 312, 82, 76), new Rect(48, 400, 82, 80), new Rect(48, 490, 82, 75),
-            new Rect(310, 115, 82, 85), new Rect(310, 217, 82, 83), new Rect(310, 312, 82, 76), new Rect(310, 400, 82, 80),
-        };
+        // ------------------------------------------------------------ wardrobe
+
+        static readonly string[] WardrobeLeft = { "head", "mask", "eyes", "uniform", "suit" };
+        static readonly string[] WardrobeRight = { "ears", "gloves", "suit_storage", "feet" };
+        static readonly string[] ExtraSlots = { "underwear", "shirt", "socks" };
+        static readonly string[] ExtraNames = { "Бельё", "Майка", "Носки" };
 
         void DrawWardrobeArt(StationSim sim, CrewMember me, Rect bar)
         {
-            Texture2D t = Hud("hud_wardrobe");
-            float s = Mathf.Clamp((H - 200f) / t.height, 0.45f, 0.66f);
-            Rect r = new Rect(bar.x, bar.y - t.height * s - 20f, t.width * s, t.height * s);
-            if (r.y < 92f) r.y = 92f;
-            Vector2 o = new Vector2(r.x, r.y);
-            GUI.DrawTexture(r, t, ScaleMode.StretchToFill, true);
+            float k = UIKit.Ease("wardrobe", showWardrobe, 6f);
+            if (k <= 0.01f) return;
+            float ek = UIKit.Ease("wardrobe_extra", showExtra && showWardrobe, 6f);
+            const float pw = 330f, ph = 440f, drawer = 92f;
+            float h = ph + drawer * ek;
+            Rect home = new Rect(bar.x, bar.y - ph - 40f, pw, ph);
+            if (home.y < 96f) home.y = 96f;
+            Rect r = UIKit.Movable("wardrobe", home, 36f, 70f, W, H);
+            r.y -= drawer * ek;   // the drawer opens upward: the panel never covers the hotbar
+            r.height = h;
+            r.y += (1f - k) * 26f;
+            Color keep = GUI.color;
+            GUI.color = new Color(keep.r, keep.g, keep.b, keep.a * k);
+            UIKit.Panel9(r);
             Block(r);
-            // the header chevron, the cross and the bottom chevron fold it away
-            foreach (Rect fold in new[] { ArtRect(o, s, 312, 35, 354, 75), ArtRect(o, s, 362, 35, 402, 75), ArtRect(o, s, 195, 566, 245, 598) })
-            {
-                if (fold.Contains(Event.current.mousePosition)) tip = "Свернуть";
-                if (GUI.Button(fold, "", GUIStyle.none)) { showWardrobe = false; return; }
-            }
+            bool live = showWardrobe && k > 0.9f;
 
+            // title bar: grip, hanger, name, fold
+            UIKit.Grip(new Rect(r.x + 12f, r.y + 15f, 12f, 8f));
+            UIKit.Picture(new Rect(r.x + 28f, r.y + 7f, 26f, 24f), Hud("icon_hanger"));
+            GUI.Label(new Rect(r.x + 60f, r.y + 7f, 160f, 24f), "<b>Одежда</b>", theme.H2);
+            theme.Fill(new Rect(r.x + 12f, r.y + 36f, r.width - 24f, 1f), new Color(0.3f, 0.7f, 1f, 0.25f));
+            Rect fold = new Rect(r.xMax - 44f, r.y + 7f, 30f, 24f);
+            if (fold.Contains(Event.current.mousePosition)) tip = "Свернуть (перетащите заголовок, чтобы передвинуть; ПКМ по нему — на место)";
+            if (GUI.Button(fold, "▾", theme.ButtonGhost) && live) { showWardrobe = false; game.Sound.Click(); }
+
+            // two columns of slots with their names; the player in the middle
             string hover = null;
-            for (int i = 0; i < WardrobeSlots.Length; i++)
-            {
-                string slot = WardrobeSlots[i];
-                Rect a = WardrobeBoxes[i];
-                Rect b = ArtRect(o, s, a.x, a.y, a.xMax, a.yMax);
-                Rect icon = ArtRect(o, s, a.x + 8, a.y + 30, a.xMax - 8, a.yMax - 6);
-                ItemEntity e;
-                me.Worn.TryGetValue(slot, out e);
-                ItemOnArt(icon, e);
-                if (slot == "suit_storage") GUI.Label(ArtRect(o, s, a.x, a.y + 4, a.xMax, a.y + 28), UITheme.Colored("Хранилище", UITheme.Text), Mini(theme.Center));
-                if (b.Contains(Event.current.mousePosition)) hover = slot;
-                EquipSlotInput(sim, me, slot, b, e);
-            }
+            for (int i = 0; i < WardrobeLeft.Length; i++) hover = WardrobeSlotAt(sim, me, WardrobeLeft[i], new Rect(r.x + 22f, r.y + 46f + i * 68f, 50f, 50f), live) ?? hover;
+            for (int i = 0; i < WardrobeRight.Length; i++) hover = WardrobeSlotAt(sim, me, WardrobeRight[i], new Rect(r.xMax - 72f, r.y + 46f + i * 68f, 50f, 50f), live) ?? hover;
 
-            // the player, as dressed now; holding something that fits over a slot shows it on (trying it on)
-            Rect doll = ArtRect(o, s, 140, 140, 302, 500);
+            Rect doll = new Rect(r.x + 80f, r.y + 50f, r.width - 160f, 300f);
             ItemEntity held = me.HeldItem;
             bool preview = hover != null && held != null && sim.Fits(me, held, hover) && !string.IsNullOrEmpty(held.Def.worn);
             Sprite[] frames = me.BodySprite != null ? CharacterSprites.Body(me.BodySprite) : null;
             if (frames == null) frames = preview ? CharacterSprites.ForCrew(me, hover, held) : CharacterSprites.ForCrew(me);
+            Vector2 feet = new Vector2(doll.center.x, doll.y + 238f);
+            UIKit.GlowAt(new Vector2(doll.center.x, doll.y + 130f), 96f, new Color(0.25f, 0.55f, 1f, 0.16f));
+            UIKit.GlowAt(feet, 54f, new Color(0.3f, 0.85f, 1f, 0.35f));
+            theme.Fill(new Rect(feet.x - 46f, feet.y, 92f, 2f), new Color(0.4f, 0.9f, 1f, 0.55f));
             if (frames != null && frames.Length > 0)
             {
-                float side = Mathf.Min(doll.width * 1.3f, doll.height);
-                Rect d = new Rect(doll.center.x - side * 0.5f, doll.center.y - side * 0.5f, side, side);
-                // a soft holo floor under the feet
-                theme.Fill(new Rect(d.x + side * 0.22f, d.yMax - side * 0.1f, side * 0.56f, 2f), new Color(0.35f, 0.75f, 1f, 0.45f));
-                theme.Sprite(d, frames[Mathf.Clamp(dollFacing, 0, frames.Length - 1)]);
-                if (preview) GUI.Label(new Rect(doll.x, doll.y - 4f, doll.width, 16f), UITheme.Colored("примерка: " + held.Def.name, UITheme.Green), Mini(theme.Center));
+                const float side = 128f;   // 4 × 32: every sprite pixel the same size
+                float bob = Mathf.Round(Mathf.Sin(Time.unscaledTime * 1.6f) * 1.5f);
+                theme.Sprite(new Rect(Mathf.Round(doll.center.x - side * 0.5f), Mathf.Round(feet.y - side + 6f + bob), side, side), frames[Mathf.Clamp(dollFacing, 0, frames.Length - 1)]);
             }
-            // turn the doll around
-            Rect left = ArtRect(o, s, 150, 506, 200, 532), right = ArtRect(o, s, 242, 506, 292, 532);
-            if (GUI.Button(left, "⟲", theme.ButtonGhost)) dollFacing = DollTurn(dollFacing, -1);
-            if (GUI.Button(right, "⟳", theme.ButtonGhost)) dollFacing = DollTurn(dollFacing, 1);
-            if (GUI.Button(doll, "", GUIStyle.none)) dollFacing = DollTurn(dollFacing, 1);
+            if (preview) GUI.Label(new Rect(doll.x - 6f, doll.y - 2f, doll.width + 12f, 18f), UITheme.Colored("примерка: " + held.Def.name, UITheme.Green), MiniC());
+            Rect left = new Rect(doll.center.x - 52f, feet.y + 12f, 44f, 24f), right = new Rect(doll.center.x + 8f, feet.y + 12f, 44f, 24f);
+            if (GUI.Button(left, "⟲", theme.ButtonGhost) && live) dollFacing = DollTurn(dollFacing, -1);
+            if (GUI.Button(right, "⟳", theme.ButtonGhost) && live) dollFacing = DollTurn(dollFacing, 1);
+            GUI.Label(new Rect(doll.x, feet.y + 40f, doll.width, 16f), UITheme.Colored(me.Name, UITheme.Dim), MiniC());
+
+            // the bottom bar folds BlueMoon's extra inventory out
+            Rect extraBar = new Rect(r.x + 14f, r.y + ph - 38f, r.width - 28f, 28f);
+            UIKit.Draw9(extraBar, showExtra ? UIKit.TabOn : UIKit.Tab, 9f);
+            GUI.Label(extraBar, (showExtra ? "▴  " : "▾  ") + "Бельё и прочее", theme.Center);
+            if (GUI.Button(extraBar, "", GUIStyle.none) && live) { showExtra = !showExtra; game.Sound.Click(); }
+            if (ek > 0.02f)
+            {
+                Color k2 = GUI.color;
+                GUI.color = new Color(k2.r, k2.g, k2.b, k2.a * ek);
+                for (int i = 0; i < ExtraSlots.Length; i++)
+                {
+                    Rect s = new Rect(r.x + 40f + i * 100f, r.y + ph + 2f, 50f, 50f);
+                    DrawAppearanceSlot(me, i, s, live && ek > 0.9f);
+                }
+                GUI.color = k2;
+            }
+            GUI.color = keep;
+        }
+
+        /// <summary>One wardrobe slot with its name under it; returns the slot when the mouse is over it.</summary>
+        string WardrobeSlotAt(StationSim sim, CrewMember me, string slot, Rect s, bool live)
+        {
+            ItemEntity e;
+            me.Worn.TryGetValue(slot, out e);
+            NeoSlot(s, slot, e, false, e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot));
+            GUI.Label(new Rect(s.x - 8f, s.yMax + 1f, s.width + 16f, 14f), UITheme.Colored(StationSim.SlotName(slot), UITheme.Dim), MiniC());
+            if (live) EquipSlotInput(sim, me, slot, s, e);
+            return s.Contains(Event.current.mousePosition) ? slot : null;
+        }
+
+        /// <summary>
+        /// The extra inventory: underwear, undershirt and socks are part of the character's look in STARFORGE
+        /// (CharacterProfile), so the slot shows the current style and a click changes it (right click: back).
+        /// </summary>
+        void DrawAppearanceSlot(CrewMember me, int i, Rect s, bool live)
+        {
+            List<AppearanceDef> list = i == 0 ? AppearanceDB.Underwear : i == 1 ? AppearanceDB.Undershirt : AppearanceDB.Socks;
+            CharacterProfile p = me.Profile;
+            string cur = p == null ? "" : i == 0 ? p.underwear : i == 1 ? p.undershirt : p.socks;
+            AppearanceDef def = list != null ? list.Find(a => a.id == cur) : null;
+            UIKit.Draw9(s, s.Contains(Event.current.mousePosition) ? UIKit.SlotHot : UIKit.Slot, 10f);
+            UIKit.Pixel(new Rect(s.x + 5f, s.y + 5f, s.width - 10f, s.height - 10f), Hud("slot_" + ExtraSlots[i]), new Color(1f, 1f, 1f, def != null ? 0.95f : 0.4f));
+            GUI.Label(new Rect(s.x - 22f, s.yMax + 1f, s.width + 44f, 14f), UITheme.Colored(ExtraNames[i], UITheme.Dim), MiniC());
+            if (s.Contains(Event.current.mousePosition)) tip = ExtraNames[i] + ": " + (def != null ? def.name : "нет") + "\nЛКМ — следующий вариант, ПКМ — предыдущий";
+            if (!live || p == null || list == null || !GUI.Button(s, "", GUIStyle.none)) return;
+            List<AppearanceDef> fit = list.FindAll(a => string.IsNullOrEmpty(a.gender) || a.gender == (p.female ? "f" : "m"));
+            if (fit.Count == 0) return;
+            int at = fit.FindIndex(a => a.id == cur);
+            at = (at + (Event.current.button == 1 ? -1 : 1) + fit.Count) % fit.Count;
+            if (i == 0) p.underwear = fit[at].id; else if (i == 1) p.undershirt = fit[at].id; else p.socks = fit[at].id;
+            game.Sound.Click();
         }
 
         /// <summary>South → east → north → west around (frames are S, N, E, W).</summary>
@@ -235,35 +292,41 @@ namespace Starforge
 
         void DrawStatusArt(StationSim sim, CrewMember me)
         {
-            Texture2D t = Hud("hud_status");
-            const float s = 0.72f;
-            Rect r = new Rect(10f, 10f, t.width * s, t.height * s);
-            Vector2 o = new Vector2(r.x, r.y);
-            GUI.DrawTexture(r, t, ScaleMode.StretchToFill, true);
+            Rect r = new Rect(10f, 10f, 326f, 92f);
+            UIKit.Panel9(r);
             Block(r);
             Color alert = sim.Alert == AlertLevel.Green ? UITheme.Green : (sim.Alert == AlertLevel.Blue ? new Color(0.45f, 0.65f, 1f) : UITheme.Red);
+            UIKit.GlowAt(new Vector2(r.x + 40f, r.y + 40f), 36f, new Color(alert.r, alert.g, alert.b, 0.18f));
+            UIKit.Picture(new Rect(r.x + 12f, r.y + 14f, 56f, 52f), Hud("icon_planet"));
             string shuttle = sim.Shuttle == ShuttleState.Called ? Clock(sim.ShuttleTimer) : sim.Shuttle == ShuttleState.Docked ? "у станции " + Clock(sim.ShuttleTimer) : sim.Shuttle == ShuttleState.Left ? "улетел" : "—";
-            GUI.Label(ArtRect(o, s, 116, 22, 300, 50), "Время: " + sim.TimeText, theme.Small);
-            GUI.Label(ArtRect(o, s, 116, 50, 300, 78), "Код: " + UITheme.Colored(sim.AlertName, alert), theme.Small);
-            GUI.Label(ArtRect(o, s, 116, 78, 284, 106), "Шаттл: " + shuttle, theme.Small);
-            theme.Fill(ArtRect(o, s, 28, 121, 38, 131), alert);
-            GUI.Label(ArtRect(o, s, 44, 112, 270, 140), UITheme.Colored(sim.StationName, new Color(0.55f, 0.75f, 1f)), theme.Small);
-            // the right column: health, satiety, water, the air around
+            GUI.Label(new Rect(r.x + 76f, r.y + 8f, 140f, 20f), "Время: <b>" + sim.TimeText + "</b>", theme.Small);
+            GUI.Label(new Rect(r.x + 76f, r.y + 27f, 140f, 20f), "Код: " + UITheme.Colored(sim.AlertName, alert), theme.Small);
+            GUI.Label(new Rect(r.x + 76f, r.y + 46f, 140f, 20f), "Шаттл: " + shuttle, theme.Small);
+            theme.Fill(new Rect(r.x + 14f, r.y + 73f, 6f, 6f), alert);
+            GUI.Label(new Rect(r.x + 26f, r.y + 66f, 190f, 20f), UITheme.Colored(sim.StationName, new Color(0.55f, 0.75f, 1f)), MiniL());
+            theme.Fill(new Rect(r.x + 218f, r.y + 10f, 1f, r.height - 20f), new Color(0.3f, 0.7f, 1f, 0.3f));
             float health = Mathf.Clamp(100f - me.Damage, 0f, 100f);
-            float bodyC = me.BodyTemp - 273.15f;
             Color tc = me.BodyTemp > StationSim.BodyHeatDamageLimit ? UITheme.Red : me.BodyTemp < StationSim.BodyColdDamageLimit ? new Color(0.5f, 0.75f, 1f) : UITheme.Text;
-            string air = UITheme.Colored(bodyC.ToString("0.0") + "°C", tc);
-            GUI.Label(ArtRect(o, s, 326, 20, 420, 50), UITheme.Colored(Mathf.RoundToInt(health) + "%", health > 60f ? UITheme.Green : health > 30f ? UITheme.Amber : UITheme.Red), theme.Small);
-            GUI.Label(ArtRect(o, s, 326, 50, 420, 80), Mathf.RoundToInt(100f - me.Hunger) + "%", theme.Small);
-            GUI.Label(ArtRect(o, s, 326, 78, 420, 108), Mathf.RoundToInt(100f - me.Thirst) + "%", theme.Small);
-            GUI.Label(ArtRect(o, s, 326, 108, 420, 138), air, theme.Small);
-            if (ArtRect(o, s, 286, 108, 420, 138).Contains(Event.current.mousePosition)) tip = "Температура тела (норма 37 °C; ниже −13 °C и выше 57 °C — урон)";
-            // what the old panel also said: where you are, power, research
+            string[] icons = { "icon_heart", "icon_food", "icon_water", "icon_temp" };
+            string[] values =
+            {
+                UITheme.Colored(Mathf.RoundToInt(health) + "%", health > 60f ? UITheme.Green : health > 30f ? UITheme.Amber : UITheme.Red),
+                Mathf.RoundToInt(100f - me.Hunger) + "%", Mathf.RoundToInt(100f - me.Thirst) + "%",
+                UITheme.Colored((me.BodyTemp - 273.15f).ToString("0.0") + "°C", tc),
+            };
+            string[] tips = { "Здоровье", "Сытость", "Вода", "Температура тела (норма около 37 °C; ниже −13 °C и выше 57 °C — урон)" };
+            for (int i = 0; i < 4; i++)
+            {
+                Rect row = new Rect(r.x + 226f, r.y + 6f + i * 20f, 96f, 20f);
+                UIKit.Picture(new Rect(row.x, row.y + 2f, 16f, 16f), Hud(icons[i]));
+                GUI.Label(new Rect(row.x + 22f, row.y, 74f, 20f), values[i], theme.Small);
+                if (row.Contains(Event.current.mousePosition)) tip = tips[i];
+            }
             StationArea area = sim.Map.AreaAt(me.Cell.x, me.Cell.y);
             float smes = sim.SmesCapacity > 0f ? sim.SmesCharge / sim.SmesCapacity : 0f;
             string power = "SMES " + Mathf.RoundToInt(smes * 100f) + "% " + (sim.Generation >= sim.Demand ? UITheme.Colored("▲", UITheme.Green) : UITheme.Colored("▼", UITheme.Amber));
-            Rect line = new Rect(r.x + 8f, r.yMax - 2f, r.width + 60f, 18f);
-            GUI.Label(new Rect(line.x + 1, line.y + 1, line.width, line.height), UITheme.Colored(StripTags((area != null ? area.name : "") + "   SMES " + Mathf.RoundToInt(smes * 100f) + "%   РНД " + Mathf.FloorToInt(sim.ResearchPoints)), new Color(0f, 0f, 0f, 0.8f)), theme.Small);
+            Rect line = new Rect(r.x + 10f, r.yMax + 3f, r.width + 80f, 18f);
+            GUI.Label(new Rect(line.x + 1, line.y + 1, line.width, line.height), UITheme.Colored(StripTags((area != null ? area.name : "") + "   SMES " + Mathf.RoundToInt(smes * 100f) + "%   РНД " + Mathf.FloorToInt(sim.ResearchPoints)), new Color(0f, 0f, 0f, 0.85f)), theme.Small);
             GUI.Label(line, UITheme.Colored(area != null ? area.name : "", UITheme.Teal) + "   " + power + "   РНД " + Mathf.FloorToInt(sim.ResearchPoints), theme.Small);
         }
 
@@ -271,38 +334,34 @@ namespace Starforge
 
         // ------------------------------------------------------------ chat frame
 
-        const float ChatArt = 0.62f;
-
-        /// <summary>The chat's frame, tabs and input row from the BlueMoon art. Returns the rect left for the messages.</summary>
+        /// <summary>The chat's frame, tabs and input row. Returns the rect left for the messages.</summary>
         Rect DrawChatFrameArt(Rect box, out Rect input, out Rect send)
         {
-            Texture2D t = Hud("hud_chat");
-            float s = ChatArt;
-            Slice(box, t, 82f, 14f, 150f, 80f, s);
+            UIKit.Panel9(box);
             Block(box);
-            // tabs over the top edge
-            string[] tabArt = { "hud_tab_a", "hud_tab_b", "hud_tab_c", "hud_tab_d" };
-            float tx = box.x + 8f, ts = 0.56f;
+            float tx = box.x + 10f;
             for (int i = 0; i < ChatTabs.Length; i++)
             {
-                Texture2D ta = Hud(tabArt[i]);
-                float w = (ta != null ? ta.width : 90f) * ts, h = (ta != null ? ta.height : 55f) * ts;
-                if (i > 0) w = Mathf.Max(w, 62f);
-                Rect tr = new Rect(tx, box.y - h + 9f, w, h);
-                Color keep = GUI.color;
-                GUI.color = chatTab == i ? Color.white : new Color(0.7f, 0.8f, 0.95f, 0.75f);
-                if (ta != null) GUI.DrawTexture(tr, ta, ScaleMode.StretchToFill, true);
-                GUI.color = keep;
-                Rect label = i == 0 ? new Rect(tr.x + tr.width * 0.52f, tr.y, tr.width * 0.46f, tr.height) : tr;
-                GUI.Label(label, UITheme.Colored(ChatTabs[i], chatTab == i ? Color.white : UITheme.Dim), Mini(theme.Center));
+                float w = i == 0 ? 74f : 70f;
+                Rect tr = new Rect(tx, box.y - 24f, w, 28f);
+                UIKit.Draw9(tr, chatTab == i ? UIKit.TabOn : UIKit.Tab, 9f);
+                if (i == 0) UIKit.Picture(new Rect(tr.x + 6f, tr.y + 5f, 18f, 16f), Hud("icon_chat"));
+                GUI.Label(i == 0 ? new Rect(tr.x + 24f, tr.y + 1f, tr.width - 28f, tr.height - 6f) : new Rect(tr.x, tr.y + 1f, tr.width, tr.height - 6f),
+                          UITheme.Colored(ChatTabs[i], chatTab == i ? Color.white : UITheme.Dim), MiniC());
                 Block(tr);
                 if (GUI.Button(tr, "", GUIStyle.none)) chatTab = i;
-                tx += w + 3f;
+                tx += w + 4f;
             }
-            float th = t.height;
-            input = new Rect(box.x + 84f * s, box.yMax - (th - 186f) * s, box.width - (84f + 555f - 408f) * s, 44f * s);
-            send = new Rect(box.xMax - (555f - 470f) * s, box.yMax - (th - 189f) * s, 55f * s, 40f * s);
-            return new Rect(box.x + 30f * s, box.y + 14f * s + 6f, box.width - 70f * s, box.height - (14f + 82f) * s - 10f);
+            input = new Rect(box.x + 10f, box.yMax - 40f, box.width - 92f, 30f);
+            UIKit.Draw9(input, UIKit.Field, 9f);
+            Rect smile = new Rect(box.xMax - 78f, box.yMax - 40f, 30f, 30f);
+            send = new Rect(box.xMax - 44f, box.yMax - 40f, 34f, 30f);
+            UIKit.Picture(smile, Hud("icon_smile"));
+            UIKit.Picture(send, Hud("icon_send"));
+            if (smile.Contains(Event.current.mousePosition)) tip = "Эмоут (M)";
+            if (send.Contains(Event.current.mousePosition)) tip = "Отправить (Enter)";
+            if (GUI.Button(smile, "", GUIStyle.none) && !Typing) OpenChat("* ");
+            return new Rect(box.x + 10f, box.y + 8f, box.width - 18f, box.height - 56f);
         }
 
         GUIStyle chatFieldArt;
@@ -312,7 +371,7 @@ namespace Starforge
             {
                 chatFieldArt = new GUIStyle(theme.Field);
                 chatFieldArt.normal.background = null; chatFieldArt.focused.background = null; chatFieldArt.hover.background = null; chatFieldArt.active.background = null;
-                chatFieldArt.padding = new RectOffset(8, 8, 4, 2);
+                chatFieldArt.padding = new RectOffset(10, 8, 6, 2);
             }
             return chatFieldArt;
         }

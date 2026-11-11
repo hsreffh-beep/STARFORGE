@@ -9,6 +9,8 @@ namespace Starforge
         readonly HashSet<int> ids = new HashSet<int>();
 
         public AccessSet(IEnumerable<int> access) { if (access != null) foreach (int a in access) ids.Add(a); }
+        /// <summary>Set while planning a repair route: this one pries firelocks open (a crowbar, or a cyborg — BM try_to_crowbar, attack_robot).</summary>
+        public bool Firelocks;
         public bool Has(int id) { return ids.Contains(id); }
         public int Count { get { return ids.Count; } }
         public int[] Ids() { int[] a = new int[ids.Count]; ids.CopyTo(a); return a; }
@@ -114,7 +116,7 @@ namespace Starforge
                 List<int> at;
                 if (!objectsAt.TryGetValue(i, out at)) { at = new List<int>(); objectsAt[i] = at; }
                 at.Add(k);
-                if (o.dense) solid[i] = true;
+                if (o.dense && !IsRailing(o)) solid[i] = true;   // a railing guards one edge, the tile stays walkable
                 if (IsEdgeWindow(o)) edges[i] |= (byte)o.dir;
                 if (o.kind == "table") table[i] = true;
                 if (o.kind == "computer" || o.kind == "machine" || o.kind == "table" || o.kind == "seat")
@@ -225,7 +227,7 @@ namespace Starforge
             foreach (int j in ObjectsAt(x, y))
             {
                 if (Removed[j]) continue;
-                if (File.objects[j].dense) s = true;
+                if (File.objects[j].dense && !IsRailing(File.objects[j])) s = true;
                 if (File.objects[j].kind == "table") tb = true;
             }
             solid[i] = s;
@@ -237,7 +239,13 @@ namespace Starforge
 
         static bool IsEdgeWindow(StationObject o)
         {
-            return o.kind == "window" && !o.dense && (o.dir == 1 || o.dir == 2 || o.dir == 4 || o.dir == 8);
+            return (o.kind == "window" && !o.dense && (o.dir == 1 || o.dir == 2 || o.dir == 4 || o.dir == 8)) || IsRailing(o);
+        }
+
+        /// <summary>BM railings block only the side they face (CanPass by dir; a diagonal one two sides), never the tile.</summary>
+        public static bool IsRailing(StationObject o)
+        {
+            return o.type != null && (o.type.StartsWith("/obj/structure/railing") || o.type.StartsWith("/obj/structure/fluff/railing")) && !o.type.Contains("corner") && o.dir != 0;
         }
 
         public byte EdgesAt(int x, int y) { return InBounds(x, y) ? edges[Index(x, y)] : (byte)0; }
@@ -343,6 +351,7 @@ namespace Starforge
             if (IsSolid(x, y)) return false;
             DoorState d = DoorAt(x, y);
             if (d == null) return true;
+            if (d.Firelock && !d.Bolted && access != null && access.Firelocks) return true;
             if (d.Bolted || d.ButtonOnly || d.Unpowered) return d.Open;
             return d.Open || d.Public || (access != null && access.Allows(d.Info));
         }

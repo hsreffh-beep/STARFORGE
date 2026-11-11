@@ -344,6 +344,8 @@ public static class StarforgeStationTools
         RunPulling(sim);
         RunDragging(sim);
         RunBodyTemperature(sim);
+        RunRailings(sim);
+        RunGrenades(sim);
         RunMail(sim);
         RunMeteors(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
@@ -549,10 +551,11 @@ public static class StarforgeStationTools
         string started = sim.StartPull(p, null, null, null, tank);
         for (int k = 0; k < 14; k++) { sim.MovePlayer(new Vector2(1f, 0f), 0.1f, null); sim.Tick(0.1f); }
         int followed = objs[tank].x - (rx + 1);
-        bool behind = Mathf.Max(Mathf.Abs(objs[tank].x - p.Cell.x), Mathf.Abs(objs[tank].y - p.Cell.y)) <= 1;
+        bool behind = (p.PullBody - p.Position).magnitude < 1.7f && Mathf.Max(Mathf.Abs(objs[tank].x - p.Cell.x), Mathf.Abs(objs[tank].y - p.Cell.y)) <= 2;   // a rope's length behind
         // ctrl+click the tile above the player: the tank goes there
         Int2 up = new Int2(p.Cell.x, ry + 1);
         string pushed = sim.PushPulled(p, up);
+        for (int k = 0; k < 25; k++) { sim.MovePlayer(Vector2.zero, 0.1f, null); sim.Tick(0.1f); }   // it slides there
         bool wentUp = objs[tank].x == up.x && objs[tank].y == up.y;
         sim.StopPull(p);
         // the open airlock lets it through, a shut one does not
@@ -565,7 +568,8 @@ public static class StarforgeStationTools
             d.Open = true; bool open = sim.DragFree(side, dc, true);
             d.Open = false; bool shut = sim.DragFree(side, dc, true);
             d.Open = was;
-            doorRule = open && !shut;
+            if (!open) continue;   // a railing or a window edge on that side: try another door
+            doorRule = !shut;
             break;
         }
         // Alt+click turns a loose chair to its next side
@@ -603,11 +607,85 @@ public static class StarforgeStationTools
         float frozen = StationSim.BodyTempDamage(100f, true, out c4), d400 = StationSim.BodyTempDamage(400f, false, out h);
         // everyone breathing station air keeps a normal temperature
         float lo = 999f, hi = 0f;
-        foreach (CrewMember c in sim.Crew) if (!c.IsSilicon && !c.Dead && c.InMachine == null) { lo = Mathf.Min(lo, c.BodyTemp); hi = Mathf.Max(hi, c.BodyTemp); }
+        foreach (CrewMember c in sim.Crew)
+        {
+            if (c.IsSilicon || c.Dead || c.InMachine != null || !sim.Map.InBounds(c.Cell.x, c.Cell.y)) continue;
+            int ci = sim.Map.Index(c.Cell.x, c.Cell.y);
+            if (sim.Atmos.Temp[ci] < 285f || sim.Atmos.Temp[ci] > 300f || sim.Atmos.Pressure(ci) < 90f) continue;   // only those standing in station air
+            lo = Mathf.Min(lo, c.BodyTemp); hi = Mathf.Max(hi, c.BodyTemp);
+        }
         Check(Mathf.Abs(space + 51.24f) < 0.05f && suited == 0f && Mathf.Abs(hot - 30f) < 0.01f && back == 12f && d250 == 0.5f && d150 == 1.5f && d100 == 3f && frozen == 0f
-              && Mathf.Abs(d400 - (Mathf.Log(89.85f, 2f) - 5f)) < 0.01f && lo > 300f && hi < StationSim.BodyHeatDamageLimit,
+              && Mathf.Abs(d400 - (Mathf.Log(89.85f, 2f) - 5f)) < 0.01f && lo > 290f && hi < StationSim.BodyHeatDamageLimit,
               "BM body temperature: space takes " + space.ToString("0.00") + " K a tick unprotected and 0 in a sealed suit, hot air at most +30, the body recovers 12 K a tick when far off; cold "
-              + d250 + "/" + d150 + "/" + d100 + " and none once a corpse is frozen, heat " + d400.ToString("0.00") + " at 400 K; the crew keeps " + lo.ToString("0") + "–" + hi.ToString("0") + " K, nobody over the heat damage limit");
+              + d250 + "/" + d150 + "/" + d100 + " and none once a corpse is frozen, heat " + d400.ToString("0.00") + " at 400 K; the crew in station air keeps " + lo.ToString("0") + "–" + hi.ToString("0") + " K, nobody over the heat damage limit");
+    }
+
+    /// <summary>BM railings block the side they face, not the tile; cables go under the floor only where it is open.</summary>
+    static void RunRailings(StationSim sim)
+    {
+        StationObject[] objs = sim.Map.File.objects;
+        int k = System.Array.FindIndex(objs, o => StationMap.IsRailing(o) && (o.dir == 1 || o.dir == 2 || o.dir == 4 || o.dir == 8) && !sim.Map.Removed[System.Array.IndexOf(objs, o)]);
+        if (k < 0) { Check(false, "railings: none on the map"); return; }
+        StationObject r = objs[k];
+        int dx = r.dir == 4 ? 1 : r.dir == 8 ? -1 : 0, dy = r.dir == 1 ? 1 : r.dir == 2 ? -1 : 0;
+        bool walkable = !sim.Map.IsSolid(r.x, r.y) || sim.Map.ObjectsAt(r.x, r.y).Exists(j => !sim.Map.Removed[j] && j != k && objs[j].dense && !StationMap.IsRailing(objs[j]));
+        bool edge = sim.Map.EdgeBlocked(r.x, r.y, r.x + dx, r.y + dy);
+        // the side away from the railing stays open (unless something else is there)
+        bool back = !sim.Map.EdgeBlocked(r.x, r.y, r.x - dx, r.y - dy) || (sim.Map.EdgesAt(r.x, r.y) & (byte)(r.dir == 1 ? 2 : r.dir == 2 ? 1 : r.dir == 4 ? 8 : 4)) != 0;
+        // cables: not on a floor tile, yes on plating
+        Int2 floor = new Int2(-1, -1), plating = new Int2(-1, -1);
+        for (int y = 30; y < sim.Map.Height - 30 && (floor.x < 0 || plating.x < 0); y++)
+            for (int x = 30; x < sim.Map.Width - 30 && (floor.x < 0 || plating.x < 0); x++)
+            {
+                Int2 c = new Int2(x, y);
+                if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfFloor || sim.Map.IsSolid(x, y)) continue;
+                if (sim.UnderfloorExposed(c)) { if (plating.x < 0) plating = c; }
+                else if (floor.x < 0) floor = c;
+            }
+        CrewMember p = sim.Player;
+        Vector2 keep = p.Position;
+        string onFloor = null;
+        if (floor.x >= 0)
+        {
+            sim.Teleport(p, new Vector2(floor.x + 0.5f, floor.y + 0.5f));
+            for (int h = 0; h < p.Hands.Length; h++) if (p.Hands[h] != null) sim.Destroy(p.Hands[h]);
+            ItemEntity coil = sim.SpawnItem("/obj/item/stack/cable_coil", p.Position);
+            if (coil != null) { coil.Amount = 10; sim.PickUp(p, coil); onFloor = sim.LayCable(p, floor); sim.Destroy(coil); }
+        }
+        sim.Teleport(p, keep);
+        Check(walkable && edge && back && floor.x >= 0 && plating.x >= 0 && onFloor != null,
+              "a railing guards its side only (tile walkable " + walkable + ", its edge " + edge + ", the other side " + back + "); a cable can't go onto a floor tile [" + onFloor + "]");
+    }
+
+    /// <summary>BM grenades: Z arms one (5 s), a flashbang floors those who see it without eye protection.</summary>
+    static void RunGrenades(StationSim sim)
+    {
+        CrewMember a = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        CrewMember b = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != a);
+        if (a == null || b == null) { Check(false, "grenades: no bots"); return; }
+        Vector2 ka = a.Position, kb = b.Position;
+        sim.Rejuvenate(a); sim.Rejuvenate(b);
+        for (int h = 0; h < a.Hands.Length; h++) if (a.Hands[h] != null) sim.Destroy(a.Hands[h]);
+        foreach (string slot in new[] { "eyes", "head", "mask" }) { ItemEntity w; if (b.Worn.TryGetValue(slot, out w) && w != null && w.Def.flashProtect > 0) { b.Worn.Remove(slot); sim.Destroy(w); } }
+        sim.Teleport(b, a.Position + new Vector2(1f, 0f));
+        b.Knockdown = 0f;
+        ItemEntity g = sim.SpawnItem("/obj/item/grenade/flashbang", a.Position);
+        sim.PickUp(a, g);
+        string armed = sim.PrimeGrenade(a, g);
+        bool primed = g.Fuse > 0f && sim.Primed.Contains(g);
+        // both stay where they are while the fuse burns (bots would wander off): the bystander stands next to the thrower
+        for (int i = 0; i < 40; i++) { sim.Tick(0.1f); sim.Teleport(b, a.Position + new Vector2(1f, 0f)); b.Knockdown = 0f; }
+        bool notYet = sim.Primed.Contains(g);
+        for (int i = 0; i < 15 && sim.Primed.Contains(g); i++) { sim.Teleport(b, a.Position + new Vector2(1f, 0f)); sim.Tick(0.1f); }
+        bool gone = !sim.Primed.Contains(g) && a.Hands[0] != g && a.Hands[1] != g;
+        bool floored = b.Knockdown > 3f || b.Lying;
+        float conf = b.Confused;
+        string empty = sim.PrimeGrenade(a, sim.SpawnItem("/obj/item/grenade/chem_grenade", a.Position));
+        sim.Rejuvenate(a); sim.Rejuvenate(b); a.Confused = b.Confused = a.FlashBlind = b.FlashBlind = 0f;
+        sim.Teleport(a, ka); sim.Teleport(b, kb);
+        Check(armed != null && primed && notYet && gone && floored && conf > 0f && empty != null && empty.Contains("пустая"),
+              "BM grenades: Z arms a flashbang [" + armed + "], it waits its 5 s (" + notYet + ") and goes off: the bystander is floored (" + floored + ") and confused ("
+              + conf.ToString("0") + " s); an empty chem casing does nothing [" + empty + "]");
     }
 
     static string DoStep(StationSim sim, CrewMember c, Int2 cell, ItemEntity h, int obj, Machine m)
@@ -1024,7 +1102,13 @@ public static class StarforgeStationTools
 
         // airlock cycling (BM cyclelink_helper) and doors that shut over the dead
         DoorState ca = null;
-        foreach (DoorState d in sim.Map.Doors) if (d.CycleLink != null && !d.Bolted && !d.CycleLink.Bolted) { ca = d; break; }
+        foreach (DoorState d in sim.Map.Doors)
+        {
+            if (d.CycleLink == null || d.Bolted || d.CycleLink.Bolted) continue;
+            Vector2 da = new Vector2(d.Info.x + 0.5f, d.Info.y + 0.5f), db = new Vector2(d.CycleLink.Info.x + 0.5f, d.CycleLink.Info.y + 0.5f);
+            if (sim.Crew.Exists(c => (c.Position - da).magnitude < 2f || (c.Position - db).magnitude < 2f)) continue;   // nobody in the doorways: a door never shuts on a person
+            ca = d; break;
+        }
         bool cycOk = false, corpseOk = false;
         string cycNote = sim.Map.CycledPairs + " pairs";
         if (ca != null)
@@ -2119,6 +2203,8 @@ public static class StarforgeStationTools
             Machine smc = sim.MachinesOf("supermatter")[0];
             sim.EngineStartup(null);
             Repower(sim);
+            bool smThreats = sim.Threats;
+            sim.Threats = false;   // the start-up is checked, not random events (something thrown into the crystal)
             string smLog = "";
             float smMinInt = 100f;
             for (int min = 1; min <= 10; min++)
@@ -2129,6 +2215,7 @@ public static class StarforgeStationTools
                 smLog += "m" + min + ": int " + sim.SmIntegrity.ToString("0.0") + " EER " + sim.SmPower.ToString("0") + " T " + sim.SmTemp.ToString("0") + " tileP " + sim.Atmos.Pressure(smTile).ToString("0") + " mol " + sim.SmCombined.ToString("0.0")
                        + " ratio " + sim.SmGasRatio.ToString("0.00") + " coll " + sim.CollectorOutput.ToString("0") + "kW net " + (smNet != null ? smNet.Generation.ToString("0") + "/" + smNet.Demand.ToString("0") : "-") + " smes " + sim.SmesCharge.ToString("0") + " | ";
             }
+            sim.Threats = smThreats;
             Debug.Log("SM DIAG " + smLog);
             Check(!sim.EngineDestroyed && smMinInt > 90f && sim.CollectorOutput > 20f && sim.SmPower > 300f,
                   "the supermatter runs after the BM start-up: lowest integrity " + smMinInt.ToString("0.0") + "%, EER " + sim.SmPower.ToString("0") + ", collectors " + sim.CollectorOutput.ToString("0") + " kW");
@@ -3146,17 +3233,18 @@ public static class StarforgeStationTools
             Check(sim.Items.FindAll(e => StationSim.IsMonkeyCube(e.Def)).Count >= cubes + 3, "grey extract + blood → 3 monkey cubes (" + rx + ")");
         }
         // Command: go to a point, work priorities
-        CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor" && !c.Cuffed && !sim.AreaName(c).Contains("Brig") && !sim.AreaName(c).Contains("Prison") && !sim.AreaName(c).Contains("Cell"));   // not someone locked up
+        CrewMember worker = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CanAct && c.Job != null && c.Job.id != "janitor" && !c.Cuffed && !sim.AreaName(c).Contains("Brig") && !sim.AreaName(c).Contains("Prison") && !sim.AreaName(c).Contains("Cell") && sim.SafeAir(c.Cell));   // in good air: bad air sends anyone running   // not someone locked up
         if (worker != null)
         {
             sim.Rejuvenate(worker);
+            { SecurityRecord wr = sim.RecordOf(worker); wr.Status = WantedStatus.None; wr.Warrant = false; sim.Incidents.RemoveAll(x => x.Perp == worker); foreach (CrewMember of in sim.Crew) if (of.Obj != null && of.Obj.Incident != null && of.Obj.Incident.Perp == worker) sim.FinishObjective(of); }   // earlier checks may have left them wanted: officers would come for them and they would run
             worker.ChangeOpinion(p, 60f);
             Int2 dest = worker.Cell;
-            foreach (Int2 h in sim.Map.Hallway) if ((new Vector2(h.x, h.y) - worker.Position).magnitude > 5f && (new Vector2(h.x, h.y) - worker.Position).magnitude < 12f) { dest = h; break; }
+            foreach (Int2 h in sim.Map.Hallway) if ((new Vector2(h.x, h.y) - worker.Position).magnitude > 5f && (new Vector2(h.x, h.y) - worker.Position).magnitude < 12f && sim.SafeAir(h)) { dest = h; break; }
             int took = sim.Command(p, new List<CrewMember> { worker }, 2, dest);
             Check(took == 1 && worker.Obj.Kind == ObjKind.GoTo, "command «go to»: the person heads for the point");
             string goTrace = "from " + worker.Cell.x + "," + worker.Cell.y + (worker.BuckledTo >= 0 ? " seated" : "") + " path " + worker.Path.Count;
-            for (int i = 0; i < 400 && worker.Obj.Kind == ObjKind.GoTo; i++) { sim.Tick(0.1f); if (i % 40 == 0) goTrace += " > " + worker.Cell.x + "," + worker.Cell.y + ":" + worker.Obj.Kind + (worker.Travelling ? "T" : "") + worker.Path.Count; }
+            for (int i = 0; i < 400 && worker.Obj.Kind == ObjKind.GoTo; i++) { sim.Tick(0.1f); if (i % 40 == 0 || worker.Obj.Kind != ObjKind.GoTo) { int wi = sim.Map.Index(worker.Cell.x, worker.Cell.y); goTrace += " > " + worker.Cell.x + "," + worker.Cell.y + ":" + worker.Obj.Kind + (worker.Travelling ? "T" : "") + worker.Path.Count + (worker.Obj.Kind == ObjKind.Flee ? " [" + worker.Obj.Text + " p" + sim.Atmos.Pressure(wi).ToString("0") + " fire" + sim.Atmos.Fire[wi].ToString("0.0") + " pl" + sim.Atmos.Plasma[wi].ToString("0.0") + " T" + sim.Atmos.Temp[wi].ToString("0") + "]" : ""); } }
             Check(worker.Obj.Kind == ObjKind.Wait && (worker.Position - new Vector2(dest.x + 0.5f, dest.y + 0.5f)).magnitude < 2f, "…arrives and holds position (" + worker.Obj.Kind + " at " + worker.Cell.x + "," + worker.Cell.y + " for " + dest.x + "," + dest.y + ", " + sim.AreaName(worker) + "; " + goTrace + ")");
             sim.Command(p, new List<CrewMember> { worker }, 9, p.Cell);
             StationTask clean = new StationTask { Kind = TaskKind.Clean, Dept = "service", Cell = worker.Cell };

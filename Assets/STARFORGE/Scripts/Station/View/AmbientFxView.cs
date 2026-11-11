@@ -33,7 +33,7 @@ namespace Starforge
         readonly List<P> free = new List<P>();
         readonly Dictionary<int, float> stepTimer = new Dictionary<int, float>();
         readonly System.Random rng = new System.Random(4127);
-        float machineTimer;
+        float machineTimer, blink;
         int dustCount;
 
         public AmbientFxView(StationSim sim, Transform parent)
@@ -124,6 +124,32 @@ namespace Starforge
                             if (s != null) s.Gravity = 7f;
                         }
                     }
+                }
+            }
+
+            // smoke clouds (grenades): grey puffs rolling inside the cloud
+            foreach (StationSim.SmokeCloud sc in sim.Smoke)
+            {
+                if (!view.Contains(sc.At)) continue;
+                for (int k = 0; k < 2; k++)
+                {
+                    float a = R01() * 6.28f, rr = Mathf.Sqrt(R01()) * sc.Radius;
+                    Vector2 at = sc.At + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rr;
+                    float s0 = 0.9f + R01() * 0.8f;
+                    Spawn(Kind.Step, at, new Vector2(Rs() * 0.2f, Rs() * 0.2f + 0.05f), 2.2f, s0, s0 * 1.6f, sc.Color, 0.55f * Mathf.Clamp01(sc.Left / 2f));
+                }
+            }
+            // an armed grenade blinks red
+            blink -= dt;
+            if (blink <= 0f)
+            {
+                blink = 0.45f;
+                foreach (ItemEntity g in sim.Primed)
+                {
+                    Vector2 at = g.Holder != null ? g.Holder.Position + new Vector2(0.2f, 0f) : g.Container != null ? g.Container.Center : g.Pos;
+                    if (!view.Contains(at)) continue;
+                    P s = Spawn(Kind.Spark, at + new Vector2(0f, 0.05f), Vector2.zero, 0.25f, 0.22f, 0.14f, new Color(1f, 0.15f, 0.1f), 1f);
+                    if (s != null) s.Gravity = 0f;
                 }
             }
 

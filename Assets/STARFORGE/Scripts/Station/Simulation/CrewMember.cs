@@ -67,6 +67,8 @@ namespace Starforge
         public AccessSet Access;    // ID cards: the access written on the card
         public string Registered;   // ID cards: owner name and assignment
         public string Assignment;
+        public float Fuse = -1f;        // grenades: seconds to go off once armed (-1: not armed)
+        public CrewMember PrimedBy;
     }
 
     public class ChatLine
@@ -181,6 +183,10 @@ namespace Starforge
         public ItemEntity PullItem;
         public Machine PullCloset;          // a closet, crate, heater or portable machine
         public int PullObj = -1;            // a loose map object: tank, keg, chair, bookcase, frame (StationSim.Dragging)
+        public Vector2 PullBody;            // where the pulled object or closet really is (continuous; its tile follows)
+        public Vector2 PullBase;            // its own sprite offset (px, py) before the drag
+        public Vector2 PullTarget;          // ctrl+click: where to push it
+        public bool HasPullTarget;
         public Machine Handset;              // the telephone whose handset is in this crew member's hand
         public Vector2 PullVel;     // the pulled body or item's own velocity (rope physics: it lags, slides and swings)
         public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
@@ -237,6 +243,8 @@ namespace Starforge
 
         // Needs, 0..100 (higher = more urgent).
         public float BodyTemp = StationSim.BodyTempNormal;   // K (BM bodytemperature)
+        public float Confused;   // seconds: steps wander off course (BM confusion)
+        public float FlashBlind; // seconds of white glare after a flash
         public float Hunger;
         public float Fatigue;
         public float Boredom;
