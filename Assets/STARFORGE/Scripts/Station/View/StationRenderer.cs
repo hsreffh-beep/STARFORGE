@@ -184,12 +184,14 @@ namespace Starforge
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
+            shuttleView = new ShuttleView(sim, root, atlas, additive);   // shuttles flying in and out
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
             sim.ObjectsChanged += OnObjectsChanged;
+            sim.ShuttleChanged += OnShuttleChanged;
             sim.ObjectMoved += OnObjectMoved;
             sim.GraffitiChanged += OnGraffitiChanged;
             sim.LightsRepainted += OnLightsRepainted;
@@ -206,7 +208,7 @@ namespace Starforge
 
         void Clear()
         {
-            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; sim.ObjectMoved -= OnObjectMoved; }
+            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; sim.ObjectMoved -= OnObjectMoved; sim.ShuttleChanged -= OnShuttleChanged; }
             if (fog != null) { fog.Dispose(); fog = null; }
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
@@ -436,6 +438,21 @@ namespace Starforge
             if (chunkObjects[a] != null) chunkObjects[a].Remove(k);
             if (chunkObjects[b] == null) chunkObjects[b] = new List<int>();
             if (!chunkObjects[b].Contains(k)) chunkObjects[b].Add(k);
+        }
+
+        /// <summary>A shuttle came or went: its walls stop or start holding the light, its chunks are drawn again.</summary>
+        void OnShuttleChanged(ShuttleCraft s)
+        {
+            if (shuttleView != null) shuttleView.OnChanged(s);
+            if (opaque == null) return;
+            StationFile f = map.File;
+            foreach (int i in s.Cells)
+            {
+                Int2 c = map.FromIndex(i);
+                bool window = false;
+                foreach (int k in map.ObjectsAt(c.x, c.y)) if (!map.Removed[k] && (f.objects[k].kind == "window" || f.objects[k].kind == "grille")) { window = true; break; }
+                opaque[i] = f.turfKind[i] == StationFile.TurfWall && !window;
+            }
         }
 
         void OnObjectsChanged(Int2 cell)
@@ -776,6 +793,7 @@ namespace Starforge
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
+                kv.Value.enabled = !map.Removed[m.ObjIndex];   // taken apart, or gone with a shuttle
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps
                 float lag = Vector3.Distance(kv.Value.transform.position, want);
@@ -802,6 +820,7 @@ namespace Starforge
         MeteorView meteors;
         ContainerView containers;
         PowerView power;
+        ShuttleView shuttleView;
 
         void RebuildItemChunk(int c)
         {
@@ -1023,11 +1042,12 @@ namespace Starforge
             {
                 LightSource l = sim.Lights[k];
                 bool powered = sim.LightPowered(l.Area);
-                bool on = !l.Broken && powered;
+                bool gone = map.Away(l.Info.x, l.Info.y);   // a lamp of a shuttle that is away
+                bool on = !l.Broken && powered && !gone;
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
                 if (k < cones.Count && cones[k] != null) cones[k].enabled = on && Bloom;
                 if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.12f : 1f));
-                else if (!powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
+                else if (!gone && !powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
             }
             for (int i = 0; i < n; i++)
             {
@@ -1178,8 +1198,9 @@ namespace Starforge
                 // a firelock: open, a frame under the airlock and people; shut, over everything on its tile
                 int order = d.Firelock ? (d.Open && d.Anim > 0.99f ? OrderItems - 1 : OrderDoors + 2) : doorViews[i].sortingOrder;
                 if (d.Firelock) doorViews[i].sortingOrder = order;
-                doorViews[i].enabled = s != null;
+                doorViews[i].enabled = s != null && !map.Away(d.Info.x, d.Info.y);   // a shuttle away took its doors along
             }
+            if (shuttleView != null) shuttleView.Update(Time.deltaTime);
             RefreshContainersAndMechs();
             RefreshDragged();
             RefreshSeatOverlays();
@@ -1690,7 +1711,7 @@ namespace Starforge
             foreach (DoorState d in map.Doors)
             {
                 if (d.ButtonOnly || d.Info.kind == "windoor" || d.Info.spanX != 0 || d.Info.spanY != 0) continue;
-                if (Mathf.Abs(d.Info.x - c.x) > range || Mathf.Abs(d.Info.y - c.y) > range) continue;
+                if (Mathf.Abs(d.Info.x - c.x) > range || Mathf.Abs(d.Info.y - c.y) > range || map.Away(d.Info.x, d.Info.y)) continue;
                 // BM overlays: blue strips while powered, red when bolted, a red blink on a refused card, the open panel.
                 string light = null;
                 bool powered = sim.DoorPowered(d);

@@ -165,7 +165,7 @@ namespace Starforge
                     return hearts >= o.Amount;
                 }
                 case "survive": return !c.Dead;
-                default: return !c.Dead && (Shuttle == ShuttleState.Docked || Shuttle == ShuttleState.Left) && InArrivals(c);
+                default: return !c.Dead && (c.Evacuated || (Shuttle == ShuttleState.Docked && Aboard(c, ShuttleOfKind("emergency"))));   // BM escape: alive on the shuttle or a pod
             }
         }
 

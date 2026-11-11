@@ -190,6 +190,8 @@ namespace Starforge
                 Sim.ShiftMinutes = Settings.ShiftMinutes;
                 Sim.Threats = Settings.Threats;
                 Sim.PlayerAntagMode = Settings.PlayerAntag;
+                // the player rides in on the arrivals shuttle: it drops out of bluespace and docks under the titles
+                Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
                 Sound.InMenu = false;
                 HookLocalSound();
                 Renderer.Build(Sim, atlas);
@@ -221,8 +223,11 @@ namespace Starforge
         /// <summary>This computer's player (on a network host Sim.Player is briefly another player's while their input runs).</summary>
         public CrewMember LocalPlayer { get { return localPlayerOverride ?? (Sim != null ? Sim.Player : null); } }
 
+        Vector2? evacFocus;
+
         public void QuitToMenu()
         {
+            evacFocus = null;
             NetShutdown();
             CurrentAction = null;
             Phase = GamePhase.MainMenu;
@@ -245,7 +250,8 @@ namespace Starforge
                 foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
                 return;
             }
-            bool blocked = UI.Typing || UI.ModalOpen;
+            // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
+            bool blocked = UI.Typing || UI.ModalOpen || Sim.Player.Evacuated || Sim.Player.InTransit;
             if (AGhost && !blocked)
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
@@ -294,10 +300,18 @@ namespace Starforge
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
             if (AGhost) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
+            if (Sim != null && Sim.Player != null && Sim.Player.Evacuated)
+            {
+                // aboard the leaving shuttle or pod: the camera rides along until it jumps to bluespace
+                ShuttleCraft s = Sim.Shuttles.Find(x => x.Name == Sim.Player.EvacuatedOn);
+                if (s != null && s.Mode == ShuttleMode.Leaving) evacFocus = s.Center + ShuttleView.Offset(s);
+                CameraRig.Target = null;
+                CameraRig.FreeFocus = evacFocus ?? Sim.Player.Position;
+            }
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             // fog of war: seen from the camera while looking through one; a ghost sees it all
             FogOfWar.ViewFrom = UI != null && UI.CameraView != null ? (Vector2?)UI.CameraView.Center : null;
-            FogOfWar.SeeAll = AGhost;
+            FogOfWar.SeeAll = AGhost || (Sim != null && Sim.Player != null && Sim.Player.Evacuated);   // gone with the shuttle: watching from outside
             if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
         }
@@ -839,9 +853,11 @@ namespace Starforge
                 string t = Sim.Map.File.objects[k].type;
                 bool orm = t.StartsWith("/obj/machinery/mineral/ore_redemption"), vendor = t.StartsWith("/obj/machinery/mineral/equipment_vendor");
                 bool shuttle = t == "/obj/machinery/computer/shuttle/mining";
-                if (!orm && !vendor && !shuttle) continue;
+                bool pod = t.StartsWith("/obj/machinery/computer/shuttle/pod");
+                if (!orm && !vendor && !shuttle && !pod) continue;
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (pod) { UI.Toast(Sim.LaunchPod(p, Sim.ShuttleAt(cell)) ?? "Капсула отстыковывается!"); return true; }   // BM pod console
                 if (orm)
                 {
                     List<ItemEntity> ores = Sim.OreOn(p);

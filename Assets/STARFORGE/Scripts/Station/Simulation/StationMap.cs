@@ -83,6 +83,11 @@ namespace Starforge
         /// <summary>Objects on each tile (indices into File.objects), for examine menus and breakable structures.</summary>
         readonly Dictionary<int, List<int>> objectsAt = new Dictionary<int, List<int>>();
         public bool[] Removed;
+        /// <summary>Tiles of a shuttle that is away (BM: its turfs left with it): open space, no doors (StationSim.Shuttles).</summary>
+        bool[] away;
+        public bool Away(int i) { return away[i]; }
+        public bool Away(int x, int y) { return InBounds(x, y) && away[Index(x, y)]; }
+        public void SetAway(int i, bool a) { away[i] = a; }
         /// <summary>Thin walls on tile edges (directional windows): bits 1 N, 2 S, 4 E, 8 W like DM dirs.</summary>
         readonly byte[] edges;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
@@ -98,6 +103,7 @@ namespace Starforge
             Height = f.height;
             int n = Width * Height;
             solid = new bool[n];
+            away = new bool[n];
             table = new bool[n];
             doorAt = new int[n];
             for (int i = 0; i < n; i++)
@@ -313,6 +319,7 @@ namespace Starforge
         {
             if (!InBounds(x, y)) return null;
             int i = Index(x, y);
+            if (away[i]) return null;
             List<int> st;
             if (stackedDoors.TryGetValue(i, out st))
             {
@@ -335,6 +342,7 @@ namespace Starforge
         {
             if (!InBounds(x, y)) yield break;
             int i = Index(x, y);
+            if (away[i]) yield break;
             List<int> st;
             if (stackedDoors.TryGetValue(i, out st)) { foreach (int k in st) yield return Doors[k]; yield break; }
             if (doorAt[i] >= 0) yield return Doors[doorAt[i]];

@@ -24,6 +24,7 @@ namespace Starforge
             public bool LastOpen;
             public float Swing = -1f;     // seconds since the door started moving, -1 when still
             public bool Hidden;            // covered by a higher object on its tile
+            public int Cell = -1;          // its tile (a shuttle that is away takes it along)
             public SpriteRenderer Glow;    // screens: the light they spill on the floor in front; workshops: the work glow
             public SpriteRenderer[] Sparks;
             public Vector3 Home;
@@ -191,7 +192,7 @@ namespace Starforge
             // Frames are centred sprites; BYOND draws icons from the tile's bottom-left corner.
             Vector3 pos = new Vector3(x + px + b.w / 64f, y + py + b.h / 64f, 0f);
             SpriteRenderer v = StationRenderer.NewSprite(root, "Anim", pos, order);
-            Overlay ov = new Overlay { View = v, Bind = b, Phase = UnityEngine.Random.value * 3f };
+            Overlay ov = new Overlay { View = v, Bind = b, Phase = UnityEngine.Random.value * 3f, Cell = sim.Map.InBounds(x, y) ? sim.Map.Index(x, y) : -1 };
             if (b.kind == "extcab") v.sprite = SpriteLibrary.Get(b.sprite.Replace("anim_extcab_", "anim_extcab_closed_"));
             else v.sprite = SpriteLibrary.Get(b.sprite);
             overlays.Add(ov);
@@ -211,6 +212,14 @@ namespace Starforge
             foreach (Overlay ov in overlays)
             {
                 Machine m = ov.Machine;
+                if (ov.Cell >= 0 && sim.Map.Away(ov.Cell))
+                {
+                    // gone with its shuttle (StationSim.Shuttles): nothing of it shows over open space
+                    ov.View.enabled = false;
+                    if (ov.Glow != null) ov.Glow.enabled = false;
+                    if (ov.Sparks != null) foreach (SpriteRenderer sp in ov.Sparks) sp.enabled = false;
+                    continue;
+                }
                 switch (ov.Bind.kind)
                 {
                     case "closet":
@@ -234,6 +243,7 @@ namespace Starforge
                     case "extcab":
                     {
                         bool full = m.Contents.Count > 0;
+                        ov.View.enabled = true;
                         string baseName = ov.Bind.sprite.Replace("anim_extcab_", "");
                         if (m.Opened != ov.LastOpen) { ov.LastOpen = m.Opened; ov.Swing = 0f; }
                         if (ov.Swing >= 0f)
@@ -254,6 +264,7 @@ namespace Starforge
                     {
                         // BM update_icon: "_ear" while the handset is off the hook, "_ring" while a call comes in
                         PhoneLine p = m.Phone;
+                        ov.View.enabled = true;
                         if (p.Holder != null) ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite + "_ear");
                         else if (p.Inbound != null) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite + "_ring", t);
                         else ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite);

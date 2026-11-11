@@ -1,0 +1,484 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    public enum ShuttleMode { Docked, Away, Arriving, Leaving }
+
+    /// <summary>
+    /// A BM shuttle on its station dock. import_station.py lays every roundstart template onto its stationary docking port
+    /// (BM load_roundstart → action_load → initiate_docking); the emergency and cargo shuttles are laid onto their docks too
+    /// and kept away until they fly in. Away, the shuttle's tiles are open space with nothing on them (BM moves the turfs
+    /// and everything on them to the transit level); docked, they are back with their own air.
+    /// </summary>
+    public class ShuttleCraft
+    {
+        public int Index;
+        public StationShuttle Info;
+        public string Id { get { return Info.id; } }
+        public string Kind { get { return Info.kind; } }
+        public string Name { get { return Info.name; } }
+        public ShuttleMode Mode = ShuttleMode.Docked;
+        /// <summary>Arriving: seconds until it docks. Leaving: seconds since it undocked.</summary>
+        public float Timer;
+        /// <summary>Length of the approach or the getaway seen from the station.</summary>
+        public float Flight = StationSim.ShuttleFlight;
+        public bool Present = true;
+        public int[] Cells = new int[0];
+        public readonly HashSet<int> CellSet = new HashSet<int>();
+        public Vector2 Center;
+        /// <summary>The way it flies off (out of the dock, away from the station); it comes in the other way.</summary>
+        public Vector2 OutVec = Vector2.left;
+        /// <summary>Everything that belongs to it: objects and doors on its tiles (drawn by the flying ghost too).</summary>
+        public readonly List<int> Objects = new List<int>();
+        public readonly List<int> Doors = new List<int>();
+        public int Trips;
+        internal int[] savedKind, savedSprite, savedSmooth;
+        internal readonly List<int> taken = new List<int>();
+        internal readonly Dictionary<int, Machine> takenMachines = new Dictionary<int, Machine>();
+        internal readonly List<ItemEntity> stowed = new List<ItemEntity>();
+        internal bool warmupSounded;
+
+        /// <summary>The turf sprite of one of its tiles, also while it is away (the station tile is space then).</summary>
+        public int TurfSprite(StationFile f, int i)
+        {
+            if (Present || savedSprite == null) return f.turfSprite[i];
+            int j = System.Array.IndexOf(Cells, i);
+            return j >= 0 ? savedSprite[j] : -1;
+        }
+
+        public int TurfKind(StationFile f, int i)
+        {
+            if (Present || savedKind == null) return f.turfKind[i];
+            int j = System.Array.IndexOf(Cells, i);
+            return j >= 0 ? savedKind[j] : StationFile.TurfSpace;
+        }
+
+        /// <summary>0 docked, growing to 1 the further out it is (the renderer slides the ghost by it).</summary>
+        public float Distance
+        {
+            get
+            {
+                switch (Mode)
+                {
+                    case ShuttleMode.Arriving: return Mathf.Clamp01(Timer / Flight);
+                    case ShuttleMode.Leaving: return Mathf.Clamp01(Timer / Flight);
+                    case ShuttleMode.Away: return 1f;
+                    default: return 0f;
+                }
+            }
+        }
+    }
+
+    public partial class StationSim
+    {
+        public const float ShuttleFlight = 6f;
+        /// <summary>BM ignitionTime 55 ds: the engines warm up before it undocks.</summary>
+        public const float ShuttleIgnition = 5.5f;
+        public readonly List<ShuttleCraft> Shuttles = new List<ShuttleCraft>();
+        readonly Dictionary<int, ShuttleCraft> shuttleAt = new Dictionary<int, ShuttleCraft>();
+        /// <summary>A shuttle came, went or started moving (the renderer flies its ghost and rebuilds the tiles).</summary>
+        public event System.Action<ShuttleCraft> ShuttleChanged;
+        /// <summary>The emergency shuttle has left: the shift is over (BM: the round ends when it reaches CentCom).</summary>
+        public bool ShiftOver;
+        public event System.Action ShiftEnded;
+        /// <summary>Each shuttle's mode and timer for the network: a client mirrors the host's flights (MirrorShuttles).</summary>
+        public int[] ShuttleModes = new int[0];
+        public float[] ShuttleTimes = new float[0];
+
+        void PublishShuttles()
+        {
+            if (ShuttleModes.Length != Shuttles.Count) { ShuttleModes = new int[Shuttles.Count]; ShuttleTimes = new float[Shuttles.Count]; }
+            for (int k = 0; k < Shuttles.Count; k++) { ShuttleModes[k] = (int)Shuttles[k].Mode; ShuttleTimes[k] = Shuttles[k].Timer; }
+        }
+
+        /// <summary>Client side: the host's shuttles come and go here too (tiles, ghosts, lights).</summary>
+        void MirrorShuttles()
+        {
+            for (int k = 0; k < Shuttles.Count && k < ShuttleModes.Length && k < ShuttleTimes.Length; k++)
+            {
+                ShuttleCraft s = Shuttles[k];
+                ShuttleMode want = (ShuttleMode)ShuttleModes[k];
+                s.Timer = ShuttleTimes[k];
+                if (want == s.Mode) continue;
+                if (want == ShuttleMode.Docked) { ShuttleDock(s); continue; }
+                if (s.Present) TakeAway(s, true);
+                s.Mode = want;
+                if (ShuttleChanged != null) ShuttleChanged(s);
+            }
+        }
+
+        void InitShuttles()
+        {
+            StationFile f = Map.File;
+            for (int k = 0; k < f.shuttles.Length; k++)
+            {
+                StationShuttle info = f.shuttles[k];
+                if (info.cells == null || info.cells.Length == 0) continue;
+                ShuttleCraft s = new ShuttleCraft { Index = Shuttles.Count, Info = info, Cells = info.cells };
+                Vector2 sum = Vector2.zero;
+                foreach (int i in info.cells)
+                {
+                    s.CellSet.Add(i);
+                    shuttleAt[i] = s;
+                    Int2 c = Map.FromIndex(i);
+                    sum += new Vector2(c.x + 0.5f, c.y + 0.5f);
+                    foreach (int o in Map.ObjectsAt(c.x, c.y)) if (!Map.Removed[o]) s.Objects.Add(o);
+                }
+                s.Center = sum / info.cells.Length;
+                s.OutVec = OutVector(info.outDir);
+                for (int d = 0; d < Map.Doors.Length; d++)
+                    if (s.CellSet.Contains(Map.Doors[d].Info.x + Map.Doors[d].Info.y * Map.Width)) s.Doors.Add(d);
+                Shuttles.Add(s);
+                if (info.away) { s.Mode = ShuttleMode.Away; TakeAway(s, false); }
+            }
+        }
+
+        static Vector2 OutVector(int dir)
+        {
+            switch (dir) { case 1: return Vector2.up; case 2: return Vector2.down; case 4: return Vector2.right; default: return Vector2.left; }
+        }
+
+        public ShuttleCraft ShuttleAt(Int2 cell)
+        {
+            ShuttleCraft s;
+            return Map.InBounds(cell.x, cell.y) && shuttleAt.TryGetValue(Map.Index(cell.x, cell.y), out s) ? s : null;
+        }
+
+        public ShuttleCraft ShuttleOfKind(string kind) { return Shuttles.Find(s => s.Kind == kind); }
+
+        /// <summary>Standing on one of its tiles while it is docked (or a passenger still in transit).</summary>
+        public bool Aboard(CrewMember c, ShuttleCraft s)
+        {
+            if (s == null || c.Evacuated) return false;
+            return Map.InBounds(c.Cell.x, c.Cell.y) && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y)) && (s.Present || c.InTransit);
+        }
+
+        public List<CrewMember> Passengers(ShuttleCraft s)
+        {
+            List<CrewMember> l = new List<CrewMember>();
+            foreach (CrewMember c in Crew) if (Aboard(c, s)) l.Add(c);
+            return l;
+        }
+
+        // ------------------------------------------------------------ the tiles leave and come back
+
+        void TakeAway(ShuttleCraft s, bool notify)
+        {
+            if (!s.Present) return;
+            StationFile f = Map.File;
+            int n = s.Cells.Length;
+            bool smooth = f.turfSmooth.Length == f.turfKind.Length;
+            s.savedKind = new int[n];
+            s.savedSprite = new int[n];
+            s.savedSmooth = new int[n];
+            for (int j = 0; j < n; j++)
+            {
+                int i = s.Cells[j];
+                Int2 c = Map.FromIndex(i);
+                s.savedKind[j] = f.turfKind[i];
+                s.savedSprite[j] = f.turfSprite[i];
+                s.savedSmooth[j] = smooth ? f.turfSmooth[i] : -1;
+                f.turfKind[i] = StationFile.TurfSpace;
+                f.turfSprite[i] = -1;
+                if (smooth) f.turfSmooth[i] = -1;
+                Map.SetAway(i, true);
+                Breaches.Remove(i);
+                foreach (int o in Map.ObjectsAt(c.x, c.y)) if (!Map.Removed[o]) { Map.Removed[o] = true; s.taken.Add(o); }
+                Machine m;
+                if (machineAt.TryGetValue(i, out m)) { s.takenMachines[i] = m; machineAt.Remove(i); }
+                List<ItemEntity> l = ItemsAt(c);
+                if (l != null)
+                    foreach (ItemEntity e in l.ToArray())
+                    {
+                        RemoveFromCell(e);
+                        Items.Remove(e);
+                        s.stowed.Add(e);
+                    }
+                Atmos.InitTile(i, true, false);
+                Map.RecomputeCell(c.x, c.y);
+            }
+            foreach (int i in s.Cells) Atmos.ActivateAround(i);
+            s.Present = false;
+            if (notify) TouchShuttleTiles(s);
+        }
+
+        void BringBack(ShuttleCraft s)
+        {
+            if (s.Present) return;
+            StationFile f = Map.File;
+            bool smooth = f.turfSmooth.Length == f.turfKind.Length;
+            for (int j = 0; j < s.Cells.Length; j++)
+            {
+                int i = s.Cells[j];
+                f.turfKind[i] = s.savedKind[j];
+                f.turfSprite[i] = s.savedSprite[j];
+                if (smooth) f.turfSmooth[i] = s.savedSmooth[j];
+                Map.SetAway(i, false);
+            }
+            foreach (int o in s.taken) Map.Removed[o] = false;
+            s.taken.Clear();
+            foreach (KeyValuePair<int, Machine> kv in s.takenMachines) if (!machineAt.ContainsKey(kv.Key)) machineAt[kv.Key] = kv.Value;
+            s.takenMachines.Clear();
+            foreach (int i in s.Cells)
+            {
+                Int2 c = Map.FromIndex(i);
+                Map.RecomputeCell(c.x, c.y);
+                // its own air, as at round start (InitAtmos)
+                Atmos.InitTile(i, f.turfKind[i] == StationFile.TurfSpace, f.turfKind[i] == StationFile.TurfWall || denseWindows.Contains(i));
+            }
+            foreach (int d in s.Doors)
+            {
+                DoorState ds = Map.Doors[d];
+                foreach (int di in DoorTiles(ds))
+                {
+                    Atmos.InitTile(di, false, PaneAt(di));
+                    if (!ds.Info.windoor && !ds.Open) Atmos.SetBlocked(di, true);
+                }
+                if (doorWasOpen != null && d < doorWasOpen.Length) doorWasOpen[d] = ds.Open;
+            }
+            foreach (int i in s.Cells) Atmos.ActivateAround(i);
+            foreach (ItemEntity e in s.stowed) { Items.Add(e); AddToCell(e); }
+            s.stowed.Clear();
+            s.Present = true;
+            TouchShuttleTiles(s);
+        }
+
+        /// <summary>One change event per block of tiles: the renderer rebuilds those chunks once each.</summary>
+        void TouchShuttleTiles(ShuttleCraft s)
+        {
+            HashSet<int> blocks = new HashSet<int>();
+            foreach (int i in s.Cells)
+            {
+                Int2 c = Map.FromIndex(i);
+                if (!blocks.Add((c.x >> 3) + (c.y >> 3) * 4096)) continue;
+                if (ObjectsChanged != null) ObjectsChanged(c);
+                if (ItemsChanged != null) ItemsChanged(c);
+            }
+        }
+
+        // ------------------------------------------------------------ flights
+
+        /// <summary>Starts the approach: it docks in so many seconds (until then its tiles are space).</summary>
+        public void ShuttleArrive(ShuttleCraft s, float seconds)
+        {
+            if (s == null) return;
+            if (s.Present) TakeAway(s, true);   // a docked shuttle first leaves for transit (the arrivals shuttle at shift start)
+            s.Mode = ShuttleMode.Arriving;
+            s.Flight = Mathf.Min(ShuttleFlight, Mathf.Max(0.5f, seconds));
+            s.Timer = Mathf.Max(0.01f, seconds);
+            s.warmupSounded = false;
+            if (ShuttleChanged != null) ShuttleChanged(s);
+        }
+
+        /// <summary>Docks it at once (an approach that ends, or a skipped arrival).</summary>
+        public void ShuttleDock(ShuttleCraft s)
+        {
+            if (s == null || s.Mode == ShuttleMode.Docked) return;
+            BringBack(s);
+            s.Mode = ShuttleMode.Docked;
+            s.Timer = 0f;
+            s.Trips++;
+            s.warmupSounded = false;
+            foreach (CrewMember c in Crew) if (c.InTransit && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y))) c.InTransit = false;
+            Sfx("clang", s.Center);
+            // the docking clamps bite: sparks at the port, a jolt for whoever is close
+            Vector2 port = new Vector2(s.Info.portX + 0.5f, s.Info.portY + 0.5f);
+            for (int k = 0; k < 8; k++) Effect("spark", port + RandInCircle() * 1.2f, port, new Color(1f, 0.8f, 0.4f), 0.4f + Random01 * 0.3f);
+            if (Player != null && (Player.Position - s.Center).magnitude < 24f) PendingShake = Mathf.Max(PendingShake, 0.45f);
+            if (ShuttleChanged != null) ShuttleChanged(s);
+        }
+
+        /// <summary>Undocks and flies off. Everyone aboard leaves with it (evacuate) or is left floating (cargo runs: off first).</summary>
+        public void ShuttleDepart(ShuttleCraft s, bool evacuate)
+        {
+            if (s == null || !s.Present) return;
+            foreach (CrewMember c in Passengers(s))
+            {
+                if (!evacuate) continue;
+                Evacuate(c, s);
+            }
+            TakeAway(s, true);
+            s.Mode = ShuttleMode.Leaving;
+            s.Flight = ShuttleFlight;
+            s.Timer = 0f;
+            Sfx("hyperspace_progress", s.Center);
+            if (ShuttleChanged != null) ShuttleChanged(s);
+        }
+
+        void Evacuate(CrewMember c, ShuttleCraft s)
+        {
+            if (c.Evacuated) return;
+            StopPull(c);
+            c.Evacuated = true;
+            c.EvacuatedOn = s.Name;
+            c.Velocity = Vector2.zero;
+            c.Travelling = false;
+            c.Bubble = null;
+        }
+
+        void TickShuttles(float dt)
+        {
+            foreach (ShuttleCraft s in Shuttles)
+            {
+                switch (s.Mode)
+                {
+                    case ShuttleMode.Arriving:
+                        s.Timer -= dt;
+                        if (!s.warmupSounded && s.Timer < s.Flight) { s.warmupSounded = true; Sfx("hyperspace_end", s.Center); }   // BM HYPERSPACE_END: out of transit
+                        if (s.Timer <= 0f) ShuttleDock(s);
+                        break;
+                    case ShuttleMode.Leaving:
+                        s.Timer += dt;
+                        if (s.Timer >= s.Flight + 1f) { s.Mode = ShuttleMode.Away; if (ShuttleChanged != null) ShuttleChanged(s); }
+                        break;
+                }
+            }
+            PublishShuttles();
+            if (MirrorMode) return;
+            TickCargoShuttle(dt);
+            // the emergency shuttle follows the evacuation timer of the communications console (StationSim.Comms)
+            ShuttleCraft em = ShuttleOfKind("emergency");
+            if (em != null)
+            {
+                if (Shuttle == ShuttleState.Called && em.Mode == ShuttleMode.Away && ShuttleTimer <= ShuttleFlight) ShuttleArrive(em, ShuttleTimer);
+                if (Shuttle == ShuttleState.Docked && em.Mode != ShuttleMode.Docked) ShuttleDock(em);
+                if (Shuttle == ShuttleState.Docked && !em.warmupSounded && ShuttleTimer <= ShuttleIgnition)
+                {
+                    em.warmupSounded = true;   // BM hyperspace_sound(HYPERSPACE_WARMUP)
+                    Sfx("hyperspace_begin", em.Center);
+                }
+            }
+        }
+
+        float cargoDocked;
+        public int CargoExported;
+
+        /// <summary>BM supply shuttle: it brings each order from CentCom and docks at the cargo bay (StationSim.Machines).</summary>
+        void CargoShuttleComing(float eta)
+        {
+            ShuttleCraft s = ShuttleOfKind("cargo");
+            if (s == null) return;
+            cargoDocked = 0f;
+            if (eta <= 0f) { if (s.Mode != ShuttleMode.Docked) ShuttleDock(s); return; }
+            if (s.Mode == ShuttleMode.Away && eta <= ShuttleFlight) ShuttleArrive(s, eta);
+        }
+
+        /// <summary>Docked with nothing more to bring and nobody aboard, it goes back after a while; whatever was left
+        /// aboard is sold at CentCom (BM supply shuttle exports), a flat price a thing.</summary>
+        void TickCargoShuttle(float dt)
+        {
+            ShuttleCraft s = ShuttleOfKind("cargo");
+            if (s == null || s.Mode != ShuttleMode.Docked || PendingDeliveries > 0) return;
+            cargoDocked += dt;
+            if (cargoDocked < 90f || Passengers(s).Count > 0) return;
+            cargoDocked = 0f;
+            ShuttleDepart(s, false);
+            int n = s.stowed.Count;
+            if (n == 0) return;
+            foreach (ItemEntity e in s.stowed) if (e.Contents != null) n += e.Contents.Count;
+            s.stowed.Clear();
+            CargoBudget += n * 10;
+            CargoExported += n;
+            Announce("Карго: шаттл снабжения ушёл на ЦентКом, продано вещей: " + n + " (+" + (n * 10) + " кр.).");
+        }
+
+        /// <summary>BM: the emergency shuttle leaves, the escape pods launch with it, the shift ends.</summary>
+        void EvacuationDeparts()
+        {
+            ShuttleCraft em = ShuttleOfKind("emergency");
+
+            if (em != null && em.Present) ShuttleDepart(em, true);
+            foreach (ShuttleCraft p in Shuttles)
+                if (p.Kind == "pod" && p.Present) ShuttleDepart(p, true);
+            ShiftOver = true;
+            if (ShiftEnded != null) ShiftEnded();
+        }
+
+        /// <summary>BM pod console: a pod launches on its own only at red alert or later (emergency.dm pod/request).</summary>
+        public string LaunchPod(CrewMember c, ShuttleCraft pod)
+        {
+            if (pod == null || pod.Kind != "pod") return "Это не спасательная капсула.";
+            if (!pod.Present) return "Капсула уже запущена.";
+            if (Alert != AlertLevel.Red && Shuttle != ShuttleState.Docked && Shuttle != ShuttleState.Left)
+                return "Спасательные капсулы стартуют только при красном коде угрозы.";
+            ShuttleDepart(pod, true);
+            Announce(pod.Name + " запущена.");
+            return null;
+        }
+
+        /// <summary>The emergency shuttle is docked: a bot boards it and waits for the launch (BM: everyone heads for escape).</summary>
+        bool EvacuationBoarding(CrewMember c)
+        {
+            if (Shuttle != ShuttleState.Docked || c.Cuffed || c.BrigTimer > 0f) return false;
+            ShuttleCraft em = ShuttleOfKind("emergency");
+            if (em == null || !em.Present) return false;
+            if (Aboard(c, em))
+            {
+                c.Velocity = Vector2.zero;
+                c.Travelling = false;
+                c.Activity = CrewActivity.Idle;
+                c.ActivityText = "ждёт отлёта";
+                c.ThinkTimer = 1.5f;
+                return true;
+            }
+            Int2 seat = SeatAboard(em);
+            SetObjective(c, new Objective { Kind = ObjKind.GoTo, Goal = seat, Text = "идёт на эвакуационный шаттл" }, CrewActivity.Emergency);
+            return true;
+        }
+
+        /// <summary>The mining shuttle goes with its pilot (StationSim.Mining): off its dock to the asteroid with whoever is
+        /// aboard, and back to the dock with the pilot in a seat.</summary>
+        Vector2 MiningShuttleFlies(CrewMember pilot, bool toCave, Vector2 to)
+        {
+            ShuttleCraft s = ShuttleOfKind("mining");
+            if (s == null) return to;
+            if (toCave)
+            {
+                if (s.Present)
+                {
+                    foreach (CrewMember c in Passengers(s)) if (c != pilot) ShuttleMove(c, to);
+                    ShuttleDepart(s, false);
+                }
+                return to;
+            }
+            if (!s.Present) ShuttleDock(s);
+            Int2 seat = SeatAboard(s);
+            return new Vector2(seat.x + 0.5f, seat.y + 0.5f);
+        }
+
+        /// <summary>A free seat aboard (BM latejoin: the arrivals shuttle's chairs), else a free floor tile.</summary>
+        public Int2 SeatAboard(ShuttleCraft s)
+        {
+            StationFile f = Map.File;
+            List<Int2> seats = new List<Int2>(), floor = new List<Int2>();
+            foreach (int o in s.Objects)
+                if (f.objects[o].kind == "seat") seats.Add(new Int2(f.objects[o].x, f.objects[o].y));
+            foreach (int i in s.Cells)
+                if (s.TurfKind(f, i) == StationFile.TurfFloor) floor.Add(Map.FromIndex(i));
+            foreach (List<Int2> l in new[] { seats, floor })
+            {
+                int start = l.Count > 0 ? rng.Next(l.Count) : 0;
+                for (int k = 0; k < l.Count; k++)
+                {
+                    Int2 c = l[(start + k) % l.Count];
+                    if (!Occupied(c)) return c;
+                }
+            }
+            return floor.Count > 0 ? floor[0] : Map.FromIndex(s.Cells[0]);
+        }
+
+        /// <summary>Shift start with the arrival titles: the player rides in on the arrivals shuttle, which drops out of
+        /// bluespace and docks after so many seconds (StationUI.Intro).</summary>
+        public void ArriveByShuttle(CrewMember c, float seconds)
+        {
+            ShuttleCraft s = ShuttleOfKind("arrival");
+            if (s == null) return;
+            Int2 seat = SeatAboard(s);
+            c.Position = new Vector2(seat.x + 0.5f, seat.y + 0.5f);
+            c.Velocity = Vector2.zero;
+            c.InTransit = seconds > 0f;
+            if (seconds > 0f) ShuttleArrive(s, seconds);
+        }
+    }
+}

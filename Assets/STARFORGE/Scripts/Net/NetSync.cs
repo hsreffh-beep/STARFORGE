@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>Message kinds of the STARFORGE network protocol.</summary>
     public static class NetMsg
     {
-        public const int Version = 4;   // v4: chat lines carry their speaker (bubbles follow)
+        public const int Version = 5;   // v5: shuttles (modes and timers), evacuated and in-transit crew
         // client → host
         public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Bye = 9;
         // host → client

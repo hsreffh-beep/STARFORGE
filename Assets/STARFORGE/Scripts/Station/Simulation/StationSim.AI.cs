@@ -219,6 +219,7 @@ namespace Starforge
                 return;
             }
             if (c.Order != null) { Objective ord = c.Order; c.Order = null; SetObjective(c, ord, CrewActivity.Order); return; }
+            if (EvacuationBoarding(c)) return;   // the emergency shuttle is docked: everyone boards
             if (ChooseAntag(c)) return;
             if (ResumeMail(c)) return;
 

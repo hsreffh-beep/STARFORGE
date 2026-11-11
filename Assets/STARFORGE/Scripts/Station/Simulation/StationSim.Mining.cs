@@ -200,6 +200,7 @@ namespace Starforge
             if (!HasCave) return "Шаттлу некуда лететь.";
             bool toCave = !InCave(c.Position);
             Vector2 to = toCave ? CavePad : MiningDock;
+            to = MiningShuttleFlies(c, toCave, to);   // the shuttle itself leaves its dock, or comes back to it (StationSim.Shuttles)
             ShuttleMove(c, to);
             Sfx("blastdoor", to);
             return toCave ? "Шаттл садится на шахтёрском астероиде." : "Шаттл пристыковывается к станции.";

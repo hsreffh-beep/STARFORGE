@@ -73,8 +73,16 @@ namespace Starforge
 
             Current = this;
             sim.ObjectsChanged += OnObjectsChanged;
+            sim.ShuttleChanged += OnShuttleChanged;
             forceCast = true;
             Refresh(0f, true);
+        }
+
+        /// <summary>A shuttle docked or left: its walls block the view again, or no longer.</summary>
+        void OnShuttleChanged(ShuttleCraft s)
+        {
+            if (Current != this) { sim.ShuttleChanged -= OnShuttleChanged; return; }
+            foreach (int i in s.Cells) OnObjectsChanged(map.FromIndex(i));
         }
 
         void OnObjectsChanged(Int2 cell)
@@ -220,6 +228,7 @@ namespace Starforge
         public void Dispose()
         {
             sim.ObjectsChanged -= OnObjectsChanged;
+            sim.ShuttleChanged -= OnShuttleChanged;
             if (Current == this) Current = null;
             if (view != null && view.sprite != null) Object.Destroy(view.sprite);
             if (fogMaterial != null) Object.Destroy(fogMaterial);

@@ -119,7 +119,8 @@ namespace Starforge
                 else
                 {
                     Shuttle = ShuttleState.Left;
-                    Announce("Эвакуационный шаттл отбыл к ЦентКому.");
+                    EvacuationDeparts();   // the shuttle and the escape pods undock with everyone aboard (StationSim.Shuttles)
+                    Announce("Эвакуационный шаттл отбыл к ЦентКому. Спасательные капсулы стартовали. Смена окончена.");
                 }
             }
         }

@@ -137,6 +137,7 @@ namespace Starforge
                 if (d.DeniedFlash > 0f) d.DeniedFlash -= dt;
             }
             TickEffects(dt);
+            MirrorShuttles();
             foreach (CrewMember c in Crew)
             {
                 if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }

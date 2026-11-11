@@ -137,7 +137,7 @@ namespace Starforge
                 ScreenText(cam, SpriteCenter(sim, cell.Timer), txt, cell.Prisoner != null ? new Color(1f, 0.35f, 0.3f) : new Color(0.4f, 1f, 0.5f), 0.8f);
             }
             foreach (Machine m in sim.MachinesOf("status_display"))
-                if (FogOfWar.Visible(m.Center) && FogOfWar.Visible(SpriteCenter(sim, m)))
+                if ((m.ObjIndex < 0 || !sim.Map.Removed[m.ObjIndex]) && FogOfWar.Visible(m.Center) && FogOfWar.Visible(SpriteCenter(sim, m)))   // not one gone with its shuttle
                 ScreenText(cam, SpriteCenter(sim, m), StatusText(m), new Color(0.45f, 0.9f, 1f), 0.8f);
             CrewMember me = sim.Player;
             foreach (Machine m in sim.MachinesOf("meter"))

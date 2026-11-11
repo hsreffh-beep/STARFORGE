@@ -90,6 +90,7 @@ namespace Starforge
             InitFlashers();
             InitSmallObjects();
             InitResearch();
+            InitShuttles();
         }
 
         public System.Random Rng { get { return rng; } }
@@ -254,7 +255,7 @@ namespace Starforge
             {
                 occupants.Clear();
                 // only someone standing keeps a door open: in BM lying and dead mobs are not dense, the door shuts over them
-                foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null) occupants.Add(c.Position);
+                foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null && !c.Evacuated && !c.InTransit) occupants.Add(c.Position);
                 Map.TickDoors(dt, occupants);
             });
 
@@ -288,6 +289,7 @@ namespace Starforge
             TickSmallObjects(dt);
             TickDisposals(dt);
             TickComms(dt);
+            TickShuttles(dt);
             TickVacuum(dt);
             TickDoorPower(dt);
             TickProjectiles(dt);
@@ -317,6 +319,7 @@ namespace Starforge
 
         void TickCrew(CrewMember c, float dt, bool slow)
         {
+            if (c.Evacuated || c.InTransit) { c.Velocity = Vector2.zero; c.Travelling = false; return; }   // off the station (StationSim.Shuttles)
             if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
             if (c.Stun > 0f) c.Stun -= dt;
             TickBody(c, dt);

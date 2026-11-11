@@ -348,6 +348,7 @@ public static class StarforgeStationTools
         RunGrenades(sim);
         RunMail(sim);
         RunMeteors(sim);
+        RunShuttles(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -384,10 +385,13 @@ public static class StarforgeStationTools
             sim.Rejuvenate(p);
             p.Cuffed = false; p.BuckledTo = -1; p.Resting = false; p.Knockdown = 0f; p.Stun = 0f;
             sim.Teleport(p, new Vector2(sim.Map.Width - 2.6f, ey + 0.5f));
+            p.Knockdown = 0f; p.Stun = 0f;   // a bot carrying the player puts them down on the teleport (a knockdown): stand up first
             p.Drift = Vector2.zero;
             for (int k = 0; k < 20 && p.Position.x > sim.Map.Width * 0.5f; k++) sim.MovePlayer(new Vector2(1f, 0f), 0.1f, null);
             wrapped = p.Position.x < sim.Map.Width - 20f;   // out on the other side (the west edge, or where deep space begins)
-            if (!wrapped) Debug.Log("STARFORGE STATION TEST      edge crossing: at " + p.Position + " row " + ey + " width " + sim.Map.Width + " canMove " + p.CanMove + " vehicle " + (p.Vehicle != null) + " machine " + (p.InMachine != null) + " vel " + p.Velocity + " body " + p.BodySprite + " carried " + (p.CarriedBy != null) + " grabbedBy " + (p.GrabbedBy != null) + " pull " + (p.PullPerson != null));
+            if (!wrapped) Debug.Log("STARFORGE STATION TEST      edge crossing: at " + p.Position + " row " + ey + " width " + sim.Map.Width + " canMove " + p.CanMove + " vehicle " + (p.Vehicle != null) + " machine " + (p.InMachine != null) + " vel " + p.Velocity + " body " + p.BodySprite + " carried " + (p.CarriedBy != null) + " grabbedBy " + (p.GrabbedBy != null) + " pull " + (p.PullPerson != null)
+                + " act " + p.CanAct + " dead " + p.Dead + " dmg " + p.Damage + " stun " + p.Stun + " kd " + p.Knockdown + " stam " + p.StamCrit + " torpor " + p.Torpor
+                + " buckled " + p.BuckledTo + " rest " + p.Resting + " escort " + (p.EscortedBy != null) + " evac " + p.Evacuated + " transit " + p.InTransit);
             sim.Teleport(p, keep);
             p.Drift = Vector2.zero;
         }
@@ -658,6 +662,88 @@ public static class StarforgeStationTools
     }
 
     /// <summary>BM grenades: Z arms one (5 s), a flashbang floors those who see it without eye protection.</summary>
+    /// <summary>BM shuttles laid onto their docks: the emergency shuttle is away at round start, comes when called, docks
+    /// with its own air, takes everyone aboard and the escape pods with it; the player rides in on the arrivals shuttle;
+    /// pods wait for red alert; the mining shuttle leaves its dock and comes back.</summary>
+    static void RunShuttles(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim ss = new StationSim(file, cat, 4242);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Шаттлов";
+        CrewMember p = ss.AddMember(me, engineer, true);
+        ss.GenerateCrew(12);
+        ss.Threats = false;
+        StationMap m = ss.Map;
+        StationFile f = m.File;
+        ShuttleCraft em = ss.ShuttleOfKind("emergency"), arr = ss.ShuttleOfKind("arrival");
+        List<ShuttleCraft> pods = ss.Shuttles.FindAll(x => x.Kind == "pod");
+        Check(ss.Shuttles.Count >= 9 && em != null && arr != null && pods.Count == 4 && arr.Present,
+              "BM shuttles on their docking ports: " + ss.Shuttles.Count + " (arrivals docked, 4 escape pods, emergency away)");
+        if (em == null || arr == null || pods.Count == 0) return;
+        int fc = -1;
+        foreach (int i in em.Cells)
+            if (em.TurfKind(f, i) == StationFile.TurfFloor && !em.Doors.Exists(d => m.Doors[d].Info.x + m.Doors[d].Info.y * m.Width == i) && !em.Objects.Exists(k => f.objects[k].x + f.objects[k].y * m.Width == i))
+            { fc = i; break; }
+        int door = em.Doors.Count > 0 ? em.Doors[0] : -1;
+        Int2 dc = door >= 0 ? new Int2(m.Doors[door].Info.x, m.Doors[door].Info.y) : new Int2(-1, -1);
+        bool awaySpace = fc >= 0 && f.turfKind[fc] == StationFile.TurfSpace && m.Away(fc) && ss.Atmos.IsSpace(fc) && (door < 0 || m.DoorAt(dc.x, dc.y) == null) && em.Mode == ShuttleMode.Away;
+        ss.Shuttle = ShuttleState.Called;
+        ss.ShuttleTimer = 8f;
+        for (int t = 0; t < 25; t++) ss.Tick(0.1f);
+        bool approaching = em.Mode == ShuttleMode.Arriving && !em.Present && em.Distance > 0f && em.Distance < 1f;
+        for (int t = 0; t < 80 && em.Mode != ShuttleMode.Docked; t++) ss.Tick(0.1f);
+        for (int t = 0; t < 4; t++) ss.Tick(0.5f);   // the air settles over a few cycles
+        float kpa = fc >= 0 ? ss.Atmos.Pressure(fc) : 0f;
+        bool docked = em.Mode == ShuttleMode.Docked && fc >= 0 && f.turfKind[fc] == StationFile.TurfFloor && !m.Away(fc) && kpa > 85f && (door < 0 || m.DoorAt(dc.x, dc.y) != null);
+        // bots head for the docked shuttle
+        foreach (CrewMember c in ss.Crew) if (!c.IsPlayer) ss.FinishObjective(c);
+        for (int t = 0; t < 30; t++) ss.Tick(0.1f);
+        int boarding = ss.Crew.FindAll(c => !c.IsPlayer && !c.Dead && (ss.Aboard(c, em) || (c.Obj.Kind == ObjKind.GoTo && c.Obj.Text == "идёт на эвакуационный шаттл"))).Count;
+        // departure: a bot aboard, the player in a pod
+        CrewMember bot = ss.Crew.Find(c => !c.IsPlayer && !c.Dead && !c.IsSilicon);
+        ShuttleCraft pod = pods[0];
+        Int2 seat = ss.SeatAboard(pod);
+        ss.Teleport(p, new Vector2(seat.x + 0.5f, seat.y + 0.5f));
+        if (bot != null && fc >= 0) ss.Teleport(bot, new Vector2(fc % m.Width + 0.5f, fc / m.Width + 0.5f));
+        ss.ShuttleTimer = 0.4f;
+        for (int t = 0; t < 10; t++) ss.Tick(0.1f);
+        bool left = ss.Shuttle == ShuttleState.Left && ss.ShiftOver && !em.Present && (em.Mode == ShuttleMode.Leaving || em.Mode == ShuttleMode.Away)
+                    && bot != null && bot.Evacuated && p.Evacuated && p.EvacuatedOn == pod.Name && pods.TrueForAll(x => !x.Present)
+                    && m.Away(fc) && ss.Atmos.IsSpace(fc);
+        Check(awaySpace && approaching && docked && boarding > 0 && left,
+              "BM emergency shuttle: away it is open space (" + awaySpace + "), called it flies in (" + approaching + "), docks with its own air (" + kpa.ToString("0") + " kPa, "
+              + docked + "), " + boarding + " bots board, it leaves with the bot aboard and the pods launch with the player (" + left + ")");
+
+        // the arrival at shift start, a pod at green alert, the mining shuttle
+        StationSim sa = new StationSim(file, cat, 4343);
+        CharacterProfile me2 = new CharacterProfile();
+        me2.name = "Тест Прибытия";
+        CrewMember q = sa.AddMember(me2, engineer, true);
+        ShuttleCraft arr2 = sa.ShuttleOfKind("arrival");
+        sa.ArriveByShuttle(q, 3f);
+        bool transit = q.InTransit && !arr2.Present && arr2.Mode == ShuttleMode.Arriving;
+        for (int t = 0; t < 35; t++) sa.Tick(0.1f);
+        bool arrived = arr2.Present && arr2.Mode == ShuttleMode.Docked && !q.InTransit && sa.Aboard(q, arr2) && sa.Atmos.Pressure(sa.BreathCell(q.Cell)) > 85f;
+        ShuttleCraft pod2 = sa.Shuttles.Find(x => x.Kind == "pod");
+        string refuse = sa.LaunchPod(q, pod2);
+        bool podWaits = refuse != null && refuse.Contains("красном") && pod2.Present;
+        ShuttleCraft mine = sa.ShuttleOfKind("mining");
+        bool mined = false;
+        if (mine != null && sa.HasCave)
+        {
+            sa.Teleport(q, sa.MiningDock);
+            sa.FlyMiningShuttle(q);
+            bool outThere = sa.InCave(q.Position) && !mine.Present;
+            for (int t = 0; t < 80; t++) sa.Tick(0.1f);
+            bool away = mine.Mode == ShuttleMode.Away;
+            sa.FlyMiningShuttle(q);
+            mined = outThere && away && mine.Present && sa.Aboard(q, mine);
+        }
+        Check(transit && arrived && podWaits && mined,
+              "BM arrival: the player rides the arrivals shuttle out of bluespace (" + transit + ") and steps off at the dock (" + arrived + "); a pod waits for red alert ["
+              + refuse + "]; the mining shuttle leaves its dock and comes back with its pilot (" + mined + ")");
+    }
+
     static void RunGrenades(StationSim sim)
     {
         CrewMember a = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
@@ -2299,7 +2385,9 @@ public static class StarforgeStationTools
                 Check(miCard1 >= miCard0 + 60 && miCheap != null && miId.MiningPoints == miCard1 - miCheap.cost, "points go onto the ID card and buy from the mining vendor (" + miClaim + " / " + miBuy + ")");
             }
             sim.FlyMiningShuttle(p);
-            Check(!sim.InCave(p.Position) && (p.Position - sim.MiningDock).magnitude < 0.1f, "the shuttle brings the miner back to the dock");
+            ShuttleCraft miShuttle = sim.ShuttleOfKind("mining");
+            Check(!sim.InCave(p.Position) && (miShuttle != null ? sim.Aboard(p, miShuttle) : (p.Position - sim.MiningDock).magnitude < 0.1f),
+                  "the shuttle brings the miner back to its dock, in a seat aboard");
         }
         // Vehicles (BM ridden vehicles: riding vehicle_move_delay, keycheck, wheelchair relaymove, legs_required, handle_ride)
         {
@@ -2312,6 +2400,8 @@ public static class StarforgeStationTools
             StationRect veRoom = sim.Map.File.thunderhome;
             Vehicle veV = sim.VehicleList.Find(v => v.Def == veSec);
             sim.Rejuvenate(p);
+            if (p.CarriedBy != null) sim.PutDown(p.CarriedBy);   // earlier tests can leave the player on a bot's shoulders
+            p.Knockdown = 0f; p.Stun = 0f; p.Resting = false;
             foreach (ItemEntity h in p.Hands) if (h != null) sim.Destroy(h);
             veV.Pos = new Vector2(veRoom.x + 3.5f, veRoom.y + 9.5f);
             p.Position = veV.Pos + new Vector2(-0.8f, 0f);
@@ -2326,6 +2416,9 @@ public static class StarforgeStationTools
             float veRode = (p.Position - veStart).magnitude;
             sim.Tick(0.05f);
             float veWant = StationSim.PlayerSpeed * StationSim.RunDelay / 2f;
+            if (p.Vehicle != veV || (veV.Pos - p.Position).magnitude >= 0.01f)
+                Debug.Log("STARFORGE STATION TEST      secway: vehicle " + (p.Vehicle == veV) + " gap " + (veV.Pos - p.Position).magnitude + " act " + p.CanAct + " move " + p.CanMove + " dmg " + p.Damage
+                          + " stun " + p.Stun + " kd " + p.Knockdown + " buckled " + p.BuckledTo + " rest " + p.Resting + " escort " + (p.EscortedBy != null) + " grab " + (p.GrabbedBy != null) + " carried " + (p.CarriedBy != null));
             Check(p.Vehicle == veV && veNoKey < 0.01f && Mathf.Abs(veRode - veWant) < 0.3f && (veV.Pos - p.Position).magnitude < 0.01f,
                   "secway: no key, no ride; with the key it rolls " + veRode.ToString("0.00") + " tiles a second (BM 2 ds vs a runner's 2.5: " + veWant.ToString("0.00") + ") and carries its rider (" + veMount + ")");
             p.Stun = 2f;

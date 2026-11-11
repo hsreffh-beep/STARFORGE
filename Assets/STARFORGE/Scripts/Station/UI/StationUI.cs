@@ -179,7 +179,7 @@ namespace Starforge
                 case GamePhase.Creator: DrawCreator(); break;
                 case GamePhase.Jobs: DrawJobs(); break;
                 case GamePhase.Loading: DrawLoading(); break;
-                case GamePhase.Playing: DrawHud(); DrawNetBadge(); DrawArrival(Sim); break;
+                case GamePhase.Playing: DrawHud(); DrawNetBadge(); DrawArrival(Sim); DrawShiftEnd(Sim); break;
             }
             if (game.FadeTimer > 0f) DrawFade();
             DrawTransition();

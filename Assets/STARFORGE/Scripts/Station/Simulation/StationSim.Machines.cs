@@ -313,7 +313,8 @@ namespace Starforge
             for (int i = deliveries.Count - 1; i >= 0; i--)
             {
                 float t = deliveries[i].Value - dt;
-                if (t > 0f) { deliveries[i] = new KeyValuePair<CargoPack, float>(deliveries[i].Key, t); continue; }
+                if (t > 0f) { deliveries[i] = new KeyValuePair<CargoPack, float>(deliveries[i].Key, t); CargoShuttleComing(t); continue; }
+                CargoShuttleComing(0f);
                 Deliver(deliveries[i].Key);
                 deliveries.RemoveAt(i);
             }

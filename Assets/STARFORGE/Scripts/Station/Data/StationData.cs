@@ -28,6 +28,17 @@ namespace Starforge
         public int[] rock = new int[0];
         public int[] edge = new int[0];
     }
+    /// <summary>A BM shuttle laid onto its station dock by import_station.py (docking port + roundstart template).</summary>
+    [Serializable]
+    public class StationShuttle
+    {
+        public string id = "", kind = "", name = "", template = "";
+        public bool away;          // waits at CentCom at round start (emergency, cargo)
+        public int dir = 1;        // the stationary port's dir
+        public int outDir = 8;     // the way it flies off: out of the dock, away from the station
+        public int portX, portY;
+        public int[] cells = new int[0];
+    }
     [Serializable] public class StationTankTurf { public int i; public float o2; public float n2; public float co2; public float pl; public float temp; }
 
     [Serializable]
@@ -149,6 +160,7 @@ namespace Starforge
         public StationAsteroid asteroid = new StationAsteroid();
         public StationSector[] sectors = new StationSector[0];
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
+        public StationShuttle[] shuttles = new StationShuttle[0];
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 

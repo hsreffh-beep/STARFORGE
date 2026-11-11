@@ -11,8 +11,11 @@ namespace Starforge
     public partial class StationUI
     {
         float arrivalStart = -1f;
-        bool arrivalSounded, arrivalEndSounded;
+        bool arrivalSounded;
         const float ArrivalLength = 11f, TransitEnd = 3.2f;
+        /// <summary>When the arrivals shuttle docks, counted from the start of the titles (StationSim.ArriveByShuttle):
+        /// it drops out of bluespace with the flash and brakes in to its dock while the title types itself.</summary>
+        public const float ArrivalDockTime = TransitEnd + 5.3f;
 
         struct Streak { public float Y, Speed, Len, Phase, Bright; public Color Tint; }
         Streak[] streaks;
@@ -20,7 +23,7 @@ namespace Starforge
         public void PlayArrival()
         {
             arrivalStart = Time.unscaledTime;
-            arrivalSounded = arrivalEndSounded = false;
+            arrivalSounded = false;
             System.Random r = new System.Random(2563);
             streaks = new Streak[150];
             for (int i = 0; i < streaks.Length; i++)
@@ -32,7 +35,13 @@ namespace Starforge
                 };
         }
 
-        public void SkipArrival() { arrivalStart = -1f; }
+        public void SkipArrival()
+        {
+            arrivalStart = -1f;
+            // skipped: the shuttle is simply there, docked, with the player aboard
+            ShuttleCraft a = Sim != null ? Sim.ShuttleOfKind("arrival") : null;
+            if (a != null && a.Mode == ShuttleMode.Arriving) Sim.ShuttleDock(a);
+        }
         public bool ArrivalPlaying { get { return arrivalStart >= 0f; } }
 
         void DrawArrival(StationSim sim)
@@ -40,11 +49,11 @@ namespace Starforge
             if (arrivalStart < 0f || sim == null || sim.Player == null) return;
             float t = Time.unscaledTime - arrivalStart;
             Event e = Event.current;
-            if (t > 0.6f && (e.type == EventType.KeyDown || e.type == EventType.MouseDown)) { arrivalStart = -1f; e.Use(); return; }
+            if (t > 0.6f && (e.type == EventType.KeyDown || e.type == EventType.MouseDown)) { SkipArrival(); e.Use(); return; }
             if (t > ArrivalLength) { arrivalStart = -1f; return; }
             Vector2 me = sim.Player.Position;
             if (!arrivalSounded) { arrivalSounded = true; game.Sound.PlayAt("hyperspace_progress", me, me); }
-            if (!arrivalEndSounded && t > TransitEnd - 0.7f) { arrivalEndSounded = true; game.Sound.PlayAt("hyperspace_end", me, me); }
+            // the drop out of bluespace is heard from the shuttle itself (StationSim.Shuttles: hyperspace_end as it comes in)
             bool repaint = e.type == EventType.Repaint;
             Color keep = GUI.color;
 

@@ -303,6 +303,8 @@ namespace Starforge
                 yield return Shot("intro_transit");
                 yield return Wait(4.2f);
                 yield return Shot("intro_title");
+                yield return Wait(4.4f);
+                yield return Shot("intro_docked");   // the arrivals shuttle at its dock, the player aboard
                 Application.Quit();
                 yield break;
             }
@@ -397,6 +399,33 @@ namespace Starforge
                     ItemEntity wrench = sim.SpawnItem("/obj/item/wrench", pp);
                     if (wrench != null) { sim.Give(sim.Player, wrench); sim.Throw(sim.Player, pp + new Vector2(5f, 1.5f)); }
                     yield return Wait(0.1f);
+                }
+                if (Array.IndexOf(sa, "-sfshuttle") >= 0)
+                {
+                    // -sfshuttle: the emergency shuttle flies in, docks, and leaves with the pods: pictures of each, then quit
+                    ShuttleCraft em = sim.ShuttleOfKind("emergency");
+                    if (em != null)
+                    {
+                        sim.Player.Position = new Vector2(em.Info.portX - 3.5f, em.Info.portY + 0.5f);
+                        sim.Shuttle = ShuttleState.Called;
+                        sim.ShuttleTimer = 7f;
+                        yield return Wait(4.4f);
+                        yield return Shot("shuttle_approach");
+                        yield return Wait(3.8f);
+                        yield return Shot("shuttle_docked");
+                        // aboard for the launch: the camera rides along to the jump
+                        Int2 seat = sim.SeatAboard(em);
+                        sim.Teleport(sim.Player, new Vector2(seat.x + 0.5f, seat.y + 0.5f));
+                        sim.ShuttleTimer = 1f;
+                        yield return Wait(2.4f);
+                        yield return Shot("shuttle_leaving");
+                        yield return Wait(1.9f);
+                        yield return Shot("shuttle_jump");
+                        yield return Wait(3.5f);
+                        yield return Shot("shift_end");
+                    }
+                    Application.Quit();
+                    yield break;
                 }
                 yield return Shot("spot");
                 Application.Quit();

@@ -106,7 +106,8 @@ Unity‑объектов она не создаёт, поэтому тесты �
 `<корень BlueMoon> <Assets/STARFORGE/Resources>`. Порядок важен:
 
 1. `import_station.py <BM> <BM>/_maps/map_files/BoxStation/BoxStation.dmm Assets/STARFORGE/Resources/Stations/BoxStation "NTSS Box Station - Erida"`.
-   Создаёт карту, атласы, машины, двери, трубы, кабели, руины глубокого космоса и сектора.
+   Создаёт карту, атласы, машины, двери, трубы, кабели, руины глубокого космоса, сектора и шаттлы BM на их доках.
+   После переимпорта: `remap_hd.py <старая папка станции> <новая> <hd.json>` переносит HD-кадры на новые номера спрайтов.
 2. `import_characters.py`, `import_content.py` (предметы, `items.json`).
 3. Всё, что дописывает `items.json`, идёт после `import_content.py`: `import_stacks.py`, `import_crafting.py`,
    `import_spray.py`, `import_chargers.py`, `import_inhands.py`, `import_construction.py`.

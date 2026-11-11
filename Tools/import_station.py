@@ -115,6 +115,145 @@ def stamp_rooms():
 
 stamp_rooms()
 
+# ---------------------------------------------------------------- shuttles (BM code/modules/shuttle)
+# A stationary docking port with a roundstart_template loads that shuttle at round start (load_roundstart →
+# SSshuttle.action_load). The template's mobile port is laid onto the stationary one: each turf of the mobile port's
+# box (width × height around dwidth/dheight) goes to the same place of the box turned to the stationary port's dir
+# (return_ordered_turfs), and the shuttle turns by dir2angle(new_dock.dir) - dir2angle(dir) (initiate_docking).
+# The emergency shuttle and the cargo shuttle wait at CentCom at round start: they are laid onto their station docks
+# too and the game keeps them away until they fly in.
+DIR_ANGLE = {1: 0, 5: 45, 4: 90, 6: 135, 2: 180, 10: 225, 8: 270, 9: 315}
+ANGLE_DIR = {v: k for k, v in DIR_ANGLE.items()}
+DIR_NAMES = {"NORTH": 1, "SOUTH": 2, "EAST": 4, "WEST": 8, "NORTHEAST": 5, "NORTHWEST": 9, "SOUTHEAST": 6, "SOUTHWEST": 10}
+SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", "emergency"),
+                "supply_home": ("/datum/map_template/shuttle/cargo/box", "cargo")}
+SHUTTLE_KIND = {"escape_pod": "pod", "arrival": "arrival", "mining": "mining", "mining_common": "mining_common",
+                "labour": "labour", "aux_base": "aux_base", "emergency": "emergency", "cargo": "cargo"}
+SHUTTLE_NAME = {"pod": "Спасательная капсула", "arrival": "Шаттл прибытия", "mining": "Шахтёрский шаттл",
+                "mining_common": "Шаттл на Лаваленд", "labour": "Шаттл трудового лагеря", "aux_base": "Вспомогательная база",
+                "emergency": "Эвакуационный шаттл", "cargo": "Грузовой шаттл"}
+SHUTTLES = []
+
+
+def dm_dir(raw, default=2):
+    if raw is None:
+        return default
+    raw = str(raw).strip()
+    if raw.isdigit():
+        return int(raw)
+    return DIR_NAMES.get(raw, default)
+
+
+def unq(raw):
+    return (raw or "").strip().strip('"')
+
+
+def dm_int(raw, default=0):
+    try:
+        return int(float(str(raw).strip()))
+    except (TypeError, ValueError):
+        return default
+
+
+def port_box(path, ov):
+    g = lambda n: ov[n] if n in ov else db.var(path, n)
+    return dm_dir(g("dir"), 1), dm_int(g("width")), dm_int(g("height")), dm_int(g("dwidth")), dm_int(g("dheight"))
+
+
+def port_turf(x0, y0, d, cx, cy):
+    cos, sin = {8: (0, 1), 2: (-1, 0), 4: (0, -1)}.get(d, (1, 0))
+    return x0 + cx * cos - cy * sin, y0 + cy * cos + cx * sin
+
+
+def turned(path, ov, rot):
+    """shuttleRotate: dir turns with the shuttle, pixel offsets turn about the tile centre."""
+    if rot % 360 == 0:
+        return path, ov
+    ov = dict(ov)
+    d = dm_dir(ov.get("dir"), dm_dir(db.var(path, "dir"), 2))
+    if d in DIR_ANGLE:
+        ov["dir"] = str(ANGLE_DIR[(DIR_ANGLE[d] + rot) % 360])
+    if "pixel_x" in ov or "pixel_y" in ov:
+        import math
+        px, py = dm_int(ov.get("pixel_x")), dm_int(ov.get("pixel_y"))
+        c, sn = round(math.cos(math.radians(rot))), round(math.sin(math.radians(rot)))
+        ov["pixel_x"], ov["pixel_y"] = str(px * c + py * sn), str(py * c - px * sn)
+    return path, ov
+
+
+def stamp_shuttles():
+    ports = []
+    for x in range(W):
+        for y in range(H):
+            for p, ov in TILES[x][y]:
+                if not p.startswith("/obj/docking_port/stationary"):
+                    continue
+                sid = (ov.get("shuttle_id") or db.var(p, "shuttle_id") or "").strip('"')
+                tpl = ov.get("roundstart_template")
+                away = False
+                if not tpl and sid in SHUTTLE_AWAY:
+                    tpl, away = SHUTTLE_AWAY[sid][0], True
+                if tpl:
+                    ports.append((x, y, p, ov, tpl.strip(), sid, away))
+    pods = 0
+    for sx, sy, sp, sov, tpl, sid, away in ports:
+        port_id, suffix = unq(db.var(tpl, "port_id")), unq(db.var(tpl, "suffix"))
+        prefix = unq(db.var(tpl, "prefix")) or "_maps/shuttles/"
+        path = os.path.join(ROOT, prefix, port_id + "_" + suffix + ".dmm")
+        if not os.path.isfile(path):
+            print("shuttle template missing:", path)
+            continue
+        tw, th, tt = parse_dmm(path)
+        mobile = next(((x, y, p, ov) for x in range(tw) for y in range(th) for p, ov in tt[x][y]
+                       if p.startswith("/obj/docking_port/mobile")), None)
+        if mobile is None:
+            print("shuttle template without a mobile port:", path)
+            continue
+        mx, my, mp, mov = mobile
+        mdir, w, h, dw, dh = port_box(mp, mov)
+        sdir = port_box(sp, sov)[0]
+        rot = (DIR_ANGLE.get(sdir, 0) - DIR_ANGLE.get(mdir, 0)) % 360
+        cells = []
+        for dx in range(w):
+            for dy in range(h):
+                ox, oy = port_turf(mx, my, mdir, dx - dw, dy - dh)
+                nx, ny = port_turf(sx, sy, sdir, dx - dw, dy - dh)
+                if not (0 <= ox < tw and 0 <= oy < th and 0 <= nx < W and 0 <= ny < H):
+                    continue
+                src = tt[ox][oy]
+                area = next((o for o in src if o[0].startswith("/area")), None)
+                if area is None or area[0] == "/area/template_noop":
+                    continue
+                turf = next((o for o in src if o[0].startswith("/turf")), None)
+                base = TILES[nx][ny]
+                if turf is None or turf[0] == "/turf/template_noop":
+                    turf = next((o for o in base if o[0].startswith("/turf")), turf)
+                else:
+                    turf = turned(turf[0], turf[1], rot)
+                new = [turned(o[0], o[1], rot) for o in src
+                       if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")
+                       and not o[0].startswith("/obj/docking_port")]
+                TILES[nx][ny] = new + [o for o in (turf, area) if o is not None]
+                cells.append((nx, ny))
+        if not cells:
+            continue
+        kind = SHUTTLE_KIND.get(port_id, port_id)
+        name = SHUTTLE_NAME.get(kind, unq(db.var(tpl, "name")) or port_id)
+        if kind == "pod":
+            pods += 1
+            name += " " + str(pods)
+        # the way it flies off: from the dock out through the shuttle's own body, away from the station
+        cxm = sum(c[0] for c in cells) / float(len(cells)) - sx
+        cym = sum(c[1] for c in cells) / float(len(cells)) - sy
+        out = (4 if cxm > 0 else 8) if abs(cxm) >= abs(cym) else (1 if cym > 0 else 2)
+        SHUTTLES.append({"id": sid or (port_id + "_" + str(len(SHUTTLES))), "kind": kind, "name": name, "away": away,
+                         "dir": sdir, "out": out, "port": (sx, sy), "cells": cells, "template": os.path.basename(path)})
+        print("shuttle:", name, os.path.basename(path), len(cells), "tiles at", sx, sy, "turned", rot, "flies off", out,
+              "(away)" if away else "")
+
+
+stamp_shuttles()
+
 # ---------------------------------------------------------------- deep space sectors (BM space ruin z-levels)
 # BM loads its space ruins (_maps/RandomRuins/SpaceRuins, code/datums/ruins/space.dm) onto separate space z-levels that
 # wrap into each other. STARFORGE keeps one map: the map grows to the east into "deep space" and a set of BM ruins is
@@ -389,7 +528,8 @@ DEPARTMENTS = [
     ("living", ("/area/crew_quarters", "/area/commons", "/area/holodeck")),
     ("maintenance", ("/area/maintenance",)),
     ("hallway", ("/area/hallway", "/area/storage", "/area/gateway", "/area/hydroponics/garden", "/area/router")),
-    ("space", ("/area/space", "/area/shuttle", "/area/mine", "/area/lavaland")),
+    ("shuttle", ("/area/shuttle",)),
+    ("space", ("/area/space", "/area/mine", "/area/lavaland")),
 ]
 ROLES = [("kitchen", "/area/crew_quarters/kitchen"), ("bar", "/area/crew_quarters/bar"), ("cafeteria", "/area/crew_quarters/cafeteria"),
          ("kitchen", "/area/service/kitchen"), ("bar", "/area/service/bar"), ("cafeteria", "/area/service/cafeteria"),
@@ -1273,6 +1413,10 @@ data = {
     "sectors": [{"name": "Станция NTSS Box", "desc": "Станция и её окрестности.", "kind": "station", "x": 0, "y": 0, "w": (STATION_X1 - X0 + 1) if STATION_X1 is not None else OW, "h": OH}]
                + [{"name": r["name"], "desc": r["desc"], "kind": "ruin", "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in SECTORS],
     "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
+    "shuttles": [{"id": sh["id"], "kind": sh["kind"], "name": sh["name"], "away": sh["away"], "dir": sh["dir"], "outDir": sh["out"],
+                  "portX": sh["port"][0] - X0, "portY": sh["port"][1] - Y0, "template": sh["template"],
+                  "cells": sorted((x - X0) + (y - Y0) * OW for x, y in sh["cells"] if X0 <= x <= X1 and Y0 <= y <= Y1)}
+                 for sh in SHUTTLES],
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}
               for ty in sorted({o["type"] for o in objects} | {d["type"] for d in doors} | {m["type"] for m in machines})

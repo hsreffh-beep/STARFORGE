@@ -99,6 +99,11 @@ namespace Starforge
         // Health (SS13 damage types). 100 total = critical, 200 = dead.
         public float Brute, Burn, Oxy, Tox;
         public bool Dead;
+        /// <summary>Left the station on the emergency shuttle or a pod (BM: escaped to CentCom). Out of the shift.</summary>
+        public bool Evacuated;
+        public string EvacuatedOn;
+        /// <summary>Aboard a shuttle still in bluespace transit (the arrival at shift start): not on the station yet.</summary>
+        public bool InTransit;
         public float Stun;
         public bool Cuffed;
         public CrewMember EscortedBy;
