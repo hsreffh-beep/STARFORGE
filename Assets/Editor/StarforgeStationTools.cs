@@ -341,7 +341,9 @@ public static class StarforgeStationTools
         RunPdaAndBaton(sim);
         RunConstruction(sim);
         RunSectors(sim);
+        RunPulling(sim);
         RunMail(sim);
+        RunMeteors(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -386,6 +388,123 @@ public static class StarforgeStationTools
             p.Drift = Vector2.zero;
         }
         Check(ruins >= 10 && built == ruins && lookup && wrapped, "deep space sectors: " + ruins + " BM ruins stamped (" + built + " with structure), sector lookup " + lookup + ", edge crossing " + wrapped);
+    }
+
+    /// <summary>Pulling as a rope (SS14 distance joint, BM PULL_PRONE_SLOWDOWN): follows, no snap on turning, slowdown.</summary>
+    static void RunPulling(StationSim sim)
+    {
+        CrewMember p = sim.Player;
+        CrewMember t = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.CarriedBy == null && c.InMachine == null);
+        // a straight stretch of open, pressurised floor 9 tiles long
+        int rx = -1, ry = -1;
+        for (int y = 20; y < sim.Map.Height - 20 && rx < 0; y++)
+            for (int x = 20; x < sim.Map.Width - 30 && rx < 0; x++)
+            {
+                bool ok = true;
+                for (int k = 0; k < 9 && ok; k++)
+                {
+                    int i = sim.Map.Index(x + k, y);
+                    ok = !sim.Map.IsSolid(x + k, y) && sim.Map.DoorAt(x + k, y) == null && sim.Map.File.turfKind[i] != StationFile.TurfSpace && sim.Atmos.Pressure(i) > 80f
+                         && sim.MachineAt(new Int2(x + k, y)) == null;
+                }
+                if (ok) { rx = x; ry = y; }
+            }
+        if (t == null || rx < 0) { Check(false, "pulling: no bot or no open corridor"); return; }
+        Vector2 keepP = p.Position, keepT = t.Position;
+        sim.Rejuvenate(p); p.Cuffed = false; p.BuckledTo = -1; p.Resting = false; p.Knockdown = 0f; p.Stun = 0f;
+        for (int h = 0; h < p.Hands.Length; h++) if (p.Hands[h] != null) sim.Destroy(p.Hands[h]);
+        sim.Teleport(p, new Vector2(rx + 2.5f, ry + 0.5f));
+        sim.Teleport(t, new Vector2(rx + 1.5f, ry + 0.5f));
+        t.Knockdown = 60f;
+        string started = sim.StartPull(p, t, null, null);
+        float slow = StationSim.PullSlowdown(p);
+        for (int k = 0; k < 12; k++) { sim.MovePlayer(new Vector2(1f, 0f), 0.1f, null); sim.Tick(0.1f); }
+        float follow = (t.Position - p.Position).magnitude;
+        float trailed = t.Position.x - (rx + 1.5f);
+        // turn around and take two steps back toward the body: it must not jump behind the puller
+        Vector2 before = t.Position;
+        for (int k = 0; k < 2; k++) { sim.MovePlayer(new Vector2(-1f, 0f), 0.1f, null); sim.Tick(0.1f); }
+        float jump = (t.Position - before).magnitude;
+        bool still = p.PullPerson == t;
+        sim.StopPull(p);
+        t.Knockdown = 0f;
+        sim.Teleport(p, keepP);
+        sim.Teleport(t, keepT);
+        Check(started == null && still && slow == 0.6f && follow < 1.35f && trailed > 2f && jump < 0.6f,
+              "pulling is a rope: the lying body follows (" + trailed.ToString("0.0") + " tiles, " + follow.ToString("0.00") + " behind), turning back does not snap it behind you (moved "
+              + jump.ToString("0.00") + "), dragging it costs BM PULL_PRONE_SLOWDOWN " + slow + (started != null ? " [" + started + "]" : ""));
+    }
+
+    /// <summary>BM meteors.dm / meteor_wave.dm: ex_act numbers, a meteor ramming a wall, a wave spawning volleys.</summary>
+    static void RunMeteors(StationSim sim)
+    {
+        // ex_act on a person: EXPLODE_HEAVY 60 brute + 60 burn, EXPLODE_LIGHT 30 brute (no bomb armour)
+        CrewMember t = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        sim.Rejuvenate(t);
+        float b0 = t.Brute, u0 = t.Burn;
+        sim.ExAct(t, 2, Vector2.right);
+        float heavyB = t.Brute - b0, heavyU = t.Burn - u0;
+        sim.Rejuvenate(t);
+        b0 = t.Brute;
+        sim.ExAct(t, 3, Vector2.right);
+        float lightB = t.Brute - b0;
+        sim.Rejuvenate(t);
+        t.Knockdown = 0f; t.Stun = 0f;
+
+        // a wall alone in open space, and space dust thrown at it: one hit, the dust is spent and drops 2 sand (ore/glass)
+        int wx = -1, wy = -1;
+        for (int y = 20; y < sim.Map.Height - 20 && wx < 0; y += 3)
+            for (int x = 20; x < sim.Map.Width - 20 && wx < 0; x += 3)
+            {
+                bool ok = true;
+                for (int dy = -2; dy <= 2 && ok; dy++)
+                    for (int dx = -8; dx <= 8 && ok; dx++)
+                        ok = sim.Map.File.turfKind[sim.Map.Index(x + dx, y + dy)] == StationFile.TurfSpace && sim.Map.ObjectsAt(x + dx, y + dy).Count == 0;
+                if (ok) { wx = x; wy = y; }
+            }
+        if (wx < 0) { Check(false, "meteors: no open space to test in"); return; }
+        Int2 wall = new Int2(wx, wy);
+        sim.SetTurf(wall, StationFile.TurfWall, false);
+        System.Func<int> sand = () => { int n = 0; for (int dy = -2; dy <= 2; dy++) for (int dx = -3; dx <= 3; dx++) { List<ItemEntity> l = sim.ItemsAt(new Int2(wx + dx, wy + dy)); if (l != null) foreach (ItemEntity e in l) if (e.Def.type == "/obj/item/stack/ore/glass") n++; } return n; };
+        int sand0 = sand();
+        Meteor dust = sim.LaunchMeteor("dust", new Vector2(wx - 5.5f, wy + 0.5f), new Int2(wx + 6, wy));
+        float hp0 = sim.WallDamage(sim.Map.Index(wx, wy));
+        for (int k = 0; k < 20 && sim.Meteors.Contains(dust); k++) sim.Tick(0.1f);
+        bool dustSpent = !sim.Meteors.Contains(dust);
+        int sandMade = sand() - sand0;
+        bool wallHit = sim.Map.File.turfKind[sim.Map.Index(wx, wy)] != StationFile.TurfWall || sim.WallDamage(sim.Map.Index(wx, wy)) > hp0;
+
+        // a big one through the same wall: 6 hits, so it breaks through and flies on
+        sim.SetTurf(wall, StationFile.TurfWall, false);
+        Meteor big = sim.LaunchMeteor("big", new Vector2(wx - 5.5f, wy + 0.5f), new Int2(wx + 7, wy));
+        float t0 = 0f; float firstStep = -1f; Vector2 bp = big.Pos;
+        for (int k = 0; k < 40 && sim.Meteors.Contains(big); k++) { sim.Tick(0.1f); t0 += 0.1f; if (firstStep < 0f && big.Pos != bp) firstStep = t0; }
+        bool wallDown = sim.Map.File.turfKind[sim.Map.Index(wx, wy)] != StationFile.TurfWall;
+        sim.Meteors.Remove(big);
+
+        // the wave: announced with the side; a volley of 5 every 6 s once it starts
+        sim.StartMeteorWave("normal", 0, 0f);
+        bool announced = sim.Radio.Log.Count > 0 && sim.Radio.Log[sim.Radio.Log.Count - 1].Text.Contains("с северной стороны");   // the log is capped: look at the last line
+        sim.Tick(0.1f);
+        int volley = sim.Meteors.Count;
+        bool fromNorth = sim.Meteors.TrueForAll(m => m.Dir.y < 0f);
+        sim.Wave = null;
+        sim.Meteors.Clear();
+
+        // tidy up the test site
+        for (int dy = -3; dy <= 3; dy++)
+            for (int dx = -9; dx <= 9; dx++)
+            {
+                Int2 c = new Int2(wx + dx, wy + dy);
+                if (sim.Map.File.turfKind[sim.Map.Index(c.x, c.y)] != StationFile.TurfSpace) sim.SetTurf(c, StationFile.TurfSpace, false);
+                List<ItemEntity> l = sim.ItemsAt(c);
+                if (l != null) foreach (ItemEntity e in new List<ItemEntity>(l)) sim.Destroy(e);
+            }
+        Check(heavyB == 60f && heavyU == 60f && lightB == 30f && dustSpent && sandMade == 2 && wallHit && wallDown && firstStep > 0f && firstStep <= 0.15f
+              && announced && volley >= 1 && volley <= 5 && fromNorth,
+              "BM meteors: ex_act heavy " + heavyB + "/" + heavyU + ", light " + lightB + "; space dust spends itself on a wall and drops " + sandMade + " sand (wall hit " + wallHit
+              + "); a big meteor breaks through (" + wallDown + "), one tile per 0.1 s (first step at " + firstStep.ToString("0.0") + " s); the wave is announced from the north (" + announced
+              + ") and sends a volley of " + volley);
     }
 
     static string DoStep(StationSim sim, CrewMember c, Int2 cell, ItemEntity h, int obj, Machine m)

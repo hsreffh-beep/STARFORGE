@@ -151,6 +151,13 @@ im = im.convert("RGBA")
 by = {s["name"]: s for s in states}
 save("fx_point", [frame("arrow", 0, f) for f in range(by["arrow"]["frames"])], 10.0 if by["arrow"]["frames"] > 1 else 0.0)
 
+# Meteors (icons/obj/meteor.dmi): dust, small, large, flaming, glowing (gamemodes/meteor/meteors.dm icon_state)
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/obj/meteor.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st in ("dust", "small", "large", "flaming", "glowing"):
+    save("fx_meteor_" + st, [frame(st)])
+
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
 names = {e["name"] for e in entries}

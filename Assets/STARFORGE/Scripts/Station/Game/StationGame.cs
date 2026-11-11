@@ -641,6 +641,7 @@ namespace Starforge
             { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && items[0].Def.storage > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
+            if (mach != null && StationSim.IsRoomAtmosDevice(mach)) mach = null;   // vents and scrubbers are set from the air alarm, not by hand
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
             if (ClickBuild(cell)) return;
             if (ClickStructure(cell)) return;
@@ -1037,6 +1038,7 @@ namespace Starforge
         public void UseMachine(Machine m)
         {
             CrewMember p = Sim.Player;
+            if (StationSim.IsRoomAtmosDevice(m)) return;   // BM: no attack_hand UI on vents/scrubbers; tools still work through PlanBuild
             if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && StationSim.HoldsPeople(m))
             {
                 // Sleeper, cryo cell, morgue tray: open it and the person inside comes out.

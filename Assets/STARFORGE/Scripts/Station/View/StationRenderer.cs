@@ -179,6 +179,9 @@ namespace Starforge
             plants = new PlantView(sim, root);
             minerals = new MineralView(sim, root);
             vehicles = new VehicleView(sim, root);
+            itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
+            ambient = new AmbientFxView(sim, root);
+            meteors = new MeteorView(sim, root);
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -203,6 +206,9 @@ namespace Starforge
             if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; }
             if (fog != null) { fog.Dispose(); fog = null; }
             if (walls != null) { walls.Dispose(); walls = null; }
+            itemMotion = null;   // its objects live under root
+            if (ambient != null) { ambient.Clear(); ambient = null; }
+            if (meteors != null) { meteors.Clear(); meteors = null; }
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
@@ -717,6 +723,11 @@ namespace Starforge
             for (int i = n; i < mechViews.Count; i++) mechViews[i].enabled = false;
         }
 
+        readonly HashSet<ItemEntity> moving = new HashSet<ItemEntity>();
+        ItemMotionView itemMotion;
+        AmbientFxView ambient;
+        MeteorView meteors;
+
         void RebuildItemChunk(int c)
         {
             GameObject old;
@@ -731,15 +742,17 @@ namespace Starforge
                 {
                     List<ItemEntity> l = sim.ItemsAt(new Int2(x, y));
                     if (l == null) continue;
+                    moving.Clear();
+                    foreach (ItemEntity e in l) if (e.Def.kind != "mech" && itemMotion != null && itemMotion.Track(e)) moving.Add(e);   // drawn by ItemMotionView meanwhile
                     foreach (ItemEntity e in l)
                     {
-                        if (e.Def.kind == "mech") continue;
+                        if (e.Def.kind == "mech" || moving.Contains(e)) continue;
                         StationSprite r = db.ItemRect(e);
                         if (r != null && db.ItemSheet(r.sheet) != null) Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f + 1.5f / 32f, e.Pos.y - r.h / 64f - 2f / 32f, 0f, 0f, new Color(0f, 0f, 0.02f, 0.3f));
                     }
                     foreach (ItemEntity e in l)
                     {
-                        if (e.Def.kind == "mech") continue;   // drawn whole by RefreshContainersAndMechs
+                        if (e.Def.kind == "mech" || moving.Contains(e)) continue;   // mechs: drawn whole by RefreshContainersAndMechs
                         StationSprite r = db.ItemRect(e);
                         if (r == null || db.ItemSheet(r.sheet) == null) continue;
                         Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
@@ -1095,6 +1108,9 @@ namespace Starforge
             RefreshContainersAndMechs();
             RefreshSeatOverlays();
             RefreshEffects();
+            if (itemMotion != null) itemMotion.Update(Time.deltaTime);
+            if (ambient != null) ambient.Update(Time.deltaTime);
+            if (meteors != null) meteors.Update(Time.deltaTime);
             if (dirtyItemChunks.Count > 0)
             {
                 foreach (int c in dirtyItemChunks) RebuildItemChunk(c);

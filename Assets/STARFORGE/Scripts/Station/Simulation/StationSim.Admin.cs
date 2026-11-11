@@ -359,8 +359,8 @@ namespace Starforge
 
         // ------------------------------------------------------------ console helpers
 
-        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire" };
-        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар" };
+        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire", "meteorwave", "meteorstorm" };
+        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар", "Метеоритный дождь (BM, через 5 мин)", "Катастрофический метеоритный дождь (BM)" };
 
         /// <summary>Admin events ("Trigger Event"); "at" is where the local ones happen.</summary>
         public void TriggerEvent(int i, Int2 cell)
@@ -378,6 +378,8 @@ namespace Starforge
                 case 7: if (idx >= 0) { Breach(cell, "метеорит"); Shake(new Vector2(cell.x, cell.y), 0.6f); Sfx("meteorimpact", new Vector2(cell.x, cell.y)); } break;
                 case 8: { CrewMember m = Crew.Find(x => !x.IsPlayer && !x.IsSilicon && !x.Dead && !IsSecurity(x)); if (m != null) { m.MischiefCooldown = 0f; m.Boredom = 100f; m.Traits.mischief = 1f; } break; }
                 case 9: if (idx >= 0) { Atmos.AddGas(idx, 20f, 0f, 0f, 20f, 300f); Atmos.Ignite(idx, 800f); } break;
+                case 10: StartMeteorWave("normal", -1, 300f); break;
+                case 11: StartMeteorWave("catastrophic", -1, 300f); break;
             }
         }
 

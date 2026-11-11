@@ -181,6 +181,7 @@ namespace Starforge
         public ItemEntity PullItem;
         public Machine PullCloset;
         public Machine Handset;              // the telephone whose handset is in this crew member's hand
+        public Vector2 PullVel;     // the pulled body or item's own velocity (rope physics: it lags, slides and swings)
         public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
         public Vector2 AimDir = Vector2.right;
         public Vector2 Drift;

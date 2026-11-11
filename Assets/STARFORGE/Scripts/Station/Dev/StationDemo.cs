@@ -358,6 +358,18 @@ namespace Starforge
                         if (m.Cls == "closet" && Mathf.Abs(m.X - sim.Player.Position.x) < 14f && Mathf.Abs(m.Y - sim.Player.Position.y) < 9f && (n++ % 2 == 0)) m.Opened = true;
                     yield return Wait(after);
                 }
+                if (Array.IndexOf(sa, "-sfmeteors") >= 0)
+                {
+                    // -sfmeteors: five BM meteors streak past the player and a wrench is thrown; the picture is mid-flight
+                    string[] kinds = { "big", "flaming", "irradiated", "medium", "dust" };
+                    Vector2 pp = sim.Player.Position;
+                    for (int mk = 0; mk < kinds.Length; mk++)
+                        sim.LaunchMeteor(kinds[mk], pp + new Vector2(-4.5f - mk * 0.4f, 3.2f - mk * 1.3f), new Int2((int)pp.x + 9, (int)pp.y + 1 - mk * 2));
+                    yield return Wait(0.12f);
+                    ItemEntity wrench = sim.SpawnItem("/obj/item/wrench", pp);
+                    if (wrench != null) { sim.Give(sim.Player, wrench); sim.Throw(sim.Player, pp + new Vector2(5f, 1.5f)); }
+                    yield return Wait(0.1f);
+                }
                 yield return Shot("spot");
                 Application.Quit();
                 yield break;

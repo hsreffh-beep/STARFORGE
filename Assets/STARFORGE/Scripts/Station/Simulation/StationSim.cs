@@ -282,6 +282,7 @@ namespace Starforge
             TickFixtures(dt);
             TickFireAlarms(dt);
             TickAnomalies(dt);
+            TickMeteors(dt);
             TickFlashers(dt);
             TickSmallObjects(dt);
             TickDisposals(dt);
@@ -490,7 +491,7 @@ namespace Starforge
             else if (!p.CanMove || (p.Cuffed && p.EscortedBy != null)) { p.Velocity = Vector2.zero; return; }
             if (input.sqrMagnitude > 1f) input.Normalize();
             float speed = p.Vehicle != null ? VehicleSpeed(p, p.Vehicle) : PlayerSpeed * (p.Cuffed ? 0.6f : 1f) * (p.BodySprite == "mech_ripley" ? 0.8f : 1f) * (p.Walking ? 0.55f : 1f)
-                          * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + Slowdown(p) * 0.5f);
+                          * (p.StaminaLoss > 60f ? 0.7f : 1f) * (p.Grabbing != null ? 0.75f : 1f) / (1f + (Slowdown(p) + PullSlowdown(p)) * 0.5f);
             Vector2 vel = input * speed;
             // weightless: the station's gravity is off (magboots hold you to the deck), or you are out in open space
             if ((!Gravity && !Magboots(p)) || OpenSpaceCell(p.Cell.x, p.Cell.y))

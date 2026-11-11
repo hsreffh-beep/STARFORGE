@@ -234,6 +234,12 @@ namespace Starforge
             }
         }
 
+        /// <summary>Room vents, scrubbers and injectors: BM gives them no hand UI (the air alarm sets them; tools weld, wrench).</summary>
+        public static bool IsRoomAtmosDevice(Machine m)
+        {
+            return m != null && (m.Cls == "vent" || m.Cls == "scrubber" || m.Cls == "injector");
+        }
+
         public static bool IsFixture(string cls)
         {
             switch (cls)

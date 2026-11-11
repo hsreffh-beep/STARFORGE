@@ -1181,6 +1181,10 @@ namespace Starforge
             {
                 SmMatterPower += 3000f;   // something got into the crystal (BM Consume: matter power)
             }
+            else if (Elapsed > 3600f && Wave == null && r > 0.985f)
+            {
+                StartMeteorWave("normal", -1, 300f);   // BM meteor_wave: earliest_start 60 MINUTES, a rare one
+            }
             else
             {
                 List<Int2> maint = new List<Int2>();

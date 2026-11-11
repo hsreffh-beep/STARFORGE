@@ -497,7 +497,7 @@ namespace Starforge
         public void OpenChooser(Int2 cell, List<ItemEntity> items, Machine m)
         {
             chooserItems = new List<ItemEntity>(items);
-            chooserMachine = m;
+            chooserMachine = StationSim.IsRoomAtmosDevice(m) ? null : m;
             chooserAt = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
         }
 

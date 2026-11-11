@@ -373,34 +373,104 @@ namespace Starforge
             if (closet != null && closet.Cls != "closet") return "Это не сдвинуть.";
             c.PullPerson = person; c.PullItem = item; c.PullCloset = closet;
             c.PullLastCell = c.Cell;
+            c.PullVel = Vector2.zero;
             Sfx("swing", at);
             string what = person != null ? person.FirstName : item != null ? item.Def.name : closet.Name;
             Notice(c.FirstName + " тащит " + what + ".", c);
             return null;
         }
 
+        /// <summary>BM update_pull_movespeed: dragging a lying, unbuckled body costs PULL_PRONE_SLOWDOWN (0.6).</summary>
+        public static float PullSlowdown(CrewMember c)
+        {
+            CrewMember t = c.PullPerson;
+            return t != null && t.Lying && t.BuckledTo < 0 ? 0.6f : 0f;
+        }
+
         public void StopPull(CrewMember c) { c.PullPerson = null; c.PullItem = null; c.PullCloset = null; }
+
+        /// <summary>Weightless here: no gravity without magboots, or out in open space (pulled things keep drifting).</summary>
+        bool WeightlessAt(CrewMember who, Vector2 at)
+        {
+            Int2 cell = Cell(at);
+            return OpenSpaceCell(cell.x, cell.y) || (!Gravity && (who == null || !Magboots(who)));
+        }
+
+        /// <summary>
+        /// The rope of a pull (SS14 PullingSystem: a distance joint with a max length; BM: the pulled atom follows its puller).
+        /// The pulled thing keeps its own velocity: floor friction slows it, and only a taut rope drags it, at least as fast as
+        /// the puller walks away plus a spring that takes up the slack. Turning around no longer snaps it behind you: it
+        /// stays put until the rope tightens again. Never closer than 0.55 tiles: it does not stand inside the puller.
+        /// </summary>
+        static Vector2 RopeVelocity(Vector2 puller, Vector2 pullerVel, Vector2 at, Vector2 vel, float rest, float friction, float dt)
+        {
+            vel *= Mathf.Max(0f, 1f - friction * dt);
+            Vector2 d = puller - at;
+            float dist = d.magnitude;
+            if (dist > rest)
+            {
+                Vector2 n = d / dist;
+                float along = Vector2.Dot(vel, n);
+                float want = Mathf.Max(Vector2.Dot(pullerVel, n), 0f) + (dist - rest) * 10f;
+                if (along < want) vel += n * (want - along);
+                // sideways swing is damped harder than the pull itself, so a body rounds corners instead of orbiting
+                Vector2 side = vel - n * Vector2.Dot(vel, n);
+                vel -= side * Mathf.Min(1f, dt * 4f);
+            }
+            else if (dist < 0.55f && dist > 0.001f) vel -= d / dist * (0.55f - dist) * 6f;
+            if (vel.sqrMagnitude > 64f) vel = vel.normalized * 8f;
+            return vel;
+        }
+
+        /// <summary>Moves a dragged person, sliding along a wall on one axis when the straight step is blocked.</summary>
+        bool SlideDrag(CrewMember t, Vector2 to, ref Vector2 vel)
+        {
+            if (DragTo(t, to)) return true;
+            Vector2 pos = t.Position;
+            if (DragTo(t, new Vector2(to.x, pos.y))) { vel.y = 0f; return true; }
+            if (DragTo(t, new Vector2(pos.x, to.y))) { vel.x = 0f; return true; }
+            vel = Vector2.zero;
+            return false;
+        }
+
+        bool ItemStepFree(Vector2 from, Vector2 to)
+        {
+            Int2 a = Cell(from), b = Cell(to);
+            if (a == b) return true;
+            if (!Map.InBounds(b.x, b.y) || (Map.IsSolid(b.x, b.y) && !Map.IsTable(b.x, b.y)) || Map.EdgeBlocked(a.x, a.y, b.x, b.y)) return false;
+            DoorState dr = Map.DoorAt(b.x, b.y);
+            return dr == null || dr.Open;
+        }
 
         void TickPull(CrewMember c, float dt)
         {
             if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null) return;
             if (!HandsFree(c)) { StopPull(c); return; }
-            Vector2 back = c.Velocity.sqrMagnitude > 0.01f ? -c.Velocity.normalized : Vector2.down;
             if (c.PullPerson != null)
             {
                 CrewMember t = c.PullPerson;
-                float d = (t.Position - c.Position).magnitude;
-                if (d > 2.6f) { StopPull(c); return; }
-                if (d > 1f) DragTo(t, Vector2.Lerp(t.Position, c.Position + back * 0.85f, Mathf.Min(1f, dt * 7f)));
+                if ((t.Position - c.Position).magnitude > 2.6f) { StopPull(c); return; }
+                float friction = WeightlessAt(t, t.Position) ? 0.1f : t.Lying ? 9f : 7f;
+                c.PullVel = RopeVelocity(c.Position, c.Velocity, t.Position, c.PullVel, t.Lying ? 1.0f : 0.85f, friction, dt);
+                if (c.PullVel.sqrMagnitude > 0.0004f) SlideDrag(t, t.Position + c.PullVel * dt, ref c.PullVel);
                 if (t.Lying && c.Velocity.sqrMagnitude > 0.01f && t.BleedTotal > 0f) t.DripTimer -= dt * 2f;   // dragging a bleeding body smears it
             }
             else if (c.PullItem != null)
             {
                 ItemEntity e = c.PullItem;
                 if (e.Holder != null || e.Container != null || (e.Pos - c.Position).magnitude > 2.6f) { StopPull(c); return; }
-                Vector2 to = Vector2.Lerp(e.Pos, c.Position + back * 0.7f, Mathf.Min(1f, dt * 7f));
+                float friction = WeightlessAt(null, e.Pos) ? 0.1f : 8f;
+                c.PullVel = RopeVelocity(c.Position, c.Velocity, e.Pos, c.PullVel, 0.7f, friction, dt);
+                if (c.PullVel.sqrMagnitude < 0.0004f) return;
+                Vector2 to = e.Pos + c.PullVel * dt;
+                if (!ItemStepFree(e.Pos, to))
+                {
+                    Vector2 tx = new Vector2(to.x, e.Pos.y), ty = new Vector2(e.Pos.x, to.y);
+                    if (ItemStepFree(e.Pos, tx)) { to = tx; c.PullVel.y = 0f; }
+                    else if (ItemStepFree(e.Pos, ty)) { to = ty; c.PullVel.x = 0f; }
+                    else { c.PullVel = Vector2.zero; return; }
+                }
                 Int2 a = Cell(e.Pos), b = Cell(to);
-                if (a != b && ((Map.IsSolid(b.x, b.y) && !Map.IsTable(b.x, b.y)) || Map.EdgeBlocked(a.x, a.y, b.x, b.y))) return;
                 RemoveFromCell(e);
                 e.Pos = to;
                 AddToCell(e);
