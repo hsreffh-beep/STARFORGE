@@ -188,6 +188,7 @@ namespace Starforge
             sim.ItemsChanged += OnItemsChanged;
             sim.MessesChanged += OnMessesChanged;
             sim.ObjectsChanged += OnObjectsChanged;
+            sim.ObjectMoved += OnObjectMoved;
             sim.GraffitiChanged += OnGraffitiChanged;
             sim.LightsRepainted += OnLightsRepainted;
             knownObjects = map.File.objects.Length;
@@ -203,7 +204,7 @@ namespace Starforge
 
         void Clear()
         {
-            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; }
+            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; sim.ObjectMoved -= OnObjectMoved; }
             if (fog != null) { fog.Dispose(); fog = null; }
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
@@ -419,6 +420,16 @@ namespace Starforge
                 if (k < cones.Count && cones[k] != null) { Color cc = c; cc.a = cones[k].color.a; cones[k].color = cc; }
             }
             RecomputeLights();
+        }
+
+        /// <summary>A dragged object crossed into another chunk: it is drawn by that chunk from now on.</summary>
+        void OnObjectMoved(int k, Int2 from, Int2 to)
+        {
+            int a = from.x / Chunk + from.y / Chunk * ChunksX, b = to.x / Chunk + to.y / Chunk * ChunksX;
+            if (a == b || chunkObjects == null) return;
+            if (chunkObjects[a] != null) chunkObjects[a].Remove(k);
+            if (chunkObjects[b] == null) chunkObjects[b] = new List<int>();
+            if (!chunkObjects[b].Contains(k)) chunkObjects[b].Add(k);
         }
 
         void OnObjectsChanged(Int2 cell)

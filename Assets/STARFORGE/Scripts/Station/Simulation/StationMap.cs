@@ -109,6 +109,7 @@ namespace Starforge
             for (int k = 0; k < f.objects.Length; k++)
             {
                 StationObject o = f.objects[k];
+                if (ContentFilter.IsAdult(o.type, o.name)) { Removed[k] = true; continue; }   // 18+ objects of the BM map are left out
                 int i = o.x + o.y * Width;
                 List<int> at;
                 if (!objectsAt.TryGetValue(i, out at)) { at = new List<int>(); objectsAt[i] = at; }

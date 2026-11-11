@@ -59,7 +59,7 @@ namespace Starforge
         {
             SpeciesDef s = SpeciesOf(c);
             if (s == null || c.IsSilicon) return false;
-            float p = Atmos.Pressure(i), t = Atmos.Temp[i];
+            float p = Atmos.Pressure(i);   // heat and cold: StationSim.BodyTemperature
             bool noBreath = HasTrait(c, "NOBREATH");
             if (s.breath == "plasma" || s.breath == "tox")   // BM GAS_PLASMA breath id
             {
@@ -87,8 +87,6 @@ namespace Starforge
             if (!c.PressureProof)
             {
                 if (p < 20f && !HasTrait(c, "RESISTLOWPRESSURE")) c.Brute += 2.5f * dt;
-                if (t > 360f && !HasTrait(c, "RESISTHEAT")) c.Burn += (t - 360f) / 100f * 2f * dt * s.heatmod;
-                if (t < 260f && !HasTrait(c, "RESISTCOLD") && !(c.Dead && t < FrozenThreshold)) c.Burn += (260f - t) / 100f * 1.5f * dt * s.coldmod;   // a frozen corpse stops taking cold damage
             }
             return true;
         }

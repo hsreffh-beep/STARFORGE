@@ -179,7 +179,8 @@ namespace Starforge
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
         public ItemEntity PullItem;
-        public Machine PullCloset;
+        public Machine PullCloset;          // a closet, crate, heater or portable machine
+        public int PullObj = -1;            // a loose map object: tank, keg, chair, bookcase, frame (StationSim.Dragging)
         public Machine Handset;              // the telephone whose handset is in this crew member's hand
         public Vector2 PullVel;     // the pulled body or item's own velocity (rope physics: it lags, slides and swings)
         public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
@@ -235,6 +236,7 @@ namespace Starforge
         public readonly Dictionary<string, ItemEntity> Worn = new Dictionary<string, ItemEntity>();
 
         // Needs, 0..100 (higher = more urgent).
+        public float BodyTemp = StationSim.BodyTempNormal;   // K (BM bodytemperature)
         public float Hunger;
         public float Fatigue;
         public float Boredom;

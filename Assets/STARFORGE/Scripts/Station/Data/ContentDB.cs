@@ -141,9 +141,13 @@ namespace Starforge
             ItemFile items = Read<ItemFile>("Data/items");
             if (items != null)
             {
-                db.Items.AddRange(items.items);
+                foreach (ItemDef i in items.items)
+                {
+                    if (ContentFilter.IsAdult(i.type, i.name)) continue;   // 18+ is never in the game
+                    db.Items.Add(i);
+                    db.itemByType[i.type] = i;
+                }
                 db.itemRects = items.sprites;
-                foreach (ItemDef i in items.items) db.itemByType[i.type] = i;
             }
             List<Texture2D> sheets = new List<Texture2D>();
             for (int i = 0; ; i++)

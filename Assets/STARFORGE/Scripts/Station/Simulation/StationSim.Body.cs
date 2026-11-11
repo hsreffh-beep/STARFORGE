@@ -361,21 +361,26 @@ namespace Starforge
         // ------------------------------------------------------------ pulling
 
         /// <summary>Ctrl + click: start pulling a person, a body, an item or a closet (again to let go).</summary>
-        public string StartPull(CrewMember c, CrewMember person, ItemEntity item, Machine closet)
+        public string StartPull(CrewMember c, CrewMember person, ItemEntity item, Machine closet) { return StartPull(c, person, item, closet, -1); }
+
+        /// <summary>Ctrl + click: start pulling a person, an item, a loose machine or a loose map object (again to let go).</summary>
+        public string StartPull(CrewMember c, CrewMember person, ItemEntity item, Machine closet, int obj)
         {
             if (!HandsFree(c)) return "Вы не можете тащить.";
-            Vector2 at = person != null ? person.Position : item != null ? item.Pos : closet != null ? closet.Center : c.Position;
+            Vector2 at = person != null ? person.Position : item != null ? item.Pos : closet != null ? closet.Center
+                : obj >= 0 ? new Vector2(Map.File.objects[obj].x + 0.5f, Map.File.objects[obj].y + 0.5f) : c.Position;
             if (!Adjacent(c, at)) return "Слишком далеко.";
-            bool same = (person != null && c.PullPerson == person) || (item != null && c.PullItem == item) || (closet != null && c.PullCloset == closet);
+            bool same = (person != null && c.PullPerson == person) || (item != null && c.PullItem == item) || (closet != null && c.PullCloset == closet) || (obj >= 0 && c.PullObj == obj);
             StopPull(c);
             if (same) return "Вы отпускаете.";
             if (item != null && (item.Def.anchored || item.Holder != null)) return "Это не сдвинуть.";
-            if (closet != null && closet.Cls != "closet") return "Это не сдвинуть.";
-            c.PullPerson = person; c.PullItem = item; c.PullCloset = closet;
+            if (closet != null && !MachineMovable(closet)) return closet.Cls == "closet" ? "Прикручено к полу — не сдвинуть." : "Это не сдвинуть.";
+            if (obj >= 0 && !ObjectMovable(obj)) return "Прикручено к полу — не сдвинуть.";
+            c.PullPerson = person; c.PullItem = item; c.PullCloset = closet; c.PullObj = obj;
             c.PullLastCell = c.Cell;
             c.PullVel = Vector2.zero;
             Sfx("swing", at);
-            string what = person != null ? person.FirstName : item != null ? item.Def.name : closet.Name;
+            string what = person != null ? person.FirstName : item != null ? item.Def.name : closet != null ? closet.Name : (Map.File.objects[obj].name ?? "это");
             Notice(c.FirstName + " тащит " + what + ".", c);
             return null;
         }
@@ -387,7 +392,7 @@ namespace Starforge
             return t != null && t.Lying && t.BuckledTo < 0 ? 0.6f : 0f;
         }
 
-        public void StopPull(CrewMember c) { c.PullPerson = null; c.PullItem = null; c.PullCloset = null; }
+        public void StopPull(CrewMember c) { c.PullPerson = null; c.PullItem = null; c.PullCloset = null; c.PullObj = -1; }
 
         /// <summary>Weightless here: no gravity without magboots, or out in open space (pulled things keep drifting).</summary>
         bool WeightlessAt(CrewMember who, Vector2 at)
@@ -444,8 +449,25 @@ namespace Starforge
 
         void TickPull(CrewMember c, float dt)
         {
-            if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null) return;
+            if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null && c.PullObj < 0) return;
             if (!HandsFree(c)) { StopPull(c); return; }
+            if (c.PullObj >= 0)
+            {
+                // BM pulling: the loose object steps into the tile its puller just left
+                int k = c.PullObj;
+                if (!ObjectMovable(k)) { StopPull(c); return; }
+                StationObject o = Map.File.objects[k];
+                Int2 pc = c.Cell, oc = new Int2(o.x, o.y);
+                if (Mathf.Abs(pc.x - oc.x) > 3 || Mathf.Abs(pc.y - oc.y) > 3) { StopPull(c); return; }
+                Int2 prev = c.PullLastCell;
+                c.PullLastCell = pc;
+                if (Mathf.Max(Mathf.Abs(pc.x - oc.x), Mathf.Abs(pc.y - oc.y)) <= 1) return;
+                if (prev != pc && prev != oc && Mathf.Abs(prev.x - oc.x) + Mathf.Abs(prev.y - oc.y) == 1 && MoveObj(k, prev)) return;
+                int sx = System.Math.Sign(pc.x - oc.x), sy = System.Math.Sign(pc.y - oc.y);
+                if (sx != 0 && sy != 0) { if (Mathf.Abs(pc.x - oc.x) >= Mathf.Abs(pc.y - oc.y)) sy = 0; else sx = 0; }
+                if (!MoveObj(k, new Int2(oc.x + sx, oc.y + sy)) && sx != 0 && pc.y != oc.y) MoveObj(k, new Int2(oc.x, oc.y + System.Math.Sign(pc.y - oc.y)));
+                return;
+            }
             if (c.PullPerson != null)
             {
                 CrewMember t = c.PullPerson;
@@ -495,8 +517,7 @@ namespace Starforge
         /// <summary>Slides a closet one tile; its contents (or the items on its open tile) come with it.</summary>
         public bool MoveCloset(Machine m, Int2 to)
         {
-            if (!Map.InBounds(to.x, to.y) || Map.IsSolid(to.x, to.y) || Map.DoorAt(to.x, to.y) != null || MachineAt(to) != null) return false;
-            if (Crew.Exists(o => o.Cell == to)) return false;
+            if (!DragFree(m.Cell, to, true)) return false;   // through open airlocks, not through walls, shut doors, things or people
             Int2 from = m.Cell;
             Map.MoveObject(m.ObjIndex, to.x, to.y);
             machineAt.Remove(from.x + from.y * Map.Width);

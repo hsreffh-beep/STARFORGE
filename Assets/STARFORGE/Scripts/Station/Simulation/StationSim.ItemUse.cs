@@ -247,6 +247,7 @@ namespace Starforge
             s += SpeciesSlowdown(c);
             s += ModSlowdown(c);
             s += DamageSlowdown(c);
+            s += ColdSlowdown(c);
             return Mathf.Clamp(s, -0.5f, 3.5f);
         }
 

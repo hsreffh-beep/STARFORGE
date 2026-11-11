@@ -115,7 +115,11 @@ namespace Starforge
         }
 
         /// <summary>A crew member as they are dressed right now: take the jumpsuit off and the body shows.</summary>
-        public static Sprite[] ForCrew(CrewMember c)
+        public static Sprite[] ForCrew(CrewMember c) { return ForCrew(c, null, null); }
+
+        /// <summary>Trying something on: the crew member as they would look with <paramref name="item"/> worn in
+        /// <paramref name="slot"/> (the wardrobe panel's preview while an item that fits is held over a slot).</summary>
+        public static Sprite[] ForCrew(CrewMember c, string slot, ItemEntity item)
         {
             Dictionary<string, string> worn = new Dictionary<string, string>();
             foreach (KeyValuePair<string, ItemEntity> kv in c.Worn)
@@ -134,6 +138,7 @@ namespace Starforge
                     if (kv.Key == "head") worn["blood_head"] = "fx_helmetblood";
                 }
             }
+            if (slot != null && item != null && !string.IsNullOrEmpty(item.Def.worn)) worn[slot] = item.Def.worn;
             if (c.BloodyHands) worn["blood_hands"] = "fx_bloodyhands";
             int missing = 0, battered = 0;
             for (int z = 0; z < 6; z++)

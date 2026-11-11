@@ -376,7 +376,7 @@ namespace Starforge
             for (int z = 0; z < TargetKeys.Length; z++)
                 if (Keybinds.Down(TargetKeys[z])) { p.Zone = TargetZones[z]; Sound.Click(); UI.Toast("Цель: " + StationSim.ZoneName(p.Zone) + (z == 2 ? " (пах)" : "") + "."); }
             if (Keybinds.Down("resist")) Resist();
-            if (Keybinds.Down("stoppull") || GIn.GetKeyDown(KeyCode.Delete)) { if (p.PullPerson != null || p.PullItem != null || p.PullCloset != null) { Sim.StopPull(p); UI.Toast("Вы перестаёте тащить."); } }
+            if (Keybinds.Down("stoppull") || GIn.GetKeyDown(KeyCode.Delete)) { if (StationSim.Pulling(p)) { Sim.StopPull(p); UI.Toast("Вы перестаёте тащить."); } }
             if (Keybinds.Down("jump")) { string j = Sim.Jump(p); if (j != null) UI.Toast(j); }
             p.Blocking = Keybinds.Held("block") && (Keybinds.CurrentMods() & Keybinds.Ctrl) == 0 && StationSim.HandsFree(p) && !UI.Typing;
             if (Keybinds.Down("rest")) ToggleRest();

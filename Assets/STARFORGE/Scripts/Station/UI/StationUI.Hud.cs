@@ -11,7 +11,7 @@ namespace Starforge
     public partial class StationUI
     {
         readonly Dictionary<string, Texture2D> uiTex = new Dictionary<string, Texture2D>();
-        bool showWardrobe = true;
+        bool showWardrobe;   // folded until asked for: it should not cover the station
         bool showPack;
         Texture2D vignette;
 
@@ -156,6 +156,7 @@ namespace Starforge
 
         void DrawSlotBar(StationSim sim, CrewMember me)
         {
+            if (HudArt) { DrawSlotBarArt(sim, me); return; }   // the BlueMoon HUD art (StationUI.BmHud.cs)
             if (Event.current.type == EventType.Layout) slotRects.Clear();
             HudDragEvents(sim, me);
             const float s = 54f, g = 5f;
@@ -380,7 +381,7 @@ namespace Starforge
             if (me.BrokenArm[0] || me.BrokenArm[1]) cond.Add(UITheme.Colored("Перелом руки", UITheme.Red));
             if (me.BleedTotal > 0f) cond.Add(UITheme.Colored("Кровотечение (" + StationSim.BleedLevel(me.BleedTotal) + ")", UITheme.Red));
             if (me.BloodVolume < StationSim.BloodOkay) cond.Add(UITheme.Colored(me.BloodVolume < StationSim.BloodBad ? "Сильная кровопотеря" : "Головокружение", UITheme.Red));
-            if (me.PullPerson != null || me.PullItem != null || me.PullCloset != null) cond.Add(UITheme.Colored("Тащите (Ctrl+ЛКМ — отпустить)", UITheme.Teal));
+            if (StationSim.Pulling(me)) cond.Add(UITheme.Colored("Тащите: Ctrl+ЛКМ рядом — подвинуть, Alt+ЛКМ — повернуть, Del — отпустить", UITheme.Teal));
             if (me.BrigTimer > 0f) cond.Add(UITheme.Colored("Срок " + Mathf.CeilToInt(me.BrigTimer) + " с", UITheme.Amber));
             if (me.BodySprite == "mech_ripley") cond.Add(UITheme.Colored("«Рипли» " + Mathf.RoundToInt(me.MechIntegrity / StationSim.MechMax * 100f) + "% · груз " + me.MechCargo.Count + "/15", UITheme.Teal));
             int ai = sim.BreathCell(me.Cell);

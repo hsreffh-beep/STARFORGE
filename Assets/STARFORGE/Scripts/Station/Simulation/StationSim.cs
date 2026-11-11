@@ -381,13 +381,13 @@ namespace Starforge
             if (!Map.InBounds(c.Cell.x, c.Cell.y)) return;
             int i = BreathCell(c.Cell);
             float p = Atmos.Pressure(i), o2 = Atmos.PartialO2(i), t = Atmos.Temp[i];
+            TickBodyTemperature(c, t, dt);                 // BM bodytemperature: heat and cold hurt through it
             bool species = SpeciesEnvironment(c, i, dt);   // plasmamen, robots and others who breathe differently
             if (!c.PressureProof && !species)
             {
                 if (p < 20f) c.Brute += 2.5f * dt;
                 if (!c.IsSilicon && o2 < 16f) c.Oxy += (16f - o2) / 16f * 3f * dt;
                 else if (c.Oxy > 0f && !c.Critical) c.Oxy = Mathf.Max(0f, c.Oxy - 1.5f * dt);   // in crit you no longer breathe properly
-                if (t > 360f) c.Burn += (t - 360f) / 100f * 2f * dt;
                 if (Atmos.Plasma[i] > 0.5f && !c.IsSilicon) c.Tox += Atmos.Plasma[i] * 0.05f * dt;
             }
             if (Atmos.Fire[i] > 0f) c.Burn += (c.PressureProof ? 0.5f : 4f) * dt;

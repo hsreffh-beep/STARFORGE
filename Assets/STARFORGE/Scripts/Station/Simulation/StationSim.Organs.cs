@@ -33,8 +33,7 @@ namespace Starforge
 
         public bool BodyFrozen(CrewMember c)
         {
-            if (!Map.InBounds(c.Cell.x, c.Cell.y)) return false;
-            return Atmos.Temp[Map.Index(c.Cell.x, c.Cell.y)] < FrozenThreshold;
+            return c.BodyTemp < FrozenThreshold;   // BM checks the body's own temperature (StationSim.BodyTemperature)
         }
 
         public string VisibleName(CrewMember c)

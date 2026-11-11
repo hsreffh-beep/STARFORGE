@@ -342,6 +342,8 @@ public static class StarforgeStationTools
         RunConstruction(sim);
         RunSectors(sim);
         RunPulling(sim);
+        RunDragging(sim);
+        RunBodyTemperature(sim);
         RunMail(sim);
         RunMeteors(sim);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
@@ -505,6 +507,107 @@ public static class StarforgeStationTools
               "BM meteors: ex_act heavy " + heavyB + "/" + heavyU + ", light " + lightB + "; space dust spends itself on a wall and drops " + sandMade + " sand (wall hit " + wallHit
               + "); a big meteor breaks through (" + wallDown + "), one tile per 0.1 s (first step at " + firstStep.ToString("0.0") + " s); the wave is announced from the north (" + announced
               + ") and sends a volley of " + volley);
+    }
+
+    /// <summary>BM pulling of loose things (anchored = FALSE), SS14 ctrl-click push, BM simple_rotation.</summary>
+    static void RunDragging(StationSim sim)
+    {
+        CrewMember p = sim.Player;
+        StationObject[] objs = sim.Map.File.objects;
+        int tank = System.Array.FindIndex(objs, o => o.type == "/obj/structure/reagent_dispensers/watertank");
+        int table = System.Array.FindIndex(objs, o => o.kind == "table" && o.type.StartsWith("/obj/structure/table"));
+        // a loose seat whose type has art for more than one side (it can be turned)
+        int chair = -1;
+        for (int k = 0; k < objs.Length && chair < 0; k++)
+        {
+            if (objs[k].kind != "seat" || !sim.ObjectMovable(k)) continue;
+            string ty = objs[k].type; int d0 = objs[k].dir;
+            if (System.Array.Exists(objs, o => o.type == ty && o.dir != d0 && o.s >= 0)) chair = k;
+        }
+        int rx = -1, ry = -1;
+        for (int y = 20; y < sim.Map.Height - 20 && rx < 0; y++)
+            for (int x = 20; x < sim.Map.Width - 30 && rx < 0; x++)
+            {
+                bool ok = true;
+                for (int dy = 0; dy <= 1 && ok; dy++)
+                    for (int k = 0; k < 9 && ok; k++)
+                    {
+                        Int2 c = new Int2(x + k, y + dy);
+                        ok = !sim.Map.IsSolid(c.x, c.y) && sim.Map.DoorAt(c.x, c.y) == null && sim.Map.File.turfKind[sim.Map.Index(c.x, c.y)] != StationFile.TurfSpace
+                             && sim.MachineAt(c) == null && sim.Map.ObjectsAt(c.x, c.y).TrueForAll(j => sim.Map.Removed[j] || objs[j].kind == "decal") && !sim.Crew.Exists(o => o.Cell == c);
+                    }
+                if (ok) { rx = x; ry = y; }
+            }
+        if (tank < 0 || table < 0 || rx < 0) { Check(false, "dragging: no water tank, table or open floor (" + tank + ", " + table + ", " + rx + ")"); return; }
+        Int2 tank0 = new Int2(objs[tank].x, objs[tank].y);
+        Vector2 keepP = p.Position;
+        sim.Rejuvenate(p); p.Cuffed = false; p.BuckledTo = -1; p.Resting = false; p.Knockdown = 0f; p.Stun = 0f;
+        for (int h = 0; h < p.Hands.Length; h++) if (p.Hands[h] != null) sim.Destroy(p.Hands[h]);
+        sim.Map.MoveObject(tank, rx + 1, ry);
+        sim.Teleport(p, new Vector2(rx + 2.5f, ry + 0.5f));
+        bool movable = sim.ObjectMovable(tank), tableFixed = !sim.ObjectMovable(table);
+        string started = sim.StartPull(p, null, null, null, tank);
+        for (int k = 0; k < 14; k++) { sim.MovePlayer(new Vector2(1f, 0f), 0.1f, null); sim.Tick(0.1f); }
+        int followed = objs[tank].x - (rx + 1);
+        bool behind = Mathf.Max(Mathf.Abs(objs[tank].x - p.Cell.x), Mathf.Abs(objs[tank].y - p.Cell.y)) <= 1;
+        // ctrl+click the tile above the player: the tank goes there
+        Int2 up = new Int2(p.Cell.x, ry + 1);
+        string pushed = sim.PushPulled(p, up);
+        bool wentUp = objs[tank].x == up.x && objs[tank].y == up.y;
+        sim.StopPull(p);
+        // the open airlock lets it through, a shut one does not
+        bool doorRule = false;
+        foreach (DoorState d in sim.Map.Doors)
+        {
+            Int2 dc = new Int2(d.Info.x, d.Info.y), side = new Int2(dc.x, dc.y - 1);
+            if (sim.Map.IsSolid(dc.x, dc.y) || sim.Map.IsSolid(side.x, side.y) || sim.MachineAt(dc) != null) continue;
+            bool was = d.Open;
+            d.Open = true; bool open = sim.DragFree(side, dc, true);
+            d.Open = false; bool shut = sim.DragFree(side, dc, true);
+            d.Open = was;
+            doorRule = open && !shut;
+            break;
+        }
+        // Alt+click turns a loose chair to its next side
+        bool turned = false; int dirBefore = -1, dirAfter = -1;
+        if (chair >= 0)
+        {
+            Int2 chair0 = new Int2(objs[chair].x, objs[chair].y);
+            sim.Teleport(p, new Vector2(chair0.x + 0.5f, chair0.y - 0.5f));
+            dirBefore = objs[chair].dir;
+            string rr = sim.RotateObj(p, chair);
+            dirAfter = objs[chair].dir;
+            turned = rr == null && dirAfter != dirBefore;
+            for (int n = 0; n < 4 && objs[chair].dir != dirBefore; n++) sim.RotateObj(p, chair);   // back the way it was
+        }
+        string tableMsg = sim.StartPull(p, null, null, null, table);
+        sim.StopPull(p);
+        sim.Map.MoveObject(tank, tank0.x, tank0.y);
+        sim.RaiseObjectsChanged(tank0);
+        sim.Teleport(p, keepP);
+        Check(movable && tableFixed && started == null && followed >= 3 && behind && pushed == null && wentUp && doorRule && turned && tableMsg != null,
+              "loose things are dragged (BM anchored = FALSE): a water tank follows " + followed + " tiles and stays behind (" + behind + "), ctrl+click pushes it to the next tile ("
+              + wentUp + (pushed != null ? " " + pushed : "") + "), an open airlock lets it through and a shut one does not (" + doorRule + "), Alt+click turns a loose chair ("
+              + dirBefore + "→" + dirAfter + "), a table stays bolted [" + tableMsg + "]" + (started != null ? " start: " + started : ""));
+    }
+
+    /// <summary>BM body temperature: the numbers of species.dm handle_environment and carbon/life.dm.</summary>
+    static void RunBodyTemperature(StationSim sim)
+    {
+        float space = StationSim.BodyTempStep(StationSim.BodyTempNormal, 2.7f, 0f, true);            // (2.7 − 310.15) / 6 + natural 0 / 2
+        float suited = StationSim.BodyTempStep(StationSim.BodyTempNormal, 2.7f, 1f, true);           // fully insulated: nothing lost
+        float hot = StationSim.BodyTempStep(StationSim.BodyTempNormal, 900f, 0f, true);              // capped at +30 a tick
+        float back = StationSim.NaturalStabilization(250f);                                           // max(60.15 / 11, 12)
+        bool c1, c2, c3, c4, h;
+        float d250 = StationSim.BodyTempDamage(250f, false, out c1), d150 = StationSim.BodyTempDamage(150f, false, out c2), d100 = StationSim.BodyTempDamage(100f, false, out c3);
+        float frozen = StationSim.BodyTempDamage(100f, true, out c4), d400 = StationSim.BodyTempDamage(400f, false, out h);
+        // everyone breathing station air keeps a normal temperature
+        float lo = 999f, hi = 0f;
+        foreach (CrewMember c in sim.Crew) if (!c.IsSilicon && !c.Dead && c.InMachine == null) { lo = Mathf.Min(lo, c.BodyTemp); hi = Mathf.Max(hi, c.BodyTemp); }
+        Check(Mathf.Abs(space + 51.24f) < 0.05f && suited == 0f && Mathf.Abs(hot - 30f) < 0.01f && back == 12f && d250 == 0.5f && d150 == 1.5f && d100 == 3f && frozen == 0f
+              && Mathf.Abs(d400 - (Mathf.Log(89.85f, 2f) - 5f)) < 0.01f && lo > 300f && hi < StationSim.BodyHeatDamageLimit,
+              "BM body temperature: space takes " + space.ToString("0.00") + " K a tick unprotected and 0 in a sealed suit, hot air at most +30, the body recovers 12 K a tick when far off; cold "
+              + d250 + "/" + d150 + "/" + d100 + " and none once a corpse is frozen, heat " + d400.ToString("0.00") + " at 400 K; the crew keeps " + lo.ToString("0") + "–" + hi.ToString("0") + " K, nobody over the heat damage limit");
     }
 
     static string DoStep(StationSim sim, CrewMember c, Int2 cell, ItemEntity h, int obj, Machine m)
@@ -2514,8 +2617,10 @@ public static class StarforgeStationTools
             int fzI = sim.Map.Index(fzC.Cell.x, fzC.Cell.y);
             float fzTemp = sim.Atmos.Temp[fzI];
             float fzBrain0 = fzC.Organ[StationSim.Brain], fzBurn0 = fzC.Burn;
+            fzC.BodyTemp = 100f;   // a body that has been out in the cold (BM checks bodytemperature)
             for (int i = 0; i < 30; i++) { sim.Atmos.Temp[fzI] = 100f; sim.Tick(0.1f); }
             float fzBrainCold = fzC.Organ[StationSim.Brain], fzBurnCold = fzC.Burn;
+            fzC.BodyTemp = 293f;   // thawed
             for (int i = 0; i < 30; i++) { sim.Atmos.Temp[fzI] = 293f; sim.Tick(0.1f); }
             float fzBrainWarm = fzC.Organ[StationSim.Brain];
             sim.Atmos.Temp[fzI] = fzTemp;

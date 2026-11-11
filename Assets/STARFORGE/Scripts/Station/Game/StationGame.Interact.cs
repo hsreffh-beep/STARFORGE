@@ -178,10 +178,35 @@ namespace Starforge
             if (left && ctrl)
             {
                 PickResult r = Pick(w);
-                Machine closet = r.Machine != null && r.Machine.Cls == "closet" ? r.Machine : null;
                 if (r.Crew == p) { Sim.StopPull(p); return true; }
-                string res = Sim.StartPull(p, r.Crew, r.Item, closet);
-                if (r.Crew == null && r.Item == null && closet == null) { Sim.StopPull(p); res = null; }
+                Machine mach = r.Machine != null && (r.Machine.Cls == "closet" || Sim.MachineMovable(r.Machine)) ? r.Machine : null;
+                int obj = -1;
+                if (r.Crew == null && r.Item == null && mach == null)
+                {
+                    if (r.Object >= 0 && Sim.ObjectMovable(r.Object)) obj = r.Object;
+                    else if (r.Machine == null && r.Door == null)
+                    {
+                        // a frame or a loose thing on the tile even if the cursor is off its sprite
+                        Frame f = Sim.FrameAt(cell);
+                        if (f != null && Sim.ObjectMovable(f.Obj)) obj = f.Obj;
+                        else foreach (int k in Sim.Map.ObjectsAt(cell.x, cell.y)) if (Sim.ObjectMovable(k)) { obj = k; break; }
+                    }
+                }
+                bool nothing = r.Crew == null && r.Item == null && mach == null && obj < 0;
+                if (nothing && StationSim.Pulling(p))
+                {
+                    // SS14: ctrl+click a tile next to you and the pulled thing goes there
+                    string pr = Sim.PushPulled(p, cell);
+                    if (pr != null) UI.Toast(pr);
+                    return true;
+                }
+                if (nothing)
+                {
+                    if (r.Object >= 0 || r.Machine != null) UI.Toast("Прикручено к полу — не сдвинуть.");
+                    Sim.StopPull(p);
+                    return true;
+                }
+                string res = Sim.StartPull(p, r.Crew, r.Item, mach, obj);
                 if (res != null) UI.Toast(res);
                 return true;
             }
@@ -189,7 +214,7 @@ namespace Starforge
             {
                 // BM AltClick (alt + left click; alt + right click works too).
                 PickResult r = Pick(w);
-                AltClick(r);
+                AltClick(r, cell);
                 return true;
             }
             if (left && !StationSim.HandsFree(p) && !shift)
@@ -211,9 +236,18 @@ namespace Starforge
         }
 
         /// <summary>Alt + right click: the alternate action (BM AltClick) — lock a closet, switch a gun's mode.</summary>
-        void AltClick(PickResult r)
+        void AltClick(PickResult r, Int2 cell)
         {
             CrewMember p = Sim.Player;
+            // BM simple_rotation: Alt+click turns a loose chair, bed or frame (the one being pulled, or one next to you)
+            if (r.Crew == null && r.Item == null && r.Machine == null)
+            {
+                int turn = r.Object >= 0 && Sim.ObjectMovable(r.Object) ? r.Object : -1;
+                Int2 pulled;
+                if (turn < 0 && p.PullObj >= 0 && Sim.PulledCell(p, out pulled) && pulled == cell) turn = p.PullObj;
+                if (turn < 0) { Frame f = Sim.FrameAt(cell); if (f != null && Sim.ObjectMovable(f.Obj)) turn = f.Obj; }
+                if (turn >= 0) { string rr = Sim.RotateObj(p, turn); if (rr != null) UI.Toast(rr); return; }
+            }
             ItemEntity target = r.Item ?? (r.Crew == p ? p.HeldItem : null);
             if (target != null && !(target.Def.kind == "gun" && target.Def.type.Contains("e_gun") && r.Item == null && false))
             {

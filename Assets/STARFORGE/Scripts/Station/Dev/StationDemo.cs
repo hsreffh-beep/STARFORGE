@@ -358,6 +358,7 @@ namespace Starforge
                         if (m.Cls == "closet" && Mathf.Abs(m.X - sim.Player.Position.x) < 14f && Mathf.Abs(m.Y - sim.Player.Position.y) < 9f && (n++ % 2 == 0)) m.Opened = true;
                     yield return Wait(after);
                 }
+                if (Array.IndexOf(sa, "-sfwardrobe") >= 0) { game.UI.MinimalHud = false; game.UI.SetWardrobe(true); yield return Wait(0.3f); }   // -sfwardrobe: the clothing panel open
                 if (Array.IndexOf(sa, "-sfmeteors") >= 0)
                 {
                     // -sfmeteors: five BM meteors streak past the player and a wrench is thrown; the picture is mid-flight

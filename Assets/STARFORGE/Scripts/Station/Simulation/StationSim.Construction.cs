@@ -41,6 +41,7 @@ namespace Starforge
         public ItemEntity Board;
         public readonly List<ItemEntity> Parts = new List<ItemEntity>();
         public int Obj = -1;    // an invisible dense map object: frames and girders block the way
+        public bool Anchored;   // machine frames: wrenched to the floor (BM constructable_frame default_unfasten_wrench)
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
 
@@ -280,6 +281,8 @@ namespace Starforge
         {
             int st = f.State;
             Func<bool> same = () => Frames.Contains(f) && f.State == st;
+            if ((st == 1 || st == 2) && Tool(h, "wrench"))
+                return Step(f.Anchored ? "Откручиваете каркас" : "Прикручиваете каркас", 4f, () => { if (!same()) return null; f.Anchored = !f.Anchored; Changed(f.Cell); return f.Anchored ? "Каркас прикручен к полу." : "Каркас откручен: его можно тащить."; });
             switch (st)
             {
                 case 1:

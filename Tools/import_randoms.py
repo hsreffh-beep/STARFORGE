@@ -13,7 +13,7 @@ The roll is seeded by the tile, so a reimport gives the same station. Adult cont
 """
 import os, random, re
 
-NSFW = re.compile(r'(genital|horny|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|fetish|pregnan|nympho|bondage|condom|dildo|'
+NSFW = re.compile(r'(genital|horny|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|semen|fetish|pregnan|nympho|bondage|condom|dildo|'
                   r'vibrator|chastity|fleshlight|aphro|crotch|\bnude|nsfw|erp\b|kink|leash|collar/shock|ballgag|ball_gag|strapon|'
                   r'busty|lusty|pinup|babes|naked|topless|stripper|playboy|seductive|'
                   r'секс|эрот|возбужд|фетиш|интим)', re.I)

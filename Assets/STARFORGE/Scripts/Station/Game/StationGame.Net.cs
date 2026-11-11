@@ -1290,7 +1290,7 @@ namespace Starforge
                 if (idx < 0 || idx >= f.objects.Length) continue;
                 StationObject o = f.objects[idx];
                 Int2 old = new Int2(o.x, o.y);
-                if (o.x != x || o.y != y) Sim.Map.MoveObject(idx, x, y);
+                if (o.x != x || o.y != y) { Sim.Map.MoveObject(idx, x, y); Sim.RaiseObjectMoved(idx, old, new Int2(x, y)); }
                 o.s = s; o.px = px; o.py = py; o.dir = dir;
                 Sim.Map.SetDense(idx, dense);
                 if (removed && !Sim.Map.Removed[idx]) Sim.Map.RemoveObject(idx);

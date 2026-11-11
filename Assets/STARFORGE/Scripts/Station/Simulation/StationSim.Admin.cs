@@ -44,6 +44,7 @@ namespace Starforge
             c.StaminaLoss = 0f; c.StamCrit = 0f; c.Stun = 0f; c.Knockdown = 0f;
             c.Dead = false; c.WasDead = false;
             c.BloodVolume = 560f;
+            c.BodyTemp = BodyTempNormal;
             for (int i = 0; i < c.Bleed.Length; i++) c.Bleed[i] = 0f;
             for (int i = 0; i < c.Organ.Length; i++) { c.Organ[i] = 0f; c.OrganMissing[i] = false; }
             for (int i = 0; i < c.Limb.Length; i++) { c.Limb[i] = 0f; c.LimbMissing[i] = false; }

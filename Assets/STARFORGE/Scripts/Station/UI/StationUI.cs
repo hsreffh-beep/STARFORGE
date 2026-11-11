@@ -268,6 +268,13 @@ namespace Starforge
         void DrawTopBar(StationSim sim)
         {
             CrewMember me = sim.Player;
+            if (HudArt) DrawStatusArt(sim, me);
+            else DrawTopLeftBox(sim, me);
+            DrawTopRightCard(sim, me);
+        }
+
+        void DrawTopLeftBox(StationSim sim, CrewMember me)
+        {
             Rect left = new Rect(10, 10, 370, 70);
             theme.Box(left);
             Block(left);
@@ -279,6 +286,10 @@ namespace Starforge
             float smes = sim.SmesCapacity > 0f ? sim.SmesCharge / sim.SmesCapacity : 0f;
             string power = "SMES " + Mathf.RoundToInt(smes * 100f) + "% " + (sim.Generation >= sim.Demand ? UITheme.Colored("▲", UITheme.Green) : UITheme.Colored("▼", UITheme.Amber));
             GUI.Label(new Rect(left.x + 14, left.y + 46, 350, 18), UITheme.Colored(area != null ? area.name : "", UITheme.Teal) + "   " + power + "   РНД " + Mathf.FloorToInt(sim.ResearchPoints), theme.Small);
+        }
+
+        void DrawTopRightCard(StationSim sim, CrewMember me)
+        {
 
             Rect card = new Rect(W - 300, 10, 290, 70);
             theme.Box(card);
@@ -403,11 +414,18 @@ namespace Starforge
         {
             float w = ChatWidth, h = 250f;
             Rect box = new Rect(10, H - h - 10, w, h);
-            theme.Box(box);
-            Block(box);
-            for (int t = 0; t < ChatTabs.Length; t++)
-                if (GUI.Button(new Rect(box.x + 8 + t * 76, box.y + 6, 72, 22), ChatTabs[t], chatTab == t ? theme.TabActive : theme.Tab)) chatTab = t;
-            Rect view = new Rect(box.x + 6, box.y + 32, w - 12, h - 70);
+            Rect view, input, send = new Rect();
+            bool art = HudArt && Hud("hud_chat") != null;
+            if (art) view = DrawChatFrameArt(box, out input, out send);
+            else
+            {
+                theme.Box(box);
+                Block(box);
+                for (int t = 0; t < ChatTabs.Length; t++)
+                    if (GUI.Button(new Rect(box.x + 8 + t * 76, box.y + 6, 72, 22), ChatTabs[t], chatTab == t ? theme.TabActive : theme.Tab)) chatTab = t;
+                view = new Rect(box.x + 6, box.y + 32, w - 12, h - 70);
+                input = new Rect(box.x + 8, box.yMax - 32, w - 16, 26);
+            }
             List<GUIContent> shown = new List<GUIContent>();
             foreach (ChatMessage m in sim.Radio.Log)
             {
@@ -444,7 +462,12 @@ namespace Starforge
             GUI.EndScrollView();
             if (atBottom) chatScroll.y = total;
 
-            Rect input = new Rect(box.x + 8, box.yMax - 32, w - 16, 26);
+            if (art && GUI.Button(send, "", GUIStyle.none))
+            {
+                // the send arrow: sends what is typed, or opens the line
+                if (Typing && chatInput.Trim().Length > 0) { if (game.NetRole == NetRole.Client) game.NetSendChat(chatInput); else sim.PlayerSpeaks(chatInput); chatInput = ""; Typing = false; }
+                else if (!Typing) OpenChat("");
+            }
             if (Typing)
             {
                 GUI.SetNextControlName("chat");
@@ -458,13 +481,14 @@ namespace Starforge
                     e.Use();
                 }
                 else if (e.type == EventType.KeyDown && e.keyCode == KeyCode.Escape) { Typing = false; e.Use(); }
-                chatInput = GUI.TextField(input, chatInput, 200, theme.Field);
+                chatInput = GUI.TextField(input, chatInput, 200, art ? ChatFieldArt() : theme.Field);
                 if (focusChat) { GUI.FocusControl("chat"); focusChat = false; }
             }
             else
             {
-                theme.BoxLight(input);
-                GUI.Label(new Rect(input.x + 8, input.y + 4, input.width, 18), UITheme.Colored("T — сказать, Y — шёпот, M — эмоут, ; — общая рация, :e :s :m :n — отделы", UITheme.Dim), theme.Small);
+                if (!art) theme.BoxLight(input);
+                GUI.Label(new Rect(input.x + 8, input.y + (input.height - 18f) * 0.5f, input.width - 10, 18), UITheme.Colored("T — сказать, Y — шёпот, M — эмоут, ; — общая рация, :e :s :m :n — отделы", UITheme.Dim), theme.Small);
+                if (art && GUI.Button(input, "", GUIStyle.none)) OpenChat("");
             }
         }
 
