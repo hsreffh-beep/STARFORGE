@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Diagnostics;
 using UnityEngine;
 
@@ -586,13 +586,12 @@ namespace Starforge
             c.BubbleTimer = 3.5f + heard.Length * 0.04f;
             PushLine(c, heard, false);
             if (c.Handset != null) PhoneRelay(c, text, lang);
-            if (Player == null) return;
-            float dist = (Player.Position - c.Position).magnitude;
-            if (dist > 9f) return;
-            // Close by everything is clear; further away words break up (and runechat stays above the speaker).
-            ChatMessage m = Message(c, null, RadioSystem.LocalColor, c == Player ? heard : Garble(heard, Mathf.Clamp01((dist - 4.5f) / 4.5f), rng));
+            // Do not decide who hears speech on the host's player position. In multiplayer every client has a
+            // different listener position and LOS, so send the source line and let each client filter it locally.
+            ChatMessage m = Message(c, null, RadioSystem.LocalColor, text);
             m.Verb = SpeechVerb(c, text);
-            m.Language = LanguageTag(Player, lang);
+            m.Language = lang;
+            m.HearingRange = 9f;
             Radio.Post(m);
         }
 
@@ -653,6 +652,9 @@ namespace Starforge
             m.Job = c.JobName;
             m.Text = text;
             m.Local = channel == null;
+            m.HasOrigin = true;
+            m.Origin = c.Position;
+            m.HearingRange = 9f;
             return m;
         }
 

@@ -1,12 +1,12 @@
-// Fog of war: the per-tile visibility map drawn with a soft 9-tap blur, so the edge of what is seen is a gentle
-// gradient rather than tile steps, and the dark is a deep space blue.
+// Soft edge for the visibility mask. The CPU line-of-sight caster provides the feathered radial falloff;
+// this pass deliberately does not blur neighboring tiles, so hidden rooms remain fully black behind walls.
 Shader "Starforge/FogSoft"
 {
     Properties
     {
-        _MainTex ("Visibility", 2D) = "white" {}
-        _Color ("Dark", Color) = (0.02, 0.035, 0.08, 0.86)
-        _Spread ("Blur in texels", Float) = 0.75
+        _MainTex ("Visibility mask", 2D) = "black" {}
+        _FogColor ("Fog colour", Color) = (0, 0, 0, 1)
+        _Spread ("Edge softness", Float) = 1
     }
     SubShader
     {
@@ -21,8 +21,7 @@ Shader "Starforge/FogSoft"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float4 _MainTex_TexelSize;
-            fixed4 _Color;
+            fixed4 _FogColor;
             float _Spread;
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             v2f vert (appdata_base v)
@@ -34,16 +33,13 @@ Shader "Starforge/FogSoft"
             }
             fixed4 frag (v2f i) : SV_Target
             {
-                float2 d = _MainTex_TexelSize.xy * _Spread;
-                float a = tex2D(_MainTex, i.uv).a * 0.25;
-                a += (tex2D(_MainTex, i.uv + float2(d.x, 0)).a + tex2D(_MainTex, i.uv - float2(d.x, 0)).a
-                    + tex2D(_MainTex, i.uv + float2(0, d.y)).a + tex2D(_MainTex, i.uv - float2(0, d.y)).a) * 0.125;
-                a += (tex2D(_MainTex, i.uv + d).a + tex2D(_MainTex, i.uv - d).a
-                    + tex2D(_MainTex, i.uv + float2(d.x, -d.y)).a + tex2D(_MainTex, i.uv + float2(-d.x, d.y)).a) * 0.0625;
-                a = smoothstep(0.0, 1.0, a);
-                return fixed4(_Color.rgb, a * _Color.a);
+                float a = tex2D(_MainTex, i.uv).a;
+                // Only a tiny curve to keep the CPU-authored gradient smooth; fully hidden tiles stay opaque.
+                a = saturate(a * max(0.01, _Spread));
+                return fixed4(_FogColor.rgb, a * _FogColor.a);
             }
             ENDCG
         }
     }
+    Fallback Off
 }

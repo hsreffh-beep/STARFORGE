@@ -1,4 +1,4 @@
-﻿﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -492,6 +492,7 @@ namespace Starforge
                     BinaryWriter w = NetIO.Begin(NetMsg.ChatOut, out ms);
                     NetIO.WriteStr(w, m.Time); NetIO.WriteStr(w, m.Channel); NetIO.WriteColor(w, m.Color); NetIO.WriteStr(w, m.Speaker); NetIO.WriteStr(w, m.Job);
                     NetIO.WriteStr(w, m.Text); w.Write(m.Local); w.Write(m.System); NetIO.WriteStr(w, m.Verb); NetIO.WriteStr(w, m.Language); w.Write(m.ForCrew);
+                    w.Write(m.HasOrigin); NetIO.WriteVec(w, m.Origin); w.Write(m.HearingRange);
                     msg = NetIO.End(w, ms);
                 }
                 rp.Peer.Send(msg);
@@ -974,6 +975,7 @@ namespace Starforge
                         ChatMessage m = new ChatMessage();
                         m.Time = NetIO.ReadStr(r); m.Channel = NetIO.ReadStr(r); m.Color = NetIO.ReadColor(r); m.Speaker = NetIO.ReadStr(r); m.Job = NetIO.ReadStr(r);
                         m.Text = NetIO.ReadStr(r); m.Local = r.ReadBoolean(); m.System = r.ReadBoolean(); m.Verb = NetIO.ReadStr(r); m.Language = NetIO.ReadStr(r); m.ForCrew = r.ReadInt32();
+                        m.HasOrigin = r.ReadBoolean(); m.Origin = NetIO.ReadVec(r); m.HearingRange = r.ReadSingle();
                         if (Sim != null) Sim.Radio.PostNet(m);
                         return;
                     }

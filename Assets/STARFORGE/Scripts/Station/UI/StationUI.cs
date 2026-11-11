@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -21,6 +21,8 @@ namespace Starforge
         float toastUntil;
         Vector2 manifestScroll, chatScroll, taskScroll;
         int chatTab;
+        readonly Dictionary<ChatMessage, float> bubbleBorn = new Dictionary<ChatMessage, float>();
+        readonly Dictionary<ChatMessage, string> chatDisplayText = new Dictionary<ChatMessage, string>();
         readonly List<Rect> blockers = new List<Rect>();
         readonly List<Rect> nextBlockers = new List<Rect>();
 
@@ -323,40 +325,92 @@ namespace Starforge
         /// Runechat (BM): up to three recent lines float above the head, newest at the bottom, older ones rise and fade.
         /// Emotes are italic and grey; speech is white with a dark outline box.
         /// </summary>
+
+
+        static string LanguageMark(ChatMessage m)
+        {
+            if (string.IsNullOrEmpty(m.Language) || m.Language == Languages.Common) return "";
+            string label = Languages.Name(m.Language);
+            return string.IsNullOrEmpty(label) ? "" : UITheme.Colored("[" + label + "] ", UITheme.Dim);
+        }
+
+        /// <summary>Local speech is localized and garbled per listener, not once on the host.</summary>
+        string LocalChatText(StationSim sim, ChatMessage m, float distance)
+        {
+            string cached;
+            if (chatDisplayText.TryGetValue(m, out cached)) return cached;
+            string text = m.Text ?? "";
+            int seed = (m.Speaker ?? "").GetHashCode() ^ (m.Time ?? "").GetHashCode() ^ m.Origin.GetHashCode();
+            // Use a message-local PRNG; UI repaint frequency must never advance the simulation's gameplay RNG.
+            if (m.Local && !m.System && sim.Player != null && m.Speaker != sim.VisibleName(sim.Player) && !string.IsNullOrEmpty(m.Language))
+            {
+                LanguageDef language = Languages.Get(m.Language);
+                if (language != null && !sim.Understands(sim.Player, m.Language))
+                    text = Languages.Scramble(language, text, new System.Random(seed ^ 0x2A57));
+            }
+            if (m.Local && !m.System && m.Verb == "шепчет" && distance > 1.6f)
+                text = StationSim.Garble(text, 0.6f, new System.Random(seed ^ 0x5F31));
+            else if (m.Local && !m.System && !string.IsNullOrEmpty(m.Verb) && distance > 4.5f)
+            {
+                float range = Mathf.Max(4.51f, m.HearingRange);
+                float amount = Mathf.Clamp01((distance - 4.5f) / (range - 4.5f));
+                text = StationSim.Garble(text, amount, new System.Random(seed ^ 0x19C3));
+            }
+            if (chatDisplayText.Count > 256) chatDisplayText.Clear();
+            chatDisplayText[m] = text;
+            return text;
+        }
+
         void DrawBubbles(StationSim sim)
         {
             Camera cam = game.CameraRig.Cam;
-            foreach (CrewMember c in sim.Crew)
+            List<ChatMessage> log = sim.Radio.Log;
+            if (bubbleBorn.Count > 256) bubbleBorn.Clear();
+            Dictionary<string, int> shownBySpeaker = new Dictionary<string, int>();
+            Dictionary<string, float> stackY = new Dictionary<string, float>();
+            for (int i = log.Count - 1; i >= 0; i--)
             {
-                if (c.Lines.Count == 0) continue;
-                if (sim.Player != null && (c.Position - sim.Player.Position).magnitude > 11f) continue;
-                Vector3 sp = cam.WorldToScreenPoint(new Vector3(c.Position.x, c.Position.y + 0.95f, 0f));
+                ChatMessage m = log[i];
+                if (!m.Local || !m.HasOrigin || m.System) continue;
+                // Start the bubble clock as soon as the network message reaches this client, even while it is
+                // outside the listener's current range; walking into the area later must not resurrect old speech.
+                float born;
+                if (!bubbleBorn.TryGetValue(m, out born)) { born = Time.unscaledTime; bubbleBorn[m] = born; }
+                float life = 4f + (m.Text != null ? m.Text.Length : 0) * 0.05f;
+                float age = Time.unscaledTime - born;
+                if (age > life || sim.Player == null) continue;
+                float range = Mathf.Max(0f, m.HearingRange);
+                Vector2 delta = sim.Player.Position - m.Origin;
+                if (delta.sqrMagnitude > range * range || !FogOfWar.Visible(m.Origin)) continue;
+                string who = m.Speaker ?? "";
+                int count;
+                shownBySpeaker.TryGetValue(who, out count);
+                if (count >= 3) continue;
+                shownBySpeaker[who] = count + 1;
+
+                Vector3 sp = cam.WorldToScreenPoint(new Vector3(m.Origin.x, m.Origin.y + 0.95f, 0f));
                 if (sp.x < 0 || sp.x > Screen.width || sp.y < 0 || sp.y > Screen.height) continue;
-                float y = (Screen.height - sp.y) / Scale;
-                for (int i = c.Lines.Count - 1; i >= 0; i--)
-                {
-                    ChatLine l = c.Lines[i];
-                    string text = l.Emote ? "<i>" + UITheme.Colored(c.FirstName + " " + l.Text, new Color(0.82f, 0.84f, 0.92f)) + "</i>" : l.Text;
-                    GUIContent content = new GUIContent(text);
-                    float w = Mathf.Min(220f, theme.Tooltip.CalcSize(content).x);
-                    float h = theme.Tooltip.CalcHeight(content, w);
-                    float rise = Mathf.Clamp01(l.Age / 0.25f);
-                    float alpha = Mathf.Clamp01((l.Life - l.Age) * 1.5f) * rise * (i == c.Lines.Count - 1 ? 1f : 0.8f);
-                    y -= h + 2f;
-                    Color oldc = GUI.color;
-                    GUI.color = new Color(1f, 1f, 1f, alpha);
-                    GUI.Label(new Rect(sp.x / Scale - w / 2, y + (1f - rise) * 8f, w, h), content, theme.Tooltip);
-                    GUI.color = oldc;
-                }
+                float y;
+                if (!stackY.TryGetValue(who, out y)) y = (Screen.height - sp.y) / Scale;
+                float distance = delta.magnitude;
+                string body = LocalChatText(sim, m, distance);
+                string text = m.Verb == "" ? "<i>" + UITheme.Colored(who + " " + body, new Color(0.82f, 0.84f, 0.92f)) + "</i>"
+                    : UITheme.Colored("<b>" + who + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»", Color.white);
+                GUIContent content = new GUIContent(text);
+                float w = Mathf.Min(220f, theme.Tooltip.CalcSize(content).x);
+                float h = theme.Tooltip.CalcHeight(content, w);
+                float rise = Mathf.Clamp01(age / 0.25f);
+                float alpha = Mathf.Clamp01((life - age) * 1.5f) * rise;
+                y -= h + 2f;
+                stackY[who] = y;
+                Color oldc = GUI.color;
+                GUI.color = new Color(1f, 1f, 1f, alpha);
+                GUI.Label(new Rect(sp.x / Scale - w / 2, y + (1f - rise) * 8f, w, h), content, theme.Tooltip);
+                GUI.color = oldc;
             }
         }
 
         static readonly string[] ChatTabs = { "Все", "Рация", "Рядом", "Станция" };
-
-        static string LanguageMark(ChatMessage m)
-        {
-            return string.IsNullOrEmpty(m.Language) ? "" : UITheme.Colored("[" + m.Language + "] ", UITheme.Dim);
-        }
 
         void DrawChat(StationSim sim)
         {
@@ -371,14 +425,22 @@ namespace Starforge
             foreach (ChatMessage m in sim.Radio.Log)
             {
                 if (m.ForCrew != 0 && sim.Player != null && m.ForCrew != sim.Player.Id) continue;   // another player's notice
+                float localDistance = 0f;
+                // Each client applies its own listening radius and wall-aware visibility to local messages.
+                if (m.Local && m.HasOrigin && sim.Player != null)
+                {
+                    localDistance = Vector2.Distance(sim.Player.Position, m.Origin);
+                    if (localDistance > Mathf.Max(0f, m.HearingRange) || !FogOfWar.Visible(m.Origin)) continue;
+                }
                 if (chatTab == 1 && (m.Local || m.System)) continue;
                 if (chatTab == 2 && !m.Local) continue;
                 if (chatTab == 3 && !m.System) continue;
+                string body = m.Local && m.HasOrigin ? LocalChatText(sim, m, localDistance) : (m.Text ?? "");
                 string line;
-                if (m.System) line = UITheme.Colored((string.IsNullOrEmpty(m.Channel) ? "" : "[" + m.Channel + "] ") + m.Text, m.Color);
-                else if (m.Local && m.Verb == "") line = UITheme.Colored("<b>" + m.Speaker + "</b> " + m.Text, m.Color);
-                else if (m.Local) line = UITheme.Colored("<b>" + m.Speaker + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + m.Text + "»", m.Color);
-                else line = UITheme.Colored("[" + m.Channel + "] <b>" + m.Speaker + "</b> (" + m.Job + "): " + LanguageMark(m) + m.Text, m.Color);
+                if (m.System) line = UITheme.Colored((string.IsNullOrEmpty(m.Channel) ? "" : "[" + m.Channel + "] ") + body, m.Color);
+                else if (m.Local && m.Verb == "") line = UITheme.Colored("<b>" + m.Speaker + "</b> " + body, m.Color);
+                else if (m.Local) line = UITheme.Colored("<b>" + m.Speaker + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»", m.Color);
+                else line = UITheme.Colored("[" + m.Channel + "] <b>" + m.Speaker + "</b> (" + m.Job + "): " + LanguageMark(m) + body, m.Color);
                 shown.Add(new GUIContent(UITheme.Colored(m.Time + " ", UITheme.Dim) + line));
             }
             float total = 0f;

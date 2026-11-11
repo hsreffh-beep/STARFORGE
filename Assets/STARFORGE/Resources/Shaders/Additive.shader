@@ -25,7 +25,17 @@ Shader "Starforge/Additive"
                 o.color = v.color;
                 return o;
             }
-            fixed4 frag (v2f i) : SV_Target { return tex2D(_MainTex, i.uv) * i.color; }
+            fixed4 frag (v2f i) : SV_Target
+            {
+                fixed4 c = tex2D(_MainTex, i.uv) * i.color;
+                float2 q = i.uv - 0.5;
+                float radial = saturate(1.0 - length(q) * 1.35);
+                float breathe = 0.975 + 0.025 * sin(_Time.y * 1.65 + q.y * 5.0);
+                float shimmer = 0.985 + 0.015 * sin(_Time.y * 3.1 + q.x * 11.0 + q.y * 7.0);
+                c.rgb *= breathe * shimmer;
+                c.a *= lerp(0.96, 1.0, radial);
+                return c;
+            }
             ENDCG
         }
     }

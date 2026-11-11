@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -42,6 +42,21 @@ namespace Starforge
                 faceMat.mainTexture = facePattern;
             }
             Build();
+        }
+
+        public void Dispose()
+        {
+            if (faceGo != null) Object.Destroy(faceGo);
+            if (reliefGo != null) Object.Destroy(reliefGo);
+            if (glintGo != null) Object.Destroy(glintGo);
+            faceGo = reliefGo = glintGo = null;
+            if (faceMat != null) Object.Destroy(faceMat);
+            if (reliefMat != null) Object.Destroy(reliefMat);
+            if (glintMat != null) Object.Destroy(glintMat);
+            if (facePattern != null) Object.Destroy(facePattern);
+            faceMat = reliefMat = glintMat = null;
+            facePattern = null;
+            tint.Clear();
         }
 
         public void Tick(float dt)

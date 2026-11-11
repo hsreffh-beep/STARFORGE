@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Starforge
 {
@@ -51,23 +51,23 @@ namespace Starforge
                 mat.SetTexture("_BloomTex", b1);
             }
             else mat.SetTexture("_BloomTex", Texture2D.blackTexture);
-            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.45f : 0.5f) : 0f);
-            mat.SetFloat("_Relief", Quality >= 3 ? 1.1f : Quality >= 2 ? 0.75f : 0f);
-            mat.SetFloat("_Cavity", Quality >= 2 ? 1.6f : 0f);
+            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.34f : 0.29f) : 0f);
+            mat.SetFloat("_Relief", Quality >= 3 ? 0.95f : Quality >= 2 ? 0.62f : 0f);
+            mat.SetFloat("_Cavity", Quality >= 2 ? 1.15f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
             // a darker, colder station: exposure down, deep blue shadows, warm lamps, a heavy blue-black vignette
-            mat.SetFloat("_Exposure", 1.08f);
-            mat.SetFloat("_Contrast", Mood ? 1.04f : 1.06f);
-            mat.SetFloat("_Saturation", Mood ? 1.0f : 1.12f);
-            mat.SetFloat("_NightAmount", Mood ? 0.6f : 0f);
+            mat.SetFloat("_Exposure", 1.035f);
+            mat.SetFloat("_Contrast", Mood ? 1.055f : 1.045f);
+            mat.SetFloat("_Saturation", Mood ? 1.04f : 1.08f);
+            mat.SetFloat("_NightAmount", Mood ? 0.44f : 0f);
             mat.SetVector("_NightTint", new Vector4(0.5f, 0.64f, 1.0f, 0f));
             mat.SetVector("_NightLift", new Vector4(0.0f, 0.008f, 0.03f, 0f));
             mat.SetVector("_Shadows", new Vector4(-0.015f, 0.0f, 0.035f, 0f));
             mat.SetVector("_Highlights", new Vector4(0.035f + Pulse * 0.25f, 0.015f - Pulse * 0.05f, -0.02f - Pulse * 0.05f, 0f));
-            mat.SetFloat("_Vignette", (Mood ? 0.34f : 0.3f) + Pulse * 0.4f);
+            mat.SetFloat("_Vignette", (Mood ? 0.22f : 0.18f) + Pulse * 0.28f);
             mat.SetVector("_VigColor", new Vector4(0.08f, 0.11f, 0.2f, 1f));
-            mat.SetFloat("_Fringe", Quality >= 3 ? 0.012f : 0f);
-            mat.SetFloat("_Grain", Quality >= 3 ? 0.03f : Quality >= 2 ? 0.02f : 0f);
+            mat.SetFloat("_Fringe", Quality >= 3 ? 0.0045f : 0f);
+            mat.SetFloat("_Grain", Quality >= 3 ? 0.009f : Quality >= 2 ? 0.004f : 0f);
             mat.SetFloat("_Time2", Mathf.Repeat(Time.unscaledTime * 13.7f, 100f));
             Graphics.Blit(src, dst, mat, 2);
             if (b1 != null) RenderTexture.ReleaseTemporary(b1);

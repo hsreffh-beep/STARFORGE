@@ -1,4 +1,4 @@
-// STARFORGE: a cold glint across window glass (View/WallDepth.cs), added on top, drifting slowly.
+// Cold, restrained reflections on glass: two drifting highlights and a soft vertical edge catch.
 Shader "Starforge/WindowGlint"
 {
     SubShader
@@ -17,11 +17,19 @@ Shader "Starforge/WindowGlint"
             v2f vert (appdata v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.uv; o.w = v.vertex.xy; return o; }
             fixed4 frag (v2f i) : SV_Target
             {
-                float d = i.uv.x + (1.0 - i.uv.y) * 0.8 + sin(_Time.y * 0.3 + i.w.x * 0.4) * 0.1;
-                float s = smoothstep(0.07, 0.0, abs(frac(d * 0.5) - 0.42)) * 0.11 + smoothstep(0.03, 0.0, abs(frac(d * 0.5) - 0.52)) * 0.06;
-                return fixed4(s * 0.6, s * 0.85, s, 1.0);
+                float2 uv = i.uv;
+                float t = _Time.y;
+                float diagonal = uv.x + (1.0 - uv.y) * 0.8;
+                float drift = sin(t * 0.32 + i.w.x * 0.4) * 0.08;
+                float bandA = exp(-abs(frac((diagonal + drift) * 0.5) - 0.42) * 72.0);
+                float bandB = exp(-abs(frac((diagonal * 0.72 - t * 0.025) * 0.5) - 0.51) * 110.0) * 0.55;
+                float edge = pow(saturate(1.0 - abs(uv.x * 2.0 - 1.0)), 5.0);
+                float shimmer = 0.85 + 0.15 * sin(t * 1.4 + uv.y * 13.0 + uv.x * 7.0);
+                float s = (bandA * 0.045 + bandB * 0.026 + edge * 0.012) * shimmer;
+                return fixed4(s * 0.58, s * 0.82, s, 1.0);
             }
             ENDCG
         }
     }
+    Fallback Off
 }

@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -22,7 +22,7 @@ namespace Starforge
         StationAtlas atlas;
         Material[] materials;
         Material[] itemMaterials;
-        Material lightMaterial, additive;
+        Material lightMaterial, additive, gasMaterial;
         readonly List<SpriteRenderer> doorViews = new List<SpriteRenderer>();
         readonly Dictionary<int, GameObject> itemChunks = new Dictionary<int, GameObject>();
         readonly HashSet<int> dirtyItemChunks = new HashSet<int>();
@@ -36,6 +36,7 @@ namespace Starforge
         ParallaxView parallax;
         Transform spaceQuad;
         Texture2D lightTex, gasTex;
+        Sprite lightSprite, gasSprite;
         Color32[] lightPx, gasPx;
         float[] lr, lg, lb;
         int[] stamp, queue;
@@ -191,17 +192,40 @@ namespace Starforge
             for (int c = 0; c < ChunksX * ChunksY; c++) dirtyItemChunks.Add(c);
         }
 
+        static void DestroyMaterials(Material[] list)
+        {
+            if (list == null) return;
+            for (int i = 0; i < list.Length; i++) if (list[i] != null) Destroy(list[i]);
+        }
+
         void Clear()
         {
             if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; }
+            if (fog != null) { fog.Dispose(); fog = null; }
+            if (walls != null) { walls.Dispose(); walls = null; }
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
             if (spaceQuad != null) Destroy(spaceQuad.gameObject);
+            if (gasMaterial != null) { Destroy(gasMaterial); gasMaterial = null; }
+            if (spaceMaterial != null) { Destroy(spaceMaterial); spaceMaterial = null; }
+            if (lightSprite != null) { Destroy(lightSprite); lightSprite = null; }
+            if (gasSprite != null) { Destroy(gasSprite); gasSprite = null; }
+            if (lightTex != null) { Destroy(lightTex); lightTex = null; }
+            if (gasTex != null) { Destroy(gasTex); gasTex = null; }
+            Shader.SetGlobalTexture("_SF_LightMap", Texture2D.blackTexture);
+            if (lightMaterial != null) { Destroy(lightMaterial); lightMaterial = null; }
+            if (additive != null) { Destroy(additive); additive = null; }
+            DestroyMaterials(materials); materials = null;
+            DestroyMaterials(itemMaterials); itemMaterials = null;
+            DestroyMaterials(floorMaterials); floorMaterials = null;
+            DestroyMaterials(structMaterials); structMaterials = null;
+            DestroyMaterials(structHdMaterials); structHdMaterials = new Material[0];
+            DestroyMaterials(hdMaterials); hdMaterials = new Material[0];
             doorViews.Clear(); itemChunks.Clear(); messViews.Clear(); breachViews.Clear(); glows.Clear(); markers.Clear(); fxViews.Clear(); doorLights.Clear(); cableViews.Clear(); platingTile = null; cableVersion = -1; pipeViews.Clear(); ventViews.Clear(); pipeVersion = -1; atmosViews.Clear(); fireGlows.Clear(); handLights.Clear();
             dirtyItemChunks.Clear();
         }
 
-        void OnDestroy() { if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; } }
+        void OnDestroy() { Clear(); }
 
         void OnItemsChanged(Int2 cell) { if (map.InBounds(cell.x, cell.y)) dirtyItemChunks.Add(cell.x / Chunk + cell.y / Chunk * ChunksX); }
         void OnMessesChanged() { messesDirty = true; }
@@ -822,7 +846,8 @@ namespace Starforge
             {
                 lightMaterial.mainTexture = lightTex;
                 SpriteRenderer lsr = NewSprite(root, "LightMap", Vector3.zero, OrderLight);
-                lsr.sprite = Sprite.Create(lightTex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+                lightSprite = Sprite.Create(lightTex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+                lsr.sprite = lightSprite;
                 lsr.sharedMaterial = lightMaterial;
             }
             gasTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -830,7 +855,15 @@ namespace Starforge
             gasTex.wrapMode = TextureWrapMode.Clamp;
             gasPx = new Color32[n];
             SpriteRenderer gsr = NewSprite(root, "GasMap", Vector3.zero, OrderGas);
-            gsr.sprite = Sprite.Create(gasTex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+            gasSprite = Sprite.Create(gasTex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+            gsr.sprite = gasSprite;
+            Shader atmosphere = Resources.Load<Shader>("Shaders/Atmosphere");
+            if (atmosphere != null && atmosphere.isSupported)
+            {
+                gasMaterial = new Material(atmosphere);
+                gasMaterial.hideFlags = HideFlags.HideAndDontSave;
+                gsr.sharedMaterial = gasMaterial;
+            }
 
             Transform gl = new GameObject("Glows").transform;
             gl.SetParent(root, false);

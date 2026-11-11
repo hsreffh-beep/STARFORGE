@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Starforge
@@ -42,10 +42,9 @@ namespace Starforge
         {
             if (string.IsNullOrEmpty(text)) return;
             PushLine(c, text, true);
-            if (Player == null || (Player.Position - c.Position).magnitude > 9f) return;
-            ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), text);
-            m.Text = "<i>" + text + "</i>";
+            ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), "<i>" + text + "</i>");
             m.Verb = "";
+            m.HearingRange = 9f;
             Radio.Post(m);
         }
 

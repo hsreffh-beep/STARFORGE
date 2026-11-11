@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -17,6 +17,9 @@ namespace Starforge
         public string Verb;       // local speech: "говорит", "шипит", "спрашивает"… ("" — an emote)
         public string Language;   // shown as [Драконий] unless the language hides its icon
         public int ForCrew;       // a personal system notice: only this crew member's player sees it (network games)
+        public bool HasOrigin;    // local speech/emotes carry their source so each client can apply its own LOS filter
+        public Vector2 Origin;
+        public float HearingRange = 9f;
     }
 
     /// <summary>

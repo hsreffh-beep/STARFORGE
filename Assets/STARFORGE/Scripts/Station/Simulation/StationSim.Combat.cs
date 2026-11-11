@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Starforge
 {
@@ -152,7 +152,7 @@ namespace Starforge
         /// <summary>A combat line in the local chat, seen only by those nearby (red, like BM).</summary>
         void Notice(string text, CrewMember at)
         {
-            if (Player == null || at == null || (Player.Position - at.Position).magnitude > 9f) return;
+            if (at == null) return;
             ChatMessage m = new ChatMessage();
             m.Time = TimeText;
             m.Channel = null;
@@ -160,6 +160,10 @@ namespace Starforge
             m.Speaker = "";
             m.Text = text;
             m.System = true;
+            m.Local = true;
+            m.HasOrigin = true;
+            m.Origin = at.Position;
+            m.HearingRange = 9f;
             Radio.Post(m);
         }
 

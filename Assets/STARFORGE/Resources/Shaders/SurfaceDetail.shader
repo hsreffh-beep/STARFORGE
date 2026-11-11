@@ -1,15 +1,13 @@
-// Station surfaces with a little life in them.
-// Floors (_Mode 0): soft wear and scuffs at two scales, large faint grime patches, darker seams between tiles, and
-// polished light tiles that mirror the lamps above them (the light map sampled a bit to the north, where the lamps hang).
-// Structures (_Mode 1): bright, unsaturated pixels (steel, chrome, glass) catch a glint where a lamp lights them,
-// and the lower part of each sprite sits a touch darker (contact shade).
-// The light map is the renderer's own (_SF_LightMap, 0.5 = unlit neutral); off, it is flat grey and nothing glints.
+// Screen-space independent material detail for the station's pixel-art atlases.
+// The shader never invents new silhouettes: it layers restrained pixel-scale wear, panel bevels, dirt and lamp glints
+// over the source art, keeping the crisp SS13/SS14-style sprite edges intact.
 Shader "Starforge/SurfaceDetail"
 {
     Properties
     {
         _MainTex ("Sprite", 2D) = "white" {}
         _Mode ("0 floor, 1 structure", Float) = 0
+        _Detail ("Detail amount", Range(0, 2)) = 1
     }
     SubShader
     {
@@ -26,7 +24,7 @@ Shader "Starforge/SurfaceDetail"
             sampler2D _MainTex;
             sampler2D _SF_LightMap;
             float4 _SF_MapSize;
-            float _Mode;
+            float _Mode, _Detail;
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float4 color : COLOR; float2 world : TEXCOORD1; };
 
@@ -43,15 +41,15 @@ Shader "Starforge/SurfaceDetail"
             float hash (float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
             float vnoise (float2 p)
             {
-                float2 i = floor(p), f = frac(p);
+                float2 f = frac(p), cell = floor(p);
                 f = f * f * (3.0 - 2.0 * f);
-                float a = hash(i), b = hash(i + float2(1, 0)), c = hash(i + float2(0, 1)), d = hash(i + float2(1, 1));
+                float a = hash(cell), b = hash(cell + float2(1, 0));
+                float c = hash(cell + float2(0, 1)), d = hash(cell + float2(1, 1));
                 return lerp(lerp(a, b, f.x), lerp(c, d, f.x), f.y);
             }
-
             float3 Light (float2 w)
             {
-                float2 uv = w / max(_SF_MapSize.xy, float2(1, 1));
+                float2 uv = saturate(w / max(_SF_MapSize.xy, float2(1, 1)));
                 return tex2D(_SF_LightMap, uv).rgb;
             }
 
@@ -60,37 +58,54 @@ Shader "Starforge/SurfaceDetail"
                 fixed4 c = tex2D(_MainTex, i.uv) * i.color;
                 if (c.a <= 0.002) return c;
                 float2 w = i.world;
+                float2 artPixel = floor(w * 32.0);
+                float2 p = artPixel / 32.0;
                 float lum = dot(c.rgb, float3(0.299, 0.587, 0.114));
-                // art pixels: noise steps on the 32 px grid so it reads as part of the pixel art, not a smear
-                float2 px = floor(w * 32.0) / 32.0;
+                float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+                float fine = hash(artPixel + 13.7);
+                float grain = vnoise(p * 8.0 + 3.1) * 0.65 + vnoise(p * 2.1 + 19.4) * 0.35;
+
                 if (_Mode < 0.5)
                 {
-                    float n = vnoise(px * 9.0) * 0.6 + vnoise(px * 2.3 + 5.1) * 0.4;
-                    float grime = smoothstep(0.58, 0.95, vnoise(w * 0.33 + 17.0));
-                    c.rgb *= lerp(0.955, 1.035, n) * (1.0 - grime * 0.1);
-                    c.rgb = lerp(c.rgb, c.rgb * float3(0.93, 0.9, 0.82), grime * 0.45);
+                    // Floors: tile-edge shading, scuffed walk paths, patches of dust and soft lamp reflection.
                     float2 f = frac(w);
-                    float e = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
-                    c.rgb *= lerp(0.9, 1.0, smoothstep(0.0, 0.04, e));
-                    // polished tiles mirror the lamps: light from a little to the north, streaked a bit by the wear
-                    float shine = smoothstep(0.4, 0.82, lum) * (1.0 - grime * 0.6);
-                    float3 L = Light(w + float2(0.0, 0.55));
-                    float3 spec = max(L * 2.0 - 1.05, 0.0);
-                    c.rgb += spec * shine * (0.6 + 0.4 * n) * 0.16;
+                    float edge = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y));
+                    float seam = 1.0 - smoothstep(0.012, 0.055, edge);
+                    float dust = smoothstep(0.60, 0.91, vnoise(w * 0.37 + 17.0));
+                    float scuff = smoothstep(0.84, 0.97, hash(floor(float2(w.x * 3.0, w.y * 19.0))));
+                    c.rgb *= lerp(0.972, 1.025, grain) * (1.0 - dust * 0.075 * _Detail);
+                    c.rgb *= 1.0 - seam * 0.075 * _Detail;
+                    c.rgb = lerp(c.rgb, c.rgb * float3(0.82, 0.86, 0.92), dust * 0.25 * _Detail);
+                    c.rgb *= 1.0 - scuff * 0.035 * _Detail;
+                    float shine = smoothstep(0.42, 0.83, lum) * (1.0 - dust * 0.65);
+                    float3 l = Light(w + float2(0.0, 0.55));
+                    float3 spec = max(l * 2.0 - 1.05, 0.0);
+                    c.rgb += spec * shine * (0.55 + 0.45 * grain) * 0.12 * _Detail;
                 }
                 else
                 {
-                    float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
-                    float metal = smoothstep(0.42, 0.85, lum) * (1.0 - smoothstep(0.08, 0.28, sat));
-                    float3 L = Light(w);
-                    float glint = 0.75 + 0.25 * vnoise(px * 6.0 + _Time.y * 0.15);
-                    c.rgb += max(L * 2.0 - 1.0, 0.0) * metal * glint * 0.14;
-                    float fy = frac(w.y);
-                    c.rgb *= lerp(0.95, 1.0, smoothstep(0.0, 0.18, fy));   // contact shade at the foot of the sprite's tile
+                    // Structures: brushed-metal streaks, edge catches, recessed-panel shade and fine surface wear.
+                    float metal = smoothstep(0.34, 0.78, lum) * (1.0 - smoothstep(0.10, 0.34, sat));
+                    float brushed = pow(saturate(0.5 + 0.5 * sin(w.y * 37.0 + vnoise(float2(w.x * 2.0, w.y * 0.7)) * 5.0)), 18.0);
+                    float scratch = step(0.992, hash(floor(float2(w.x * 5.0, w.y * 27.0)) + 4.0));
+                    float panelX = abs(frac(w.x * 0.5) - 0.5);
+                    float panelY = abs(frac(w.y * 0.5) - 0.5);
+                    float panelEdge = 1.0 - smoothstep(0.008, 0.035, min(panelX, panelY));
+                    float3 l = Light(w);
+                    float glint = 0.8 + 0.2 * vnoise(p * 6.0 + _Time.y * 0.12);
+                    float3 spec = max(l * 2.0 - 1.0, 0.0);
+                    c.rgb *= 0.985 + (grain - 0.5) * 0.045 * _Detail;
+                    c.rgb += spec * metal * glint * 0.12 * _Detail;
+                    c.rgb += metal * brushed * 0.025 * _Detail;
+                    c.rgb += metal * scratch * 0.11 * _Detail;
+                    c.rgb *= 1.0 - panelEdge * 0.055 * _Detail;
+                    // A narrow cool rim lifts bright steel edges without changing alpha or sprite silhouette.
+                    c.rgb += float3(0.025, 0.045, 0.065) * metal * (1.0 - panelEdge) * _Detail;
                 }
                 return c;
             }
             ENDCG
         }
     }
+    Fallback Off
 }

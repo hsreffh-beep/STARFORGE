@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>Message kinds of the STARFORGE network protocol.</summary>
     public static class NetMsg
     {
-        public const int Version = 1;
+        public const int Version = 3;
         // client → host
         public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Bye = 9;
         // host → client
