@@ -10,6 +10,8 @@ namespace Starforge
         readonly Transform root;
         readonly List<SpriteRenderer> views = new List<SpriteRenderer>();
         readonly Dictionary<int, float> deadAt = new Dictionary<int, float>();
+        readonly Dictionary<int, Vector2> shown = new Dictionary<int, Vector2>();
+        readonly Dictionary<int, float> moveAmt = new Dictionary<int, float>();
 
         public CreatureView(StationSim sim, Transform parent)
         {
@@ -41,8 +43,19 @@ namespace Starforge
                     // BM simple animals: the living picture by facing (S N E W), the dead one; a lunge when it strikes
                     FaunaDef d = StationSim.FaunaOf(c.Type);
                     if (d == null) { v.enabled = false; continue; }
+                    // out of the player's sight (behind walls and shut doors): not drawn, like people
+                    if (!FogOfWar.Visible(c.Position)) { v.enabled = false; continue; }
+                    // drawn a little behind the simulation, eased: no stutter when it slides along a wall or turns
+                    Vector2 disp;
+                    if (!shown.TryGetValue(c.Id, out disp) || (disp - c.Position).sqrMagnitude > 4f) disp = c.Position;
+                    disp = Vector2.Lerp(disp, c.Position, 1f - Mathf.Exp(-Time.deltaTime * 16f));
+                    shown[c.Id] = disp;
+                    float mv;
+                    moveAmt.TryGetValue(c.Id, out mv);
+                    mv = Mathf.MoveTowards(mv, !c.Dead && c.Velocity.sqrMagnitude > 0.02f ? 1f : 0f, Time.deltaTime * 5f);
+                    moveAmt[c.Id] = mv;
                     bool hasDead = !string.IsNullOrEmpty(d.deadSprite);
-                    bool moving = !c.Dead && c.Velocity.sqrMagnitude > 0.02f;
+                    bool moving = mv > 0.05f;
                     float phase = t + c.Id * 0.37f;
                     if (c.Dead && hasDead) v.sprite = SpriteLibrary.Get(d.deadSprite);
                     else if (!c.Dead && d.frames > 1) v.sprite = SpriteLibrary.Frame(d.sprite + "_" + Mathf.Clamp(d.dirs >= 4 ? c.Facing : 0, 0, 3), phase);   // BM animation frames
@@ -62,11 +75,11 @@ namespace Starforge
                     // a step: a hop and a waddle while it walks; at rest it breathes; a carp swims in the air
                     float spd = Mathf.Clamp01(c.Velocity.magnitude / Mathf.Max(0.3f, d.speed));
                     float step = phase * (6f + d.speed * 3f);
-                    float hop = moving ? Mathf.Abs(Mathf.Sin(step)) * 0.06f * (0.4f + spd) : 0f;
+                    float hop = moving ? Mathf.Abs(Mathf.Sin(step)) * 0.06f * (0.4f + spd) * mv : 0f;
                     float swim = d.space && !c.Dead ? Mathf.Sin(phase * 2.2f) * 0.06f : 0f;
                     float breathe = c.Dead ? 0f : Mathf.Sin(phase * 2.6f) * 0.025f;
-                    float squash = moving ? Mathf.Sin(step * 2f) * 0.05f : breathe;
-                    float tilt = moving ? Mathf.Sin(step) * 6f : 0f;
+                    float squash = Mathf.Lerp(breathe, Mathf.Sin(step * 2f) * 0.04f, mv);
+                    float tilt = Mathf.Sin(step) * 4f * mv;
                     if (c.Dead && !hasDead) tilt = -90f * (1f - (1f - fallK) * (1f - fallK));
                     // the strike: a lunge at the target with a stretch
                     float atk = c.AttackAnim > 0f ? Mathf.Sin(Mathf.Clamp01(1f - c.AttackAnim / 0.25f) * Mathf.PI) : 0f;
@@ -74,7 +87,7 @@ namespace Starforge
                     float sx = 1f + atk * 0.1f - squash * 0.5f, sy = 1f + squash - atk * 0.05f;
                     v.transform.localScale = new Vector3(c.Facing == 3 ? sx : sx, sy, 1f);
                     v.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
-                    v.transform.position = new Vector3(c.Position.x + lunge.x, c.Position.y - 0.2f + hop + swim + lunge.y + (d.pixelH > 32 ? (d.pixelH - 32) / 64f : 0f), c.Position.y * 0.01f - 0.01f);
+                    v.transform.position = new Vector3(disp.x + lunge.x, disp.y - 0.2f + hop + swim + lunge.y + (d.pixelH > 32 ? (d.pixelH - 32) / 64f : 0f), disp.y * 0.01f - 0.01f);
                     v.sortingOrder = StationRenderer.OrderPawns - (c.Dead ? 1 : 0);
                     // a soft shadow under it (lifted off the floor while it hops; a carp's hangs lower)
                     if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
@@ -85,20 +98,8 @@ namespace Starforge
                     float sw = d.pixelW / 32f * 0.55f * (1f - hop * 2f);
                     sh.transform.localScale = new Vector3(sw, sw * 0.32f, 1f);
                     sh.transform.localRotation = Quaternion.identity;
-                    sh.transform.position = new Vector3(c.Position.x, c.Position.y - 0.42f - (d.space ? 0.15f : 0f), c.Position.y * 0.01f);
+                    sh.transform.position = new Vector3(disp.x, disp.y - 0.42f - (d.space ? 0.15f : 0f), disp.y * 0.01f);
                     sh.sortingOrder = StationRenderer.OrderPawns - 2;
-                    // the goliath's tentacles about to burst from the ground
-                    if (c.Telegraph > 0f)
-                    {
-                        if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
-                        SpriteRenderer tv = views[n++];
-                        tv.enabled = true;
-                        tv.sprite = SpriteLibrary.Get("glow");
-                        tv.color = new Color(1f, 0.35f, 0.15f, 0.35f + 0.3f * Mathf.Sin(t * 30f));
-                        tv.transform.position = new Vector3(c.TentacleAt.x, c.TentacleAt.y - 0.2f, 0f);
-                        tv.transform.localScale = new Vector3(1.6f, 1.2f, 1f);
-                        tv.sortingOrder = StationRenderer.OrderPawns - 2;
-                    }
                     continue;
                 }
                 else
@@ -110,6 +111,37 @@ namespace Starforge
                 }
                 v.transform.position = new Vector3(c.Position.x, c.Position.y - 0.2f, c.Position.y * 0.01f - 0.01f);
                 v.sortingOrder = StationRenderer.OrderPawns + (c.PreyCrew != null || c.PreyAnimal != null ? 1 : 0);
+            }
+            // goliath tentacles: BM Goliath_tentacle_spawn / wiggle / retract, rising out of the ground (BELOW_MOB_LAYER)
+            foreach (Tentacle tn in sim.Tentacles)
+            {
+                if (!FogOfWar.Visible(tn.Pos)) continue;
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer tv = views[n++];
+                tv.enabled = true;
+                string strip = tn.Stage == 0 ? "fauna_tentacle_spawn_0" : tn.Stage == 3 ? "fauna_tentacle_retract_0" : "fauna_tentacle_wiggle_0";
+                Sprite[] fr = SpriteLibrary.Frames(strip);
+                float stageLen = tn.Stage == 0 ? 0.7f : tn.Stage == 1 ? 0.3f : tn.Stage == 2 ? 1f : 0.7f;
+                int fi = tn.Stage == 2 ? Mathf.FloorToInt(t * 10f) % fr.Length : Mathf.Clamp(Mathf.FloorToInt((1f - tn.Timer / stageLen) * fr.Length), 0, fr.Length - 1);
+                tv.sprite = fr[fi];
+                tv.color = Color.white;
+                tv.transform.localScale = Vector3.one;
+                tv.transform.localRotation = Quaternion.identity;
+                tv.transform.position = new Vector3(tn.Pos.x, tn.Pos.y - 0.1f, tn.Pos.y * 0.01f + 0.005f);
+                tv.sortingOrder = StationRenderer.OrderPawns - 1;
+                // the ground cracks where it is about to come up (the warning, BM: the spawn animation itself)
+                if (tn.Stage == 0)
+                {
+                    if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                    SpriteRenderer wv = views[n++];
+                    wv.enabled = true;
+                    wv.sprite = SpriteLibrary.Get("disc");
+                    wv.color = new Color(0.25f, 0.08f, 0.05f, 0.55f * (1f - tn.Timer / 0.7f) + 0.15f);
+                    wv.transform.localScale = new Vector3(0.9f, 0.45f, 1f);
+                    wv.transform.localRotation = Quaternion.identity;
+                    wv.transform.position = new Vector3(tn.Pos.x, tn.Pos.y - 0.35f, tn.Pos.y * 0.01f + 0.01f);
+                    wv.sortingOrder = StationRenderer.OrderPawns - 2;
+                }
             }
             for (int i = n; i < views.Count; i++) views[i].enabled = false;
         }

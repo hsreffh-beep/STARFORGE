@@ -185,6 +185,7 @@ namespace Starforge
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
             shuttleView = new ShuttleView(sim, root, atlas, additive);   // shuttles flying in and out
+            areaOverlay = new AreaOverlay(sim, root);   // StrongDMM Show Area / Area Borders
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -821,6 +822,7 @@ namespace Starforge
         ContainerView containers;
         PowerView power;
         ShuttleView shuttleView;
+        AreaOverlay areaOverlay;
 
         void RebuildItemChunk(int c)
         {
@@ -1201,6 +1203,7 @@ namespace Starforge
                 doorViews[i].enabled = s != null && !map.Away(d.Info.x, d.Info.y);   // a shuttle away took its doors along
             }
             if (shuttleView != null) shuttleView.Update(Time.deltaTime);
+            if (areaOverlay != null) areaOverlay.Update();
             RefreshContainersAndMechs();
             RefreshDragged();
             RefreshSeatOverlays();

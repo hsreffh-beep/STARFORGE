@@ -608,6 +608,16 @@
    "stock": -1
   },
   {
+   "id": "centcom_official",
+   "name": "CentCom Official Costume",
+   "desc": "",
+   "item": "/obj/item/storage/box/syndie_kit/centcom_costume",
+   "cost": 4,
+   "category": "Особое",
+   "roles": [],
+   "stock": -1
+  },
+  {
    "id": "inteqcigs",
    "name": "InteQ Smokes",
    "desc": "Крепкий вкус, густой дым, пропитано омнизином.",

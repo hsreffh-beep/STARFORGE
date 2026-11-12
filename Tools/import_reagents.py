@@ -161,7 +161,34 @@ for t in sorted(db.types):
     ro = (db.var(t, "required_other") or "0").strip()
     if rc not in ("null", "", "0") or ro not in ("0", "", "null", "FALSE"):
         continue
+    # BM on_reaction effects (recipes/pyrotechnics.dm): reagent_explosion -> dyn_explosion(modifier + mult / strengthdiv);
+    # the powders flash, smoke or bang unless a stabilizing agent is in the mix; phlogiston burns, emp_pulse pulses
+    leaf = t.rsplit("/", 1)[-1]
+    effect, stab = "", False
+    if t.startswith("/datum/chemical_reaction/reagent_explosion") and (db.var(t, "noexplosion") or "").strip() not in ("TRUE", "1"):
+        effect = "explosion"
+        stab = "nitroglycerin" in t
+    elif leaf in ("flash_powder", "flash_powder_flash"):
+        effect, stab = "flash", leaf == "flash_powder"
+    elif leaf in ("smoke_powder", "smoke_powder_smoke"):
+        effect, stab = "smoke", leaf == "smoke_powder"
+    elif leaf in ("sonic_powder", "sonic_powder_deafen"):
+        effect, stab = "bang", leaf == "sonic_powder"
+    elif leaf in ("phlogiston", "napalm", "clf3", "pyrosium_oxygen"):
+        effect = "fire"
+    elif leaf in ("cryostylane_oxygen",):
+        effect = "cold"
+    elif leaf == "emp_pulse":
+        effect = "emp"
+    elif leaf in ("sorium", "sorium_vortex"):
+        effect, stab = "push", leaf == "sorium"
+    elif leaf in ("liquid_dark_matter", "ldm_vortex"):
+        effect, stab = "pull", leaf == "liquid_dark_matter"
+    elif "foam" in leaf:
+        effect = "foam"
     reactions.append({
+        "effect": effect, "stabilizable": stab,
+        "strengthdiv": N(db.var(t, "strengthdiv"), 10), "modifier": N(db.var(t, "modifier"), 0),
         "id": t.rsplit("/", 1)[-1], "results": [{"id": k, "amount": v} for k, v in res.items()],
         "required": [{"id": k, "amount": v} for k, v in req.items()],
         "catalysts": [{"id": k, "amount": v} for k, v in reagent_list(db.var(t, "required_catalysts")).items()],

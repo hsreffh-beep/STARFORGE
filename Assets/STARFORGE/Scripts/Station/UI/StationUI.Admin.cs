@@ -10,16 +10,16 @@ namespace Starforge
         int adminTab;
         string adminSearch = "";
         Vector2 adminScroll;
-        static readonly string[] AdminTabs = { "Игроки", "Предметы", "События", "Я", "Станция", "MC", "Runtime", "VV", "Метки" };
+        static readonly string[] AdminTabs = { "Игроки", "Предметы", "События", "Я", "Станция", "MC", "Runtime", "VV", "Метки", "Команды", "Карта" };
 
         void DrawAdmin()
         {
-            Rect r = new Rect(W - 790, 90, 780, Mathf.Min(H - 190, 640));
+            Rect r = new Rect(W - 950, 90, 940, Mathf.Min(H - 190, 640));
             theme.Panel(r, "Панель администратора  ·  F6", UITheme.Red);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { showAdmin = false; adminTyping = false; return; }
             for (int i = 0; i < AdminTabs.Length; i++)
-                if (GUI.Button(new Rect(r.x + 10 + i * 84, r.y + 44, 81, 26), AdminTabs[i], adminTab == i ? theme.TabActive : theme.Tab)) { adminTab = i; adminScroll = Vector2.zero; }
+                if (GUI.Button(new Rect(r.x + 10 + i * 83, r.y + 44, 81, 26), AdminTabs[i], adminTab == i ? theme.TabActive : theme.Tab)) { adminTab = i; adminScroll = Vector2.zero; }
             Rect b = new Rect(r.x + 10, r.y + 78, r.width - 20, r.height - 88);
             CrewMember p = Sim.Player;
             switch (adminTab)
@@ -30,6 +30,8 @@ namespace Starforge
                 case 6: AdminRuntime(b); break;
                 case 7: AdminVV(b); break;
                 case 8: AdminTags(b); break;
+                case 9: AdminCommands(b); break;
+                case 10: AdminMap(b); break;
                 case 3:
                     {
                         float y = b.y;
@@ -299,14 +301,15 @@ namespace Starforge
         public ItemDef BuildItem;
         int buildRadius = 3;
         int buildSmite;
-        public static readonly string[] BuildModeNames = { "Базовый", "Спавн", "Взрыв", "Наказание", "Переменные", "Телепорт" };
+        public static readonly string[] BuildModeNames = { "Базовый", "Спавн", "Взрыв", "Наказание", "Переменные", "Телепорт", "Зона" };
         static readonly string[] BuildModeHelp = {
-            "ЛКМ: космос → покрытие → стена.  ПКМ: стена → покрытие → космос.",
+            "ЛКМ: космос → покрытие → пол → стена.  ПКМ: удалить объект под курсором, иначе стена → пол → покрытие → космос.",
             "ЛКМ: создать выбранный предмет.  ПКМ: удалить предмет под курсором.",
             "ЛКМ: взрыв.  ПКМ: пожар.  Колесо над панелью — радиус.",
             "ЛКМ по человеку: выбранное наказание.",
             "ЛКМ: View Variables того, что под курсором.",
-            "ЛКМ: перенестись сюда.  ПКМ: притянуть сюда выбранного в панели игроков." };
+            "ЛКМ: перенестись сюда.  ПКМ: притянуть сюда выбранного в панели игроков.",
+            "ЛКМ: закрасить клетку выбранной зоной (Area).  ПКМ: взять зону с клетки.  Зону выбрать: F6 → Карта." };
 
         /// <summary>A world click in buildmode. Returns true when it was used.</summary>
         public bool BuildClick(bool left, bool right, Vector2 w, Int2 cell)
@@ -319,9 +322,31 @@ namespace Starforge
             switch (BuildMode)
             {
                 case 0:
-                    if (left) Sim.SetTurf(cell, turf == StationFile.TurfSpace ? StationFile.TurfFloor : StationFile.TurfWall, true);
-                    else Sim.SetTurf(cell, turf == StationFile.TurfWall ? StationFile.TurfFloor : StationFile.TurfSpace, true);
-                    break;
+                    {
+                        bool plating = Sim.IsPlatingTile(cell);
+                        if (left)
+                        {
+                            // BM: a tile on space makes plating, another tile the floor, then a wall
+                            if (turf == StationFile.TurfSpace) Sim.SetTurf(cell, StationFile.TurfFloor, true);
+                            else if (turf == StationFile.TurfFloor && plating) Sim.SetTurf(cell, StationFile.TurfFloor, false);
+                            else if (turf == StationFile.TurfFloor) Sim.SetTurf(cell, StationFile.TurfWall, true);
+                            break;
+                        }
+                        // right: whatever stands there goes first (an item, an animal, a machine, a structure), then the turf steps down
+                        if (r.Item != null) { Sim.Destroy(r.Item); break; }
+                        Creature cr = Sim.CreatureAt(w, 0.5f);
+                        if (cr != null) { Sim.Creatures.Remove(cr); break; }
+                        if (r.Machine != null) { Sim.AdminDeleteMachine(r.Machine); break; }
+                        if (r.Object >= 0) { Sim.AdminDeleteObject(r.Object); break; }
+                        int top = -1;
+                        foreach (int k in Sim.Map.ObjectsAt(cell.x, cell.y))
+                            if (!Sim.Map.Removed[k] && (top < 0 || Sim.Map.File.objects[k].layer > Sim.Map.File.objects[top].layer)) top = k;
+                        if (top >= 0) { Sim.AdminDeleteObject(top); break; }
+                        if (turf == StationFile.TurfWall) Sim.SetTurf(cell, StationFile.TurfFloor, false);
+                        else if (turf == StationFile.TurfFloor && !plating) Sim.SetTurf(cell, StationFile.TurfFloor, true);
+                        else if (turf == StationFile.TurfFloor) Sim.SetTurf(cell, StationFile.TurfSpace, false);
+                        break;
+                    }
                 case 1:
                     if (left) { if (BuildItem == null) Toast("Выберите предмет: F6 → Предметы → Buildmode."); else Sim.SpawnItem(BuildItem, w, true); }
                     else if (r.Item != null) Sim.Destroy(r.Item);
@@ -338,6 +363,10 @@ namespace Starforge
                     if (left) Sim.Teleport(Sim.Player, w);
                     else if (ppTarget != null) Sim.Teleport(ppTarget, w);
                     break;
+                case 6:
+                    if (left) { if (PaintArea < 0) Toast("Выберите зону: F6 → Карта → area."); else Sim.SetArea(cell, PaintArea); }
+                    else { PaintArea = Sim.Map.File.area[i]; Toast("Зона: " + Sim.Map.File.areas[PaintArea].name); }
+                    break;
             }
             return true;
         }
@@ -349,7 +378,7 @@ namespace Starforge
             theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Red);
             Block(r);
             for (int i = 0; i < BuildModeNames.Length; i++)
-                if (GUI.Button(new Rect(r.x + 8 + i * 106, r.y + 8, 102, 26), BuildModeNames[i], BuildMode == i ? theme.TabActive : theme.Tab)) BuildMode = i;
+                if (GUI.Button(new Rect(r.x + 8 + i * 92, r.y + 8, 88, 26), BuildModeNames[i], BuildMode == i ? theme.TabActive : theme.Tab)) BuildMode = i;
             if (GUI.Button(new Rect(r.xMax - 108, r.y + 8, 100, 26), "Выкл (F7)", theme.ButtonDanger)) { BuildMode = -1; return; }
             string extra = BuildMode == 1 ? "   Предмет: " + (BuildItem != null ? BuildItem.name : "не выбран") : BuildMode == 2 ? "   Радиус: " + buildRadius : "";
             GUI.Label(new Rect(r.x + 10, r.y + 42, r.width - 20, 22), UITheme.Colored("BUILDMODE · " + BuildModeHelp[BuildMode] + extra, UITheme.Amber), theme.Small);

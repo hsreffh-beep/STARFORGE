@@ -69,6 +69,10 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/bear",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/bear"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
@@ -81,12 +85,20 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/xeno"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/steak/fish",
@@ -200,6 +212,11 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/lizard",
    "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
    "count": 3
   },
@@ -10753,6 +10770,15 @@
     },
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/cookie",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
      "amount": 1.0
     }
    ]

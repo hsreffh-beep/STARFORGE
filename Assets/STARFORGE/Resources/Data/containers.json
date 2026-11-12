@@ -2949,6 +2949,11 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/chlorine",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/coniine",
 "base": "bottle",
 "family": "bottle"
@@ -3009,6 +3014,11 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/mutagen",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/nutrient/ez",
 "base": "bottle",
 "family": "bottle"
@@ -3035,6 +3045,11 @@
 },
 {
 "type": "/obj/item/reagent_containers/glass/bottle/potass_iodide",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/random_virus",
 "base": "bottle",
 "family": "bottle"
 },

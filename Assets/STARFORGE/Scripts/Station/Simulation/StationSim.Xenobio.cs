@@ -115,6 +115,7 @@ namespace Starforge
                 if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
+            TickTentacles(dt);
         }
 
         const float CreatureRadius = 0.28f;

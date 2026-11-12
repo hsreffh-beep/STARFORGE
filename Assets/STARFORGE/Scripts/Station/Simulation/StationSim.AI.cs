@@ -615,7 +615,14 @@ namespace Starforge
                         }
                     FireResetIfSafe(Map.File.area[Map.Index(t.Cell.x, t.Cell.y)]);   // the area safe again: the fire alarm reset
                     break;
-                case TaskKind.SealBreach: SealBreach(t.Cell); break;
+                case TaskKind.SealBreach:
+                    // one task stands for every breach within its reach (CreateTask merges those within 4 tiles): all sealed
+                    foreach (int bi in new List<int>(Breaches))
+                    {
+                        Int2 bc = Map.FromIndex(bi);
+                        if (Mathf.Abs(bc.x - t.Cell.x) + Mathf.Abs(bc.y - t.Cell.y) < 4) SealBreach(bc);
+                    }
+                    break;
                 case TaskKind.Anomaly: CompleteAnomalyTask(c, t); break;
                 case TaskKind.MaintainEngine: MaintainEngine(c, 60f); break;
                 case TaskKind.StartEngine: EngineStartup(c); break;
@@ -1157,8 +1164,21 @@ namespace Starforge
 
         float engineCheck = 90f;
 
+        float breachSweep = 30f;
+
         void TickEvents(float dt)
         {
+            // a breach nobody has a task for (its task done elsewhere, given up on): engineering hears of it again
+            breachSweep -= dt;
+            if (breachSweep <= 0f)
+            {
+                breachSweep = 30f;
+                foreach (int bi in new List<int>(Breaches))
+                {
+                    Int2 bc = Map.FromIndex(bi);
+                    if (OnStation(bc.x, bc.y)) { StationArea ba = Map.AreaAt(bc.x, bc.y); CreateTask(TaskKind.SealBreach, "engineering", bc, null, "пробоина в " + (ba != null ? ba.name : "корпусе"), 3); }
+                }
+            }
             // The engine stopped (or was never started): engineering gets the job again.
             engineCheck -= dt;
             if (engineCheck <= 0f)

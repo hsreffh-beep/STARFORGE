@@ -232,6 +232,7 @@ namespace Starforge
             }
             else poppedMachine = null;
             if (sim.PlayerDemand != null) DrawDemand(sim);
+            DrawAreaLabels(sim);
             if (showAdmin) DrawAdmin();
             if (ShowInteQ) DrawInteQ(sim);
             if (ShowVamp) DrawVamp(sim);

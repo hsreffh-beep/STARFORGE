@@ -150,6 +150,9 @@ def main():
                      "speed": round(min(speed, 4.0), 2), "vision": N(t, "aggro_vision_range", N(t, "vision_range", 9.0)),
                      "sprite": a["sprite"], "dirs": a["dirs"], "frames": frames, "fps": fps, "pixelW": a["w"], "pixelH": a["h"], "deadSprite": d["sprite"] if d else "",
                      "loot": loot or "", "space": rel.startswith("hostile/carp")})
+    # the goliath's tentacles (BM temp_visual/goliath_tentacle): spawn, wiggle, retract
+    for st, nm in (("Goliath_tentacle_spawn", "fauna_tentacle_spawn"), ("Goliath_tentacle_wiggle", "fauna_tentacle_wiggle"), ("Goliath_tentacle_retract", "fauna_tentacle_retract")):
+        anim(nm, "icons/mob/lavaland/lavaland_monsters.dmi", st)
     path = os.path.join(res, "Data", "sprites.json")
     man = json.load(open(path, encoding="utf-8"))
     names = {e["name"] for e in entries}

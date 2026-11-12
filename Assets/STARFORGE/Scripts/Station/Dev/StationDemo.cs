@@ -473,6 +473,22 @@ namespace Starforge
                     Application.Quit();
                     yield break;
                 }
+                if (Array.IndexOf(sa, "-sfareas") >= 0)
+                {
+                    // -sfareas: the areas over the map (StrongDMM Show Area), the admin panel's map and command tabs
+                    StationUI.ShowAreas = true;
+                    yield return Wait(1.2f);
+                    yield return Shot("areas_overlay");
+                    game.UI.ToggleAdmin();
+                    game.UI.OpenAdminTab(10);
+                    yield return Wait(0.8f);
+                    yield return Shot("admin_map");
+                    game.UI.OpenAdminTab(9);
+                    yield return Wait(0.8f);
+                    yield return Shot("admin_commands");
+                    Application.Quit();
+                    yield break;
+                }
                 if (Array.IndexOf(sa, "-sfshuttle") >= 0)
                 {
                     // -sfshuttle: the emergency shuttle flies in, docks, and leaves with the pods: pictures of each, then quit

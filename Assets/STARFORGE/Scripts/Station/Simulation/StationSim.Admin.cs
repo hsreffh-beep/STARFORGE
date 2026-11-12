@@ -273,6 +273,45 @@ namespace Starforge
             return wallSprite;
         }
 
+        /// <summary>Buildmode: deletes a machine outright (its contents go with it).</summary>
+        public void AdminDeleteMachine(Machine m)
+        {
+            if (m == null) return;
+            if (m.ObjIndex >= 0) Map.RemoveObject(m.ObjIndex);
+            Machines.Remove(m);
+            List<Machine> l;
+            if (byClass.TryGetValue(m.Cls, out l)) l.Remove(m);
+            int key = m.X + m.Y * Map.Width;
+            if (machineAt.ContainsKey(key) && machineAt[key] == m) machineAt.Remove(key);
+            machineByObject = null;
+            if (ObjectsChanged != null) ObjectsChanged(new Int2(m.X, m.Y));
+        }
+
+        /// <summary>Buildmode: deletes a map object (a table, a chair, a sign, a pipe, a decal).</summary>
+        public void AdminDeleteObject(int k)
+        {
+            if (k < 0 || k >= Map.File.objects.Length || Map.Removed[k]) return;
+            StationObject o = Map.File.objects[k];
+            Machine m = Machines.Find(x => x.ObjIndex == k);
+            if (m != null) { AdminDeleteMachine(m); return; }
+            Map.RemoveObject(k);
+            if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
+        }
+
+        /// <summary>Buildmode area brush: the tile joins an area (StrongDMM: paint /area over the map).</summary>
+        public void SetArea(Int2 cell, int area)
+        {
+            if (!Map.InBounds(cell.x, cell.y) || area < 0 || area >= Map.File.areas.Length) return;
+            Map.File.area[Map.Index(cell.x, cell.y)] = area;
+            AreaVersion++;
+            UpdateAreaPower();
+        }
+
+        /// <summary>Bumped whenever a tile changes area (the area overlay redraws).</summary>
+        public int AreaVersion;
+
+        public bool IsPlatingTile(Int2 cell) { return Map.InBounds(cell.x, cell.y) && System.Array.IndexOf(Map.File.plating, Map.Index(cell.x, cell.y)) >= 0; }
+
         /// <summary>Sets a tile to space, plating, floor or wall (buildmode, wall construction and destruction).</summary>
         public void SetTurf(Int2 cell, int kind, bool plating)
         {

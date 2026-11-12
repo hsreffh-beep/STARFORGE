@@ -58,6 +58,7 @@ namespace Starforge
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
+        public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
         public string Text;         // paper: what is written (null: the type's own text)
         public List<string> Stamps; // paper: the stamp marks on it
         public int Papers = -1;     // paper bins: sheets left (-1: a full bin of 30)

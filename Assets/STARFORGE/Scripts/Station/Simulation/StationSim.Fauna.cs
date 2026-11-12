@@ -16,6 +16,15 @@ namespace Starforge
         public bool space;
     }
 
+    /// <summary>A goliath tentacle (BM temp_visual/goliath_tentacle): it bursts from the ground (Goliath_tentacle_spawn,
+    /// 0.7 s), wiggles (0.3 s), grabs whoever stands on its tile, holds (1 s) and draws back (0.7 s).</summary>
+    public class Tentacle
+    {
+        public Vector2 Pos;
+        public int Stage;          // 0 spawn, 1 wiggle, 2 holding, 3 retract
+        public float Timer, Age;
+    }
+
     [Serializable] public class FaunaSpawn { public string where, type; public int count; }
     [Serializable] public class FaunaFile { public FaunaDef[] defs = new FaunaDef[0]; public FaunaSpawn[] spawns = new FaunaSpawn[0]; }
 
@@ -36,6 +45,10 @@ namespace Starforge
         /// <summary>Bots fighting an animal that went for them (sim side only: never synced).</summary>
         readonly Dictionary<CrewMember, Creature> faunaFoes = new Dictionary<CrewMember, Creature>();
         readonly Dictionary<Creature, CrewMember> faunaGrudge = new Dictionary<Creature, CrewMember>();
+        /// <summary>Goliath tentacles in the ground right now (drawn by CreatureView).</summary>
+        public readonly List<Tentacle> Tentacles = new List<Tentacle>();
+        readonly Dictionary<Creature, List<Int2>> faunaPath = new Dictionary<Creature, List<Int2>>();
+        readonly Dictionary<Creature, float> faunaRepath = new Dictionary<Creature, float>();
 
         public static FaunaFile FaunaData
         {
@@ -141,12 +154,6 @@ namespace Starforge
             c.SpecialTimer -= dt;
             c.WanderTimer -= dt;
             if (c.Hurt > 0f) c.Hurt -= dt;
-            // the goliath's tentacles burst out where it aimed
-            if (c.Telegraph > 0f)
-            {
-                c.Telegraph -= dt;
-                if (c.Telegraph <= 0f) TentaclesHit(c, d);
-            }
             CrewMember foe = PickFoe(c, d);
             if (foe != null)
             {
@@ -155,11 +162,15 @@ namespace Starforge
                 FaceCreature(c, to);
                 if (d.special == "tentacles" && c.SpecialTimer <= 0f && dist >= 2.5f && dist <= 7.5f && CanSee(c.Position, foe.Position, 8f))
                 {
-                    // BM goliath OpenFire: tentacles from the ground under the target (a beat to step away)
+                    // BM goliath OpenFire: a tentacle under the target and three on the tiles around it, rising from the
+                    // ground for a second before they grab (time to step off)
                     c.SpecialTimer = 10f;
-                    c.Telegraph = 0.7f;
                     c.TentacleAt = foe.Position;
-                    Effect("spark", foe.Position, foe.Position, new Color(0.9f, 0.4f, 0.2f), 0.6f);
+                    Int2 tc = Cell(foe.Position);
+                    SpawnTentacle(tc);
+                    List<Int2> around = new List<Int2> { new Int2(tc.x + 1, tc.y), new Int2(tc.x - 1, tc.y), new Int2(tc.x, tc.y + 1), new Int2(tc.x, tc.y - 1) };
+                    for (int k = 0; k < 3 && around.Count > 0; k++) { int pick = rng.Next(around.Count); SpawnTentacle(around[pick]); around.RemoveAt(pick); }
+                    Sfx("punch", foe.Position);
                 }
                 if (d.special == "beam" && c.SpecialTimer <= 0f && dist <= 7f && CanSee(c.Position, foe.Position, 8f))
                 {
@@ -179,7 +190,7 @@ namespace Starforge
                         FaunaHurt(c, d, foe, dmg, false);
                     }
                 }
-                else if (d.special != "beam" || dist > 4f) MoveCreature(c, foe.Position, d.speed, dt);
+                else if (d.special != "beam" || dist > 4f) ChaseCreature(c, foe.Position, d.speed, dt);
                 else c.Velocity = Vector2.zero;   // the watcher keeps its distance and shoots
                 return;
             }
@@ -225,10 +236,86 @@ namespace Starforge
             else c.Velocity = Vector2.zero;
         }
 
+        /// <summary>Turns it to face a way (S N E W, BM dirs order) - only on a clear lead of one axis, so sliding along a
+        /// wall or a diagonal chase does not flick its picture back and forth every tick.</summary>
         void FaceCreature(Creature c, Vector2 v)
         {
-            if (v.sqrMagnitude < 0.0001f) return;
-            c.Facing = Mathf.Abs(v.x) > Mathf.Abs(v.y) ? (v.x > 0f ? 2 : 3) : (v.y > 0f ? 1 : 0);   // S N E W (BM dirs order)
+            if (v.sqrMagnitude < 0.01f) return;
+            float ax = Mathf.Abs(v.x), ay = Mathf.Abs(v.y);
+            int f = ax > ay ? (v.x > 0f ? 2 : 3) : (v.y > 0f ? 1 : 0);
+            if (f == c.Facing) return;
+            bool sameAxis = (f >= 2) == (c.Facing >= 2);
+            if (!sameAxis && Mathf.Max(ax, ay) < Mathf.Min(ax, ay) * 1.4f) return;   // nearly diagonal: keep the old facing
+            c.Facing = f;
+        }
+
+        /// <summary>Goes after a target: straight when the way is clear, round the walls along a path otherwise
+        /// (animals do not open doors).</summary>
+        void ChaseCreature(Creature c, Vector2 target, float speed, float dt)
+        {
+            if (CanSee(c.Position, target, 40f)) { faunaPath.Remove(c); MoveCreature(c, target, speed, dt); FaceCreature(c, c.Velocity); return; }
+            List<Int2> path;
+            float next;
+            faunaRepath.TryGetValue(c, out next);
+            if (!faunaPath.TryGetValue(c, out path) || Elapsed >= next)
+            {
+                faunaRepath[c] = Elapsed + 1.5f;
+                path = new List<Int2>();
+                if (!Paths.Find(Cell(c.Position), Cell(target), null, path) || path.Count == 0) { faunaPath.Remove(c); c.Velocity = Vector2.zero; return; }
+                faunaPath[c] = path;
+            }
+            while (path.Count > 0 && (new Vector2(path[0].x + 0.5f, path[0].y + 0.5f) - c.Position).magnitude < 0.25f) path.RemoveAt(0);
+            if (path.Count == 0) { faunaPath.Remove(c); return; }
+            MoveCreature(c, new Vector2(path[0].x + 0.5f, path[0].y + 0.5f), speed, dt);
+            FaceCreature(c, c.Velocity);
+        }
+
+        void SpawnTentacle(Int2 cell)
+        {
+            if (!Map.InBounds(cell.x, cell.y) || Map.IsSolid(cell.x, cell.y) || Map.Hazard(cell.x, cell.y)) return;
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if (Tentacles.Exists(t => (t.Pos - at).sqrMagnitude < 0.01f)) return;
+            Tentacles.Add(new Tentacle { Pos = at, Stage = 0, Timer = 0.7f });
+        }
+
+        /// <summary>BM tentacle: spawn 7 ds, wiggle 3 ds, trip (whoever is on the tile: stunned 7.5 s, 15-20 brute), held
+        /// 10 ds, retract 7 ds. A tile left before the trip is safe.</summary>
+        void TickTentacles(float dt)
+        {
+            for (int k = Tentacles.Count - 1; k >= 0; k--)
+            {
+                Tentacle t = Tentacles[k];
+                t.Age += dt;
+                t.Timer -= dt;
+                if (t.Timer > 0f) continue;
+                switch (t.Stage)
+                {
+                    case 0: t.Stage = 1; t.Timer = 0.3f; break;
+                    case 1:
+                        bool latched = false;
+                        foreach (CrewMember p in Crew)
+                        {
+                            if (p.Dead || p.InTransit || Cell(p.Position) != Cell(t.Pos)) continue;
+                            latched = true;
+                            p.Stun = Mathf.Max(p.Stun, 7.5f);   // grab_stun: shorter than the goliath's 10 s cooldown
+                            p.Brute += 15f + (float)rng.NextDouble() * 5f;
+                            if (!p.IsSilicon) { HitBody(null, p, "l_leg", 8f, null, Vector2.zero); Pain(p, 15f); }
+                            p.HitAnim = 0.3f;
+                            Notice("Щупальце голиафа хватает " + p.FirstName + "!", p);
+                            if (!p.IsPlayer)
+                            {
+                                Creature g = Creatures.Find(x => x.Kind == "fauna" && !x.Dead && (x.TentacleAt - t.Pos).magnitude < 2f);
+                                if (g != null) faunaFoes[p] = g;
+                            }
+                        }
+                        Sfx(latched ? "punch" : "tap", t.Pos);
+                        t.Stage = latched ? 2 : 3;
+                        t.Timer = latched ? 1f : 0.7f;
+                        break;
+                    case 2: t.Stage = 3; t.Timer = 0.7f; break;
+                    default: Tentacles.RemoveAt(k); break;
+                }
+            }
         }
 
         CrewMember NearestPerson(Creature c, float range)
@@ -266,19 +353,6 @@ namespace Starforge
                 bd = dist;
             }
             return best;
-        }
-
-        void TentaclesHit(Creature c, FaunaDef d)
-        {
-            Effect("spark", c.TentacleAt, c.TentacleAt, new Color(0.55f, 0.35f, 0.25f), 0.5f);
-            Sfx("punch", c.TentacleAt);
-            foreach (CrewMember p in Crew)
-            {
-                if (p.Dead || p.InTransit || (p.Position - c.TentacleAt).magnitude > 0.9f) continue;
-                FaunaHurt(c, d, p, 10f + (float)rng.NextDouble() * 5f, false);
-                p.Stun = Mathf.Max(p.Stun, 1.5f);   // BM: the grab pins you, shorter than the cooldown (a window to get up)
-                Notice("Щупальца голиафа обвивают " + p.FirstName + "!", p);
-            }
         }
 
         /// <summary>A bite, a blow or a beam on a person: brute (or burn) through armour, onto a limb, with pain.</summary>

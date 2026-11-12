@@ -1,0 +1,230 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// BM rapid construction (code/game/objects/items/RCD.dm, RPD.dm).
+    ///
+    /// RCD: matter units (max_matter 160; a metal or glass sheet gives 4, plasteel 12, a compressed matter cartridge 80,
+    /// a large one 320). Modes cycle in the hand (attack_self). Floors and walls (RCD_FLOORWALL): space with a lattice →
+    /// plating for 1 matter, bare space for 3, instantly; a floor or plating → a wall, 16 matter, 2 s. Deconstruct
+    /// (RCD_DECONSTRUCT): a wall → plating, 25 matter, 4 s; a floor → space, 33 matter, 5 s; reinforced walls need a
+    /// canRturf RCD. Each costs and takes what the turf's rcd_vals says.
+    ///
+    /// RPD: lays atmospheric pipes on the chosen piping layer (1-5) in the chosen colour; the pipe joins every pipe of its
+    /// layer next to it and those pipes turn toward it (a straight pipe becomes a manifold, a manifold a 4-way), so a run
+    /// laid tile by tile is one connected net at once. Erase mode takes a pipe back (its gas escapes to the room).
+    /// </summary>
+    public partial class StationSim
+    {
+        public const int RcdMaxMatter = 160;
+        /// <summary>Walls put up during the shift (RCD, girders): plain walls, never reinforced.</summary>
+        readonly HashSet<int> builtWalls = new HashSet<int>();
+        public static readonly string[] RcdModes = { "Пол и стены", "Разбор" };
+        public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб" };
+        public static readonly string[] RpdColors = { "", "supply", "scrubbers" };
+        public static readonly string[] RpdColorNames = { "серая (общая)", "синяя (подача)", "красная (отходы)" };
+
+        public static bool IsRcd(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/construction/rcd"); }
+        public static bool IsRpd(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/pipe_dispenser"); }
+
+        /// <summary>The RCD's matter: a "loaded" RCD comes full, a plain one empty (BM /rcd/loaded matter = max_matter).</summary>
+        public int Matter(ItemEntity e)
+        {
+            if (e.Matter < 0) e.Matter = e.Def.type.Contains("/loaded") || e.Def.type.Contains("/combat") || e.Def.type.Contains("/eldritch") ? RcdMaxMatter : 0;
+            return e.Matter;
+        }
+
+        /// <summary>attack_self: the RCD loads from the other hand (sheets, matter cartridges) or cycles its mode; the RPD
+        /// cycles mode, then layer and colour.</summary>
+        public string RapidInHand(CrewMember c, ItemEntity e)
+        {
+            if (IsRcd(e.Def))
+            {
+                ItemEntity o = c.OtherHand;
+                if (o != null)
+                {
+                    string t = o.Def.type;
+                    int per = t.StartsWith("/obj/item/rcd_ammo/large") ? 320 : t.StartsWith("/obj/item/rcd_ammo") ? 80
+                            : t.StartsWith("/obj/item/stack/sheet/plasteel") ? 12 : t.StartsWith("/obj/item/stack/sheet/metal") || t.StartsWith("/obj/item/stack/sheet/glass") ? 4 : 0;
+                    if (per > 0)
+                    {
+                        int room = RcdMaxMatter - Matter(e);
+                        if (room <= 0) return "RCD полон: " + e.Matter + "/" + RcdMaxMatter + ".";
+                        int units = o.Def.type.StartsWith("/obj/item/rcd_ammo") ? 1 : Mathf.Min(o.Amount, Mathf.CeilToInt(room / (float)per));
+                        e.Matter = Mathf.Min(RcdMaxMatter, e.Matter + units * per);
+                        if (o.Def.type.StartsWith("/obj/item/rcd_ammo") || units >= o.Amount) Destroy(o); else o.Amount -= units;
+                        Sfx("button", c.Position);
+                        return "RCD заряжен: " + e.Matter + "/" + RcdMaxMatter + " единиц материи.";
+                    }
+                }
+                e.Mode = (e.Mode + 1) % RcdModes.Length;
+                Sfx("button", c.Position);
+                return "RCD: " + RcdModes[e.Mode] + ". Материя " + Matter(e) + "/" + RcdMaxMatter + ".";
+            }
+            if (IsRpd(e.Def))
+            {
+                // mode, then layer 1..5 and colour: one press steps through all combinations
+                int layer = e.SigCode >= 1 && e.SigCode <= 5 ? e.SigCode : 3;
+                int color = Mathf.Clamp(e.Uses % 3, 0, 2);
+                if (e.Mode == 1) { e.Mode = 0; layer = 1; color = 0; }
+                else if (++layer > 5) { layer = 1; if (++color > 2) { color = 0; e.Mode = 1; } }
+                e.SigCode = layer;
+                e.Uses = color;
+                Sfx("button", c.Position);
+                return e.Mode == 1 ? "RPD: удаление труб." : "RPD: укладка, слой " + layer + ", труба " + RpdColorNames[color] + ".";
+            }
+            return null;
+        }
+
+        /// <summary>What an RCD or RPD would do on a tile (progress label and time), as BuildLabel does for tiles and rods.</summary>
+        public string RapidLabel(CrewMember c, Int2 cell, ItemEntity h, out float seconds)
+        {
+            seconds = 0f;
+            if (h == null || !Map.InBounds(cell.x, cell.y)) return null;
+            int i = Map.Index(cell.x, cell.y);
+            int turf = Map.File.turfKind[i];
+            if (IsRcd(h.Def))
+            {
+                int cost;
+                string what = RcdStep(h, cell, out seconds, out cost);
+                return what;
+            }
+            if (IsRpd(h.Def))
+            {
+                if (turf == StationFile.TurfWall) return null;
+                if (h.Mode == 1) { seconds = 0.6f; return PipesAt(cell) != null && PipesAt(cell).Count > 0 ? "Снимаете трубу" : null; }
+                seconds = 0.4f;   // BM RPD: atmos pipes in 4 ds
+                return "Укладываете трубу";
+            }
+            return null;
+        }
+
+        string RcdStep(ItemEntity h, Int2 cell, out float seconds, out int cost)
+        {
+            seconds = 0f;
+            cost = 0;
+            int i = Map.Index(cell.x, cell.y);
+            int turf = Map.File.turfKind[i];
+            if (h.Mode == 0)
+            {
+                if (turf == StationFile.TurfSpace) { cost = HasLattice(i) ? 1 : 3; return "Покрытие из RCD"; }
+                if (turf == StationFile.TurfFloor) { cost = 16; seconds = 2f; return "Возводите стену RCD"; }
+                return null;
+            }
+            if (turf == StationFile.TurfWall)
+            {
+                if (IsMineralRock(cell) || IsCaveEdge(i) || (WallMax(i) > 300f && !builtWalls.Contains(i) && !h.Def.type.Contains("/combat"))) return null;   // r-walls: canRturf only
+                cost = 25; seconds = 4f; return "Разбираете стену RCD";
+            }
+            if (turf == StationFile.TurfFloor) { cost = 33; seconds = 5f; return "Разбираете пол RCD"; }
+            return null;
+        }
+
+        /// <summary>The RCD or RPD acting on a tile once the progress bar is through.</summary>
+        public string RapidDo(CrewMember c, Int2 cell, ItemEntity h)
+        {
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > (IsRcd(h.Def) ? 7.5f : 1.9f)) return "Слишком далеко.";
+            int i = Map.Index(cell.x, cell.y);
+            if (IsRcd(h.Def))
+            {
+                float s;
+                int cost;
+                if (RcdStep(h, cell, out s, out cost) == null) return "RCD здесь не сработает.";
+                if (Matter(h) < cost) return "Не хватает материи: нужно " + cost + ", в RCD " + h.Matter + ".";
+                if (Crew.Exists(o => o.Cell == cell && !o.Dead) && h.Mode == 0 && Map.File.turfKind[i] == StationFile.TurfFloor) return "На клетке кто-то стоит.";
+                h.Matter -= cost;
+                int turf = Map.File.turfKind[i];
+                Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
+                Effect("spark", new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Color(0.5f, 0.9f, 1f), 0.4f);
+                if (h.Mode == 0)
+                {
+                    if (turf == StationFile.TurfSpace) SetTurf(cell, StationFile.TurfFloor, true);   // PlaceOnTop plating
+                    else { SetTurf(cell, StationFile.TurfWall, true); builtWalls.Add(i); }          // PlaceOnTop /turf/closed/wall (a plain wall)
+                }
+                else if (turf == StationFile.TurfWall) SetTurf(cell, StationFile.TurfFloor, true);   // ScrapeAway: to plating
+                else SetTurf(cell, StationFile.TurfSpace, false);                                    // the floor goes to space
+                return "RCD: готово (материи " + h.Matter + "/" + RcdMaxMatter + ").";
+            }
+            if (IsRpd(h.Def))
+            {
+                if (h.Mode == 1)
+                {
+                    List<PipeSeg> here = PipesAt(cell);
+                    if (here == null || here.Count == 0) return "Здесь нет трубы.";
+                    PipeSeg top = here[here.Count - 1];
+                    RemovePipe(top, true);
+                    return "Труба снята.";
+                }
+                int layer = h.SigCode >= 1 && h.SigCode <= 5 ? h.SigCode : 3;
+                return LayPipe(c, cell, layer, RpdColors[Mathf.Clamp(h.Uses % 3, 0, 2)]);
+            }
+            return null;
+        }
+
+        /// <summary>A new pipe on a tile: it connects toward every pipe of its layer next to it (and the devices whose port
+        /// faces it), and they turn toward it; a lone pipe runs along the way its layer goes or the layer's straight line.</summary>
+        public string LayPipe(CrewMember c, Int2 cell, int layer, string color)
+        {
+            if (!Map.InBounds(cell.x, cell.y) || Map.File.turfKind[Map.Index(cell.x, cell.y)] == StationFile.TurfWall) return "Сюда трубу не положить.";
+            List<PipeSeg> at = PipesAt(cell);
+            if (at != null && at.Exists(p => p.Layer == layer || p.Kind == "layer")) return "На этом слое здесь уже есть труба.";
+            int dirs = 0;
+            List<PipeSeg> turn = new List<PipeSeg>();
+            foreach (int d in Card)
+            {
+                Int2 v = DirVec(d);
+                Int2 n = new Int2(cell.x + v.x, cell.y + v.y);
+                List<PipeSeg> next = PipesAt(n);
+                if (next != null)
+                    foreach (PipeSeg q in next)
+                        if ((q.Layer == layer || q.Kind == "layer") && q.Kind != "he")
+                        {
+                            dirs |= d;
+                            if ((q.Dirs & Reverse(d)) == 0 && q.Kind != "layer") turn.Add(q);
+                        }
+                // an atmos device on the next tile with a port pointing here (a vent, a pump, a connector)
+                Machine m;
+                if (machineAt.TryGetValue(Map.Index(n.x, n.y), out m) && IsAtmosDevice(m.Cls))
+                    foreach (int pd in PortDirs(m)) if (pd != 0 && pd == Reverse(d) && (m.Info.layer == 0 || m.Info.layer == layer || (m.Info.layer <= 0 && layer == 3))) dirs |= d;
+            }
+            int count = 0;
+            foreach (int d in Card) if ((dirs & d) != 0) count++;
+            if (count == 1) dirs |= Reverse(dirs);    // a pipe joining one neighbour runs straight on
+            if (count == 0)
+            {
+                Vector2 f = c != null ? FacingVec(c.Facing) : Vector2.up;
+                dirs = Mathf.Abs(f.x) > 0.5f ? 4 | 8 : 1 | 2;
+            }
+            foreach (PipeSeg q in turn)
+            {
+                Int2 v = new Int2(cell.x - q.X, cell.y - q.Y);
+                foreach (int d in Card) if (DirVec(d).x == v.x && DirVec(d).y == v.y) q.Dirs |= d;
+            }
+            PipeSeg np = new PipeSeg { X = cell.x, Y = cell.y, Dirs = dirs, Layer = layer, Kind = "pipe", Color = color, Visible = UnderfloorExposed(cell) };
+            AddPipe(np);
+            Sfx("ratchet", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
+            return "Труба уложена (слой " + layer + (turn.Count > 0 ? ", соединена с " + turn.Count + " соседн." : "") + ").";
+        }
+
+        /// <summary>A pipe taken off the map (RPD erase, buildmode): its share of the gas goes to the room; the neighbours that
+        /// pointed at it close that node.</summary>
+        public void RemovePipe(PipeSeg p, bool release)
+        {
+            int i = Map.Index(p.X, p.Y);
+            GasMix net = PipeNet(p.Net);
+            if (release && net != null)
+            {
+                int count = Pipes.FindAll(x => x.Net == p.Net).Count;
+                PutToTile(i, net.Take(net.Moles / Mathf.Max(1, count)));
+            }
+            Pipes.Remove(p);
+            List<PipeSeg> l;
+            if (pipesAt.TryGetValue(i, out l)) l.Remove(p);
+            pipesDirty = true;
+            PipeVersion++;
+            Sfx("ratchet", new Vector2(p.X + 0.5f, p.Y + 0.5f));
+        }
+    }
+}

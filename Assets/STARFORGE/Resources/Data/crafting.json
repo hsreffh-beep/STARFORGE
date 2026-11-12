@@ -228,6 +228,33 @@
    "time": 0.5
   },
   {
+   "id": "gripperoffbrand",
+   "name": "Improvised Gripper Gloves",
+   "result": "/obj/item/clothing/gloves/tackler/offbrand",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/gloves/fingerless",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
    "id": "hookah",
    "name": "Hookah",
    "result": "/obj/item/hookah",
@@ -395,6 +422,56 @@
    "time": 1.5
   },
   {
+   "id": "medolier",
+   "name": "Medolier",
+   "result": "/obj/item/storage/belt/medolier",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/plastic",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "mixedbouquet",
+   "name": "Mixed bouquet",
+   "result": "/obj/item/bouquet",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/grown/sunflower",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
    "id": "mod_core",
    "name": "MOD core",
    "result": "/obj/item/mod/construction/core",
@@ -490,6 +567,40 @@
    "reagents": [],
    "tools": [],
    "time": 0.1
+  },
+  {
+   "id": "poppybouquet",
+   "name": "Poppy bouquet",
+   "result": "/obj/item/bouquet/poppy",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy",
+     "amount": 6
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "rosebouquet",
+   "name": "Rose bouquet",
+   "result": "/obj/item/bouquet/rose",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/grown/rose",
+     "amount": 6
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
   },
   {
    "id": "smartdart",
@@ -599,6 +710,48 @@
    ],
    "tools": [],
    "time": 1.5
+  },
+  {
+   "id": "stunprod",
+   "name": "Stunprod",
+   "result": "/obj/item/melee/baton/cattleprod",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/restraints/handcuffs/cable",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/igniter",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "sunbouquet",
+   "name": "Sunflower bouquet",
+   "result": "/obj/item/bouquet/sunflower",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/grown/sunflower",
+     "amount": 6
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
   },
   {
    "id": "toolbox",

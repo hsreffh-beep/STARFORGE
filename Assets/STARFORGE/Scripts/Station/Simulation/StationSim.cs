@@ -93,6 +93,7 @@ namespace Starforge
             InitShuttles();
             InitSectors();
             InitFauna();
+            HookChemistry();
         }
 
         public System.Random Rng { get { return rng; } }

@@ -800,9 +800,11 @@ public static class StarforgeStationTools
             sf.Teleport(bot, at);
             sf.Rejuvenate(bot);
             float hp0 = g.Health;
-            for (int t = 0; t < 120; t++)
+            int tentaclesSeen = 0;
+            for (int t = 0; t < 240; t++)
             {
                 sf.Tick(0.1f);
+                tentaclesSeen = Mathf.Max(tentaclesSeen, sf.Tentacles.Count);
                 if (bot.Stun > 0f) pinned = true;
                 if (bot.Brute > 0f) hunts = true;
                 if (g.Health < hp0) hitBack = true;
@@ -813,6 +815,120 @@ public static class StarforgeStationTools
             loot = g.Dead && sf.Items.Count > items0;
         }
         Check(hunts && pinned && hitBack && loot, "a goliath goes for a bot it sees (" + hunts + "), pins it with tentacles (" + pinned + "), the bot hits back (" + hitBack + "); dead, it drops its loot (" + loot + ")");
+        // BM goliath_tentacle: four rise out of the ground (target + 3 around), and whoever steps off in time is not caught
+        CrewMember dodger = sf.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != bot);
+        bool dodged = false, caught = false;
+        if (dodger != null)
+        {
+            sf.Rejuvenate(dodger);
+            Int2 dc = dodger.Cell;
+            sf.Tentacles.Clear();
+            sf.Tentacles.Add(new Tentacle { Pos = new Vector2(dc.x + 0.5f, dc.y + 0.5f), Stage = 0, Timer = 0.7f });
+            sf.Tick(0.4f);
+            sf.Teleport(dodger, new Vector2(dc.x + 2.5f, dc.y + 0.5f));   // steps away while it rises
+            for (int t = 0; t < 10; t++) sf.Tick(0.1f);
+            dodged = dodger.Stun <= 0f;
+            sf.Teleport(dodger, new Vector2(dc.x + 0.5f, dc.y + 0.5f));
+            sf.Tentacles.Add(new Tentacle { Pos = new Vector2(dc.x + 0.5f, dc.y + 0.5f), Stage = 0, Timer = 0.7f });
+            for (int t = 0; t < 12; t++) sf.Tick(0.1f);
+            caught = dodger.Stun > 6f;
+        }
+        Check(dodged && caught, "a goliath tentacle rises for a second: stepping off in time is safe (" + dodged + "), staying gets you grabbed for 7.5 s (" + caught + ")");
+        // off the station (Lavaland, the xenoarch outpost, CentCom) the areas run on endless power
+        StationFile af = sf.Map.File;
+        int offPowered = 0, offTotal = 0, stationApc = 0;
+        for (int a = 0; a < af.areas.Length; a++)
+        {
+            bool on = false;
+            for (int i = 0; i < af.area.Length && !on; i++) if (af.area[i] == a && sf.OnStation(i % af.width, i / af.width)) on = true;
+            if (on) { if (af.areas[a].power == 0) stationApc++; continue; }
+            if (af.areas[a].power == 2) continue;
+            offTotal++;
+            if (af.areas[a].power == 1 && sf.LightPowered(a)) offPowered++;
+        }
+        // BM RCD: space -> plating (3 matter) -> wall (16), deconstruct the wall -> plating (25); RPD: pipes laid in a row join one
+        // net, a pipe laid beside the middle one turns it into a manifold
+        ItemEntity rcd = sf.SpawnItem(sf.Content.Item("/obj/item/construction/rcd/loaded"), p.Position, true);
+        bool rcdOk = false;
+        string rcdNote = "-";
+        Int2 sc = new Int2(-1, -1);
+        for (int i = 0; i < af.turfKind.Length && sc.x < 0; i++)
+        {
+            int x = i % af.width, y = i / af.width;
+            if (!sf.OnStation(x, y) || af.turfKind[i] != StationFile.TurfSpace || sf.HasLattice(i) || x < 3 || y < 3) continue;
+            if (af.turfKind[i - 1] == StationFile.TurfFloor && !sf.Map.IsSolid(x - 1, y)) sc = new Int2(x, y);
+        }
+        if (rcd != null && sc.x >= 0)
+        {
+            sf.Teleport(p, new Vector2(sc.x - 0.5f, sc.y + 0.5f));
+            int m0 = sf.Matter(rcd);
+            string a1 = sf.RapidDo(p, sc, rcd);
+            bool plated = af.turfKind[sf.Map.Index(sc.x, sc.y)] == StationFile.TurfFloor && sf.IsPlatingTile(sc);
+            string a2 = sf.RapidDo(p, sc, rcd);
+            bool walled = af.turfKind[sf.Map.Index(sc.x, sc.y)] == StationFile.TurfWall;
+            sf.RapidInHand(p, rcd);   // mode: deconstruct
+            string a3 = sf.RapidDo(p, sc, rcd);
+            bool down = af.turfKind[sf.Map.Index(sc.x, sc.y)] == StationFile.TurfFloor && sf.IsPlatingTile(sc);
+            rcdOk = m0 == StationSim.RcdMaxMatter && plated && walled && down && sf.Matter(rcd) == m0 - 3 - 16 - 25;
+            rcdNote = a1 + " / " + a2 + " / " + a3 + " (" + sf.Matter(rcd) + ")";
+        }
+        Check(rcdOk, "RCD (BM rcd_vals): space -> plating -> wall -> deconstructed back to plating, matter " + rcdNote);
+        bool rpdOk = false;
+        string rpdNote = "-";
+        Int2 fl = new Int2(-1, -1);
+        for (int i = 0; i < af.turfKind.Length && fl.x < 0; i++)
+        {
+            int x = i % af.width, y = i / af.width;
+            if (!sf.OnStation(x, y) || x < 4 || y < 4) continue;
+            bool free = true;
+            for (int dx = -1; dx <= 3 && free; dx++)
+                for (int dy = -1; dy <= 1 && free; dy++)
+                {
+                    int j = (x + dx) + (y + dy) * af.width;
+                    if (af.turfKind[j] != StationFile.TurfFloor || sf.Map.IsSolid(x + dx, y + dy) || (sf.PipesAt(new Int2(x + dx, y + dy)) != null && sf.PipesAt(new Int2(x + dx, y + dy)).Count > 0)) free = false;
+                }
+            if (free) fl = new Int2(x, y);
+        }
+        if (fl.x >= 0)
+        {
+            sf.LayPipe(p, fl, 3, "supply");
+            sf.LayPipe(p, new Int2(fl.x + 1, fl.y), 3, "supply");
+            sf.LayPipe(p, new Int2(fl.x + 2, fl.y), 3, "supply");
+            sf.Tick(0.1f);
+            PipeSeg a = sf.PipesAt(fl)[0], mid = sf.PipesAt(new Int2(fl.x + 1, fl.y))[0], b = sf.PipesAt(new Int2(fl.x + 2, fl.y))[0];
+            bool row = a.Net == mid.Net && mid.Net == b.Net && mid.Dirs == (4 | 8);
+            sf.LayPipe(p, new Int2(fl.x + 1, fl.y + 1), 3, "supply");
+            sf.Tick(0.1f);
+            PipeSeg up = sf.PipesAt(new Int2(fl.x + 1, fl.y + 1))[0];
+            bool tee = mid.Dirs == (4 | 8 | 1) && up.Net == mid.Net;
+            string other = sf.LayPipe(p, new Int2(fl.x + 1, fl.y), 3, "supply");
+            rpdOk = row && tee && other.Contains("уже");
+            rpdNote = "row " + row + ", tee " + tee + " (dirs " + mid.Dirs + ")";
+        }
+        Check(rpdOk, "RPD: pipes laid tile by tile connect into one net, a pipe beside one turns it into a manifold (" + rpdNote + ")");
+        // BM pyrotechnics: potassium + water explodes (dyn_explosion of 50 / 10), flash powder with a stabilizing agent waits
+        // for heat, without one it flashes at once
+        ItemEntity beaker = sf.SpawnItem(sf.Content.Item("/obj/item/reagent_containers/glass/beaker/large"), p.Position + new Vector2(3f, 0f), true);
+        bool boom = false, stable = false, flashed = false;
+        if (beaker != null && beaker.Chem != null)
+        {
+            int fx0 = sf.ChemEffects;
+            beaker.Chem.Add("/datum/reagent/potassium", 30f, 300f);
+            beaker.Chem.Add("/datum/reagent/water", 30f, 300f);
+            boom = sf.ChemEffects > fx0 && beaker.Chem.Total < 1f;
+            ItemEntity b2 = sf.SpawnItem(sf.Content.Item("/obj/item/reagent_containers/glass/beaker/large"), p.Position + new Vector2(-3f, 0f), true);
+            int fx1 = sf.ChemEffects;
+            b2.Chem.Add("/datum/reagent/stabilizing_agent", 10f, 300f);
+            b2.Chem.Add("/datum/reagent/aluminium", 10f, 300f);
+            b2.Chem.Add("/datum/reagent/potassium", 10f, 300f);
+            b2.Chem.Add("/datum/reagent/sulfur", 10f, 300f);
+            stable = sf.ChemEffects == fx1 && b2.Chem.Amount("/datum/reagent/flash_powder") > 1f;
+            b2.Chem.Temperature = 400f;
+            b2.Chem.HandleReactions();
+            flashed = sf.ChemEffects > fx1;
+        }
+        Check(boom && stable && flashed, "BM pyrotechnics: potassium + water explodes (" + boom + "); stabilized flash powder waits (" + stable + ") and flashes when heated (" + flashed + ")");
+        Check(offTotal > 5 && offPowered == offTotal && stationApc > 20, "areas off the station run on endless power (" + offPowered + "/" + offTotal + "), the station's on their APCs (" + stationApc + ")");
         // a pet runs from whoever hurt it
         bool runs = false;
         if (ian != null)

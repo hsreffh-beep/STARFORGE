@@ -161,5 +161,113 @@ namespace Starforge
                 case "drowsy": if (v > 0f) c.StaminaLoss = Mathf.Min(120f, c.StaminaLoss + v * 0.5f); break;
             }
         }
+    
+        bool chemHooked;
+
+        /// <summary>BM on_reaction for the effect reactions (recipes/pyrotechnics.dm): an explosion of dyn_explosion size
+        /// (modifier + units / strengthdiv; range = sqrt(2 * power)), a flash (flash_powder: stun and blind around), smoke
+        /// (smoke_powder: a cloud carrying the mix), a bang (sonic_powder), fire (phlogiston, napalm), cold, an EMP, a push
+        /// (sorium) or a pull (liquid dark matter), foam.</summary>
+        void HookChemistry()
+        {
+            if (chemHooked) return;
+            chemHooked = true;
+            ReagentHolder.ReactionEffect = (h, r, mult) =>
+            {
+                Vector2 at;
+                if (!HolderPosition(h, out at)) return;
+                ChemEffect(r, mult, at);
+            };
+        }
+
+        /// <summary>How many chemical effects went off (tests).</summary>
+        public int ChemEffects;
+
+        public void ChemEffect(ReactionDef r, float mult, Vector2 at)
+        {
+            Int2 cell = Cell(at);
+            ChemEffects++;
+            switch (r.effect)
+            {
+                case "explosion":
+                    {
+                        float power = r.modifier + Mathf.Round(mult / Mathf.Max(0.1f, r.strengthdiv));
+                        if (power <= 0f) return;
+                        int range = Mathf.Max(1, Mathf.RoundToInt(Mathf.Sqrt(2f * power)));
+                        Notice("Раствор взрывается!");
+                        Explosion(at, Mathf.Min(range, 12), Mathf.Clamp01(0.3f + range * 0.08f), false, null);
+                        break;
+                    }
+                case "flash":
+                    Flashbang(at, Mathf.Clamp(Mathf.RoundToInt(mult / 10f) + 1, 1, 7), null);
+                    break;
+                case "bang":
+                    Flashbang(at, Mathf.Clamp(Mathf.RoundToInt(mult / 12f) + 1, 1, 6), null);
+                    break;
+                case "smoke":
+                    MakeSmoke(at, Mathf.Clamp(1.5f + mult / 15f, 1.5f, 6f), 12f, new Color(0.75f, 0.75f, 0.8f, 0.8f));
+                    break;
+                case "fire":
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            if (!Map.InBounds(cell.x + dx, cell.y + dy)) continue;
+                            int i = Map.Index(cell.x + dx, cell.y + dy);
+                            Atmos.AddGas(i, 5f + mult * 0.2f, 0f, 0f, 2f + mult * 0.1f, 600f);
+                            Atmos.Ignite(i, 900f);
+                        }
+                    Sfx("bamf", at);
+                    break;
+                case "cold":
+                    if (Map.InBounds(cell.x, cell.y)) Atmos.Temp[Map.Index(cell.x, cell.y)] = Mathf.Max(20f, Atmos.Temp[Map.Index(cell.x, cell.y)] - mult * 8f);
+                    break;
+                case "emp":
+                    Emp(at, Mathf.Clamp(mult / 12f + 1f, 1f, 6f));
+                    break;
+                case "push":
+                case "pull":
+                    {
+                        float reach = Mathf.Clamp(mult / 10f + 2f, 2f, 6f);
+                        foreach (CrewMember c in Crew)
+                        {
+                            Vector2 d = c.Position - at;
+                            if (c.Dead || d.magnitude > reach || (r.effect == "push" && d.magnitude < 0.05f)) continue;
+                            Vector2 dir = r.effect == "push" ? d.normalized : -d.normalized;
+                            for (float k = 0f; k < 2.5f; k += 0.25f) if (!DragTo(c, c.Position + dir * 0.25f)) break;
+                            c.Knockdown = Mathf.Max(c.Knockdown, 1.5f);
+                        }
+                        Sfx("bamf", at);
+                        break;
+                    }
+                case "foam":
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++)
+                            if (Map.InBounds(cell.x + dx, cell.y + dy) && !Map.IsSolid(cell.x + dx, cell.y + dy))
+                            {
+                                AddMess(new Int2(cell.x + dx, cell.y + dy), "fx_foam");
+                                int fi = Map.Index(cell.x + dx, cell.y + dy);
+                                if (Atmos.Fire[fi] > 0f) Atmos.Fire[fi] = 0f;   // firefighting foam puts fires out
+                            }
+                    break;
+            }
+        }
+
+        /// <summary>Where a reagent holder is: an item on the floor, in someone's hands or bag, in a machine; a person's blood.</summary>
+        bool HolderPosition(ReagentHolder h, out Vector2 at)
+        {
+            at = Vector2.zero;
+            foreach (ItemEntity e in Items) if (e.Chem == h) { at = e.Pos; return true; }
+            foreach (CrewMember c in Crew)
+            {
+                if (c.Chem == h) { at = c.Position; return true; }
+                foreach (ItemEntity e in c.AllItems()) if (e.Chem == h) { at = c.Position; return true; }
+            }
+            foreach (Machine m in Machines)
+            {
+                if (m.Contents == null) continue;
+                foreach (ItemEntity e in m.Contents) if (e.Chem == h) { at = m.Center; return true; }
+            }
+            return false;
+        }
     }
 }

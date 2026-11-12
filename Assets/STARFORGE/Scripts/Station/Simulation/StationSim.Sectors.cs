@@ -56,9 +56,22 @@ namespace Starforge
 
         // ------------------------------------------------------------ the shift's roll
 
+        /// <summary>Areas with no tile on the station (CentCom, Thunderdome, Lavaland, the mining station, the xenoarch outpost,
+        /// ruins, shuttles away) run on endless power: no APC, no grid (BM: requires_power = FALSE). Space stays dark.</summary>
+        void PowerOffStation()
+        {
+            StationFile f = Map.File;
+            bool[] onStation = new bool[f.areas.Length];
+            for (int i = 0; i < f.area.Length; i++)
+                if (OnStation(i % f.width, i / f.width)) onStation[f.area[i]] = true;
+            for (int a = 0; a < f.areas.Length; a++)
+                if (!onStation[a] && f.areas[a].power == 0) f.areas[a].power = 1;
+        }
+
         void InitSectors()
         {
             StationFile f = Map.File;
+            PowerOffStation();
             // its own random: the sectors do not shift the rest of the shift's dice
             System.Random sr = new System.Random(Seed * 7919 + 17);
             foreach (StationSector s in f.sectors ?? new StationSector[0])

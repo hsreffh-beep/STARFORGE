@@ -25,6 +25,10 @@ namespace Starforge
         public ReagentAmount[] results = new ReagentAmount[0], required = new ReagentAmount[0], catalysts = new ReagentAmount[0];
         public float temp;
         public bool cold;
+        /// <summary>BM on_reaction: explosion, flash, smoke, bang, fire, cold, emp, push, pull, foam ("" none).</summary>
+        public string effect;
+        public bool stabilizable;
+        public float strengthdiv = 10f, modifier;
     }
 
     [Serializable] class ReagentFile { public ReagentDef[] reagents = new ReagentDef[0]; public ReactionDef[] reactions = new ReactionDef[0]; }
@@ -189,6 +193,9 @@ namespace Starforge
         }
 
         /// <summary>BM handle_reactions: repeat until nothing more reacts.</summary>
+        /// <summary>A reaction with a BM on_reaction effect happened in this holder (the simulation finds where and acts).</summary>
+        public static System.Action<ReagentHolder, ReactionDef, float> ReactionEffect;
+
         public void HandleReactions()
         {
             for (int pass = 0; pass < 12; pass++)
@@ -200,7 +207,9 @@ namespace Starforge
                     if (rs == null) continue;
                     foreach (ReactionDef r in rs)
                     {
-                        if (r.results.Length == 0) continue;   // BM on_reaction specials (explosions, foam, items) are not in yet
+                        bool fx = !string.IsNullOrEmpty(r.effect);
+                        if (r.results.Length == 0 && !fx) continue;
+                        if (fx && r.stabilizable && Amount("/datum/reagent/stabilizing_agent") > 0f && r.results.Length == 0) continue;
                         if (r.temp > 0f && (r.cold ? Temperature > r.temp : Temperature < r.temp)) continue;
                         float mult = float.MaxValue;
                         foreach (ReagentAmount need in r.required) mult = Mathf.Min(mult, Amount(need.id) / need.amount);
@@ -213,6 +222,14 @@ namespace Starforge
                             if (have != null) have.amount += res.amount * mult; else List.Add(new ReagentAmount { id = res.id, amount = res.amount * mult });
                         }
                         done = r;
+                        // the powders made with a stabilizing agent wait for heat; otherwise the effect goes off now
+                        if (fx && !(r.stabilizable && Amount("/datum/reagent/stabilizing_agent") > 0f) && ReactionEffect != null)
+                        {
+                            ReactionEffect(this, r, mult);
+                            if (r.effect == "explosion" || r.effect == "flash" || r.effect == "smoke" || r.effect == "bang")
+                                foreach (ReagentAmount res in r.results) Remove(res.id, res.amount * mult);   // used up in the blast
+                            if (r.effect == "explosion") List.Clear();   // BM: holder.clear_reagents()
+                        }
                         break;
                     }
                     if (done != null) break;

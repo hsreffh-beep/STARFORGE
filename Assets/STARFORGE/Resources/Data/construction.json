@@ -324,6 +324,38 @@
 "name": "Augment manipulator (Machine Board)"
 },
 {
+"type": "/obj/item/circuitboard/machine/autodoc",
+"build": "/obj/machinery/autodoc",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/scalpel/advanced",
+"count": 1
+},
+{
+"type": "/obj/item/retractor/advanced",
+"count": 1
+},
+{
+"type": "/obj/item/surgicaldrill/advanced",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/micro_laser",
+"count": 3
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+}
+],
+"name": "Autodoc (Machine Board)"
+},
+{
 "type": "/obj/item/circuitboard/machine/autolathe",
 "build": "/obj/machinery/autolathe",
 "frame": "machine",
@@ -757,6 +789,26 @@
 }
 ],
 "name": "Destructive Analyzer (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/dish_drive",
+"build": "/obj/machinery/dish_drive",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stack/sheet/glass",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 1
+},
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+}
+],
+"name": "Dish Drive (Machine Board)"
 },
 {
 "type": "/obj/item/circuitboard/machine/electrolyzer",
@@ -1492,6 +1544,10 @@
 "board": "/obj/item/circuitboard/machine/aug_manipulator"
 },
 {
+"type": "/obj/machinery/autodoc",
+"board": "/obj/item/circuitboard/machine/autodoc"
+},
+{
 "type": "/obj/machinery/autolathe",
 "board": "/obj/item/circuitboard/machine/autolathe"
 },
@@ -1589,6 +1645,10 @@
 },
 {
 "type": "/obj/machinery/computer/communications",
+"board": "/obj/item/circuitboard/computer/communications"
+},
+{
+"type": "/obj/machinery/computer/communications/syndicate",
 "board": "/obj/item/circuitboard/computer/communications"
 },
 {
@@ -1716,6 +1776,10 @@
 "board": "/obj/item/circuitboard/computer/borgupload"
 },
 {
+"type": "/obj/machinery/dish_drive",
+"board": "/obj/item/circuitboard/machine/dish_drive"
+},
+{
 "type": "/obj/machinery/dna_scannernew",
 "board": "/obj/item/circuitboard/machine/clonescanner"
 },
@@ -1772,6 +1836,10 @@
 "board": "/obj/item/circuitboard/machine/stacking_machine"
 },
 {
+"type": "/obj/machinery/mineral/stacking_machine/laborstacker",
+"board": "/obj/item/circuitboard/machine/stacking_machine"
+},
+{
 "type": "/obj/machinery/mineral/stacking_unit_console",
 "board": "/obj/item/circuitboard/machine/stacking_unit_console"
 },
@@ -1825,6 +1893,10 @@
 },
 {
 "type": "/obj/machinery/power/smes/engineering",
+"board": "/obj/item/circuitboard/machine/smes"
+},
+{
+"type": "/obj/machinery/power/smes/magical",
 "board": "/obj/item/circuitboard/machine/smes"
 },
 {
@@ -1892,7 +1964,15 @@
 "board": "/obj/item/circuitboard/machine/sleeper"
 },
 {
+"type": "/obj/machinery/sleeper/syndie/fullupgrade",
+"board": "/obj/item/circuitboard/machine/sleeper"
+},
+{
 "type": "/obj/machinery/smartfridge",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/chemistry",
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
@@ -1988,6 +2068,14 @@
 "board": "/obj/item/circuitboard/machine/telecomms/receiver"
 },
 {
+"type": "/obj/machinery/telecomms/relay/preset/mining",
+"board": "/obj/item/circuitboard/machine/telecomms/relay"
+},
+{
+"type": "/obj/machinery/telecomms/relay/preset/ruskie",
+"board": "/obj/item/circuitboard/machine/telecomms/relay"
+},
+{
 "type": "/obj/machinery/telecomms/server/presets/command",
 "board": "/obj/item/circuitboard/machine/telecomms/server"
 },
@@ -2048,6 +2136,14 @@
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {
+"type": "/obj/machinery/vending/boozeomat/all_access",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/boozeomat/pubby_maint",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
 "type": "/obj/machinery/vending/brigdoc_vendomat",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
@@ -2073,6 +2169,10 @@
 },
 {
 "type": "/obj/machinery/vending/cola/blue",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/cola/buzz_fuzz",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {
@@ -2128,6 +2228,10 @@
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {
+"type": "/obj/machinery/vending/snack",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
 "type": "/obj/machinery/vending/snack/blue",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
@@ -2161,6 +2265,18 @@
 },
 {
 "type": "/obj/machinery/vending/wallmed",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wallmed/directional/east",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wallmed/directional/north",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wallmed/directional/south",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {

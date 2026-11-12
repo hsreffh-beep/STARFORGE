@@ -707,6 +707,17 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             float secs;
+            if (p.HeldItem != null && (StationSim.IsRcd(p.HeldItem.Def) || StationSim.IsRpd(p.HeldItem.Def)))
+            {
+                // BM RCD / RPD: a tile at arm's length, a progress bar as long as rcd_vals' delay
+                ItemEntity tool = p.HeldItem;
+                string rl = Sim.RapidLabel(p, cell, tool, out secs);
+                if (rl == null) return false;
+                if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (secs <= 0f) { UI.Toast(Sim.RapidDo(p, cell, tool)); Sound.Build(); return true; }
+                StartAction(rl, secs, () => { UI.Toast(Sim.RapidDo(p, cell, tool)); Sound.Build(); });
+                return true;
+            }
             string label = Sim.BuildLabel(p, cell, p.HeldItem, out secs);
             if (label == null) return false;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
