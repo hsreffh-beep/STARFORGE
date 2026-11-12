@@ -425,9 +425,14 @@ namespace Starforge
                     ShuttleCraft lsh = sim.ShuttleOfKind("mining_common");
                     if (lsh != null)
                     {
-                        Int2 seat = sim.SeatAboard(lsh);
-                        sim.Teleport(sim.Player, new Vector2(seat.x + 0.5f, seat.y + 0.5f));
-                        game.UI.Toast(sim.FlyLavalandShuttle(sim.Player, new Int2((int)lsh.Center.x, (int)lsh.Center.y)));
+                        // by a click on the shuttle's own console, the way a player does it
+                        int con = lsh.Objects.Find(ko => sim.Map.File.objects[ko].type == "/obj/machinery/computer/shuttle/mining/common");
+                        Int2 cc = con >= 0 ? new Int2(sim.Map.File.objects[con].x, sim.Map.File.objects[con].y) : new Int2((int)lsh.Center.x, (int)lsh.Center.y);
+                        Int2 stand = cc;
+                        foreach (Int2 nd in new[] { new Int2(0, -1), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1) })
+                            if (!sim.Map.IsSolid(cc.x + nd.x, cc.y + nd.y) && lsh.CellSet.Contains(sim.Map.Index(cc.x + nd.x, cc.y + nd.y))) { stand = new Int2(cc.x + nd.x, cc.y + nd.y); break; }
+                        sim.Teleport(sim.Player, new Vector2(stand.x + 0.5f, stand.y + 0.5f));
+                        Log("console click at " + cc + ": " + game.ClickShuttleConsole(cc) + " mode " + lsh.Mode);
                         yield return Wait(2.5f);
                         yield return Shot("jump_ignite");
                         yield return Wait(8f);

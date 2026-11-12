@@ -401,7 +401,9 @@ namespace Starforge
             {
                 // in a shuttle between docks: the air is the shuttle's, not the empty dock's
                 ShuttleCraft ride = me.Riding >= 0 && me.Riding < sim.Shuttles.Count ? sim.Shuttles[me.Riding] : null;
-                string dest = ride == null ? "" : ride.Pair != null && !ride.Pair.Info.home ? (ride.Kind == "mining_common" ? "Лаваленд" : "ЦентКом") : "станцию";
+                // coming in: where this end is; leaving: where its other end is
+                ShuttleCraft end = ride == null ? null : ride.Mode == ShuttleMode.Arriving ? ride : ride.Pair;
+                string dest = end == null ? "" : end.Info.home ? "станцию" : end.Kind == "mining_common" ? "Лаваленд" : "ЦентКом";
                 cond.Add(UITheme.Colored(ride == null ? "Блюспейс-переход · шаттл прибытия" : "На борту: " + ride.Name.ToLowerInvariant() + " · курс на " + dest, UITheme.Teal));
             }
             else if (pressure < 60f) cond.Add(UITheme.Colored("Давление " + pressure.ToString("0") + " кПа", UITheme.Red));

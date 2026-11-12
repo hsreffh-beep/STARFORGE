@@ -519,6 +519,24 @@ namespace Starforge
             ShuttleArrive(to, ShuttleFlight);
         }
 
+        /// <summary>BM emergency shuttle console: while it is docked, command (heads, the captain's access) authorises an early
+        /// launch in 10 s; otherwise it shows when it comes and when it leaves.</summary>
+        public string EmergencyConsole(CrewMember c)
+        {
+            switch (Shuttle)
+            {
+                case ShuttleState.Idle: return "Эвакуационный шаттл на ЦентКоме. Вызвать его можно с консоли связи.";
+                case ShuttleState.Called: return "Эвакуационный шаттл в пути: прибытие через " + Mathf.CeilToInt(ShuttleTimer) + " с.";
+                case ShuttleState.Left: return "Шаттл уже улетел.";
+            }
+            bool command = c != null && (c.Access.Has(19) || (c.Job != null && c.Job.head));
+            if (!command) return "Отбытие через " + Mathf.CeilToInt(ShuttleTimer) + " с. Досрочный запуск — только с допуском командования.";
+            if (ShuttleTimer <= 10f) return "Отбытие через " + Mathf.CeilToInt(ShuttleTimer) + " с.";
+            ShuttleTimer = 10f;
+            Announce("Досрочный запуск эвакуационного шаттла авторизован (" + c.Name + "). Отбытие через 10 секунд.");
+            return "Досрочный запуск авторизован: отбытие через 10 с.";
+        }
+
         /// <summary>BM lavaland shuttle console (computer/shuttle/mining/common): sends the shuttle at this end off to the other
         /// (station - Lavaland outpost) with everyone aboard, or calls it here when it is at the other end.</summary>
         public string FlyLavalandShuttle(CrewMember c, Int2 console)

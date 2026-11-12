@@ -854,10 +854,17 @@ namespace Starforge
         }
 
         /// <summary>The ore redemption machine, the mining vendor and the mining shuttle consoles (BM mining machinery on the map).</summary>
+        /// <summary>A click on a shuttle console, a ladder or mining machinery (demos call it too).</summary>
+        public bool ClickShuttleConsole(Int2 cell) { return ClickMiningObject(cell); }
+
         bool ClickMiningObject(Int2 cell)
         {
             CrewMember p = Sim.Player;
-            foreach (int k in Sim.TouchableObjects(cell))
+            // consoles are "computer" objects, which the touchable list leaves to the machines: take them here as well
+            List<int> here = Sim.TouchableObjects(cell);
+            foreach (int k in Sim.Map.ObjectsAt(cell.x, cell.y))
+                if (!Sim.Map.Removed[k] && !here.Contains(k) && Sim.Map.File.objects[k].type.StartsWith("/obj/machinery/computer/")) here.Add(k);
+            foreach (int k in here)
             {
                 string t = Sim.Map.File.objects[k].type;
                 bool orm = t.StartsWith("/obj/machinery/mineral/ore_redemption"), vendor = t.StartsWith("/obj/machinery/mineral/equipment_vendor");
@@ -865,11 +872,15 @@ namespace Starforge
                 bool pod = t.StartsWith("/obj/machinery/computer/shuttle/pod");
                 bool lavaland = t == "/obj/machinery/computer/shuttle/mining/common";
                 bool ladder = t.StartsWith("/obj/structure/ladder") && Sim.IsLadder(cell);
-                if (!orm && !vendor && !shuttle && !pod && !lavaland && !ladder) continue;
+                bool evac = t.StartsWith("/obj/machinery/computer/emergency_shuttle");
+                bool labor = t.StartsWith("/obj/machinery/computer/shuttle/labor");
+                if (!orm && !vendor && !shuttle && !pod && !lavaland && !ladder && !evac && !labor) continue;
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
                 if (pod) { UI.Toast(Sim.LaunchPod(p, Sim.ShuttleAt(cell)) ?? "Капсула отстыковывается!"); return true; }   // BM pod console
-                if (lavaland) { UI.Toast(Sim.FlyLavalandShuttle(p, cell)); return true; }   // BM lavaland shuttle console: station - outpost
+                if (lavaland) { UI.Toast(Sim.FlyLavalandShuttle(p, cell)); return true; }
+                if (evac) { UI.Toast(Sim.EmergencyConsole(p)); return true; }   // BM emergency shuttle console: early launch
+                if (labor) { UI.Toast("Шаттл трудового лагеря: лагерь на этой карте не построен — рейсов нет."); return true; }   // BM lavaland shuttle console: station - outpost
                 if (ladder) { Int2 lc = cell; StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadder(p, lc) ?? "")); return true; }
                 if (orm)
                 {
