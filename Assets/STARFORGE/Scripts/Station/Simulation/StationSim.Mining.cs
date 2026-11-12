@@ -217,7 +217,7 @@ namespace Starforge
             to = MiningShuttleFlies(c, toCave, to);   // the shuttle itself leaves its dock, or comes back to it (StationSim.Shuttles)
             ShuttleMove(c, to);
             Sfx("blastdoor", to);
-            return toCave ? "Шаттл садится на шахтёрском астероиде." : "Шаттл пристыковывается к станции.";
+            return toCave ? "Шаттл садится у шахтёрской станции на Лаваленде." : "Шаттл пристыковывается к станции.";
         }
 
         void ShuttleMove(CrewMember c, Vector2 to)
@@ -333,7 +333,7 @@ namespace Starforge
                         if (score < best) { best = score; stand = p; rock = n; }
                         continue;
                     }
-                    if (dist.ContainsKey(ni) || !Map.Passable(n.x, n.y, c.Access)) continue;
+                    if (dist.ContainsKey(ni) || !Map.Passable(n.x, n.y, c.Access) || Map.Hazard(n.x, n.y)) continue;   // round the lava
                     dist[ni] = dp + 1;
                     q.Enqueue(n);
                 }

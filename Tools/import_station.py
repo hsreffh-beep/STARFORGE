@@ -137,6 +137,11 @@ SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", 
                 "pod_2_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "pod_3_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "pod_4_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "mining_away": ("/datum/map_template/shuttle/mining/box", "mining", True),
+                "lavaland_common_away": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
+                "laborcamp_away": ("/datum/map_template/shuttle/labour/box", "labour", True),
+                "transit_mining": ("/datum/map_template/shuttle/mining/box", "mining", True),
+                "transit_labour": ("/datum/map_template/shuttle/labour/box", "labour", True),
                 "transit_emergency": ("/datum/map_template/shuttle/emergency/box", "emergency", True),
                 "transit_cargo": ("/datum/map_template/shuttle/cargo/box", "cargo", True),
                 "transit_lavaland": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
@@ -145,7 +150,13 @@ SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", 
                 "transit_pod3": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "transit_pod4": ("/datum/map_template/shuttle/escape_pod/default", "pod", True)}
 # the two ends of a run: the same template at both docks, flown between them (StationSim.Shuttles)
-SHUTTLE_PAIRS = {"emergency_home": "emergency_away", "supply_home": "supply_away", "commonmining_home": "lavaland_common_away_xenoarch_1"}
+SHUTTLE_PAIRS = {"emergency_home": "emergency_away", "supply_home": "supply_away", "commonmining_home": "lavaland_common_away_xenoarch_1",
+                 "mining_home": "mining_away", "laborcamp_home": "laborcamp_away"}
+# what the shuttle consoles call each dock
+DOCK_NAMES = {"emergency_away": "ЦентКом", "supply_away": "ЦентКом: снабжение", "pod_away": "ЦентКом: спасательный корабль",
+              "pod_2_away": "ЦентКом: спасательный корабль", "pod_3_away": "ЦентКом: спасательный корабль", "pod_4_away": "ЦентКом: спасательный корабль",
+              "lavaland_common_away_xenoarch_1": "Лаваленд: аванпост ксеноархеологов", "lavaland_common_away": "Лаваленд: шахтёрская станция",
+              "mining_away": "Лаваленд: шахтёрская станция", "laborcamp_away": "Лаваленд: трудовой лагерь"}
 SHUTTLE_PAIRS.update({v: k for k, v in list(SHUTTLE_PAIRS.items())})
 SHUTTLE_KIND = {"escape_pod": "pod", "arrival": "arrival", "mining": "mining", "mining_common": "mining_common",
                 "labour": "labour", "aux_base": "aux_base", "emergency": "emergency", "cargo": "cargo"}
@@ -284,9 +295,11 @@ def stamp_shuttles():
     # each run goes through its own copy in the bluespace sector (transit), where the passengers can walk about
     for sh in SHUTTLES:
         sh["transit"] = ""
-    route = {"emergency": "transit_emergency", "cargo": "transit_cargo", "mining_common": "transit_lavaland"}
+    route = {"emergency": "transit_emergency", "cargo": "transit_cargo", "mining_common": "transit_lavaland",
+             "mining": "transit_mining", "labour": "transit_labour"}
     for sh in SHUTTLES:
-        if sh["id"].startswith("transit_") or not sh["pair"]:
+        sh["dock"] = "Станция" if sh["home"] else DOCK_NAMES.get(sh["id"], "")
+        if sh["id"].startswith("transit_") or sh["id"] == "backup_away" or (not sh["pair"] and sh["home"]):
             continue
         if sh["kind"] in route:
             sh["transit"] = route[sh["kind"]]
@@ -389,7 +402,7 @@ PLANETARY, LAVA, EXTRA_ROCK = set(), set(), set()
 LAVALAND_AIR = "LAVALAND"
 
 
-def stamp_level(path, crop, at):
+def stamp_level(path, crop, at, ground=None):
     sx0, sy0, sx1, sy1 = crop
     tw, th, tt = parse_dmm(os.path.join(ROOT, path))
     marks = []
@@ -399,6 +412,10 @@ def stamp_level(path, crop, at):
             nx, ny = at[0] + x - sx0, at[1] + y - sy0
             turf = next((o for o in src if o[0].startswith("/turf")), ("/turf/open/space/basic", {}))
             area = next((o for o in src if o[0].startswith("/area")), ("/area/space", {}))
+            if ground and turf[0] == "/turf/template_noop":
+                turf = (ground[0], {})
+            if ground and area[0] == "/area/template_noop":
+                area = (ground[1], {})
             for o in src:
                 if o[0].startswith("/obj/effect/landmark/thunderdome") or o[0].startswith("/obj/structure/ladder"):
                     marks.append((o[0], nx, ny))
@@ -458,12 +475,28 @@ def stamp_levels():
     crop = (100, 0, 200, 90)
     marks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", crop, lv)
     lw, lh = crop[2] - crop[0] + 1, crop[3] - crop[1] + 1
-    LEVELS.append({"name": "Лаваленд", "desc": "Поверхность планетоида: лава, базальт и аванпост ксеноархеологов. Воздух не для дыхания.",
-                   "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh})
+    # BM loads the mining station onto Lavaland from its own template (station ruin Mining_Station_Public_01): here it
+    # stands on the planet's surface just north of the xenoarch outpost
+    mst = "_maps/RandomRuins/StationRuins/Lavaland/Mining_Station/Mining_Station_Public_01.dmm"
+    mw, mh = 74, 55
+    ms = (lv[0] + (lw - mw) // 2, lv[1] + lh)
+    mmarks = stamp_level(mst, (0, 0, mw - 1, mh - 1), ms,
+                         ("/turf/open/floor/plating/asteroid/basalt/lava_land_surface", "/area/lavaland/surface/outdoors"))
+    for xx in range(ms[0], ms[0] + mw):
+        for yy in range(ms[1], ms[1] + mh):
+            t = next((q for q, _ in TILES[xx][yy] if q.startswith("/turf")), "")
+            if t.startswith("/turf/open/floor/plating/asteroid/basalt"):
+                PLANETARY.add((xx, yy))
+    marks += mmarks
+    LEVELS.append({"name": "Лаваленд", "desc": "Поверхность планетоида: лава, базальт, шахтёрская станция и аванпост ксеноархеологов. Воздух не для дыхания.",
+                   "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh + mh})
+    c = area_center(ms[0], ms[1], ms[0] + mw - 1, ms[1] + mh - 1, "/area/mine")
+    if c:
+        LEVEL_POINTS.append({"name": "lavaland_mine", "x": c[0], "y": c[1]})
     c = area_center(lv[0], lv[1], lv[0] + lw - 1, lv[1] + lh - 1, "/area/mine/xenoarch")
     if c:
         LEVEL_POINTS.append({"name": "lavaland", "x": c[0], "y": c[1]})
-    upper = next((m for m in marks if m[0] == "/obj/structure/ladder"), None)
+
     # under the outpost: a cave dug by BM's cave generator, full of strange rock, the ladder's other end
     import import_mining
     vw, vh = 56, 44
@@ -497,6 +530,8 @@ def stamp_levels():
     transit_port("transit_emergency", tx0 + 8, ty0 + 30, 4)
     transit_port("transit_cargo", tx0 + 34, ty0 + 24, 8)
     transit_port("transit_lavaland", tx0 + 50, ty0 + 24, 8)
+    transit_port("transit_mining", tx0 + 50, ty0 + 52, 8)
+    transit_port("transit_labour", tx0 + 34, ty0 + 52, 8)
     for k in range(4):
         transit_port("transit_pod%d" % (k + 1), tx0 + 60 + k * 7, ty0 + 40, 1)
     LEVELS.append({"name": "Блюспейс-переход", "desc": "Шаттл летит сквозь блюспейс: снаружи — тоннель из света.",
@@ -504,8 +539,9 @@ def stamp_levels():
     LEVELS.append({"name": "Ксеноархеология: нижний уровень", "desc": "Пещера под аванпостом: странные породы и древние артефакты. Воздух планетоида.",
                    "kind": "xenoarch", "x": vx, "y": vy, "w": vw, "h": vh})
     LEVEL_POINTS.append({"name": "xenoarch", "x": ladder[0], "y": ladder[1]})
-    if upper:
-        LADDERS.append((upper[1], upper[2], ladder[0], ladder[1]))
+    for m in marks:
+        if m[0].startswith("/obj/structure/ladder"):
+            LADDERS.append((m[1], m[2], ladder[0], ladder[1]))
     print("levels band at y", top, "height", band, ":", ", ".join(l["name"] for l in LEVELS), "ladders", len(LADDERS))
 
 
@@ -1485,7 +1521,7 @@ import import_mining
 CAVE_W, CAVE_H = 44, 34
 asteroid = {"x": -1, "y": -1, "w": 0, "h": 0, "padX": -1, "padY": -1, "dockX": -1, "dockY": -1, "rockSprite": -1,
             "floorSprites": [], "rock": [], "edge": []}
-cave_spot = find_empty(CAVE_W, CAVE_H)
+cave_spot = None   # the mining asteroid is gone: Lavaland is where the miners go (below)
 dock_console = next((o for o in objects if o["type"] == "/obj/machinery/computer/shuttle/mining"
                      and areas[area_index[o["x"] + o["y"] * OW]]["name"] == "Mining Dock"), None)
 if cave_spot and dock_console:
@@ -1540,8 +1576,43 @@ if cave_spot and dock_console:
     asteroid.update({"x": cx, "y": cy, "w": CAVE_W, "h": CAVE_H, "padX": pad_x, "padY": pad_y, "rockSprite": rock_sprite, "floorSprites": floor_sprites,
                      "dockX": dock[0] if dock else -1, "dockY": dock[1] if dock else -1})
     print("mining asteroid at", cx, cy, "rock", len(asteroid["rock"]), "pad", pad_x, pad_y, "dock", dock)
+elif dock_console:
+    # Lavaland is the mining level: its rock (with the cave's) holds the veins, its rect is "the mine", the pad is the
+    # mining station's dock, the station-side dock is the floor by the mining dock console
+    rock_sprite, floor_sprites = import_mining.cave_sprites(ROOT, ATLAS)
+    lvl = next((l for l in LEVELS if l["kind"] == "lavaland"), None)
+    mine = next((sh for sh in SHUTTLES if sh["id"] == "mining_away"), None)
+    dense_at = {(o["x"], o["y"]) for o in objects if o.get("dense")}
+    door_at = {(d["x"], d["y"]) for d in doors}
+
+    def open_floor(x, y):
+        return 0 <= x < OW and 0 <= y < OH and turf_kind[x + y * OW] == TURF_FLOOR and (x, y) not in dense_at and (x, y) not in door_at
+
+    dock, dock_score = None, None
+    for dy in range(-3, 4):
+        for dx in range(-3, 4):
+            x, y = dock_console["x"] + dx, dock_console["y"] + dy
+            if not open_floor(x, y):
+                continue
+            ways = sum(1 for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)) if open_floor(x + ex, y + ey))
+            if ways >= 2 and (dock_score is None or abs(dx) + abs(dy) < dock_score):
+                dock, dock_score = (x, y), abs(dx) + abs(dy)
+    # the pad: an open floor beside the Lavaland end of the mining shuttle, on the station's side of it
+    pad = None
+    if mine:
+        px, py = mine["port"][0] - X0, mine["port"][1] - Y0
+        for r in range(1, 6):
+            for dx in range(-r, r + 1):
+                for dy in range(-r, r + 1):
+                    if pad is None and open_floor(px + dx, py + dy) and (px + dx + X0, py + dy + Y0) not in mine["cells"]:
+                        pad = (px + dx, py + dy)
+    if lvl:
+        asteroid.update({"x": lvl["x"] - X0, "y": lvl["y"] - Y0, "w": lvl["w"], "h": lvl["h"], "rockSprite": rock_sprite, "floorSprites": floor_sprites,
+                         "padX": pad[0] if pad else -1, "padY": pad[1] if pad else -1,
+                         "dockX": dock[0] if dock else -1, "dockY": dock[1] if dock else -1})
+    print("mining: Lavaland", lvl["x"] - X0 if lvl else -1, "pad", pad, "dock", dock)
 else:
-    print("mining asteroid: no room or no mining dock console")
+    print("mining: no mining dock console")
 
 missing_turfs = sum(1 for i in range(OW * OH) if turf_kind[i] != TURF_SPACE and turf_sprite[i] < 0)
 print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(plating), "pipes", len(pipes), "tank turfs", len(tank_turfs))
@@ -1653,7 +1724,7 @@ data = {
     # cells in template order: the two ends of a run match tile for tile (passengers keep their seats)
     "shuttles": [{"id": sh["id"], "kind": sh["kind"], "name": sh["name"], "away": sh["away"], "dir": sh["dir"], "outDir": sh["out"],
                   "portX": sh["port"][0] - X0, "portY": sh["port"][1] - Y0, "template": sh["template"],
-                  "home": sh["home"], "pair": sh["pair"], "group": sh["group"], "desc": "", "transit": sh.get("transit", ""),
+                  "home": sh["home"], "pair": sh["pair"], "group": sh["group"], "desc": sh.get("dock", ""), "transit": sh.get("transit", ""),
                   "cells": [(x - X0) + (y - Y0) * OW for x, y in sh["cells"] if X0 <= x <= X1 and Y0 <= y <= Y1]}
                  for sh in SHUTTLES] + ruin_regions,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).

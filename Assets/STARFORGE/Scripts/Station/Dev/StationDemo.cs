@@ -432,7 +432,12 @@ namespace Starforge
                         foreach (Int2 nd in new[] { new Int2(0, -1), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1) })
                             if (!sim.Map.IsSolid(cc.x + nd.x, cc.y + nd.y) && lsh.CellSet.Contains(sim.Map.Index(cc.x + nd.x, cc.y + nd.y))) { stand = new Int2(cc.x + nd.x, cc.y + nd.y); break; }
                         sim.Teleport(sim.Player, new Vector2(stand.x + 0.5f, stand.y + 0.5f));
-                        Log("console click at " + cc + ": " + game.ClickShuttleConsole(cc) + " mode " + lsh.Mode);
+                        Log("console click at " + cc + ": " + game.ClickShuttleConsole(cc));
+                        yield return Wait(0.6f);
+                        yield return Shot("console_window");
+                        // the window's button for the xenoarch outpost
+                        ShuttleCraft outpost = sim.Route(lsh).Find(o => o.Id.Contains("xenoarch"));
+                        Log("fly: " + sim.FlyTo(sim.Player, outpost) + " mode " + lsh.Mode);
                         yield return Wait(2.5f);
                         yield return Shot("jump_ignite");
                         yield return Wait(8f);
@@ -441,6 +446,17 @@ namespace Starforge
                         yield return Shot("jump_exit");
                         yield return Wait(4f);
                         yield return Shot("jump_docked");
+                        // the station's dock it left: plating, not a hole; and the mining shuttle at Lavaland's mining station
+                        sim.Teleport(sim.Player, lsh.Center + new Vector2(0f, -4f));
+                        yield return Wait(1.2f);
+                        yield return Shot("dock_left");
+                        ShuttleCraft mine = sim.Shuttles.Find(o => o.Id == "mining_away");
+                        if (mine != null)
+                        {
+                            sim.Teleport(sim.Player, mine.Center + new Vector2(0f, -5f));
+                            yield return Wait(1.6f);
+                            yield return Shot("lavaland_mine");
+                        }
                     }
                     Application.Quit();
                     yield break;

@@ -7945,6 +7945,14 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_idle_vending_snack_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_trinary_devices_filter_on_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7958,14 +7966,6 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 0.7,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snack_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.5,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -8449,6 +8449,14 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_idle_floors_light_on_w_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/turf/floors.dmi"
+  },
+  {
    "name": "anim_screen_computer_library_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -8463,6 +8471,30 @@
    "frames": 5,
    "fps": 1.0,
    "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_furnace_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_unloader_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_idle_telecomms_relay_2",
@@ -8510,14 +8542,6 @@
    "frameHeight": 32,
    "frames": 22,
    "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {

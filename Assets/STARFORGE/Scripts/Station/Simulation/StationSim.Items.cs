@@ -251,6 +251,12 @@ namespace Starforge
             if (!c.Worn.ContainsKey("uniform")) WearNew(c, "/obj/item/clothing/under/color/grey", "uniform");
             if (!c.Worn.ContainsKey("id")) WearNew(c, "/obj/item/card/id", "id");
             if (!c.Worn.ContainsKey("back")) WearNew(c, "/obj/item/storage/backpack", "back");
+            if (c.Job != null && c.Job.id == "mining")
+            {
+                // BM shaft miners go down to Lavaland with an explorer mask and an air tank (its air is not for breathing)
+                if (!c.Worn.ContainsKey("mask")) WearNew(c, "/obj/item/clothing/mask/gas/explorer", "mask");
+                if (WearNew(c, "/obj/item/tank/internals/emergency_oxygen", "suit_storage") == null) PackNew(c, "/obj/item/tank/internals/emergency_oxygen");
+            }
             ItemEntity card;
             if (c.Worn.TryGetValue("id", out card) && card != null)
             {

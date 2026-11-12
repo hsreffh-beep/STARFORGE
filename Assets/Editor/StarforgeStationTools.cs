@@ -821,7 +821,8 @@ public static class StarforgeStationTools
             solidVoid = sl.IsCaveEdge(voidCell) && !sl.Atmos.IsSpace(voidCell) && m.IsSolid(vc.x, vc.y);
         }
         // the lavaland shuttle: from the station's dock to the outpost with its passenger, and back
-        bool run = false, jumped = false;
+        bool run = false, jumped = false, ground = false, routes = false;
+        string groundNote = "";
         ShuttleCraft lsh = sl.ShuttleOfKind("mining_common");
         if (lsh != null && lsh.Pair != null)
         {
@@ -843,7 +844,27 @@ public static class StarforgeStationTools
             sl.FlyLavalandShuttle(p, new Int2((int)lsh.Pair.Center.x, (int)lsh.Pair.Center.y));
             for (int t = 0; t < 70; t++) sl.Tick(0.5f);
             run = outpost && !p.InTransit && sl.Aboard(p, lsh) && lsh.Present && go != null && go.Contains("Лаваленд");
+            ShuttleCraft gone = lsh.Pair;
+            int bad = 0;
+            foreach (int i in gone.Cells)
+                if (sl.Map.File.turfKind[i] != StationFile.TurfFloor || sl.Map.File.turfSprite[i] < 0 || sl.Atmos.IsSpace(i) || sl.Atmos.Pressure(i) < 15f) bad++;
+            ground = !gone.Present && bad == 0;
+            groundNote = gone.Id + ": " + bad + "/" + gone.Cells.Length + " cells not ground";
+            // the console window's docks: station, the outpost and the mining station; fly to the mining station and back
+            List<ShuttleCraft> docks = sl.Route(lsh);
+            ShuttleCraft ms = docks.Find(o => o.Id == "lavaland_common_away");
+            if (ms != null)
+            {
+                string f1 = sl.FlyTo(p, ms);
+                for (int t = 0; t < 70; t++) sl.Tick(0.5f);
+                routes = docks.Count >= 3 && f1.StartsWith("Двигатели") && ms.Present && sl.Aboard(p, ms) && !lsh.Present && sl.FlyTo(p, ms) == "Шаттл уже здесь.";
+                sl.FlyTo(p, lsh);
+                for (int t = 0; t < 70; t++) sl.Tick(0.5f);
+                routes = routes && lsh.Present && sl.Aboard(p, lsh);
+            }
         }
+        Check(ground, "a shuttle that leaves a planet dock leaves the planet's ground and air there, not a hole into space (" + groundNote + ")");
+        Check(routes, "the lavaland shuttle's console flies it to any dock of its run: station, xenoarch outpost, mining station (" + (lsh != null ? sl.Route(lsh).Count : 0) + " docks)");
         Check(points && above && air && lava && ladder && solidVoid && run && jumped,
               "BM isolated levels above space: CentCom, Thunderdome, arena, Lavaland, xenoarch cave (" + points + ", out of drifting reach " + above + "); Lavaland air "
               + kpa.ToString("0") + " kPa, O2 " + o2.ToString("0") + " (" + air + "); lava burns (" + lava + "); ladder down and up (" + ladder + "); the void holds (" + solidVoid
@@ -2461,7 +2482,7 @@ public static class StarforgeStationTools
                   "BM mining data: iron 1 point (vein spread 20 %), plasma 15, 13 % of rock holds ore, spawn weights " + miWeights + ", " + Mining.Prizes.Length + " vendor prizes");
             StationAsteroid miCave = sim.Map.File.asteroid;
             float miShare = sim.HasCave ? sim.Minerals.Count / (float)miCave.rock.Length : 0f;
-            Check(sim.HasCave && miShare > 0.08f && miShare < 0.45f, "the mining asteroid: " + miCave.rock.Length + " rock, " + sim.Minerals.Count + " with ore (" + (miShare * 100f).ToString("0") + " %, veins spread)");
+            Check(sim.HasCave && miShare > 0.08f && miShare < 0.45f, "the mining level (Lavaland): " + miCave.rock.Length + " rock, " + sim.Minerals.Count + " with ore (" + (miShare * 100f).ToString("0") + " %, veins spread)");
             ItemEntity miPick = sim.SpawnItem(sim.Content.Item("/obj/item/pickaxe"), p.Position, true);
             ItemEntity miDrill = sim.SpawnItem(sim.Content.Item("/obj/item/pickaxe/drill/diamonddrill"), p.Position, true);
             Check(Mathf.Abs(StationSim.DigSeconds(miPick) - 4f) < 0.01f && Mathf.Abs(StationSim.DigSeconds(miDrill) - 1.6f) < 0.01f && StationSim.DigSeconds(null) < 0f,
@@ -2471,7 +2492,8 @@ public static class StarforgeStationTools
             sim.Rejuvenate(p);
             p.Position = sim.MiningDock;
             string miOut = sim.FlyMiningShuttle(p);
-            bool miThere = sim.InCave(p.Position) && sim.SafeAir(p.Cell);
+            ShuttleCraft miAway = sim.Shuttles.Find(o => o.Id == "mining_away");
+            bool miThere = sim.InCave(p.Position) && sim.SafeAir(p.Cell) && miAway != null && sim.Aboard(p, miAway);
             // dig an ore rock
             int miKey = -1;
             foreach (KeyValuePair<int, OreVein> kv in sim.Minerals) { miKey = kv.Key; break; }
@@ -2479,10 +2501,11 @@ public static class StarforgeStationTools
             Int2 miCell = sim.Map.FromIndex(miKey);
             string miDug = sim.Dig(p, miCell);
             ItemEntity miOre = sim.Items.Find(e => e.Def.type == miVein.Ore.type && (e.Pos - new Vector2(miCell.x + 0.5f, miCell.y + 0.5f)).magnitude < 0.6f);
-            Check(miThere && miOre != null && miOre.Amount == miVein.Amount && !sim.IsMineralRock(miCell) && sim.Map.File.turfKind[miKey] == StationFile.TurfFloor && sim.Atmos.Pressure(miKey) > 90f,
-                  "the shuttle lands on the asteroid with air; digging an ore rock drops its " + miVein.Amount + " " + miVein.Ore.name + " and leaves asteroid floor (" + miOut + " / " + miDug + ")");
-            sim.Breach(sim.Map.FromIndex(miCave.edge[0]), "test");
-            Check(sim.Map.File.turfKind[miCave.edge[0]] == StationFile.TurfWall && !sim.Atmos.IsSpace(miCave.edge[0]), "the asteroid's outer rock does not breach into space");
+            Check(miThere && miOre != null && miOre.Amount == miVein.Amount && !sim.IsMineralRock(miCell) && sim.Map.File.turfKind[miKey] == StationFile.TurfFloor && sim.Atmos.Pressure(miKey) > 20f,
+                  "the mining shuttle docks at Lavaland's mining station, air aboard; digging an ore rock drops its " + miVein.Amount + " " + miVein.Ore.name + " and leaves basalt with the planet's air (" + miOut + " / " + miDug + ")");
+            // BM shaft miners: an explorer mask and an air tank, breathing from it on Lavaland (internals)
+            CrewMember miMiner = sim.Crew.Find(c => c.Job != null && c.Job.id == "mining");
+            Check(miMiner != null && StationSim.BreathesInternals(miMiner), "a shaft miner starts with an explorer mask and an oxygen tank and breathes from it");
             // smelt, claim, spend
             ItemEntity miPlasmaOre = sim.SpawnItem(sim.Content.Item("/obj/item/stack/ore/plasma"), p.Position, true);
             miPlasmaOre.Amount = 4;
@@ -3492,9 +3515,10 @@ public static class StarforgeStationTools
             miBot.Travelling = false;
             miBot.Obj = new Objective { Kind = ObjKind.Mining, Timer = 400f };
             bool miWent = false;
-            for (int i = 0; i < 1200 && miBot.Obj.Kind == ObjKind.Mining; i++) { sim.Tick(0.5f); if (sim.InCave(miBot.Position)) miWent = true; }
+            string miTrace = "";
+            for (int i = 0; i < 1200 && miBot.Obj.Kind == ObjKind.Mining; i++) { sim.Tick(0.5f); if (sim.InCave(miBot.Position)) miWent = true; if (i % 25 == 0) miTrace += " " + miBot.Obj.Stage + "@" + miBot.Cell + (miBot.Travelling ? "t" : "") + "/" + miBot.Obj.Timer.ToString("0"); }
             Check(miWent && sim.Minerals.Count < miVeins0 && miBot.Obj.Kind != ObjKind.Mining && !sim.InCave(miBot.Position),
-                  "a bot shaft miner flies out, digs " + (miVeins0 - sim.Minerals.Count) + " ore veins, comes back and smelts (bank " + miBank0.ToString("0") + " → " + sim.OrmPoints.ToString("0") + "; went " + miWent + ", path to dock " + miPath + ", now " + miBot.Obj.Kind + " at " + miBot.Cell + ")");
+                  "a bot shaft miner flies out, digs " + (miVeins0 - sim.Minerals.Count) + " ore veins, comes back and smelts (bank " + miBank0.ToString("0") + " → " + sim.OrmPoints.ToString("0") + "; went " + miWent + ", path to dock " + miPath + ", now " + miBot.Obj.Kind + " at " + miBot.Cell + "; trace" + miTrace + ")");
         }
     }
 

@@ -649,6 +649,22 @@
    "h": 48
   },
   {
+   "type": "/obj/structure/closet/secure_closet/freezer/gulag_fridge",
+   "dir": 0,
+   "sprite": "anim_closet_closet_freezer",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/secure_closet/labor_camp_security",
+   "dir": 0,
+   "sprite": "anim_closet_closet_sec",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
    "type": "/obj/structure/closet/wardrobe/xenoarch",
    "dir": 0,
    "sprite": "anim_closet_closet_science",
@@ -2291,9 +2307,25 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/security/labor",
+   "dir": 2,
+   "sprite": "anim_screen_computer_cameras_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/cola/shamblers",
    "dir": 2,
    "sprite": "anim_idle_vending_shamblers_juice_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/vending/snack",
+   "dir": 2,
+   "sprite": "anim_idle_vending_snack_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -2326,14 +2358,6 @@
    "type": "/obj/machinery/camera/preset/toxins",
    "dir": 8,
    "sprite": "anim_idle_camera_camera_8",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/vending/snack",
-   "dir": 2,
-   "sprite": "anim_idle_vending_snack_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -3163,6 +3187,30 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/mineral/labor_claim_console",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_console_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/labor",
+   "dir": 4,
+   "sprite": "anim_screen_computer_shuttle_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/stacking_machine/laborstacker",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_stacker_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/lapvend",
    "dir": 2,
    "sprite": "anim_idle_vending_robotics_2",
@@ -3179,6 +3227,22 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/shuttle/labor/one_way",
+   "dir": 4,
+   "sprite": "anim_screen_computer_shuttle_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/structure/gulag_beacon",
+   "dir": 2,
+   "sprite": "anim_idle_floors_light_on_w_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/pod/old",
    "dir": 2,
    "sprite": "anim_screen_computer_library_2",
@@ -3191,6 +3255,46 @@
    "dir": 4,
    "sprite": "anim_idle_stationobjs_mass_driver_4",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/processing_unit_console",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_console_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/processing_unit",
+   "dir": 1,
+   "sprite": "anim_idle_mining_machines_furnace_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mineral/unloading_machine",
+   "dir": 1,
+   "sprite": "anim_idle_mining_machines_unloader_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining/common",
+   "dir": 4,
+   "sprite": "anim_screen_computer_shuttle_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner",
+   "dir": 2,
+   "sprite": "anim_screen_computer_generic_2",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },

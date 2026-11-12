@@ -379,6 +379,17 @@ namespace Starforge
             return best;
         }
 
+        /// <summary>BM internals: a breath or gas mask on the face and an oxygen tank anywhere on you (pocket, belt, back, hands).</summary>
+        public static bool BreathesInternals(CrewMember c)
+        {
+            ItemEntity mask;
+            if (!c.Worn.TryGetValue("mask", out mask) || mask == null) return false;
+            string mt = mask.Def.type;
+            if (!mt.Contains("/mask/gas") && !mt.Contains("/mask/breath")) return false;
+            foreach (ItemEntity e in c.AllItems()) if (e.Def.type.StartsWith("/obj/item/tank/internals")) return true;
+            return false;
+        }
+
         /// <summary>Pressure, oxygen, heat and fire hurt anyone without protection.</summary>
         void Environment(CrewMember c, float dt)
         {
@@ -392,9 +403,10 @@ namespace Starforge
             if (!c.PressureProof && !species)
             {
                 if (p < 20f) c.Brute += 2.5f * dt;
-                if (!c.IsSilicon && o2 < 16f) c.Oxy += (16f - o2) / 16f * 3f * dt;
+                bool tank = BreathesInternals(c);   // BM internals: a mask on the face and an air tank on you
+                if (!c.IsSilicon && o2 < 16f && !tank) c.Oxy += (16f - o2) / 16f * 3f * dt;
                 else if (c.Oxy > 0f && !c.Critical) c.Oxy = Mathf.Max(0f, c.Oxy - 1.5f * dt);   // in crit you no longer breathe properly
-                if (Atmos.Plasma[i] > 0.5f && !c.IsSilicon) c.Tox += Atmos.Plasma[i] * 0.05f * dt;
+                if (Atmos.Plasma[i] > 0.5f && !c.IsSilicon && !tank) c.Tox += Atmos.Plasma[i] * 0.05f * dt;
             }
             if (Atmos.Fire[i] > 0f) c.Burn += (c.PressureProof ? 0.5f : 4f) * dt;
             if (c.IsSilicon && c.Integrity <= 0f) return;

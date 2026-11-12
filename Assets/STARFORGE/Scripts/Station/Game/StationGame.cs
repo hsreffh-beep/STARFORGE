@@ -877,10 +877,13 @@ namespace Starforge
                 if (!orm && !vendor && !shuttle && !pod && !lavaland && !ladder && !evac && !labor) continue;
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
-                if (pod) { UI.Toast(Sim.LaunchPod(p, Sim.ShuttleAt(cell)) ?? "Капсула отстыковывается!"); return true; }   // BM pod console
-                if (lavaland) { UI.Toast(Sim.FlyLavalandShuttle(p, cell)); return true; }
-                if (evac) { UI.Toast(Sim.EmergencyConsole(p)); return true; }   // BM emergency shuttle console: early launch
-                if (labor) { UI.Toast("Шаттл трудового лагеря: лагерь на этой карте не построен — рейсов нет."); return true; }   // BM lavaland shuttle console: station - outpost
+                // BM shuttle consoles: a window with the shuttle's status and its docks to send it to
+                if (pod || lavaland || evac || labor || shuttle)
+                {
+                    if (Sim.ConsoleShuttle(cell, t) == null) { UI.Toast("Консоль не связана с шаттлом."); return true; }
+                    UI.OpenShuttleConsole(cell, t);
+                    return true;
+                }
                 if (ladder) { Int2 lc = cell; StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadder(p, lc) ?? "")); return true; }
                 if (orm)
                 {
@@ -891,7 +894,6 @@ namespace Starforge
                     return true;
                 }
                 if (vendor) { UI.ShowMiningVendor = at; return true; }
-                StartAction(Sim.InCave(p.Position) ? "Шаттл летит к станции" : "Шаттл летит к астероиду", 6f, () => UI.Toast(Sim.FlyMiningShuttle(p)));
                 return true;
             }
             return false;

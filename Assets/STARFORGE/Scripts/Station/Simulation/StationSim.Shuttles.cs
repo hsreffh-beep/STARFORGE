@@ -196,8 +196,9 @@ namespace Starforge
                 s.savedKind[j] = f.turfKind[i];
                 s.savedSprite[j] = f.turfSprite[i];
                 s.savedSmooth[j] = smooth ? f.turfSmooth[i] : -1;
-                f.turfKind[i] = StationFile.TurfSpace;
-                f.turfSprite[i] = -1;
+                int ground = GroundUnder(s, i);
+                f.turfKind[i] = ground >= 0 ? StationFile.TurfFloor : StationFile.TurfSpace;
+                f.turfSprite[i] = ground;
                 if (smooth) f.turfSmooth[i] = -1;
                 Map.SetAway(i, true);
                 Breaches.Remove(i);
@@ -212,12 +213,42 @@ namespace Starforge
                         Items.Remove(e);
                         s.stowed.Add(e);
                     }
-                Atmos.InitTile(i, true, false);
+                if (ground >= 0)
+                {
+                    // the planet's air (Lavaland) on the bare ground the shuttle stood on
+                    Atmos.InitTile(i, false, false);
+                    Atmos.O2[i] = 10.4f; Atmos.N2[i] = 19f; Atmos.CO2[i] = 3.8f; Atmos.Temp[i] = 317f;
+                }
+                else Atmos.InitTile(i, true, false);
                 Map.RecomputeCell(c.x, c.y);
             }
             foreach (int i in s.Cells) Atmos.ActivateAround(i);
             s.Present = false;
             if (notify) TouchShuttleTiles(s);
+        }
+
+        /// <summary>A dock on a planet (Lavaland): the ground sprite of the surface around it, else -1 (open space).</summary>
+        int GroundUnder(ShuttleCraft s, int i)
+        {
+            Int2 c = Map.FromIndex(i);
+            if (c.y < SpaceHeight) return -1;
+            StationSector sec = SectorAt(new Vector2(c.x + 0.5f, c.y + 0.5f));
+            if (sec == null || (sec.kind != "lavaland" && sec.kind != "xenoarch")) return -1;
+            StationFile f = Map.File;
+            for (int r = 1; r <= 8; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        if (Mathf.Abs(dx) != r && Mathf.Abs(dy) != r) continue;
+                        int x = c.x + dx, y = c.y + dy;
+                        if (!Map.InBounds(x, y)) continue;
+                        int j = Map.Index(x, y);
+                        if (s.CellSet.Contains(j) || shuttleAt.ContainsKey(j) || f.turfKind[j] != StationFile.TurfFloor || f.turfSprite[j] < 0) continue;
+                        if (System.Array.IndexOf(f.planetary, j) < 0) continue;
+                        return f.turfSprite[j];
+                    }
+            StationAsteroid a = f.asteroid;
+            return a != null && a.floorSprites != null && a.floorSprites.Length > 0 ? a.floorSprites[0] : -1;
         }
 
         void BringBack(ShuttleCraft s)
@@ -519,6 +550,63 @@ namespace Starforge
             ShuttleArrive(to, ShuttleFlight);
         }
 
+        /// <summary>Every dock of a shuttle's run (the same template at each, one copy present at a time).</summary>
+        public List<ShuttleCraft> Route(ShuttleCraft s)
+        {
+            if (s == null) return new List<ShuttleCraft>();
+            if (s.Transit == null) return new List<ShuttleCraft> { s };
+            return Shuttles.FindAll(o => o.Transit == s.Transit);
+        }
+
+        public bool RouteBusy(ShuttleCraft s)
+        {
+            foreach (ShuttleCraft o in Route(s))
+                if (o.Mode == ShuttleMode.Igniting || o.Mode == ShuttleMode.Leaving || o.Mode == ShuttleMode.Arriving) return true;
+            return s.Transit != null && s.Transit.Mode == ShuttleMode.Jumping;
+        }
+
+        /// <summary>The copy of the shuttle sitting at a dock now (null: in flight).</summary>
+        public ShuttleCraft RouteHere(ShuttleCraft s) { return Route(s).Find(o => o.Present && o.Mode == ShuttleMode.Docked); }
+
+        public static string DockName(ShuttleCraft s)
+        {
+            if (!string.IsNullOrEmpty(s.Info.desc)) return s.Info.desc;
+            return s.Info.home ? "Станция" : s.Name;
+        }
+
+        /// <summary>Console: send the shuttle from the dock it is at to the chosen one (through bluespace with anyone aboard).</summary>
+        public string FlyTo(CrewMember c, ShuttleCraft dest)
+        {
+            if (dest == null) return "Нет такого дока.";
+            if (RouteBusy(dest)) return "Шаттл в пути.";
+            ShuttleCraft here = RouteHere(dest);
+            if (here == null) return "Шаттл недоступен.";
+            if (here == dest) return "Шаттл уже здесь.";
+            here.Pair = dest;
+            dest.Pair = here;
+            LaunchRun(here, false);
+            return "Двигатели запускаются: курс — " + DockName(dest) + ".";
+        }
+
+        /// <summary>Which shuttle a console flies: the one it stands in, else the nearest of its kind (a dock console).</summary>
+        public ShuttleCraft ConsoleShuttle(Int2 cell, string type)
+        {
+            string kind = type.Contains("/shuttle/pod") ? "pod" : type.Contains("emergency_shuttle") ? "emergency" : type.EndsWith("/mining/common") ? "mining_common"
+                        : type.EndsWith("/shuttle/mining") ? "mining" : type.Contains("/shuttle/labor") ? "labour" : null;
+            if (kind == null) return null;
+            ShuttleCraft aboard = ShuttleAt(cell);
+            if (aboard != null && aboard.Kind == kind) return aboard;
+            ShuttleCraft best = null;
+            float bd = float.MaxValue;
+            foreach (ShuttleCraft s in Shuttles)
+            {
+                if (s.Kind != kind || s.Id.StartsWith("transit_") || s.Id == "backup_away") continue;
+                float d = (s.Center - new Vector2(cell.x + 0.5f, cell.y + 0.5f)).sqrMagnitude;
+                if (d < bd) { bd = d; best = s; }
+            }
+            return best;
+        }
+
         /// <summary>BM emergency shuttle console: while it is docked, command (heads, the captain's access) authorises an early
         /// launch in 10 s; otherwise it shows when it comes and when it leaves.</summary>
         public string EmergencyConsole(CrewMember c)
@@ -554,7 +642,7 @@ namespace Starforge
             if (near.Mode != ShuttleMode.Docked && near.Mode != ShuttleMode.Away || near.Pair.Mode != ShuttleMode.Docked && near.Pair.Mode != ShuttleMode.Away
                 || (near.Transit != null && near.Transit.Mode == ShuttleMode.Jumping))
                 return "Шаттл в пути.";
-            if (near.Present) { LaunchRun(near, false); return "Двигатели запускаются: курс на " + there + "."; }
+            if (near.Present) { string r = FlyTo(c, near.Pair); return r.StartsWith("Двигатели") ? "Двигатели запускаются: курс на " + there + "." : r; }
             if (near.Pair.Present) { ShuttleArrive(near, ShuttleFlight); return "Шаттл вызван: он летит сюда."; }
             return "Шаттл недоступен.";
         }
@@ -639,19 +727,26 @@ namespace Starforge
         /// aboard, and back to the dock with the pilot in a seat.</summary>
         Vector2 MiningShuttleFlies(CrewMember pilot, bool toCave, Vector2 to)
         {
-            ShuttleCraft s = ShuttleOfKind("mining");
-            if (s == null) return to;
-            if (toCave)
+            ShuttleCraft home = ShuttleOfKind("mining");
+            ShuttleCraft away = home != null ? Route(home).Find(o => !o.Info.home) : null;
+            if (home == null || away == null) return to;
+            ShuttleCraft from = toCave ? home : away, dst = toCave ? away : home;
+            if (!RouteBusy(home) && from.Present && from.Mode == ShuttleMode.Docked)
             {
-                if (s.Present)
+                // a quick hop for the bots (the player flies it from the console, through bluespace): everyone aboard comes along
+                foreach (CrewMember c in Passengers(from))
                 {
-                    foreach (CrewMember c in Passengers(s)) if (c != pilot) ShuttleMove(c, to);
-                    ShuttleDepart(s, false);
+                    if (c == pilot) continue;
+                    int j = System.Array.IndexOf(from.Cells, Map.Index(c.Cell.x, c.Cell.y));
+                    dst.incoming.Add(new KeyValuePair<CrewMember, Vector3>(c, new Vector3(c.Position.x - c.Cell.x, c.Position.y - c.Cell.y, Mathf.Max(0, j))));
                 }
-                return to;
+                TakeAway(from, true);
+                from.Mode = ShuttleMode.Away;
+                if (ShuttleChanged != null) ShuttleChanged(from);
+                ShuttleDock(dst);
             }
-            if (!s.Present) ShuttleDock(s);
-            Int2 seat = SeatAboard(s);
+            if (!dst.Present) return to;
+            Int2 seat = SeatAboard(dst);
             return new Vector2(seat.x + 0.5f, seat.y + 0.5f);
         }
 
