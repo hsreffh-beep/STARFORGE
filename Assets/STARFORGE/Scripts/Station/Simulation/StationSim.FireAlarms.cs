@@ -110,7 +110,7 @@ namespace Starforge
                     }
                     if (!blocked) d.Open = true;
                 }
-                else d.Open = false;
+                else if (d.PriedFor <= 0f) d.Open = false;
             }
         }
 

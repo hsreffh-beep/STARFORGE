@@ -30,6 +30,11 @@ namespace Starforge
         public Vector2 Center;
         /// <summary>The way it flies off (out of the dock, away from the station); it comes in the other way.</summary>
         public Vector2 OutVec = Vector2.left;
+        /// <summary>How far (tiles) its flight path runs clear of the station and other structures, inside its own sector
+        /// (the ghost never crosses a wall, CentCom or the arena next door); 0 for a dock on a planet's surface.</summary>
+        public float Reach = 40f;
+        /// <summary>A dock on a planet (Lavaland): it comes down from the sky and lifts off, it does not slide in.</summary>
+        public bool Lands;
         /// <summary>Everything that belongs to it: objects and doors on its tiles (drawn by the flying ghost too).</summary>
         public readonly List<int> Objects = new List<int>();
         public readonly List<int> Doors = new List<int>();
@@ -147,7 +152,52 @@ namespace Starforge
             {
                 if (!string.IsNullOrEmpty(s.Info.pair)) s.Pair = Shuttles.Find(o => o != s && o.Id == s.Info.pair);
                 if (!string.IsNullOrEmpty(s.Info.transit)) s.Transit = Shuttles.Find(o => o != s && o.Id == s.Info.transit);
+                FlightPath(s);
             }
+        }
+
+        /// <summary>The way it comes and goes: of the four directions out of its dock, the one along which its whole hull
+        /// stays over open space the longest without leaving its sector (its own dock direction when that is clear for
+        /// 16 tiles). With no such way (a pad on a planet's surface) it lands from above.</summary>
+        void FlightPath(ShuttleCraft s)
+        {
+            StationSector sec = SectorAt(s.Center);
+            int x0 = 0, y0 = 0, x1 = Map.Width, y1 = Map.Height;
+            if (sec != null) { x0 = sec.x; y0 = sec.y; x1 = sec.x + sec.w; y1 = sec.y + sec.h; }
+            if (sec != null && (sec.kind == "lavaland" || sec.kind == "xenoarch" || sec.kind == "transit")) { s.Lands = sec.kind != "transit"; s.Reach = 0f; return; }
+            StationFile f = Map.File;
+            Vector2[] dirs = { s.OutVec, Vector2.left, Vector2.right, Vector2.up, Vector2.down };
+            float best = -1f;
+            Vector2 bestDir = s.OutVec;
+            for (int d = 0; d < dirs.Length; d++)
+            {
+                int dx = Mathf.RoundToInt(dirs[d].x), dy = Mathf.RoundToInt(dirs[d].y);
+                int k = 1;
+                for (; k <= 60; k++)
+                {
+                    bool clear = true;
+                    foreach (int i in s.Cells)
+                    {
+                        int x = i % Map.Width + dx * k, y = i / Map.Width + dy * k;
+                        if (x < x0 || y < y0 || x >= x1 || y >= y1) { clear = false; break; }
+                        int j = x + y * Map.Width;
+                        if (s.CellSet.Contains(j)) continue;
+                        if (f.turfKind[j] != StationFile.TurfSpace) { clear = false; break; }
+                        // solars, girders, beacons out in space are in the way too (lattice and catwalks are not)
+                        foreach (int o in Map.ObjectsAt(x, y))
+                            if (!Map.Removed[o] && f.objects[o].kind != "lattice" && f.objects[o].kind != "decal" && f.objects[o].dense) { clear = false; break; }
+                        if (!clear) break;
+                    }
+                    if (!clear) break;
+                }
+                float run = k - 1;
+                if (d == 0 && run >= 16f) { best = run; bestDir = dirs[0]; break; }
+                if (run > best) { best = run; bestDir = dirs[d]; }
+            }
+            s.OutVec = bestDir;
+            s.Reach = Mathf.Min(best, 48f);
+            s.Lands = s.Reach < 8f;
+            if (s.Lands) s.Reach = 0f;
         }
 
         static Vector2 OutVector(int dir)

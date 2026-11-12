@@ -457,6 +457,16 @@ namespace Starforge
                             yield return Wait(1.6f);
                             yield return Shot("lavaland_mine");
                         }
+                        // the fauna: a goliath on Lavaland, Ian on the station
+                        foreach (string ft in new[] { "/goliath/beast", "/corgi/Ian", "/hostile/carp" })
+                        {
+                            Creature fc = sim.Creatures.Find(o => o.Kind == "fauna" && o.Type.EndsWith(ft) && !o.Dead);
+                            if (fc == null) continue;
+                            sim.Teleport(sim.Player, fc.Position + new Vector2(-2.5f, -1.5f));
+                            sim.Rejuvenate(sim.Player);
+                            yield return Wait(1.4f);
+                            yield return Shot("fauna_" + ft.Substring(ft.LastIndexOf('/') + 1).ToLower());
+                        }
                     }
                     Application.Quit();
                     yield break;

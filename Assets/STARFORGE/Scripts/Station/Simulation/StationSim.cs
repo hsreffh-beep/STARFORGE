@@ -92,6 +92,7 @@ namespace Starforge
             InitResearch();
             InitShuttles();
             InitSectors();
+            InitFauna();
         }
 
         public System.Random Rng { get { return rng; } }
@@ -420,28 +421,41 @@ namespace Starforge
         {
             if (c.PathIndex >= c.Path.Count) return true;
             Int2 next = c.Path[c.PathIndex];
-            DoorState door = Map.DoorAt(next.x, next.y);
-            if (door != null && !door.Passing)
+            // every door on the tile ahead (a firelock under an airlock is two doors on one tile): all of them open
+            bool doors = false, passing = true;
+            foreach (DoorState door in Map.DoorsOn(next.x, next.y))
             {
+                doors = true;
+                if (door.Passing) continue;
+                passing = false;
                 if (!door.Open && door.Firelock && !door.Bolted && CanPryFirelocks(c))
                 {
-                    // BM try_to_crowbar: the firelock is pried open (it shuts again on its own if the air is still bad)
+                    // BM try_to_crowbar: the firelock is pried open and held long enough to step through
                     door.Open = true;
                     door.CloseTimer = 2.5f;
+                    door.PriedFor = 4f;
                     Sfx("crowbar", new Vector2(next.x + 0.5f, next.y + 0.5f));
                 }
                 if (!door.Open && (door.Bolted || door.ButtonOnly || door.Unpowered || !(door.Public || ScannerCut(door) || c.Access.Allows(door.Info))))
                 {
                     c.Travelling = false;
+                    c.DoorWait = 0f;
                     return false;
                 }
                 door.Open = true;
-                door.CloseTimer = 1.2f;
-                // wait in front of the door while it slides open
-                if ((new Vector2(next.x + 0.5f, next.y + 0.5f) - c.Position).magnitude < 1.05f) { c.Velocity = Vector2.zero; return false; }
+                door.CloseTimer = Mathf.Max(door.CloseTimer, 1.2f);
             }
+            if (doors && !passing && (new Vector2(next.x + 0.5f, next.y + 0.5f) - c.Position).magnitude < 1.05f)
+            {
+                // wait in front of the doors while they slide open; a door that keeps shutting (an alarm) is given up on
+                c.Velocity = Vector2.zero;
+                c.DoorWait += dt;
+                if (c.DoorWait > 6f) { c.DoorWait = 0f; c.Travelling = false; }
+                return false;
+            }
+            c.DoorWait = 0f;
             Int2 here = c.Cell;
-            if ((next != here && !Map.Passable(next.x, next.y, c.Access) && !(door != null && door.Passing)) || Map.EdgeBlocked(here.x, here.y, next.x, next.y))
+            if ((next != here && !Map.Passable(next.x, next.y, c.Access) && !(doors && passing)) || Map.EdgeBlocked(here.x, here.y, next.x, next.y))
             {
                 c.Travelling = false;
                 c.Velocity = Vector2.zero;

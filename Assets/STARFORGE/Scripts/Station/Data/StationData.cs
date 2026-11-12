@@ -18,6 +18,8 @@ namespace Starforge
 
     /// <summary>A sector of space (import_station.py): the station's own, or a deep-space BM ruin (BM space ruin z-levels).</summary>
     [Serializable] public class StationSector { public string name, desc, kind; public int x, y, w, h; }
+    /// <summary>A BM animal mapped in (simple_animal), brought to life by StationSim.Fauna.</summary>
+    [Serializable] public class StationMob { public string type; public int x, y; }
 
     /// <summary>The mining asteroid carved by import_station.py (BM CaveGenerator): its rock, the indestructible ring, the pad and the dock.</summary>
     [Serializable]
@@ -176,7 +178,8 @@ namespace Starforge
         public StationNamedPoint[] levelPoints = new StationNamedPoint[0];
         public StationLadder[] ladders = new StationLadder[0];
         public int[] lava = new int[0];                            // lava and chasms (Lavaland): deadly to step on
-        public int[] planetary = new int[0];                       // tiles with Lavaland's air (BM LAVALAND_DEFAULT_ATMOS)
+        public int[] planetary = new int[0];
+        public StationMob[] mobs = new StationMob[0];                       // tiles with Lavaland's air (BM LAVALAND_DEFAULT_ATMOS)
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 

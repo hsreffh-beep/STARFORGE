@@ -1699,8 +1699,22 @@ if asteroid["x"] >= 0:
 space_h = (SPACE_TOP - Y0) if SPACE_TOP is not None else OH
 print("ruin candidates", len(ruin_regions), "levels", len(LEVELS), "lava", len(LAVA), "planetary", len(PLANETARY), "space height", space_h)
 
+# BM animals mapped in (Ian, Runtime, the goat; goliaths, legions and watchers on Lavaland; carp in ruins): the
+# simulation brings them to life (StationSim.Fauna). Bots and slimes have their own systems; megafauna stays out.
+MOBS = []
+for mx in range(len(TILES)):
+    for my in range(len(TILES[mx])):
+        for mp, _ in TILES[mx][my]:
+            if not mp.startswith("/mob/living/simple_animal/") or "/bot/" in mp or mp.startswith("/mob/living/simple_animal/slime") or "/megafauna/" in mp:
+                continue
+            li = local(mx, my)
+            if li is not None:
+                MOBS.append({"type": mp, "x": mx - X0, "y": my - Y0})
+print("mobs", len(MOBS))
+
 data = {
     "version": 1,
+    "mobs": MOBS,
     "name": STATION_NAME,
     "source": os.path.relpath(MAP, ROOT).replace("\\", "/"),
     "width": OW, "height": OH,

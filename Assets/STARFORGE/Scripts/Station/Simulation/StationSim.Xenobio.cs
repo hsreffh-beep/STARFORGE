@@ -29,7 +29,12 @@ namespace Starforge
         public CrewMember PreyCrew;
         public Creature PreyAnimal;
         public float LifeTimer, WanderTimer;
-        public string Name { get { return Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
+        /// <summary>Fauna (StationSim.Fauna): its BM type, its name, where it lives, which way it faces (S N E W).</summary>
+        public string Type, Label;
+        public Vector2 Home, TentacleAt;
+        public int Facing;
+        public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
+        public string Name { get { return Kind == "fauna" ? Label : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
     /// <summary>
@@ -98,12 +103,18 @@ namespace Starforge
             {
                 Creature c = Creatures[k];
                 if (c.Dead) continue;
-                if (c.Health <= 0f) { c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; continue; }
+                if (c.Health <= 0f)
+                {
+                    if (c.Kind == "fauna") { FaunaDef fd = FaunaOf(c.Type); if (fd != null) FaunaDies(c, fd); else c.Dead = true; continue; }
+                    c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; continue;
+                }
                 c.LifeTimer += dt;
                 bool life = c.LifeTimer >= 2f;
                 if (life) c.LifeTimer -= 2f;
-                if (c.Kind == "slime") TickSlime(c, dt, life); else TickMonkey(c, dt);
+                if (c.AttackAnim > 0f) c.AttackAnim -= dt;
+                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else TickMonkey(c, dt);
             }
+            TickFaunaFoes(dt);
         }
 
         const float CreatureRadius = 0.28f;
@@ -113,7 +124,7 @@ namespace Starforge
         bool CreatureStepOk(Int2 a, Int2 b)
         {
             if (a == b) return true;
-            if (!Map.InBounds(b.x, b.y) || Map.IsSolid(b.x, b.y)) return false;
+            if (!Map.InBounds(b.x, b.y) || Map.IsSolid(b.x, b.y) || (Map.Hazard(b.x, b.y) && !Map.Hazard(a.x, a.y))) return false;   // no walking into lava
             DoorState door = Map.DoorAt(b.x, b.y);
             if (door != null && !door.Open) return false;
             if (Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y) == 2)
@@ -289,6 +300,7 @@ namespace Starforge
             a.AttackAnim = 0.22f;
             a.AttackDir = (c.Position - a.Position).normalized;
             Sfx(w != null ? "genhit" : "punch", c.Position);
+            if (c.Kind == "fauna") { FaunaStruck(a, c); return c.Dead ? Cap(c.Name) + " погибает." : null; }
             if (c.Health <= 0f) { c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; return c.Name + " погибает."; }
             return null;
         }

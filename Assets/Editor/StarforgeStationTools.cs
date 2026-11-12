@@ -350,6 +350,7 @@ public static class StarforgeStationTools
         RunMeteors(sim);
         RunShuttles(file, cat, engineer);
         RunLevels(file, cat, engineer);
+        RunFauna(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -769,6 +770,66 @@ public static class StarforgeStationTools
     /// <summary>The isolated levels above space (BM z-levels): CentCom, the Thunderdome and the arena, Lavaland with its
     /// air and lava, the cave under the outpost by the ladder, the void around them; the lavaland shuttle's run; the wind
     /// that pushes but never knocks down.</summary>
+    /// <summary>BM fauna: the mapped pets and Lavaland's beasts with BM's numbers; a goliath goes for whoever it sees,
+    /// pins them with its tentacles, the victim hits back; killed, it drops its loot; a pet runs when hurt.</summary>
+    static void RunFauna(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim sf = new StationSim(file, cat, 6161);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Фауны";
+        CrewMember p = sf.AddMember(me, engineer, true);
+        sf.GenerateCrew(4);
+        sf.Threats = false;
+        FaunaDef gol = StationSim.FaunaOf("/mob/living/simple_animal/hostile/asteroid/goliath/beast"), carpD = StationSim.FaunaOf("/mob/living/simple_animal/hostile/carp");
+        Check(gol != null && gol.health == 300f && gol.damageLow == 18f && gol.speed == 1f && carpD != null && carpD.health == 35f && carpD.damageHigh == 25f,
+              "BM fauna data: goliath 300 hp, 18 a blow, move_to_delay 10; space carp 35 hp, 15-25");
+        Creature ian = sf.Creatures.Find(c => c.Kind == "fauna" && c.Type.EndsWith("/corgi/Ian"));
+        int lava = sf.Creatures.FindAll(c => c.Kind == "fauna" && c.Type.Contains("/asteroid/") && sf.SectorAt(c.Position) != null && sf.SectorAt(c.Position).kind == "lavaland").Count;
+        int carp = sf.Creatures.FindAll(c => c.Kind == "fauna" && c.Type.EndsWith("/carp") && sf.Atmos.IsSpace(sf.Map.Index((int)c.Position.x, (int)c.Position.y))).Count;
+        int vermin = sf.Creatures.FindAll(c => c.Kind == "fauna" && (c.Type.EndsWith("/mouse") || c.Type.EndsWith("/cockroach"))).Count;
+        Check(ian != null && sf.AreaOf(new Int2((int)ian.Position.x, (int)ian.Position.y)) != null && lava >= 10 && carp >= 2 && vermin >= 6,
+              "animals at round start: Ian in " + (ian != null ? sf.AreaOf(new Int2((int)ian.Position.x, (int)ian.Position.y)).name : "-") + ", " + lava + " beasts on Lavaland, " + carp + " carp in space, " + vermin + " vermin in maintenance");
+        // a goliath and a bot on open ground: it closes in, tentacles, blows; the bot hits back
+        CrewMember bot = sf.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        Creature g = sf.Creatures.Find(c => c.Kind == "fauna" && c.Type == gol.type && !c.Dead);
+        bool hunts = false, pinned = false, hitBack = false, loot = false;
+        if (bot != null && g != null)
+        {
+            Vector2 at = g.Position + new Vector2(4f, 0f);
+            for (int k = 0; k < 40 && (sf.Map.IsSolid((int)at.x, (int)at.y) || sf.Map.Hazard((int)at.x, (int)at.y)); k++) at = g.Position + new Vector2(Mathf.Cos(k) * 4f, Mathf.Sin(k) * 4f);
+            sf.Teleport(bot, at);
+            sf.Rejuvenate(bot);
+            float hp0 = g.Health;
+            for (int t = 0; t < 120; t++)
+            {
+                sf.Tick(0.1f);
+                if (bot.Stun > 0f) pinned = true;
+                if (bot.Brute > 0f) hunts = true;
+                if (g.Health < hp0) hitBack = true;
+            }
+            // kill it: the goliath's loot falls
+            int items0 = sf.Items.Count;
+            for (int t = 0; t < 40 && !g.Dead; t++) { g.Health -= 20f; sf.HitCreature(p, g, null); sf.Tick(0.05f); }
+            loot = g.Dead && sf.Items.Count > items0;
+        }
+        Check(hunts && pinned && hitBack && loot, "a goliath goes for a bot it sees (" + hunts + "), pins it with tentacles (" + pinned + "), the bot hits back (" + hitBack + "); dead, it drops its loot (" + loot + ")");
+        // a pet runs from whoever hurt it
+        bool runs = false;
+        if (ian != null)
+        {
+            // out in a hallway, where it has room to run
+            Int2 hc = sf.Map.Hallway[sf.Map.Hallway.Count / 3];
+            ian.Position = new Vector2(hc.x + 0.5f, hc.y + 0.5f);
+            ian.Home = ian.Position;
+            sf.Teleport(p, ian.Position + new Vector2(1f, 0f));
+            sf.HitCreature(p, ian, null);
+            float d0 = (ian.Position - p.Position).magnitude;
+            for (int t = 0; t < 30; t++) sf.Tick(0.1f);
+            runs = !ian.Dead && (ian.Position - p.Position).magnitude > d0 + 0.5f;
+        }
+        Check(runs, "a pet that is hit runs from people");
+    }
+
     static void RunLevels(StationFile file, CrewCatalog cat, JobDef engineer)
     {
         StationSim sl = new StationSim(file, cat, 5151);

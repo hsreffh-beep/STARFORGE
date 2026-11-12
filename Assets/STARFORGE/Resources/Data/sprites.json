@@ -8551,6 +8551,390 @@
    "frames": 2,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goliath_beast",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goliath_beast_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goliath_beast_ancient",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goliath_beast_ancient_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_dead",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing_dead",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_hivelord_legion",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_gutlunch_gubbuck",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_gutlunch_guthen",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goldgrub",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_goldgrub_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_mouse",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_mouse_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_mouse_brown_tom",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_mouse_brown_tom_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_corgi_ian",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_corgi_ian_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_corgi_lisa_ada",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/kovac_shitcode/icons/animals.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_corgi_lisa_ada_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/kovac_shitcode/icons/animals.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_cheems",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/mob/doges.dmi"
+  },
+  {
+   "name": "fauna_pet_dog_cheems_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_sand/icons/mob/doges.dmi"
+  },
+  {
+   "name": "fauna_pet_cat_runtime",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_cat_runtime_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_cat_floppa",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_cat_floppa_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_fox_renault",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_fox_renault_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_fox_fennec",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_pet_fox_fennec_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_hostile_retaliate_goat",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_retaliate_goat_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_retaliate_goose",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_retaliate_goose_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_opossum",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_opossum_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_opossum_poppy",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_opossum_poppy_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_cockroach",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_sloth_paperwork",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_sloth_paperwork_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/pets.dmi"
+  },
+  {
+   "name": "fauna_hostile_lizard",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_lizard_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
   }
  ]
 }

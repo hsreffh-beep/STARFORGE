@@ -304,8 +304,8 @@ namespace Starforge
             {
                 // aboard a shuttle between docks: the camera rides along out of one dock and into the other
                 ShuttleCraft s = Sim.Shuttles[Sim.Player.Riding];
-                if (s.Mode == ShuttleMode.Leaving || s.Mode == ShuttleMode.Arriving) evacFocus = s.Center + ShuttleView.Offset(s);
-                else if (s.Pair != null && s.Pair.Mode == ShuttleMode.Arriving) evacFocus = s.Pair.Center + ShuttleView.Offset(s.Pair);
+                if (s.Mode == ShuttleMode.Leaving || s.Mode == ShuttleMode.Arriving) evacFocus = s.Center + ShuttleView.Offset(s, s.Center);
+                else if (s.Pair != null && s.Pair.Mode == ShuttleMode.Arriving) evacFocus = s.Pair.Center + ShuttleView.Offset(s.Pair, s.Pair.Center);
                 CameraRig.Target = null;
                 CameraRig.FreeFocus = evacFocus ?? Sim.Player.Position;
             }
@@ -807,12 +807,27 @@ namespace Starforge
                 if (r != null) UI.Toast(r);
                 return true;
             }
+            if (cr.Kind == "fauna" && !cr.Dead)
+            {
+                FaunaDef fd = StationSim.FaunaOf(cr.Type);
+                if (fd != null && fd.role == "pet" && (cr.Position - p.Position).magnitude < 1.6f) { UI.Toast("Вы гладите: " + cr.Name + "."); return true; }   // BM: help intent pets an animal
+            }
             UI.Toast(DescribeCreature(cr));
             return true;
         }
 
         static string DescribeCreature(Creature c)
         {
+            if (c.Kind == "fauna")
+            {
+                FaunaDef d = StationSim.FaunaOf(c.Type);
+                string nm = c.Name.Length > 0 ? char.ToUpper(c.Name[0]) + c.Name.Substring(1) : c.Name;
+                if (c.Dead) return nm + " мёртв.";
+                if (d == null) return nm + ".";
+                string what = d.role == "hostile" ? "опасен — нападает на всех, кого видит" : d.role == "retaliate" ? "мирный, пока его не трогают"
+                            : d.role == "pet" ? "станционный любимец (клик — погладить)" : d.role == "critter" ? "пугливый, убегает от людей" : "пасётся и никого не трогает";
+                return nm + ": " + what + ". Здоровье " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(d.health) + ".";
+            }
             if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
             if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
             return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";

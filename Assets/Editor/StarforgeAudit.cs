@@ -259,11 +259,13 @@ public static class StarforgeAudit
         foreach (LightSource l in sim.Lights) if (l.Info.x < stationW) lit.Add(l.Area);
         areasWithLights = lit.Count;
         float worstLight = 1f, worstDistro = 9999f, startDistro = sim.DistroNet != null ? sim.DistroNet.Pressure : 0f;
-        int worstUnsafe = 0;
+        int worstUnsafe = 0, lastUnsafe = 0;
+        float lastDistro = 0f;
         float realStart = Time.realtimeSinceStartup;
         // One bot bloodsucker for the whole hour, so its feeding, coffin and ranks run in the audit too.
         CrewMember auditVamp = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c.Antag == null && c.Job != null && !c.Job.head && !sim.IsSecurity(c) && c.Department != "engineering");
         if (auditVamp != null) sim.MakeBloodsucker(auditVamp);
+        Dictionary<CrewMember, Vector2> lastSeen = new Dictionary<CrewMember, Vector2>();
         for (int minute = 0; minute <= 60; minute += 5)
         {
             if (minute > 0) Tick(sim, 300f, 0.5f);
@@ -272,8 +274,51 @@ public static class StarforgeAudit
             int powered = 0;
             for (int a = 0; a < sim.AreaPower.Length; a++) if (sim.AreaPower[a]) powered++;
             int unsafeTiles = 0;
+            Dictionary<string, int> unsafeAreas = new Dictionary<string, int>();
             for (int i = 0; i < sim.Map.Width * sim.Map.Height; i++)
-                if (i % sim.Map.Width < stationW && i / sim.Map.Width < sim.SpaceHeight && file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f) unsafeTiles++;
+                if (i % sim.Map.Width < stationW && i / sim.Map.Width < sim.SpaceHeight && file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f)
+                {
+                    unsafeTiles++;
+                    string an = file.areas[file.area[i]].name + (sim.Atmos.IsSpace(i) ? "(space)" : "");
+                    int un; unsafeAreas.TryGetValue(an, out un); unsafeAreas[an] = un + 1;
+                }
+            if (unsafeTiles > worstUnsafe)
+            {
+                List<string> ua = new List<string>();
+                foreach (KeyValuePair<string, int> kv in unsafeAreas) ua.Add(kv.Key + " " + kv.Value);
+                Debug.Log("STARFORGE AUDIT      unsafe areas: " + string.Join(", ", ua.ToArray()) + " | breaches " + string.Join(" ", sim.Breaches.ConvertAll(b => (b % sim.Map.Width) + "," + (b / sim.Map.Width)).ToArray()));
+            }
+            // the worst air on the station this minute (a gas leak, a fire, a vent gone wild): where and what
+            int hot = -1; float hotP = 0f;
+            HashSet<int> tanks = new HashSet<int>();
+            if (file.tankTurfs != null) foreach (StationTankTurf tt in file.tankTurfs) tanks.Add(tt.i);
+            for (int i = 0; i < sim.Map.Width * sim.Map.Height; i++)
+                if (i % sim.Map.Width < stationW && i / sim.Map.Width < sim.SpaceHeight && file.turfKind[i] == StationFile.TurfFloor && !tanks.Contains(i) && sim.Atmos.Pressure(i) > hotP) { hotP = sim.Atmos.Pressure(i); hot = i; }
+            if (hot >= 0 && hotP > 200f)
+            {
+                StationArea ha = sim.Map.AreaAt(hot % sim.Map.Width, hot / sim.Map.Width);
+                Debug.Log("STARFORGE AUDIT      hot air " + hotP.ToString("0") + " kPa at " + (hot % sim.Map.Width) + "," + (hot / sim.Map.Width) + " " + (ha != null ? ha.name : "?") + " T " + sim.Atmos.Temp[hot].ToString("0")
+                          + " O2 " + sim.Atmos.O2[hot].ToString("0") + " N2 " + sim.Atmos.N2[hot].ToString("0") + " CO2 " + sim.Atmos.CO2[hot].ToString("0") + " plasma " + sim.Atmos.Plasma[hot].ToString("0") + " fires " + sim.Atmos.FireCount);
+            }
+            // anyone on a task who has not moved since the last minute: why (path, the door ahead, the air there)
+            foreach (CrewMember dc in sim.Crew)
+            {
+                if (dc.Dead || dc.Obj == null || dc.Obj.Kind != ObjKind.Task) continue;
+                Vector2 lastAt;
+                bool still = lastSeen.TryGetValue(dc, out lastAt) && (lastAt - dc.Position).magnitude < 0.5f;
+                lastSeen[dc] = dc.Position;
+                if (!still) continue;
+                string ahead = "-";
+                if (dc.Path.Count > dc.PathIndex)
+                {
+                    Int2 nx = dc.Path[dc.PathIndex];
+                    List<string> ds = new List<string>();
+                    foreach (DoorState dd in sim.Map.DoorsOn(nx.x, nx.y)) ds.Add(dd.Info.kind + (dd.Open ? " open" : " shut") + (dd.Bolted ? " bolted" : "") + (dd.Unpowered ? " nopower" : ""));
+                    ahead = nx.x + "," + nx.y + " [" + string.Join("; ", ds.ToArray()) + "] " + sim.Atmos.Pressure(sim.Map.Index(nx.x, nx.y)).ToString("0") + " kPa";
+                }
+                Debug.Log("STARFORGE AUDIT      stuck " + dc.Name + " " + dc.Obj.Task.Kind + " at " + dc.Cell.x + "," + dc.Cell.y + " goal " + dc.Obj.Task.Cell.x + "," + dc.Obj.Task.Cell.y + " stage " + dc.Obj.Stage
+                          + " travelling " + dc.Travelling + " path " + dc.PathIndex + "/" + dc.Path.Count + " ahead " + ahead + " suit " + dc.PressureProof + " crowbar " + StationSim.CanPryFirelocks(dc) + " age " + dc.Obj.Age.ToString("0"));
+            }
             PowerNet mn = sim.MainNet;
             GasMix dn = sim.DistroNet, wn = sim.WasteNet;
             int dead = sim.Crew.FindAll(c => c.Dead).Count;
@@ -282,6 +327,8 @@ public static class StarforgeAudit
             worstLight = Mathf.Min(worstLight, lightShare);
             if (dn != null) worstDistro = Mathf.Min(worstDistro, dn.Pressure);
             worstUnsafe = Mathf.Max(worstUnsafe, unsafeTiles);
+            lastUnsafe = unsafeTiles;
+            if (dn != null) lastDistro = dn.Pressure;
             md.AppendLine("| " + minute + " | " + on + "/" + areasWithLights + " | " + powered + "/" + sim.AreaPower.Length + " | " + (mn != null ? mn.Supply.ToString("0") + "/" + mn.Demand.ToString("0") + " кВт" : "-") + " | "
                           + Mathf.RoundToInt(sim.SmesCapacity > 0f ? sim.SmesCharge / sim.SmesCapacity * 100f : 0f) + "% | " + (dn != null ? dn.Pressure.ToString("0") : "-") + " кПа | " + (wn != null ? wn.Pressure.ToString("0") : "-") + " кПа | "
                           + unsafeTiles + " | " + dead + " | " + sim.Atmos.FireCount + " | " + done + "/" + open + " | " + RuntimeLog.Errors + " |");
@@ -301,8 +348,9 @@ public static class StarforgeAudit
         md.AppendLine("| | Проверка |");
         md.AppendLine("|---|---|");
         Line(worstLight > 0.9f, "свет держится весь час: минимум " + Mathf.RoundToInt(worstLight * 100f) + "% освещённых зон");
-        Line(worstDistro > 100f, "магистраль подачи воздуха не пустеет: начало " + startDistro.ToString("0") + " кПа, минимум " + worstDistro.ToString("0") + " кПа");
-        Line(worstUnsafe < 60, "воздух в жилых зонах: максимум " + worstUnsafe + " клеток с давлением ниже 70 кПа");
+        // a meteor or a blast may hole the hull during the hour: the distro must not run dry, and the crew must seal it
+        Line(worstDistro > 40f && lastDistro >= 90f, "магистраль подачи воздуха не пустеет и восстанавливается: начало " + startDistro.ToString("0") + " кПа, минимум " + worstDistro.ToString("0") + ", в конце " + lastDistro.ToString("0") + " кПа");
+        Line(worstUnsafe < 250 && lastUnsafe < 60, "воздух в жилых зонах: пробоины заделаны — в конце " + lastUnsafe + " клеток ниже 70 кПа (максимум за час " + worstUnsafe + ")");
         Line(sim.EmittersOn && sim.SmesCharge > 0f, "двигатель запущен инженерами, SMES не разряжены");
         Line(RuntimeLog.Errors == 0, "Runtime: ошибок и исключений за прогон — " + RuntimeLog.Errors);
         foreach (RuntimeLog.Entry e in RuntimeLog.Entries) if (e.Type != LogType.Warning) Note("- ×" + e.Count + " " + e.Message.Split('\n')[0]);

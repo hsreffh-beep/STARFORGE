@@ -30,6 +30,8 @@ namespace Starforge
         public readonly StationDoor Info;
         public bool Open;
         public float CloseTimer;
+        /// <summary>A firelock pried open with a crowbar stays open this long (an alarm does not slam it on the one prying).</summary>
+        public float PriedFor;
         public bool Bolted;
 
         /// <summary>0 = closed, 1 = open; the sprite plays the opening frames in between.</summary>
@@ -434,6 +436,7 @@ namespace Starforge
                 // airlock cycling: the door opened last closes its partner (which still waits for anyone standing in it)
                 if (d.Open && d.CycleLink != null && d.CycleLink.Open && d.OpenedAt > d.CycleLink.OpenedAt && !d.CycleLink.Forced)
                     d.CycleLink.CloseTimer = Mathf.Min(d.CycleLink.CloseTimer, 0.2f);
+                if (d.PriedFor > 0f) { d.PriedFor -= dt; d.Open = true; }
                 d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly ? 0.9f : 0.45f));
                 if (d.DeniedFlash > 0f) d.DeniedFlash -= dt;
                 if (!d.Open || d.ButtonOnly || d.Forced || d.Unpowered) continue;

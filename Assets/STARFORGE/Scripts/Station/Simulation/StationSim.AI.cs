@@ -394,6 +394,15 @@ namespace Starforge
             }
             if (o.Kind == ObjKind.Task && o.Stage == 0)
             {
+                // a watchdog: two minutes on the way to a task without getting anywhere — leave it to someone else
+                o.Age += dt;
+                if (o.Age > 120f && o.Task != null)
+                {
+                    o.Task.Assignee = null;
+                    o.Task.Unreachable[c] = Elapsed + 90f;
+                    Finish(c);
+                    return;
+                }
                 if (!ReachTask(c, o)) { Finish(c); return; }
                 return;
             }
@@ -420,7 +429,7 @@ namespace Starforge
         bool AiredNear(Int2 goal, CrewMember c, out Int2 dry)
         {
             dry = goal;
-            float best = 99f;
+            float best = float.MaxValue;   // (was 99: a squared distance, so nobody further than ten tiles ever found the dry edge)
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                 {
@@ -429,7 +438,7 @@ namespace Starforge
                     float d = (new Vector2(q.x + 0.5f, q.y + 0.5f) - c.Position).sqrMagnitude;
                     if (d < best) { best = d; dry = q; }
                 }
-            return best < 99f;
+            return best < float.MaxValue;
         }
 
         /// <summary>
@@ -448,7 +457,9 @@ namespace Starforge
                 if (d < bd) { bd = d; best = m; }
             }
             if (best == null) return 0;
-            if ((best.Center - c.Position).magnitude <= 1.6f)
+            Int2 near = NearFreeCell(best.Cell, c);
+            // at the locker (or on the nearest free tile to it, which may be a step further): take the suit
+            if ((best.Center - c.Position).magnitude <= 1.6f || (c.Cell == near && (best.Center - c.Position).magnitude <= 2.6f))
             {
                 foreach (string slot in new[] { "suit", "head" })
                 {
@@ -463,7 +474,7 @@ namespace Starforge
                 Notice(c.FirstName + " надевает скафандр.", c);
                 return 1;
             }
-            Int2 near = NearFreeCell(best.Cell, c);
+            if (c.Cell == near) return 0;   // stood next to it and still cannot reach: no suit from here
             return PathTo(c, near) ? 1 : 0;
         }
 
@@ -501,6 +512,19 @@ namespace Starforge
             c.Access.Firelocks = pry;
             bool routed = PathTo(c, stand);
             c.Access.Firelocks = false;
+            if (routed && c.Cell == stand && !c.Travelling)
+            {
+                // already on the tile to work from, yet not within reach (a breach across a corner, a target in a wall):
+                // a step further is still arm's length; anything more is out of reach from here
+                if ((new Vector2(goal.x + 0.5f, goal.y + 0.5f) - c.Position).magnitude <= 2.3f)
+                {
+                    o.Stage = 1;
+                    o.Timer = TaskDuration(c, t);
+                    c.ActivityText = TaskName(t.Kind).ToLower();
+                    return true;
+                }
+                routed = false;
+            }
             if (!routed)
             {
                 t.Assignee = null;
@@ -1067,6 +1091,9 @@ namespace Starforge
 
         void TickMischief(CrewMember c, Objective o, float dt)
         {
+            // a prank that cannot reach its mark or a path that never ends: give up after a minute and a half
+            o.Age += dt;
+            if (o.Age > 90f) { c.Travelling = false; Finish(c); return; }
             if (o.Mischief == "fight" || o.Mischief == "prank")
             {
                 CrewMember t = o.Target;

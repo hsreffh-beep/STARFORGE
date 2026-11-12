@@ -251,7 +251,11 @@ namespace Starforge
         public readonly Dictionary<string, ItemEntity> Worn = new Dictionary<string, ItemEntity>();
 
         // Needs, 0..100 (higher = more urgent).
-        public float BodyTemp = StationSim.BodyTempNormal;   // K (BM bodytemperature)
+        public float BodyTemp = StationSim.BodyTempNormal;
+        /// <summary>Hitting back at an animal that went for this bot (StationSim.Fauna).</summary>
+        internal float FaunaSwing;
+        /// <summary>How long it has waited at a door that does not open (FollowPath gives up after a while).</summary>
+        internal float DoorWait;   // K (BM bodytemperature)
         public float Confused;   // seconds: steps wander off course (BM confusion)
         public float FlashBlind; // seconds of white glare after a flash
         public float Hunger;

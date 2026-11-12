@@ -611,6 +611,21 @@ namespace Starforge
                         done = true;
                         break;
                     }
+                    if (!done)
+                        foreach (Creature cr in Creatures)
+                        {
+                            // animals, slimes and monkeys are shot too (BM: a projectile hits any mob in its way)
+                            if (cr.Dead || (cr.Position - p.Pos).magnitude > 0.38f) continue;
+                            float dmg = p.Kind == "disabler" ? 6f : p.Kind == "laser" ? 20f : 25f;
+                            cr.Health -= dmg;
+                            Effect("spark", p.Pos, p.Pos, p.Color, 0.2f);
+                            Sfx(p.Kind == "bullet" ? "genhit" : "tap", p.Pos);
+                            if (cr.Kind == "fauna") FaunaStruck(p.Owner, cr);
+                            else if (cr.Health <= 0f) { cr.Dead = true; cr.PreyCrew = null; cr.PreyAnimal = null; }
+                            LastShot = "hit " + cr.Name;
+                            done = true;
+                            break;
+                        }
                     if (p.Travelled > p.Range) { done = true; LastShot = "range"; }
                 }
                 if (done) Projectiles.RemoveAt(i);
