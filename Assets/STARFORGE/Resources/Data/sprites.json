@@ -8601,6 +8601,38 @@
    "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
   },
   {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_0",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_1",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_2",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_3",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
    "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing",
    "frameWidth": 54,
    "frameHeight": 32,
@@ -8614,6 +8646,38 @@
    "frameHeight": 32,
    "frames": 1,
    "fps": 0.0,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing_0",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing_1",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing_2",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
+  },
+  {
+   "name": "fauna_hostile_asteroid_basilisk_watcher_magmawing_3",
+   "frameWidth": 54,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
    "source": "BlueMoon icons/mob/lavaland/watcher.dmi"
   },
   {
@@ -8670,6 +8734,38 @@
    "frameHeight": 32,
    "frames": 1,
    "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_hostile_carp_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.0,
    "source": "BlueMoon icons/mob/animal.dmi"
   },
   {
@@ -8889,6 +8985,38 @@
    "source": "BlueMoon icons/mob/animal.dmi"
   },
   {
+   "name": "fauna_cockroach_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_cockroach_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_cockroach_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_cockroach_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
    "name": "fauna_parrot_polly",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -8902,6 +9030,38 @@
    "frameHeight": 32,
    "frames": 1,
    "fps": 0.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/animal.dmi"
+  },
+  {
+   "name": "fauna_parrot_polly_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
    "source": "BlueMoon icons/mob/animal.dmi"
   },
   {

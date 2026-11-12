@@ -828,6 +828,34 @@ public static class StarforgeStationTools
             runs = !ian.Dead && (ian.Position - p.Position).magnitude > d0 + 0.5f;
         }
         Check(runs, "a pet that is hit runs from people");
+
+        // floors the BM way: a wall taken down leaves the station's plating (not Lavaland's basalt, also "plating");
+        // prying a tile takes its decals with it (turf decals belong to the tile)
+        StationMap fm = sf.Map;
+        StationFile ff = fm.File;
+        HashSet<int> planet = new HashSet<int>(ff.planetary);
+        Int2 wall = new Int2(-1, -1), decal = new Int2(-1, -1);
+        for (int i = 0; i < ff.turfKind.Length && (wall.x < 0 || decal.x < 0); i++)
+        {
+            int x = i % fm.Width, y = i / fm.Width;
+            if (!sf.OnStation(x, y)) continue;
+            if (wall.x < 0 && ff.turfKind[i] == StationFile.TurfWall && x > 2 && y > 2 && fm.ObjectsAt(x, y).Count == 0 && !sf.IsMineralRock(new Int2(x, y))) wall = new Int2(x, y);
+            if (decal.x < 0 && ff.turfKind[i] == StationFile.TurfFloor && System.Array.IndexOf(ff.plating, i) < 0 && fm.ObjectsAt(x, y).Exists(k => ff.objects[k].type.StartsWith("/obj/effect/turf_decal/tile"))) decal = new Int2(x, y);
+        }
+        sf.SetTurf(wall, StationFile.TurfFloor, true);
+        int ps = ff.turfSprite[fm.Index(wall.x, wall.y)], onStation = 0, onPlanet = 0;
+        for (int i = 0; i < ff.turfKind.Length; i++)
+        {
+            if (ff.turfSprite[i] != ps || i == fm.Index(wall.x, wall.y)) continue;
+            if (planet.Contains(i)) onPlanet++; else if (sf.OnStation(i % fm.Width, i / fm.Width)) onStation++;
+        }
+        bool decalsGo = false;
+        if (decal.x >= 0)
+        {
+            sf.StripTile(decal);
+            decalsGo = !fm.ObjectsAt(decal.x, decal.y).Exists(k => !fm.Removed[k] && ff.objects[k].type.StartsWith("/obj/effect/turf_decal"));
+        }
+        Check(ps >= 0 && onStation >= 20 && onPlanet == 0 && decalsGo, "a dismantled wall leaves the station's plating (the sprite of " + onStation + " station tiles, " + onPlanet + " on Lavaland); a stripped tile takes its decals (" + decalsGo + ")");
     }
 
     static void RunLevels(StationFile file, CrewCatalog cat, JobDef engineer)
@@ -882,7 +910,7 @@ public static class StarforgeStationTools
             solidVoid = sl.IsCaveEdge(voidCell) && !sl.Atmos.IsSpace(voidCell) && m.IsSolid(vc.x, vc.y);
         }
         // the lavaland shuttle: from the station's dock to the outpost with its passenger, and back
-        bool run = false, jumped = false, ground = false, routes = false;
+        bool run = false, jumped = false, ground = false, routes = false, riders = false;
         string groundNote = "";
         ShuttleCraft lsh = sl.ShuttleOfKind("mining_common");
         if (lsh != null && lsh.Pair != null)
@@ -892,6 +920,15 @@ public static class StarforgeStationTools
             string go = sl.FlyLavalandShuttle(p, new Int2((int)lsh.Center.x, (int)lsh.Center.y));
             for (int t = 0; t < 4; t++) sl.Tick(0.5f);
             bool warming = lsh.Mode == ShuttleMode.Igniting && lsh.Present && !p.InTransit;
+            // the dash into the jump: the passenger is drawn on the flying copy (not gone), and moves with it
+            Vector2 rv0 = Vector2.zero, rv1 = Vector2.zero;
+            float rsc;
+            for (int t = 0; t < 10 && !p.InTransit; t++) sl.Tick(0.5f);
+            sl.Tick(0.3f);
+            bool seen0 = sl.RideView(p, out rv0, out rsc);
+            sl.Tick(0.6f);
+            bool seen1 = sl.RideView(p, out rv1, out rsc);
+            riders = seen0 && seen1 && (rv1 - rv0).magnitude > 0.05f;
             for (int t = 0; t < 14; t++) sl.Tick(0.5f);
             StationSector mid = sl.SectorAt(p.Position);
             Vector2 w0 = p.Position;
@@ -924,6 +961,7 @@ public static class StarforgeStationTools
                 routes = routes && lsh.Present && sl.Aboard(p, lsh);
             }
         }
+        Check(riders, "people aboard a shuttle flying off are drawn on its flying copy and move with it (they do not vanish)");
         Check(ground, "a shuttle that leaves a planet dock leaves the planet's ground and air there, not a hole into space (" + groundNote + ")");
         Check(routes, "the lavaland shuttle's console flies it to any dock of its run: station, xenoarch outpost, mining station (" + (lsh != null ? sl.Route(lsh).Count : 0) + " docks)");
         Check(points && above && air && lava && ladder && solidVoid && run && jumped,

@@ -50,12 +50,7 @@ namespace Starforge
 
         /// <summary>Where the ghost of a shuttle is drawn, relative to its dock (0 when docked): along its clear flight path
         /// (StationSim.FlightPath), or, landing on a planet, straight down from the sky.</summary>
-        public static Vector2 Offset(ShuttleCraft s, Vector2 mid)
-        {
-            float d = s.Distance;
-            if (s.Lands) return new Vector2(0f, 9f * d * d);
-            return s.OutVec * (s.Reach * d * d * d);   // in: fast, then braking to a stop; out: easing off, then away
-        }
+        public static Vector2 Offset(ShuttleCraft s, Vector2 mid) { return s.GhostOffset; }
 
         /// <summary>How solid the ghost is: it comes out of bluespace (fades in) and goes back into it (fades out) at the far
         /// end of its path, so it never pops in or out of nothing.</summary>
@@ -65,7 +60,7 @@ namespace Starforge
         }
 
         /// <summary>A landing shuttle is high up: drawn bigger, shrinking to its true size as it comes down.</summary>
-        static float Height(ShuttleCraft s) { return s.Lands ? 1f + 0.45f * s.Distance : 1f; }
+        static float Height(ShuttleCraft s) { return s.GhostScale; }
 
         public void OnChanged(ShuttleCraft s)
         {
@@ -129,6 +124,14 @@ namespace Starforge
                 DoorState ds = sim.Map.Doors[d];
                 SpriteRenderer sr = StationRenderer.NewSprite(g.Root, "D", new Vector3(ds.Info.x, ds.Info.y, 0f), Lift + 3);
                 sr.sprite = atlas.GetHD(ds.Info.closed);
+                g.Hull.Add(sr);
+            }
+            // what was left aboard rides along, on its tile (it is off the map until the shuttle docks)
+            foreach (ItemEntity e in s.Stowed)
+            {
+                if (e == null || e.Def == null) continue;
+                SpriteRenderer sr = StationRenderer.NewSprite(g.Root, "Item", new Vector3(e.Pos.x, e.Pos.y, -0.01f), Lift + 3);
+                sr.sprite = ContentDB.Instance.ItemSprite(e);
                 g.Hull.Add(sr);
             }
             // light streaking past: bluespace (BM transit space) around the shuttle while it flies

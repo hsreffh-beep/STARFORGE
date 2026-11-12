@@ -440,7 +440,9 @@ namespace Starforge
                         Log("fly: " + sim.FlyTo(sim.Player, outpost) + " mode " + lsh.Mode);
                         yield return Wait(2.5f);
                         yield return Shot("jump_ignite");
-                        yield return Wait(8f);
+                        yield return Wait(3.4f);
+                        yield return Shot("jump_leaving");   // the dash into the jump: the player aboard the flying copy
+                        yield return Wait(4.6f);
                         yield return Shot("jump_bluespace");
                         yield return Wait(14f);
                         yield return Shot("jump_exit");

@@ -76,6 +76,30 @@ def main():
             cache[path] = dmi_reader.read_meta(os.path.join(root, path))
         return cache[path]
 
+    def delays(path, state):
+        im = icon(path)[0]
+        desc = im.info.get("Description", "")
+        m = re.search(r'state = "%s"\n((?:\t.*\n)*)' % re.escape(state), desc)
+        d = re.search(r"delay = ([\d.,]+)", m.group(1)) if m else None
+        return [float(v) for v in d.group(1).split(",")] if d else []
+
+    def anim(name, path, state):
+        """Each facing's animation frames (BM: frame-major, every dir of frame 0, then of frame 1...)."""
+        im, w, h, states = icon(path)
+        s = next((q for q in states if q["name"] == state), None)
+        if s is None or s["frames"] < 2:
+            return 0, 0.0
+        dirs = 4 if s["dirs"] >= 4 else 1
+        for d in range(dirs):
+            img = Image.new("RGBA", (w * s["frames"], h))
+            for f in range(s["frames"]):
+                img.paste(dmi_reader.frame(im, w, h, s["index"] + f * s["dirs"] + d), (f * w, 0))
+            img.save(os.path.join(out_dir, "%s_%d.png" % (name, d)))
+            dl = delays(path, state)
+            fps = round(10.0 / (sum(dl) / len(dl)), 2) if dl else 4.0
+            entries.append({"name": "%s_%d" % (name, d), "frameWidth": w, "frameHeight": h, "frames": s["frames"], "fps": fps, "source": "BlueMoon " + path})
+        return s["frames"], fps
+
     def strip(name, path, state, dirs_wanted):
         im, w, h, states = icon(path)
         s = next((q for q in states if q["name"] == state), None)
@@ -111,6 +135,7 @@ def main():
         key = "fauna_" + re.sub(r"[^a-z0-9]+", "_", rel.lower()).strip("_")
         a = strip(key, path, live, 4)
         d = strip(key + "_dead", path, dead, 1) if dead else None
+        frames, fps = anim(key, path, live)
         mtd = N(t, "move_to_delay", 0.0)
         speed = 10.0 / mtd if mtd > 0 else 2.5
         loot = None
@@ -123,7 +148,7 @@ def main():
         defs.append({"type": t, "name": ru, "bmName": S(db.var(t, "name")) or rel, "role": role, "special": special,
                      "health": N(t, "maxHealth", 20.0), "damageLow": N(t, "melee_damage_lower", 0.0), "damageHigh": N(t, "melee_damage_upper", 0.0),
                      "speed": round(min(speed, 4.0), 2), "vision": N(t, "aggro_vision_range", N(t, "vision_range", 9.0)),
-                     "sprite": a["sprite"], "dirs": a["dirs"], "pixelW": a["w"], "pixelH": a["h"], "deadSprite": d["sprite"] if d else "",
+                     "sprite": a["sprite"], "dirs": a["dirs"], "frames": frames, "fps": fps, "pixelW": a["w"], "pixelH": a["h"], "deadSprite": d["sprite"] if d else "",
                      "loot": loot or "", "space": rel.startswith("hostile/carp")})
     path = os.path.join(res, "Data", "sprites.json")
     man = json.load(open(path, encoding="utf-8"))

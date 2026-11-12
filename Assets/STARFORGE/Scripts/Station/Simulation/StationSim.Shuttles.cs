@@ -35,6 +35,30 @@ namespace Starforge
         public float Reach = 40f;
         /// <summary>A dock on a planet (Lavaland): it comes down from the sky and lifts off, it does not slide in.</summary>
         public bool Lands;
+        /// <summary>The middle of its bounding box (the ghost scales about it when it is high up).</summary>
+        public Vector2 BoxMid;
+        public List<ItemEntity> Stowed { get { return stowed; } }
+
+        /// <summary>Where the flying copy is drawn relative to its dock: along its clear path, or straight up when landing.</summary>
+        public Vector2 GhostOffset
+        {
+            get
+            {
+                float d = Distance;
+                if (Lands) return new Vector2(0f, 9f * d * d);
+                return OutVec * (Reach * d * d * d);   // in: fast, then braking to a stop; out: easing off, then away
+            }
+        }
+
+        /// <summary>A landing shuttle high up is drawn bigger, shrinking to its true size as it comes down.</summary>
+        public float GhostScale { get { return Lands ? 1f + 0.45f * Distance : 1f; } }
+
+        /// <summary>A point of its hull (dock coordinates) where it is drawn in flight.</summary>
+        public Vector2 GhostPoint(Vector2 p)
+        {
+            float h = GhostScale;
+            return BoxMid * (1f - h) + p * h + GhostOffset;
+        }
         /// <summary>Everything that belongs to it: objects and doors on its tiles (drawn by the flying ghost too).</summary>
         public readonly List<int> Objects = new List<int>();
         public readonly List<int> Doors = new List<int>();
@@ -142,6 +166,14 @@ namespace Starforge
                     foreach (int o in Map.ObjectsAt(c.x, c.y)) if (!Map.Removed[o]) s.Objects.Add(o);
                 }
                 s.Center = sum / info.cells.Length;
+                Vector2 bmin = new Vector2(float.MaxValue, float.MaxValue), bmax = new Vector2(float.MinValue, float.MinValue);
+                foreach (int i in info.cells)
+                {
+                    Int2 c = Map.FromIndex(i);
+                    bmin = Vector2.Min(bmin, new Vector2(c.x, c.y));
+                    bmax = Vector2.Max(bmax, new Vector2(c.x + 1, c.y + 1));
+                }
+                s.BoxMid = (bmin + bmax) * 0.5f;
                 s.OutVec = OutVector(info.outDir);
                 for (int d = 0; d < Map.Doors.Length; d++)
                     if (s.CellSet.Contains(Map.Doors[d].Info.x + Map.Doors[d].Info.y * Map.Width)) s.Doors.Add(d);
@@ -598,6 +630,32 @@ namespace Starforge
             MoveStowed(t, to);
             if (ShuttleChanged != null) ShuttleChanged(t);
             ShuttleArrive(to, ShuttleFlight);
+        }
+
+        /// <summary>Someone riding a shuttle that is flying in or out (not on the map then): where they are drawn — on
+        /// the flying copy, at their place aboard — and how big (a landing shuttle high up). False: not visible anywhere.</summary>
+        public bool RideView(CrewMember c, out Vector2 pos, out float scale)
+        {
+            pos = c.Position;
+            scale = 1f;
+            if (!c.InTransit || c.Riding < 0 || c.Riding >= Shuttles.Count) return false;
+            // the shuttle they boarded, or the other end it hands them to (a run without bluespace: off one dock, into the other)
+            for (int k = -1; k < Shuttles.Count; k++)
+            {
+                ShuttleCraft s = k < 0 ? Shuttles[c.Riding] : Shuttles[k];
+                if (k >= 0 && k == c.Riding) continue;
+                List<KeyValuePair<CrewMember, Vector3>> list = s.Mode == ShuttleMode.Leaving ? s.carried : s.Mode == ShuttleMode.Arriving ? s.incoming : null;
+                if (list == null) continue;
+                foreach (KeyValuePair<CrewMember, Vector3> kv in list)
+                {
+                    if (kv.Key != c) continue;
+                    Int2 cell = Map.FromIndex(s.Cells[Mathf.Clamp((int)kv.Value.z, 0, s.Cells.Length - 1)]);
+                    pos = s.GhostPoint(new Vector2(cell.x + kv.Value.x, cell.y + kv.Value.y));
+                    scale = s.GhostScale;
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>Every dock of a shuttle's run (the same template at each, one copy present at a time).</summary>

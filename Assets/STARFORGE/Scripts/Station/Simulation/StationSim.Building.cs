@@ -49,6 +49,8 @@ namespace Starforge
             for (int i = 0; i < f.turfKind.Length; i++)
             {
                 if (f.turfKind[i] != StationFile.TurfFloor || f.turfSprite[i] < 0) continue;
+                // the station's own plating and floor tiles (Lavaland's basalt is "plating" too, and there is far more of it)
+                if (!OnStation(i % f.width, i / f.width)) continue;
                 Dictionary<int, int> d = plating.Contains(i) ? pl : fl;
                 int n; d.TryGetValue(f.turfSprite[i], out n); d[f.turfSprite[i]] = n + 1;
             }
@@ -103,6 +105,10 @@ namespace Starforge
 
         void SetPlating(int i, bool on)
         {
+            // BM turf decals (tile colours, stripes, arrows) are part of the floor tile: they go with it (ChangeTurf)
+            if (on && Map.File.turfKind[i] == StationFile.TurfFloor && System.Array.IndexOf(Map.File.plating, i) < 0)
+                foreach (int k in Map.ObjectsAt(i % Map.Width, i / Map.Width).ToArray())
+                    if (!Map.Removed[k] && Map.File.objects[k].type != null && Map.File.objects[k].type.StartsWith("/obj/effect/turf_decal")) Map.RemoveObject(k);
             List<int> l = new List<int>(Map.File.plating);
             if (on && !l.Contains(i)) l.Add(i);
             if (!on) l.Remove(i);

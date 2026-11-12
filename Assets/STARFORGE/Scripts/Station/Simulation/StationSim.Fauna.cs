@@ -10,6 +10,9 @@ namespace Starforge
         public string type, name, bmName, role, special, sprite, deadSprite, loot;
         public float health, damageLow, damageHigh, speed, vision;
         public int dirs, pixelW, pixelH;
+        /// <summary>BM animation frames of the living state per facing (strips sprite_0..3), and their speed.</summary>
+        public int frames;
+        public float fps;
         public bool space;
     }
 

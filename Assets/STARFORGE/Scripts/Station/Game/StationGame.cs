@@ -304,7 +304,10 @@ namespace Starforge
             {
                 // aboard a shuttle between docks: the camera rides along out of one dock and into the other
                 ShuttleCraft s = Sim.Shuttles[Sim.Player.Riding];
-                if (s.Mode == ShuttleMode.Leaving || s.Mode == ShuttleMode.Arriving) evacFocus = s.Center + ShuttleView.Offset(s, s.Center);
+                Vector2 rp;
+                float rs;
+                if (Sim.RideView(Sim.Player, out rp, out rs)) evacFocus = rp;   // on the flying copy, at the player's place aboard
+                else if (s.Mode == ShuttleMode.Leaving || s.Mode == ShuttleMode.Arriving) evacFocus = s.Center + ShuttleView.Offset(s, s.Center);
                 else if (s.Pair != null && s.Pair.Mode == ShuttleMode.Arriving) evacFocus = s.Pair.Center + ShuttleView.Offset(s.Pair, s.Pair.Center);
                 CameraRig.Target = null;
                 CameraRig.FreeFocus = evacFocus ?? Sim.Player.Position;

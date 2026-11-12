@@ -387,6 +387,7 @@ namespace Starforge
         }
 
         float fall;          // 0 standing, 1 on the floor: eased so people topple instead of snapping
+        UnityEngine.Rendering.SortingGroup rideGroup;
         int fallSide = 1;
 
         void LateUpdate()
@@ -399,8 +400,24 @@ namespace Starforge
             else transform.position = new Vector3(Member.Position.x, Member.Position.y - 0.2f, Member.Position.y * 0.01f);
             body.sortingOrder = carrier != null ? StationRenderer.OrderPawns + 2 : StationRenderer.OrderPawns;
             shadow.enabled = carrier == null;
+            // aboard a shuttle flying in or out: drawn on its flying copy, over it (the copy flies above the map)
+            Vector2 ridePos = Vector2.zero;
+            float rideScale = 1f;
+            bool riding = Member.InTransit && Sim != null && Sim.RideView(Member, out ridePos, out rideScale);
+            if (riding)
+            {
+                transform.position = new Vector3(ridePos.x, ridePos.y - 0.2f * rideScale, 0f);
+                transform.localScale = new Vector3(rideScale, rideScale, 1f);
+            }
+            else if (transform.localScale.x != 1f) transform.localScale = Vector3.one;
+            if (riding && rideGroup == null) rideGroup = gameObject.AddComponent<UnityEngine.Rendering.SortingGroup>();
+            if (rideGroup != null)
+            {
+                rideGroup.enabled = riding;
+                rideGroup.sortingOrder = StationRenderer.OrderMarkers + 9;
+            }
             // inside a machine, or out of the player's sight (fog of war: behind walls and shut doors)
-            bool hidden = Member.InMachine != null || Member.InTransit || (Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
+            bool hidden = Member.InMachine != null || (Member.InTransit && !riding) || (!riding && Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
             body.enabled = !hidden;
             if (hidden) { shadow.enabled = false; hands[0].enabled = false; hands[1].enabled = false; alert.enabled = false; cuffs.enabled = false; status.enabled = false; wanted.enabled = false; return; }
             alert.enabled = Member.BuckledTo >= 0 || carrier != null;
