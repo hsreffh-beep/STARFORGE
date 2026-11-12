@@ -6377,6 +6377,14 @@
    "source": "BlueMoon icons/obj/closet.dmi"
   },
   {
+   "name": "anim_closet_wallcloset_solgov_wall",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
+  },
+  {
    "name": "anim_closet_closet_fire",
    "frameWidth": 64,
    "frameHeight": 80,
@@ -6386,6 +6394,14 @@
   },
   {
    "name": "anim_closet_closet_generic",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_secure",
    "frameWidth": 64,
    "frameHeight": 80,
    "frames": 9,
@@ -6433,6 +6449,14 @@
    "source": "BlueMoon icons/obj/closet.dmi"
   },
   {
+   "name": "anim_closet_closet_qm",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
    "name": "anim_closet_closet_freezer",
    "frameWidth": 64,
    "frameHeight": 80,
@@ -6441,20 +6465,12 @@
    "source": "BlueMoon icons/obj/closet.dmi"
   },
   {
-   "name": "anim_closet_closet_secure",
+   "name": "anim_closet_wallcloset_freezer_wall",
    "frameWidth": 64,
-   "frameHeight": 80,
+   "frameHeight": 64,
    "frames": 9,
    "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_qm",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
   },
   {
    "name": "anim_closet_closet_med",
@@ -6602,6 +6618,14 @@
   },
   {
    "name": "anim_closet_closet_rd",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_science",
    "frameWidth": 64,
    "frameHeight": 80,
    "frames": 9,
@@ -6953,6 +6977,54 @@
    "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
   },
   {
+   "name": "anim_on_binary_devices_volpump_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_mixer_on_f_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
    "name": "anim_on_thermomachine_heater_1_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7017,6 +7089,14 @@
    "source": "BlueMoon icons/obj/machines/camera.dmi"
   },
   {
+   "name": "anim_idle_vending_wallmed_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_4",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7039,6 +7119,14 @@
    "frames": 9,
    "fps": 3.05,
    "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_newscaster_normal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 19,
+   "fps": 1.16,
+   "source": "BlueMoon icons/obj/terminals.dmi"
   },
   {
    "name": "anim_idle_vending_cigs_2",
@@ -7071,14 +7159,6 @@
    "frames": 8,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_newscaster_normal_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 19,
-   "fps": 1.16,
-   "source": "BlueMoon icons/obj/terminals.dmi"
   },
   {
    "name": "anim_idle_vending_secdrobe_2",
@@ -7153,6 +7233,14 @@
    "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
   },
   {
+   "name": "anim_screen_computer_supply_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_objects_commdrobe_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7161,20 +7249,28 @@
    "source": "BlueMoon modular_splurt/icons/obj/objects.dmi"
   },
   {
+   "name": "anim_idle_vending_curadrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_boozeomat_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_10",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 9,
    "fps": 3.05,
    "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_idle_vending_clothes_2",
@@ -7217,12 +7313,28 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_idle_vending_capsdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_stationobjs_mflash1_2",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 2,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_vending_greed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.29,
+   "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
    "name": "anim_screen_computer_mining_1",
@@ -7233,6 +7345,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_idle_vending_detdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
    "name": "anim_idle_vending_cargodrobe_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7241,11 +7361,35 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_idle_vending_lawdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_screen_computer_request_4",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 6,
    "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
@@ -7297,6 +7441,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_idle_objects_fuel_pizdec_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/objects.dmi"
+  },
+  {
    "name": "anim_idle_vending_brigdoc_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7321,14 +7473,6 @@
    "source": "BlueMoon icons/obj/machines/camera.dmi"
   },
   {
-   "name": "anim_screen_computer_security_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_screen_computer_medcomp_4",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7337,11 +7481,27 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
-   "name": "anim_idle_vending_detdrobe_2",
+   "name": "anim_screen_computer_security_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_commsyndie_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_dinnerware_2",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 4,
-   "fps": 1.82,
+   "fps": 2.67,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -7350,6 +7510,14 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_med_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -7366,14 +7534,6 @@
    "frameHeight": 32,
    "frames": 2,
    "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_lawdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -7417,20 +7577,20 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
-   "name": "anim_idle_supermatter_sm_2",
-   "frameWidth": 32,
-   "frameHeight": 48,
-   "frames": 3,
-   "fps": 13.64,
-   "source": "BlueMoon icons/obj/supermatter.dmi"
-  },
-  {
    "name": "anim_screen_computer_cameras_8",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 10,
    "fps": 1.64,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_supermatter_sm_2",
+   "frameWidth": 32,
+   "frameHeight": 48,
+   "frames": 3,
+   "fps": 13.64,
+   "source": "BlueMoon icons/obj/supermatter.dmi"
   },
   {
    "name": "anim_screen_computer_crew_2",
@@ -7473,14 +7633,6 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
-   "name": "anim_idle_vending_boozeomat_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
    "name": "anim_idle_vending_snackteal_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7494,14 +7646,6 @@
    "frameHeight": 32,
    "frames": 4,
    "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_capsdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
@@ -7625,14 +7769,6 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
-   "name": "anim_idle_vending_med_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
    "name": "anim_screen_computer_power_4",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -7671,14 +7807,6 @@
    "frames": 9,
    "fps": 3.05,
    "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_dinnerware_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.67,
-   "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
    "name": "anim_idle_vending_pwr_game_2",
@@ -7761,7 +7889,7 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
-   "name": "anim_idle_vending_curadrobe_2",
+   "name": "anim_idle_vending_robodrobe_2",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 4,
@@ -7769,12 +7897,12 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
-   "name": "anim_idle_vending_robodrobe_2",
+   "name": "anim_screen_computer_crew_8",
    "frameWidth": 32,
    "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_screen_computer_power_1",
@@ -7810,6 +7938,22 @@
   },
   {
    "name": "anim_idle_vending_shamblers_juice_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.7,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_idle_vending_honey_vender_2",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 4,
@@ -7857,12 +8001,28 @@
    "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
   },
   {
+   "name": "anim_idle_survival_pod_fan_tiny_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
    "name": "anim_idle_objects_miningbeacon_8",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 2,
    "fps": 1.33,
    "source": "BlueMoon icons/obj/objects.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_idle_stationobjs_mass_driver_2",
@@ -7905,12 +8065,28 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_screen_library_computer_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.86,
+   "source": "BlueMoon icons/obj/library.dmi"
+  },
+  {
    "name": "anim_screen_computer_invaders_8",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 6,
    "fps": 3.33,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_particle_accelerator_control_boxp1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/particle_accelerator.dmi"
   },
   {
    "name": "anim_idle_barbershop_barber_2",
@@ -8049,14 +8225,6 @@
    "source": "BlueMoon icons/obj/machines/telecomms.dmi"
   },
   {
-   "name": "anim_screen_library_computer_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.86,
-   "source": "BlueMoon icons/obj/library.dmi"
-  },
-  {
    "name": "anim_screen_computer_vault_4",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -8185,6 +8353,14 @@
    "source": "BlueMoon icons/obj/machines/pool.dmi"
   },
   {
+   "name": "anim_idle_mecha_mauler_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 16,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mecha/mecha.dmi"
+  },
+  {
    "name": "anim_idle_survival_pod_fan_tiny_8",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -8289,6 +8465,14 @@
    "source": "BlueMoon icons/obj/stationobjs.dmi"
   },
   {
+   "name": "anim_idle_telecomms_relay_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 16,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
    "name": "anim_screen_computer_invaders_1",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -8305,26 +8489,10 @@
    "source": "BlueMoon icons/obj/machines/research.dmi"
   },
   {
-   "name": "anim_idle_telecomms_relay_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 16,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
    "name": "anim_screen_computer_teleport_1",
    "frameWidth": 32,
    "frameHeight": 32,
    "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
    "fps": 10.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
@@ -8335,6 +8503,14 @@
    "frames": 4,
    "fps": 6.67,
    "source": "BlueMoon icons/obj/machines/kitchen.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_screen_computer_generic_2",
@@ -8350,14 +8526,6 @@
    "frameHeight": 32,
    "frames": 2,
    "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
    "source": "BlueMoon icons/obj/computer.dmi"
   }
  ]

@@ -125,8 +125,28 @@ stamp_rooms()
 DIR_ANGLE = {1: 0, 5: 45, 4: 90, 6: 135, 2: 180, 10: 225, 8: 270, 9: 315}
 ANGLE_DIR = {v: k for k, v in DIR_ANGLE.items()}
 DIR_NAMES = {"NORTH": 1, "SOUTH": 2, "EAST": 4, "WEST": 8, "NORTHEAST": 5, "NORTHWEST": 9, "SOUTHEAST": 6, "SOUTHWEST": 10}
-SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", "emergency"),
-                "supply_home": ("/datum/map_template/shuttle/cargo/box", "cargo")}
+# docks with no roundstart template that STARFORGE fills anyway: (template, kind, away at round start)
+# BM: the emergency and supply shuttles wait at CentCom, the escape pods' recovery ship and the Lavaland outpost's public
+# dock are where those shuttles go
+SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", "emergency", True),
+                "supply_home": ("/datum/map_template/shuttle/cargo/box", "cargo", True),
+                "emergency_away": ("/datum/map_template/shuttle/emergency/box", "emergency", False),
+                "supply_away": ("/datum/map_template/shuttle/cargo/box", "cargo", False),
+                "lavaland_common_away_xenoarch_1": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
+                "pod_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "pod_2_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "pod_3_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "pod_4_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "transit_emergency": ("/datum/map_template/shuttle/emergency/box", "emergency", True),
+                "transit_cargo": ("/datum/map_template/shuttle/cargo/box", "cargo", True),
+                "transit_lavaland": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
+                "transit_pod1": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "transit_pod2": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "transit_pod3": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
+                "transit_pod4": ("/datum/map_template/shuttle/escape_pod/default", "pod", True)}
+# the two ends of a run: the same template at both docks, flown between them (StationSim.Shuttles)
+SHUTTLE_PAIRS = {"emergency_home": "emergency_away", "supply_home": "supply_away", "commonmining_home": "lavaland_common_away_xenoarch_1"}
+SHUTTLE_PAIRS.update({v: k for k, v in list(SHUTTLE_PAIRS.items())})
 SHUTTLE_KIND = {"escape_pod": "pod", "arrival": "arrival", "mining": "mining", "mining_common": "mining_common",
                 "labour": "labour", "aux_base": "aux_base", "emergency": "emergency", "cargo": "cargo"}
 SHUTTLE_NAME = {"pod": "Спасательная капсула", "arrival": "Шаттл прибытия", "mining": "Шахтёрский шаттл",
@@ -192,7 +212,7 @@ def stamp_shuttles():
                 tpl = ov.get("roundstart_template")
                 away = False
                 if not tpl and sid in SHUTTLE_AWAY:
-                    tpl, away = SHUTTLE_AWAY[sid][0], True
+                    tpl, away = SHUTTLE_AWAY[sid][0], SHUTTLE_AWAY[sid][2]
                 if tpl:
                     ports.append((x, y, p, ov, tpl.strip(), sid, away))
     pods = 0
@@ -239,20 +259,43 @@ def stamp_shuttles():
             continue
         kind = SHUTTLE_KIND.get(port_id, port_id)
         name = SHUTTLE_NAME.get(kind, unq(db.var(tpl, "name")) or port_id)
-        if kind == "pod":
+        if kind == "pod" and (SPACE_TOP is None or sy < SPACE_TOP):
             pods += 1
             name += " " + str(pods)
         # the way it flies off: from the dock out through the shuttle's own body, away from the station
         cxm = sum(c[0] for c in cells) / float(len(cells)) - sx
         cym = sum(c[1] for c in cells) / float(len(cells)) - sy
         out = (4 if cxm > 0 else 8) if abs(cxm) >= abs(cym) else (1 if cym > 0 else 2)
+        home = SPACE_TOP is None or sy < SPACE_TOP
+        if kind == "pod" and not home:
+            name = "Капсула на спасательном корабле ЦК"
+        if sid.startswith("transit_"):
+            name = SHUTTLE_NAME.get(kind, name) + " (блюспейс)"
         SHUTTLES.append({"id": sid or (port_id + "_" + str(len(SHUTTLES))), "kind": kind, "name": name, "away": away,
-                         "dir": sdir, "out": out, "port": (sx, sy), "cells": cells, "template": os.path.basename(path)})
+                         "dir": sdir, "out": out, "port": (sx, sy), "cells": cells, "template": os.path.basename(path),
+                         "home": home, "pair": SHUTTLE_PAIRS.get(sid, ""), "group": ""})
         print("shuttle:", name, os.path.basename(path), len(cells), "tiles at", sx, sy, "turned", rot, "flies off", out,
               "(away)" if away else "")
+    # the escape pods fly to the recovery ship at CentCom, one dock each, in the order they stand
+    pods_home = [x for x in SHUTTLES if x["kind"] == "pod" and x["home"]]
+    pods_away = sorted([x for x in SHUTTLES if x["kind"] == "pod" and not x["home"] and not x["id"].startswith("transit_")], key=lambda x: x["port"])
+    for a, b in zip(pods_home, pods_away):
+        a["pair"], b["pair"] = b["id"], a["id"]
+    # each run goes through its own copy in the bluespace sector (transit), where the passengers can walk about
+    for sh in SHUTTLES:
+        sh["transit"] = ""
+    route = {"emergency": "transit_emergency", "cargo": "transit_cargo", "mining_common": "transit_lavaland"}
+    for sh in SHUTTLES:
+        if sh["id"].startswith("transit_") or not sh["pair"]:
+            continue
+        if sh["kind"] in route:
+            sh["transit"] = route[sh["kind"]]
+    for k, a in enumerate(pods_home):
+        a["transit"] = "transit_pod%d" % (k + 1)
+        b = next((x for x in SHUTTLES if x["id"] == a["pair"]), None)
+        if b:
+            b["transit"] = a["transit"]
 
-
-stamp_shuttles()
 
 # ---------------------------------------------------------------- deep space sectors (BM space ruin z-levels)
 # BM loads its space ruins (_maps/RandomRuins/SpaceRuins, code/datums/ruins/space.dm) onto separate space z-levels that
@@ -276,6 +319,10 @@ SECTORS = []
 STATION_X1 = None
 
 
+SECTOR_COLS, SECTOR_ROWS = 3, 2
+RUIN_SLOTS = []          # candidate ruins: two to a sector, the shift picks one, or an asteroid field, or nothing
+
+
 def stamp_ruins():
     global W, TILES, STATION_X1
     xs, ys = [], []
@@ -289,40 +336,181 @@ def stamp_ruins():
     sx1, sy0, sy1 = max(xs) + 3, min(ys), max(ys)
     STATION_X1 = sx1
     blank = list(TILES[0][0])
-    gap = 14
-    cx, cy, colw = sx1 + 40, sy0 + 6, 0
-    placed = []
-    for name, ru, desc in RUINS:
-        path = os.path.join(ROOT, "_maps", "RandomRuins", "SpaceRuins", name)
-        if not os.path.isfile(path):
-            continue
-        tw, th, tt = parse_dmm(path)
-        if cy + th > sy1 - 6:
-            cx, cy, colw = cx + colw + gap * 2, sy0 + 6, 0
-        need = cx + tw + 8
-        while W < need:
-            TILES.append([list(blank) for _ in range(H)])
-            W += 1
-        for tx in range(tw):
-            for ty in range(th):
-                src = tt[tx][ty]
-                turf = next((o for o in src if o[0].startswith("/turf")), None)
-                area = next((o for o in src if o[0].startswith("/area")), None)
-                base = TILES[cx + tx][cy + ty]
-                if turf is None or turf[0] == "/turf/template_noop":
-                    turf = next((o for o in base if o[0].startswith("/turf")), turf)
-                if area is None or area[0] == "/area/template_noop":
-                    area = next((o for o in base if o[0].startswith("/area")), area)
-                new = [o for o in src if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")]
-                TILES[cx + tx][cy + ty] = new + [o for o in (turf, area) if o is not None]
-        placed.append({"name": ru, "desc": desc, "source": name, "x": cx, "y": cy, "w": tw, "h": th})
-        print("deep space ruin:", name, tw, "x", th, "at", cx, cy)
-        cy += th + gap
-        colw = max(colw, tw)
-    SECTORS.extend(placed)
+    # BM space z-levels, as sectors of one map: a grid east of the station. Each holds two candidate ruins (one in each
+    # half); a shift shows one of them, or an asteroid field, or leaves the sector empty (StationSim.Sectors).
+    sec_w, sec_h = 66, (sy1 - sy0 + 1) // SECTOR_ROWS
+    x0 = sx1 + 30
+    need = x0 + SECTOR_COLS * sec_w + 10
+    while W < need:
+        TILES.append([list(blank) for _ in range(H)])
+        W += 1
+    pool = [r for r in RUINS if os.path.isfile(os.path.join(ROOT, "_maps", "RandomRuins", "SpaceRuins", r[0]))]
+    k = 0
+    for row in range(SECTOR_ROWS):
+        for col in range(SECTOR_COLS):
+            n = row * SECTOR_COLS + col + 1
+            sx, sy = x0 + col * sec_w, sy0 + row * sec_h
+            SECTORS.append({"name": "Сектор %d" % n, "desc": "", "kind": "space", "x": sx, "y": sy, "w": sec_w, "h": sec_h})
+            for half in range(2):
+                if k >= len(pool):
+                    break
+                name, ru, desc = pool[k]
+                k += 1
+                tw, th, tt = parse_dmm(os.path.join(ROOT, "_maps", "RandomRuins", "SpaceRuins", name))
+                cx = sx + max(2, (sec_w - tw) // 2 + (-6 if half == 0 else 6))
+                cy = sy + half * (sec_h // 2) + max(2, (sec_h // 2 - th) // 2)
+                for tx in range(tw):
+                    for ty in range(th):
+                        src = tt[tx][ty]
+                        turf = next((o for o in src if o[0].startswith("/turf")), None)
+                        area = next((o for o in src if o[0].startswith("/area")), None)
+                        base = TILES[cx + tx][cy + ty]
+                        if turf is None or turf[0] == "/turf/template_noop":
+                            turf = next((o for o in base if o[0].startswith("/turf")), turf)
+                        if area is None or area[0] == "/area/template_noop":
+                            area = next((o for o in base if o[0].startswith("/area")), area)
+                        new = [o for o in src if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")]
+                        TILES[cx + tx][cy + ty] = new + [o for o in (turf, area) if o is not None]
+                RUIN_SLOTS.append({"name": ru, "desc": desc, "source": name, "x": cx, "y": cy, "w": tw, "h": th, "sector": "Сектор %d" % n})
+                print("sector", n, "candidate ruin:", name, tw, "x", th, "at", cx, cy)
 
 
 stamp_ruins()
+
+# ---------------------------------------------------------------- isolated levels (BM z-levels you cannot drift to)
+# Above space a band of indestructible void holds the levels BM keeps on their own z-levels: CentCom with the
+# Thunderdome and its arena (CentCom.dmm), the Lavaland xenoarchaeology outpost (Lavaland.dmm, BlueMoon's), and a cave
+# under it reached by the outpost's ladder. Nothing there is reachable by drifting through space: admins teleport in,
+# the evacuation, cargo and pod runs dock at CentCom, the lavaland shuttle at the outpost.
+VOID_TURF, VOID_AREA = "/turf/closed/indestructible/starforge_void", "/area/starforge/void"
+SPACE_TOP = None
+LEVELS, LEVEL_POINTS, LADDERS = [], [], []
+PLANETARY, LAVA, EXTRA_ROCK = set(), set(), set()
+LAVALAND_AIR = "LAVALAND"
+
+
+def stamp_level(path, crop, at):
+    sx0, sy0, sx1, sy1 = crop
+    tw, th, tt = parse_dmm(os.path.join(ROOT, path))
+    marks = []
+    for x in range(sx0, sx1 + 1):
+        for y in range(sy0, sy1 + 1):
+            src = tt[x][y]
+            nx, ny = at[0] + x - sx0, at[1] + y - sy0
+            turf = next((o for o in src if o[0].startswith("/turf")), ("/turf/open/space/basic", {}))
+            area = next((o for o in src if o[0].startswith("/area")), ("/area/space", {}))
+            for o in src:
+                if o[0].startswith("/obj/effect/landmark/thunderdome") or o[0].startswith("/obj/structure/ladder"):
+                    marks.append((o[0], nx, ny))
+            t = turf[0]
+            if t.startswith("/turf/open/lava") or t.startswith("/turf/open/chasm"):
+                LAVA.add((nx, ny))
+            raw = db.var(t, "initial_gas_mix") or ""
+            if "LAVALAND" in str(raw):
+                PLANETARY.add((nx, ny))
+            if t.startswith("/turf/closed/mineral"):
+                EXTRA_ROCK.add((nx, ny))
+            new = [o for o in src if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")]
+            TILES[nx][ny] = new + [turf, area]
+    return marks
+
+
+def area_center(x0, y0, x1, y1, prefix):
+    pts = [(x, y) for x in range(x0, x1 + 1) for y in range(y0, y1 + 1)
+           if any(p.startswith(prefix) for p, _ in TILES[x][y]) and any(p.startswith("/turf/open") for p, _ in TILES[x][y])]
+    if not pts:
+        return None
+    cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+    return min(pts, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+
+
+def stamp_levels():
+    global H, SPACE_TOP
+    top = max(y for x in range(W) for y in range(H)
+              if not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space")
+              or any(p.startswith("/obj/structure/lattice") for p, _ in TILES[x][y])) + 16
+    SPACE_TOP = top
+    band = 156
+    for x in range(W):
+        while len(TILES[x]) < top + band:
+            TILES[x].append([])
+        for y in range(top, top + band):
+            TILES[x][y] = [(VOID_TURF, {}), (VOID_AREA, {})]
+    H = top + band
+    left = min(x for x in range(W) if any(not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space") for y in range(0, top, 4)))
+    # CentCom: the control centre, evacuation dock, supply and pod docks, the Thunderdome and the CentCom arena
+    cc = (left + 6, top + 6)
+    crop = (138, 37, 246, 176)
+    marks = stamp_level("_maps/map_files/generic/CentCom.dmm", crop, cc)
+    cw, ch = crop[2] - crop[0] + 1, crop[3] - crop[1] + 1
+    LEVELS.append({"name": "Центральное командование", "desc": "ЦентКом НаноТрейзен: сюда приходят эвакуационный шаттл и капсулы. Не на карте космоса.",
+                   "kind": "centcom", "x": cc[0], "y": cc[1], "w": cw, "h": ch})
+    for name, prefix in (("centcom", "/area/centcom/control"), ("arena", "/area/centcom/arena"), ("tdome", "/area/tdome/tdomeobserve")):
+        c = area_center(cc[0], cc[1], cc[0] + cw - 1, cc[1] + ch - 1, prefix)
+        if c:
+            LEVEL_POINTS.append({"name": name, "x": c[0], "y": c[1]})
+    for team in ("one", "two", "admin"):
+        m = next((m for m in marks if m[0] == "/obj/effect/landmark/thunderdome/" + team), None)
+        if m:
+            LEVEL_POINTS.append({"name": "tdome_" + team, "x": m[1], "y": m[2]})
+    # Lavaland: BlueMoon's xenoarchaeology outpost with its public docks, its dig sites and the lava around them
+    lv = (cc[0] + cw + 12, top + 6)
+    crop = (100, 0, 200, 90)
+    marks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", crop, lv)
+    lw, lh = crop[2] - crop[0] + 1, crop[3] - crop[1] + 1
+    LEVELS.append({"name": "Лаваленд", "desc": "Поверхность планетоида: лава, базальт и аванпост ксеноархеологов. Воздух не для дыхания.",
+                   "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh})
+    c = area_center(lv[0], lv[1], lv[0] + lw - 1, lv[1] + lh - 1, "/area/mine/xenoarch")
+    if c:
+        LEVEL_POINTS.append({"name": "lavaland", "x": c[0], "y": c[1]})
+    upper = next((m for m in marks if m[0] == "/obj/structure/ladder"), None)
+    # under the outpost: a cave dug by BM's cave generator, full of strange rock, the ladder's other end
+    import import_mining
+    vw, vh = 56, 44
+    vx, vy = lv[0] + lw + 12, top + 6
+    grid, (pdx, pdy) = import_mining.generate_cave(vw, vh)
+    rnd = __import__("random").Random(17)
+    for xx in range(vw):
+        for yy in range(vh):
+            gx, gy = vx + xx, vy + yy
+            if grid[xx][yy]:
+                TILES[gx][gy] = [("/turf/closed/mineral/random/volcanic", {}), ("/area/mine/xenoarch_area_c", {})]
+                EXTRA_ROCK.add((gx, gy))
+            else:
+                objs = []
+                if rnd.random() < 0.035 and abs(xx - pdx) + abs(yy - pdy) > 4:
+                    objs.append(("/obj/item/strangerock", {}))
+                TILES[gx][gy] = objs + [("/turf/open/floor/plating/asteroid/basalt/lava_land_surface", {}), ("/area/mine/xenoarch_area_c", {})]
+                PLANETARY.add((gx, gy))
+    ladder = (vx + pdx, vy + pdy)
+    TILES[ladder[0]][ladder[1]] = [("/obj/structure/ladder", {})] + [o for o in TILES[ladder[0]][ladder[1]] if o[0].startswith(("/turf", "/area"))]
+    # bluespace transit (BM transit levels): space nobody walks in, the shuttles' copies hang in it during a run
+    tx0, ty0 = vx + vw + 14, top + 6
+    tw_, th_ = min(96, W - tx0 - 6), 60
+    for xx in range(tx0, tx0 + tw_):
+        for yy in range(ty0, ty0 + th_):
+            TILES[xx][yy] = [("/turf/open/space/basic", {}), ("/area/starforge/transit", {})]
+
+    def transit_port(sid, x, y, d):
+        TILES[x][y] = [("/obj/docking_port/stationary", {"shuttle_id": '"%s"' % sid, "dir": str(d)})] + TILES[x][y]
+
+    transit_port("transit_emergency", tx0 + 8, ty0 + 30, 4)
+    transit_port("transit_cargo", tx0 + 34, ty0 + 24, 8)
+    transit_port("transit_lavaland", tx0 + 50, ty0 + 24, 8)
+    for k in range(4):
+        transit_port("transit_pod%d" % (k + 1), tx0 + 60 + k * 7, ty0 + 40, 1)
+    LEVELS.append({"name": "Блюспейс-переход", "desc": "Шаттл летит сквозь блюспейс: снаружи — тоннель из света.",
+                   "kind": "transit", "x": tx0, "y": ty0, "w": tw_, "h": th_})
+    LEVELS.append({"name": "Ксеноархеология: нижний уровень", "desc": "Пещера под аванпостом: странные породы и древние артефакты. Воздух планетоида.",
+                   "kind": "xenoarch", "x": vx, "y": vy, "w": vw, "h": vh})
+    LEVEL_POINTS.append({"name": "xenoarch", "x": ladder[0], "y": ladder[1]})
+    if upper:
+        LADDERS.append((upper[1], upper[2], ladder[0], ladder[1]))
+    print("levels band at y", top, "height", band, ":", ", ".join(l["name"] for l in LEVELS), "ladders", len(LADDERS))
+
+
+stamp_levels()
+stamp_shuttles()
 
 
 def expand_spawners(objs):
@@ -625,6 +813,8 @@ def bbox():
         for y in range(H):
             objs = TILES[x][y]
             turf = next((p for p, _ in objs if p.startswith("/turf")), "")
+            if turf == VOID_TURF:
+                continue   # the void between levels does not stretch the map
             if not turf.startswith("/turf/open/space") or any(p.startswith("/obj/structure/lattice") for p, _ in objs):
                 xs.append(x)
                 ys.append(y)
@@ -1028,6 +1218,10 @@ for x in range(X0, X1 + 1):
                           "power": 2 if num(area, "always_unpowered", {}, 0) > 0 else (1 if num(area, "requires_power", {}, 1) == 0 else 0)})
         area_index[i] = area_ids[area]
 
+        if t == VOID_TURF:
+            turf_kind[i] = TURF_WALL   # the void between levels: a wall nothing can break, drawn as nothing
+            turf_sprite[i] = -1
+            continue
         if t.startswith("/turf/open/space"):
             turf_kind[i] = TURF_SPACE
         else:
@@ -1056,6 +1250,8 @@ for x in range(X0, X1 + 1):
         for p, ov in objs:
             if p.startswith("/turf") or p.startswith("/area"):
                 continue
+            if p.startswith("/obj/effect/landmark/start") and SPACE_TOP is not None and y >= SPACE_TOP:
+                continue   # the outpost's own staff spawns: the shift starts on the station
             if p.startswith("/obj/effect/landmark/start"):
                 job = s_(db.var(p, "name")) or p.split("/")[-1]
                 spawns.append({"job": job, "x": x - X0, "y": y - Y0})
@@ -1352,9 +1548,6 @@ print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(p
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
       "spawns", len(spawns), "sprites", len(ATLAS.sprites), "sheets", len(ATLAS.sheets), "turfs without sprite", missing_turfs)
 
-for n, sheet in enumerate(ATLAS.sheets):
-    sheet.save(os.path.join(OUT, "atlas_%d.png" % n))
-
 # Structures the stack recipes build (chairs, beds, racks, frames, sculptures...) that the map itself has none of:
 # their sprite, density, kind and machine class, so a crafted one can be placed like a map object.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -1396,6 +1589,44 @@ for p, st in import_engine.VARIANTS:
         templates.append({"type": p + "|" + st, "name": s_(db.var(p, "name")) or p, "s": sid, "dense": True, "kind": "machine",
                           "layer": layer_of(p, {}), "cls": "", "spriteOpen": -1, "spriteBody": -1})
 print("structure templates", len(templates))
+# the atlas is written last: the structure templates above add their sprites to it too
+for n, sheet in enumerate(ATLAS.sheets):
+    sheet.save(os.path.join(OUT, "atlas_%d.png" % n))
+print("atlas sheets", len(ATLAS.sheets))
+
+# ---------------------------------------------------------------- levels, sectors and candidate ruins for the JSON
+def local(x, y):
+    return (x - X0) + (y - Y0) * OW if X0 <= x <= X1 and Y0 <= y <= Y1 else None
+
+
+occupied = set()
+for coll in (objects, doors, machines, items, lights):
+    for o in coll:
+        occupied.add(o["x"] + o["y"] * OW)
+ruin_regions = []
+ruin_shuttles = {}
+for sh in SHUTTLES:
+    for r in RUIN_SLOTS:
+        if r["x"] - 4 <= sh["port"][0] < r["x"] + r["w"] + 4 and r["y"] - 4 <= sh["port"][1] < r["y"] + r["h"] + 4:
+            ruin_shuttles.setdefault(r["source"], []).append(sh)
+SHUTTLES[:] = [sh for sh in SHUTTLES if not any(sh in v for v in ruin_shuttles.values())]
+for r in RUIN_SLOTS:
+    cells = []
+    for sh in ruin_shuttles.get(r["source"], []):
+        cells += [i for i in (local(x, y) for x, y in sh["cells"]) if i is not None]
+    for x in range(r["x"], r["x"] + r["w"]):
+        for y in range(r["y"], r["y"] + r["h"]):
+            i = local(x, y)
+            if i is not None and (turf_kind[i] != TURF_SPACE or i in occupied) and i not in cells:
+                cells.append(i)
+    ruin_regions.append({"id": "ruin_" + r["source"].replace(".dmm", ""), "kind": "ruin", "name": r["name"], "away": False, "dir": 1, "outDir": 1,
+                         "portX": r["x"] - X0 + r["w"] // 2, "portY": r["y"] - Y0 + r["h"] // 2, "template": r["source"],
+                         "home": True, "pair": "", "group": r["sector"], "desc": r["desc"], "cells": cells})
+# mineral rock of the levels digs like the asteroid's (veins by BM mineral/random)
+if asteroid["x"] >= 0:
+    asteroid["rock"] += [i for i in (local(x, y) for x, y in sorted(EXTRA_ROCK)) if i is not None and turf_kind[i] == TURF_WALL]
+space_h = (SPACE_TOP - Y0) if SPACE_TOP is not None else OH
+print("ruin candidates", len(ruin_regions), "levels", len(LEVELS), "lava", len(LAVA), "planetary", len(PLANETARY), "space height", space_h)
 
 data = {
     "version": 1,
@@ -1410,13 +1641,21 @@ data = {
     "items": items, "machines": machines, "lights": lights,
     "thunderhome": thunderhome,
     "asteroid": asteroid,
-    "sectors": [{"name": "Станция NTSS Box", "desc": "Станция и её окрестности.", "kind": "station", "x": 0, "y": 0, "w": (STATION_X1 - X0 + 1) if STATION_X1 is not None else OW, "h": OH}]
-               + [{"name": r["name"], "desc": r["desc"], "kind": "ruin", "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in SECTORS],
+    "sectors": [{"name": "Станция NTSS Box", "desc": "Станция и её окрестности.", "kind": "station", "x": 0, "y": 0, "w": (STATION_X1 - X0 + 1) if STATION_X1 is not None else OW, "h": space_h}]
+               + [{"name": r["name"], "desc": r["desc"], "kind": r.get("kind", "ruin"), "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in SECTORS]
+               + [{"name": r["name"], "desc": r["desc"], "kind": r["kind"], "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in LEVELS],
+    "spaceHeight": space_h,
+    "levelPoints": [{"name": q["name"], "x": q["x"] - X0, "y": q["y"] - Y0} for q in LEVEL_POINTS],
+    "ladders": [{"ax": a - X0, "ay": b - Y0, "bx": c - X0, "by": d - Y0} for a, b, c, d in LADDERS],
+    "lava": sorted(i for i in (local(x, y) for x, y in LAVA) if i is not None),
+    "planetary": sorted(i for i in (local(x, y) for x, y in PLANETARY) if i is not None and turf_kind[i] == TURF_FLOOR),
     "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
+    # cells in template order: the two ends of a run match tile for tile (passengers keep their seats)
     "shuttles": [{"id": sh["id"], "kind": sh["kind"], "name": sh["name"], "away": sh["away"], "dir": sh["dir"], "outDir": sh["out"],
                   "portX": sh["port"][0] - X0, "portY": sh["port"][1] - Y0, "template": sh["template"],
-                  "cells": sorted((x - X0) + (y - Y0) * OW for x, y in sh["cells"] if X0 <= x <= X1 and Y0 <= y <= Y1)}
-                 for sh in SHUTTLES],
+                  "home": sh["home"], "pair": sh["pair"], "group": sh["group"], "desc": "", "transit": sh.get("transit", ""),
+                  "cells": [(x - X0) + (y - Y0) * OW for x, y in sh["cells"] if X0 <= x <= X1 and Y0 <= y <= Y1]}
+                 for sh in SHUTTLES] + ruin_regions,
     # Descriptions for examine (BM desc of every object, door and machine type on the map).
     "descs": [{"type": ty, "desc": re.sub(r"<[^>]+>", "", db.string(db.var(ty, "desc")) or "")[:300]}
               for ty in sorted({o["type"] for o in objects} | {d["type"] for d in doors} | {m["type"] for m in machines})

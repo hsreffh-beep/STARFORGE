@@ -400,6 +400,46 @@ namespace Starforge
                     if (wrench != null) { sim.Give(sim.Player, wrench); sim.Throw(sim.Player, pp + new Vector2(5f, 1.5f)); }
                     yield return Wait(0.1f);
                 }
+                if (Array.IndexOf(sa, "-sflevels") >= 0)
+                {
+                    // -sflevels: the isolated levels and a space sector with this shift's ruin, one picture each, then quit
+                    sim.GodMode = true;
+                    foreach (string pt in new[] { "centcom", "tdome_admin", "arena", "lavaland", "xenoarch" })
+                    {
+                        Vector2 at;
+                        if (!sim.LevelPoint(pt, out at)) continue;
+                        sim.Teleport(sim.Player, at);
+                        yield return Wait(1.6f);
+                        yield return Shot("level_" + pt);
+                    }
+                    foreach (StationSector sec in sim.Map.File.sectors)
+                    {
+                        ShuttleCraft ruin;
+                        if (sec.kind != "space" || !sim.SectorRuin.TryGetValue(sec, out ruin)) continue;
+                        sim.Player.Position = ruin.Center + new Vector2(0f, -3f);
+                        yield return Wait(1.6f);
+                        yield return Shot("sector_ruin");
+                        break;
+                    }
+                    // a run through bluespace on the lavaland shuttle: engines warming, the jump from inside, the outpost
+                    ShuttleCraft lsh = sim.ShuttleOfKind("mining_common");
+                    if (lsh != null)
+                    {
+                        Int2 seat = sim.SeatAboard(lsh);
+                        sim.Teleport(sim.Player, new Vector2(seat.x + 0.5f, seat.y + 0.5f));
+                        game.UI.Toast(sim.FlyLavalandShuttle(sim.Player, new Int2((int)lsh.Center.x, (int)lsh.Center.y)));
+                        yield return Wait(2.5f);
+                        yield return Shot("jump_ignite");
+                        yield return Wait(8f);
+                        yield return Shot("jump_bluespace");
+                        yield return Wait(14f);
+                        yield return Shot("jump_exit");
+                        yield return Wait(4f);
+                        yield return Shot("jump_docked");
+                    }
+                    Application.Quit();
+                    yield break;
+                }
                 if (Array.IndexOf(sa, "-sfshuttle") >= 0)
                 {
                     // -sfshuttle: the emergency shuttle flies in, docks, and leaves with the pods: pictures of each, then quit

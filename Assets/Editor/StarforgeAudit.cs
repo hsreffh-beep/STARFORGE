@@ -273,7 +273,7 @@ public static class StarforgeAudit
             for (int a = 0; a < sim.AreaPower.Length; a++) if (sim.AreaPower[a]) powered++;
             int unsafeTiles = 0;
             for (int i = 0; i < sim.Map.Width * sim.Map.Height; i++)
-                if (i % sim.Map.Width < stationW && file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f) unsafeTiles++;
+                if (i % sim.Map.Width < stationW && i / sim.Map.Width < sim.SpaceHeight && file.turfKind[i] == StationFile.TurfFloor && !sim.Atmos.IsBlocked(i) && file.areas[file.area[i]].power == 0 && sim.Atmos.Pressure(i) < 70f) unsafeTiles++;
             PowerNet mn = sim.MainNet;
             GasMix dn = sim.DistroNet, wn = sim.WasteNet;
             int dead = sim.Crew.FindAll(c => c.Dead).Count;

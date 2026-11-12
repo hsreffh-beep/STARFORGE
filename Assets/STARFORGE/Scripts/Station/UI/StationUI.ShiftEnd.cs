@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Starforge
 {
@@ -18,7 +18,8 @@ namespace Starforge
             if (sim == null || sim.Player == null) return;
             if (sim != shiftEndSim) { shiftEndSim = sim; shiftEndAt = -1f; shiftEndClosed = false; }
             if (!sim.ShiftOver || shiftEndClosed) return;
-            if (shiftEndAt < 0f) shiftEndAt = Time.unscaledTime;
+            StationSector here = sim.SectorAt(sim.Player.Position);
+            if (shiftEndAt < 0f || sim.Player.InTransit || (here != null && here.kind == "transit")) shiftEndAt = Time.unscaledTime;   // still flying: wait for the landing   // still flying to CentCom: wait for the landing
             float t = Time.unscaledTime - shiftEndAt;
             if (t < StationSim.ShuttleFlight * 0.8f) return;   // let the shuttle fly off first
             float k = UIKit.Ease("shiftend", true, 4f);
@@ -31,7 +32,7 @@ namespace Starforge
                 else left++;
             }
             string outcome = me.Dead ? "Вы погибли на станции." :
-                             me.Evacuated ? "Вы эвакуировались: " + (me.EvacuatedOn ?? "шаттл").ToLowerInvariant() + "." :
+                             me.Evacuated ? "Вы эвакуировались (" + (me.EvacuatedOn ?? "шаттл").ToLowerInvariant() + ")" + (sim.SectorAt(me.Position) != null && sim.SectorAt(me.Position).kind == "centcom" ? " и прибыли на ЦентКом." : ".") :
                              "Шаттл улетел без вас. Вы остались на станции.";
             Color tone = me.Dead ? new Color(1f, 0.45f, 0.4f) : me.Evacuated ? new Color(0.5f, 1f, 0.7f) : new Color(1f, 0.8f, 0.4f);
 

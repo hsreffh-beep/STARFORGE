@@ -91,6 +91,7 @@ namespace Starforge
             InitSmallObjects();
             InitResearch();
             InitShuttles();
+            InitSectors();
         }
 
         public System.Random Rng { get { return rng; } }
@@ -255,7 +256,7 @@ namespace Starforge
             {
                 occupants.Clear();
                 // only someone standing keeps a door open: in BM lying and dead mobs are not dense, the door shuts over them
-                foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null && !c.Evacuated && !c.InTransit) occupants.Add(c.Position);
+                foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null && !c.InTransit) occupants.Add(c.Position);
                 Map.TickDoors(dt, occupants);
             });
 
@@ -319,7 +320,7 @@ namespace Starforge
 
         void TickCrew(CrewMember c, float dt, bool slow)
         {
-            if (c.Evacuated || c.InTransit) { c.Velocity = Vector2.zero; c.Travelling = false; return; }   // off the station (StationSim.Shuttles)
+            if (c.InTransit) { c.Velocity = Vector2.zero; c.Travelling = false; return; }   // in a shuttle between docks (StationSim.Shuttles)
             if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
             if (c.Stun > 0f) c.Stun -= dt;
             TickBody(c, dt);
@@ -383,6 +384,7 @@ namespace Starforge
         {
             if (GodMode && c.IsPlayer) { c.Brute = c.Burn = c.Oxy = c.Tox = 0f; return; }
             if (!Map.InBounds(c.Cell.x, c.Cell.y)) return;
+            LavaBurn(c, dt);
             int i = BreathCell(c.Cell);
             float p = Atmos.Pressure(i), o2 = Atmos.PartialO2(i), t = Atmos.Temp[i];
             TickBodyTemperature(c, t, dt);                 // BM bodytemperature: heat and cold hurt through it
@@ -554,6 +556,7 @@ namespace Starforge
             if (Map.BoxHitsEdge(pos, Radius)) return true;
             int x0 = Mathf.FloorToInt(pos.x - Radius), x1 = Mathf.FloorToInt(pos.x + Radius);
             int y0 = Mathf.FloorToInt(pos.y - Radius), y1 = Mathf.FloorToInt(pos.y + Radius);
+            for (int y = y0; y <= y1; y++) for (int x = x0; x <= x1; x++) if (Map.NoWalk(x, y)) return true;   // bluespace outside a shuttle in transit
             Int2 own = who.Cell;
             int dragged = who.PullObj >= 0 ? who.PullObj : who.PullCloset != null ? who.PullCloset.ObjIndex : -1;
             Int2 draggedCell = dragged >= 0 ? new Int2(Map.File.objects[dragged].x, Map.File.objects[dragged].y) : new Int2(-9, -9);

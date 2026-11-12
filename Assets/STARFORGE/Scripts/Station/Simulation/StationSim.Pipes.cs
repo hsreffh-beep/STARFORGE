@@ -614,15 +614,23 @@ namespace Starforge
             if (c.FindItem(d => d.tool == "wrench") == null) return "Нужен гаечный ключ.";
             GasMix net = PipeNet(p.Net);
             Sfx("ratchet", at);
-            if (net != null && net.Pressure > 500f)
+            float outside = Atmos.Pressure(Map.Index(p.X, p.Y));
+            float pressures = net != null ? net.Pressure - outside : 0f;
+            if (pressures > 2f * 101.325f)
             {
-                // Blowback: the pressure throws you off your feet.
-                c.Knockdown = Mathf.Max(c.Knockdown, 2f);
-                DamageStamina(c, 30f);
-                Vector2 away = (c.Position - at).normalized;
-                DragTo(c, c.Position + away * 1.2f);
+                // BM unsafe_pressure_release: more than 2 atm over the room and the gas throws you away from the pipe,
+                // pressures / 250 tiles; magboots keep you on your feet
                 Sfx("hiss", at);
-                Notice("Струя газа из трубы отбрасывает " + c.FirstName + "!", c);
+                if (Magboots(c)) Notice("Струя газа бьёт из трубы, но магнитные ботинки держат " + c.FirstName + ".", c);
+                else
+                {
+                    c.Knockdown = Mathf.Max(c.Knockdown, 2f);
+                    DamageStamina(c, 30f);
+                    Vector2 away = (c.Position - at).sqrMagnitude > 0.001f ? (c.Position - at).normalized : Vector2.down;
+                    float range = Mathf.Min(8f, pressures / 250f);
+                    for (float d = 0f; d < range; d += 0.25f) if (!DragTo(c, c.Position + away * 0.25f)) break;
+                    Notice("Струя газа из трубы отбрасывает " + c.FirstName + "!", c);
+                }
             }
             int i = Map.Index(p.X, p.Y);
             if (net != null)
@@ -681,7 +689,7 @@ namespace Starforge
         int BusiestNet(string cls)
         {
             Dictionary<int, int> count = new Dictionary<int, int>();
-            foreach (Machine m in machinesByClass(cls)) if (m.PipeA >= 0 && !IsSiphon(m)) { int v; count.TryGetValue(m.PipeA, out v); count[m.PipeA] = v + 1; }
+            foreach (Machine m in machinesByClass(cls)) if (m.PipeA >= 0 && !IsSiphon(m) && OnStation(m.X, m.Y)) { int v; count.TryGetValue(m.PipeA, out v); count[m.PipeA] = v + 1; }
             int best = -1, bn = 0;
             foreach (KeyValuePair<int, int> kv in count) if (kv.Value > bn) { bn = kv.Value; best = kv.Key; }
             return best;

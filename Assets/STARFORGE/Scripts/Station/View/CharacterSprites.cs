@@ -400,7 +400,7 @@ namespace Starforge
             body.sortingOrder = carrier != null ? StationRenderer.OrderPawns + 2 : StationRenderer.OrderPawns;
             shadow.enabled = carrier == null;
             // inside a machine, or out of the player's sight (fog of war: behind walls and shut doors)
-            bool hidden = Member.InMachine != null || Member.Evacuated || Member.InTransit || (Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
+            bool hidden = Member.InMachine != null || Member.InTransit || (Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
             body.enabled = !hidden;
             if (hidden) { shadow.enabled = false; hands[0].enabled = false; hands[1].enabled = false; alert.enabled = false; cuffs.enabled = false; status.enabled = false; wanted.enabled = false; return; }
             alert.enabled = Member.BuckledTo >= 0 || carrier != null;

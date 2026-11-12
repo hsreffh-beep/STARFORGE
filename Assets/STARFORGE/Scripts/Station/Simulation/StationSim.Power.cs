@@ -197,7 +197,7 @@ namespace Starforge
             }
             // The station's main net is the one most APCs hang on.
             Dictionary<int, int> count = new Dictionary<int, int>();
-            foreach (Machine a in machinesByClass("apc")) if (a.Net >= 0) { int v; count.TryGetValue(a.Net, out v); count[a.Net] = v + 1; }
+            foreach (Machine a in machinesByClass("apc")) if (a.Net >= 0 && OnStation(a.X, a.Y)) { int v; count.TryGetValue(a.Net, out v); count[a.Net] = v + 1; }
             mainNet = -1;
             int best = 0;
             foreach (KeyValuePair<int, int> kv in count) if (kv.Value > best) { best = kv.Value; mainNet = kv.Key; }
@@ -324,7 +324,7 @@ namespace Starforge
         {
             SmesCharge = 0f;
             SmesCapacity = 0f;
-            foreach (Machine m in machinesByClass("smes")) { SmesCharge += m.Charge; SmesCapacity += m.Capacity; }
+            foreach (Machine m in machinesByClass("smes")) if (OnStation(m.X, m.Y)) { SmesCharge += m.Charge; SmesCapacity += m.Capacity; }   // the station's own
         }
 
         public bool GridHasPower { get { PowerNet n = MainNet; return n == null ? SmesCharge > 1f : n.Ratio > 0.5f; } }

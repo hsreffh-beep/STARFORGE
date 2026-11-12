@@ -88,6 +88,14 @@ namespace Starforge
         public bool Away(int i) { return away[i]; }
         public bool Away(int x, int y) { return InBounds(x, y) && away[Index(x, y)]; }
         public void SetAway(int i, bool a) { away[i] = a; }
+        /// <summary>Lava and chasms: you can step in (and burn), bots never path through them.</summary>
+        bool[] hazard;
+        public bool Hazard(int x, int y) { return hazard != null && InBounds(x, y) && hazard[Index(x, y)]; }
+        public void SetHazard(int i, bool h) { if (hazard == null) hazard = new bool[Width * Height]; hazard[i] = h; }
+        /// <summary>Bluespace around a shuttle in transit: nobody steps off into it.</summary>
+        bool[] noWalk;
+        public bool NoWalk(int x, int y) { return noWalk != null && InBounds(x, y) && noWalk[Index(x, y)] && File.turfKind[Index(x, y)] == StationFile.TurfSpace; }
+        public void SetNoWalk(int i, bool b) { if (noWalk == null) noWalk = new bool[Width * Height]; noWalk[i] = b; }
         /// <summary>Thin walls on tile edges (directional windows): bits 1 N, 2 S, 4 E, 8 W like DM dirs.</summary>
         readonly byte[] edges;
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
@@ -503,7 +511,7 @@ namespace Starforge
                 for (int k = 0; k < 8; k++)
                 {
                     int nx = cx + DX[k], ny = cy + DY[k];
-                    if (!map.InBounds(nx, ny) || !map.Passable(nx, ny, access) || map.EdgeBlocked(cx, cy, nx, ny)) continue;
+                    if (!map.InBounds(nx, ny) || !map.Passable(nx, ny, access) || map.Hazard(nx, ny) || map.EdgeBlocked(cx, cy, nx, ny)) continue;
                     if (k >= 4 && (!map.Passable(cx + DX[k], cy, access) || !map.Passable(cx, cy + DY[k], access)
                                    || map.DoorAt(nx, ny) != null || map.DoorAt(cx, cy) != null)) continue;
                     int ni = nx + ny * w;

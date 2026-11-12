@@ -103,6 +103,7 @@ namespace Starforge
                 if (!changed && Elapsed < alarmTaskAt[a]) continue;
                 alarmTaskAt[a] = Elapsed + 30f;
                 Machine m = worst[a];
+                if (m == null || !OnStation(m.X, m.Y)) continue;   // a ruin, CentCom or the outpost: not the station's engineers' job
                 StationArea ar = Map.File.areas[a];
                 int i = Map.Index(m.X, m.Y);
                 string what = Atmos.Fire[i] > 0f ? "пожар" : AlarmProblem(m);

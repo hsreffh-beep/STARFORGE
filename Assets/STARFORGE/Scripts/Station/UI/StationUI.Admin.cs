@@ -85,6 +85,14 @@ namespace Starforge
                         y += 34;
                         if (GUI.Button(new Rect(b.x, y, 250, 28), "Зарядить SMES", theme.Button)) { foreach (Machine m in Sim.MachinesOf("smes")) m.Charge = m.Capacity; Sim.UpdateAreaPower(); }
                         if (GUI.Button(new Rect(b.x + 260, y, 250, 28), "Изучить всё", theme.Button)) { Sim.ResearchPoints += 10000000f; foreach (TechNode n in ContentDB.Instance.Nodes) Sim.Research(n, null); }
+                        y += 40;
+                        // the isolated levels (BM z-levels): nobody drifts there, admins step in
+                        GUI.Label(new Rect(b.x, y, b.width, 20), "Изолированные уровни:", theme.Label);
+                        y += 24;
+                        string[] lv = { "centcom", "tdome_admin", "tdome_one", "tdome_two", "arena", "lavaland", "xenoarch" };
+                        string[] lvn = { "ЦентКом", "Тандердом: ложа", "Тандердом: красные", "Тандердом: зелёные", "Арена ЦК", "Лаваленд", "Ксеноархеология" };
+                        for (int li = 0; li < lv.Length; li++)
+                            if (GUI.Button(new Rect(b.x + (li % 3) * 172, y + (li / 3) * 32, 166, 28), lvn[li], theme.Button)) TeleportToLevel(lv[li], lvn[li]);
                         break;
                     }
                 case 5:

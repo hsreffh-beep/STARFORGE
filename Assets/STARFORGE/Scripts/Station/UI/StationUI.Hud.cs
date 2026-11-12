@@ -397,8 +397,13 @@ namespace Starforge
             if (me.BodySprite == "mech_ripley") cond.Add(UITheme.Colored("«Рипли» " + Mathf.RoundToInt(me.MechIntegrity / StationSim.MechMax * 100f) + "% · груз " + me.MechCargo.Count + "/15", UITheme.Teal));
             int ai = sim.BreathCell(me.Cell);
             float pressure = sim.Atmos.Pressure(ai), o2 = sim.Atmos.PartialO2(ai);
-            if (me.Evacuated) cond.Add(UITheme.Colored("На борту: " + (me.EvacuatedOn ?? "шаттл").ToLowerInvariant() + " · курс на ЦентКом", UITheme.Teal));   // the air is the shuttle's, not the empty dock's
-            else if (me.InTransit) cond.Add(UITheme.Colored("Блюспейс-переход · шаттл прибытия", UITheme.Teal));
+            if (me.InTransit)
+            {
+                // in a shuttle between docks: the air is the shuttle's, not the empty dock's
+                ShuttleCraft ride = me.Riding >= 0 && me.Riding < sim.Shuttles.Count ? sim.Shuttles[me.Riding] : null;
+                string dest = ride == null ? "" : ride.Pair != null && !ride.Pair.Info.home ? (ride.Kind == "mining_common" ? "Лаваленд" : "ЦентКом") : "станцию";
+                cond.Add(UITheme.Colored(ride == null ? "Блюспейс-переход · шаттл прибытия" : "На борту: " + ride.Name.ToLowerInvariant() + " · курс на " + dest, UITheme.Teal));
+            }
             else if (pressure < 60f) cond.Add(UITheme.Colored("Давление " + pressure.ToString("0") + " кПа", UITheme.Red));
             else if (o2 < 16f) cond.Add(UITheme.Colored("Мало кислорода", UITheme.Red));
             GUI.Label(new Rect(r.x + 10f, by + 2 * (bh + 4f) + 2f, r.width - 20f, 40f), cond.Count > 0 ? string.Join("  ·  ", cond.ToArray()) : UITheme.Colored(pressure.ToString("0") + " кПа · O2 " + o2.ToString("0") + " · " + (sim.Atmos.Temp[ai] - 273.15f).ToString("0") + "°C", UITheme.Dim), theme.Small);

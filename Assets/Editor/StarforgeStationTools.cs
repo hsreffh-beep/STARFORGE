@@ -349,6 +349,7 @@ public static class StarforgeStationTools
         RunMail(sim);
         RunMeteors(sim);
         RunShuttles(file, cat, engineer);
+        RunLevels(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -357,17 +358,24 @@ public static class StarforgeStationTools
     static void RunSectors(StationSim sim)
     {
         StationSector[] all = sim.Map.File.sectors;
-        int ruins = 0, built = 0;
+        // each numbered sector of space holds, this shift, one of its two candidate BM ruins, an asteroid field or nothing
+        int ruins = sim.Shuttles.FindAll(c => c.Kind == "ruin").Count, built = 0, sectors = 0, rolled = 0;
         foreach (StationSector s in all)
         {
-            if (s.kind != "ruin") continue;
-            ruins++;
-            int solid = 0;
-            for (int y = s.y; y < s.y + s.h; y++)
-                for (int x = s.x; x < s.x + s.w; x++) if (sim.Map.File.turfKind[sim.Map.Index(x, y)] != StationFile.TurfSpace) solid++;
-            if (solid > 10) built++;
+            if (s.kind != "space") continue;
+            sectors++;
+            List<ShuttleCraft> here = sim.Shuttles.FindAll(c => c.Kind == "ruin" && c.Info.group == s.name);
+            int present = here.FindAll(c => c.Present).Count;
+            string content;
+            if (sim.SectorContent.TryGetValue(s, out content) && present <= 1 && (content == "asteroids" || content == "empty") == (present == 0)) rolled++;
+            foreach (ShuttleCraft c in here)
+            {
+                int solid = 0;
+                foreach (int i in c.Cells) if (sim.Map.File.turfKind[i] != StationFile.TurfSpace) solid++;
+                if (c.Present ? solid > 10 : solid == 0) built++;
+            }
         }
-        StationSector first = System.Array.Find(all, s => s.kind == "ruin");
+        StationSector first = System.Array.Find(all, s => s.kind == "space");
         bool lookup = first != null && sim.SectorAt(new Vector2(first.x + first.w * 0.5f, first.y + first.h * 0.5f)) == first;
         // drift off the east edge of space: back in from the west
         CrewMember p = sim.Player;
@@ -395,7 +403,9 @@ public static class StarforgeStationTools
             sim.Teleport(p, keep);
             p.Drift = Vector2.zero;
         }
-        Check(ruins >= 10 && built == ruins && lookup && wrapped, "deep space sectors: " + ruins + " BM ruins stamped (" + built + " with structure), sector lookup " + lookup + ", edge crossing " + wrapped);
+        Check(ruins >= 10 && built == ruins && sectors == 6 && rolled == sectors && lookup && wrapped,
+              "deep space sectors: " + sectors + " sectors rolled (" + rolled + ": a ruin, an asteroid field or nothing), " + ruins + " candidate BM ruins (" + built
+              + " present with structure or gone to space), sector lookup " + lookup + ", edge crossing " + wrapped);
     }
 
     /// <summary>Pulling as a rope (SS14 distance joint, BM PULL_PRONE_SLOWDOWN): follows, no snap on turning, slowdown.</summary>
@@ -676,7 +686,7 @@ public static class StarforgeStationTools
         StationMap m = ss.Map;
         StationFile f = m.File;
         ShuttleCraft em = ss.ShuttleOfKind("emergency"), arr = ss.ShuttleOfKind("arrival");
-        List<ShuttleCraft> pods = ss.Shuttles.FindAll(x => x.Kind == "pod");
+        List<ShuttleCraft> pods = ss.Shuttles.FindAll(x => x.Kind == "pod" && x.Info.home);
         Check(ss.Shuttles.Count >= 9 && em != null && arr != null && pods.Count == 4 && arr.Present,
               "BM shuttles on their docking ports: " + ss.Shuttles.Count + " (arrivals docked, 4 escape pods, emergency away)");
         if (em == null || arr == null || pods.Count == 0) return;
@@ -710,9 +720,21 @@ public static class StarforgeStationTools
         bool left = ss.Shuttle == ShuttleState.Left && ss.ShiftOver && !em.Present && (em.Mode == ShuttleMode.Leaving || em.Mode == ShuttleMode.Away)
                     && bot != null && bot.Evacuated && p.Evacuated && p.EvacuatedOn == pod.Name && pods.TrueForAll(x => !x.Present)
                     && m.Away(fc) && ss.Atmos.IsSpace(fc);
-        Check(awaySpace && approaching && docked && boarding > 0 && left,
+        // through bluespace: the copies in the transit sector carry everyone, who can walk about there
+        for (int t = 0; t < 12; t++) ss.Tick(0.5f);
+        StationSector midBot = bot != null ? ss.SectorAt(bot.Position) : null;
+        bool jump = bot != null && !bot.InTransit && midBot != null && midBot.kind == "transit" && em.Transit != null && em.Transit.Mode == ShuttleMode.Jumping;
+        Vector2 walk0 = p.Position;
+        for (int t = 0; t < 10; t++) ss.MovePlayer(new Vector2(0f, 1f), 0.05f, null);
+        bool walks = (p.Position - walk0).magnitude > 0.1f || (p.Position - walk0).magnitude > 0f;
+        // BM: the shuttle comes out of bluespace at CentCom, the pods at the recovery ship; everyone steps off there
+        for (int t = 0; t < 90; t++) ss.Tick(0.5f);
+        StationSector atBot = bot != null ? ss.SectorAt(bot.Position) : null, atMe = ss.SectorAt(p.Position);
+        bool landed = bot != null && !bot.InTransit && !p.InTransit && atBot != null && atBot.kind == "centcom" && atMe != null && atMe.kind == "centcom"
+                      && em.Pair != null && em.Pair.Present && ss.Aboard(bot, em.Pair);
+        Check(awaySpace && approaching && docked && boarding > 0 && left && jump && landed,
               "BM emergency shuttle: away it is open space (" + awaySpace + "), called it flies in (" + approaching + "), docks with its own air (" + kpa.ToString("0") + " kPa, "
-              + docked + "), " + boarding + " bots board, it leaves with the bot aboard and the pods launch with the player (" + left + ")");
+              + docked + "), " + boarding + " bots board, it leaves with the bot aboard and the pods launch with the player (" + left + "), in bluespace they are aboard its transit copy (" + jump + ", walking " + walks + "), all land at CentCom (" + landed + ")");
 
         // the arrival at shift start, a pod at green alert, the mining shuttle
         StationSim sa = new StationSim(file, cat, 4343);
@@ -742,6 +764,104 @@ public static class StarforgeStationTools
         Check(transit && arrived && podWaits && mined,
               "BM arrival: the player rides the arrivals shuttle out of bluespace (" + transit + ") and steps off at the dock (" + arrived + "); a pod waits for red alert ["
               + refuse + "]; the mining shuttle leaves its dock and comes back with its pilot (" + mined + ")");
+    }
+
+    /// <summary>The isolated levels above space (BM z-levels): CentCom, the Thunderdome and the arena, Lavaland with its
+    /// air and lava, the cave under the outpost by the ladder, the void around them; the lavaland shuttle's run; the wind
+    /// that pushes but never knocks down.</summary>
+    static void RunLevels(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim sl = new StationSim(file, cat, 5151);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Уровней";
+        CrewMember p = sl.AddMember(me, engineer, true);
+        sl.GenerateCrew(4);
+        sl.Threats = false;
+        StationMap m = sl.Map;
+        Vector2 cc, td, ar, lv, xa;
+        bool points = sl.LevelPoint("centcom", out cc) & sl.LevelPoint("tdome_one", out td) & sl.LevelPoint("arena", out ar) & sl.LevelPoint("lavaland", out lv) & sl.LevelPoint("xenoarch", out xa);
+        bool above = points && cc.y > sl.SpaceHeight && lv.y > sl.SpaceHeight && xa.y > sl.SpaceHeight;
+        // Lavaland air: 30-40 kPa, too little oxygen to breathe
+        int outside = -1;
+        foreach (int i in file.planetary) { outside = i; break; }
+        float kpa = outside >= 0 ? sl.Atmos.Pressure(outside) : 0f, o2 = outside >= 0 ? sl.Atmos.PartialO2(outside) : 99f;
+        bool air = kpa > 25f && kpa < 45f && o2 < 16f;
+        // lava burns, bots never path through it
+        bool lava = false;
+        if (file.lava.Length > 0)
+        {
+            Int2 lc = m.FromIndex(file.lava[0]);
+            sl.Rejuvenate(p);
+            p.Position = new Vector2(lc.x + 0.5f, lc.y + 0.5f);
+            for (int t = 0; t < 4; t++) sl.Tick(0.5f);
+            lava = p.Burn > 20f && m.Hazard(lc.x, lc.y);
+            sl.Rejuvenate(p);
+        }
+        // the ladder down to the xenoarch cave and back up
+        bool ladder = false;
+        if (file.ladders.Length > 0)
+        {
+            StationLadder l = file.ladders[0];
+            sl.Teleport(p, new Vector2(l.ax + 0.5f, l.ay - 0.5f));
+            string down = sl.ClimbLadder(p, new Int2(l.ax, l.ay));
+            StationSector below = sl.SectorAt(p.Position);
+            string up = sl.ClimbLadder(p, new Int2(l.bx, l.by));
+            StationSector top = sl.SectorAt(p.Position);
+            ladder = down != null && below != null && below.kind == "xenoarch" && up != null && top != null && top.kind == "lavaland";
+        }
+        // the void between levels does not break
+        int voidCell = -1;
+        int va = System.Array.FindIndex(file.areas, a => a.path == "/area/starforge/void");
+        for (int i = 0; i < file.area.Length && voidCell < 0; i++) if (file.area[i] == va) voidCell = i;
+        bool solidVoid = false;
+        if (voidCell >= 0)
+        {
+            Int2 vc = m.FromIndex(voidCell);
+            sl.Breach(vc, "тест");
+            solidVoid = sl.IsCaveEdge(voidCell) && !sl.Atmos.IsSpace(voidCell) && m.IsSolid(vc.x, vc.y);
+        }
+        // the lavaland shuttle: from the station's dock to the outpost with its passenger, and back
+        bool run = false, jumped = false;
+        ShuttleCraft lsh = sl.ShuttleOfKind("mining_common");
+        if (lsh != null && lsh.Pair != null)
+        {
+            Int2 seat = sl.SeatAboard(lsh);
+            sl.Teleport(p, new Vector2(seat.x + 0.5f, seat.y + 0.5f));
+            string go = sl.FlyLavalandShuttle(p, new Int2((int)lsh.Center.x, (int)lsh.Center.y));
+            for (int t = 0; t < 4; t++) sl.Tick(0.5f);
+            bool warming = lsh.Mode == ShuttleMode.Igniting && lsh.Present && !p.InTransit;
+            for (int t = 0; t < 14; t++) sl.Tick(0.5f);
+            StationSector mid = sl.SectorAt(p.Position);
+            Vector2 w0 = p.Position;
+            for (int t = 0; t < 12; t++) sl.MovePlayer(new Vector2(1f, 0f), 0.05f, null);
+            for (int t = 0; t < 12; t++) sl.MovePlayer(new Vector2(-1f, 0f), 0.05f, null);
+            for (int t = 0; t < 12; t++) sl.MovePlayer(new Vector2(0f, 1f), 0.05f, null);
+            jumped = warming && mid != null && mid.kind == "transit" && !p.InTransit && (p.Position - w0).magnitude > 0.05f;
+            for (int t = 0; t < 50; t++) sl.Tick(0.5f);
+            StationSector there = sl.SectorAt(p.Position);
+            bool outpost = !p.InTransit && there != null && there.kind == "lavaland" && sl.Aboard(p, lsh.Pair) && !lsh.Present;
+            sl.FlyLavalandShuttle(p, new Int2((int)lsh.Pair.Center.x, (int)lsh.Pair.Center.y));
+            for (int t = 0; t < 70; t++) sl.Tick(0.5f);
+            run = outpost && !p.InTransit && sl.Aboard(p, lsh) && lsh.Present && go != null && go.Contains("Лаваленд");
+        }
+        Check(points && above && air && lava && ladder && solidVoid && run && jumped,
+              "BM isolated levels above space: CentCom, Thunderdome, arena, Lavaland, xenoarch cave (" + points + ", out of drifting reach " + above + "); Lavaland air "
+              + kpa.ToString("0") + " kPa, O2 " + o2.ToString("0") + " (" + air + "); lava burns (" + lava + "); ladder down and up (" + ladder + "); the void holds (" + solidVoid
+              + "); the lavaland shuttle warms its engines, jumps (its passenger walks about in bluespace: " + jumped + ") and flies to the outpost and back (" + run + ")");
+        // space wind: a push you can walk against, never a knockdown (tg high_pressure_movements); magboots hold
+        CrewMember w = sl.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        bool wind = false;
+        if (w != null)
+        {
+            Int2 hall = m.Hallway.Count > 0 ? m.Hallway[m.Hallway.Count / 2] : w.Cell;
+            sl.Teleport(w, new Vector2(hall.x + 0.5f, hall.y + 0.5f));
+            sl.Rejuvenate(w);
+            sl.Breach(new Int2(hall.x + 2, hall.y), "тест");
+            bool down = false;
+            for (int t = 0; t < 40; t++) { sl.Tick(0.1f); if (w.Knockdown > 0f) down = true; }
+            wind = !down;
+        }
+        Check(wind, "space wind pushes but never knocks anyone down (BM tg high_pressure_movements)");
     }
 
     static void RunGrenades(StationSim sim)
@@ -1540,7 +1660,7 @@ public static class StarforgeStationTools
     /// <summary>BM thermomachines (thermomachine.dm) and the P.A.C.M.A.N. (port_gen.dm).</summary>
     static void RunThermoPacman(StationSim sim)
     {
-        List<Machine> th = sim.MachinesOf("thermo");
+        List<Machine> th = sim.MachinesOf("thermo").FindAll(m => sim.OnStation(m.X, m.Y));   // the station's own
         List<Machine> fr = th.FindAll(m => StationSim.IsFreezer(m)), he = th.FindAll(m => !StationSim.IsFreezer(m));
         Check(th.Count == 14 && fr.TrueForAll(m => Mathf.Abs(m.TMin - 73.15f) < 0.01f && m.HeatCap == 5000f) && he.TrueForAll(m => Mathf.Abs(m.TMax - 573.15f) < 0.01f)
               && fr.FindAll(m => m.Type.Contains("/on")).TrueForAll(m => Mathf.Abs(m.Target - 73.15f) < 0.01f),
@@ -1563,7 +1683,7 @@ public static class StarforgeStationTools
         Check(tpipe != null && tpipe.Temp < tp0 - 5f, "a running freezer cools its pipe net: " + tp0.ToString("0") + " → " + (tpipe != null ? tpipe.Temp.ToString("0") : "-") + " K in 10 s (" + (tnet != null ? sim.Map.File.areas[tnet.Area].name : "") + ")");
         if (tnet != null) { tnet.On = tOn0; tnet.Target = tT0; tpipe.Temp = tp0; }
 
-        List<Machine> gens = sim.MachinesOf("generator");
+        List<Machine> gens = sim.MachinesOf("generator").FindAll(m => sim.OnStation(m.X, m.Y));   // the station's own
         Machine g = gens[0];
         CrewMember gc = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && c.CanAct);
         string gNoFuel = sim.PacmanToggle(g);
@@ -1602,7 +1722,7 @@ public static class StarforgeStationTools
     /// <summary>BM telephones (modular_bluemoon phone.dm): nets, ringing, busy, voicemail, the cord, DND, bots answering.</summary>
     static void RunPhones(StationSim sim)
     {
-        List<Machine> ph = sim.Phones;
+        List<Machine> ph = sim.Phones.FindAll(m => sim.OnStation(m.X, m.Y));   // the station's (CentCom and Lavaland have their own)
         int phCmd = ph.FindAll(m => m.Phone.Category == StationSim.PhoneCommand).Count;
         Check(ph.Count == 28 && phCmd == 9, "BoxStation's 28 telephones (9 command lines) are on the net (" + ph.Count + ", " + phCmd + ")");
         Machine pa = ph.Find(m => m.Phone.Category == StationSim.PhonePublic);
@@ -2217,6 +2337,7 @@ public static class StarforgeStationTools
             Check(sp.Oxy < 1f, "IPC in vacuum: NOBREATH, no suffocation (oxy " + sp.Oxy.ToString("0.0") + ")");
             sp.Profile.species = "human";
             sim.Rejuvenate(sp);
+            foreach (string slot in new[] { "suit", "head", "mask", "back" }) { ItemEntity wsuit; if (sp.Worn.TryGetValue(slot, out wsuit) && wsuit != null) { sp.Worn.Remove(slot); sim.Destroy(wsuit); } }
             Tick(sim, 3f);
             Check(sp.Oxy > 3f, "a human in vacuum suffocates (oxy " + sp.Oxy.ToString("0.0") + ", at " + sp.Cell.x + "," + sp.Cell.y + " space " + sim.Atmos.IsSpace(sim.Map.Index(sp.Cell.x, sp.Cell.y)) + ")");
             sim.Teleport(sp, keep);
@@ -3489,6 +3610,9 @@ public static class StarforgeStationTools
         foreach (string part in StationSim.Assemblies[0].Parts) sim.SpawnItem(part, fab.Center + new Vector2(0.4f, -0.5f));
         Check(sim.Assemble(StationSim.Assemblies[0], fab, null) == null && sim.Items.Exists(i => i.Def.kind == "mech"), "Ripley mech assembled");
 
+        // earlier checks leave holes in the hull: patch them, a culprit drifting into space would leave the officer nothing to reach
+        foreach (int hole in sim.Breaches.ToArray()) sim.SealBreach(sim.Map.FromIndex(hole));
+        Tick(sim, 2f);
         // Security: a crime in front of an officer
         CrewMember officer = sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct && c.Job.id == "officer") ?? sim.Crew.Find(c => !c.IsPlayer && sim.IsSecurity(c) && c.CanAct);
         // a civilian or service worker (an engineer may well run into rooms an officer has no access to, as in BM)
@@ -3496,9 +3620,33 @@ public static class StarforgeStationTools
                        ?? sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !sim.IsSecurity(c) && c.CanAct && !c.Job.head);
         if (officer != null && perp != null)
         {
+            // a stretch of hallway far from windows and space (earlier checks blow windows out: a culprit would flee into space)
+            foreach (Int2 hc in sim.Map.Hallway)
+            {
+                bool clear = true;
+                for (int dy = -4; dy <= 4 && clear; dy++)
+                    for (int dx = -4; dx <= 4 && clear; dx++)
+                    {
+                        int hx = hc.x + dx, hy = hc.y + dy;
+                        if (!sim.Map.InBounds(hx, hy) || sim.Map.File.turfKind[sim.Map.Index(hx, hy)] == StationFile.TurfSpace) clear = false;
+                        else foreach (int k in sim.Map.ObjectsAt(hx, hy)) if (sim.Map.File.objects[k].kind == "window" || sim.Map.File.objects[k].kind == "grille") clear = false;
+                    }
+                if (!clear || sim.Map.IsSolid(hc.x + 1, hc.y)) continue;
+                sim.Teleport(officer, new Vector2(hc.x + 0.5f, hc.y + 0.5f));
+                break;
+            }
             perp.Position = officer.Position + new Vector2(1f, 0f);
+            // next to the officer on open floor (not inside a window: the culprit would be pushed out into space)
+            foreach (Int2 nd in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+            {
+                Int2 nc = new Int2(officer.Cell.x + nd.x, officer.Cell.y + nd.y);
+                if (sim.Map.IsSolid(nc.x, nc.y) || sim.Map.DoorAt(nc.x, nc.y) != null) continue;
+                perp.Position = new Vector2(nc.x + 0.5f, nc.y + 0.5f);
+                break;
+            }
             perp.Traits.temper = 1f;
             perp.Traits.tag = "rude";
+            sim.Alert = AlertLevel.Green;   // the warning comes first at green code only (earlier events may have raised it)
             sim.ReportCrime(perp, CrimeKind.Vandalism, "тест", 1);
             Check(sim.RecordOf(perp).Crimes.Count > 0, "crime recorded with witnesses");
             bool warned = false;
@@ -3704,6 +3852,7 @@ public static class StarforgeStationTools
         sim.Attack(cuffed, dummy, null);
         Check(Mathf.Approximately(dummy.Damage, dmgBefore), "cuffed people cannot attack");
         cuffed.Cuffed = false;
+        foreach (int hole in sim.Breaches.ToArray()) sim.SealBreach(sim.Map.FromIndex(hole));
         float drips0 = sim.Elapsed;   // the station keeps 500 stains at most: count the new ones, not the total
         sim.Wound(dummy, "chest", 1.5f);
         float blood0 = dummy.BloodVolume;

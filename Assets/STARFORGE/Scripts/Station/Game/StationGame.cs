@@ -251,7 +251,7 @@ namespace Starforge
                 return;
             }
             // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
-            bool blocked = UI.Typing || UI.ModalOpen || Sim.Player.Evacuated || Sim.Player.InTransit;
+            bool blocked = UI.Typing || UI.ModalOpen || Sim.Player.InTransit;
             if (AGhost && !blocked)
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
@@ -300,18 +300,20 @@ namespace Starforge
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
             if (AGhost) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
-            if (Sim != null && Sim.Player != null && Sim.Player.Evacuated)
+            if (Sim != null && Sim.Player != null && Sim.Player.InTransit && Sim.Player.Riding >= 0 && Sim.Player.Riding < Sim.Shuttles.Count)
             {
-                // aboard the leaving shuttle or pod: the camera rides along until it jumps to bluespace
-                ShuttleCraft s = Sim.Shuttles.Find(x => x.Name == Sim.Player.EvacuatedOn);
-                if (s != null && s.Mode == ShuttleMode.Leaving) evacFocus = s.Center + ShuttleView.Offset(s);
+                // aboard a shuttle between docks: the camera rides along out of one dock and into the other
+                ShuttleCraft s = Sim.Shuttles[Sim.Player.Riding];
+                if (s.Mode == ShuttleMode.Leaving || s.Mode == ShuttleMode.Arriving) evacFocus = s.Center + ShuttleView.Offset(s);
+                else if (s.Pair != null && s.Pair.Mode == ShuttleMode.Arriving) evacFocus = s.Pair.Center + ShuttleView.Offset(s.Pair);
                 CameraRig.Target = null;
                 CameraRig.FreeFocus = evacFocus ?? Sim.Player.Position;
             }
+            else evacFocus = null;
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             // fog of war: seen from the camera while looking through one; a ghost sees it all
             FogOfWar.ViewFrom = UI != null && UI.CameraView != null ? (Vector2?)UI.CameraView.Center : null;
-            FogOfWar.SeeAll = AGhost || (Sim != null && Sim.Player != null && Sim.Player.Evacuated);   // gone with the shuttle: watching from outside
+            FogOfWar.SeeAll = AGhost || (Sim != null && Sim.Player != null && Sim.Player.InTransit && Sim.Player.Riding >= 0);   // in a shuttle between docks: watching from outside
             if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
         }
@@ -624,6 +626,13 @@ namespace Starforge
             // A pen or a stamp on a sheet: read and write it, stamp it.
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsPaper(items[0].Def) && (StationSim.IsPen(p.HeldItem.Def) || StationSim.IsStamp(p.HeldItem.Def)) && Sim.Adjacent(p, items[0].Pos))
             { UI.OpenPaper(items[0]); return; }
+            // Xenoarchaeology: a hammer, a brush, a scanner or the tape on a strange rock (Splurt strangerock attackby)
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsStrangeRock(items[0].Def) && StationSim.IsXenoTool(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
+            {
+                ItemEntity xrock = items[0], xtool = p.HeldItem;
+                StartAction(StationSim.XenoLabel(xtool), StationSim.XenoSeconds(xtool), () => UI.Toast(Sim.XenoWork(p, xtool, xrock) ?? ""));
+                return;
+            }
             // A knife or a rolling pin on food (BM snacks attackby: slice on a table, roll the dough out).
             if (items.Count > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
             {
@@ -854,10 +863,14 @@ namespace Starforge
                 bool orm = t.StartsWith("/obj/machinery/mineral/ore_redemption"), vendor = t.StartsWith("/obj/machinery/mineral/equipment_vendor");
                 bool shuttle = t == "/obj/machinery/computer/shuttle/mining";
                 bool pod = t.StartsWith("/obj/machinery/computer/shuttle/pod");
-                if (!orm && !vendor && !shuttle && !pod) continue;
+                bool lavaland = t == "/obj/machinery/computer/shuttle/mining/common";
+                bool ladder = t.StartsWith("/obj/structure/ladder") && Sim.IsLadder(cell);
+                if (!orm && !vendor && !shuttle && !pod && !lavaland && !ladder) continue;
                 Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
                 if ((at - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
                 if (pod) { UI.Toast(Sim.LaunchPod(p, Sim.ShuttleAt(cell)) ?? "Капсула отстыковывается!"); return true; }   // BM pod console
+                if (lavaland) { UI.Toast(Sim.FlyLavalandShuttle(p, cell)); return true; }   // BM lavaland shuttle console: station - outpost
+                if (ladder) { Int2 lc = cell; StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadder(p, lc) ?? "")); return true; }
                 if (orm)
                 {
                     List<ItemEntity> ores = Sim.OreOn(p);

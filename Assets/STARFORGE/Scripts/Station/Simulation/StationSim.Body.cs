@@ -293,7 +293,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ decompression
 
-        float vacuumTimer;
+        float vacuumTimer, windNoticeAt;
 
         /// <summary>Air rushing out of a tile drags people and loose things along (BM high_pressure_movements, from the
         /// pressure difference the last air cycle actually moved, not from what sleeping tiles still hold).</summary>
@@ -305,13 +305,17 @@ namespace Starforge
             vacuumTimer = step;
             foreach (CrewMember c in Crew)
             {
-                if (c.IsSilicon || c.BodySprite == "mech_ripley" || c.Dead && c.GrabbedBy != null) continue;
+                if (c.IsSilicon || c.BodySprite == "mech_ripley" || c.Dead && c.GrabbedBy != null || c.InTransit) continue;
+                // BM (tg) experience_pressure_difference: magboots (negate gravity) hold you against the wind, a seat belt too
+                if (c.BuckledTo >= 0 || Magboots(c)) continue;
                 Vector2 pull;
                 float diff = PressureGradient(c.Cell, out pull);
                 if (diff < 25f) continue;
-                float speed = Mathf.Min(7f, diff / 14f);
+                // a push, never a knockdown (tg high_pressure_movements only moves you), and never faster than half a walk:
+                // you can always fight your way to the breach to patch it
+                float speed = Mathf.Min(PlayerSpeed * 0.5f, diff / 40f);
                 DragTo(c, c.Position + pull * speed * step);
-                if (diff > 60f && !c.Lying && Random01 < 0.25f) { c.Knockdown = 2f; if (c.IsPlayer) Notice("Воздушный поток сбивает вас с ног!", c); }
+                if (c.IsPlayer && diff > 60f && windNoticeAt < Elapsed) { windNoticeAt = Elapsed + 8f; Notice("Воздух рвётся наружу и тянет вас за собой!", c); }
             }
             if (Player == null) return;
             Int2 pc = Player.Cell;

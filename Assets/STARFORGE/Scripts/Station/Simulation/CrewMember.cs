@@ -64,6 +64,9 @@ namespace Starforge
         public float Units { get { return Chem != null ? Chem.Total : 0f; } set { if (Chem == null) { if (value <= 0f) return; Chem = new ReagentHolder(Mathf.Max(value, Def.volume)); } if (Chem.Total <= 0f && value > 0f) Chem.Add(Starforge.Chem.Water, value, AtmosGrid.T20C); else Chem.SetTotal(value); } }
         public string Reagent { get { return Chem != null ? Chem.Describe() : ""; } }
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();
+        // a strange rock (StationSim.Xenoarch): where its find lies and how deep it has been dug
+        public int XenoBase = -1, XenoSafe, XenoDepth, XenoDug;
+        public string XenoFind;
         public AccessSet Access;    // ID cards: the access written on the card
         public string Registered;   // ID cards: owner name and assignment
         public string Assignment;
@@ -104,6 +107,7 @@ namespace Starforge
         public string EvacuatedOn;
         /// <summary>Aboard a shuttle still in bluespace transit (the arrival at shift start): not on the station yet.</summary>
         public bool InTransit;
+        public int Riding = -1;   // the shuttle (StationSim.Shuttles index) carrying them to the other end of its run
         public float Stun;
         public bool Cuffed;
         public CrewMember EscortedBy;

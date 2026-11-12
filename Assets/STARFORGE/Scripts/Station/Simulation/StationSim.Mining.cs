@@ -84,10 +84,13 @@ namespace Starforge
             foreach (OreSpawn s in Mining.Spawn) total += s.weight;
             if (total == 0) return;
             // mineral/random/Initialize: prob(mineralChance) → pickweight, rand(1, 5) pieces, then Spread_Vein
+            // the levels' rock (Lavaland, the xenoarch cave) rolls on its own dice: the shift's own are left as they were
+            System.Random lr = new System.Random(Seed * 31 + 5);
             foreach (int i in a.rock)
             {
-                if (Minerals.ContainsKey(i) || Random01 * 100f >= Mining.Chance) continue;
-                int roll = rng.Next(total);
+                bool level = i / Map.Width >= SpaceHeight;
+                if (Minerals.ContainsKey(i) || (level ? (float)lr.NextDouble() : Random01) * 100f >= Mining.Chance) continue;
+                int roll = level ? lr.Next(total) : rng.Next(total);
                 OreDef ore = null;
                 foreach (OreSpawn s in Mining.Spawn) { roll -= s.weight; if (roll < 0) { ore = Mining.Ore(s.ore); break; } }
                 if (ore == null) continue;
@@ -96,7 +99,7 @@ namespace Starforge
                 foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
                 {
                     int j = Map.Index(x + d.x, y + d.y);
-                    if (caveRock.Contains(j) && !Minerals.ContainsKey(j) && Random01 * 100f < ore.spread) Minerals[j] = new OreVein { Ore = ore, Amount = 3 };   // Change_Ore keeps mineralAmt 3
+                    if (caveRock.Contains(j) && !Minerals.ContainsKey(j) && (level ? (float)lr.NextDouble() : Random01) * 100f < ore.spread) Minerals[j] = new OreVein { Ore = ore, Amount = 3 };   // Change_Ore keeps mineralAmt 3
                 }
             }
         }
@@ -122,11 +125,22 @@ namespace Starforge
             StationAsteroid a = Map.File.asteroid;
             if (a.floorSprites.Length > 0) Map.File.turfSprite[i] = a.floorSprites[Random01 < 0.2f && a.floorSprites.Length > 1 ? 1 + rng.Next(a.floorSprites.Length - 1) : 0];
             Atmos.InitTile(i, false, false);
+            if (!OnStation(cell.x, cell.y))
+            {
+                if (cell.y >= SpaceHeight) { Atmos.O2[i] = 10.4f; Atmos.N2[i] = 19f; Atmos.CO2[i] = 3.8f; Atmos.Temp[i] = 317f; }   // Lavaland: the planet's air
+                else { Atmos.O2[i] = 0f; Atmos.N2[i] = 0f; Atmos.Temp[i] = AtmosGrid.TCMB; }                                    // an asteroid in open space: airless
+            }
             Map.RecomputeCell(cell.x, cell.y);
             if (ObjectsChanged != null) ObjectsChanged(cell);
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
             Sfx("picaxe", at);
             Effect("shards", at, at, new Color(0.45f, 0.38f, 0.32f), 0.6f);
+            // BM volcanic rock: /turf/closed/mineral/strange among its minerals (Splurt) - a strange rock for the xenoarchaeologists
+            if (v == null && cell.y >= SpaceHeight && Random01 < 0.08f && Content.Item("/obj/item/strangerock") != null)
+            {
+                SpawnItem(Content.Item("/obj/item/strangerock"), at, true);
+                return "Из породы выпадает странный камень.";
+            }
             if (v == null) return "Камень раскрошился.";
             ItemDef od = Content.Item(v.Ore.type);
             if (od == null) return null;

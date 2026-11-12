@@ -37,8 +37,19 @@ namespace Starforge
         public int dir = 1;        // the stationary port's dir
         public int outDir = 8;     // the way it flies off: out of the dock, away from the station
         public int portX, portY;
-        public int[] cells = new int[0];
+        public int[] cells = new int[0];   // in template order: the two ends of a run match tile for tile
+        public bool home = true;           // the station side (not CentCom or Lavaland)
+        public string pair = "";           // the other end of its run (BM: the same shuttle at its away dock)
+        public string group = "";          // candidate ruins: the sector they may appear in
+        public string desc = "";
+        public string transit = "";        // its copy in the bluespace sector, flown through on a run with passengers
     }
+
+    /// <summary>Two ends of a ladder between levels (BM ladder / Splurt teleport ladder).</summary>
+    [Serializable] public class StationLadder { public int ax, ay, bx, by; }
+
+    /// <summary>A named spot on an isolated level (CentCom, the Thunderdome teams, the arena, Lavaland...).</summary>
+    [Serializable] public class StationNamedPoint { public string name; public int x, y; }
     [Serializable] public class StationTankTurf { public int i; public float o2; public float n2; public float co2; public float pl; public float temp; }
 
     [Serializable]
@@ -161,6 +172,11 @@ namespace Starforge
         public StationSector[] sectors = new StationSector[0];
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
         public StationShuttle[] shuttles = new StationShuttle[0];
+        public int spaceHeight;                                    // rows of open space; the isolated levels lie above
+        public StationNamedPoint[] levelPoints = new StationNamedPoint[0];
+        public StationLadder[] ladders = new StationLadder[0];
+        public int[] lava = new int[0];                            // lava and chasms (Lavaland): deadly to step on
+        public int[] planetary = new int[0];                       // tiles with Lavaland's air (BM LAVALAND_DEFAULT_ATMOS)
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 

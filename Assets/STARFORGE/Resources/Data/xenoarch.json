@@ -1,0 +1,192 @@
+{
+ "hammers": [
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/advanced",
+   "depth": 30,
+   "speed": 30.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm1",
+   "depth": 1,
+   "speed": 5.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm15",
+   "depth": 15,
+   "speed": 75.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm2",
+   "depth": 2,
+   "speed": 10.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm3",
+   "depth": 3,
+   "speed": 15.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm4",
+   "depth": 4,
+   "speed": 20.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm5",
+   "depth": 5,
+   "speed": 25.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/hammer/cm6",
+   "depth": 6,
+   "speed": 30.0
+  }
+ ],
+ "brushes": [
+  {
+   "type": "/obj/item/xenoarch/clean/brush",
+   "speed": 100.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/brush/adv",
+   "speed": 10.0
+  },
+  {
+   "type": "/obj/item/xenoarch/clean/brush/basic",
+   "speed": 50.0
+  }
+ ],
+ "scanner": "/obj/item/xenoarch/help/scanner",
+ "scannerAdv": "/obj/item/xenoarch/help/scanneradv",
+ "tape": "/obj/item/xenoarch/help/measuring",
+ "rock": "/obj/item/strangerock",
+ "basic": [
+  {
+   "type": "/obj/item/kitchen/fork",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/kitchen/knife",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/cards/deck",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/trash/plate",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/ancientartifact/useless",
+   "weight": 11
+  }
+ ],
+ "advanced": [
+  {
+   "type": "/obj/item/stack/telecrystal",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/sharpener",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/laser_pointer",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/instrument/piano_synth",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/slime_extract/grey",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/ancientartifact/useless",
+   "weight": 5
+  }
+ ],
+ "ultimate": [
+  {
+   "type": "/obj/item/nuke_core/supermatter_sliver",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/gloves/thief",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/box/syndie_kit/guardian",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/flashlight/emp",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/jammer",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/encryptionkey/binary",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/gun/medbeam",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/box/syndie_kit/imp_storage",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/pen/edagger",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/healthanalyzer/rad_laser",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/scalpel/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/hemostat/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/retractor/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/circular_saw/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/surgicaldrill/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/cautery/alien",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/compressionkit",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/circuitboard/machine/plantgenes/vault",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/card/emag",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/ancientartifact/useless",
+   "weight": 2
+  }
+ ]
+}

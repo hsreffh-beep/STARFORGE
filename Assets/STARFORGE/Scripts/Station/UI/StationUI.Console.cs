@@ -333,6 +333,13 @@ namespace Starforge
             });
             Cmd("vv", "<имя|me|sim>", "View Variables", 1, a => { object o = a.Length == 0 || a[0] == "me" ? (object)Sim.Player : a[0] == "sim" ? (object)Sim : (object)Sim.FindCrew(Rest(a, 0)); if (o == null) return "!Кто?"; ViewVariables(o); return null; });
             Cmd("thunderhome", "", "в тестовую комнату администратора", 0, a => { TeleportToThunderHome(); return null; });
+            Cmd("level", "<centcom|tdome_admin|tdome_one|tdome_two|arena|lavaland|xenoarch>", "на изолированный уровень", 1, a => { TeleportToLevel(a[0], a[0]); return null; });
+            Cmd("sectors", "", "что в секторах космоса в эту смену", 0, a =>
+            {
+                System.Text.StringBuilder sb = new System.Text.StringBuilder();
+                foreach (StationSector s in Sim.Map.File.sectors) if (s.kind == "space") sb.Append(s.name).Append(": ").Append(Sim.SectorDesc(s)).Append('\n');
+                return sb.ToString().TrimEnd();
+            });
             Cmd("shuttle", "<call|recall>", "эвакуационный шаттл", 0, a => a.Length > 0 && a[0] == "recall" ? Sim.RecallShuttle(null) : Sim.CallShuttle(null, "админ"));
             Cmd("invis", "", "невидимость админа (F8)", 0, a => { Sim.AdminInvisible = !Sim.AdminInvisible; return "Невидимость: " + (Sim.AdminInvisible ? "вкл" : "выкл"); });
             Cmd("buildmode", "[0-5]", "режим строительства (F7): 0 базовый, 1 спавн, 2 взрыв, 3 наказание, 4 VV, 5 телепорт", 0, a =>

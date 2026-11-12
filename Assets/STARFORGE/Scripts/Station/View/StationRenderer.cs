@@ -1468,7 +1468,7 @@ namespace Starforge
                 for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
                 {
                     List<PipeSeg> l = sim.PipesAt(new Int2(x, y));
-                    if (l == null) continue;
+                    if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
                     bool bare = platingTile[x + y * map.Width];
                     foreach (PipeSeg p in l)
                     {
@@ -1667,7 +1667,7 @@ namespace Starforge
                 for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
                 {
                     List<Cable> l = sim.CablesAt(new Int2(x, y));
-                    if (l == null) continue;
+                    if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
                     bool bare = platingTile[x + y * map.Width] || map.File.turfKind[x + y * map.Width] == StationFile.TurfSpace;
                     if (!bare && !xray) continue;
                     foreach (Cable cb in l)

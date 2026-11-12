@@ -203,6 +203,16 @@ namespace Starforge
             return true;
         }
 
+        /// <summary>Admin: step onto an isolated level (CentCom, the Thunderdome, the arena, Lavaland, the xenoarch cave).</summary>
+        public void TeleportToLevel(string point, string title)
+        {
+            Vector2 at;
+            if (!Sim.LevelPoint(point, out at)) { Toast(title + ": на этой карте нет."); return; }
+            Sim.Teleport(Sim.Player, at);
+            StationSector s = Sim.SectorAt(at);
+            Toast(title + (s != null && !string.IsNullOrEmpty(s.desc) ? " — " + s.desc : ""));
+        }
+
         public void TeleportToThunderHome()
         {
             StationRect th = Sim.Map.File.thunderhome;

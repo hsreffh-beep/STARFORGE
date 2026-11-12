@@ -102,7 +102,7 @@ namespace Starforge
                 StationObject[] objs = sim.Map.File.objects;
                 foreach (Machine m in sim.MachinesOf("apc"))
                 {
-                    if (m.Broken || Mathf.Abs(m.X - c.x) > hw || Mathf.Abs(m.Y - c.y) > hh || !FogOfWar.Visible(m.Center)) continue;
+                    if (m.Broken || (m.ObjIndex >= 0 && sim.Map.Removed[m.ObjIndex]) || Mathf.Abs(m.X - c.x) > hw || Mathf.Abs(m.Y - c.y) > hh || !FogOfWar.Visible(m.Center)) continue;
                     Vector3 at = Spot(m, objs);
                     int order = StationRenderer.OrderHigh + 1;
                     Put(PowerArt.Get("apcox-" + (m.Locked ? 1 : 0), t), at, order);
@@ -113,7 +113,7 @@ namespace Starforge
                 }
                 foreach (Machine m in sim.MachinesOf("smes"))
                 {
-                    if (m.Broken || Mathf.Abs(m.X - c.x) > hw || Mathf.Abs(m.Y - c.y) > hh || !FogOfWar.Visible(m.Center)) continue;
+                    if (m.Broken || (m.ObjIndex >= 0 && sim.Map.Removed[m.ObjIndex]) || Mathf.Abs(m.X - c.x) > hw || Mathf.Abs(m.Y - c.y) > hh || !FogOfWar.Visible(m.Center)) continue;
                     Vector3 at = Spot(m, objs);
                     int order = StationRenderer.OrderObjects + 2;
                     int clevel = m.Capacity > 0f ? Mathf.Clamp(Mathf.RoundToInt(5.5f * m.Charge / m.Capacity), 0, 5) : 0;

@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum ShuttleMode { Docked, Away, Arriving, Leaving }
+    /// <summary>Igniting: engines warming at the dock before a run. Jumping: a bluespace copy in use, its passengers walking about.</summary>
+    public enum ShuttleMode { Docked, Away, Arriving, Leaving, Igniting, Jumping }
 
     /// <summary>
     /// A BM shuttle on its station dock. import_station.py lays every roundstart template onto its stationary docking port
@@ -33,6 +34,14 @@ namespace Starforge
         public readonly List<int> Objects = new List<int>();
         public readonly List<int> Doors = new List<int>();
         public int Trips;
+        /// <summary>The other end of its run (the same shuttle at CentCom or on Lavaland), or null.</summary>
+        public ShuttleCraft Pair;
+        /// <summary>Its copy in the bluespace sector, flown through on a run with people aboard; and for a copy, where it goes.</summary>
+        public ShuttleCraft Transit, RunTo;
+        internal bool runEvacuate, viaTransit;
+        /// <summary>Who rides along to the other end (place on the tile x, y; tile of the run z), and who is coming in.</summary>
+        internal readonly List<KeyValuePair<CrewMember, Vector3>> carried = new List<KeyValuePair<CrewMember, Vector3>>();
+        internal readonly List<KeyValuePair<CrewMember, Vector3>> incoming = new List<KeyValuePair<CrewMember, Vector3>>();
         internal int[] savedKind, savedSprite, savedSmooth;
         internal readonly List<int> taken = new List<int>();
         internal readonly Dictionary<int, Machine> takenMachines = new Dictionary<int, Machine>();
@@ -102,6 +111,8 @@ namespace Starforge
                 s.Timer = ShuttleTimes[k];
                 if (want == s.Mode) continue;
                 if (want == ShuttleMode.Docked) { ShuttleDock(s); continue; }
+                if (want == ShuttleMode.Igniting) { s.Mode = want; continue; }
+                if (want == ShuttleMode.Jumping) { BringBack(s); s.Mode = want; if (ShuttleChanged != null) ShuttleChanged(s); continue; }
                 if (s.Present) TakeAway(s, true);
                 s.Mode = want;
                 if (ShuttleChanged != null) ShuttleChanged(s);
@@ -132,6 +143,11 @@ namespace Starforge
                 Shuttles.Add(s);
                 if (info.away) { s.Mode = ShuttleMode.Away; TakeAway(s, false); }
             }
+            foreach (ShuttleCraft s in Shuttles)
+            {
+                if (!string.IsNullOrEmpty(s.Info.pair)) s.Pair = Shuttles.Find(o => o != s && o.Id == s.Info.pair);
+                if (!string.IsNullOrEmpty(s.Info.transit)) s.Transit = Shuttles.Find(o => o != s && o.Id == s.Info.transit);
+            }
         }
 
         static Vector2 OutVector(int dir)
@@ -145,12 +161,13 @@ namespace Starforge
             return Map.InBounds(cell.x, cell.y) && shuttleAt.TryGetValue(Map.Index(cell.x, cell.y), out s) ? s : null;
         }
 
-        public ShuttleCraft ShuttleOfKind(string kind) { return Shuttles.Find(s => s.Kind == kind); }
+        /// <summary>The station's own shuttle of a kind (not its copy at CentCom or on Lavaland).</summary>
+        public ShuttleCraft ShuttleOfKind(string kind) { return Shuttles.Find(s => s.Kind == kind && s.Info.home) ?? Shuttles.Find(s => s.Kind == kind); }
 
         /// <summary>Standing on one of its tiles while it is docked (or a passenger still in transit).</summary>
         public bool Aboard(CrewMember c, ShuttleCraft s)
         {
-            if (s == null || c.Evacuated) return false;
+            if (s == null) return false;
             return Map.InBounds(c.Cell.x, c.Cell.y) && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y)) && (s.Present || c.InTransit);
         }
 
@@ -264,6 +281,14 @@ namespace Starforge
         {
             if (s == null) return;
             if (s.Present) TakeAway(s, true);   // a docked shuttle first leaves for transit (the arrivals shuttle at shift start)
+            if (s.Pair != null && s.Pair.Present)
+            {
+                // BM: the shuttle leaves its away dock to come here; whoever is aboard there rides along
+                ShuttleDepart(s.Pair, false);
+                s.incoming.AddRange(s.Pair.carried);
+                s.Pair.carried.Clear();
+                MoveStowed(s.Pair, s);
+            }
             s.Mode = ShuttleMode.Arriving;
             s.Flight = Mathf.Min(ShuttleFlight, Mathf.Max(0.5f, seconds));
             s.Timer = Mathf.Max(0.01f, seconds);
@@ -280,7 +305,20 @@ namespace Starforge
             s.Timer = 0f;
             s.Trips++;
             s.warmupSounded = false;
-            foreach (CrewMember c in Crew) if (c.InTransit && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y))) c.InTransit = false;
+            foreach (CrewMember c in Crew) if (c.InTransit && c.Riding < 0 && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y))) c.InTransit = false;
+            // passengers from the other end step off in the same seats
+            foreach (KeyValuePair<CrewMember, Vector3> kv in s.incoming)
+            {
+                CrewMember c = kv.Key;
+                if (c.IsPlayer) Notice("Стыковка. Двигатели заглушены.", c);
+                int j = Mathf.Clamp((int)kv.Value.z, 0, s.Cells.Length - 1);
+                Int2 cell = Map.FromIndex(s.Cells[j]);
+                c.Position = new Vector2(cell.x + kv.Value.x, cell.y + kv.Value.y);
+                c.Velocity = Vector2.zero;
+                c.InTransit = false;
+                c.Riding = -1;
+            }
+            s.incoming.Clear();
             Sfx("clang", s.Center);
             // the docking clamps bite: sparks at the port, a jolt for whoever is close
             Vector2 port = new Vector2(s.Info.portX + 0.5f, s.Info.portY + 0.5f);
@@ -295,8 +333,16 @@ namespace Starforge
             if (s == null || !s.Present) return;
             foreach (CrewMember c in Passengers(s))
             {
-                if (!evacuate) continue;
-                Evacuate(c, s);
+                if (evacuate) Evacuate(c, s);
+                if (!evacuate && s.Pair == null) continue;   // no other end: they stay (callers move them first)
+                // riding to the other end: off the station's map until it docks there
+                int j = System.Array.IndexOf(s.Cells, Map.Index(c.Cell.x, c.Cell.y));
+                StopPull(c);
+                c.InTransit = true;
+                c.Riding = s.Index;
+                c.Velocity = Vector2.zero;
+                c.Travelling = false;
+                s.carried.Add(new KeyValuePair<CrewMember, Vector3>(c, new Vector3(c.Position.x - c.Cell.x, c.Position.y - c.Cell.y, Mathf.Max(0, j))));
             }
             TakeAway(s, true);
             s.Mode = ShuttleMode.Leaving;
@@ -312,9 +358,24 @@ namespace Starforge
             StopPull(c);
             c.Evacuated = true;
             c.EvacuatedOn = s.Name;
+            c.InTransit = true;
+            c.Riding = s.Index;
             c.Velocity = Vector2.zero;
             c.Travelling = false;
             c.Bubble = null;
+        }
+
+        /// <summary>Things left aboard ride along: each to the same tile of the other end.</summary>
+        void MoveStowed(ShuttleCraft from, ShuttleCraft to)
+        {
+            foreach (ItemEntity e in from.stowed)
+            {
+                int j = System.Array.IndexOf(from.Cells, Map.Index(Mathf.FloorToInt(e.Pos.x), Mathf.FloorToInt(e.Pos.y)));
+                Int2 cell = Map.FromIndex(to.Cells[Mathf.Clamp(j, 0, to.Cells.Length - 1)]);
+                e.Pos = new Vector2(cell.x + Mathf.Repeat(e.Pos.x, 1f), cell.y + Mathf.Repeat(e.Pos.y, 1f));
+                to.stowed.Add(e);
+            }
+            from.stowed.Clear();
         }
 
         void TickShuttles(float dt)
@@ -328,9 +389,37 @@ namespace Starforge
                         if (!s.warmupSounded && s.Timer < s.Flight) { s.warmupSounded = true; Sfx("hyperspace_end", s.Center); }   // BM HYPERSPACE_END: out of transit
                         if (s.Timer <= 0f) ShuttleDock(s);
                         break;
+                    case ShuttleMode.Igniting:
+                        s.Timer -= dt;
+                        if (Player != null && Aboard(Player, s)) PendingShake = Mathf.Max(PendingShake, 0.08f + 0.1f * (1f - s.Timer / IgnitionTime));
+                        if (s.Timer <= 0f) { s.Mode = ShuttleMode.Docked; DepartRun(s); }
+                        break;
+                    case ShuttleMode.Jumping:
+                        s.Timer -= dt;
+                        if (s.Timer <= 0f) ExitTransit(s);
+                        break;
                     case ShuttleMode.Leaving:
                         s.Timer += dt;
-                        if (s.Timer >= s.Flight + 1f) { s.Mode = ShuttleMode.Away; if (ShuttleChanged != null) ShuttleChanged(s); }
+                        if (s.Timer >= s.Flight + 1f && s.viaTransit && s.Transit != null && !s.Transit.Present)
+                        {
+                            s.viaTransit = false;
+                            s.Mode = ShuttleMode.Away;
+                            if (ShuttleChanged != null) ShuttleChanged(s);
+                            EnterTransit(s);
+                        }
+                        else if (s.Timer >= s.Flight + 1f)
+                        {
+                            s.Mode = ShuttleMode.Away;
+                            if (ShuttleChanged != null) ShuttleChanged(s);
+                            // out of bluespace at the other end of the run, with everyone aboard
+                            if (s.Pair != null && !s.Pair.Present && s.Pair.Mode == ShuttleMode.Away)
+                            {
+                                s.Pair.incoming.AddRange(s.carried);
+                                s.carried.Clear();
+                                MoveStowed(s, s.Pair);
+                                ShuttleArrive(s.Pair, ShuttleFlight);
+                            }
+                        }
                         break;
                 }
             }
@@ -349,6 +438,107 @@ namespace Starforge
                     Sfx("hyperspace_begin", em.Center);
                 }
             }
+        }
+
+        // ------------------------------------------------------------ runs through bluespace
+
+        /// <summary>Engines warm up this long at the dock before a run (passengers can still walk aboard).</summary>
+        public const float IgnitionTime = 4.5f;
+        /// <summary>The dash out of the dock into the jump.</summary>
+        public const float JumpLeave = 3f;
+
+        /// <summary>How long a run stays in bluespace (BM transit, shortened): the evacuation longest.</summary>
+        public static float RunTime(ShuttleCraft s)
+        {
+            switch (s.Kind) { case "emergency": return 30f; case "pod": return 18f; default: return 14f; }
+        }
+
+        /// <summary>Starts a run: the engines warm up, then it leaves for the other end (through bluespace when anyone is aboard).</summary>
+        public void LaunchRun(ShuttleCraft s, bool evacuate)
+        {
+            if (s == null || !s.Present || s.Mode != ShuttleMode.Docked) return;
+            s.Mode = ShuttleMode.Igniting;
+            s.Timer = IgnitionTime;
+            s.runEvacuate = evacuate;
+            Sfx("hyperspace_begin", s.Center);   // BM HYPERSPACE_WARMUP
+            foreach (CrewMember c in Passengers(s)) if (c.IsPlayer) Notice("Двигатели запускаются: прыжок через " + Mathf.CeilToInt(IgnitionTime) + " с.", c);
+            if (ShuttleChanged != null) ShuttleChanged(s);
+        }
+
+        /// <summary>Leaves the dock. With people aboard and a bluespace copy it dashes off into the jump.</summary>
+        void DepartRun(ShuttleCraft s)
+        {
+            bool transit = s.Transit != null && !s.Transit.Present && s.Pair != null && Passengers(s).Count > 0;
+            ShuttleDepart(s, s.runEvacuate);
+            s.runEvacuate = false;
+            if (transit) { s.viaTransit = true; s.Flight = JumpLeave; }
+        }
+
+        /// <summary>In bluespace: the copy in the transit sector takes the passengers, in the same places; they can walk.</summary>
+        void EnterTransit(ShuttleCraft s)
+        {
+            ShuttleCraft t = s.Transit;
+            BringBack(t);
+            t.Mode = ShuttleMode.Jumping;
+            t.Timer = RunTime(s);
+            t.RunTo = s.Pair;
+            foreach (KeyValuePair<CrewMember, Vector3> kv in s.carried)
+            {
+                CrewMember c = kv.Key;
+                Int2 cell = Map.FromIndex(t.Cells[Mathf.Clamp((int)kv.Value.z, 0, t.Cells.Length - 1)]);
+                c.Position = new Vector2(cell.x + kv.Value.x, cell.y + kv.Value.y);
+                c.InTransit = false;
+                c.Riding = -1;
+                if (c.IsPlayer) Notice("Прыжок! Шаттл в блюспейсе — до выхода " + Mathf.CeilToInt(t.Timer) + " с. Можно ходить.", c);
+            }
+            s.carried.Clear();
+            MoveStowed(s, t);
+            Sfx("hyperspace_progress", t.Center);
+            if (ShuttleChanged != null) ShuttleChanged(t);
+        }
+
+        /// <summary>Out of bluespace: whoever is aboard the copy comes out at the other end of the run, which flies in and docks.</summary>
+        void ExitTransit(ShuttleCraft t)
+        {
+            ShuttleCraft to = t.RunTo;
+            t.RunTo = null;
+            if (to == null) { t.Mode = ShuttleMode.Docked; return; }
+            foreach (CrewMember c in Passengers(t))
+            {
+                int j = System.Array.IndexOf(t.Cells, Map.Index(c.Cell.x, c.Cell.y));
+                StopPull(c);
+                c.InTransit = true;
+                c.Riding = to.Index;
+                c.Velocity = Vector2.zero;
+                to.incoming.Add(new KeyValuePair<CrewMember, Vector3>(c, new Vector3(c.Position.x - c.Cell.x, c.Position.y - c.Cell.y, Mathf.Max(0, j))));
+            }
+            TakeAway(t, true);
+            t.Mode = ShuttleMode.Away;
+            MoveStowed(t, to);
+            if (ShuttleChanged != null) ShuttleChanged(t);
+            ShuttleArrive(to, ShuttleFlight);
+        }
+
+        /// <summary>BM lavaland shuttle console (computer/shuttle/mining/common): sends the shuttle at this end off to the other
+        /// (station - Lavaland outpost) with everyone aboard, or calls it here when it is at the other end.</summary>
+        public string FlyLavalandShuttle(CrewMember c, Int2 console)
+        {
+            ShuttleCraft near = null;
+            float best = float.MaxValue;
+            foreach (ShuttleCraft s in Shuttles)
+            {
+                if (s.Kind != "mining_common") continue;
+                float d = (s.Center - new Vector2(console.x + 0.5f, console.y + 0.5f)).sqrMagnitude;
+                if (d < best) { best = d; near = s; }
+            }
+            if (near == null || near.Pair == null) return "Консоль не видит шаттла.";
+            string there = near.Info.home ? "Лаваленд" : "станцию";
+            if (near.Mode != ShuttleMode.Docked && near.Mode != ShuttleMode.Away || near.Pair.Mode != ShuttleMode.Docked && near.Pair.Mode != ShuttleMode.Away
+                || (near.Transit != null && near.Transit.Mode == ShuttleMode.Jumping))
+                return "Шаттл в пути.";
+            if (near.Present) { LaunchRun(near, false); return "Двигатели запускаются: курс на " + there + "."; }
+            if (near.Pair.Present) { ShuttleArrive(near, ShuttleFlight); return "Шаттл вызван: он летит сюда."; }
+            return "Шаттл недоступен.";
         }
 
         float cargoDocked;
@@ -388,9 +578,9 @@ namespace Starforge
         {
             ShuttleCraft em = ShuttleOfKind("emergency");
 
-            if (em != null && em.Present) ShuttleDepart(em, true);
+            if (em != null && em.Present) { em.runEvacuate = true; DepartRun(em); }   // its engines warmed in the last 5.5 s at the dock
             foreach (ShuttleCraft p in Shuttles)
-                if (p.Kind == "pod" && p.Present) ShuttleDepart(p, true);
+                if (p.Kind == "pod" && p.Info.home && p.Present && p.Mode == ShuttleMode.Docked) { p.runEvacuate = true; DepartRun(p); }
             ShiftOver = true;
             if (ShiftEnded != null) ShiftEnded();
         }
@@ -402,8 +592,8 @@ namespace Starforge
             if (!pod.Present) return "Капсула уже запущена.";
             if (Alert != AlertLevel.Red && Shuttle != ShuttleState.Docked && Shuttle != ShuttleState.Left)
                 return "Спасательные капсулы стартуют только при красном коде угрозы.";
-            ShuttleDepart(pod, true);
-            Announce(pod.Name + " запущена.");
+            LaunchRun(pod, true);
+            Announce(pod.Name + " запускает двигатели.");
             return null;
         }
 
