@@ -2849,6 +2849,11 @@
 "family": "beaker"
 },
 {
+"type": "/obj/item/reagent_containers/blood/universal",
+"base": "bloodpack",
+"family": "beaker"
+},
+{
 "type": "/obj/item/reagent_containers/chem_pack",
 "base": "chempack",
 "family": "beaker"
@@ -2894,8 +2899,33 @@
 "family": "beaker"
 },
 {
+"type": "/obj/item/reagent_containers/glass/beaker/large/charcoal",
+"base": "beakerlarge",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/large/epinephrine",
+"base": "beakerlarge",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/large/silver_sulfadiazine",
+"base": "beakerlarge",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/large/styptic",
+"base": "beakerlarge",
+"family": "beaker"
+},
+{
 "type": "/obj/item/reagent_containers/glass/beaker/meta",
 "base": "beakergold",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/slime",
+"base": "beaker",
 "family": "beaker"
 },
 {
@@ -2905,6 +2935,11 @@
 },
 {
 "type": "/obj/item/reagent_containers/glass/beaker/synthflesh",
+"base": "beaker",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker/synthflesh/healthvial",
 "base": "beaker",
 "family": "beaker"
 },
@@ -2929,7 +2964,17 @@
 "family": "beaker"
 },
 {
+"type": "/obj/item/reagent_containers/glass/beaker/waterbottle/wataur",
+"base": "wataur",
+"family": "beaker"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/aluminium",
 "base": "bottle",
 "family": "bottle"
 },
@@ -2944,6 +2989,51 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/antitoxin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/anxiety",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/atropine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/beesease",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/bicaridine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/bromine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/camphor",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/capsaicin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/carbon",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/charcoal",
 "base": "bottle",
 "family": "bottle"
@@ -2954,7 +3044,32 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/cold",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/coniine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/copium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/copper",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/crocin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/cryoxadone",
 "base": "bottle",
 "family": "bottle"
 },
@@ -2965,6 +3080,21 @@
 },
 {
 "type": "/obj/item/reagent_containers/glass/bottle/cyanide",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/dexalin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/diethylamine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/diphenhydramine",
 "base": "bottle",
 "family": "bottle"
 },
@@ -2984,7 +3114,27 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/fake_gbs",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/fentanyl",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/flu_virion",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/fluorine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/fluspanish",
 "base": "bottle",
 "family": "bottle"
 },
@@ -2994,7 +3144,27 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/frostoil",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/gbs",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/heroinhydrochloride",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/hexacamphor",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/hexacrocin",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3004,7 +3174,87 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/hydrogen",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ichor",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ichor/blue",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ichor/green",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/ichor/red",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/initropidril",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/iodine",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/iron",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/kelotane",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/killer",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/killer/pestkiller",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/killer/weedkiller",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/lithium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/magillitis",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/magnitis",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/mdp2p",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/mercury",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3015,6 +3265,21 @@
 },
 {
 "type": "/obj/item/reagent_containers/glass/bottle/mutagen",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nitrogen",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nutrient",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/nutrient/empty",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3034,7 +3299,27 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/oxygen",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/pancuronium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/phosphorus",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/pierrot_throat",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/plasma",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3049,7 +3334,62 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/potassium",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/radium",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/random_virus",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/retrovirus",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/rezadone",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/romerol",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/romerol_interdyne",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/romerol_interdyne/empty",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/sacid",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/silicon",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/silver",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/sodium",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3064,6 +3404,21 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/sugar",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/sulfur",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/synaptizine",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/synthblood_deluxe",
 "base": "bottle",
 "family": "bottle"
@@ -3074,7 +3429,27 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/thermite",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/toxin",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/traitor",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/tuberculosis",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/tuberculosiscure",
 "base": "bottle",
 "family": "bottle"
 },
@@ -3084,7 +3459,17 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/vial",
+"base": "hypovial",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/glass/bottle/vial/large",
+"base": "hypoviallarge",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/vial/large/tricord",
 "base": "hypoviallarge",
 "family": "bottle"
 },
@@ -3099,7 +3484,62 @@
 "family": "bottle"
 },
 {
+"type": "/obj/item/reagent_containers/glass/bottle/vial/tiny",
+"base": "hypovial",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/water",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/welding_fuel",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/wizarditis",
+"base": "bottle",
+"family": "bottle"
+},
+{
+"type": "/obj/item/reagent_containers/glass/bottle/zeolites",
+"base": "bottle",
+"family": "bottle"
+},
+{
 "type": "/obj/item/reagent_containers/pill",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/aranesp",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/belly_inflation",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/happy",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/lsd",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/mdma",
+"base": "pill",
+"family": "beaker"
+},
+{
+"type": "/obj/item/reagent_containers/pill/zoom",
 "base": "pill",
 "family": "beaker"
 }

@@ -108,6 +108,35 @@ namespace Starforge
             Notice(c.FirstName + " собирает: " + r.Name.ToLowerInvariant() + ".", c);
             return null;
         }
+
+        /// <summary>Any BM structure or machine on a tile (admin spawn): the object with its sprite, density and kind, and
+        /// for a machine its BM machine class, registered as a frame-built machine is. Machines whose class lives in a
+        /// network built with the map (power, atmos devices) stand as objects without a machine of their own.</summary>
+        public string PlaceStructure(StructureTemplate t, Int2 at, int dir)
+        {
+            if (t == null) return "Нет такого объекта.";
+            if (!Map.InBounds(at.x, at.y) || Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) return "Здесь не поставить.";
+            string type = t.type.Contains("|") ? t.type.Substring(0, t.type.IndexOf('|')) : t.type;
+            StationObject n = new StationObject { type = type, kind = t.kind, name = t.name, s = t.s, layer = t.layer, dense = t.dense && t.kind != "closet", dir = dir, x = at.x, y = at.y };
+            int idx = Map.AddObject(n);
+            if (objIntegrity != null && objIntegrity.Length <= idx) Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            string cls = t.cls ?? "";
+            bool machine = cls == "closet" || (cls.Length > 0 && Array.IndexOf(NoRebuild, cls) < 0 && !IsAtmosDevice(cls));
+            if (machine)
+            {
+                StationMachine sm = new StationMachine { x = at.x, y = at.y, cls = cls, type = type, name = t.name, obj = idx, spriteOpen = t.spriteOpen, spriteBody = t.spriteBody, dir = dir };
+                Machine m = new Machine { Cls = cls, Type = type, X = at.x, Y = at.y, Name = t.name, Info = sm, ObjIndex = idx, Opened = cls == "closet", On = true };
+                m.Area = Map.File.area[Map.Index(at.x, at.y)];
+                RegisterMachine(m);
+                PowerDirty = true;
+            }
+            if (t.dense) Atmos.ActivateAround(Map.Index(at.x, at.y));
+            if (ObjectsChanged != null) ObjectsChanged(at);
+            return null;
+        }
+
+        /// <summary>Every BM structure and machine that can be placed: the imported templates (types the map has none of).</summary>
+        public StructureTemplate[] PlaceableTemplates { get { return Map.File.templates; } }
     }
 
     public partial class StationSim

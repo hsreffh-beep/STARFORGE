@@ -9,8 +9,16 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/fish"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/carpmeat/aquatic",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/fish"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/carpmeat/imitation",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/fish"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/cube/egg",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/curd_cheese",
@@ -19,6 +27,14 @@
   {
    "item": "/obj/item/reagent_containers/food/snacks/donkpocket",
    "cooked": "/obj/item/reagent_containers/food/snacks/donkpocket/warm"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix",
+   "cooked": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix/warm"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix/cheese",
+   "cooked": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix/cheese/warm"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/dough",
@@ -33,12 +49,56 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/blue",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/gland",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/green",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/kiwiEgg",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/loaded",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/mime",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/orange",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/purple",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/rainbow",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/egg/red",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/egg/yellow",
    "cooked": "/obj/item/reagent_containers/food/snacks/boiledegg"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/flatdough",
    "cooked": "/obj/item/reagent_containers/food/snacks/pizzabread"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/grown/aloe",
+   "cooked": "/obj/item/stack/medical/aloe/fresh"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/grown/corn",
@@ -53,8 +113,28 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/bacon"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcrab",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/crab"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/bear",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/bear"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/chicken",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/chicken"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/gondola",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/gondola"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/killertomato",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/killertomato"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
@@ -65,6 +145,22 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/plain/human"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/salo",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/spider",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/spider"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/wisdomcow",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/wisdomcow"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/xeno",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/cutlet/xeno"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
@@ -73,7 +169,15 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/bear"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/chicken",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/chicken"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/dragon",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
@@ -81,7 +185,39 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/gondola",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/gondola"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/gorilla",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/avian",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/ethereal",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/fly",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem/adamantine",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/insect",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
   },
   {
@@ -89,12 +225,64 @@
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/mammal",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/shadow",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/skeleton",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/slime",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/zombie",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/killertomato",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/killertomato"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/meatproduct",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/meatwheat",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/pig",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/pig"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/pug",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/spider",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/spider"
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat",
    "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/plain"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/wisdomcow",
+   "cooked": "/obj/item/reagent_containers/food/snacks/meat/steak/wisdomcow"
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno",
@@ -106,6 +294,10 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/onion_slice",
+   "cooked": "/obj/item/reagent_containers/food/snacks/onionrings"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/onion_slice/red",
    "cooked": "/obj/item/reagent_containers/food/snacks/onionrings"
   },
   {
@@ -167,9 +359,28 @@
   {
    "item": "/obj/item/reagent_containers/food/snacks/spaghetti/rawnoodles",
    "cooked": "/obj/item/reagent_containers/food/snacks/boiledspaghetti"
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/spiderleg",
+   "cooked": "/obj/item/reagent_containers/food/snacks/boiledspiderleg"
   }
  ],
  "slice": [
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/customizable/bread",
+   "slice": "/obj/item/reagent_containers/food/snacks/breadslice/custom",
+   "count": 5
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/customizable/cake",
+   "slice": "/obj/item/reagent_containers/food/snacks/cakeslice/custom",
+   "count": 5
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/customizable/pizza",
+   "slice": "/obj/item/reagent_containers/food/snacks/pizzaslice/custom",
+   "count": 6
+  },
   {
    "item": "/obj/item/reagent_containers/food/snacks/flatdough",
    "slice": "/obj/item/reagent_containers/food/snacks/doughslice",
@@ -181,8 +392,18 @@
    "count": 5
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/grown/melon/space",
+   "slice": "/obj/item/reagent_containers/food/snacks/melonslice/space",
+   "count": 5
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/grown/onion",
    "slice": "/obj/item/reagent_containers/food/snacks/onion_slice",
+   "count": 2
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/grown/onion/red",
+   "slice": "/obj/item/reagent_containers/food/snacks/onion_slice/red",
    "count": 2
   },
   {
@@ -201,7 +422,22 @@
    "count": 3
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/bear",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/bear",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/chicken",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/chicken",
+   "count": 3
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/corgi",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/dragon",
    "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
    "count": 3
   },
@@ -211,7 +447,47 @@
    "count": 3
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/gondola",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/gondola",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/gorilla",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/avian",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/ethereal",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/fly",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/golem/adamantine",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/insect",
    "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
    "count": 3
   },
@@ -221,13 +497,78 @@
    "count": 3
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/mammal",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/plant",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/shadow",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/slime",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/human/mutant/zombie",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/human",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/killertomato",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/killertomato",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/meatproduct",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/meatwheat",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/monkey",
    "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
    "count": 3
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/pig",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain/salo",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/pug",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/spider",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/spider",
+   "count": 3
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat",
    "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/plain",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/wisdomcow",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/wisdomcow",
+   "count": 3
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/slab/xeno",
+   "slice": "/obj/item/reagent_containers/food/snacks/meat/rawcutlet/xeno",
    "count": 3
   },
   {
@@ -311,6 +652,11 @@
    "count": 6
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/pizza/sassysage/macvulp",
+   "slice": "/obj/item/reagent_containers/food/snacks/pizzaslice/sassysage/macvulp",
+   "count": 6
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/pizza/vegetable",
    "slice": "/obj/item/reagent_containers/food/snacks/pizzaslice/vegetable",
    "count": 6
@@ -358,6 +704,11 @@
   {
    "item": "/obj/item/reagent_containers/food/snacks/store/bread/tofu",
    "slice": "/obj/item/reagent_containers/food/snacks/breadslice/tofu",
+   "count": 5
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/store/bread/tumor_bread",
+   "slice": "/obj/item/reagent_containers/food/snacks/breadslice/tumor_bread",
    "count": 5
   },
   {
@@ -9915,6 +10266,19 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/baguette/combat",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/banana_split",
    "reagents": [
     {
@@ -10036,6 +10400,23 @@
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/boiledspiderleg",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/capsaicin",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
      "amount": 2.0
     }
    ]
@@ -10214,6 +10595,23 @@
     },
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 3.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/burger/cumburger",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 3.0
+    },
+    {
+     "id": "/datum/reagent/consumable/semen",
+     "amount": 10.0
+    },
+    {
+     "id": "/datum/reagent/drug/anaphrodisiac",
      "amount": 3.0
     }
    ]
@@ -10406,6 +10804,40 @@
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
      "amount": 3.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/burger/roburger",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/nanomachines",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 5.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/burger/roburgerbig",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/nanomachines",
+     "amount": 70.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 10.0
     }
    ]
   },
@@ -10896,6 +11328,24 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix/cheese/warm",
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/omnizine",
+     "amount": 3.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donkpocket/vulpix/warm",
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/omnizine",
+     "amount": 3.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/donkpocket/warm",
    "reagents": [
     {
@@ -11006,6 +11456,19 @@
     {
      "id": "/datum/reagent/consumable/sugar",
      "amount": 3.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donut/jelly",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
     }
    ]
   },
@@ -11139,6 +11602,19 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/donut/jelly/plain",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/sugar",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/donut/jelly/slimejelly",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/sugar",
@@ -11821,7 +12297,59 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/bear",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/chicken",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/gondola",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/killertomato",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/penguin",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -11861,6 +12389,19 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/spider",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/cutlet/wisdomcow",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -11925,6 +12466,19 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/dragon",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/steak/fish",
    "reagents": [
     {
@@ -11951,6 +12505,45 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/gondola",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/killertomato",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/penguin",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/meat/steak/plain",
    "reagents": [
     {
@@ -11965,6 +12558,45 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/human",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/plain/pig",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/spider",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/meat/steak/wisdomcow",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -12226,6 +12858,19 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/peanutbutter_sandwich",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/peanut_butter",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/pie/amanita_pie",
    "reagents": [
     {
@@ -12370,6 +13015,32 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/pie/cream",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/pie/cream/body",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/pie/cream/nostun",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -12672,6 +13343,19 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/pizza/sassysage",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 6.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 6.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/pizza/sassysage/macvulp",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -13072,6 +13756,15 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/snowcones/kiwi",
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 10.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/snowcones/lemon",
    "reagents": [
     {
@@ -13100,6 +13793,15 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/snowcones/orange",
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 10.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/snowcones/peach",
    "reagents": [
     {
      "id": "/datum/reagent/water",
@@ -13145,6 +13847,15 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/snowcones/spacemountainwind",
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 10.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/snowcones/strawberry",
    "reagents": [
     {
      "id": "/datum/reagent/water",
@@ -13231,6 +13942,15 @@
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
      "amount": 6.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/soup/bungocurry",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 11.0
     }
    ]
   },
@@ -13454,6 +14174,31 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/soup/spiral_soup",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 1.0
+    },
+    {
+     "id": "/datum/reagent/cryptobiolin",
+     "amount": 15.0
+    },
+    {
+     "id": "/datum/reagent/toxin/rotatium",
+     "amount": 15.0
+    },
+    {
+     "id": "/datum/reagent/consumable/liquidelectricity",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/soup/stew",
    "reagents": [
     {
@@ -13598,6 +14343,15 @@
   },
   {
    "item": "/obj/item/reagent_containers/food/snacks/stewedsoymeat",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 1.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/store/book",
    "reagents": [
     {
      "id": "/datum/reagent/consumable/nutriment",
@@ -14103,6 +14857,24 @@
    ]
   },
   {
+   "item": "/obj/item/reagent_containers/food/snacks/sushi_adv",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/sushi_basic",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
    "item": "/obj/item/reagent_containers/food/snacks/sushi_feline",
    "reagents": [
     {
@@ -14114,6 +14886,19 @@
   {
    "item": "/obj/item/reagent_containers/food/snacks/sushi_feline/nekobara",
    "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment/vitamin",
+     "amount": 2.0
+    }
+   ]
+  },
+  {
+   "item": "/obj/item/reagent_containers/food/snacks/sushi_pro",
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 2.0
+    },
     {
      "id": "/datum/reagent/consumable/nutriment/vitamin",
      "amount": 2.0

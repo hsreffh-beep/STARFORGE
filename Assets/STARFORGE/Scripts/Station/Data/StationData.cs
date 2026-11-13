@@ -130,6 +130,16 @@ namespace Starforge
         public int[] sprites = new int[0];
     }
 
+    /// <summary>One copy of a BM hotel room template on the map: where it lies, where you land, its doors (x, y pairs),
+    /// its category and the preview picture (Resources/Stations/&lt;station&gt;/hotel_&lt;id&gt;).</summary>
+    [Serializable]
+    public class HotelRoom
+    {
+        public string id, name, category, preview;
+        public int copy, x, y, w, h, landX, landY;
+        public int[] doors = new int[0];
+    }
+
     /// <summary>A structure a stack recipe can build that the map has none of (import_station.py templates).</summary>
     [Serializable]
     public class StructureTemplate
@@ -154,6 +164,10 @@ namespace Starforge
         public int[] turfSmooth = new int[0];               // wall tiles: index into smoothSets, -1 for none
         public SmoothSet[] smoothSets = new SmoothSet[0];
         public StructureTemplate[] templates = new StructureTemplate[0];
+        /// <summary>BM Hilbert's hotel rooms (import_station stamp_hotel): every template laid several times in a band of its own.</summary>
+        public HotelRoom[] hotel = new HotelRoom[0];
+        /// <summary>The Resources folder it was loaded from (Stations/&lt;id&gt;): the hotel previews lie beside it.</summary>
+        [NonSerialized] public string StationId;
         public int[] area = new int[0];
         public StationArea[] areas = new StationArea[0];
         public StationSprite[] sprites = new StationSprite[0];
@@ -198,6 +212,7 @@ namespace Starforge
             TextAsset text = Resources.Load<TextAsset>("Stations/" + stationId + "/station");
             if (text == null) throw new Exception("Нет данных станции Resources/Stations/" + stationId + "/station.json. Запустите Tools/import_station.py.");
             StationFile f = JsonUtility.FromJson<StationFile>(text.text);
+            f.StationId = stationId;
             int n = f.width * f.height;
             if (f.turfKind.Length != n || f.turfSprite.Length != n || f.area.Length != n)
                 throw new Exception("Повреждены данные станции " + stationId);

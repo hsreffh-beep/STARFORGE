@@ -87,7 +87,7 @@ def station(bm, log):
         if not ok2:
             return ok2, dt, tail2
     for name in os.listdir(out):
-        if name == "station.json" or re.match(r"atlas_\d+\.png$", name):
+        if name == "station.json" or re.match(r"(atlas_\d+|hotel_\w+)\.png$", name):   # the map, its atlas, the hotel room previews
             shutil.copy2(os.path.join(out, name), os.path.join(STATION_DIR, name))
     return True, dt, tail
 

@@ -69,11 +69,39 @@
    "weight": 1
   },
   {
+   "type": "/obj/item/toy/gun",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/sword",
+   "weight": 1
+  },
+  {
    "type": "/obj/item/toy/cards/deck",
    "weight": 1
   },
   {
+   "type": "/obj/item/toy/seashell",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/shield/riot/roman/fake",
+   "weight": 1
+  },
+  {
    "type": "/obj/item/trash/plate",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/extendohand",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/tea_cup",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/tea_plate",
    "weight": 1
   },
   {
@@ -83,6 +111,18 @@
  ],
  "advanced": [
   {
+   "type": "/obj/item/shield/riot/roman",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/shield/riot/tower",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/figure/miner",
+   "weight": 1
+  },
+  {
    "type": "/obj/item/stack/telecrystal",
    "weight": 1
   },
@@ -91,11 +131,55 @@
    "weight": 1
   },
   {
+   "type": "/obj/item/switchblade",
+   "weight": 1
+  },
+  {
    "type": "/obj/item/laser_pointer",
    "weight": 1
   },
   {
    "type": "/obj/item/instrument/piano_synth",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/megaphone",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/backpack/satchel/bone",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/accessory/talisman",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/accessory/skullcodpiece",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/gloves/bracer",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/cloak/goliath",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/belt/quiver",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/ammo_casing/caseless/arrow/bone",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/ammo_casing/caseless/arrow/ash",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/kitchen/knife/ritual",
    "weight": 1
   },
   {
@@ -114,6 +198,10 @@
   },
   {
    "type": "/obj/item/clothing/gloves/thief",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/belt/sabre/rapier",
    "weight": 1
   },
   {
@@ -145,7 +233,43 @@
    "weight": 1
   },
   {
+   "type": "/obj/item/dice/d20/fate",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/instrument/violin/golden",
+   "weight": 1
+  },
+  {
    "type": "/obj/item/healthanalyzer/rad_laser",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/cloak/drake",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/crowbar/abductor",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/screwdriver/abductor",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/weldingtool/abductor",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/wirecutters/abductor",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/wrench/abductor",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/multitool/abductor",
    "weight": 1
   },
   {
@@ -178,6 +302,18 @@
   },
   {
    "type": "/obj/item/circuitboard/machine/plantgenes/vault",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/disk/design_disk/golem_shell",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/disk/tech_disk/illegal",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/disk/tech_disk/upgraded",
    "weight": 1
   },
   {

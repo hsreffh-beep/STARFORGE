@@ -120,11 +120,23 @@ namespace Starforge
                 if (avail) UIKit.GlowAt(card.center, card.width * 0.65f, new Color(0.3f, 0.85f, 1f, 0.10f + 0.07f * Mathf.Sin(t * 3f + p.y)));
                 UIKit.Draw9(card, done ? UIKit.SlotGood : avail ? UIKit.SlotHot : UIKit.Slot, 9f);
                 if (techSelected == n.id) { Color k = GUI.color; GUI.color = new Color(1f, 0.9f, 0.4f, 1f); UIKit.Draw9(new Rect(card.x - 2, card.y - 2, card.width + 4, card.height + 4), UIKit.Tab, 9f); GUI.color = k; }
+                // the node's picture: what its first design makes (BM techweb shows the design icons)
+                Sprite icon = NodeIcon(n);
+                float iconW = 0f;
+                if (icon != null)
+                {
+                    float sz = card.height - 10f * techZoom;
+                    Color k = GUI.color;
+                    if (!done && !avail) GUI.color = new Color(1f, 1f, 1f, 0.45f);
+                    theme.Sprite(new Rect(card.x + 5f * techZoom, card.y + (card.height - sz) * 0.5f, sz, sz), icon);
+                    GUI.color = k;
+                    iconW = sz + 4f * techZoom;
+                }
                 if (techZoom > 0.6f)
                 {
                     float half = (card.height - 6f) * 0.5f;
-                    GUI.Label(new Rect(card.x + 8f, card.y + 3f, card.width - 14f, half), UITheme.Colored("<b>" + n.name + "</b>", done ? new Color(0.75f, 1f, 0.8f) : avail ? Color.white : UITheme.Dim), CardText());
-                    GUI.Label(new Rect(card.x + 8f, card.y + 3f + half, card.width - 14f, half), UITheme.Colored(done ? "изучено" : n.cost + " очк. · " + n.designs.Length + " черт.", done ? UITheme.Green : avail ? UITheme.Teal : UITheme.Dim), CardText());
+                    GUI.Label(new Rect(card.x + 8f + iconW, card.y + 3f, card.width - 14f - iconW, half), UITheme.Colored("<b>" + n.name + "</b>", done ? new Color(0.75f, 1f, 0.8f) : avail ? Color.white : UITheme.Dim), CardText());
+                    GUI.Label(new Rect(card.x + 8f + iconW, card.y + 3f + half, card.width - 14f - iconW, half), UITheme.Colored(done ? "изучено" : n.cost + " очк. · " + n.designs.Length + " черт.", done ? UITheme.Green : avail ? UITheme.Teal : UITheme.Dim), CardText());
                 }
                 if (techScanning == n.id)
                 {
@@ -172,10 +184,12 @@ namespace Starforge
                 y += 6f;
             }
             GUI.Label(new Rect(side.x + 14f, y, side.width - 28f, 18f), "Чертежи (" + sel.designs.Length + "):", theme.Small); y += 18f;
-            for (int i = 0; i < sel.designs.Length && y < side.yMax - 60f; i++)
+            for (int i = 0; i < sel.designs.Length && y < side.yMax - 64f; i++)
             {
                 DesignDef d = ContentDB.Instance.Design(sel.designs[i]);
-                GUI.Label(new Rect(side.x + 22f, y, side.width - 36f, 16f), UITheme.Colored("• " + (d != null ? d.name : sel.designs[i]), UITheme.Text), MiniL()); y += 15f;
+                Sprite ds = d != null ? ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(d.path)) : null;
+                if (ds != null) theme.Sprite(new Rect(side.x + 16f, y, 20f, 20f), ds);
+                GUI.Label(new Rect(side.x + 40f, y + 2f, side.width - 54f, 16f), UITheme.Colored(d != null ? d.name : sel.designs[i], UITheme.Text), MiniL()); y += 22f;
             }
             Rect btn = new Rect(side.x + 14f, side.yMax - 44f, side.width - 28f, 32f);
             if (selDone) GUI.Label(btn, UITheme.Colored("Изучено", UITheme.Green), theme.Center);
@@ -203,6 +217,25 @@ namespace Starforge
         }
 
         Vector2 Board(Vector2 p) { return techPan + p * techZoom; }
+
+        readonly Dictionary<string, Sprite> techIcon = new Dictionary<string, Sprite>();
+
+        /// <summary>The first of a node's designs that has an item picture (cached).</summary>
+        Sprite NodeIcon(TechNode n)
+        {
+            Sprite s;
+            if (techIcon.TryGetValue(n.id, out s)) return s;
+            s = null;
+            foreach (string id in n.designs)
+            {
+                DesignDef d = ContentDB.Instance.Design(id);
+                if (d == null) continue;
+                s = ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(d.path));
+                if (s != null) break;
+            }
+            techIcon[n.id] = s;
+            return s;
+        }
 
         void Line(Vector2 a, Vector2 b, float w, Color c)
         {

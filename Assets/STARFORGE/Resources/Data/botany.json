@@ -4546,8 +4546,16 @@
    "seed": "/obj/item/seeds/banana"
   },
   {
+   "product": "/obj/item/grown/bananapeel/bluespace",
+   "seed": "/obj/item/seeds/banana/bluespace"
+  },
+  {
    "product": "/obj/item/grown/bananapeel/mimanapeel",
    "seed": "/obj/item/seeds/banana/mime"
+  },
+  {
+   "product": "/obj/item/grown/bananapeel/specialpeel",
+   "seed": "/obj/item/seeds/banana"
   },
   {
    "product": "/obj/item/grown/carbon_rose",
@@ -4630,6 +4638,10 @@
    "seed": "/obj/item/seeds/apple/gold"
   },
   {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora",
+   "seed": "/obj/item/seeds/lavaland/polypore"
+  },
+  {
    "product": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/cactus_fruit",
    "seed": "/obj/item/seeds/lavaland/cactus"
   },
@@ -4702,6 +4714,10 @@
    "seed": "/obj/item/seeds/cocoapod/bungotree"
   },
   {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/bungopit",
+   "seed": "/obj/item/seeds/cocoapod/bungotree"
+  },
+  {
    "product": "/obj/item/reagent_containers/food/snacks/grown/cabbage",
    "seed": "/obj/item/seeds/cabbage"
   },
@@ -4744,6 +4760,10 @@
   {
    "product": "/obj/item/reagent_containers/food/snacks/grown/chili",
    "seed": "/obj/item/seeds/chili"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/citrus",
+   "seed": "/obj/item/seeds/lime"
   },
   {
    "product": "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon",
@@ -4919,6 +4939,10 @@
   },
   {
    "product": "/obj/item/reagent_containers/food/snacks/grown/nettle",
+   "seed": "/obj/item/seeds/nettle"
+  },
+  {
+   "product": "/obj/item/reagent_containers/food/snacks/grown/nettle/basic",
    "seed": "/obj/item/seeds/nettle"
   },
   {

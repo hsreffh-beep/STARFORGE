@@ -828,6 +828,42 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/bed/matress/clean_pillowed",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/cloth",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bed/medieval/bed_2x2",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bed/pillow_large",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/cloth",
+"amount": 9
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/bed/pod",
 "tool": "wrench",
 "seconds": 2.0,
@@ -1284,6 +1320,30 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/chair/stool/bar/directional",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 1
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chair/stool/bar/directional/east",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 1
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/chair/wood",
 "tool": "wrench",
 "seconds": 2.0,
@@ -1340,6 +1400,46 @@
 },
 {
 "type": "/obj/structure/curtain",
+"tool": "wirecutter",
+"seconds": 5.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/cloth",
+"amount": 2
+},
+{
+"type": "/obj/item/stack/sheet/plastic",
+"amount": 2
+},
+{
+"type": "/obj/item/stack/rods",
+"amount": 1
+}
+],
+"unanchor": true
+},
+{
+"type": "/obj/structure/curtain/fake",
+"tool": "wirecutter",
+"seconds": 5.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/cloth",
+"amount": 2
+},
+{
+"type": "/obj/item/stack/sheet/plastic",
+"amount": 2
+},
+{
+"type": "/obj/item/stack/rods",
+"amount": 1
+}
+],
+"unanchor": true
+},
+{
+"type": "/obj/structure/curtain/goliath",
 "tool": "wirecutter",
 "seconds": 5.0,
 "drops": [
@@ -1509,6 +1609,18 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/fans",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 5
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/fans/tiny",
 "tool": "wrench",
 "seconds": 2.0,
@@ -1518,6 +1630,20 @@
 "amount": 10
 }
 ],
+"unanchor": false
+},
+{
+"type": "/obj/structure/fluff/beach_umbrella",
+"tool": "wrench",
+"seconds": 5.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/fluff/beach_umbrella/science",
+"tool": "wrench",
+"seconds": 5.0,
+"drops": [],
 "unanchor": false
 },
 {
@@ -1659,6 +1785,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/mecha_wreckage/ripley",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/musician/piano",
 "tool": "",
 "seconds": 2.0,
@@ -1740,6 +1873,30 @@
 },
 {
 "type": "/obj/structure/railing/corner",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/rods",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/railing/corner/end",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/rods",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/railing/corner/end/flip",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [
@@ -2213,6 +2370,20 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/flag/syndicate/directional/north",
+"tool": "wrench",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/flag/syndicate/directional/south",
+"tool": "wrench",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/flag/terragov",
 "tool": "wrench",
 "seconds": 4.0,
@@ -2248,6 +2419,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/logo",
+"tool": "wrench",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/map/left",
 "tool": "wrench",
 "seconds": 4.0,
@@ -2263,6 +2441,13 @@
 },
 {
 "type": "/obj/structure/sign/mining",
+"tool": "wrench",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/mining/survival",
 "tool": "wrench",
 "seconds": 4.0,
 "drops": [],
@@ -2353,6 +2538,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/atmosia_independence",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/borg_fancy_2",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2367,6 +2559,20 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/bulldog",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/buzzfuzz",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/c20r",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2374,7 +2580,21 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/cc64k_ad",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/clown",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/communist_state",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2395,7 +2615,21 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/dancing_honk",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/eat",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/energy_swords",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2430,6 +2664,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/grey_tide",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/hacking_guide",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2444,6 +2685,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/hiding",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/icebox_moment",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2451,7 +2699,84 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/joy",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/killingjoke",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/kss13",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/kudzu",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/masked_men",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/medborg",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/missing_gloves",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/mothpill",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/nri_engineer",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/nri_pistol",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/nri_text",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/post_ratvar",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2479,6 +2804,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/ravenheart/death",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/ravenheart/inq",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2486,7 +2818,21 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/ravenheart/inq1",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/ravenheart/lana",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/ravenheart/sad",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2501,6 +2847,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/revolver",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/rip_badger",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2522,6 +2875,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/shamblers_juice",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/shipstation",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2556,6 +2916,27 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/starkist",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/syndicate_logo",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/syndicate_pistol",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/syndicate_recruitment",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2577,7 +2958,28 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/ultra",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/vulp4",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/vulp5",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/vulp6",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2997,6 +3399,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sink/directional",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sink/directional/east",
 "tool": "wrench",
 "seconds": 2.0,
@@ -3004,7 +3413,35 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sink/directional/west",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sink/kitchen",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sink/kitchen/directional/east",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sink/kitchen/directional/south",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sink/kitchen/directional/west",
 "tool": "wrench",
 "seconds": 2.0,
 "drops": [],

@@ -56,6 +56,50 @@ SPAWNS = {
 }
 
 
+from collections import Counter
+
+# simple_animal subtypes that are not animals of the world: machines driven by their own code (bots), player shells
+# (drones, constructs' and antagonists' bodies, the ghostly ones), and slimes (their own system, StationSim.Xenobio)
+NOT_FAUNA = ("bot", "drone", "revenant", "slaughter", "slime", "astral", "holodeck_monkey", "hostile/construct", "shade",
+             "hostile/guardian", "hostile/blob", "hostile/swarmer", "hostile/morph", "hostile/headcrab", "hostile/imp",
+             "hostile/jungle/leaper", "hostile/space_dragon", "hostile/alien", "hostile/abductor", "hostile/illusion",
+             "hostile/mimic/copy", "hostile/eldritch", "hostile/zombie/nodamage", "pet/plushie")
+ADULT = re.compile(r"(lewd|arous|aphro|genital|breast|penis|vagina|succubus|incubus|fetish|kink|horny|sexual)", re.I)
+GRAZERS = ("cow", "chicken", "chick", "sheep", "goat", "deer", "pig", "sloth", "kiwi", "turtle", "gutlunch", "rabbit", "pony", "horse", "llama")
+
+
+def role_of(rel):
+    """BM's own tree says how an animal behaves: hostile/retaliate hits back, hostile attacks, pets follow people,
+    farm animals graze, the rest (mice, crabs, butterflies...) wander and run from people."""
+    if rel.startswith("hostile/retaliate") or "/retaliate" in rel:
+        return "retaliate"
+    if rel.startswith("hostile"):
+        return "grazer" if any(g in rel for g in GRAZERS) else "hostile"
+    if rel.startswith("pet"):
+        return "pet"
+    if any(g in rel.split("/")[0] for g in GRAZERS):
+        return "grazer"
+    return "critter"
+
+
+def ranged_of(db, t, N):
+    """BM ranged mobs: projectiletype (or casingtype -> its projectile_type), ranged_cooldown_time (deciseconds),
+    minimum_distance / retreat_distance (tiles they keep). Damage and its kind come from the projectile."""
+    pt = re.findall(r"(/obj/item/projectile[\w/]*)", db.var(t, "projectiletype") or "")
+    if not pt:
+        casing = re.findall(r"(/obj/item/ammo_casing[\w/]*)", db.var(t, "casingtype") or "")
+        if casing:
+            pt = re.findall(r"(/obj/item/projectile[\w/]*)", db.var(casing[0], "projectile_type") or "")
+    dmg, kind = 10.0, "BRUTE"
+    if pt and db.exists(pt[0]):
+        dmg = N(pt[0], "damage", 10.0)
+        kind = (db.var(pt[0], "damage_type") or "BRUTE").strip()
+    if "STAMINA" in kind:
+        dmg *= 0.3          # a disabler shot tires more than it hurts
+    return {"rangedDamage": round(dmg, 1), "rangedBurn": "BURN" in kind, "rangedCooldown": round(max(N(t, "ranged_cooldown_time", 30.0), 5.0) / 10.0, 2),
+            "keepDistance": max(N(t, "minimum_distance", 0.0), N(t, "retreat_distance", 0.0))}
+
+
 def main():
     root, res = sys.argv[1], sys.argv[2]
     db = DMTypes.load(root)
@@ -115,20 +159,43 @@ def main():
         entries.append({"name": name, "frameWidth": w, "frameHeight": h, "frames": len(frames), "fps": 0.0, "source": "BlueMoon " + path})
         return {"sprite": name, "dirs": len(frames), "w": w, "h": h}
 
-    for rel, (ru, role, special) in FAUNA.items():
+    # the hand-tuned ones first (Russian names, goliath tentacles, watcher beam), then every other simple animal of BM:
+    # its role from where BM puts it, its numbers from its vars, a ranged attack from its projectile
+    todo = [(rel, ru, role, special) for rel, (ru, role, special) in FAUNA.items()]
+    known = {SA + rel for rel in FAUNA}
+    for t in sorted(db.types):
+        if t.startswith(SA) and t not in known and not t.startswith(tuple(SA + x for x in NOT_FAUNA)) and not ADULT.search(t):
+            rel = t[len(SA):]
+            todo.append((rel, None, role_of(rel), ""))
+    skipped = 0
+    for rel, ru, role, special in todo:
         t = SA + rel
         if not db.exists(t):
             print("missing", t)
             continue
         path = (db.var(t, "icon") or "").strip().strip("'")
         if not path or not os.path.exists(os.path.join(root, path)):
-            print("no icon", t, path)
+            skipped += 1
             continue
-        states = [q["name"] for q in icon(path)[3]]
+        try:
+            states = [q["name"] for q in icon(path)[3]]
+        except Exception:
+            skipped += 1
+            continue
         live = next((st for st in (S(db.var(t, "icon_living")), S(db.var(t, "icon_state"))) if st and st in states), None)
         if live is None:
-            print("no state", t)
+            skipped += 1
             continue
+        bm_name = S(db.var(t, "name")) or rel
+        if ru is None:
+            if not bm_name or ADULT.search(bm_name):
+                skipped += 1
+                continue
+            ru = bm_name
+        ranged = {}
+        if not special and N(t, "ranged", 0.0) >= 1:
+            special = "ranged"
+            ranged = ranged_of(db, t, N)
         dead = S(db.var(t, "icon_dead"))
         if dead not in states or dead == live:
             dead = live + "_dead" if live + "_dead" in states else None
@@ -145,11 +212,11 @@ def main():
             if m:
                 loot = m.group(1)
                 break
-        defs.append({"type": t, "name": ru, "bmName": S(db.var(t, "name")) or rel, "role": role, "special": special,
+        defs.append(dict(ranged, **{"type": t, "name": ru, "bmName": bm_name, "role": role, "special": special,
                      "health": N(t, "maxHealth", 20.0), "damageLow": N(t, "melee_damage_lower", 0.0), "damageHigh": N(t, "melee_damage_upper", 0.0),
                      "speed": round(min(speed, 4.0), 2), "vision": N(t, "aggro_vision_range", N(t, "vision_range", 9.0)),
                      "sprite": a["sprite"], "dirs": a["dirs"], "frames": frames, "fps": fps, "pixelW": a["w"], "pixelH": a["h"], "deadSprite": d["sprite"] if d else "",
-                     "loot": loot or "", "space": rel.startswith("hostile/carp")})
+                     "loot": loot or "", "space": rel.startswith("hostile/carp") or N(t, "minbodytemp", 1.0) == 0.0}))
     # the goliath's tentacles (BM temp_visual/goliath_tentacle): spawn, wiggle, retract
     for st, nm in (("Goliath_tentacle_spawn", "fauna_tentacle_spawn"), ("Goliath_tentacle_wiggle", "fauna_tentacle_wiggle"), ("Goliath_tentacle_retract", "fauna_tentacle_retract")):
         anim(nm, "icons/mob/lavaland/lavaland_monsters.dmi", st)
@@ -161,7 +228,8 @@ def main():
         json.dump(man, f, ensure_ascii=False, indent=1)
     with open(os.path.join(res, "Data", "fauna.json"), "w", encoding="utf-8") as f:
         json.dump({"defs": defs, "spawns": [dict(where=k, **s) for k, l in SPAWNS.items() for s in l]}, f, ensure_ascii=False, indent=1)
-    print("fauna", len(defs), "sprites", len(entries))
+    print("fauna", len(defs), "sprites", len(entries), "without a picture", skipped,
+          "roles", dict(sorted(Counter(d["role"] for d in defs).items())), "ranged", sum(1 for d in defs if d["special"] == "ranged"))
 
 
 if __name__ == "__main__":

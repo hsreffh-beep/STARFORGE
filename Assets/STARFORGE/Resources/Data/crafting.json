@@ -1,6 +1,335 @@
 {
  "recipes": [
   {
+   "id": "IED",
+   "name": "IED",
+   "result": "/obj/item/grenade/iedcasing",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Прочее",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/igniter",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/drinks/soda_cans",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/fuel",
+     "amount": 50.0
+    }
+   ],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "aispook",
+   "name": "intelliLantern",
+   "result": "/obj/item/aicard/aispook",
+   "amount": 1,
+   "category": "Роботы",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/aicard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/pumpkin",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "aitater",
+   "name": "intelliTater",
+   "result": "/obj/item/aicard/aitater",
+   "amount": 1,
+   "category": "Роботы",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/aicard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/potato",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "ammonia_pack",
+   "name": "Ammonia pack",
+   "result": "/obj/item/ammonia_pack",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/ammonia_crystals",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
+  },
+  {
+   "id": "armwraps",
+   "name": "Armwraps",
+   "result": "/obj/item/clothing/gloves/fingerless/pugilist/crafted",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/sticky_tape",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 6.0
+  },
+  {
+   "id": "armwrapsplusone",
+   "name": "Armwraps of Mighty Fists",
+   "result": "/obj/item/clothing/gloves/fingerless/pugilist/magic",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/gold",
+     "amount": 50
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/ethanol/sake",
+     "amount": 100.0
+    },
+    {
+     "id": "/datum/reagent/consumable/ethanol/wizz_fizz",
+     "amount": 100.0
+    }
+   ],
+   "tools": [
+    "wirecutter",
+    "/obj/item/book/codex_gigas",
+    "/obj/item/clothing/head/wizard",
+    "/obj/item/clothing/suit/wizrobe"
+   ],
+   "time": 30.0
+  },
+  {
+   "id": "arrow",
+   "name": "Arrow",
+   "result": "/obj/item/ammo_casing/caseless/arrow/wood",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.5
+  },
+  {
+   "id": "macahuitl",
+   "name": "Ash Macahuitl",
+   "result": "/obj/item/melee/macahuitl",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "ashen_arrow",
+   "name": "Ashen Arrow",
+   "result": "/obj/item/ammo_casing/caseless/arrow/ash",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/caseless/arrow/wood",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 1.0
+  },
+  {
+   "id": "atmospherics_gas_mask",
+   "name": "Atmospherics gas mask",
+   "result": "/obj/item/clothing/mask/gas/atmos",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/zaukerite",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 8.0
+  },
+  {
+   "id": "autolathe",
+   "name": "Makeshift autolathe",
+   "result": "/obj/item/circuitboard/machine/autolathe_makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/glass",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/gibtonite",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar",
+    "screwdriver",
+    "welder"
+   ],
+   "time": 7.0
+  },
+  {
+   "id": "bagholding",
+   "name": "Bag of Holding",
+   "result": "/obj/item/storage/backpack/holding",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/BoH_inert/bag",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/signaler/anomaly/bluespace",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
    "id": "balaclavabreath",
    "name": "Breathaclava",
    "result": "/obj/item/clothing/mask/balaclava/breath",
@@ -20,6 +349,25 @@
    "reagents": [],
    "tools": [],
    "time": 1.0
+  },
+  {
+   "id": "basaltblock",
+   "name": "Sintered Basalt Block",
+   "result": "/obj/item/basaltblock",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/ore/glass/basalt",
+     "amount": 50
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 20.0
   },
   {
    "id": "beergoggles",
@@ -70,6 +418,247 @@
    "time": 2.0
   },
   {
+   "id": "bin",
+   "name": "Makeshift Matter Bin",
+   "result": "/obj/item/stock_parts/matter_bin/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter",
+    "welder"
+   ],
+   "time": 7.0
+  },
+  {
+   "id": "blackcarpet",
+   "name": "Black Carpet",
+   "result": "/obj/item/stack/tile/carpet/black/fifty",
+   "amount": 1,
+   "category": "Декор",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/tile/carpet",
+     "amount": 50
+    },
+    {
+     "type": "/obj/item/toy/crayon/black",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "blackmarket_uplink",
+   "name": "Black Market Uplink",
+   "result": "/obj/item/blackmarket_uplink",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/subspace/amplifier",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 15
+    },
+    {
+     "type": "/obj/item/radio",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/analyzer",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "blowing_rod",
+   "name": "Glassblowing rod",
+   "result": "/obj/item/glasswork/blowing_rod",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 10.0
+  },
+  {
+   "id": "bluespacehonker",
+   "name": "Bluespace Bike horn",
+   "result": "/obj/item/bikehorn/bluespacehonker",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/ore/bluespace_crystal",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/toy/crayon/blue",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bikehorn",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "bokken",
+   "name": "Training Bokken",
+   "result": "/obj/item/melee/bokken",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/bokken_blade",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bokken_hilt",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 6.0
+  },
+  {
+   "id": "bokken_blade",
+   "name": "Training Bokken Blade",
+   "result": "/obj/item/bokken_blade",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Части оружия",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/hatchet"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "bokken_hilt",
+   "name": "Training Bokken hilt",
+   "result": "/obj/item/bokken_hilt",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Части оружия",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/hatchet"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "bokken_steelblade",
+   "name": "Training Ironwood Bokken Blade",
+   "result": "/obj/item/bokken_steelblade",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Части оружия",
+   "reqs": [
+    {
+     "type": "/obj/item/grown/log/steel",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/hatchet",
+    "welder"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "bokken_steelwood",
+   "name": "Training Steelwood Bokken",
+   "result": "/obj/item/melee/bokken/steelwood",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/bokken_steelblade",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bokken_hilt",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 6.0
+  },
+  {
    "id": "bola",
    "name": "Bola",
    "result": "/obj/item/restraints/legcuffs/bola",
@@ -89,6 +678,688 @@
    "reagents": [],
    "tools": [],
    "time": 2.0
+  },
+  {
+   "id": "bone_arrow",
+   "name": "Bone Arrow",
+   "result": "/obj/item/ammo_casing/caseless/arrow/bone",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/ammo_casing/caseless/arrow/ash",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.5
+  },
+  {
+   "id": "bone_bonesetter",
+   "name": "Bone Bonersetter",
+   "result": "/obj/item/bonesetter/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_crowbar",
+   "name": "Bone Crowbar",
+   "result": "/obj/item/crowbar/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_cultivator",
+   "name": "Bone Cultivator",
+   "result": "/obj/item/cultivator/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_cutters",
+   "name": "Bone Wirecutters",
+   "result": "/obj/item/wirecutters/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_glaive",
+   "name": "Necropolis Glaive",
+   "result": "/obj/item/kinetic_crusher/glaive/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/organ/regenerative_core",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/diamond",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 12.0
+  },
+  {
+   "id": "bone_hatchet",
+   "name": "Bone Hatchet",
+   "result": "/obj/item/hatchet/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_retractor",
+   "name": "Bone Retractor",
+   "result": "/obj/item/retractor/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_screwdriver",
+   "name": "Bone Screwdriver",
+   "result": "/obj/item/screwdriver/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_spade",
+   "name": "Bone Spade",
+   "result": "/obj/item/shovel/spade/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "bone_wrench",
+   "name": "Bone Wrench",
+   "result": "/obj/item/wrench/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "boneaxe",
+   "name": "Bone Axe",
+   "result": "/obj/item/fireaxe/boneaxe",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 6
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 5.0
+  },
+  {
+   "id": "bonebag",
+   "name": "Bone Satchel",
+   "result": "/obj/item/storage/backpack/satchel/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "bonebola",
+   "name": "Tribal Bola",
+   "result": "/obj/item/restraints/legcuffs/bola/bone",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "bonecodpiece",
+   "name": "Skull Codpiece",
+   "result": "/obj/item/clothing/accessory/skullcodpiece",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "boneshovel",
+   "name": "Serrated Bone Shovel",
+   "result": "/obj/item/shovel/serrated",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/shovel/spade",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/oil",
+     "amount": 5.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "bonespear",
+   "name": "Bone Spear",
+   "result": "/obj/item/spear/bonespear",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "bonetalisman",
+   "name": "Bone Talisman",
+   "result": "/obj/item/clothing/accessory/talisman",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "bracers",
+   "name": "Bone Bracers",
+   "result": "/obj/item/clothing/gloves/bracer",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "briefcase",
+   "name": "Hand made Briefcase",
+   "result": "/obj/item/storage/briefcase/crafted",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cardboard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.5
+  },
+  {
+   "id": "bronze_crowbar",
+   "name": "Bronze Plated Crowbar",
+   "result": "/obj/item/crowbar/bronze",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/crowbar",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/bronze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "bronze_driver",
+   "name": "Bronze Plated Screwdriver",
+   "result": "/obj/item/screwdriver/bronze",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/screwdriver",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/bronze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "bronze_welder",
+   "name": "Bronze Plated Welding Tool",
+   "result": "/obj/item/weldingtool/bronze",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/weldingtool",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/bronze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "bronze_wirecutters",
+   "name": "Bronze Plated Wirecutters",
+   "result": "/obj/item/wirecutters/bronze",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/wirecutters",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/bronze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "bronze_wrench",
+   "name": "Bronze Plated Wrench",
+   "result": "/obj/item/wrench/bronze",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/wrench",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/bronze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "brushgunassemble",
+   "name": "Assemble brush gun",
+   "result": "/obj/item/gun/ballistic/shotgun/brush2",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/riflebrush2stock",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/riflebrush2barrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "brute_pack",
+   "name": "Suture Pack",
+   "result": "/obj/item/stack/medical/suture/five",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/medical/gauze/adv",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/styptic_powder",
+     "amount": 10.0
+    }
+   ],
+   "tools": [],
+   "time": 0.1
+  },
+  {
+   "id": "burn_pack",
+   "name": "Regenerative Mesh",
+   "result": "/obj/item/stack/medical/mesh/five",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/medical/gauze/adv",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/medicine/silver_sulfadiazine",
+     "amount": 10.0
+    }
+   ],
+   "tools": [],
+   "time": 0.1
   },
   {
    "id": "cable_coil",
@@ -113,6 +1384,109 @@
     "screwdriver"
    ],
    "time": 7.0
+  },
+  {
+   "id": "cardboard_tank_kit",
+   "name": "Folded cardboard tank",
+   "result": "/obj/item/cardboard_tank_kit",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/storage/box",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/pneumatic_cannon/pie",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 6.0
+  },
+  {
+   "id": "cargo_banner",
+   "name": "Cargonia Banner",
+   "result": "/obj/item/banner/cargo/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/cargo/tech",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "case_cosmos",
+   "name": "Cosmos Compartment Case",
+   "result": "/obj/item/storage/backpack/case/cosmos",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/storage/backpack/case",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bedsheet/cosmos",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "catgirlplushie",
+   "name": "Catgirl Plushie",
+   "result": "/obj/item/toy/plush/catgirl",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/toy/plush/hairball",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "catwhip",
+   "name": "Cat O' Nine Tails",
+   "result": "/obj/item/melee/chainofcommand/tailwhip/kitty",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/cat",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
   },
   {
    "id": "chainsaw",
@@ -142,6 +1516,741 @@
    "time": 5.0
   },
   {
+   "id": "charcoal_stylus",
+   "name": "Charcoal Stylus",
+   "result": "/obj/item/pen/charcoal",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/ash",
+     "amount": 30.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "chemical_payload",
+   "name": "Chemical Payload (C4)",
+   "result": "/obj/item/bombcore/chemical",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Прочее",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/matter_bin",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/grenade/plastic/c4",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/grenade/chem_grenade",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "chemical_payload2",
+   "name": "Chemical Payload (Gibtonite)",
+   "result": "/obj/item/bombcore/chemical",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Прочее",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/matter_bin",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gibtonite",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/grenade/chem_grenade",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 5.0
+  },
+  {
+   "id": "civilianlaserassemble",
+   "name": "Assemble civilian energy pistol",
+   "result": "/obj/item/gun/energy/civilian",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/civilianlaserframe",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/civilianlaserbarrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "civilianlaserupgrade",
+   "name": "Moddify civilian energy pistol",
+   "result": "/obj/item/gun/energy/civilian/lethal",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/energy/civilian",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stock_parts/micro_laser",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "clothcushion",
+   "name": "Cloth Cushion",
+   "result": "/obj/item/cushion",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cotton",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "command_banner",
+   "name": "Command Banner",
+   "result": "/obj/item/banner/command/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/captain/parade",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "coretery",
+   "name": "Necropolis Cautery",
+   "result": "/obj/item/cautery/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/organ/regenerative_core",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "crowbar",
+   "name": "Makeshift Crowbar",
+   "result": "/obj/item/crowbar/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "crystal_cell_assembly",
+   "name": "Crystal cell assembly",
+   "result": "/obj/item/stock_parts/cell/crystal_cell",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/plasma",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/diamond",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/glass",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "diagnostic_sunglasses",
+   "name": "Diagnostic HUDsunglasses",
+   "result": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/diagnostic",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/sunglasses",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "diagnostic_sunglasses_removal",
+   "name": "Diagnostic HUDsunglasses removal",
+   "result": "/obj/item/clothing/glasses/sunglasses",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "diamond_bonesaw",
+   "name": "Diamond Bonesaw",
+   "result": "/obj/item/circular_saw/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/organ/regenerative_core",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/diamond",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "diamond_scalpel",
+   "name": "Diamond Scalpel",
+   "result": "/obj/item/scalpel/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/diamond",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "doublebarrelassemble",
+   "name": "Assemble double barrel shotgun",
+   "result": "/obj/item/gun/ballistic/revolver/doublebarrel",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/shotgunstock",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/shotgunbarrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "doublebarrelsawnassemble",
+   "name": "Assemble sawn off double barrel shotgun",
+   "result": "/obj/item/gun/ballistic/revolver/doublebarrel/sawn",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/shotgunstock",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/shotgunbarrelsawn",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "dragonsbreath",
+   "name": "Dragonsbreath Shell",
+   "result": "/obj/item/ammo_casing/shotgun/dragonsbreath",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/phosphorus",
+     "amount": 5.0
+    }
+   ],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "drakecloak",
+   "name": "Ash Drake Armour",
+   "result": "/obj/item/clothing/suit/hooded/cloak/drake",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/ashdrake",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 6.0
+  },
+  {
+   "id": "duffelholding",
+   "name": "Duffel Bag of Holding",
+   "result": "/obj/item/storage/backpack/holding/duffel",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/BoH_inert/duffel",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/signaler/anomaly/bluespace",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "durathread_armor_kit",
+   "name": "Durathread Armor Kit",
+   "result": "/obj/item/armorkit/durathread/vest",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 8
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 8.0
+  },
+  {
+   "id": "durathread_bandolier",
+   "name": "Durathread Bandolier",
+   "result": "/obj/item/storage/belt/bandolier/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 6
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 5.0
+  },
+  {
+   "id": "durathread_duffelbag",
+   "name": "Durathread Dufflebag",
+   "result": "/obj/item/storage/backpack/duffelbag/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 7
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 7.0
+  },
+  {
+   "id": "durathread_headgear_kit",
+   "name": "Durathread Headgear Kit",
+   "result": "/obj/item/armorkit/durathread/helmet",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "durathread_helmet",
+   "name": "Makeshift Durathread Helmet",
+   "result": "/obj/item/clothing/head/helmet/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "durathread_reinforcement_kit",
+   "name": "Durathread Jumpsuit Reinforcement Kit",
+   "result": "/obj/item/armorkit/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "durathread_toolbelt",
+   "name": "Durathread Toolbelt",
+   "result": "/obj/item/storage/belt/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "durathread_vest",
+   "name": "Makeshift Durathread Armour",
+   "result": "/obj/item/clothing/suit/armor/vest/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 6
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 5.0
+  },
+  {
+   "id": "durathread_wintercoat",
+   "name": "Durathread Winter Coat",
+   "result": "/obj/item/clothing/suit/hooded/wintercoat/durathread",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/durathread",
+     "amount": 12
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 10
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 7.0
+  },
+  {
+   "id": "egg_bag",
+   "name": "Egg bag",
+   "result": "/obj/item/storage/bag/egg",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "elder_atmosian_armor",
+   "name": "Elder Atmosian armor",
+   "result": "/obj/item/clothing/suit/armor/elder_atmosian",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/zaukerite",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/clothing/suit/fire/atmos",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "elder_atmosian_helmet",
+   "name": "Elder Atmosian helmet",
+   "result": "/obj/item/clothing/head/helmet/elder_atmosian",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/zaukerite",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/clothing/head/hardhat/atmos",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
    "id": "electrochromatic_kit",
    "name": "Electrochromatic Kit",
    "result": "/obj/item/electronics/electrochromatic_kit",
@@ -161,6 +2270,102 @@
    "reagents": [],
    "tools": [],
    "time": 0.5
+  },
+  {
+   "id": "emergency_welder",
+   "name": "Makeshift Welder",
+   "result": "/obj/item/weldingtool/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/igniter",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "engineering_banner",
+   "name": "Engitopia Banner",
+   "result": "/obj/item/banner/engineering/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/engineering/engineer",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "extendohand",
+   "name": "Extendo-Hand",
+   "result": "/obj/item/extendohand",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/bodypart/r_arm/robot",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/gloves/boxing",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "femurstat",
+   "name": "Bone Hemostat",
+   "result": "/obj/item/hemostat/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
   },
   {
    "id": "flamethrower",
@@ -190,6 +2395,52 @@
    "time": 1.0
   },
   {
+   "id": "flashlight_eyes",
+   "name": "Flashlight Eyes",
+   "result": "/obj/item/organ/eyes/robotic/flashlight",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/flashlight",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/restraints/handcuffs/cable",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "flower_crown",
+   "name": "Flower Crown",
+   "result": "/obj/item/clothing/head/flower_crown",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/grown/sunflower",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
    "id": "forensic_card",
    "name": "Fingerprint Card",
    "result": "/obj/item/forensic_card",
@@ -209,6 +2460,109 @@
    "time": 2.0
   },
   {
+   "id": "frag12",
+   "name": "FRAG-12 Shell",
+   "result": "/obj/item/ammo_casing/shotgun/frag12",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/glycerol",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/toxin/acid",
+     "amount": 5.0
+    },
+    {
+     "id": "/datum/reagent/toxin/acid/fluacid",
+     "amount": 5.0
+    }
+   ],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "garlic_necklace",
+   "name": "Garlic Necklace",
+   "result": "/obj/item/clothing/neck/garlic_necklace",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/garlic",
+     "amount": 15
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 10.0
+  },
+  {
+   "id": "geranium_crown",
+   "name": "Geranium Crown",
+   "result": "/obj/item/clothing/head/geranium_crown",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy/geranium",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "ghettojetpack",
+   "name": "Improvised Jetpack",
+   "result": "/obj/item/tank/jetpack/improvised",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/tank/internals/oxygen",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/extinguisher",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/pipe",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 30
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wrench",
+    "welder",
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
    "id": "ghostsheet",
    "name": "Ghost Sheet",
    "result": "/obj/item/clothing/suit/ghost_sheet",
@@ -226,6 +2580,166 @@
     "wirecutter"
    ],
    "time": 0.5
+  },
+  {
+   "id": "glasskit",
+   "name": "Glasswork Tools",
+   "result": "/obj/item/glasswork/glasskit",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "wirecutter"
+   ],
+   "time": 10.0
+  },
+  {
+   "id": "gold_horn",
+   "name": "Golden Bike Horn",
+   "result": "/obj/item/bikehorn/golden",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/bananium",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/bikehorn",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "goldenbox",
+   "name": "Gold Plated Toolbox",
+   "result": "/obj/item/storage/toolbox/gold_fake",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cardboard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/mineral/gold",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/water",
+     "amount": 15.0
+    }
+   ],
+   "tools": [
+    "/obj/item/stock_parts/cell/high"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "goliath_drapes",
+   "name": "Goliath Drapes",
+   "result": "/obj/item/surgical_drapes/goliath",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "goliath_gloves",
+   "name": "Goliath Gloves",
+   "result": "/obj/item/clothing/gloves/tackler/combat/goliath",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "goliathcloak",
+   "name": "Goliath Cloak",
+   "result": "/obj/item/clothing/suit/hooded/cloak/goliath",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/goliath_hide",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 5.0
   },
   {
    "id": "gripperoffbrand",
@@ -255,6 +2769,75 @@
    "time": 2.0
   },
   {
+   "id": "healium_shard_break",
+   "name": "Healium shard (raw)",
+   "result": "/obj/item/shard/healium",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/grenade/gas_crystal/healium_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "healium_shard_weapon",
+   "name": "Healium shard",
+   "result": "/obj/item/healium_shard",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/shard/healium",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
+  },
+  {
+   "id": "codex",
+   "name": "Codex Cicatrix",
+   "result": "/obj/item/forbidden_book",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/paper",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/organ/eyes",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/organ/heart",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/animalhide/human",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/pen"
+   ],
+   "time": 15.0
+  },
+  {
    "id": "hookah",
    "name": "Hookah",
    "result": "/obj/item/hookah",
@@ -282,6 +2865,192 @@
    "time": 6.0
   },
   {
+   "id": "hot_ice_pack",
+   "name": "Hot ice cooling pack",
+   "result": "/obj/item/hot_ice_pack",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/hot_ice",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "hudblueaviators",
+   "name": "Blueshield HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/blueshield/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/blueshield",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudblueaviatorsper",
+   "name": "Prescription Blueshield HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/blueshield/aviators/prescription",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/blueshield/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/regular",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudblueaviatorsremoval",
+   "name": "Blueshield HUD Aviators removal",
+   "result": "/obj/item/clothing/glasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/blueshield/aviators",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudblueper",
+   "name": "Prescription Blueshield HUD",
+   "result": "/obj/item/clothing/glasses/hud/blueshield/prescription",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/blueshield",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/regular",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsundiagaviators",
+   "name": "Diagnostic HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsundiagaviatorsper",
+   "name": "Prescription Diagnostic HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses/aviators/prescription",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/regular",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsundiagavviatorsremoval",
+   "name": "Diagnostic HUD Aviators removal",
+   "result": "/obj/item/clothing/glasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/diagnostic/sunglasses/aviators",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
    "id": "hudsunmed",
    "name": "Medical HUDsunglasses",
    "result": "/obj/item/clothing/glasses/hud/health/sunglasses",
@@ -300,6 +3069,77 @@
     {
      "type": "/obj/item/stack/cable_coil",
      "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsunmedaviators",
+   "name": "Medical HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/health/sunglasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/health/sunglasses",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsunmedaviatorsper",
+   "name": "Prescription Medical HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/health/sunglasses/aviators/prescription",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/health/sunglasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/regular",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsunmedaviatorsremoval",
+   "name": "Medical HUD Aviators removal",
+   "result": "/obj/item/clothing/glasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/health/sunglasses/aviators",
+     "amount": 1
     }
    ],
    "reagents": [],
@@ -358,6 +3198,77 @@
    "time": 2.0
   },
   {
+   "id": "hudsunsecaviators",
+   "name": "Security HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/security/sunglasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsunsecaviatorsper",
+   "name": "Prescription Security HUD Aviators",
+   "result": "/obj/item/clothing/glasses/hud/security/sunglasses/aviators/prescription",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses/aviators",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/clothing/glasses/regular",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "hudsunsecavviatorsremoval",
+   "name": "Security HUD Aviators removal",
+   "result": "/obj/item/clothing/glasses/aviators",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses/aviators",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
    "id": "hudsunsecremoval",
    "name": "Security HUD removal",
    "result": "/obj/item/clothing/glasses/sunglasses",
@@ -376,6 +3287,50 @@
     "wirecutter"
    ],
    "time": 2.0
+  },
+  {
+   "id": "huntingshotgunassemble",
+   "name": "Assemble hunting shogun",
+   "result": "/obj/item/gun/ballistic/shotgun/hunting",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/shotgunhutningstock",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/shotgunhutningbarrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "hypernoblium_shard_weapon",
+   "name": "Hypernoblium shard",
+   "result": "/obj/item/hypernoblium_shard",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/shard/hypernoblium",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
   },
   {
    "id": "igniter",
@@ -401,6 +3356,199 @@
    "time": 3.0
   },
   {
+   "id": "improv_explosive",
+   "name": "Improvised Explosive",
+   "result": "/obj/item/grenade/iedcasing/pipebomb/spawned",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Прочее",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 15
+    },
+    {
+     "type": "/obj/item/assembly/timer",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/sliced_pipe",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/fuel",
+     "amount": 20.0
+    }
+   ],
+   "tools": [
+    "welder",
+    "screwdriver"
+   ],
+   "time": 6.0
+  },
+  {
+   "id": "improvised_pneumatic_cannon",
+   "name": "Pneumatic Cannon",
+   "result": "/obj/item/pneumatic_cannon/ghetto",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/packageWrap",
+     "amount": 8
+    },
+    {
+     "type": "/obj/item/pipe",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "wrench"
+   ],
+   "time": 30.0
+  },
+  {
+   "id": "improvisedslug",
+   "name": "Improvised Shotgun Shell",
+   "result": "/obj/item/ammo_casing/shotgun/improvised",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/grenade/chem_grenade",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/fuel",
+     "amount": 10.0
+    }
+   ],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "incense",
+   "name": "Burning Incense",
+   "result": "/obj/item/reagent_containers/censer/incense",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/organ/regenerative_core",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "ionslug",
+   "name": "Ion Scatter Shell",
+   "result": "/obj/item/ammo_casing/shotgun/ion",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/micro_laser/ultra",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/subspace/crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "ishotgun",
+   "name": "Improvised Shotgun",
+   "result": "/obj/item/gun/ballistic/revolver/doublebarrel/improvised",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/pipe",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/weaponcrafting/receiver",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/weaponcrafting/stock",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/packageWrap",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 10.0
+  },
+  {
+   "id": "kittyears",
+   "name": "Kitty Ears",
+   "result": "/obj/item/clothing/head/kitty/genuine",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/cat",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/organ/ears/cat",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
    "id": "lance",
    "name": "Explosive Lance (Grenade)",
    "result": "/obj/item/spear",
@@ -420,6 +3568,229 @@
    "reagents": [],
    "tools": [],
    "time": 1.5
+  },
+  {
+   "id": "laserslug",
+   "name": "Scatter Laser Shell",
+   "result": "/obj/item/ammo_casing/shotgun/laserslug",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor/adv",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/micro_laser/high",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "lily_crown",
+   "name": "Lily Crown",
+   "result": "/obj/item/clothing/head/lily_crown",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy/lily",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "lipstick_bloodsucker",
+   "name": "Bloodsucker Lipstick",
+   "result": "/obj/item/lipstick/bloodsucker",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/lipstick",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/blood",
+     "amount": 30.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "lipstick_space_drugs",
+   "name": "Space Drugs Lipstick",
+   "result": "/obj/item/lipstick/space_drugs",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/lipstick",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/drug/space_drugs",
+     "amount": 30.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "lizardhat",
+   "name": "Lizard Cloche Hat",
+   "result": "/obj/item/clothing/head/lizard",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/lizard",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "lizardhat_alternate",
+   "name": "Lizard Cloche Hat",
+   "result": "/obj/item/clothing/head/lizard",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/animalhide/lizard",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "lizardwine",
+   "name": "Lizard wine",
+   "result": "/obj/item/reagent_containers/food/drinks/bottle/lizardwine",
+   "amount": 1,
+   "category": "Еда",
+   "subcategory": "Разная еда",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/lizard",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/ethanol",
+     "amount": 100.0
+    }
+   ],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "makeshift_manipulator",
+   "name": "Makeshift Manipulator",
+   "result": "/obj/item/stock_parts/manipulator/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter",
+    "welder"
+   ],
+   "time": 7.0
+  },
+  {
+   "id": "makeshiftshield",
+   "name": "Makeshift Metal Shield",
+   "result": "/obj/item/shield/makeshift",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 30
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 3
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 10.0
+  },
+  {
+   "id": "medical_banner",
+   "name": "Meditopia Banner",
+   "result": "/obj/item/banner/medical/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/medical/doctor",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
   },
   {
    "id": "medolier",
@@ -447,6 +3818,92 @@
    "time": 3.0
   },
   {
+   "id": "metal_h2_fireaxe",
+   "name": "Metal hydrogen fire axe",
+   "result": "/obj/item/fireaxe/metal_h2_axe",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 7
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "metallic_hydrogen_cooling_pack",
+   "name": "Metallic hydrogen cooling pack",
+   "result": "/obj/item/metallic_hydrogen_cooling_pack",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.5
+  },
+  {
+   "id": "metallic_hydrogen_rod",
+   "name": "Metallic hydrogen rod",
+   "result": "/obj/item/metallic_hydrogen_rod",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "meteorslug",
+   "name": "Meteorslug Shell",
+   "result": "/obj/item/ammo_casing/shotgun/meteorslug",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/rcd_ammo",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/manipulator",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
    "id": "mixedbouquet",
    "name": "Mixed bouquet",
    "result": "/obj/item/bouquet",
@@ -469,6 +3926,52 @@
    ],
    "reagents": [],
    "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "mk60",
+   "name": "MK60 Enforcer convertion",
+   "result": "/obj/item/gun/ballistic/automatic/mk60/nomag",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/ballistic/automatic/pistol/enforcer",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/weaponcrafting/gunkit/mk60",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "mk62",
+   "name": "MK62 Enforcer convertion",
+   "result": "/obj/item/gun/ballistic/automatic/mk60/mk62/nomag",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/ballistic/automatic/mk60",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/weaponcrafting/gunkit/mk62",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
    "time": 3.0
   },
   {
@@ -503,6 +4006,27 @@
    "time": 7.0
   },
   {
+   "id": "molotov",
+   "name": "Molotov",
+   "result": "/obj/item/reagent_containers/food/drinks/bottle/molotov",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/rag",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/food/drinks/bottle",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
    "id": "mousetrap",
    "name": "Mouse Trap",
    "result": "/obj/item/assembly/mousetrap",
@@ -522,6 +4046,61 @@
    "reagents": [],
    "tools": [],
    "time": 1.0
+  },
+  {
+   "id": "mummy",
+   "name": "Mummification Bandages (Mask)",
+   "result": "/obj/item/clothing/mask/mummy",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/nullrod/egyptian"
+   ],
+   "time": 1.0
+  },
+  {
+   "id": "body",
+   "name": "Mummification Bandages (Body)",
+   "result": "/obj/item/clothing/under/costume/mummy",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/nullrod/egyptian"
+   ],
+   "time": 1.0
+  },
+  {
+   "id": "mushroom_bowl",
+   "name": "Mushroom Bowl",
+   "result": "/obj/item/reagent_containers/glass/bowl/mushroom_bowl",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/ash_flora/shavings",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
   },
   {
    "id": "naturalpaper",
@@ -548,6 +4127,351 @@
    "time": 3.0
   },
   {
+   "id": "necropolis_welding",
+   "name": "Necropolis Welding Torch",
+   "result": "/obj/item/weldingtool/experimental/ashwalker",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/organ/regenerative_core",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 12.0
+  },
+  {
+   "id": "newsbaton",
+   "name": "Newspaper Baton",
+   "result": "/obj/item/melee/classic_baton/telescopic/newspaper",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/melee/classic_baton/telescopic",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/newspaper",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sticky_tape",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "nitrium_shard_break",
+   "name": "Nitrium shard (raw)",
+   "result": "/obj/item/shard/nitrium",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/nitrium_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "nitrium_shard_weapon",
+   "name": "Nitrium shard",
+   "result": "/obj/item/nitrium_shard",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/shard/nitrium",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
+  },
+  {
+   "id": "oar",
+   "name": "Goliath Bone Oar",
+   "result": "/obj/item/oar",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/bone",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "pandemic_upgrade_tier2",
+   "name": "Pandemic replication module (Tier 2)",
+   "result": "/obj/item/pandemic_upgrade",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/manipulator",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "pandemic_upgrade_tier3",
+   "name": "Pandemic replication module (Tier 3)",
+   "result": "/obj/item/pandemic_upgrade/tier3",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/manipulator/nano",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor/adv",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "pandemic_upgrade_tier4",
+   "name": "Pandemic replication module (Tier 4)",
+   "result": "/obj/item/pandemic_upgrade/tier4",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/manipulator/pico",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor/super",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "pandemic_upgrade_tier5",
+   "name": "Pandemic replication module (Tier 5)",
+   "result": "/obj/item/pandemic_upgrade/tier5",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stock_parts/manipulator/femto",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor/quadratic",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "paperframes",
+   "name": "Paper Frames",
+   "result": "/obj/item/stack/sheet/paperframes/five",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/paper",
+     "amount": 20
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "papermask",
+   "name": "Paper Mask",
+   "result": "/obj/item/clothing/mask/paper",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/paper",
+     "amount": 20
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "papersack",
+   "name": "Paper Sack",
+   "result": "/obj/item/storage/box/papersack",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/paper",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
+  },
+  {
+   "id": "peanutbutter_sandwich",
+   "name": "Peanut butter sandwich",
+   "result": "/obj/item/reagent_containers/food/snacks/peanutbutter_sandwich",
+   "amount": 1,
+   "category": "Еда",
+   "subcategory": "Сэндвичи",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/breadslice/plain",
+     "amount": 2
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/peanut_butter",
+     "amount": 5.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "picket_sign",
+   "name": "Picket Sign",
+   "result": "/obj/item/picket_sign",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cardboard",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "pistol22assemble",
+   "name": "Assemble .22 Pistol",
+   "result": "/obj/item/gun/ballistic/automatic/pistol/m22pistol",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/pistol22frame",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/pistol22barrel",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/pistol22bolt",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "pistol9assemble",
+   "name": "Assemble 9mm Pistol",
+   "result": "/obj/item/gun/ballistic/automatic/pistol/m9mmpistol/nomag",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/pistol9frame",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/pistol9slide",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
    "id": "plunger",
    "name": "Plunger",
    "result": "/obj/item/plunger",
@@ -569,6 +4493,23 @@
    "time": 0.1
   },
   {
+   "id": "poppy_crown",
+   "name": "Poppy Crown",
+   "result": "/obj/item/clothing/head/poppy_crown",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/reagent_containers/food/snacks/grown/poppy",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
    "id": "poppybouquet",
    "name": "Poppy bouquet",
    "result": "/obj/item/bouquet/poppy",
@@ -586,6 +4527,484 @@
    "time": 3.0
   },
   {
+   "id": "pressureplate",
+   "name": "Pressure Plate",
+   "result": "/obj/item/pressure_plate",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/tile/plasteel",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/assembly/igniter",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.5
+  },
+  {
+   "id": "primitive_centrifuge",
+   "name": "Primitive centrifuge",
+   "result": "/obj/item/reagent_containers/glass/beaker/primitive_centrifuge",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "processed_wood",
+   "name": "Processable Wood",
+   "result": "/obj/item/processed/wood/plank",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter",
+    "welder"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "proto_nitrate_shard_break",
+   "name": "Proto nitrate shard (raw)",
+   "result": "/obj/item/shard/proto_nitrate",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/grenade/gas_crystal/proto_nitrate_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "proto_nitrate_shard_weapon",
+   "name": "Proto nitrate shard",
+   "result": "/obj/item/proto_nitrate_shard",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/shard/proto_nitrate",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
+  },
+  {
+   "id": "pulseslug",
+   "name": "Pulse Slug Shell",
+   "result": "/obj/item/ammo_casing/shotgun/pulseslug",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/ammo_casing/shotgun/techshell",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stock_parts/capacitor/adv",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/micro_laser/ultra",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 0.5
+  },
+  {
+   "id": "quiver",
+   "name": "Quiver",
+   "result": "/obj/item/storage/belt/quiver",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "rapiddartgun",
+   "name": "Rapid Smart dartgun",
+   "result": "/obj/item/gun/syringe/dart/rapiddart",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/syringe/dart",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/plastic",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/glass/beaker",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 12.0
+  },
+  {
+   "id": "rcl",
+   "name": "Makeshift Rapid Cable Layer",
+   "result": "/obj/item/rcl/ghetto",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 15
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wrench"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "rebar_healium",
+   "name": "Healium crystal crossbow bolt",
+   "result": "/obj/item/ammo_casing/rebar/healium",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/grenade/gas_crystal/healium_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebar_hydrogen",
+   "name": "Metallic hydrogen crossbow bolt",
+   "result": "/obj/item/ammo_casing/rebar/hydrogen",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/metal_hydrogen",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebar_nitrium",
+   "name": "Nitrium crystal crossbow bolt",
+   "result": "/obj/item/ammo_casing/rebar/nitrium",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/nitrium_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebar_paperball",
+   "name": "Paper Ball",
+   "result": "/obj/item/ammo_casing/rebar/paperball",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/paper",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.1
+  },
+  {
+   "id": "rebar_proto_nitrate",
+   "name": "Proto nitrate crystal crossbow bolt",
+   "result": "/obj/item/ammo_casing/rebar/proto_nitrate",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/grenade/gas_crystal/proto_nitrate_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebar_sharpened",
+   "name": "Sharpened iron rod",
+   "result": "/obj/item/ammo_casing/rebar",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebar_syndie",
+   "name": "Jagged iron rod",
+   "result": "/obj/item/ammo_casing/rebar/syndie",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 0.1
+  },
+  {
+   "id": "rebar_zaukerite",
+   "name": "Zaukerite crossbow bolt",
+   "result": "/obj/item/ammo_casing/rebar/zaukerite",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/zaukerite",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 0.2
+  },
+  {
+   "id": "rebarxbow",
+   "name": "Heated Rebar Crossbow",
+   "result": "/obj/item/gun/ballistic/rebarxbow",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 6
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 12
+    },
+    {
+     "type": "/obj/item/inducer",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "rebarxbowforced",
+   "name": "Forced Rebar Crossbow",
+   "result": "/obj/item/gun/ballistic/rebarxbow/forced",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/ballistic/rebarxbow",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar"
+   ],
+   "time": 1.0
+  },
+  {
+   "id": "revolver22assemble",
+   "name": "Assemble .22 revolver",
+   "result": "/obj/item/gun/ballistic/revolver/r22lr",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/revolver22frame",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/revolver22cylinder",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "revolver45assemble",
+   "name": "Assemble .45 revolver",
+   "result": "/obj/item/gun/ballistic/revolver/r45l",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/revolver45frame",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/revolver45cylinder",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "riflehuntingassemble",
+   "name": "Assemble hunting rifle",
+   "result": "/obj/item/gun/ballistic/shotgun/huntingrifle",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/rifle308sotck",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/rifle308barrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
+   "id": "riflevarmintassemble",
+   "name": "Assemble varmint rifle",
+   "result": "/obj/item/gun/ballistic/shotgun/varmintrifle",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gunpart/riflevarmintsotck",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/gunpart/riflevarmintbarrel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
    "id": "rosebouquet",
    "name": "Rose bouquet",
    "result": "/obj/item/bouquet/rose",
@@ -601,6 +5020,202 @@
    "reagents": [],
    "tools": [],
    "time": 3.0
+  },
+  {
+   "id": "rubberduckyshoes",
+   "name": "Rubber Ducky Shoes",
+   "result": "/obj/item/clothing/shoes/ducky",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/bikehorn/rubberducky",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/shoes/sandal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 4.5
+  },
+  {
+   "id": "satchelholding",
+   "name": "Satchel of Holding",
+   "result": "/obj/item/storage/backpack/holding/satchel",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/BoH_inert/satchel",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/signaler/anomaly/bluespace",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "science_banner",
+   "name": "Sciencia Banner",
+   "result": "/obj/item/banner/science/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/rnd/scientist",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "screwdriver",
+   "name": "Makeshift Screwdriver",
+   "result": "/obj/item/screwdriver/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "security_banner",
+   "name": "Securistan Banner",
+   "result": "/obj/item/banner/security/mundane",
+   "amount": 1,
+   "category": "Мебель",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/clothing/under/rank/security/officer",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "securitygoggles",
+   "name": "Security HUD Goggles",
+   "result": "/obj/item/clothing/glasses/hud/security/securitygoggles",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/glasses/hud/security/sunglasses",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "silkcushion",
+   "name": "Silk Cushion",
+   "result": "/obj/item/cushion/silk",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/silk",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cotton",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "silver_stake",
+   "name": "Silver Stake",
+   "result": "/obj/item/stake/hardened/silver",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/silver",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stake/hardened",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/weldingtool"
+   ],
+   "time": 8.0
+  },
+  {
+   "id": "smallcarton",
+   "name": "Small Carton",
+   "result": "/obj/item/reagent_containers/food/drinks/sillycup/smallcarton",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/cardboard",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.0
   },
   {
    "id": "smartdart",
@@ -712,6 +5327,106 @@
    "time": 1.5
   },
   {
+   "id": "stick",
+   "name": "Stick",
+   "result": "/obj/item/stick",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "stool_base",
+   "name": "Stool Base",
+   "result": "/obj/item/processed/wood/stool1",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/processed/wood/seat",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/processed/wood/gluepeg",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "stopsign",
+   "name": "Stop sign",
+   "result": "/obj/item/spear/stop",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 15
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 10
+    },
+    {
+     "type": "/obj/item/stack/sheet/plasteel",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/toy/crayon/spraycan",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bikehorn",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 10.0
+  },
+  {
+   "id": "strobeshield",
+   "name": "Strobe Shield",
+   "result": "/obj/item/shield/riot/flash",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/wallframe/flasher",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/flash/handheld",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/shield/riot",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
    "id": "stunprod",
    "name": "Stunprod",
    "result": "/obj/item/melee/baton/cattleprod",
@@ -737,6 +5452,43 @@
    "time": 4.0
   },
   {
+   "id": "sucking_machine",
+   "name": "Milking Machine",
+   "result": "/obj/item/sucking_machine",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/sheet/cardboard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/reagent_containers/glass/beaker",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stock_parts/manipulator",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder",
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
    "id": "sunbouquet",
    "name": "Sunflower bouquet",
    "result": "/obj/item/bouquet/sunflower",
@@ -752,6 +5504,204 @@
    "reagents": [],
    "tools": [],
    "time": 3.0
+  },
+  {
+   "id": "sunflower_crown",
+   "name": "Sunflower Crown",
+   "result": "/obj/item/clothing/head/sunflower_crown",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/grown/sunflower",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "swordhilt",
+   "name": "Sword Hilt",
+   "result": "/obj/item/swordhandle",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "syrgery_bag",
+   "name": "Surgery Bag",
+   "result": "/obj/item/storage/backpack/duffelbag/med/leather",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 30
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 20
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "tailbag",
+   "name": "Tailbag",
+   "result": "/obj/item/storage/wallet/tailbag",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "tailbag_xl",
+   "name": "XL Tailbag (using empty Tailbag)",
+   "result": "/obj/item/storage/wallet/tailbag/xtralg",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/storage/wallet/tailbag",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "tailclub",
+   "name": "Tail Club",
+   "result": "/obj/item/tailclub",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/lizard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "tailwhip",
+   "name": "Liz O' Nine Tails",
+   "result": "/obj/item/melee/chainofcommand/tailwhip",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/organ/tail/lizard",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
+  },
+  {
+   "id": "tattoo_gun",
+   "name": "Tattoo Gun",
+   "result": "/obj/item/tattoo_gun",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    },
+    {
+     "type": "/obj/item/stack/sheet/glass",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/pen",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wirecutter"
+   ],
+   "time": 6.0
+  },
+  {
+   "id": "teleprod",
+   "name": "Teleprod",
+   "result": "/obj/item/melee/baton/cattleprod/teleprod",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/restraints/handcuffs/cable",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/assembly/igniter",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/ore/bluespace_crystal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 4.0
   },
   {
    "id": "toolbox",
@@ -784,6 +5734,370 @@
    "time": 7.0
   },
   {
+   "id": "toolboxhammer",
+   "name": "Toolbox Hammer",
+   "result": "/obj/item/melee/smith/hammer/toolbox",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/storage/toolbox",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 4
+    },
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver",
+    "wrench",
+    "welder"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "toyneb",
+   "name": "Non-Euplastic Blade",
+   "result": "/obj/item/toy/sword/cx",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/light/tube",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/plastic",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "toysword",
+   "name": "Toy Sword",
+   "result": "/obj/item/toy/sword",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/light/bulb",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/plastic",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "trashball",
+   "name": "Trashball",
+   "result": "/obj/item/stack/cannonball/trashball",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Боеприпасы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet",
+     "amount": 5
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/space_cola",
+     "amount": 10.0
+    }
+   ],
+   "tools": [],
+   "time": 3.0
+  },
+  {
+   "id": "tribalbelt",
+   "name": "Hunter's Belt",
+   "result": "/obj/item/storage/belt/mining/primitive",
+   "amount": 1,
+   "category": "Племенное",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/sinew",
+     "amount": 4
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 8.0
+  },
+  {
+   "id": "twinsheath",
+   "name": "Twin Sword Sheath",
+   "result": "/obj/item/storage/belt/sabre/twin",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 3
+    },
+    {
+     "type": "/obj/item/stack/sheet/leather",
+     "amount": 8
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "wirecutter"
+   ],
+   "time": 7.0
+  },
+  {
+   "id": "upgraded_gauze",
+   "name": "Sterilized Gauze",
+   "result": "/obj/item/stack/medical/gauze/adv/one",
+   "amount": 1,
+   "category": "Инструменты",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/medical/gauze",
+     "amount": 1
+    }
+   ],
+   "reagents": [
+    {
+     "id": "/datum/reagent/space_cleaner/sterilizine",
+     "amount": 5.0
+    }
+   ],
+   "tools": [],
+   "time": 0.1
+  },
+  {
+   "id": "urethral_tube",
+   "name": "Уретральная трубка",
+   "result": "/obj/item/reagent_containers/urethral_tube",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/plastic",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.0
+  },
+  {
+   "id": "vector",
+   "name": "Vector SMG convertion",
+   "result": "/obj/item/gun/ballistic/automatic/mk60/vector",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Дальнобойное",
+   "reqs": [
+    {
+     "type": "/obj/item/gun/ballistic/automatic/mk60/mk62",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/weaponcrafting/gunkit/vector",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "wakibokken",
+   "name": "Training Wakizashi Bokken",
+   "result": "/obj/item/melee/bokken/waki",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/wakibokken_blade",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bokken_hilt",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "wakibokken_blade",
+   "name": "Training Wakizashi Bokken Blade",
+   "result": "/obj/item/wakibokken_blade",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Части оружия",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/wood",
+     "amount": 2
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/hatchet"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "wakibokken_steelblade",
+   "name": "Training Wakizashi Ironwood Bokken Blade",
+   "result": "/obj/item/wakibokken_steelblade",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Части оружия",
+   "reqs": [
+    {
+     "type": "/obj/item/grown/log/steel",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "/obj/item/hatchet",
+    "welder"
+   ],
+   "time": 2.0
+  },
+  {
+   "id": "wakibokken_steelwood",
+   "name": "Training Wakizashi Steelwood Bokken",
+   "result": "/obj/item/melee/bokken/waki/steelwood",
+   "amount": 1,
+   "category": "Оружие",
+   "subcategory": "Ближний бой",
+   "reqs": [
+    {
+     "type": "/obj/item/wakibokken_steelblade",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bokken_hilt",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "screwdriver"
+   ],
+   "time": 4.0
+  },
+  {
+   "id": "weak_metal",
+   "name": "Heated Metal",
+   "result": "/obj/item/processed/metal",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Разное",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "welder"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "wintercoat_cosmic",
+   "name": "Cosmic Winter Coat",
+   "result": "/obj/item/clothing/suit/hooded/wintercoat/cosmic",
+   "amount": 1,
+   "category": "Одежда",
+   "subcategory": "",
+   "reqs": [
+    {
+     "type": "/obj/item/clothing/suit/hooded/wintercoat",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/bedsheet/cosmos",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 6.0
+  },
+  {
+   "id": "wirecutters",
+   "name": "Wirecutters",
+   "result": "/obj/item/wirecutters/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 2
+    },
+    {
+     "type": "/obj/item/stack/cable_coil",
+     "amount": 5
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar",
+    "screwdriver"
+   ],
+   "time": 5.0
+  },
+  {
    "id": "wooden_cup",
    "name": "Wooden cup",
    "result": "/obj/item/reagent_containers/food/drinks/drinkingglass/wooden",
@@ -799,6 +6113,68 @@
    "reagents": [],
    "tools": [],
    "time": 3.0
+  },
+  {
+   "id": "wrench",
+   "name": "Wrench",
+   "result": "/obj/item/wrench/makeshift",
+   "amount": 1,
+   "category": "Разное",
+   "subcategory": "Инструменты",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/rods",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/metal",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [
+    "crowbar",
+    "screwdriver"
+   ],
+   "time": 3.0
+  },
+  {
+   "id": "zaukerite_shard_break",
+   "name": "Zaukerite shard (raw)",
+   "result": "/obj/item/shard/zaukerite",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/stack/sheet/mineral/zaukerite",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 1.5
+  },
+  {
+   "id": "zaukerite_shard_weapon",
+   "name": "Zaukerite shard",
+   "result": "/obj/item/zaukerite_shard",
+   "amount": 1,
+   "category": "Атмосфера",
+   "subcategory": "Газовые кристаллы",
+   "reqs": [
+    {
+     "type": "/obj/item/shard/zaukerite",
+     "amount": 1
+    },
+    {
+     "type": "/obj/item/stack/sheet/cloth",
+     "amount": 1
+    }
+   ],
+   "reagents": [],
+   "tools": [],
+   "time": 2.5
   }
  ]
 }

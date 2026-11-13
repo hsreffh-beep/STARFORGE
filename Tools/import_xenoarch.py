@@ -62,21 +62,14 @@ items_path = os.path.join(RES, "Data", "items.json")
 data = json.load(open(items_path, encoding="utf-8"))
 items, sprites = data["items"], data["sprites"]
 known = {i["type"] for i in items}
-atlas_path = os.path.join(RES, "Items", "atlas_1.png")
-atlas = Image.open(atlas_path).convert("RGBA")
+from item_atlas import ItemAtlas
 TEMPLATE = dict(items[0])
 types = {t[0] for t in ITEMS}
 items[:] = [i for i in items if i["type"] not in types]
-used_bottom = max(2048 - s["y"] for s in sprites if s["sheet"] == 1)
-row_y = used_bottom + 4
-x = 4
+atlas = ItemAtlas(RES, sprites)   # the last sheet, or a new one when it is full
 for t, name, desc, icon, state, kind, slot, storage in ITEMS:
     img = sprite(icon, state)
-    if x + img.width > 2044:
-        x, row_y = 4, row_y + 36
-    atlas.paste(img, (x, row_y))
-    sprites.append({"sheet": 1, "x": x, "y": 2048 - row_y - img.height, "w": img.width, "h": img.height})
-    x += img.width + 4
+    sid = atlas.add(img.convert("RGBA"))
     d = {}
     for key, v in TEMPLATE.items():
         if isinstance(v, list):
@@ -87,13 +80,12 @@ for t, name, desc, icon, state, kind, slot, storage in ITEMS:
             d[key] = type(v)(0)
         else:
             d[key] = ""
-    d.update({"type": t, "name": name, "desc": desc, "s": len(sprites) - 1, "kind": kind, "tool": "none", "wclass": 2,
+    d.update({"type": t, "name": name, "desc": desc, "s": sid, "kind": kind, "tool": "none", "wclass": 2,
               "force": 3 if "hammer" in t else 0, "throwforce": 3, "verb": "стукает", "slot": slot, "storage": storage,
               "storageClass": 2 if storage else 0})
     items.append(d)
     known.add(t)
-assert row_y < 2048 - 40, "items atlas_1 is full"
-atlas.save(atlas_path)
+atlas.save()
 with open(items_path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
 

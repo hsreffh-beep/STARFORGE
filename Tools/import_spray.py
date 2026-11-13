@@ -80,20 +80,16 @@ def can(color):
 items_path = os.path.join(RES, "Data", "items.json")
 data = json.load(open(items_path, encoding="utf-8"))
 items, sprites = data["items"], data["sprites"]
-atlas_path = os.path.join(RES, "Items", "atlas_1.png")
-atlas = Image.open(atlas_path).convert("RGBA")
-# a free row below everything packed so far
-used_bottom = max(2048 - s["y"] for s in sprites if s["sheet"] == 1)
-row_y = used_bottom + 4
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from item_atlas import ItemAtlas
+atlas = ItemAtlas(RES, sprites)   # the last sheet, or a new one when it is full
 TEMPLATE = dict(items[0])
 CANS = [("/obj/item/toy/crayon/spraycan", "баллончик с краской", "Металлический баллон с краской. Колпачок снимается в меню баллончика (в руке: Z).", (230, 60, 60)),
         ("/obj/item/toy/crayon/spraycan/bluespace", "блюспейс-баллончик",
          "Баллончик с блюспейс-технологией: кроме обычной краски умеет менять цвет света ламп и приборов.", (80, 160, 255))]
 items[:] = [i for i in items if not i["type"].startswith("/obj/item/toy/crayon/spraycan")]
 for k, (t, name, desc, col) in enumerate(CANS):
-    x = 4 + k * 36
-    atlas.paste(can(col), (x, row_y))
-    sprites.append({"sheet": 1, "x": x, "y": 2048 - row_y - 32, "w": 32, "h": 32})
+    sid = atlas.add(can(col))
     d = {key: (list(v) if isinstance(v, list) else v) for key, v in TEMPLATE.items()}
     for key, v in d.items():
         if isinstance(v, list):
@@ -104,10 +100,10 @@ for k, (t, name, desc, col) in enumerate(CANS):
             d[key] = type(v)(0)
         elif isinstance(v, str):
             d[key] = ""
-    d.update({"type": t, "name": name, "desc": desc, "s": len(sprites) - 1, "kind": "spraycan", "tool": "none", "wclass": 2, "force": 0,
+    d.update({"type": t, "name": name, "desc": desc, "s": sid, "kind": "spraycan", "tool": "none", "wclass": 2, "force": 0,
               "throwforce": 2, "verb": "колотит"})
     items.append(d)
-atlas.save(atlas_path)
+atlas.save()
 with open(items_path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-print("cans added at row", row_y)
+print("cans added on item atlas sheet", atlas.sheet)

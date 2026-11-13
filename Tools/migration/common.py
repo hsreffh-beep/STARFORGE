@@ -128,4 +128,13 @@ def ported_types(work_root=None):
                         jp = os.path.join(work_root, "dmm", data["source"] + ".json")
                         if os.path.exists(jp):
                             out.update(t for t in json.load(open(jp, encoding="utf-8"))["types"] if t.startswith("/turf"))
+                    if f == "research.json" and work_root:
+                        # designs and techweb nodes are kept by their BM id: back to their /datum types through the DM database
+                        pp = os.path.join(work_root, "dm", "production.json")
+                        if os.path.exists(pp):
+                            prod = json.load(open(pp, encoding="utf-8"))
+                            ids = {d["id"] for d in data.get("designs", [])}
+                            nodes = {n["id"] for n in data.get("nodes", [])}
+                            out.update(d["type"] for d in prod["designs"] if d["id"] in ids)
+                            out.update(n["type"] for n in prod["techweb"] if n["id"] in nodes)
     return out

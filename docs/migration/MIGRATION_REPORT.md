@@ -1,6 +1,6 @@
 # Отчёт о миграции BlueMoon → STARFORGE
 
-_Создано Tools/migration/migrate.py REPORT, 2026-11-13 17:52. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
+_Создано Tools/migration/migrate.py REPORT, 2026-11-13 18:57. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
 
 ## Сканирование
 

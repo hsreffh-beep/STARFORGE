@@ -241,6 +241,7 @@ namespace Starforge
             if (ShowRecipes) DrawRecipes(sim);
             if (ShowMiningVendor != null) DrawMiningVendor(sim);
             if (ShowShuttleConsole != null) DrawShuttleConsole(sim);
+            if (hotelSphere != null) DrawHotel(sim);
             DrawPaperwork(sim);
             DrawSignaler(sim);
             DrawSpray(sim);

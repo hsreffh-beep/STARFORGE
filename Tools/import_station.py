@@ -548,6 +548,65 @@ def stamp_levels():
 stamp_levels()
 stamp_shuttles()
 
+# ---------------------------------------------------------------- Hilbert's hotel, the Infinite Dormitories (BM modular_bluemoon hilbertshotel)
+# BM loads a room template (/datum/map_template/hilbertshotel/*) into a reserved block for each room number and stores it
+# when everyone has left. Here every template is laid HOTEL_COPIES times into a band of its own above the levels; a room
+# number takes a free copy of the chosen template and keeps it (with whatever was left in it) for the round.
+HOTEL_SLOT, HOTEL_COPIES = 20, 4
+HOTEL_CAT = {"GHC_MISC": "Misc", "GHC_APARTMENT": "Apartment", "GHC_BEACH": "Beach", "GHC_STATION": "Station", "GHC_WINTER": "Winter", "GHC_SPECIAL": "Special"}
+HOTEL_ADULT = re.compile(r"(lewd|(?<![a-z])erp|sex|kink|bdsm|dungeon|strip)", re.I)
+HOTEL = []
+
+
+def stamp_hotel():
+    global H
+    tpls = []
+    for t in sorted(db.types):
+        if not t.startswith("/datum/map_template/hilbertshotel") or t.startswith(("/datum/map_template/hilbertshotel/lore", "/datum/map_template/hilbertshotelstorage")):
+            continue
+        mp = (db.var(t, "mappath") or "").strip().strip("'")
+        name = db.string(db.var(t, "name") or "") or t.split("/")[-1]
+        if not mp or not os.path.exists(os.path.join(ROOT, mp)) or HOTEL_ADULT.search(name + " " + mp):
+            continue
+        tid = re.sub(r"[^a-z0-9]+", "_", t[len("/datum/map_template/"):].lower()).strip("_")
+        cat = (db.var(t, "category") or "GHC_MISC").strip()
+        tpls.append({"type": t, "id": tid, "name": name, "path": mp, "category": HOTEL_CAT.get(cat, "Misc"),
+                     "lx": int(db.number(db.var(t, "landingZoneRelativeX"), 2)), "ly": int(db.number(db.var(t, "landingZoneRelativeY"), 8))})
+    if not tpls:
+        return
+    cols = max(1, (W - 8) // HOTEL_SLOT)
+    rows = (len(tpls) * HOTEL_COPIES + cols - 1) // cols
+    top = H + 8
+    band = rows * HOTEL_SLOT + 8
+    for x in range(W):
+        while len(TILES[x]) < top + band:
+            TILES[x].append([])
+        for y in range(H, top + band):
+            TILES[x][y] = [(VOID_TURF, {}), (VOID_AREA, {})]
+    H = top + band
+    k = 0
+    for copy in range(HOTEL_COPIES):
+        for tp in tpls:
+            sx, sy = 4 + (k % cols) * HOTEL_SLOT, top + (k // cols) * HOTEL_SLOT
+            tw, th, tt = parse_dmm(os.path.join(ROOT, tp["path"]))
+            doors = []
+            for x in range(tw):
+                for y in range(th):
+                    src = tt[x][y]
+                    turf = next((o for o in src if o[0].startswith("/turf")), ("/turf/open/floor/plasteel", {}))
+                    area = next((o for o in src if o[0].startswith("/area")), ("/area/hilbertshotel", {}))
+                    TILES[sx + x][sy + y] = [o for o in src if not o[0].startswith(("/turf", "/area", "/mob"))] + [turf, area]
+                    if turf[0].startswith("/turf/closed/indestructible/hoteldoor"):
+                        doors.append((sx + x, sy + y))
+            HOTEL.append(dict(tp, copy=copy, x=sx, y=sy, w=tw, h=th, doors=doors))
+            k += 1
+    LEVELS.append({"name": "Отель Гильберта", "desc": "Бесконечные дормы: комнаты по номерам за блюспейс-сферой. Своя энергия и воздух.",
+                   "kind": "hotel", "x": 4, "y": top, "w": cols * HOTEL_SLOT, "h": rows * HOTEL_SLOT})
+    print("hotel:", len(tpls), "room templates x", HOTEL_COPIES, "=", len(HOTEL), "rooms, band at y", top)
+
+
+stamp_hotel()
+
 
 def expand_spawners(objs):
     """Structure spawners (windows) create their spawn_list at round start in DM; do it here."""
@@ -1619,14 +1678,64 @@ print("cables", len(cables), "terminals", len(terminals), "plating tiles", len(p
 print("objects", len(objects), "doors", len(doors), "items", len(items), "machines", len(machines), "lights", len(lights),
       "spawns", len(spawns), "sprites", len(ATLAS.sprites), "sheets", len(ATLAS.sheets), "turfs without sprite", missing_turfs)
 
+# The hotel rooms for the JSON, and a preview of each template: its converted floors, walls and objects as the game
+# draws them (the same atlas sprites, by layer), for the room picker.
+hotel_out = []
+if HOTEL:
+    def atlas_img(sid):
+        sh, ax, ay, aw, ah = ATLAS.sprites[sid]
+        return ATLAS.sheets[sh].crop((ax, ay, ax + aw, ay + ah))
+    objs_at = defaultdict(list)
+    for o in objects:
+        objs_at[(o["x"], o["y"])].append(o)
+    previews = 0
+    for r in HOTEL:
+        rx, ry = r["x"] - X0, r["y"] - Y0
+        hotel_out.append({"id": r["id"], "name": r["name"], "category": r["category"], "copy": r["copy"], "x": rx, "y": ry, "w": r["w"], "h": r["h"],
+                          "landX": rx + r["lx"], "landY": ry + r["ly"], "doors": [v for dx, dy in r["doors"] for v in (dx - X0, dy - Y0)],
+                          "preview": "hotel_" + r["id"]})
+        if r["copy"] != 0:
+            continue
+        img = Image.new("RGBA", (r["w"] * 32, r["h"] * 32), (10, 12, 18, 255))
+        for x in range(r["w"]):
+            for y in range(r["h"]):
+                cx, cy = rx + x, ry + y
+                if not (0 <= cx < OW and 0 <= cy < OH):
+                    continue
+                left, bottom = x * 32, (r["h"] - y) * 32
+                ts = turf_sprite[cx + cy * OW]
+                if ts >= 0:
+                    im = atlas_img(ts)
+                    img.paste(im, (left, bottom - im.height), im)
+                for o in sorted(objs_at.get((cx, cy), []), key=lambda o: o.get("layer", 2.0)):
+                    for key in ("s", "over"):
+                        sid = o.get(key, -1)
+                        if sid is not None and sid >= 0:
+                            im = atlas_img(sid)
+                            img.paste(im, (left + int(o.get("px", 0)), bottom - im.height - int(o.get("py", 0))), im)
+        img.save(os.path.join(OUT, "hotel_%s.png" % r["id"]))
+        previews += 1
+    print("hotel rooms", len(hotel_out), "previews", previews)
+
 # Structures the stack recipes build (chairs, beds, racks, frames, sculptures...) that the map itself has none of:
 # their sprite, density, kind and machine class, so a crafted one can be placed like a map object.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import import_stacks, import_mail, import_engine
 on_map = {o["type"] for o in objects}
 templates = []
-for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import_engine.STRUCTURES):
+# ...and every other structure and machine of BM, so any of them can be placed (admin spawn, buildmode) and works as
+# its kind does on the map. Left out: what has its own system here (doors, pipes, cables, lights, disposals, APCs and
+# power terminals, shuttle parts, turf-like catwalks and lattices) and 18+ content.
+OWN_SYSTEM = ("/obj/machinery/door", "/obj/machinery/atmospherics", "/obj/structure/cable", "/obj/machinery/light", "/obj/structure/disposal",
+              "/obj/machinery/disposal", "/obj/machinery/power/apc", "/obj/machinery/power/terminal", "/obj/structure/shuttle",
+              "/obj/structure/lattice", "/obj/machinery/porta_turret_cover", "/obj/structure/transit_tube", "/obj/machinery/conveyor",
+              "/obj/structure/fluff/airlock_filler", "/obj/machinery/navbeacon", "/obj/structure/overmap", "/obj/machinery/hologram/holopad/secure/debug")
+TPL_ADULT = re.compile(r"(lewd|arous|aphro|genital|breast|penis|vagina|dildo|fetish|kink|bdsm|bondage|condom|sexual|\bsex|horny|stripper|milking)", re.I)
+all_structures = {p for p in db.types if p.startswith(("/obj/structure/", "/obj/machinery/")) and not p.startswith(OWN_SYSTEM) and not TPL_ADULT.search(p)}
+for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import_engine.STRUCTURES | all_structures):
     if p in on_map or p not in db.types:
+        continue
+    if TPL_ADULT.search(s_(db.var(p, "name")) or ""):
         continue
     kind, dense = "object", num(p, "density", {}, 0) > 0
     if p.startswith(("/obj/structure/table", "/obj/structure/rack")): kind = "table"
@@ -1719,7 +1828,7 @@ data = {
     "source": os.path.relpath(MAP, ROOT).replace("\\", "/"),
     "width": OW, "height": OH,
     "turfKind": turf_kind, "turfSprite": turf_sprite, "area": area_index,
-    "turfSmooth": turf_smooth, "smoothSets": smooth_sets, "templates": templates,
+    "turfSmooth": turf_smooth, "smoothSets": smooth_sets, "templates": templates, "hotel": hotel_out,
     "areas": areas,
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,

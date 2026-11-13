@@ -339,6 +339,13 @@ EXTRA += ["/obj/item/reagent_containers/pill", "/obj/item/reagent_containers/pil
           "/obj/item/reagent_containers/food/condiment/pack", "/obj/item/reagent_containers/glass/bottle/vial/small",
           "/obj/item/reagent_containers/food/snacks/butter", "/obj/item/storage/pill_bottle"]
 base_types = station_items | outfit_items | {d["path"] for d in designs.values()} | {t for t in EXTRA if t in db.types}
+# every other item of BM too: anything that is a real object in a hand works through the generic item code (pick up,
+# use, wear, hit, throw, tools, containers...). Left out are BM's internal pseudo-items, never a thing on the floor.
+NON_ITEMS = ("/obj/item/projectile", "/obj/item/abstract", "/obj/item/ammo_casing/energy", "/obj/item/hand_item", "/obj/item/tk_grab",
+             "/obj/item/riding_offhand", "/obj/item/twohanded/offhand", "/obj/item/offhand", "/obj/item/melee/arm_blade",
+             "/obj/item/zombie_hand", "/obj/item/light_eater", "/obj/item/gun/magic/hook/sinew", "/obj/item/borg/projectile")
+ALL_ITEMS = {t for t in db.types if t.startswith("/obj/item/") and not t.startswith(NON_ITEMS)}
+base_types |= ALL_ITEMS
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
         base_types.update(storage_contents(st))

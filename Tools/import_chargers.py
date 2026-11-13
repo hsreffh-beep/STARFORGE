@@ -63,10 +63,8 @@ print("fx:", made)
 items_path = os.path.join(RES, "Data", "items.json")
 data = json.load(open(items_path, encoding="utf-8"))
 items, sprites = data["items"], data["sprites"]
-atlas_path = os.path.join(RES, "Items", "atlas_1.png")
-atlas = Image.open(atlas_path).convert("RGBA")
-row_y = max(2048 - s["y"] for s in sprites if s["sheet"] == 1) + 4
-x = 4
+from item_atlas import ItemAtlas
+atlas = ItemAtlas(RES, sprites)   # the last sheet, or a new one when it is full
 for it in items:
     if not it["type"].startswith("/obj/item/melee/baton") or it["type"] not in db.types:
         continue
@@ -81,11 +79,8 @@ for it in items:
     s = st.get(state + "_active")
     if s is None or w != 32 or h != 32:
         continue
-    atlas.paste(dmi_reader.frame(im, w, h, s["index"]), (x, row_y))
-    sprites.append({"sheet": 1, "x": x, "y": 2048 - row_y - 32, "w": 32, "h": 32})
-    it["sOn"] = len(sprites) - 1
-    x += 36
+    it["sOn"] = atlas.add(dmi_reader.frame(im, w, h, s["index"]).convert("RGBA"))
     print("baton on:", it["type"], state + "_active")
-atlas.save(atlas_path)
+atlas.save()
 with open(items_path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))

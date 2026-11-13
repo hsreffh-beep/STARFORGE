@@ -14,6 +14,10 @@ namespace Starforge
         public int frames;
         public float fps;
         public bool space;
+        /// <summary>BM ranged mobs (special "ranged"): the projectile's damage and kind, ranged_cooldown_time, and the
+        /// distance they keep (minimum_distance / retreat_distance).</summary>
+        public float rangedDamage, rangedCooldown, keepDistance;
+        public bool rangedBurn;
     }
 
     /// <summary>A goliath tentacle (BM temp_visual/goliath_tentacle): it bursts from the ground (Goliath_tentacle_spawn,
@@ -179,6 +183,19 @@ namespace Starforge
                     Effect("tracer", c.Position, foe.Position, new Color(0.55f, 0.85f, 1f), 0.35f);
                     FaunaHurt(c, d, foe, 10f, true);
                     foe.BodyTemp = Mathf.Max(foe.BodyTemp - 4f, 300f);
+                }
+                if (d.special == "ranged" && c.SpecialTimer <= 0f && dist <= Mathf.Max(d.vision, 6f) && CanSee(c.Position, foe.Position, Mathf.Max(d.vision, 6f) + 1f))
+                {
+                    // BM hostile ranged mobs (OpenFire): their own projectile, at their own cooldown
+                    c.SpecialTimer = d.rangedCooldown > 0f ? d.rangedCooldown : 3f;
+                    Effect("tracer", c.Position, foe.Position, d.rangedBurn ? new Color(1f, 0.35f, 0.25f) : new Color(1f, 0.9f, 0.55f), 0.25f);
+                    Sfx(d.rangedBurn ? "laser" : "gunshot" + (1 + rng.Next(4)), c.Position);
+                    if (rng.NextDouble() < 0.8) FaunaHurt(c, d, foe, d.rangedDamage > 0f ? d.rangedDamage : 10f, d.rangedBurn);
+                }
+                if (d.special == "ranged" && d.keepDistance > 0f && dist <= d.keepDistance + 0.5f && dist > 1.1f)
+                {
+                    c.Velocity = Vector2.zero;   // a shooter holds its range (BM minimum_distance)
+                    return;
                 }
                 if (dist <= 1.1f)
                 {

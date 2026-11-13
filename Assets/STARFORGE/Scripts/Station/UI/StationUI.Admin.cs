@@ -139,9 +139,47 @@ namespace Starforge
                 list.Add(d);
                 if (list.Count >= 200) break;
             }
+            // every BM mob too (the fauna engine runs them all): the same search
+            List<FaunaDef> mobs = new List<FaunaDef>();
+            if (q.Length >= 2 && StationSim.FaunaData != null)
+                foreach (FaunaDef f in StationSim.FaunaData.defs)
+                {
+                    if (!f.name.ToLowerInvariant().Contains(q) && !f.type.Contains(q) && !(f.bmName ?? "").ToLowerInvariant().Contains(q)) continue;
+                    mobs.Add(f);
+                    if (mobs.Count >= 100) break;
+                }
+            // and every BM structure and machine the map has none of (import_station templates)
+            List<StructureTemplate> objs = new List<StructureTemplate>();
+            if (q.Length >= 2)
+                foreach (StructureTemplate t in Sim.PlaceableTemplates)
+                {
+                    if (t.type.Contains("|") || (!t.name.ToLowerInvariant().Contains(q) && !t.type.Contains(q))) continue;
+                    objs.Add(t);
+                    if (objs.Count >= 100) break;
+                }
             Rect view = new Rect(b.x, b.y + 32, b.width, b.height - 32);
-            adminScroll = GUI.BeginScrollView(view, adminScroll, new Rect(0, 0, view.width - 20, list.Count * 36));
+            adminScroll = GUI.BeginScrollView(view, adminScroll, new Rect(0, 0, view.width - 20, (list.Count + mobs.Count + objs.Count) * 36));
             float y = 0;
+            foreach (StructureTemplate t in objs)
+            {
+                GUI.Label(new Rect(40, y + 2, view.width - 160, 18), "объект: " + t.name, theme.Small);
+                GUI.Label(new Rect(40, y + 18, view.width - 160, 16), UITheme.Colored(t.type + "  (" + t.kind + (string.IsNullOrEmpty(t.cls) ? "" : ", " + t.cls) + ")", UITheme.Dim), Mini(theme.Small));
+                if (GUI.Button(new Rect(view.width - 116, y + 4, 90, 26), "Создать", theme.Button))
+                {
+                    Vector2 front = Sim.Player.Position + StationSim.FacingVec(Sim.Player.Facing);
+                    string err = Sim.PlaceStructure(t, new Int2(Mathf.FloorToInt(front.x), Mathf.FloorToInt(front.y)), 2);
+                    Toast(err ?? "Создано: " + t.name);
+                }
+                y += 36;
+            }
+            foreach (FaunaDef f in mobs)
+            {
+                GUI.Label(new Rect(40, y + 2, view.width - 160, 18), "моб: " + f.name, theme.Small);
+                GUI.Label(new Rect(40, y + 18, view.width - 160, 16), UITheme.Colored(f.type + "  (" + f.role + (string.IsNullOrEmpty(f.special) ? "" : ", " + f.special) + ", " + f.health + " HP)", UITheme.Dim), Mini(theme.Small));
+                if (GUI.Button(new Rect(view.width - 116, y + 4, 90, 26), "Создать", theme.Button))
+                    Sim.SpawnFauna(f.type, Sim.Player.Position + new Vector2(1.5f, 0f));
+                y += 36;
+            }
             foreach (ItemDef d in list)
             {
                 theme.Sprite(new Rect(2, y + 2, 32, 32), ContentDB.Instance.ItemSprite(d));

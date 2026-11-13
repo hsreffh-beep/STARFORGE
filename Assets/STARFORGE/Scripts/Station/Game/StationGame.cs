@@ -637,6 +637,8 @@ namespace Starforge
                 return;
             }
             // A knife or a rolling pin on food (BM snacks attackby: slice on a table, roll the dough out).
+            // BM Hilbert's hotel: the door of a room takes you back out to the sphere
+            if (Sim.HotelDoorAt(cell) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude < 2.2f) { UI.Toast(Sim.HotelLeave(p)); Sound.Click(); return; }
             if (items.Count > 0 && p.HeldItem != null && Sim.Adjacent(p, items[0].Pos))
             {
                 string kr = Sim.KitchenUse(p, p.HeldItem, items[0]);
@@ -995,6 +997,7 @@ namespace Starforge
         public void ClickItem(ItemEntity e)
         {
             CrewMember p = Sim.Player;
+            if (StationSim.IsHotelSphere(e.Def)) { UI.OpenHotel(e); Sound.Click(); return; }   // BM Infinite Dormitories
             if (e.Def.kind == "mech")
             {
                 if (p.BodySprite == null && (e.Pos - p.Position).magnitude <= 1.6f) StartAction("Забираетесь в «Рипли»", 2f, () => { Sim.EnterMech(p, e); UI.Toast("Вы в мехе. Z — выйти, ЛКМ по предмету — зажим, Q — выгрузить."); });

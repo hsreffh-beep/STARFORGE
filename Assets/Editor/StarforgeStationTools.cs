@@ -251,8 +251,30 @@ public static class StarforgeStationTools
         for (int i = 0; i < 2400; i++)
         {
             sim.Tick(0.05f);
-            foreach (CrewMember c in sim.Crew) seen.Add(c.Activity);
+            foreach (CrewMember c in sim.Crew)
+            {
+                if (c.Activity == CrewActivity.Emergency && !seen.Contains(CrewActivity.Emergency))
+                    log.Add("     first emergency at " + (i * 0.05f).ToString("0.0") + " s: " + c.FirstName + " " + c.ActivityText + " hurt " + c.Damage.ToString("0") + " at " + c.Cell.x + "," + c.Cell.y + " " + sim.Map.File.areas[sim.Map.File.area[sim.Map.Index(c.Cell.x, c.Cell.y)]].path);
+                seen.Add(c.Activity);
+            }
+            if (i % 600 == 599)
+            {
+                Dictionary<string, int> acts = new Dictionary<string, int>();
+                foreach (CrewMember c in sim.Crew) { string k = c.Activity + ":" + c.ActivityText; int n0; acts.TryGetValue(k, out n0); acts[k] = n0 + 1; }
+                string line = "";
+                foreach (KeyValuePair<string, int> kv in acts) line += kv.Key + "=" + kv.Value + " ";
+                log.Add("     activities at " + ((i + 1) * 0.05f).ToString("0") + " s: " + line);
+            }
         }
+        // talk comes from boredom (+0.35 a second while working): within the first minutes of a shift, not on cue
+        float talkAt = seen.Contains(CrewActivity.Socializing) ? 120f : -1f;
+        for (int i = 0; i < 4800 && talkAt < 0f; i++)
+        {
+            sim.Tick(0.05f);
+            foreach (CrewMember c in sim.Crew) seen.Add(c.Activity);
+            if (seen.Contains(CrewActivity.Socializing)) talkAt = 120f + (i + 1) * 0.05f;
+        }
+        log.Add("     first talk by " + (talkAt < 0f ? "never" : talkAt.ToString("0") + " s"));
         int unsafeTiles = 0, floorTiles = 0;
         Dictionary<string, int> unsafeAreas = new Dictionary<string, int>();
         for (int i = 0; i < map.Width * map.Height; i++)
@@ -1085,6 +1107,119 @@ public static class StarforgeStationTools
             }
             Check(off && on && cut, "BM firelock: taken off into a frame (" + off + "), bolted back (" + on + "); a frame from 3 metal cut apart (" + cut + ")");
         }
+        // The whole of BM in the running station: every BM mob through the fauna engine, every BM structure and machine
+        // placed on a floor - each one put in, ticked and taken out again without an exception; a BM shooter really shoots.
+        {
+            sf.Rejuvenate(p); p.Stun = 0f; p.Knockdown = 0f;
+            List<Int2> hallCells = sf.Map.Hallway;
+            Int2 h0 = hallCells[hallCells.Count / 3];
+            int mobsOk = 0;
+            List<string> mobFails = new List<string>();
+            foreach (FaunaDef d in StationSim.FaunaData.defs)
+            {
+                Creature c = null;
+                try
+                {
+                    c = sf.SpawnFauna(d.type, new Vector2(h0.x + 0.5f, h0.y + 0.5f));
+                    for (int k = 0; k < 3; k++) sf.Tick(0.25f);
+                    if (c != null) mobsOk++;
+                }
+                catch (System.Exception ex) { mobFails.Add(d.type + ": " + ex.GetType().Name + " " + ex.Message); }
+                if (c != null) sf.Creatures.Remove(c);
+            }
+            // a BM shooter on a straight stretch of hallway, the tester 4 tiles away: hurt within ten seconds
+            bool shot = false;
+            string shooter = "-";
+            FaunaDef gun = System.Array.Find(StationSim.FaunaData.defs, d => d.special == "ranged" && d.rangedDamage >= 5f && !d.rangedBurn);
+            Int2 sa = new Int2(-1, -1), sb = new Int2(-1, -1);
+            HashSet<int> hallSet = new HashSet<int>();
+            foreach (Int2 hc in hallCells) hallSet.Add(sf.Map.Index(hc.x, hc.y));
+            foreach (Int2 hc in hallCells)
+            {
+                bool clear = true;
+                for (int dx = 0; dx <= 4 && clear; dx++) clear = hallSet.Contains(sf.Map.Index(hc.x + dx, hc.y)) && !sf.Map.IsSolid(hc.x + dx, hc.y) && sf.Map.DoorAt(hc.x + dx, hc.y) == null;
+                if (clear) { sa = hc; sb = new Int2(hc.x + 4, hc.y); break; }
+            }
+            if (gun != null && sa.x >= 0)
+            {
+                shooter = gun.type;
+                sf.Rejuvenate(p); p.Stun = 0f; p.Knockdown = 0f;
+                sf.Teleport(p, new Vector2(sb.x + 0.5f, sb.y + 0.5f));
+                float hurt0 = p.Brute + p.Burn;
+                Creature gunner = sf.SpawnFauna(gun.type, new Vector2(sa.x + 0.5f, sa.y + 0.5f));
+                for (int k = 0; k < 40 && !shot; k++) { sf.Tick(0.25f); shot = p.Brute + p.Burn > hurt0 + 1f; }
+                sf.Creatures.Remove(gunner);
+                sf.Rejuvenate(p); p.Stun = 0f; p.Knockdown = 0f;
+            }
+            // every placeable structure and machine on a free floor tile of the hallway
+            int placed = 0, machines = 0, tried = 0;
+            List<string> tplFails = new List<string>();
+            int hi = 0;
+            foreach (StructureTemplate t in sf.PlaceableTemplates)
+            {
+                if (t.type.Contains("|")) continue;
+                tried++;
+                Int2 cell = new Int2(-1, -1);
+                for (int guard = 0; guard < hallCells.Count && cell.x < 0; guard++)
+                {
+                    Int2 hc = hallCells[(hi++) % hallCells.Count];
+                    if (!sf.Map.IsSolid(hc.x, hc.y) && sf.Map.DoorAt(hc.x, hc.y) == null && sf.MachineAt(hc) == null && hc != p.Cell) cell = hc;
+                }
+                try
+                {
+                    int m0 = sf.Machines.Count;
+                    string err = sf.PlaceStructure(t, cell, 2);
+                    if (err != null) { tplFails.Add(t.type + ": " + err); continue; }
+                    placed++;
+                    if (sf.Machines.Count > m0) machines++;
+                    sf.Tick(0.1f);
+                    List<int> here = sf.Map.ObjectsAt(cell.x, cell.y);
+                    for (int k = here.Count - 1; k >= 0; k--)
+                        if (!sf.Map.Removed[here[k]] && sf.Map.File.objects[here[k]].type == t.type) { sf.AdminDeleteObject(here[k]); break; }
+                }
+                catch (System.Exception ex) { tplFails.Add(t.type + ": " + ex.GetType().Name + " " + ex.Message); }
+            }
+            sf.Tick(0.5f);
+            int items = ContentDB.Instance.Items.Count;
+            Check(items >= 12000 && mobFails.Count == 0 && mobsOk >= 400 && shot && tplFails.Count == 0 && placed >= 1500,
+                  "the whole of BM in the station: " + items + " item types; " + mobsOk + " BM mobs spawned and ticked (" + mobFails.Count + " failed); a BM shooter (" + shooter + ") hits from 4 tiles (" + shot + "); "
+                  + placed + "/" + tried + " structures and machines placed (" + machines + " working machines), " + tplFails.Count + " failed "
+                  + string.Join("; ", mobFails.GetRange(0, Mathf.Min(5, mobFails.Count)).ToArray()) + " " + string.Join("; ", tplFails.GetRange(0, Mathf.Min(8, tplFails.Count)).ToArray()));
+        }
+        // BM Hilbert's hotel (Infinite Dormitories): the sphere is on the station, a new number takes a room of the picked
+        // kind, the same number leads back into that same room, its door leads out to where you were; every kind has its picture
+        {
+            sf.Rejuvenate(p); p.Stun = 0f; p.Knockdown = 0f;
+            ItemEntity sphere = sf.Items.Find(e => StationSim.IsHotelSphere(e.Def));
+            List<HotelRoom> kinds = sf.HotelTemplates();
+            int pictures = 0;
+            foreach (HotelRoom k in kinds) if (Resources.Load<Texture2D>("Stations/" + sf.Map.File.StationId + "/" + k.preview) != null) pictures++;
+            bool inRoom = false, sameRoom = false, outAgain = false, other = false;
+            string note = "-";
+            if (sphere != null && kinds.Count > 1)
+            {
+                sf.Teleport(p, sphere.Pos + new Vector2(0f, -1f));
+                Vector2 start = p.Position;
+                note = sf.HotelEnter(p, 7, kinds[1].id, start);
+                HotelRoom r7 = sf.HotelRoomAt(p.Position);
+                inRoom = r7 != null && r7.id == kinds[1].id;
+                // out through its door, then number 7 again with another kind picked: the same room
+                if (r7 != null && r7.doors.Length >= 2)
+                {
+                    string left = sf.HotelLeave(p);
+                    outAgain = left != null && sf.HotelRoomAt(p.Position) == null && (p.Position - start).magnitude < 1.5f;
+                    sf.HotelEnter(p, 7, kinds[0].id, p.Position);
+                    sameRoom = sf.HotelRoomAt(p.Position) == r7;
+                    sf.HotelLeave(p);
+                    sf.HotelEnter(p, 8, kinds[0].id, p.Position);
+                    HotelRoom r8 = sf.HotelRoomAt(p.Position);
+                    other = r8 != null && r8 != r7 && r8.id == kinds[0].id;
+                    sf.HotelLeave(p);
+                }
+            }
+            Check(sphere != null && kinds.Count >= 15 && pictures == kinds.Count && inRoom && outAgain && sameRoom && other && sf.HotelDoorAt(new Int2(sf.HotelRooms[0].doors[0], sf.HotelRooms[0].doors[1])),
+                  "BM Infinite Dormitories: sphere on the station (" + (sphere != null) + "), " + kinds.Count + " room kinds, " + sf.HotelRooms.Length + " rooms, " + pictures + " previews; room 7 entered (" + inRoom + "), out by its door (" + outAgain + "), 7 again is the same room (" + sameRoom + "), 8 is another (" + other + ") [" + note + "]");
+        }
         Check(offTotal > 5 && offPowered == offTotal && stationApc > 20, "areas off the station run on endless power (" + offPowered + "/" + offTotal + "), the station's on their APCs (" + stationApc + ")");
         // a pet runs from whoever hurt it
         bool runs = false;
@@ -1603,7 +1738,7 @@ public static class StarforgeStationTools
         bool kFrozen = sim.CrewAiDisabled;
         sim.CrewAiDisabled = true;
         // curtain: open from the start, a pull closes it (dense, blocks sight), another opens it
-        Machine cu = sim.MachinesOf("curtain").Find(m => m.ObjIndex >= 0);
+        Machine cu = sim.MachinesOf("curtain").Find(m => m.ObjIndex >= 0 && sim.OnStation(m.X, m.Y) && m.Opened);   // a station curtain (hotel rooms keep theirs as BM maps them)
         bool cOpen0 = cu != null && cu.Opened && !sim.Map.IsSolid(cu.X, cu.Y);
         if (cu != null) sim.ToggleCurtain(null, cu);
         bool cShut = cu != null && !cu.Opened && sim.Map.IsSolid(cu.X, cu.Y) && !sim.CanSee(cu.Center + new Vector2(-1f, 0f), cu.Center + new Vector2(1f, 0f), 5f);
