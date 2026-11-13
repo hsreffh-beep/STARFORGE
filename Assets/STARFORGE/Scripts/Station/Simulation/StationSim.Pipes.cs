@@ -684,6 +684,7 @@ namespace Starforge
 
         /// <summary>The loop most vents hang on (distribution) and the one most scrubbers hang on (waste).</summary>
         public GasMix DistroNet { get { return PipeNet(BusiestNet("vent")); } }
+        public int DistroNetId { get { return BusiestNet("vent"); } }
         public GasMix WasteNet { get { return PipeNet(BusiestNet("scrubber")); } }
 
         int BusiestNet(string cls)

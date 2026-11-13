@@ -104,7 +104,7 @@ namespace Starforge
         /// <summary>BM spawn_meteor: a space tile on the chosen side and a goal on the opposite one, 10 tries.</summary>
         public Meteor SpawnMeteor(string kind, int side)
         {
-            int W = Map.Width, H = Map.Height, e = MeteorEdge;
+            int W = Map.Width, H = SpaceHeight, e = MeteorEdge;   // the station's own space, not the levels band above it (BM: the station z-level's edge)
             if (W <= e * 2 + 2 || H <= e * 2 + 2) return null;
             for (int tries = 0; tries < 10; tries++)
             {

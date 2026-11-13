@@ -511,7 +511,30 @@ namespace Starforge
             bool pry = (t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos) && CanPryFirelocks(c);
             c.Access.Firelocks = pry;
             bool routed = PathTo(c, stand);
+            if (!routed && (t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos))
+            {
+                // only behind a door this one has no access to: the hull before the access list (hacked on the way)
+                c.Access.Emergency = true;
+                routed = PathTo(c, stand);
+                c.Access.Emergency = false;
+            }
             c.Access.Firelocks = false;
+            // the way there crosses vacuum (the breached hall itself): not in a jumpsuit — suit up first, or leave it
+            if (routed && !c.PressureProof && (t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos))
+            {
+                bool airless = false;
+                foreach (Int2 step in c.Path) if (Vacuum(step)) { airless = true; break; }
+                if (airless)
+                {
+                    c.Path.Clear();
+                    c.Travelling = false;
+                    int suited = SuitUp(c);
+                    if (suited > 0) return true;
+                    t.Assignee = null;
+                    t.Unreachable[c] = Elapsed + 45f;
+                    return false;
+                }
+            }
             if (routed && c.Cell == stand && !c.Travelling)
             {
                 // already on the tile to work from, yet not within reach (a breach across a corner, a target in a wall):
@@ -591,10 +614,13 @@ namespace Starforge
                 case TaskKind.Extinguish: case TaskKind.FixAtmos:
                     if (t.Kind == TaskKind.FixAtmos && t.Machine != null && t.Machine.Cls == "pump")
                     {
-                        // Distribution running dry: switch the air pump on and raise its target.
+                        // Distribution running dry: switch the air pump on and raise its target, and the pumps that feed its
+                        // inlet from the air tank (Air Outlet Pump), as an atmos tech cranks the line at round start in BM
                         t.Machine.On = true;
                         t.Machine.Broken = false;
                         t.Machine.Target = Mathf.Max(t.Machine.Target, 300f);
+                        foreach (Machine feed in machinesByClass("pump"))
+                            if (feed != t.Machine && feed.PipeB >= 0 && feed.PipeB == t.Machine.PipeA) { feed.On = true; feed.Broken = false; feed.Target = Mathf.Max(feed.Target, 300f); }
                         break;
                     }
                     CutVentsForBreach(Map.File.area[Map.Index(t.Cell.x, t.Cell.y)]);

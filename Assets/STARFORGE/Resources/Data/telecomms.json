@@ -1,0 +1,677 @@
+{
+ "machines": [
+  {
+   "type": "/obj/machinery/telecomms/allinone",
+   "kind": "allinone",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/allinone/indestructable",
+   "kind": "allinone",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/broadcaster",
+   "kind": "broadcaster",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/broadcaster/preset_left",
+   "kind": "broadcaster",
+   "id": "Broadcaster A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "broadcasterA"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/broadcaster/preset_left/birdstation",
+   "kind": "broadcaster",
+   "id": "Broadcaster A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "broadcasterA"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/broadcaster/preset_right",
+   "kind": "broadcaster",
+   "id": "Broadcaster B",
+   "network": "tcommsat",
+   "autolinkers": [
+    "broadcasterB"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus",
+   "kind": "bus",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_four",
+   "kind": "bus",
+   "id": "Bus 4",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor4",
+    "engineering",
+    "common"
+   ],
+   "freq": [
+    1357,
+    1441,
+    1443,
+    1445,
+    1447,
+    1449,
+    1451,
+    1453,
+    1455,
+    1457,
+    1459,
+    1461,
+    1463,
+    1465,
+    1467,
+    1469,
+    1471,
+    1473,
+    1475,
+    1477,
+    1479,
+    1481,
+    1483,
+    1485,
+    1487,
+    1489
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_one",
+   "kind": "bus",
+   "id": "Bus 1",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor1",
+    "science",
+    "medical"
+   ],
+   "freq": [
+    1351,
+    1355
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_one/birdstation",
+   "kind": "bus",
+   "id": "Bus 1",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor1",
+    "common"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_three",
+   "kind": "bus",
+   "id": "Bus 3",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor3",
+    "security",
+    "command",
+    "law"
+   ],
+   "freq": [
+    1359,
+    1353,
+    1415
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/bus/preset_two",
+   "kind": "bus",
+   "id": "Bus 2",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor2",
+    "supply",
+    "service"
+   ],
+   "freq": [
+    1347,
+    1349
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/hub",
+   "kind": "hub",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/hub/preset",
+   "kind": "hub",
+   "id": "Hub",
+   "network": "tcommsat",
+   "autolinkers": [
+    "hub",
+    "relay",
+    "s_relay",
+    "m_relay",
+    "r_relay",
+    "h_relay",
+    "science",
+    "medical",
+    "supply",
+    "service",
+    "common",
+    "command",
+    "engineering",
+    "security",
+    "law",
+    "receiverA",
+    "receiverB",
+    "broadcasterA",
+    "broadcasterB",
+    "autorelay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/message_server",
+   "kind": "message_server",
+   "id": "Messaging Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "common"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor",
+   "kind": "processor",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_four",
+   "kind": "processor",
+   "id": "Processor 4",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor4"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_one",
+   "kind": "processor",
+   "id": "Processor 1",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor1"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_one/birdstation",
+   "kind": "processor",
+   "id": "Processor 1",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor1"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_three",
+   "kind": "processor",
+   "id": "Processor 3",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor3"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/processor/preset_two",
+   "kind": "processor",
+   "id": "Processor 2",
+   "network": "tcommsat",
+   "autolinkers": [
+    "processor2"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver",
+   "kind": "receiver",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/circuit",
+   "kind": "receiver",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/preset_left",
+   "kind": "receiver",
+   "id": "Receiver A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "receiverA"
+   ],
+   "freq": [
+    1351,
+    1355,
+    1347,
+    1349
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/preset_left/birdstation",
+   "kind": "receiver",
+   "id": "Receiver A",
+   "network": "tcommsat",
+   "autolinkers": [
+    "receiverA"
+   ],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/receiver/preset_right",
+   "kind": "receiver",
+   "id": "Receiver B",
+   "network": "tcommsat",
+   "autolinkers": [
+    "receiverB"
+   ],
+   "freq": [
+    1353,
+    1357,
+    1359,
+    1415,
+    1441,
+    1443,
+    1445,
+    1447,
+    1449,
+    1451,
+    1453,
+    1455,
+    1457,
+    1459,
+    1461,
+    1463,
+    1465,
+    1467,
+    1469,
+    1471,
+    1473,
+    1475,
+    1477,
+    1479,
+    1481,
+    1483,
+    1485,
+    1487,
+    1489
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay",
+   "kind": "relay",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset",
+   "kind": "relay",
+   "id": "NULL",
+   "network": "tcommsat",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/auto",
+   "kind": "relay",
+   "id": "NULL",
+   "network": "tcommsat",
+   "autolinkers": [
+    "autorelay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/mining",
+   "kind": "relay",
+   "id": "Mining Relay",
+   "network": "tcommsat",
+   "autolinkers": [
+    "m_relay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/reebe",
+   "kind": "relay",
+   "id": "Hierophant Relay",
+   "network": "tcommsat",
+   "autolinkers": [
+    "h_relay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/ruskie",
+   "kind": "relay",
+   "id": "Ruskie Relay",
+   "network": "tcommsat",
+   "autolinkers": [
+    "r_relay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/station",
+   "kind": "relay",
+   "id": "Station Relay",
+   "network": "tcommsat",
+   "autolinkers": [
+    "s_relay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/relay/preset/telecomms",
+   "kind": "relay",
+   "id": "Telecomms Relay",
+   "network": "tcommsat",
+   "autolinkers": [
+    "relay"
+   ],
+   "freq": [],
+   "longRange": true
+  },
+  {
+   "type": "/obj/machinery/telecomms/server",
+   "kind": "server",
+   "id": "NULL",
+   "network": "NULL",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets",
+   "kind": "server",
+   "id": "NULL",
+   "network": "tcommsat",
+   "autolinkers": [],
+   "freq": [],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/command",
+   "kind": "server",
+   "id": "Command Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "command"
+   ],
+   "freq": [
+    1353
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/common",
+   "kind": "server",
+   "id": "Common Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "common"
+   ],
+   "freq": [
+    1441,
+    1443,
+    1445,
+    1447,
+    1449,
+    1451,
+    1453,
+    1455,
+    1457,
+    1459,
+    1461,
+    1463,
+    1465,
+    1467,
+    1469,
+    1471,
+    1473,
+    1475,
+    1477,
+    1479,
+    1481,
+    1483,
+    1485,
+    1487,
+    1489
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/engineering",
+   "kind": "server",
+   "id": "Engineering Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "engineering"
+   ],
+   "freq": [
+    1357
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/medical",
+   "kind": "server",
+   "id": "Medical Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "medical"
+   ],
+   "freq": [
+    1355
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/science",
+   "kind": "server",
+   "id": "Science Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "science"
+   ],
+   "freq": [
+    1351
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/security",
+   "kind": "server",
+   "id": "Security Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "security",
+    "law"
+   ],
+   "freq": [
+    1359,
+    1415
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/service",
+   "kind": "server",
+   "id": "Service Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "service"
+   ],
+   "freq": [
+    1349
+   ],
+   "longRange": false
+  },
+  {
+   "type": "/obj/machinery/telecomms/server/presets/supply",
+   "kind": "server",
+   "id": "Supply Server",
+   "network": "tcommsat",
+   "autolinkers": [
+    "supply"
+   ],
+   "freq": [
+    1347
+   ],
+   "longRange": false
+  }
+ ],
+ "channels": [
+  {
+   "name": "Общий",
+   "freq": 1459
+  },
+  {
+   "name": "Командование",
+   "freq": 1353
+  },
+  {
+   "name": "Инженерия",
+   "freq": 1357
+  },
+  {
+   "name": "Медицина",
+   "freq": 1355
+  },
+  {
+   "name": "Наука",
+   "freq": 1351
+  },
+  {
+   "name": "Безопасность",
+   "freq": 1359
+  },
+  {
+   "name": "Снабжение",
+   "freq": 1347
+  },
+  {
+   "name": "Сервис",
+   "freq": 1349
+  },
+  {
+   "name": "command",
+   "freq": 1353
+  },
+  {
+   "name": "engineering",
+   "freq": 1357
+  },
+  {
+   "name": "medical",
+   "freq": 1355
+  },
+  {
+   "name": "science",
+   "freq": 1351
+  },
+  {
+   "name": "security",
+   "freq": 1359
+  },
+  {
+   "name": "supply",
+   "freq": 1347
+  },
+  {
+   "name": "cargo",
+   "freq": 1347
+  },
+  {
+   "name": "service",
+   "freq": 1349
+  },
+  {
+   "name": "common",
+   "freq": 1459
+  }
+ ]
+}

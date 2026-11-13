@@ -65,7 +65,7 @@ namespace Starforge
             string text;
             if (target.BodySprite == "mech_ripley")
             {
-                float hit = stamina ? 0f : (weapon != null ? Mathf.Max(5f, weapon.Def.force) : 2f) * (shot ? 1f : 0.6f);
+                float hit = stamina ? 0f : (weapon != null ? Mathf.Max(5f, ForceOf(weapon)) : 2f) * (shot ? 1f : 0.6f);
                 target.MechIntegrity -= hit;
                 Sfx("genhit", target.Position);
                 Effect("spark", target.Position, target.Position, new Color(1f, 0.85f, 0.4f), 0.2f);
@@ -107,7 +107,7 @@ namespace Starforge
             {
                 int hand = attacker.ActiveHand;
                 bool brokenHand = attacker.BrokenArm[hand];
-                float dmg = weapon != null ? Mathf.Max(5f, weapon.Def.force) : PunchDamage(attacker, Random01) + (attacker.Traits.tag == "tough" ? 1.5f : 0f);
+                float dmg = weapon != null ? Mathf.Max(5f, ForceOf(weapon)) : PunchDamage(attacker, Random01) + (attacker.Traits.tag == "tough" ? 1.5f : 0f);
                 if (brokenHand) dmg *= 0.3f;                    // punching with a broken arm hurts the puncher most
                 if (zone == "head") dmg *= 1.15f;
                 if (target.Lying) dmg *= 1.3f;                  // stomping someone on the floor
@@ -120,8 +120,8 @@ namespace Starforge
                 int zi = System.Array.IndexOf(Zones, zone);
                 if (zi >= 0) target.Bruise[zi] += dmg;
                 HitBody(attacker, target, zone, dmg, weapon, dir);
-                bool sharp = weapon != null && (weapon.Def.sharp || weapon.Def.force >= 15);
-                if (sharp) Wound(target, zone, 0.25f + weapon.Def.force / 40f);
+                bool sharp = weapon != null && (SharpOf(weapon) || ForceOf(weapon) >= 15);
+                if (sharp) Wound(target, zone, 0.25f + ForceOf(weapon) / 40f);
                 else if ((zone == "head" && Random01 < 0.25f) || (target.Lying && Random01 < 0.35f) || target.Brute > 60f && Random01 < 0.2f) Wound(target, zone, 0.15f + Random01 * 0.2f);
                 if (target.Lying || sharp || target.BleedTotal > 0f) Splatter(target, dir, target.Lying ? 4 : 2);
                 string verb = weapon != null && !string.IsNullOrEmpty(weapon.Def.verb) ? weapon.Def.verb : "бьёт";
@@ -129,7 +129,7 @@ namespace Starforge
                 if (weapon == null && target.BleedTotal > 0f) Bloody(attacker, true);
                 if (brokenHand) { text += " сломанной рукой — сам вскрикивает от боли"; Pain(attacker, 15f); }
                 // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
-                if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? weapon.Def.force / 500f : 0.01f))
+                if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? ForceOf(weapon) / 500f : 0.01f))
                 {
                     target.Fractured = true;
                     Sfx("crack", target.Position);
@@ -145,7 +145,7 @@ namespace Starforge
             target.ChangeOpinion(attacker, stamina && lawful ? -3f : -25f);
             if (!lawful)
                 ReportCrime(attacker, target.Dead || target.Critical ? CrimeKind.Assault : CrimeKind.Assault,
-                            (weapon != null ? weapon.Def.name + ": " : "") + "нападение на " + target.Name, weapon != null && weapon.Def.force > 10 ? 3 : 2);
+                            (weapon != null ? weapon.Def.name + ": " : "") + "нападение на " + target.Name, weapon != null && ForceOf(weapon) > 10 ? 3 : 2);
             if (!target.IsPlayer && target.CanAct && !target.Cuffed) ReactToAttack(target, attacker);
         }
 

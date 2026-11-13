@@ -2701,6 +2701,10 @@
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
+"type": "/obj/machinery/smartfridge/survival_pod",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
 "type": "/obj/machinery/space_heater",
 "board": "/obj/item/circuitboard/machine/space_heater"
 },
@@ -2763,6 +2767,10 @@
 {
 "type": "/obj/machinery/telecomms/receiver/preset_right",
 "board": "/obj/item/circuitboard/machine/telecomms/receiver"
+},
+{
+"type": "/obj/machinery/telecomms/relay/preset/auto",
+"board": "/obj/item/circuitboard/machine/telecomms/relay"
 },
 {
 "type": "/obj/machinery/telecomms/relay/preset/mining",
@@ -2838,6 +2846,10 @@
 },
 {
 "type": "/obj/machinery/vending/boozeomat/pubby_maint",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/boozeomat/syndicate_access",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {
@@ -2974,6 +2986,10 @@
 },
 {
 "type": "/obj/machinery/vending/wallmed/directional/south",
+"board": "/obj/item/circuitboard/machine/vendor"
+},
+{
+"type": "/obj/machinery/vending/wallmed/directional/west",
 "board": "/obj/item/circuitboard/machine/vendor"
 },
 {

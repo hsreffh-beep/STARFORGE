@@ -52,6 +52,8 @@ STEPS = [
     ("power_art", "import_power_art.py", []),
     ("slimes", "import_slimes.py", []),
     ("spray", "import_spray.py", []),
+    ("uses", "import_uses.py", ["content"]),
+    ("telecomms", "import_telecomms.py", []),   # BM telecomms machines: ids, autolinkers, frequencies   # BM attack_self as data: toggles, squeaks, figures, dice, boxes, chairs
     ("ssu", "import_ssu.py", ["content"]),
     ("vehicles", "import_vehicles.py", ["content"]),
     ("fx", "import_fx.py", []),

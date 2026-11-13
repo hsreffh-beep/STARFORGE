@@ -82,6 +82,7 @@ namespace Starforge
             InitFixtures();
             InitMailmat();
             InitChemMachines();
+            InitTelecomms();   // BM telecomms: the radio goes through the station's machines
             InitPhones();
             InitThermo();
             InitTurbine();
@@ -286,6 +287,7 @@ namespace Starforge
             TickFixtures(dt);
             TickFireAlarms(dt);
             TickAnomalies(dt);
+            TickTelecomms(dt);
             TickMeteors(dt);
             TickGrenades(dt);
             TickFlashers(dt);
@@ -436,6 +438,14 @@ namespace Starforge
                     door.CloseTimer = 2.5f;
                     door.PriedFor = 4f;
                     Sfx("crowbar", new Vector2(next.x + 0.5f, next.y + 0.5f));
+                }
+                if (!door.Open && !door.Bolted && !door.Welded && !door.ButtonOnly && !door.Unpowered && !door.Public && !c.Access.Allows(door.Info)
+                    && c.Obj != null && c.Obj.Task != null && (c.Obj.Task.Kind == TaskKind.SealBreach || c.Obj.Task.Kind == TaskKind.FixAtmos) && !c.IsPlayer)
+                {
+                    // a breach behind a door this engineer has no access to: hacked open (BM pulse the ID-scan wire)
+                    door.Open = true;
+                    door.CloseTimer = 2.5f;
+                    Sfx("sparks1", new Vector2(next.x + 0.5f, next.y + 0.5f));
                 }
                 if (!door.Open && (door.Bolted || door.ButtonOnly || door.Unpowered || !(door.Public || ScannerCut(door) || c.Access.Allows(door.Info))))
                 {
@@ -653,10 +663,29 @@ namespace Starforge
             if (lang == null) lang = SpokenLanguage(c);
             LastSpeech = text;
             LastLanguage = lang;
-            ChatMessage m = Message(c, channel, color, c == Player ? text : HeardText(Player, lang, text));
+            string heard = c == Player ? text : HeardText(Player, lang, text);
+            if (HasTelecomms && channel != null)
+            {
+                // BM telecomms: receiver, hub, bus, processor, server, broadcaster — or the words go nowhere
+                TcommsSignal s = TcommsSend(ChannelFrequency(channel), c.Position, VisibleName(c) + " (" + c.JobName + "): " + text);
+                StationSector here = Player != null ? (SectorAt(Player.Position) ?? StationSectorOf()) : null;
+                if (!s.Done || (here != null && !s.Levels.Contains(here)))
+                {
+                    if (c == Player && Elapsed - lastRadioStatic > 15f)
+                    {
+                        lastRadioStatic = Elapsed;
+                        Notice("Гарнитура шипит: сигнал не проходит — телекоммуникации станции не отвечают.");
+                    }
+                    return;
+                }
+                if (s.Compression > 0f) heard = Gibberish(heard, s.Compression + 40f);   // no processor on the way
+            }
+            ChatMessage m = Message(c, channel, color, heard);
             m.Language = LanguageTag(Player, lang);
             Radio.Post(m);
         }
+
+        float lastRadioStatic = -99f;
 
         public void TransmitDept(CrewMember c, string text)
         {

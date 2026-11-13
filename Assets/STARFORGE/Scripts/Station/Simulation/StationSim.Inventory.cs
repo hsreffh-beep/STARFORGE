@@ -238,14 +238,14 @@ namespace Starforge
             Splash(e, p);
             if (ItemsChanged != null) ItemsChanged(Cell(p));
             Notice(c.FirstName + " бросает " + e.Def.name + (hit != null ? " в " + hit.FirstName + "!" : "."), c);
-            if (hit != null && e.Def.force > 0)
+            if (hit != null && ForceOf(e) > 0)
             {
-                float tf = Mathf.Max(e.Def.throwforce, e.Def.force * 0.6f);
+                float tf = Mathf.Max(ThrowForceOf(e), ForceOf(e) * 0.6f);
                 hit.Brute += tf * (1f - ArmorOf(hit, "chest", 0) / 100f);
                 if (e.Def.sharp && tf >= 8f) Wound(hit, "chest", 0.4f);
                 hit.HitAnim = 0.3f;
                 Sfx(tf >= 8f ? "genhit" : "tap", hit.Position);
-                AfterScuffle(c, hit, e.Def.force > 10 ? 2 : 1);
+                AfterScuffle(c, hit, ForceOf(e) > 10 ? 2 : 1);
             }
             return null;
         }
@@ -262,7 +262,7 @@ namespace Starforge
         /// <summary>A thrown item hits something solid: windows, grilles and barricades take its throw force; heavy ones clang off walls.</summary>
         void ThrownInto(ItemEntity e, Int2 cell, Vector2 at, CrewMember by)
         {
-            float tf = Mathf.Max(e.Def.throwforce, e.Def.force * 0.6f) + (e.Def.wclass >= 4 ? 6f : 0f);
+            float tf = Mathf.Max(ThrowForceOf(e), ForceOf(e) * 0.6f) + (e.Def.wclass >= 4 ? 6f : 0f);
             foreach (int k in Map.ObjectsAt(cell.x, cell.y).ToArray())
             {
                 if (Map.Removed[k] || !Breakable(Map.File.objects[k])) continue;

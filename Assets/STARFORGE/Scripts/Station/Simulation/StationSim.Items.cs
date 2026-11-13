@@ -79,6 +79,9 @@ namespace Starforge
             l.Add(e);
         }
 
+        /// <summary>Tests dress a crew member directly: the item leaves its floor cell.</summary>
+        public void RemoveFromCellForTest(ItemEntity e) { RemoveFromCell(e); }
+
         void RemoveFromCell(ItemEntity e)
         {
             List<ItemEntity> l;

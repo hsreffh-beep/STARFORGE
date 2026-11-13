@@ -117,10 +117,10 @@ namespace Starforge
             string t = w.Def.type;
             if (t.Contains("pickaxe") || t.Contains("/drill") || t.Contains("jackhammer")) { kind = "blunt"; return 45f; }
             if (t.Contains("sledgehammer") || t.Contains("fireaxe") || t.Contains("/hammer")) { kind = "blunt"; return 35f; }
-            if (w.Def.sharp) { kind = "sharp"; return Mathf.Max(2f, w.Def.force * 0.6f); }
+            if (SharpOf(w)) { kind = "sharp"; return Mathf.Max(2f, ForceOf(w) * 0.6f); }
             if (w.Def.kind == "gun") { kind = "blunt"; return 4f; }
             float heavy = w.Def.wclass >= 3 ? 1.4f : 0.8f;
-            return Mathf.Max(2f, w.Def.force * heavy);
+            return Mathf.Max(2f, ForceOf(w) * heavy);
         }
 
         /// <summary>A melee blow on a wall tile (harm intent). Bare fists hurt the hand.</summary>

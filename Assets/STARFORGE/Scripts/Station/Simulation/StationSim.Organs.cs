@@ -234,7 +234,7 @@ namespace Starforge
             if (zi < 0) zi = 1;
             if (t.LimbMissing[zi]) { zi = 1; zone = "chest"; }
             t.Limb[zi] += dmg;
-            bool sharp = weapon != null && (weapon.Def.sharp || weapon.Def.force >= 15);
+            bool sharp = weapon != null && (SharpOf(weapon) || ForceOf(weapon) >= 15);
             if (zi == 0)
             {
                 if (t.Limb[0] > 40f) t.Organ[Brain] = Mathf.Min(100f, t.Organ[Brain] + dmg * 0.15f);
@@ -251,7 +251,7 @@ namespace Starforge
                 if (!t.OrganMissing[o]) t.Organ[o] = Mathf.Min(100f, t.Organ[o] + dmg * (sharp ? 0.5f : 0.25f));
             }
             if (!sharp || weapon == null) return;
-            float force = weapon.Def.force;
+            float force = ForceOf(weapon);
             if (zi >= 2 && force >= 10f && t.Limb[zi] > 50f)
             {
                 float chance = Mathf.Clamp(force / 100f * (t.Limb[zi] - 50f) / 30f, 0.03f, 0.35f);

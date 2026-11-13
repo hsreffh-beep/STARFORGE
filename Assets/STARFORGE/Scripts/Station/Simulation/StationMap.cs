@@ -11,6 +11,9 @@ namespace Starforge
         public AccessSet(IEnumerable<int> access) { if (access != null) foreach (int a in access) ids.Add(a); }
         /// <summary>Set while planning a repair route: this one pries firelocks open (a crowbar, or a cyborg — BM try_to_crowbar, attack_robot).</summary>
         public bool Firelocks;
+        /// <summary>Set while planning a breach repair: an access-locked door is hacked through (BM: an engineer pulses the
+        /// ID-scan wire or uses the RCD); bolts, welds and unpowered doors still stop the way.</summary>
+        public bool Emergency;
         public bool Has(int id) { return ids.Contains(id); }
         public int Count { get { return ids.Count; } }
         public int[] Ids() { int[] a = new int[ids.Count]; ids.CopyTo(a); return a; }
@@ -408,7 +411,7 @@ namespace Starforge
             if (d == null) return true;
             if (d.Firelock && !d.Bolted && access != null && access.Firelocks) return true;
             if (d.Bolted || d.Welded || d.ButtonOnly || d.Unpowered) return d.Open;
-            return d.Open || d.Public || (access != null && access.Allows(d.Info));
+            return d.Open || d.Public || (access != null && (access.Emergency || access.Allows(d.Info)));
         }
 
         public List<Int2> DepartmentSpots(string dept)

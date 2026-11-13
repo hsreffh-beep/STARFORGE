@@ -67,6 +67,7 @@ namespace Starforge
                 case "ame": DrawAme(m, b); break;
                 case "turbine_computer": case "compressor": case "turbine": DrawTurbine(m, b); break;
                 case "smes": DrawSmes(m, b); break;
+                case "tcomms": DrawTelecomms(m, b); break;
                 case "power_monitor": DrawPowerMonitor(b); break;
                 case "apc": DrawApc(m, b); break;
                 case "chem_dispenser": DrawChemDispenser(m, b); break;

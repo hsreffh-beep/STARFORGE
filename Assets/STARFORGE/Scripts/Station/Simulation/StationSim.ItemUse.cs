@@ -95,6 +95,9 @@ namespace Starforge
                 e.Rolled = !e.Rolled;
                 return e.Rolled ? "Вы закатываете " + e.Def.name + " до пояса." : "Вы надеваете " + e.Def.name + " как положено.";
             }
+            // BM adjust: a mask pulled down, a visor up, a cap flipped, a hardhat light, a coat open (its second worn look)
+            if (t.StartsWith("/obj/item/clothing/") && !string.IsNullOrEmpty(e.Def.wornAlt) && !t.StartsWith("/obj/item/clothing/mask/breath") && !t.StartsWith("/obj/item/clothing/mask/gas"))
+                return AdjustClothing(c, e);
             if (t.StartsWith("/obj/item/clothing/mask/breath") || t.StartsWith("/obj/item/clothing/mask/gas"))
             {
                 e.On = !e.On;
@@ -168,7 +171,14 @@ namespace Starforge
             string t = e.Def.type;
             if (IsRcd(e.Def) || IsRpd(e.Def)) return RapidInHand(c, e);   // BM attack_self: modes, loading matter
             if (e.Mail != null && !e.Mail.Opened) return OpenMail(c, e);   // attack_self: the fingerprint scanner
-            if (e.Def.storage > 0) { openStorage = true; return null; }
+            if (e.Def.storage > 0)
+            {
+                // BM box attack_self: an empty box folds into cardboard, a full one opens
+                ItemUseDef fu = UseOf(e.Def);
+                if (fu != null && fu.action == "fold" && e.Contents.Count == 0) return UseByData(c, e);
+                openStorage = true;
+                return null;
+            }
             if (e.Def.kind == "baton") return ToggleBaton(c, e);
             if (t.StartsWith("/obj/item/flashlight") || IsPda(e.Def))
             {
@@ -188,7 +198,9 @@ namespace Starforge
                 Sfx("button", c.Position);
                 return e.On ? "Сварочный аппарат зажжён." : "Сварочный аппарат погашен.";
             }
-            return null;
+            // BM attack_self of masks, helmets, hardhats, caps: adjust (their second worn look)
+            if (t.StartsWith("/obj/item/clothing/") && !t.StartsWith("/obj/item/clothing/under") && !string.IsNullOrEmpty(e.Def.wornAlt)) return AdjustClothing(c, e);
+            return UseByData(c, e);   // BM attack_self from uses.json: toggles, squeaks, figures, dice, chairs
         }
 
         /// <summary>BM baton attack_self: on only with charge for a hit (cell >= hitcost), sparks as it comes alive.</summary>
@@ -210,7 +222,7 @@ namespace Starforge
             if (t.StartsWith("/obj/item/flashlight")) return t.Contains("seclite") ? 4.5f : t.Contains("pen") ? 2f : 4f;
             if (IsPda(e.Def)) return 2.5f;   // BM modular computer flashlight, range 2.3
             if (e.Def.tool == "welder") return 1.5f;
-            return 0f;
+            return UseLight(e);   // a lit lighter
         }
 
         // ------------------------------------------------------------ properties in fights

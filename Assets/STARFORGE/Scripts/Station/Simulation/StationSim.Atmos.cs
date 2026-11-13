@@ -105,7 +105,7 @@ namespace Starforge
                 if (distro != null && distro.Pressure < 120f)
                 {
                     // Atmos techs: the distribution loop is running dry — check the pumps from the air tank.
-                    Machine pump = machinesByClass("pump").Find(p => p.Name.Contains("Distro") || p.Name.Contains("Air Out"));
+                    Machine pump = machinesByClass("pump").Find(p => p.Name == "Air to Distro") ?? machinesByClass("pump").Find(p => p.Name.Contains("to Distro")) ?? machinesByClass("pump").Find(p => p.Name.Contains("Distro") || p.Name.Contains("Air Out"));   // the station feed, not a local canister pump
                     StationTask t = CreateTask(TaskKind.FixAtmos, "engineering", pump != null ? pump.Cell : new Int2(0, 0), null,
                                                "давление в распределительной магистрали " + distro.Pressure.ToString("0") + " кПа", 2);
                     if (t != null) t.Machine = pump;

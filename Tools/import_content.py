@@ -344,7 +344,7 @@ base_types = station_items | outfit_items | {d["path"] for d in designs.values()
 NON_ITEMS = ("/obj/item/projectile", "/obj/item/abstract", "/obj/item/ammo_casing/energy", "/obj/item/hand_item", "/obj/item/tk_grab",
              "/obj/item/riding_offhand", "/obj/item/twohanded/offhand", "/obj/item/offhand", "/obj/item/melee/arm_blade",
              "/obj/item/zombie_hand", "/obj/item/light_eater", "/obj/item/gun/magic/hook/sinew", "/obj/item/borg/projectile")
-ALL_ITEMS = {t for t in db.types if t.startswith("/obj/item/") and not t.startswith(NON_ITEMS)}
+ALL_ITEMS = {t for t in db.types if t.startswith("/obj/item/") and not t.startswith(NON_ITEMS) and S(db.var(t, "icon_state"))}   # an abstract parent has no picture of its own
 base_types |= ALL_ITEMS
 for st in list(base_types):
     if st.startswith("/obj/item/storage"):
@@ -396,6 +396,42 @@ os.makedirs(os.path.join(RES, "Characters", "worn"), exist_ok=True)
 worn_done = {}
 
 
+# Where BM's worn states also live: the old per-slot files (icons/mob/ears.dmi...) and the modular packs
+# (modular_sand/icons/mob/clothing/ears.dmi...) that BM's own code reaches through its slot's icon lookup.
+SLOT_HINT = {"uniform": ("uniform", "under"), "suit": ("suit",), "feet": ("feet", "shoe"), "gloves": ("hands", "glove"), "eyes": ("eyes", "glasses"),
+             "mask": ("mask",), "head": ("head",), "belt": ("belt",), "back": ("back",), "ears": ("ears",)}
+_worn_index = None
+
+
+def worn_candidates(slot, states):
+    """Every 32x32 four-direction mob icon file that has one of these states: files named for the slot first."""
+    global _worn_index
+    if _worn_index is None:
+        _worn_index = {}
+        for p in glob.glob(os.path.join(ROOT, "**", "icons", "mob*", "**", "*.dmi"), recursive=True):
+            rp = os.path.relpath(p, ROOT).replace(os.sep, "/")
+            low = rp.lower()
+            if any(x in low for x in ("inhand", "/species/", "taur", "digitigrade", "/actions/", "/hud", "screen_", "large-worn", "lewd")):
+                continue
+            try:
+                _, w, h, sts = dmi_reader.read_meta(p)
+            except Exception:
+                continue
+            if w != 32 or h != 32:
+                continue
+            for s in sts:
+                if s["dirs"] >= 4:
+                    _worn_index.setdefault(s["name"], []).append(rp)
+    out, seen = [], set()
+    for st in states:
+        for rp in _worn_index.get(st, []):
+            hinted = any(k in os.path.basename(rp).lower() for k in SLOT_HINT.get(slot, ()))
+            if (hinted or "/clothing/" in rp) and rp not in seen:
+                seen.add(rp)
+                out.append((0 if hinted else 1, rp))
+    return [rp for _, rp in sorted(out)]
+
+
 def worn_sprite(t, slot):
     if slot not in WORN_FILE:
         return ""
@@ -404,6 +440,8 @@ def worn_sprite(t, slot):
     if mo and slot not in ("belt", "ears") and os.path.isfile(os.path.join(ROOT, mo)):
         files.append(mo)
     files.append(WORN_FILE[slot])
+    # then the other files BM finds the same state in (old per-slot icons, modular packs)
+    files += [f for f in worn_candidates(slot, [x for x in (S(db.var(t, "icon_state")), S(db.var(t, "item_state"))) if x]) if f not in files]
     states = [S(db.var(t, "item_state")), S(db.var(t, "icon_state"))]
     if slot not in ITEM_STATE_FIRST:
         states.reverse()
@@ -452,29 +490,54 @@ def verb_of(t):
     return ""
 
 
+# weapons that switch on in hand (import_uses toggle): their own force is the "off" one, force_on comes when active
+TOGGLED = ("/obj/item/melee/transforming", "/obj/item/melee/classic_baton/telescopic", "/obj/item/lighter")
+
+
+def alt_states(t, slot, st):
+    """BM's second look of a piece of clothing: a jumpsuit rolled down (rolldown: "_d"), a mask pulled down
+    (adjustmask: "_up"), a welding visor up ("up"), a hardhat's light on (hardhat0_ -> hardhat1_), a cap flipped
+    ("_flipped"), a hood or a collar up ("_t" toggles)."""
+    if slot == "uniform":
+        return [st + "_d"]
+    if slot in ("mask", "head", "eyes"):
+        out = [st + "_up", st + "up", st + "_flipped", st + "_t", st + "_open"]
+        if "0" in st:
+            out.append(st.replace("0", "1", 1))
+        return out
+    if slot == "suit":
+        return [st + "_t", st + "_open"]
+    return []
+
+
 def worn_rolled(t, slot):
-    """Jumpsuits rolled down (BM rolldown: state + "_d"), as an alternative worn strip."""
-    if slot != "uniform":
-        return ""
+    """The alternative worn strip (see alt_states), searched like the worn sprite."""
     st = S(db.var(t, "icon_state"))
-    if not st:
+    if not st or slot not in WORN_FILE:
+        return ""
+    alts = alt_states(t, slot, st)
+    if not alts:
         return ""
     files = []
     mo = S(db.var(t, "mob_overlay_icon"))
     if mo and os.path.isfile(os.path.join(ROOT, mo)):
         files.append(mo)
-    files.append(WORN_FILE["uniform"])
+    files.append(WORN_FILE[slot])
+    files += [f for f in worn_candidates(slot, alts) if f not in files]
     for icon in files:
-        frames = [frame(icon, st + "_d", d) for d in range(4)]
-        if frames[0] is None or any(f is None or f.size != (32, 32) for f in frames):
-            continue
-        img = Image.new("RGBA", (128, 32))
-        for d, f in enumerate(frames):
-            img.paste(f.convert("RGBA"), (d * 32, 0))
-        name = "worn/rolled_%d" % len(worn_done)
-        worn_done[(icon, st + "_d")] = name
-        img.save(os.path.join(RES, "Characters", name + ".png"))
-        return name
+        for alt in alts:
+            frames = [frame(icon, alt, d) for d in range(4)]
+            if frames[0] is None or any(f is None or f.size != (32, 32) for f in frames):
+                continue
+            img = Image.new("RGBA", (128, 32))
+            for d, f in enumerate(frames):
+                img.paste(f.convert("RGBA"), (d * 32, 0))
+            if img.getbbox() is None:
+                continue
+            name = "worn/rolled_%d" % len(worn_done)
+            worn_done[(icon, alt)] = name
+            img.save(os.path.join(RES, "Characters", name + ".png"))
+            return name
     return ""
 
 
@@ -548,7 +611,7 @@ for t in types:
         kind = "robotics"
     material = next((m for p, m in SHEETS.items() if t == p or t.startswith(p + "/")), "")
     items.append({"type": t, "name": name, "desc": (S(db.var(t, "desc")) or "")[:240], "s": atlas.add(img), "kind": kind,
-                  "tool": tool, "force": int(max(num(t, "force", 0), num(t, "force_on", 0))), "wclass": int(num(t, "w_class", 3)), "slot": slot,
+                  "tool": tool, "force": int(num(t, "force", 0) if t.startswith(TOGGLED) else max(num(t, "force", 0), num(t, "force_on", 0))), "wclass": int(num(t, "w_class", 3)), "slot": slot,
                   "pressureProof": "STOPSPRESSUREDAMAGE" in cf, "material": material,
                   "stack": int(num(t, "amount", 1)) if kind == "sheet" or t.startswith(("/obj/item/stack/rods", "/obj/item/stack/tile")) else 1,
                   "caliber": ammo_info(t)[0], "maxAmmo": ammo_info(t)[1], "magType": ammo_info(t)[2], "internalMag": ammo_info(t)[3],

@@ -1186,6 +1186,63 @@ public static class StarforgeStationTools
                   + placed + "/" + tried + " structures and machines placed (" + machines + " working machines), " + tplFails.Count + " failed "
                   + string.Join("; ", mobFails.GetRange(0, Mathf.Min(5, mobFails.Count)).ToArray()) + " " + string.Join("; ", tplFails.GetRange(0, Mathf.Min(8, tplFails.Count)).ToArray()));
         }
+        // BM attack_self as data (uses.json): an energy sword switches on and hits with force_on, an empty box folds into
+        // cardboard (a full one opens), a die rolls within its sides, a plushie squeaks, a folding chair stands up
+        {
+            sf.Rejuvenate(p); p.Stun = 0f; p.Knockdown = 0f;
+            Int2 hall2 = sf.Map.Hallway[sf.Map.Hallway.Count / 5];
+            sf.Teleport(p, new Vector2(hall2.x + 0.5f, hall2.y + 0.5f));
+            System.Func<string, ItemEntity> inHand = (ty) =>
+            {
+                for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                ItemDef dd = sf.Content.Item(ty);
+                if (dd == null) return null;
+                ItemEntity ie = sf.SpawnItem(dd, p.Position, true);
+                p.ActiveHand = 0;
+                sf.PickUpActive(p, ie);
+                return ie;
+            };
+            bool open;
+            ItemEntity sword = inHand("/obj/item/melee/transforming/energy/sword");
+            float f0 = StationSim.ForceOf(sword);
+            string sOn = sword != null ? sf.UseInHand(p, sword, out open) : null;
+            bool swordOk = sword != null && sword.On && StationSim.ForceOf(sword) > f0 && StationSim.SharpOf(sword) && (sword.Def.sOn < 0 || ContentDB.Instance.ItemSprite(sword) != ContentDB.Instance.ItemSprite(sword.Def));
+            ItemEntity box = inHand("/obj/item/storage/box");
+            string folded = box != null ? sf.UseInHand(p, box, out open) : null;
+            bool foldOk = box != null && p.HeldItem != null && p.HeldItem.Def.type.StartsWith("/obj/item/stack/sheet/cardboard");
+            ItemEntity full = inHand("/obj/item/storage/box");
+            if (full != null)
+            {
+                p.ActiveHand = 1;
+                ItemEntity pen = sf.SpawnItem(sf.Content.Item("/obj/item/pen"), p.Position, true);
+                sf.PickUpActive(p, pen);
+                sf.PutInStorage(p, full);
+                p.ActiveHand = 0;
+            }
+            if (full != null) sf.UseInHand(p, full, out open); else open = false;
+            bool fullOpens = full != null && open && p.HeldItem == full;
+            ItemEntity die = inHand("/obj/item/dice/d20");
+            string rolled = die != null ? sf.UseInHand(p, die, out open) : null;
+            int face = -1;
+            if (rolled != null) { System.Text.RegularExpressions.Match mm = System.Text.RegularExpressions.Regex.Match(rolled, @"(\d+) из (\d+)"); if (mm.Success) face = int.Parse(mm.Groups[1].Value); }
+            bool dieOk = face >= 1 && face <= 20;
+            ItemEntity plush = inHand("/obj/item/toy/plush/carpplushie");
+            string squeak = plush != null ? sf.UseInHand(p, plush, out open) : null;
+            ItemEntity chair = inHand("/obj/item/chair");
+            int objs0 = sf.Map.File.objects.Length;
+            string deployed = chair != null ? sf.UseInHand(p, chair, out open) : null;
+            bool chairOk = chair != null && sf.Map.File.objects.Length > objs0 && !sf.Items.Contains(chair);
+            // BM adjustmask: a mask with a second worn look is pulled down and back up
+            ItemDef maskDef = ContentDB.Instance.Items.Find(d => d.type.StartsWith("/obj/item/clothing/mask/") && !string.IsNullOrEmpty(d.wornAlt) && !d.type.StartsWith("/obj/item/clothing/mask/gas") && !d.type.StartsWith("/obj/item/clothing/mask/breath"));
+            ItemEntity mask = maskDef != null ? inHand(maskDef.type) : null;
+            string adj = mask != null ? sf.UseInHand(p, mask, out open) : null;
+            bool maskOk = mask != null && mask.Rolled;
+            if (mask != null) sf.UseInHand(p, mask, out open);
+            maskOk = maskOk && mask != null && !mask.Rolled;
+            for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+            Check(swordOk && foldOk && fullOpens && dieOk && squeak != null && chairOk && maskOk,
+                  "BM attack_self from data: energy sword on (" + swordOk + ", force " + f0 + " -> " + (sword != null ? StationSim.ForceOf(sword) : 0f) + "), empty box folds (" + foldOk + "), full box opens (" + fullOpens + "), d20 rolled " + face + ", plush (" + squeak + "), chair deployed (" + chairOk + "), mask adjusted (" + maskOk + ") [" + sOn + " | " + folded + " | " + deployed + "]");
+        }
         // BM Hilbert's hotel (Infinite Dormitories): the sphere is on the station, a new number takes a room of the picked
         // kind, the same number leads back into that same room, its door leads out to where you were; every kind has its picture
         {
@@ -1219,6 +1276,116 @@ public static class StarforgeStationTools
             }
             Check(sphere != null && kinds.Count >= 15 && pictures == kinds.Count && inRoom && outAgain && sameRoom && other && sf.HotelDoorAt(new Int2(sf.HotelRooms[0].doors[0], sf.HotelRooms[0].doors[1])),
                   "BM Infinite Dormitories: sphere on the station (" + (sphere != null) + "), " + kinds.Count + " room kinds, " + sf.HotelRooms.Length + " rooms, " + pictures + " previews; room 7 entered (" + inRoom + "), out by its door (" + outAgain + "), 7 again is the same room (" + sameRoom + "), 8 is another (" + other + ") [" + note + "]");
+        }
+        // BM telecomms: the map's machines link up by their autolinkers; every channel goes through clear; without the
+        // processors the words arrive as gibberish; without the broadcasters nothing arrives; the server logs the line;
+        // a multitool relinks a machine that lost its links
+        {
+            string[] chans = { "Общий", "Командование", "Инженерия", "Медицина", "Наука", "Безопасность", "Снабжение", "Сервис" };
+            Vector2 at = p.Position;
+            int clear = 0;
+            string bad = "";
+            foreach (string ch in chans)
+            {
+                TcommsSignal s = sf.TcommsSend(sf.ChannelFrequency(ch), at, "test " + ch);
+                if (s.Done && s.Compression <= 0f) clear++; else bad += ch + "(" + s.Done + "," + s.Compression.ToString("0") + ") ";
+            }
+            System.Action<string, bool> setKind = (kind, onOff) => { foreach (TcommsNode n in sf.Telecomms) if (n.Kind == kind) n.Toggled = onOff; };
+            setKind("processor", false);
+            TcommsSignal garb = sf.TcommsSend(sf.ChannelFrequency("Общий"), at, "garbled");
+            bool garbled = garb.Done && garb.Compression > 0f;
+            setKind("processor", true);
+            setKind("broadcaster", false);
+            TcommsSignal silent = sf.TcommsSend(sf.ChannelFrequency("Общий"), at, "silent");
+            setKind("broadcaster", true);
+            TcommsNode server = sf.Telecomms.Find(n => n.Kind == "server" && n.Log.Count > 0);
+            TcommsNode bus = sf.Telecomms.Find(n => n.Kind == "bus" && n.Freq.Contains(sf.ChannelFrequency("Общий")));
+            TcommsNode proc = bus != null ? bus.Links.Find(n => n.Kind == "processor") : null;
+            bool relinked = false;
+            if (bus != null && proc != null)
+            {
+                sf.TcommsUnlink(bus, proc);
+                TcommsSignal un = sf.TcommsSend(sf.ChannelFrequency("Общий"), at, "unlinked");
+                sf.TcommsBufferAdd(proc);
+                sf.TcommsLink(bus);
+                TcommsSignal re = sf.TcommsSend(sf.ChannelFrequency("Общий"), at, "relinked");
+                relinked = un.Done && un.Compression > 0f && re.Done && re.Compression <= 0f;
+            }
+            int links = 0;
+            foreach (TcommsNode n in sf.Telecomms) links += n.Links.Count;
+            Check(sf.Telecomms.Count >= 20 && clear == chans.Length && garbled && !silent.Done && server != null && relinked,
+                  "BM telecomms: " + sf.Telecomms.Count + " machines, " + links / 2 + " links; channels clear " + clear + "/" + chans.Length + " " + bad + "; processors off -> gibberish (" + garbled + "), broadcasters off -> silence (" + !silent.Done + "), server log (" + (server != null ? server.Id + ": " + server.Log[server.Log.Count - 1] : "none") + "), bus relinked to its processor by multitool (" + relinked + ")");
+        }
+        // A big hole (a vortex anomaly's 28 breaches in the aft primary hallway, as one audit hour had it): ten minutes
+        // open, then sealed; the distro and the hallway must come back from the air tank within ten more minutes
+        {
+            Machine airPump = sf.MachinesOf("pump").Find(m => m.Name == "Air to Distro");
+            GasMix dn0 = sf.DistroNet;
+            float distro0 = dn0 != null ? dn0.Pressure : -1f;
+            // the cells a vortex anomaly holed in one audit hour (STARFORGE BREACH log)
+            int[] vortex = { 106,80, 106,85, 107,77, 107,78, 109,75, 109,79, 109,81, 109,84, 109,87, 110,75, 110,77, 110,81, 110,82, 110,83, 110,84, 110,85, 110,86,
+                             111,74, 111,75, 111,77, 111,79, 111,80, 111,81, 111,82, 111,84, 112,75, 112,76, 112,79, 112,80, 112,81, 114,78, 114,80, 114,81, 114,84, 114,85, 114,86 };
+            List<Int2> holes = new List<Int2>();
+            for (int v = 0; v + 1 < vortex.Length; v += 2) holes.Add(new Int2(vortex[v], vortex[v + 1]));
+            // the engineers on shift have their EVA kit (in a full round they take it from the suit storage; the test crew
+            // is down to its last engineer by now): suit, helmet, mask and oxygen on
+            foreach (CrewMember ce in sf.Crew)
+            {
+                if (ce.Department != "engineering" || ce.IsPlayer || ce.Dead) continue;
+                sf.Rejuvenate(ce); ce.Stun = 0f; ce.Knockdown = 0f;
+                foreach (string[] kit in new[] { new[] { "suit", "/obj/item/clothing/suit/space/eva" }, new[] { "head", "/obj/item/clothing/head/helmet/space/eva" }, new[] { "mask", "/obj/item/clothing/mask/breath" }, new[] { "back", "/obj/item/tank/internals/oxygen" } })
+                {
+                    ItemEntity old;
+                    if (ce.Worn.TryGetValue(kit[0], out old) && old != null) sf.Destroy(old);
+                    ItemEntity it = sf.SpawnItem(sf.Content.Item(kit[1]), ce.Position, false);
+                    if (it == null) continue;
+                    sf.RemoveFromCellForTest(it);
+                    it.Holder = ce;
+                    ce.Worn[kit[0]] = it;
+                }
+            }
+            foreach (Int2 h in holes) sf.Breach(h, "test: vortex");
+            float worst = 999f;
+            string trace = "";
+            float sealedAt = -1f, hallAtSeal = 0f;
+            System.Func<float> hallAvg = () => { float s = 0f; foreach (Int2 h in holes) s += sf.Atmos.Pressure(sf.Map.Index(h.x, h.y)); return s / Mathf.Max(1, holes.Count); };
+            for (int k = 0; k < 1200; k++)
+            {
+                sf.Tick(0.5f);
+                if (sealedAt < 0f && sf.Breaches.Count == 0) { sealedAt = (k + 1) * 0.5f; hallAtSeal = hallAvg(); }
+                GasMix dn = sf.DistroNet;
+                if (dn != null) worst = Mathf.Min(worst, dn.Pressure);
+                if (k % 240 == 239)
+                {
+                    GasMix inNet = airPump != null ? sf.PipeNet(airPump.PipeA) : null;
+                    GasMix outNet = airPump != null ? sf.PipeNet(airPump.PipeB) : null;
+                    trace += " [pump nets in " + (airPump != null ? airPump.PipeA : -1) + " out " + (airPump != null ? airPump.PipeB : -1) + " (" + (outNet != null ? outNet.Pressure.ToString("0") : "-") + " kPa), distro net " + sf.DistroNetId + "]";
+                    trace += " t" + ((k + 1) / 2) + "s distro " + (dn != null ? dn.Pressure.ToString("0") : "-") + " tank-in " + (inNet != null ? inNet.Pressure.ToString("0") + "kPa/" + inNet.Moles.ToString("0") + "mol" : "-")
+                             + " pump " + (airPump != null ? (airPump.On ? "on" : "off") + airPump.Target.ToString("0") + (airPump.Broken ? " broken" : "") + (sf.Powered(airPump) ? "" : " unpowered") : "none") + " breaches " + sf.Breaches.Count;
+                }
+            }
+            string left = "";
+            foreach (int bi in sf.Breaches)
+            {
+                int bx = bi % sf.Map.Width, by = bi / sf.Map.Width;
+                StationArea ba = sf.Map.AreaAt(bx, by);
+                StationTask bt = sf.Tasks.Find(tk => !tk.Done && tk.Cell.x == bx && tk.Cell.y == by);
+                left += "(" + bx + "," + by + " " + (ba != null ? ba.name : "-") + " kind " + sf.Map.File.turfKind[bi] + (sf.Map.IsSolid(bx, by) ? " solid" : "") + (sf.Map.DoorAt(bx, by) != null ? " door" : "") + (bt != null ? " task " + bt.Kind + (bt.Assignee != null ? " by " + bt.Assignee.FirstName + " " + bt.Assignee.ActivityText : " free") : " no task") + ") ";
+            }
+            trace += " LEFT: " + left;
+            foreach (CrewMember ce in sf.Crew)
+                if (ce.Department == "engineering")
+                    trace += " | " + ce.FirstName + (ce.Dead ? " DEAD" : !ce.CanAct ? " can't act (stun " + ce.Stun.ToString("0") + ", dmg " + ce.Damage.ToString("0") + ")" : "") + " " + ce.Activity + " " + ce.ActivityText + " @" + ce.Cell.x + "," + ce.Cell.y + (ce.PressureProof ? " suit" : "") + (sf.CrewAiDisabled ? " AI-OFF" : "");
+            GasMix dnEnd = sf.DistroNet;
+            int low = 0;
+            foreach (Int2 h in holes) if (sf.Atmos.Pressure(sf.Map.Index(h.x, h.y)) < 70f) low++;
+            bool engineersAlive = !sf.Crew.Exists(ce => ce.Department == "engineering" && !ce.IsPlayer && ce.Dead);
+            float hallEnd = hallAvg();
+            trace += " sealed at " + sealedAt.ToString("0") + " s, hallway " + hallAtSeal.ToString("0") + " -> " + hallEnd.ToString("0") + " kPa";
+            // all sealed by the crew within ten minutes, nobody walked into vacuum unsuited, the hall fills again afterwards
+            // (back to normal is the hour audit's check: the crew turns the feed pumps up)
+            Check(sf.Breaches.Count == 0 && sealedAt > 0f && sealedAt <= 600f && engineersAlive && hallEnd > hallAtSeal + 3f,
+                  "a vortex anomaly's breaches (" + holes.Count + " holes in the aft hallway, sealed by the crew within 10 min): distro " + distro0.ToString("0") + " -> min " + worst.ToString("0") + " -> " + (dnEnd != null ? dnEnd.Pressure.ToString("0") : "-") + " kPa, hallway tiles still below 70 kPa: " + low + " ::" + trace);
         }
         Check(offTotal > 5 && offPowered == offTotal && stationApc > 20, "areas off the station run on endless power (" + offPowered + "/" + offTotal + "), the station's on their APCs (" + stationApc + ")");
         // a pet runs from whoever hurt it
@@ -2674,7 +2841,7 @@ public static class StarforgeStationTools
         bot.StaminaLoss = 0f; bot.StamCrit = 0f;
         sim.StartParry(p);
         float bs = bot.StaminaLoss;
-        sim.Attack(bot, p, null);
+        for (int k = 0; k < 8 && p.ParryTimer > 0f; k++) sim.Attack(bot, p, null);   // a bare-handed swing misses 8 % of the time
         Check(p.Damage <= before + 0.01f && bot.StaminaLoss > bs, "Insert parry turns the blow and staggers the attacker (dmg " + p.Damage.ToString("0.#") + "/" + before.ToString("0.#") + ", attacker stamina " + bs.ToString("0") + " -> " + bot.StaminaLoss.ToString("0") + ", bot acts " + bot.CanAct + ", you act " + p.CanAct + ", parry " + p.ParryTimer.ToString("0.00") + ")");
         sim.Rejuvenate(p); sim.Rejuvenate(bot);
         // Crawling while lying
