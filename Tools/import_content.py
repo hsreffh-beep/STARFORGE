@@ -104,7 +104,7 @@ def ammo_info(t):
 
 
 def flags(raw):
-    return set(re.findall(r'[A-Z_][A-Z0-9_]+', raw or ""))
+    return list(dict.fromkeys(re.findall(r'[A-Z_][A-Z0-9_]+', raw or "")))   # BM's own order: a set would reshuffle every run
 
 
 _dmi = {}

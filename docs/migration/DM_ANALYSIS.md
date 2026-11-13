@@ -1,6 +1,6 @@
 # Анализ DM
 
-_Создано Tools/migration/migrate.py REPORT, 2026-11-13 12:22. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
+_Создано Tools/migration/migrate.py REPORT, 2026-11-13 17:52. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
 
 Файлов .dm: **6726**, типов: **41659**, процедур, определённых в типах: **46946**. Уже в STARFORGE: **7781** типов.
 

@@ -16,6 +16,8 @@ Modes
   IMPORT    the compatible content into STARFORGE through its own converters (Tools/import_all.py): only with
             --confirm, and only when Assets/STARFORGE/Resources has no uncommitted changes (or --force)
   DEPS      links between the outputs: map type -> DM type -> icon -> icon_state, sounds, designs, techweb  -> <work>/deps/
+  LIBRARY   the whole of BlueMoon into the project (Assets/BM): every sprite state, sound, map, the DM database,
+            data files, the code as text (see library.py)  [--target <folder inside Assets>]
   REPORT    the eight reports into STARFORGE/docs/migration/
 Everything is logged to <work>/log.txt; the state (<work>/state.json) makes every stage resumable.
 """
@@ -222,6 +224,9 @@ def main():
             validate(work, bm)
         elif mode == "IMPORT":
             return do_import(work, bm, "--confirm" in a, "--force" in a)
+        elif mode == "LIBRARY":
+            import library
+            library.build(work, bm, opt("--target"), "--force" in a)
         elif mode == "DEPS":
             import deps
             deps.analyze(work)

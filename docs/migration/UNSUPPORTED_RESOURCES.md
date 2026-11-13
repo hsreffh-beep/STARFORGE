@@ -1,6 +1,6 @@
 # Неподдерживаемые ресурсы
 
-_Создано Tools/migration/migrate.py REPORT, 2026-11-13 12:22. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
+_Создано Tools/migration/migrate.py REPORT, 2026-11-13 17:52. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
 
 ## Archive — 1042 файлов
 

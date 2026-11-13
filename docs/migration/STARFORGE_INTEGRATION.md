@@ -1,6 +1,6 @@
 # Интеграция в STARFORGE
 
-_Создано Tools/migration/migrate.py REPORT, 2026-11-13 12:22. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
+_Создано Tools/migration/migrate.py REPORT, 2026-11-13 17:52. Источник: C:/Users/andre/Documents/GitHub/BlueMoon-Station. Рабочая папка: D:\BM_migration._
 
 Миграция не создаёт параллельной архитектуры: всё совместимое идёт через импортёры STARFORGE (`Tools/import_*.py`, вызываются `Tools/import_all.py`, режим IMPORT) в его собственные данные `Assets/STARFORGE/Resources`, а их читают уже существующие системы игры. Результаты EXTRACT лежат в рабочей папке и служат промежуточным форматом и справочником.
 

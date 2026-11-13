@@ -61,6 +61,7 @@ STEPS = [
     ("anims", "import_anims.py", ["station"]),
     ("anchored", "import_anchored.py", ["station"]),
     ("deconstruct", "import_deconstruct.py", ["station"]),
+    ("airlocks", "import_airlocks.py", ["station"]),
 ]
 
 
