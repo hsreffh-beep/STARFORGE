@@ -62,7 +62,8 @@ public static class StarforgeAudit
         Vector2 home = new Vector2(th.x + th.w * 0.5f, th.y + th.h * 0.5f);
 
         // ---- every item: pick up, use in hand, alt-click, wear, drop
-        int tried = 0, broken = 0, worn = 0, used = 0, alted = 0, stored = 0;
+        int tried = 0, broken = 0, worn = 0, used = 0, alted = 0, stored = 0, pictured = 0, swung = 0;
+        CrewMember dummyTarget = sim.Crew.Find(c => !c.IsPlayer && !c.IsSilicon);
         List<string> errs = new List<string>();
         foreach (ItemDef d in ContentDB.Instance.Items)
         {
@@ -76,6 +77,17 @@ public static class StarforgeAudit
                 string r = sim.PickUpActive(p, e);
                 if (d.anchored) { if (r == null) throw new Exception("anchored item picked up"); sim.Destroy(e); continue; }
                 if (p.HeldItem != e) throw new Exception("not picked up: " + r);
+                if (ContentDB.Instance.ItemSprite(d) == null) throw new Exception("no picture"); else pictured++;
+                if (d.force > 0 && dummyTarget != null)
+                {
+                    // a blow with it on someone standing next to you: damage, wounds, sounds, all without errors
+                    Vector2 keep = dummyTarget.Position;
+                    dummyTarget.Position = home + new Vector2(0.8f, 0f);
+                    sim.Attack(p, dummyTarget, e);
+                    sim.Rejuvenate(dummyTarget);
+                    dummyTarget.Position = keep;
+                    swung++;
+                }
                 bool open;
                 if (sim.UseInHand(p, e, out open) != null || open) used++;
                 if (open && e.Contents.Count > 0) stored++;
@@ -90,8 +102,55 @@ public static class StarforgeAudit
                 if (errs.Count < 8) errs.Add(d.type + ": " + ex.Message);
             }
         }
-        Line(broken == 0, "все предметы: " + tried + " проверено, взяты, использованы в руке (" + used + "), alt-клик (" + alted + "), надеты (" + worn + "), хранилища с содержимым (" + stored + "), ошибок " + broken);
+        Line(broken == 0, "все предметы: " + tried + " проверено, с картинкой (" + pictured + "), взяты, использованы в руке (" + used + "), alt-клик (" + alted + "), надеты (" + worn + "), ударили ими (" + swung + "), хранилища с содержимым (" + stored + "), ошибок " + broken);
         foreach (string s in errs) Note("- " + s);
+
+        // ---- every kind of map object: looked at, hit by hand, and every tool tried on it (BM attackby / tool_act)
+        {
+            string[] tools = { "/obj/item/wrench", "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/weldingtool", "/obj/item/wirecutters", "/obj/item/multitool" };
+            Dictionary<string, int> one = new Dictionary<string, int>();
+            for (int k = 0; k < file.objects.Length; k++)
+                if (!sim.Map.Removed[k] && file.objects[k].type != null && !one.ContainsKey(file.objects[k].type)) one[file.objects[k].type] = k;
+            int otried = 0, obroken = 0, titled = 0, steps = 0, objMachines = 0;
+            List<string> oerrs = new List<string>();
+            foreach (KeyValuePair<string, int> kv in one)
+            {
+                int k = kv.Value;
+                StationObject o = file.objects[k];
+                otried++;
+                try
+                {
+                    Int2 cell = new Int2(o.x, o.y);
+                    p.Position = new Vector2(o.x + 0.5f, o.y - 0.5f);
+                    if (!string.IsNullOrEmpty(sim.ObjectTitle(k))) titled++;
+                    Machine m = sim.MachineOfObject(k);
+                    if (m != null) objMachines++;
+                    foreach (string tt in tools)
+                    {
+                        for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sim.Destroy(p.Hands[h]);
+                        ItemDef td = sim.Content.Item(tt);
+                        if (td == null) continue;
+                        ItemEntity tool = sim.SpawnItem(td, p.Position, true);
+                        sim.PickUpActive(p, tool);
+                        BuildStep bs = sim.PlanBuild(p, cell, tool, k, m, null);
+                        if (bs != null) steps++;   // only planned: doing them would take the station apart
+                        if (tool.Holder == p) sim.Drop(p, tool);
+                        sim.Destroy(tool);
+                    }
+                    for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sim.Destroy(p.Hands[h]);
+                    if (m == null) sim.HitObject(p, k, null);
+                }
+                catch (Exception ex)
+                {
+                    obroken++;
+                    if (oerrs.Count < 10) oerrs.Add(kv.Key + ": " + ex.GetType().Name + " " + ex.Message);
+                }
+            }
+            p.Position = home;
+            sim.Rejuvenate(p);
+            Line(obroken == 0, "все типы объектов карты: " + otried + " проверено (осмотр " + titled + ", машин " + objMachines + "), удар рукой и 6 инструментов на каждом — шагов стройки/разборки " + steps + ", ошибок " + obroken);
+            foreach (string s in oerrs) Note("- " + s);
+        }
 
         // ---- pixel-exact picking
         ItemDef wrench = ContentDB.Instance.ItemLike("/obj/item/wrench");

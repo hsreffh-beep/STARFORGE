@@ -11,6 +11,7 @@ os.makedirs(OUT, exist_ok=True)
 
 SOUNDS = {
     "drink": "items/drink.ogg", "eat": "items/eatfood.ogg",
+    "femur": "effects/femur_breaker.ogg", "ignite": "effects/fuse.ogg",
     "explosion1": "effects/Explosion1.ogg", "explosion2": "effects/Explosion2.ogg", "explosion3": "effects/explosion3.ogg",
     "explosionfar": "effects/explosionfar.ogg", "bang": "effects/bang.ogg", "bamf": "effects/bamf.ogg", "meteorimpact": "effects/meteorimpact.ogg",
     "sparks1": "effects/sparks1.ogg", "sparks2": "effects/sparks2.ogg", "sparks3": "effects/sparks3.ogg",
