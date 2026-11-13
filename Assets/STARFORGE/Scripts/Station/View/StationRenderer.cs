@@ -685,10 +685,13 @@ namespace Starforge
             return last;
         }
 
+        Transform doorsRoot;
+
         void BuildDoors()
         {
             Transform doors = new GameObject("Doors").transform;
             doors.SetParent(root, false);
+            doorsRoot = doors;
             foreach (DoorState d in map.Doors)
             {
                 // BM layers: shutters and blast doors (CLOSED_BLASTDOOR_LAYER) cover the airlock or windoor under them,
@@ -1185,9 +1188,18 @@ namespace Starforge
             if (sim == null) return;
             if (walls != null) walls.Tick(Time.deltaTime);
             if (fog != null) fog.Refresh(Time.deltaTime, false);
+            // doors built during the shift (an airlock assembly finished)
+            while (doorsRoot != null && doorViews.Count < map.Doors.Length)
+            {
+                DoorState nd = map.Doors[doorViews.Count];
+                SpriteRenderer nsr = NewSprite(doorsRoot, "Door", new Vector3(nd.Info.x, nd.Info.y, 0f), nd.ButtonOnly ? OrderDoors + 2 : OrderDoors);
+                nsr.sprite = atlas.GetHD(nd.Info.closed);
+                doorViews.Add(nsr);
+            }
             for (int i = 0; i < doorViews.Count; i++)
             {
                 DoorState d = map.Doors[i];
+                if (d.Gone) { doorViews[i].enabled = false; continue; }   // taken apart
                 Sprite s;
                 int[] anim = d.Info.anim;
                 // BM's own opening frames, in their detailed Blender renders when there are some

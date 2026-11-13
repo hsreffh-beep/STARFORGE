@@ -962,6 +962,129 @@ public static class StarforgeStationTools
             for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
             Check(failed == 0 && taken >= 200, "BM deconstruction: " + taken + " object types taken apart with their tool (" + dropped + " leave materials), " + failed + " failed " + string.Join("; ", fails.ToArray()));
         }
+        // BM airlock: weld, cut the power, open the panel -> a crowbar takes the electronics out (an assembly + its electronics);
+        // wirecutters, cable, the electronics back in, a screwdriver -> the same airlock with the same access
+        {
+            DoorState al = null;
+            foreach (DoorState d in sf.Map.Doors)
+                if (!d.Gone && d.Info.kind == "airlock" && !d.Info.windoor && d.Info.spanX == 0 && d.Info.spanY == 0 && d.Info.access.Length > 0 && sf.OnStation(d.Info.x, d.Info.y) && new List<DoorState>(sf.Map.DoorsOn(d.Info.x, d.Info.y)).Count == 1) { al = d; break; }
+            bool apart = false, back = false, sameAccess = false, sealed0 = false, fromSheets = false, rcdDoor = false;
+            string note = "-";
+            sf.Rejuvenate(p);   // the blasts of the chemistry test left the tester on the floor
+            p.Stun = 0f; p.Knockdown = 0f;
+            if (al != null)
+            {
+                Int2 dc = new Int2(al.Info.x, al.Info.y);
+                int[] access0 = (int[])al.Info.access.Clone();
+                sf.Teleport(p, new Vector2(dc.x + 0.5f, dc.y - 0.5f));
+                if (sf.Map.IsSolid(dc.x, dc.y - 1)) sf.Teleport(p, new Vector2(dc.x + 0.5f, dc.y + 1.5f));
+                if (sf.Map.IsSolid(Mathf.FloorToInt(p.Position.x), Mathf.FloorToInt(p.Position.y))) sf.Teleport(p, new Vector2(dc.x - 0.5f, dc.y + 0.5f));
+                al.Open = false;
+                sf.TogglePanel(p, al);
+                sf.WeldDoor(p, al);
+                al.WireCut[0] = true; al.Unpowered = true;
+                sf.Tick(0.1f);
+                string why = StationSim.AirlockLocked(al);
+                string r1 = why ?? sf.DismantleAirlock(p, al);
+                apart = why == null && sf.Map.DoorAt(dc.x, dc.y) == null && sf.FrameAt(dc) != null && sf.FrameAt(dc).State == 2;
+                ItemEntity ae = sf.Items.Find(e => e.Def.type == "/obj/item/electronics/airlock" && (e.Pos - new Vector2(dc.x + 0.5f, dc.y + 0.5f)).magnitude < 1.5f);
+                System.Func<string, BuildStep> step = (tt) =>
+                {
+                    for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null && p.Hands[hh] != ae) sf.Destroy(p.Hands[hh]);
+                    ItemEntity tool = tt == "electronics" ? ae : sf.SpawnItem(sf.Content.Item(tt), p.Position, true);
+                    if (tt.Contains("cable_coil")) tool.Amount = 5;
+                    tool.On = true;
+                    p.ActiveHand = 0;
+                    if (tool.Holder != p) sf.PickUpActive(p, tool);
+                    return sf.PlanBuild(p, dc, tool, -1, null, null);
+                };
+                string trace = "";
+                System.Func<BuildStep, BuildStep> run = (bs) => { trace += " [" + (bs == null ? "null" : bs.Label + ": " + bs.Do()) + " st=" + (sf.FrameAt(dc) != null ? sf.FrameAt(dc).State.ToString() : "-") + "]"; return bs; };
+                BuildStep s1 = run(step("/obj/item/wirecutters"));         // wires out (state 1)
+                BuildStep s2 = run(step("/obj/item/stack/cable_coil"));     // wires in (state 2)
+                BuildStep s3 = ae != null ? run(step("electronics")) : null;  // electronics (state 3)
+                BuildStep s4 = run(step("/obj/item/screwdriver"));          // finished
+                sf.Tick(0.2f);
+                DoorState nd = sf.Map.DoorAt(dc.x, dc.y);
+                back = nd != null && !nd.Gone && sf.FrameAt(dc) == null;
+                sameAccess = back && nd.Info.access.Length == access0.Length && System.Linq.Enumerable.SequenceEqual(nd.Info.access, access0);
+                sealed0 = back && !nd.Open && sf.Atmos.IsBlocked(sf.Map.Index(dc.x, dc.y));
+                note = r1 + " | " + (s1 != null) + (s2 != null) + (s3 != null) + (s4 != null) + trace + " ae=" + (ae != null ? (ae.Holder == p) + "" : "none");
+                // four metal sheets: an assembly in front of you (out in a hallway, clear of the airlock pair)
+                Int2 hall = sf.Map.Hallway[sf.Map.Hallway.Count / 2];
+                sf.Teleport(p, new Vector2(hall.x + 0.5f, hall.y + 0.5f));
+                for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                ItemEntity metal = sf.SpawnItem(sf.Content.Item("/obj/item/stack/sheet/metal"), p.Position, true);
+                metal.Amount = 10;
+                sf.PickUpActive(p, metal);
+                int frames0 = sf.Frames.Count;
+                sf.PlaceAirlockAssembly(p, metal, "/obj/structure/door_assembly", 4);
+                Frame nf = sf.Frames.Count > frames0 ? sf.Frames[sf.Frames.Count - 1] : null;
+                fromSheets = nf != null && nf.Kind == "airlock" && nf.State == 0 && metal.Amount == 6;
+                // RCD airlock mode on a free floor
+                ItemEntity rcd2 = sf.SpawnItem(sf.Content.Item("/obj/item/construction/rcd/loaded"), p.Position, true);
+                rcd2.Mode = 2;
+                for (int dx = -2; dx <= 2 && !rcdDoor; dx++)
+                    for (int dy = -2; dy <= 2 && !rcdDoor; dy++)
+                    {
+                        Int2 rc = new Int2(Mathf.FloorToInt(p.Position.x) + dx, Mathf.FloorToInt(p.Position.y) + dy);
+                        float sec;
+                        if (sf.RapidLabel(p, rc, rcd2, out sec) == null || (rc.x == Mathf.FloorToInt(p.Position.x) && rc.y == Mathf.FloorToInt(p.Position.y))) continue;
+                        sf.RapidDo(p, rc, rcd2);
+                        rcdDoor = sf.Map.DoorAt(rc.x, rc.y) != null && sf.Matter(rcd2) == StationSim.RcdMaxMatter - 16;
+                    }
+            }
+            Check(apart && back && sameAccess && sealed0 && fromSheets && rcdDoor, "BM airlock: taken apart to an assembly (" + apart + "), rebuilt (" + back + ") with its access (" + sameAccess + "), sealed (" + sealed0
+                  + "); an assembly from 4 metal (" + fromSheets + "); an RCD airlock (" + rcdDoor + ") [" + note + "]");
+        }
+        // BM firelock: bolts unlocked, welded, a wrench -> a frame with its panel open; the wrench bolts it back -> a firelock;
+        // a frame from 3 metal is cut back into 3 metal by a lit welder
+        {
+            DoorState flk = null;
+            foreach (DoorState d in sf.Map.Doors)
+                if (!d.Gone && d.Firelock && sf.OnStation(d.Info.x, d.Info.y) && new List<DoorState>(sf.Map.DoorsOn(d.Info.x, d.Info.y)).Count == 1) { flk = d; break; }
+            bool off = false, on = false, cut = false;
+            sf.Rejuvenate(p);
+            p.Stun = 0f; p.Knockdown = 0f;
+            if (flk != null)
+            {
+                Int2 fc = new Int2(flk.Info.x, flk.Info.y);
+                sf.Teleport(p, new Vector2(fc.x + 0.5f, fc.y + 0.5f));
+                flk.Open = false;
+                sf.WeldDoor(p, flk);
+                sf.ToggleFirelockBolts(p, flk);
+                sf.DismantleFirelock(p, flk);
+                off = sf.Map.DoorAt(fc.x, fc.y) == null && sf.FrameAt(fc) != null && sf.FrameAt(fc).Kind == "firelock";
+                for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                ItemEntity wr = sf.SpawnItem(sf.Content.Item("/obj/item/wrench"), p.Position, true);
+                sf.PickUpActive(p, wr);
+                BuildStep ws = sf.PlanBuild(p, fc, wr, -1, null, null);
+                if (ws != null) ws.Do();
+                DoorState back = sf.Map.DoorAt(fc.x, fc.y);
+                on = back != null && back.Firelock && sf.FrameAt(fc) == null;
+                for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                ItemEntity m3 = sf.SpawnItem(sf.Content.Item("/obj/item/stack/sheet/metal"), p.Position, true);
+                m3.Amount = 3;
+                Int2 hall2 = sf.Map.Hallway[sf.Map.Hallway.Count / 3];
+                sf.Teleport(p, new Vector2(hall2.x + 0.5f, hall2.y + 0.5f));
+                m3.Pos = p.Position;
+                sf.PickUpActive(p, m3);
+                int fr0 = sf.Frames.Count;
+                sf.PlaceFirelockFrame(p, m3, 3);
+                Frame ffr = sf.Frames.Count > fr0 ? sf.Frames[sf.Frames.Count - 1] : null;
+                if (ffr != null)
+                {
+                    for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                    ItemEntity we = sf.SpawnItem(sf.Content.Item("/obj/item/weldingtool"), p.Position, true);
+                    sf.PickUpActive(p, we);
+                    we.On = true;
+                    BuildStep cs = sf.PlanBuild(p, ffr.Cell, we, -1, null, null);
+                    if (cs != null) cs.Do();
+                    cut = sf.FrameAt(ffr.Cell) == null;
+                }
+            }
+            Check(off && on && cut, "BM firelock: taken off into a frame (" + off + "), bolted back (" + on + "); a frame from 3 metal cut apart (" + cut + ")");
+        }
         Check(offTotal > 5 && offPowered == offTotal && stationApc > 20, "areas off the station run on endless power (" + offPowered + "/" + offTotal + "), the station's on their APCs (" + stationApc + ")");
         // a pet runs from whoever hurt it
         bool runs = false;

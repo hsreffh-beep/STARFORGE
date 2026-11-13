@@ -33,6 +33,8 @@ namespace Starforge
         /// <summary>A firelock pried open with a crowbar stays open this long (an alarm does not slam it on the one prying).</summary>
         public float PriedFor;
         public bool Bolted;
+        /// <summary>Taken apart during the shift (it stays in Doors so indices hold, but is off the map).</summary>
+        public bool Gone;
 
         /// <summary>0 = closed, 1 = open; the sprite plays the opening frames in between.</summary>
         public float Anim;
@@ -78,7 +80,7 @@ namespace Starforge
     {
         public readonly StationFile File;
         public readonly int Width, Height;
-        public readonly DoorState[] Doors;
+        public DoorState[] Doors;
         readonly bool[] solid;
         readonly bool[] table;
         readonly int[] doorAt;
@@ -311,6 +313,41 @@ namespace Starforge
 
         readonly Dictionary<int, List<int>> stackedDoors = new Dictionary<int, List<int>>();
 
+        /// <summary>A door built during the shift (an airlock assembly finished): appended, so the old indices hold.</summary>
+        public DoorState AddDoor(StationDoor info, bool open)
+        {
+            int d = Doors.Length;
+            System.Array.Resize(ref Doors, d + 1);
+            DoorState s = new DoorState(info);
+            s.Open = open;
+            s.Anim = open ? 1f : 0f;
+            Doors[d] = s;
+            PutDoor(Index(info.x, info.y), d);
+            return s;
+        }
+
+        /// <summary>A door taken apart: off its tile (DoorAt, DoorsOn and paths no longer see it).</summary>
+        public void RemoveDoor(DoorState s)
+        {
+            int d = System.Array.IndexOf(Doors, s);
+            if (d < 0 || s.Gone) return;
+            s.Gone = true;
+            s.Open = true;
+            foreach (int i in new[] { Index(s.Info.x, s.Info.y), (s.Info.spanX != 0 || s.Info.spanY != 0) && InBounds(s.Info.x + s.Info.spanX, s.Info.y + s.Info.spanY) ? Index(s.Info.x + s.Info.spanX, s.Info.y + s.Info.spanY) : -1 })
+            {
+                if (i < 0) continue;
+                List<int> st;
+                if (stackedDoors.TryGetValue(i, out st))
+                {
+                    st.Remove(d);
+                    if (st.Count == 1) { doorAt[i] = st[0]; stackedDoors.Remove(i); }
+                    else if (st.Count == 0) { doorAt[i] = -1; stackedDoors.Remove(i); }
+                    else doorAt[i] = st[st.Count - 1];
+                }
+                else if (doorAt[i] == d) doorAt[i] = -1;
+            }
+        }
+
         /// <summary>An airlock under shutters or a firelock: every door on the tile is kept (DoorAt picks the one that blocks).</summary>
         void PutDoor(int i, int d)
         {
@@ -370,7 +407,7 @@ namespace Starforge
             DoorState d = DoorAt(x, y);
             if (d == null) return true;
             if (d.Firelock && !d.Bolted && access != null && access.Firelocks) return true;
-            if (d.Bolted || d.ButtonOnly || d.Unpowered) return d.Open;
+            if (d.Bolted || d.Welded || d.ButtonOnly || d.Unpowered) return d.Open;
             return d.Open || d.Public || (access != null && access.Allows(d.Info));
         }
 

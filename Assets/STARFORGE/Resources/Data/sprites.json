@@ -9119,6 +9119,1214 @@
    "frames": 2,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_public_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/public.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_public_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/public.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_public_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/public.dmi"
+  },
+  {
+   "name": "fx_doorasm_abductor_abductor_airlock_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/abductor/abductor_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_abductor_abductor_airlock_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/abductor/abductor_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_abductor_abductor_airlock_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/abductor/abductor_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_asylum_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/asylum.dmi"
+  },
+  {
+   "name": "fx_doorasm_asylum_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/asylum.dmi"
+  },
+  {
+   "name": "fx_doorasm_asylum_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/asylum.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_atmos_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/atmos.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_atmos_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/atmos.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_atmos_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/atmos.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_bananium_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/bananium.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_bananium_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/bananium.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_bananium_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/bananium.dmi"
+  },
+  {
+   "name": "fx_doorasm_bathroom_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/bathroom.dmi"
+  },
+  {
+   "name": "fx_doorasm_bathroom_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/bathroom.dmi"
+  },
+  {
+   "name": "fx_doorasm_bathroom_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/bathroom.dmi"
+  },
+  {
+   "name": "fx_doorasm_clockwork_pinion_airlock_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/clockwork/pinion_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_clockwork_pinion_airlock_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/clockwork/pinion_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_clockwork_pinion_airlock_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/clockwork/pinion_airlock.dmi"
+  },
+  {
+   "name": "fx_doorasm_cap_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cap.dmi"
+  },
+  {
+   "name": "fx_doorasm_cap_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cap.dmi"
+  },
+  {
+   "name": "fx_doorasm_cap_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cap.dmi"
+  },
+  {
+   "name": "fx_doorasm_ce_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/ce.dmi"
+  },
+  {
+   "name": "fx_doorasm_ce_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/ce.dmi"
+  },
+  {
+   "name": "fx_doorasm_ce_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/ce.dmi"
+  },
+  {
+   "name": "fx_doorasm_centcom_centcom_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/centcom/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_centcom_centcom_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/centcom/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_centcom_centcom_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/centcom/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_cmo_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cmo.dmi"
+  },
+  {
+   "name": "fx_doorasm_cmo_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cmo.dmi"
+  },
+  {
+   "name": "fx_doorasm_cmo_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/cmo.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_command_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/command.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_command_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/command.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_command_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/command.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_corporate_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/corporate.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_corporate_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/corporate.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_corporate_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/corporate.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_runed_cult_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/runed/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_runed_cult_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/runed/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_runed_cult_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/runed/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_unruned_cult_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/unruned/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_unruned_cult_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/unruned/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_cult_unruned_cult_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/cult/unruned/cult.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_diamond_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/diamond.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_diamond_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/diamond.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_diamond_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/diamond.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_engineering_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/engineering.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_engineering_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/engineering.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_engineering_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/engineering.dmi"
+  },
+  {
+   "name": "fx_doorasm_external_external_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/external/external.dmi"
+  },
+  {
+   "name": "fx_doorasm_external_external_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/external/external.dmi"
+  },
+  {
+   "name": "fx_doorasm_external_external_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/external/external.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenanceexternal_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenanceexternal.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenanceexternal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenanceexternal.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenanceexternal_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenanceexternal.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_freezer_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/freezer.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_freezer_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/freezer.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_freezer_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/freezer.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_gold_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/gold.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_gold_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/gold.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_gold_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/gold.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_centcom_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_centcom_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_centcom_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/centcom.dmi"
+  },
+  {
+   "name": "fx_doorasm_highsec_highsec_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/highsec/highsec.dmi"
+  },
+  {
+   "name": "fx_doorasm_highsec_highsec_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/highsec/highsec.dmi"
+  },
+  {
+   "name": "fx_doorasm_highsec_highsec_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/highsec/highsec.dmi"
+  },
+  {
+   "name": "fx_doorasm_hop_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hop.dmi"
+  },
+  {
+   "name": "fx_doorasm_hop_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hop.dmi"
+  },
+  {
+   "name": "fx_doorasm_hop_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hop.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_botany_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/botany.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_botany_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/botany.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_botany_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/botany.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenance_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenance_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_maintenance_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_silver_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/silver.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_silver_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/silver.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_silver_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/silver.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_medical_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/medical.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_medical_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/medical.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_medical_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/medical.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_maintenance_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_maintenance_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_hatch_maintenance_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hatch/maintenance.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_mining_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/mining.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_mining_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/mining.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_mining_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/mining.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_plasma_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/plasma.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_plasma_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/plasma.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_plasma_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/plasma.dmi"
+  },
+  {
+   "name": "fx_doorasm_survival_survival_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/survival/survival.dmi"
+  },
+  {
+   "name": "fx_doorasm_survival_survival_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/survival/survival.dmi"
+  },
+  {
+   "name": "fx_doorasm_survival_survival_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/survival/survival.dmi"
+  },
+  {
+   "name": "fx_doorasm_psych_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/psych.dmi"
+  },
+  {
+   "name": "fx_doorasm_psych_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/psych.dmi"
+  },
+  {
+   "name": "fx_doorasm_psych_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/psych.dmi"
+  },
+  {
+   "name": "fx_doorasm_station2_glass_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station2/glass.dmi"
+  },
+  {
+   "name": "fx_doorasm_station2_glass_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station2/glass.dmi"
+  },
+  {
+   "name": "fx_doorasm_station2_glass_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station2/glass.dmi"
+  },
+  {
+   "name": "fx_doorasm_qm_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/qm.dmi"
+  },
+  {
+   "name": "fx_doorasm_qm_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/qm.dmi"
+  },
+  {
+   "name": "fx_doorasm_qm_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/qm.dmi"
+  },
+  {
+   "name": "fx_doorasm_rd_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/rd.dmi"
+  },
+  {
+   "name": "fx_doorasm_rd_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/rd.dmi"
+  },
+  {
+   "name": "fx_doorasm_rd_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/rd.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_research_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/research.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_research_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/research.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_research_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/research.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_sandstone_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/sandstone.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_sandstone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/sandstone.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_sandstone_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/sandstone.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_science_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/science.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_science_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/science.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_science_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/science.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_security_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/security.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_security_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/security.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_security_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/security.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_service_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/service.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_service_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/service.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_service_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/service.dmi"
+  },
+  {
+   "name": "fx_doorasm_shuttle_shuttle_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/shuttle/shuttle.dmi"
+  },
+  {
+   "name": "fx_doorasm_shuttle_shuttle_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/shuttle/shuttle.dmi"
+  },
+  {
+   "name": "fx_doorasm_shuttle_shuttle_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/airlocks/shuttle/shuttle.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_uranium_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/uranium.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_uranium_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/uranium.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_uranium_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/uranium.dmi"
+  },
+  {
+   "name": "fx_doorasm_vault_vault_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/vault/vault.dmi"
+  },
+  {
+   "name": "fx_doorasm_vault_vault_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/vault/vault.dmi"
+  },
+  {
+   "name": "fx_doorasm_vault_vault_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/vault/vault.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_virology_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/virology.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_virology_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/virology.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_virology_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/virology.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_wood_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/wood.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_wood_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/wood.dmi"
+  },
+  {
+   "name": "fx_doorasm_station_wood_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/station/wood.dmi"
+  },
+  {
+   "name": "fx_doorasm_hos_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hos.dmi"
+  },
+  {
+   "name": "fx_doorasm_hos_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hos.dmi"
+  },
+  {
+   "name": "fx_doorasm_hos_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/airlock/airlocks/hos.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_glass_multi_tile_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/glass/multi_tile.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_glass_multi_tile_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/glass/multi_tile.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_glass_multi_tile_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/glass/multi_tile.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_metal_multi_tile_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/metal/multi_tile.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_metal_multi_tile_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/metal/multi_tile.dmi"
+  },
+  {
+   "name": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_metal_multi_tile_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/aesthetics/large_doors/metal/multi_tile.dmi"
+  },
+  {
+   "name": "fx_firelock_frame_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
+  },
+  {
+   "name": "fx_firelock_frame_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
+  },
+  {
+   "name": "fx_firelock_frame_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
+  },
+  {
+   "name": "fx_firelock_frame_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
   }
  ]
 }

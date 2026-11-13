@@ -101,8 +101,8 @@ namespace Starforge
         Frame NewFrame(string kind, int state, Int2 cell, int dir)
         {
             Frame f = new Frame { X = cell.x, Y = cell.y, Kind = kind, State = state, Dir = dir };
-            StationObject o = new StationObject { type = kind == "girder" ? "/obj/structure/girder" : "/obj/structure/frame/" + kind, kind = kind == "girder" ? "girder" : "frame",
-                name = kind == "girder" ? "балка" : kind == "machine" ? "каркас машины" : "каркас консоли", s = -1, layer = 2.9f, dense = true, dir = dir, x = cell.x, y = cell.y };
+            StationObject o = new StationObject { type = kind == "girder" ? "/obj/structure/girder" : kind == "airlock" ? "/obj/structure/door_assembly" : kind == "firelock" ? "/obj/structure/firelock_frame" : "/obj/structure/frame/" + kind, kind = kind == "girder" ? "girder" : "frame",
+                name = kind == "girder" ? "балка" : kind == "machine" ? "каркас машины" : kind == "airlock" ? "каркас шлюза" : kind == "firelock" ? "каркас пожарной двери" : "каркас консоли", s = -1, layer = 2.9f, dense = true, dir = dir, x = cell.x, y = cell.y };
             f.Obj = Map.AddObject(o);
             if (objIntegrity != null && objIntegrity.Length <= f.Obj) Array.Resize(ref objIntegrity, Map.File.objects.Length);
             Frames.Add(f);
@@ -186,7 +186,7 @@ namespace Starforge
             if (h == null || !Map.InBounds(cell.x, cell.y)) return null;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.9f) return null;
             Frame f = FrameAt(cell);
-            if (f != null) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : PlanComputerFrame(c, f, h);
+            if (f != null) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : f.Kind == "airlock" ? PlanAirlockFrame(c, f, h) : f.Kind == "firelock" ? PlanFirelockFrame(c, f, h) : PlanComputerFrame(c, f, h);
             int i = Map.Index(cell.x, cell.y);
             // the thing clicked first (a sign or a poster on a wall, an alarm on it): its own BM tool step before the wall's
             int target = obj >= 0 ? obj : mach != null && door == null ? mach.ObjIndex : -1;

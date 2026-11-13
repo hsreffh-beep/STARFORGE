@@ -366,8 +366,13 @@ namespace Starforge
             if ((at - p.Position).magnitude > 1.8f) return false;
             ItemEntity h = p.HeldItem;
             string tool = h != null ? h.Def.tool : null;
+            if (tool == "screwdriver" && d.Firelock) { UI.Toast(Sim.ToggleFirelockBolts(p, d)); return true; }   // BM firedoor: boltslocked
+            if (tool == "wrench" && d.Firelock && d.Welded) { StartAction("Откручиваете болты пожарной двери", 5f, () => UI.Toast(Sim.DismantleFirelock(p, d))); return true; }
             if (tool == "screwdriver") { StartAction(d.PanelOpen ? "Закручиваете панель" : "Откручиваете панель", 1.5f, () => UI.Toast(Sim.TogglePanel(p, d))); return true; }
             if (tool == "crowbar" && d.Firelock) { StartAction(d.Open ? "Закрываете пожарную дверь" : "Открываете пожарную дверь ломом", d.Open ? 0.5f : Sim.FirelockHoldingPressure(d) ? 1.5f : 0.8f, () => UI.Toast(Sim.PryFirelock(p, d))); return true; }
+            if (tool == "welder" && h.On) { StartAction(d.Welded ? "Срезаете шов" : "Завариваете шлюз", 4f, () => UI.Toast(Sim.WeldDoor(p, d))); return true; }   // BM: 4 s
+            // BM try_to_crowbar: panel open, welded, unpowered, not bolted, closed — the electronics come out, the airlock is an assembly
+            if (tool == "crowbar" && StationSim.AirlockLocked(d) == null) { StartAction("Вынимаете электронику шлюза", 4f, () => UI.Toast(Sim.DismantleAirlock(p, d))); return true; }
             if (tool == "crowbar") { StartAction("Раздвигаете створки ломом", 2f, () => UI.Toast(Sim.PryDoor(p, d))); return true; }
             if (d.PanelOpen && (h == null || tool == "wirecutter" || tool == "multitool")) { UI.OpenWires(d); return true; }
             if (d.Open) return false;

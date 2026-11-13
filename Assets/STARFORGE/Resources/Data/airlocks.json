@@ -1,0 +1,1080 @@
+{
+"assemblies": [
+{
+"type": "/obj/structure/door_assembly",
+"airlock": "/obj/machinery/door/airlock",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_public",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_abductor",
+"airlock": "/obj/machinery/door/airlock/abductor",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/mineral/abductor",
+"amount": 4,
+"sprite": "fx_doorasm_abductor_abductor_airlock",
+"name": "alien airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_asylum",
+"airlock": "/obj/machinery/door/airlock",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_asylum",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_atmo",
+"airlock": "/obj/machinery/door/airlock/atmos",
+"glassAirlock": "/obj/machinery/door/airlock/atmos/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_atmos",
+"name": "atmospherics airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_bananium",
+"airlock": "/obj/machinery/door/airlock/bananium",
+"glassAirlock": "/obj/machinery/door/airlock/bananium/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_bananium",
+"name": "bananium airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_bathroom",
+"airlock": "/obj/machinery/door/airlock",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_bathroom",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_bronze",
+"airlock": "/obj/machinery/door/airlock/bronze",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/tile/bronze",
+"amount": 4,
+"sprite": "fx_doorasm_clockwork_pinion_airlock",
+"name": "bronze airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_bronze/seethru",
+"airlock": "/obj/machinery/door/airlock/bronze/seethru",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/tile/bronze",
+"amount": 4,
+"sprite": "fx_doorasm_clockwork_pinion_airlock",
+"name": "bronze airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_captain",
+"airlock": "/obj/machinery/door/airlock/captain",
+"glassAirlock": "/obj/machinery/door/airlock/command/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_cap",
+"name": "captain airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_ce",
+"airlock": "/obj/machinery/door/airlock/ce",
+"glassAirlock": "/obj/machinery/door/airlock/ce/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_ce",
+"name": "chief engineer airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_centcom",
+"airlock": "/obj/machinery/door/airlock/centcom",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_centcom_centcom",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_cmo",
+"airlock": "/obj/machinery/door/airlock/cmo",
+"glassAirlock": "/obj/machinery/door/airlock/cmo/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_cmo",
+"name": "chief medical officer airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_com",
+"airlock": "/obj/machinery/door/airlock/command",
+"glassAirlock": "/obj/machinery/door/airlock/command/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_command",
+"name": "command airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_corporate",
+"airlock": "/obj/machinery/door/airlock/corporate",
+"glassAirlock": "/obj/machinery/door/airlock/corporate/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_corporate",
+"name": "corporate airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_cult",
+"airlock": "/obj/machinery/door/airlock/cult",
+"glassAirlock": "/obj/machinery/door/airlock/cult/glass",
+"material": "/obj/item/stack/sheet/runed_metal",
+"amount": 4,
+"sprite": "fx_doorasm_cult_runed_cult",
+"name": "cult airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_cult/unruned",
+"airlock": "/obj/machinery/door/airlock/cult/unruned",
+"glassAirlock": "/obj/machinery/door/airlock/cult/unruned/glass",
+"material": "/obj/item/stack/sheet/runed_metal",
+"amount": 4,
+"sprite": "fx_doorasm_cult_unruned_cult",
+"name": "cult airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_diamond",
+"airlock": "/obj/machinery/door/airlock/diamond",
+"glassAirlock": "/obj/machinery/door/airlock/diamond/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_diamond",
+"name": "diamond airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_eng",
+"airlock": "/obj/machinery/door/airlock/engineering",
+"glassAirlock": "/obj/machinery/door/airlock/engineering/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_engineering",
+"name": "engineering airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_ext",
+"airlock": "/obj/machinery/door/airlock/external",
+"glassAirlock": "/obj/machinery/door/airlock/external/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_external_external",
+"name": "external airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_extmai",
+"airlock": "/obj/machinery/door/airlock/maintenance/external",
+"glassAirlock": "/obj/machinery/door/airlock/maintenance/external/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_maintenanceexternal",
+"name": "external maintenance airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_fre",
+"airlock": "/obj/machinery/door/airlock/freezer",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_freezer",
+"name": "freezer airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_gold",
+"airlock": "/obj/machinery/door/airlock/gold",
+"glassAirlock": "/obj/machinery/door/airlock/gold/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_gold",
+"name": "gold airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_grunge",
+"airlock": "/obj/machinery/door/airlock/grunge",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_centcom_centcom",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_hatch",
+"airlock": "/obj/machinery/door/airlock/hatch",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_hatch_centcom",
+"name": "airtight hatch assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_highsecurity",
+"airlock": "/obj/machinery/door/airlock/highsecurity",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/plasteel",
+"amount": 4,
+"sprite": "fx_doorasm_highsec_highsec",
+"name": "high security airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_hop",
+"airlock": "/obj/machinery/door/airlock/hop",
+"glassAirlock": "/obj/machinery/door/airlock/command/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_hop",
+"name": "head of personnel airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_hydro",
+"airlock": "/obj/machinery/door/airlock",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_botany",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_mai",
+"airlock": "/obj/machinery/door/airlock/maintenance",
+"glassAirlock": "/obj/machinery/door/airlock/maintenance/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_maintenance",
+"name": "maintenance airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_material",
+"airlock": "/obj/machinery/door/airlock/material",
+"glassAirlock": "/obj/machinery/door/airlock/material/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_silver",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_med",
+"airlock": "/obj/machinery/door/airlock/medical",
+"glassAirlock": "/obj/machinery/door/airlock/medical/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_medical",
+"name": "medical airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_mhatch",
+"airlock": "/obj/machinery/door/airlock/maintenance_hatch",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_hatch_maintenance",
+"name": "maintenance hatch assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_min",
+"airlock": "/obj/machinery/door/airlock/mining",
+"glassAirlock": "/obj/machinery/door/airlock/mining/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_mining",
+"name": "mining airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_plasma",
+"airlock": "/obj/machinery/door/airlock/plasma",
+"glassAirlock": "/obj/machinery/door/airlock/plasma/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_plasma",
+"name": "plasma airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_pod",
+"airlock": "/obj/machinery/door/airlock/survival_pod",
+"glassAirlock": "/obj/machinery/door/airlock/survival_pod/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_survival_survival",
+"name": "pod airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_psych",
+"airlock": "/obj/machinery/door/airlock/psych",
+"glassAirlock": "/obj/machinery/door/airlock/medical/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_psych",
+"name": "psychologist airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_public",
+"airlock": "/obj/machinery/door/airlock/public",
+"glassAirlock": "/obj/machinery/door/airlock/public/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station2_glass",
+"name": "public airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_qm",
+"airlock": "/obj/machinery/door/airlock/qm",
+"glassAirlock": "/obj/machinery/door/airlock/qm/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_qm",
+"name": "quartermaster airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_rd",
+"airlock": "/obj/machinery/door/airlock/rd",
+"glassAirlock": "/obj/machinery/door/airlock/rd/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_rd",
+"name": "research director airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_research",
+"airlock": "/obj/machinery/door/airlock/research",
+"glassAirlock": "/obj/machinery/door/airlock/research/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_research",
+"name": "research airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_sandstone",
+"airlock": "/obj/machinery/door/airlock/sandstone",
+"glassAirlock": "/obj/machinery/door/airlock/sandstone/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_sandstone",
+"name": "sandstone airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_science",
+"airlock": "/obj/machinery/door/airlock/science",
+"glassAirlock": "/obj/machinery/door/airlock/science/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_science",
+"name": "science airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_sec",
+"airlock": "/obj/machinery/door/airlock/security",
+"glassAirlock": "/obj/machinery/door/airlock/security/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_security",
+"name": "security airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_service",
+"airlock": "/obj/machinery/door/airlock/service",
+"glassAirlock": "/obj/machinery/door/airlock/service/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_service",
+"name": "service airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_shuttle",
+"airlock": "/obj/machinery/door/airlock/shuttle",
+"glassAirlock": "/obj/machinery/door/airlock/shuttle/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_shuttle_shuttle",
+"name": "shuttle airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_silver",
+"airlock": "/obj/machinery/door/airlock/silver",
+"glassAirlock": "/obj/machinery/door/airlock/silver/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_silver",
+"name": "silver airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_titanium",
+"airlock": "/obj/machinery/door/airlock/titanium",
+"glassAirlock": "/obj/machinery/door/airlock/titanium/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_shuttle_shuttle",
+"name": "titanium airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_uranium",
+"airlock": "/obj/machinery/door/airlock/uranium",
+"glassAirlock": "/obj/machinery/door/airlock/uranium/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_uranium",
+"name": "uranium airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_vault",
+"airlock": "/obj/machinery/door/airlock/vault",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/plasteel",
+"amount": 6,
+"sprite": "fx_doorasm_vault_vault",
+"name": "vault door assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_viro",
+"airlock": "/obj/machinery/door/airlock/virology",
+"glassAirlock": "/obj/machinery/door/airlock/virology/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_virology",
+"name": "virology airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/door_assembly_wood",
+"airlock": "/obj/machinery/door/airlock/wood",
+"glassAirlock": "/obj/machinery/door/airlock/wood/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_wood",
+"name": "wooden airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/hos",
+"airlock": "/obj/machinery/door/airlock/hos",
+"glassAirlock": "/obj/machinery/door/airlock/hos/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_hos",
+"name": "head of security airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/multi_tile",
+"airlock": "/obj/machinery/door/airlock",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_station_public",
+"name": "airlock assembly"
+},
+{
+"type": "/obj/structure/door_assembly/multi_tile/glass",
+"airlock": "/obj/machinery/door/airlock/multi_tile/glass",
+"glassAirlock": "/obj/machinery/door/airlock/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_glass_multi_tile",
+"name": "Large Glass Airlock Assembly"
+},
+{
+"type": "/obj/structure/door_assembly/multi_tile/metal",
+"airlock": "/obj/machinery/door/airlock/multi_tile/metal",
+"glassAirlock": "/obj/machinery/door/airlock/multi_tile/glass",
+"material": "/obj/item/stack/sheet/metal",
+"amount": 4,
+"sprite": "fx_doorasm_modular_bluemoon_icons_obj_aesthetics_large_doors_metal_multi_tile",
+"name": "Large Airlock Assembly"
+}
+],
+"airlocks": [
+{
+"type": "/obj/machinery/door/airlock",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/abandoned",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/abductor",
+"assembly": "/obj/structure/door_assembly/door_assembly_abductor"
+},
+{
+"type": "/obj/machinery/door/airlock/alarmlock",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/asylum",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/atmos",
+"assembly": "/obj/structure/door_assembly/door_assembly_atmo"
+},
+{
+"type": "/obj/machinery/door/airlock/atmos/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_atmo"
+},
+{
+"type": "/obj/machinery/door/airlock/atmos/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_atmo"
+},
+{
+"type": "/obj/machinery/door/airlock/atmos/glass/critical",
+"assembly": "/obj/structure/door_assembly/door_assembly_atmo"
+},
+{
+"type": "/obj/machinery/door/airlock/bananium",
+"assembly": "/obj/structure/door_assembly/door_assembly_bananium"
+},
+{
+"type": "/obj/machinery/door/airlock/bananium/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_bananium"
+},
+{
+"type": "/obj/machinery/door/airlock/bathroom",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/bronze",
+"assembly": "/obj/structure/door_assembly/door_assembly_bronze"
+},
+{
+"type": "/obj/machinery/door/airlock/bronze/seethru",
+"assembly": "/obj/structure/door_assembly/door_assembly_bronze/seethru"
+},
+{
+"type": "/obj/machinery/door/airlock/captain",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/ce",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/ce/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/centcom",
+"assembly": "/obj/structure/door_assembly/door_assembly_centcom"
+},
+{
+"type": "/obj/machinery/door/airlock/clockwork",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/clockwork/brass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/cmo",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/cmo/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/command",
+"assembly": "/obj/structure/door_assembly/door_assembly_com"
+},
+{
+"type": "/obj/machinery/door/airlock/command/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_com"
+},
+{
+"type": "/obj/machinery/door/airlock/corporate",
+"assembly": "/obj/structure/door_assembly/door_assembly_corporate"
+},
+{
+"type": "/obj/machinery/door/airlock/corporate/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_corporate"
+},
+{
+"type": "/obj/machinery/door/airlock/cult",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/friendly",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/glass/friendly",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/unruned",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult/unruned"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/unruned/friendly",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult/unruned"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/unruned/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult/unruned"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/unruned/glass/friendly",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult/unruned"
+},
+{
+"type": "/obj/machinery/door/airlock/cult/weak",
+"assembly": "/obj/structure/door_assembly/door_assembly_cult"
+},
+{
+"type": "/obj/machinery/door/airlock/diamond",
+"assembly": "/obj/structure/door_assembly/door_assembly_diamond"
+},
+{
+"type": "/obj/machinery/door/airlock/diamond/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_diamond"
+},
+{
+"type": "/obj/machinery/door/airlock/engineering",
+"assembly": "/obj/structure/door_assembly/door_assembly_eng"
+},
+{
+"type": "/obj/machinery/door/airlock/engineering/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_eng"
+},
+{
+"type": "/obj/machinery/door/airlock/engineering/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_eng"
+},
+{
+"type": "/obj/machinery/door/airlock/engineering/glass/critical",
+"assembly": "/obj/structure/door_assembly/door_assembly_eng"
+},
+{
+"type": "/obj/machinery/door/airlock/external",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/external/abandoned_brown",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/external/abandoned_gray",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/external/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/external/glass/ruin",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/external/lf_haron",
+"assembly": "/obj/structure/door_assembly/door_assembly_ext"
+},
+{
+"type": "/obj/machinery/door/airlock/freezer",
+"assembly": "/obj/structure/door_assembly/door_assembly_fre"
+},
+{
+"type": "/obj/machinery/door/airlock/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/glass/incinerator",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/glass/incinerator/syndicatelava_exterior",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/glass/incinerator/syndicatelava_interior",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/gold",
+"assembly": "/obj/structure/door_assembly/door_assembly_gold"
+},
+{
+"type": "/obj/machinery/door/airlock/gold/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_gold"
+},
+{
+"type": "/obj/machinery/door/airlock/grunge",
+"assembly": "/obj/structure/door_assembly/door_assembly_grunge"
+},
+{
+"type": "/obj/machinery/door/airlock/grunge/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_grunge"
+},
+{
+"type": "/obj/machinery/door/airlock/hatch",
+"assembly": "/obj/structure/door_assembly/door_assembly_hatch"
+},
+{
+"type": "/obj/machinery/door/airlock/hatch/syndicate",
+"assembly": "/obj/structure/door_assembly/door_assembly_hatch"
+},
+{
+"type": "/obj/machinery/door/airlock/highsecurity",
+"assembly": "/obj/structure/door_assembly/door_assembly_highsecurity"
+},
+{
+"type": "/obj/machinery/door/airlock/hop",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/hos",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/hos/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/hydroponics",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance",
+"assembly": "/obj/structure/door_assembly/door_assembly_mai"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_mai"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance/external",
+"assembly": "/obj/structure/door_assembly/door_assembly_extmai"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance/external/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_extmai"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_mai"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance_hatch",
+"assembly": "/obj/structure/door_assembly/door_assembly_mhatch"
+},
+{
+"type": "/obj/machinery/door/airlock/maintenance_hatch/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_mhatch"
+},
+{
+"type": "/obj/machinery/door/airlock/material",
+"assembly": "/obj/structure/door_assembly/door_assembly_material"
+},
+{
+"type": "/obj/machinery/door/airlock/material/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_material"
+},
+{
+"type": "/obj/machinery/door/airlock/medical",
+"assembly": "/obj/structure/door_assembly/door_assembly_med"
+},
+{
+"type": "/obj/machinery/door/airlock/medical/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_med"
+},
+{
+"type": "/obj/machinery/door/airlock/mining",
+"assembly": "/obj/structure/door_assembly/door_assembly_min"
+},
+{
+"type": "/obj/machinery/door/airlock/mining/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_min"
+},
+{
+"type": "/obj/machinery/door/airlock/multi_tile/glass",
+"assembly": "/obj/structure/door_assembly/multi_tile/glass"
+},
+{
+"type": "/obj/machinery/door/airlock/multi_tile/metal",
+"assembly": "/obj/structure/door_assembly/multi_tile/metal"
+},
+{
+"type": "/obj/machinery/door/airlock/plasma",
+"assembly": "/obj/structure/door_assembly/door_assembly_plasma"
+},
+{
+"type": "/obj/machinery/door/airlock/plasma/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_plasma"
+},
+{
+"type": "/obj/machinery/door/airlock/psych",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/public",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass/incinerator",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass/incinerator/atmos_exterior",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass/incinerator/atmos_interior",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass/incinerator/tarkon_exterior",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/public/glass/incinerator/tarkon_interior",
+"assembly": "/obj/structure/door_assembly/door_assembly_public"
+},
+{
+"type": "/obj/machinery/door/airlock/qm",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/qm/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/rd",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/rd/glass",
+"assembly": "/obj/structure/door_assembly"
+},
+{
+"type": "/obj/machinery/door/airlock/research",
+"assembly": "/obj/structure/door_assembly/door_assembly_research"
+},
+{
+"type": "/obj/machinery/door/airlock/research/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_research"
+},
+{
+"type": "/obj/machinery/door/airlock/research/glass/incinerator",
+"assembly": "/obj/structure/door_assembly/door_assembly_research"
+},
+{
+"type": "/obj/machinery/door/airlock/research/glass/incinerator/toxmix_exterior",
+"assembly": "/obj/structure/door_assembly/door_assembly_research"
+},
+{
+"type": "/obj/machinery/door/airlock/research/glass/incinerator/toxmix_interior",
+"assembly": "/obj/structure/door_assembly/door_assembly_research"
+},
+{
+"type": "/obj/machinery/door/airlock/sandstone",
+"assembly": "/obj/structure/door_assembly/door_assembly_sandstone"
+},
+{
+"type": "/obj/machinery/door/airlock/sandstone/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_sandstone"
+},
+{
+"type": "/obj/machinery/door/airlock/science",
+"assembly": "/obj/structure/door_assembly/door_assembly_science"
+},
+{
+"type": "/obj/machinery/door/airlock/science/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_science"
+},
+{
+"type": "/obj/machinery/door/airlock/security",
+"assembly": "/obj/structure/door_assembly/door_assembly_sec"
+},
+{
+"type": "/obj/machinery/door/airlock/security/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_sec"
+},
+{
+"type": "/obj/machinery/door/airlock/security/glass/abandoned",
+"assembly": "/obj/structure/door_assembly/door_assembly_sec"
+},
+{
+"type": "/obj/machinery/door/airlock/service",
+"assembly": "/obj/structure/door_assembly/door_assembly_service"
+},
+{
+"type": "/obj/machinery/door/airlock/service/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_service"
+},
+{
+"type": "/obj/machinery/door/airlock/shuttle",
+"assembly": "/obj/structure/door_assembly/door_assembly_shuttle"
+},
+{
+"type": "/obj/machinery/door/airlock/shuttle/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_shuttle"
+},
+{
+"type": "/obj/machinery/door/airlock/silver",
+"assembly": "/obj/structure/door_assembly/door_assembly_silver"
+},
+{
+"type": "/obj/machinery/door/airlock/silver/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_silver"
+},
+{
+"type": "/obj/machinery/door/airlock/survival_pod",
+"assembly": "/obj/structure/door_assembly/door_assembly_pod"
+},
+{
+"type": "/obj/machinery/door/airlock/survival_pod/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_pod"
+},
+{
+"type": "/obj/machinery/door/airlock/titanium",
+"assembly": "/obj/structure/door_assembly/door_assembly_titanium"
+},
+{
+"type": "/obj/machinery/door/airlock/titanium/doomed",
+"assembly": "/obj/structure/door_assembly/door_assembly_titanium"
+},
+{
+"type": "/obj/machinery/door/airlock/titanium/doomed/locked",
+"assembly": "/obj/structure/door_assembly/door_assembly_titanium"
+},
+{
+"type": "/obj/machinery/door/airlock/titanium/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_titanium"
+},
+{
+"type": "/obj/machinery/door/airlock/uranium",
+"assembly": "/obj/structure/door_assembly/door_assembly_uranium"
+},
+{
+"type": "/obj/machinery/door/airlock/uranium/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_uranium"
+},
+{
+"type": "/obj/machinery/door/airlock/vault",
+"assembly": "/obj/structure/door_assembly/door_assembly_vault"
+},
+{
+"type": "/obj/machinery/door/airlock/vault/derelict",
+"assembly": "/obj/structure/door_assembly/door_assembly_vault"
+},
+{
+"type": "/obj/machinery/door/airlock/virology",
+"assembly": "/obj/structure/door_assembly/door_assembly_viro"
+},
+{
+"type": "/obj/machinery/door/airlock/virology/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_viro"
+},
+{
+"type": "/obj/machinery/door/airlock/wood",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm01",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm02",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm03",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm04",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm05",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm06",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm07",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm08",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm09",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm10",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm11",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm12",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm13",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm14",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm15",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm16",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm17",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm18",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm19",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/dorm20",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/patient1",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/dorms/patient2",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+},
+{
+"type": "/obj/machinery/door/airlock/wood/glass",
+"assembly": "/obj/structure/door_assembly/door_assembly_wood"
+}
+]
+}

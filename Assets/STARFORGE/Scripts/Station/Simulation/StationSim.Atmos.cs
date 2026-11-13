@@ -71,6 +71,13 @@ namespace Starforge
 
         void SyncDoorsToAtmos()
         {
+            if (doorWasOpen.Length < Map.Doors.Length)
+            {
+                // doors built during the shift: counted as open so a closed new door seals its tile now
+                int old = doorWasOpen.Length;
+                System.Array.Resize(ref doorWasOpen, Map.Doors.Length);
+                for (int d = old; d < doorWasOpen.Length; d++) doorWasOpen[d] = true;
+            }
             for (int d = 0; d < Map.Doors.Length; d++)
             {
                 DoorState s = Map.Doors[d];

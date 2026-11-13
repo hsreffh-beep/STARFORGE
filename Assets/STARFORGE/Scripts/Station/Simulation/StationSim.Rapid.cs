@@ -21,7 +21,7 @@ namespace Starforge
         public const int RcdMaxMatter = 160;
         /// <summary>Walls put up during the shift (RCD, girders): plain walls, never reinforced.</summary>
         readonly HashSet<int> builtWalls = new HashSet<int>();
-        public static readonly string[] RcdModes = { "Пол и стены", "Разбор" };
+        public static readonly string[] RcdModes = { "Пол и стены", "Разбор", "Шлюз" };
         public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб" };
         public static readonly string[] RpdColors = { "", "supply", "scrubbers" };
         public static readonly string[] RpdColorNames = { "серая (общая)", "синяя (подача)", "красная (отходы)" };
@@ -107,6 +107,14 @@ namespace Starforge
             cost = 0;
             int i = Map.Index(cell.x, cell.y);
             int turf = Map.File.turfKind[i];
+            DoorState door = Map.DoorAt(cell.x, cell.y);
+            if (h.Mode == 2)
+            {
+                // RCD_AIRLOCK on a floor: 50 ds, 16 matter (BM floor rcd_vals)
+                if (turf != StationFile.TurfFloor || door != null || Map.IsSolid(cell.x, cell.y) || FrameAt(cell) != null) return null;
+                cost = 16; seconds = 5f; return "Ставите шлюз RCD";
+            }
+            if (h.Mode == 1 && door != null && door.Info.kind == "airlock" && !door.Info.windoor) { cost = 32; seconds = 5f; return "Разбираете шлюз RCD"; }   // airlock rcd_vals
             if (h.Mode == 0)
             {
                 if (turf == StationFile.TurfSpace) { cost = HasLattice(i) ? 1 : 3; return "Покрытие из RCD"; }
@@ -136,6 +144,26 @@ namespace Starforge
                 if (Crew.Exists(o => o.Cell == cell && !o.Dead) && h.Mode == 0 && Map.File.turfKind[i] == StationFile.TurfFloor) return "На клетке кто-то стоит.";
                 h.Matter -= cost;
                 int turf = Map.File.turfKind[i];
+                DoorState door = Map.DoorAt(cell.x, cell.y);
+                if (h.Mode == 2)
+                {
+                    StationDoor look = DoorTemplate("/obj/machinery/door/airlock");
+                    if (look == null) { h.Matter += cost; return "Нет образца шлюза."; }
+                    Map.AddDoor(CopyDoor(look, cell.x, cell.y), false).Info.access = new int[0];
+                    Atmos.SetBlocked(i, true);
+                    Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
+                    if (ObjectsChanged != null) ObjectsChanged(cell);
+                    return "RCD: шлюз поставлен (материи " + h.Matter + "/" + RcdMaxMatter + ").";
+                }
+                if (h.Mode == 1 && door != null)
+                {
+                    Map.RemoveDoor(door);
+                    Atmos.SetBlocked(i, false);
+                    Atmos.ActivateAround(i);
+                    Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
+                    if (ObjectsChanged != null) ObjectsChanged(cell);
+                    return "RCD: шлюз разобран (материи " + h.Matter + "/" + RcdMaxMatter + ").";
+                }
                 Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
                 Effect("spark", new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Color(0.5f, 0.9f, 1f), 0.4f);
                 if (h.Mode == 0)

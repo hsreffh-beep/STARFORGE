@@ -22,9 +22,11 @@ import import_deconstruct as idc
 
 HANDLED_PREFIX = ("/obj/structure/window", "/obj/structure/grille", "/obj/structure/table", "/obj/structure/girder", "/obj/structure/lattice",
                   "/obj/structure/cable", "/obj/structure/frame", "/obj/machinery/computer", "/obj/effect", "/obj/item")
+DONE = [   # done since v0.66 (StationSim.Airlocks.cs, StationSim.Firelocks.cs, Data/airlocks.json)
+    ("Шлюзы (airlock: сварка, обесточить, панель → лом вынимает электронику → каркас door_assembly и обратно; каркас из листов; RCD-шлюз)", ("/obj/machinery/door/airlock",)),
+    ("Пожарные шлюзы (firelock: сварка, болты отвёрткой, ключ → firelock_frame; каркас из 3 листов)", ("/obj/machinery/door/firedoor",)),
+]
 SYSTEMS = [
-    ("Шлюзы и двери (BM airlock: панель отвёрткой → провода кусачками → плата ломом → каркас airlock_assembly)", ("/obj/machinery/door/airlock",)),
-    ("Пожарные шлюзы (firelock: сварка, ключ, лом → firelock_frame)", ("/obj/machinery/door/firedoor",)),
     ("Стеклянные двери-окна (windoor: отвёртка, лом → windoor_assembly)", ("/obj/machinery/door/window",)),
     ("Прочие двери и ставни (poddoor, shutters, blast doors)", ("/obj/machinery/door/poddoor", "/obj/machinery/door/password", "/obj/machinery/door/airlock/external")),
     ("APC (лом снимает крышку, вынимается батарея и плата, сварка снимает корпус → рамка APC)", ("/obj/machinery/power/apc",)),
@@ -78,6 +80,8 @@ def main():
     missing = []
     sys_counts = defaultdict(Counter)
     for t, n in on_map.items():
+        if any(t.startswith(pre) for _, pre in DONE):
+            continue
         sysname = next((name for name, pre in SYSTEMS if t.startswith(pre)), None)
         if sysname:
             sys_counts[sysname][t] += n
@@ -120,16 +124,19 @@ def main():
     for name, _ in SYSTEMS:
         c = sys_counts.get(name, Counter())
         L.append("- **%s** — %d типов, %d штук на карте" % (name, len(c), sum(c.values())))
+    L += ["", "Сделано (v0.66):", ""]
+    for name, _ in DONE:
+        L.append("- ~~%s~~" % name)
     L += ["", "## 3. Рецепты из листов BM, которые у нас не построить (%d)" % len(unbuildable), "",
           "Нет шаблона результата: такой вещи нет на карте, а без неё нечем её нарисовать и запустить.", ""]
     for stack, name, res in unbuildable:
         L.append("- %s — %s (`%s`)" % (stack, name, res))
     L += ["", "## 4. Режимы инструментов BM, которых нет", "",
-          "- RCD: шлюз (RCD_AIRLOCK: 50 дс, 16/20 материи, выбор типа шлюза и доступа), окно с решёткой (RCD_WINDOWGRILLE), "
-          "каркас машины (RCD_MACHINE), каркас компьютера (RCD_COMPUTER), разбор шлюзов/окон/решёток, укреплённые стены (canRturf)",
+          "- RCD: выбор типа шлюза и доступа (сам шлюз и его разбор сделаны в v0.66), окно с решёткой (RCD_WINDOWGRILLE), "
+          "каркас машины (RCD_MACHINE), каркас компьютера (RCD_COMPUTER), разбор окон/решёток, укреплённые стены (canRturf)",
           "- RPD: атмос-устройства (коннектор, насосы, клапаны, фильтр, смеситель, инжектор, вентиляция, скруббер, переходник слоёв), "
           "мусоропровод (трубы, бункер, выход, развилки), транзитные трубы, режим покраски труб",
-          "- Шлюзы и двери, построенные во время смены (каркас airlock_assembly → проводка → плата → готовая дверь)", "",
+          "",
           "## 5. Закрепить/открепить ключом (без разборки, %d типов)" % len(unanchor), ""]
     for t in unanchor:
         L.append("- `%s`" % t)

@@ -20,8 +20,10 @@ namespace Starforge
             root.SetParent(parent, false);
         }
 
-        static string FrameSprite(Frame f)
+        string FrameSprite(Frame f)
         {
+            if (f.Kind == "airlock") return sim.AssemblySprite(f);   // BM door_assembly: construction + panel_c1..3
+            if (f.Kind == "firelock") return "fx_firelock_frame_" + Mathf.Clamp(f.State, 1, 4);   // BM firelock_frame frame1..4
             if (f.Kind == "girder") return f.State == 1 ? "fx_girder_displaced" : f.State >= 2 ? "fx_girder_reinforced" : "fx_girder";
             if (f.Kind == "machine") return "fx_mframe_" + Mathf.Clamp(f.State - 1, 0, 2);
             int icon = f.State == 0 ? 0 : f.State == 1 ? (f.Board != null ? 1 : 0) : f.State;
