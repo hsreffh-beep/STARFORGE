@@ -60,6 +60,7 @@ STEPS = [
     ("station", None, ["content", "mining", "xenoarch"]),
     ("anims", "import_anims.py", ["station"]),
     ("anchored", "import_anchored.py", ["station"]),
+    ("deconstruct", "import_deconstruct.py", ["station"]),
 ]
 
 

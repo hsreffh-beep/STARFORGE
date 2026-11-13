@@ -928,6 +928,40 @@ public static class StarforgeStationTools
             flashed = sf.ChemEffects > fx1;
         }
         Check(boom && stable && flashed, "BM pyrotechnics: potassium + water explodes (" + boom + "); stabilized flash powder waits (" + stable + ") and flashes when heated (" + flashed + ")");
+        // BM deconstruction of everything with a tool proc: one of each type taken apart with its tool, its drops on the floor
+        {
+            Dictionary<string, string> toolItem = new Dictionary<string, string> { { "wrench", "/obj/item/wrench" }, { "screwdriver", "/obj/item/screwdriver" },
+                { "crowbar", "/obj/item/crowbar" }, { "welder", "/obj/item/weldingtool" }, { "wirecutter", "/obj/item/wirecutters" } };
+            Dictionary<string, int> firstOf = new Dictionary<string, int>();
+            for (int k = 0; k < af.objects.Length; k++)
+            {
+                string ot = af.objects[k].type;
+                if (ot == null || sf.Map.Removed[k] || firstOf.ContainsKey(ot)) continue;
+                DeconDef dd = StationSim.DeconOf(ot);
+                if (dd != null && !string.IsNullOrEmpty(dd.tool)) firstOf[ot] = k;
+            }
+            int taken = 0, dropped = 0, failed = 0;
+            List<string> fails = new List<string>();
+            foreach (KeyValuePair<string, int> kv in firstOf)
+            {
+                StationObject o = af.objects[kv.Value];
+                DeconDef dd = StationSim.DeconOf(kv.Key);
+                for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+                sf.Teleport(p, new Vector2(o.x + 0.5f, o.y - 0.5f));
+                ItemEntity tool = sf.SpawnItem(sf.Content.Item(toolItem[dd.tool]), p.Position, true);
+                sf.PickUpActive(p, tool);
+                tool.On = true;   // a lit welder
+                int items0 = sf.Items.Count;
+                BuildStep bs = sf.PlanBuild(p, new Int2(o.x, o.y), tool, kv.Value, sf.MachineOfObject(kv.Value), null);
+                if (bs == null || bs.Do == null) { failed++; if (fails.Count < 6) fails.Add(kv.Key + " (no step)"); continue; }
+                bs.Do();
+                if (!sf.Map.Removed[kv.Value]) { failed++; if (fails.Count < 6) fails.Add(kv.Key + " (still there)"); continue; }
+                taken++;
+                if (sf.Items.Count > items0) dropped++;
+            }
+            for (int hh = 0; hh < 2; hh++) if (p.Hands[hh] != null) sf.Destroy(p.Hands[hh]);
+            Check(failed == 0 && taken >= 200, "BM deconstruction: " + taken + " object types taken apart with their tool (" + dropped + " leave materials), " + failed + " failed " + string.Join("; ", fails.ToArray()));
+        }
         Check(offTotal > 5 && offPowered == offTotal && stationApc > 20, "areas off the station run on endless power (" + offPowered + "/" + offTotal + "), the station's on their APCs (" + stationApc + ")");
         // a pet runs from whoever hurt it
         bool runs = false;

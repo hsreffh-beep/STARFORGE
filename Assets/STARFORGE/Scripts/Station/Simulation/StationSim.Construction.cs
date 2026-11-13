@@ -188,11 +188,21 @@ namespace Starforge
             Frame f = FrameAt(cell);
             if (f != null) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : PlanComputerFrame(c, f, h);
             int i = Map.Index(cell.x, cell.y);
-            if (Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) return PlanWall(c, cell, h);
+            // the thing clicked first (a sign or a poster on a wall, an alarm on it): its own BM tool step before the wall's
+            int target = obj >= 0 ? obj : mach != null && door == null ? mach.ObjIndex : -1;
+            if (target >= 0) { BuildStep td = PlanDeconstruct(c, target, h); if (td != null) return td; }
+            if (Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) { BuildStep ws = PlanWall(c, cell, h); if (ws != null) return ws; }
             if (mach != null && door == null) { BuildStep ms = PlanMachine(c, mach, h); if (ms != null) return ms; }
-            if (obj >= 0 && !Map.Removed[obj]) return PlanStructure(c, obj, h);
+            if (obj >= 0 && !Map.Removed[obj]) { BuildStep ps = PlanStructure(c, obj, h); if (ps != null) return ps; }
             foreach (int k in Map.ObjectsAt(cell.x, cell.y))
                 if (!Map.Removed[k]) { string kd = Map.File.objects[k].kind; if (kd == "grille" || kd == "window" || kd == "table") { BuildStep s = PlanStructure(c, k, h); if (s != null) return s; } }
+            // everything else BM takes apart with a tool (Data/deconstruct.json): the clicked thing, else the top one here
+            if (mach != null && door == null && mach.ObjIndex >= 0) { BuildStep md = PlanDeconstruct(c, mach.ObjIndex, h); if (md != null) return md; }
+            if (obj >= 0) { BuildStep od = PlanDeconstruct(c, obj, h); if (od != null) return od; }
+            int top = -1;
+            foreach (int k in Map.ObjectsAt(cell.x, cell.y))
+                if (!Map.Removed[k] && DeconOf(Map.File.objects[k].type) != null && (top < 0 || Map.File.objects[k].layer > Map.File.objects[top].layer)) top = k;
+            if (top >= 0) return PlanDeconstruct(c, top, h);
             return null;
         }
 
