@@ -26,9 +26,10 @@ namespace Starforge
             public readonly List<SpriteRenderer> Hull = new List<SpriteRenderer>();
         }
 
-        /// <summary>The ghost flies over everything on the map, the fog of war included (StationRenderer.OrderMarkers - 1):
-        /// a shuttle seen coming in is not cut into squares by the line of sight, nor slides under the station's walls.</summary>
-        const int Lift = StationRenderer.OrderMarkers + 1;
+        /// <summary>The ghost flies over the station's walls and tall things (StationRenderer.OrderHigh) but under the lighting
+        /// and the fog of war: behind a wall it is hidden like anything else, in the dark it is dark; whoever rides it sees it
+        /// all (FogOfWar.SeeAll while aboard). Its pieces use Lift - 1 .. Lift + 7, riders Lift + 8.</summary>
+        public const int Lift = StationRenderer.OrderHigh + 1;
 
         /// <summary>How far out (tiles) a shuttle is when it is first seen coming in, or last seen leaving.</summary>
         public const float Far = 70f;

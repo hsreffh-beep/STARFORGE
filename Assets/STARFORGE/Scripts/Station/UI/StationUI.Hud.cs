@@ -220,7 +220,7 @@ namespace Starforge
                     if (h == me.ActiveHand) theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Teal);
                     if (GUI.Button(r, "", GUIStyle.none))
                     {
-                        if (Event.current.button == 1 && me.Hands[h] != null) Toast(me.Hands[h].Def.name + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
+                        if (Event.current.button == 1 && me.Hands[h] != null) Toast(StationSim.ItemName(me.Hands[h]) + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
                         else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)
                         { string mr = sim.ModUse(me, me.HeldItem, me.Hands[h]); if (!string.IsNullOrEmpty(mr)) Toast(mr); game.Sound.Click(); }   // the active hand's item used on the other hand's (attackby)
@@ -246,9 +246,9 @@ namespace Starforge
             bool fits = e == null && me.HeldItem != null && sim.Fits(me, me.HeldItem, slot);
             SlotBox(r, e, fits ? UITheme.Green : UITheme.Line, StationSim.SlotName(slot));
             if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 2, r.width - 4, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), Mini(theme.Right));
-            if (r.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
+            if (r.Contains(Event.current.mousePosition) && e != null) tip = StationSim.ItemName(e);
             if (!GUI.Button(r, "", GUIStyle.none)) return;
-            if (Event.current.button == 1) { if (e != null) Toast(e.Def.name + (string.IsNullOrEmpty(e.Def.desc) ? "" : " — " + e.Def.desc)); return; }
+            if (Event.current.button == 1) { if (e != null) Toast(StationSim.ItemName(e) + (string.IsNullOrEmpty(e.Def.desc) ? "" : " — " + e.Def.desc)); return; }
             string res = null;
             if (slot == "back" && e != null && me.HeldItem == null && (Event.current.control || Event.current.alt))
                 res = sim.TakeFromSlot(me, slot);   // ctrl / alt + click: take the bag or the MOD off the back
@@ -276,7 +276,7 @@ namespace Starforge
                 slotRects["pack:" + i] = c;
                 ItemEntity e = i < me.Backpack.Count ? me.Backpack[i] : null;
                 SlotBox(c, e, UITheme.Line, "");
-                if (c.Contains(Event.current.mousePosition) && e != null) tip = e.Def.name;
+                if (c.Contains(Event.current.mousePosition) && e != null) tip = StationSim.ItemName(e);
                 if (!GUI.Button(c, "", GUIStyle.none)) continue;
                 string res = e != null ? sim.TakeFromBackpack(me, e) : sim.StoreInBackpack(me);
                 if (res != null) Toast(res); else game.Sound.Click();
@@ -458,6 +458,8 @@ namespace Starforge
                     if (qd != null) lines.Add(UITheme.Colored("Особенность: " + qd.name, UITheme.Dim));
                 }
             lines.Add(UITheme.Colored("Сытость " + Mathf.RoundToInt(100f - me.Hunger) + "% · вода " + Mathf.RoundToInt(100f - me.Thirst) + "% · выносливость " + Mathf.RoundToInt(100f - Mathf.Min(100f, me.StaminaLoss)) + "% · кровь " + Mathf.RoundToInt(me.BloodVolume / StationSim.BloodNormal * 100f) + "% (" + me.BloodType + ")", UITheme.Dim));
+            foreach (ItemEntity held in me.Hands)
+                if (held != null && StationSim.IsCrewPinpointer(held.Def) && held.On) { string pin = sim.PinpointerReadout(me, held); if (pin != null) lines.Add(UITheme.Colored("Пинпоинтер: " + pin, UITheme.Amber)); }
             float h = 34f + lines.Count * 20f;
             Rect r = new Rect(W - ClusterWidth - 10f, H - 296f - h - 8f, ClusterWidth, h);
             theme.Box(r);

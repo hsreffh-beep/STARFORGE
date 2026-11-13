@@ -1,0 +1,155 @@
+{
+ "safeBlood": [
+  {
+   "type": "A-",
+   "safe": [
+    "A-",
+    "O-",
+    "SY"
+   ]
+  },
+  {
+   "type": "A+",
+   "safe": [
+    "A-",
+    "A+",
+    "O-",
+    "O+",
+    "SY"
+   ]
+  },
+  {
+   "type": "B-",
+   "safe": [
+    "B-",
+    "O-",
+    "SY"
+   ]
+  },
+  {
+   "type": "B+",
+   "safe": [
+    "B-",
+    "B+",
+    "O-",
+    "O+",
+    "SY"
+   ]
+  },
+  {
+   "type": "AB-",
+   "safe": [
+    "A-",
+    "B-",
+    "O-",
+    "AB-",
+    "SY"
+   ]
+  },
+  {
+   "type": "AB+",
+   "safe": [
+    "A-",
+    "A+",
+    "B-",
+    "B+",
+    "O-",
+    "O+",
+    "AB-",
+    "AB+",
+    "SY"
+   ]
+  },
+  {
+   "type": "O-",
+   "safe": [
+    "O-",
+    "SY"
+   ]
+  },
+  {
+   "type": "O+",
+   "safe": [
+    "O-",
+    "O+",
+    "SY"
+   ]
+  },
+  {
+   "type": "L",
+   "safe": [
+    "L",
+    "SY"
+   ]
+  },
+  {
+   "type": "U",
+   "safe": [
+    "A-",
+    "A+",
+    "B-",
+    "B+",
+    "O-",
+    "O+",
+    "AB-",
+    "AB+",
+    "L",
+    "U",
+    "SY",
+    "BUG"
+   ]
+  },
+  {
+   "type": "HF",
+   "safe": [
+    "HF"
+   ]
+  },
+  {
+   "type": "X*",
+   "safe": [
+    "X*",
+    "SY"
+   ]
+  },
+  {
+   "type": "SY",
+   "safe": [
+    "SY"
+   ]
+  },
+  {
+   "type": "GEL",
+   "safe": [
+    "GEL",
+    "SY"
+   ]
+  },
+  {
+   "type": "BUG",
+   "safe": [
+    "BUG",
+    "SY"
+   ]
+  }
+ ],
+ "randomPack": [
+  "A+",
+  "A-",
+  "B+",
+  "B-",
+  "O+",
+  "O-",
+  "L",
+  "SY",
+  "GEL",
+  "BUG"
+ ],
+ "iv": {
+  "inject": 5.0,
+  "dripfeed": 1.0,
+  "packMult": 2.0,
+  "take": 4.0,
+  "period": 2.0
+ }
+}

@@ -46,6 +46,8 @@ namespace Starforge
         public string Origin;   // department the item belongs to (for theft)
         public Machine Container;   // inside a closed closet or suit storage
         public int Mode;            // energy guns: 0 disable, 1 kill (e-gun)
+        public float ReadyAt;       // proto-kinetic accelerator: when it has recharged (BM overheat_time)
+        public float SmokeLeft = -1f;   // a lit cigarette: 2 s ticks of burning left (-1: never lit)
         public bool On;             // flashlights lit, welding visors down, headsets loud, masks pushed down
         public bool Rolled;         // jumpsuit rolled down
         public bool Bloody;         // clothes get blood on them
@@ -134,6 +136,7 @@ namespace Starforge
         public float GrabCooldown;
         public float ResistCooldown;
         public bool Walking;
+        public Int2 TrapCell = new Int2(-1, -1);   // the tile last checked for a mousetrap underfoot
         public float MechIntegrity;      // APLU Ripley armour while piloting
         public readonly List<ItemEntity> MechCargo = new List<ItemEntity>();   // hydraulic clamp hold
         public readonly bool[] BrokenArm = new bool[2];   // per hand (0 right, 1 left): weak punches, dropped items until set
@@ -142,6 +145,7 @@ namespace Starforge
         public float AttackAnim, HitAnim;
         public Vector2 AttackDir, HitDir;
         public bool AttackRanged;
+        public int SwingCount;          // alternates the arc of a melee swing (fore- and backhand)
         public float PainCooldown;       // pain sounds and moans
         public float GaspTimer;          // suffocating in crit
         public bool WasLying, WasCritical, WasDead;
@@ -149,6 +153,8 @@ namespace Starforge
         // Blood (BM blood_volume 560 = normal, below 336 you pass out, below 224 you die).
         public float BloodVolume = 560f;
         public string BloodType = "O+";
+        public float IntegratingBlood;      // BM integrating_blood: transfused blood joining the bloodstream, 1 cl per life tick
+        public float IntegrateTimer;
         public readonly float[] Bleed = new float[6];       // per zone (Zones order): units per second
         public readonly float[] Bruise = new float[6];      // bruises fade over time; drawn on the body
         public float DripTimer;
@@ -191,6 +197,7 @@ namespace Starforge
         // Pulling (ctrl + click), aiming and recoil for guns.
         public CrewMember PullPerson;
         public ItemEntity PullItem;
+        public Creature PullCreature;   // an animal, alive or dead (BM: any movable mob can be pulled)
         public Machine PullCloset;          // a closet, crate, heater or portable machine
         public int PullObj = -1;            // a loose map object: tank, keg, chair, bookcase, frame (StationSim.Dragging)
         public Vector2 PullBody;            // where the pulled object or closet really is (continuous; its tile follows)

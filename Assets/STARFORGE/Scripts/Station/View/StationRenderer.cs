@@ -173,6 +173,7 @@ namespace Starforge
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
+            canisters = new CanisterView(sim, root);
             chargers = new ChargerView(sim, root);
             construction = new ConstructionView(sim, root);
             creatures = new CreatureView(sim, root);
@@ -484,9 +485,10 @@ namespace Starforge
             Sprite glow = SpriteLibrary.Get("glow");
             foreach (VisualEffect e in sim.Effects)
             {
-                if (e.Kind == "drop" || e.Kind.StartsWith("anim:")) continue;
+                if (e.Kind == "drop" || e.Kind.StartsWith("anim:") || e.Kind.StartsWith("proj:")) continue;
                 float t = e.Age / Mathf.Max(0.01f, e.Life);
-                int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : e.Kind == "mist" ? 6 : 1;
+                bool slash = e.Kind.StartsWith("slash") || e.Kind.StartsWith("eslash");
+                int parts = e.Kind == "shards" ? 6 : e.Kind == "spark" ? 3 : e.Kind == "mist" ? 6 : slash ? 12 : e.Kind == "thrust" ? 5 : e.Kind == "bash" ? 7 : 1;
                 for (int p = 0; p < parts; p++)
                 {
                     if (n >= effectViews.Count)
@@ -500,7 +502,74 @@ namespace Starforge
                     Color c = e.Color;
                     c.a = 1f - t;
                     v.color = c;
-                    if (e.Kind == "mist")
+                    if (slash)
+                    {
+                        // a blade's arc: the edge sweeps 140° around the swinger toward the target, a trail of thin streaks
+                        // behind it that thins and fades (an energy blade: wider, brighter, its own colour)
+                        bool en = e.Kind.StartsWith("eslash");
+                        bool back = e.Kind.EndsWith("1");
+                        Vector2 d = e.To - e.From;
+                        float baseA = Mathf.Atan2(d.y, d.x);
+                        float sweep = Mathf.Clamp01(t * 2.2f);                       // the edge travels in the first half
+                        float frac = p / 11f;                                        // 0 the start of the arc, 1 the edge
+                        float along = frac * sweep;
+                        float a = baseA + (back ? 1f : -1f) * Mathf.Lerp(-70f, 70f, along) * Mathf.Deg2Rad;
+                        float rad = en ? 0.82f : 0.72f;
+                        Vector2 at = e.From + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rad;
+                        float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+                        v.sprite = en && p % 3 == 0 ? glow : white;
+                        v.transform.position = new Vector3(at.x, at.y, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg + 90f);
+                        float tail = Mathf.Clamp01(1f - (sweep - along) * 2.4f);   // the newest part of the trail is the brightest
+                        float wdt = (en ? 0.11f : 0.05f) * (0.35f + 0.65f * frac) * (1f - t * 0.6f);
+                        if (v.sprite == glow) v.transform.localScale = new Vector3(0.5f * (1f - t), 0.5f * (1f - t), 1f);
+                        else v.transform.localScale = new Vector3(0.2f * ppu, wdt * ppu, 1f);
+                        Color sc = en ? Color.Lerp(c, Color.white, frac * 0.45f) : c;
+                        sc.a = (1f - t) * tail * (en ? 1f : 0.75f);
+                        v.color = sc;
+                    }
+                    else if (e.Kind == "puff")
+                    {
+                        // cigarette smoke (BM cigsmoke): a soft grey wisp drifting up and spreading out
+                        Vector2 at = Vector2.Lerp(e.From, e.To, t) + new Vector2(Mathf.Sin(t * 5f + e.From.x) * 0.12f, 0f);
+                        v.sprite = glow;
+                        v.transform.position = new Vector3(at.x, at.y, 0f);
+                        v.transform.rotation = Quaternion.identity;
+                        float sz = Mathf.Lerp(0.15f, 0.55f, t);
+                        v.transform.localScale = new Vector3(sz, sz, 1f);
+                        c.a = (1f - t) * 0.3f;
+                        v.color = c;
+                    }
+                    else if (e.Kind == "thrust")
+                    {
+                        // a stab: a fast streak along the line to the target, the point flashing at the end
+                        Vector2 d = e.To - e.From;
+                        float reach = Mathf.Clamp01(t * 3f);
+                        float k = Mathf.Lerp(0.15f, 0.95f, (p + 1) / 5f * reach);
+                        Vector2 at = e.From + d * k;
+                        float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+                        v.sprite = p == 4 ? glow : white;
+                        v.transform.position = new Vector3(at.x, at.y, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                        v.transform.localScale = p == 4 ? new Vector3(0.35f * (1f - t), 0.35f * (1f - t), 1f) : new Vector3(0.22f * ppu, 0.035f * ppu, 1f);
+                        c.a = (1f - t) * (0.4f + p * 0.15f);
+                        v.color = c;
+                    }
+                    else if (e.Kind == "bash")
+                    {
+                        // a blunt blow: short rays out of the point of impact and a flash
+                        float a = p * Mathf.PI * 2f / 6f + e.From.x * 3f;
+                        float r = 0.08f + t * 0.32f;
+                        float ppu = white.pixelsPerUnit / Mathf.Max(1f, white.rect.width);
+                        v.sprite = p == 6 ? glow : white;
+                        Vector2 at = p == 6 ? e.From : e.From + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                        v.transform.position = new Vector3(at.x, at.y, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, a * Mathf.Rad2Deg);
+                        v.transform.localScale = p == 6 ? new Vector3(0.45f * (1f - t), 0.45f * (1f - t), 1f) : new Vector3(0.12f * ppu * (1f - t), 0.03f * ppu, 1f);
+                        c.a = (1f - t) * 0.85f;
+                        v.color = c;
+                    }
+                    else if (e.Kind == "mist")
                     {
                         // spray paint: a soft cone of droplets from the nozzle to the target, spreading and thinning out
                         Vector2 d = e.To - e.From;
@@ -562,9 +631,27 @@ namespace Starforge
                     }
                 }
             }
-            // Projectiles: a short glowing bolt with a halo.
+            // Projectiles: BM's own sprites (a bullet, a laser bolt, a disabler shot), turned the way they fly; energy shots keep
+            // a soft halo, a bullet is just the bullet.
+            int np = 0;
             foreach (Projectile pr in sim.Projectiles)
             {
+                string ps = pr.Kind == "bullet" ? "bullet" : pr.Kind == "laser" ? "laser" : pr.Kind == "disabler" ? "omnilaser" : pr.Kind == "kinetic" ? "kinetic_blast" : null;
+                Sprite psp = ps != null ? ProjSprites.Frame(ps, Time.time) : null;
+                if (psp == null) continue;
+                if (np >= projViews.Count) projViews.Add(NewSprite(root, "Proj", Vector3.zero, OrderGlow + 1));
+                SpriteRenderer pv = projViews[np++];
+                pv.enabled = true;
+                pv.sprite = psp;
+                pv.color = Color.white;
+                pv.transform.position = new Vector3(pr.Pos.x, pr.Pos.y, 0f);
+                pv.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(pr.Dir.y, pr.Dir.x) * Mathf.Rad2Deg - 90f);   // DM sprites point north
+                pv.transform.localScale = Vector3.one;
+            }
+            for (int i = np; i < projViews.Count; i++) projViews[i].enabled = false;
+            foreach (Projectile pr in sim.Projectiles)
+            {
+                if (pr.Kind == "bullet") continue;   // a bullet has no glow
                 for (int part = 0; part < 2; part++)
                 {
                     if (n >= effectViews.Count)
@@ -603,7 +690,7 @@ namespace Starforge
             foreach (VisualEffect e in sim.Effects)
             {
                 bool drop = e.Kind == "drop";
-                if (!drop && !e.Kind.StartsWith("anim:")) continue;
+                if (!drop && !e.Kind.StartsWith("anim:") && !e.Kind.StartsWith("proj:")) continue;
                 if (m >= fxViews.Count) fxViews.Add(NewSprite(root, "FxN", Vector3.zero, OrderPawns + 2));
                 SpriteRenderer v = fxViews[m++];
                 v.enabled = true;
@@ -618,6 +705,17 @@ namespace Starforge
                     v.transform.localScale = new Vector3(s, s, 1f);
                     v.transform.rotation = Quaternion.identity;
                 }
+                else if (e.Kind.StartsWith("proj:"))
+                {
+                    // BM muzzle flashes and impact sparks (Tools/import_projectiles.py), turned along the shot
+                    string st = e.Kind.Substring(5);
+                    v.sprite = ProjSprites.FrameOnce(st, t);
+                    v.color = Color.white;
+                    Vector2 d = e.To - e.From;
+                    v.transform.position = new Vector3(e.From.x, e.From.y, 0f);
+                    v.transform.localScale = Vector3.one;
+                    v.transform.rotation = d.sqrMagnitude > 0.0001f ? Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg - 90f) : Quaternion.identity;
+                }
                 else
                 {
                     v.sprite = SpriteLibrary.Frame(e.Kind.Substring(5), e.Age);
@@ -631,6 +729,7 @@ namespace Starforge
         }
 
         readonly List<SpriteRenderer> fxViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> projViews = new List<SpriteRenderer>();
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
         {
@@ -737,6 +836,7 @@ namespace Starforge
 
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
+        CanisterView canisters;
         ChargerView chargers;
         ConstructionView construction;
         CreatureView creatures;
@@ -781,6 +881,7 @@ namespace Starforge
         {
             if (objectAnims != null) objectAnims.Refresh(Time.deltaTime);
             if (suitStorage != null) suitStorage.Refresh();
+            if (canisters != null) canisters.Refresh();
             if (chargers != null) chargers.Refresh();
             if (construction != null) construction.Refresh();
             if (creatures != null) creatures.Refresh();
@@ -852,6 +953,7 @@ namespace Starforge
                     foreach (ItemEntity e in l)
                     {
                         if (e.Def.kind == "mech" || moving.Contains(e)) continue;   // mechs: drawn whole by RefreshContainersAndMechs
+                        if (!e.On && ContentDB.Animated(e.Def)) continue;            // animated: RefreshAnimatedItems, frame by frame
                         StationSprite r = db.ItemRect(e);
                         if (r == null || db.ItemSheet(r.sheet) == null) continue;
                         Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
@@ -1239,6 +1341,7 @@ namespace Starforge
             RefreshAtmosFx();
             RefreshHandLights();
             RefreshVents();
+            RefreshAnimatedItems();
             if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -1299,17 +1402,17 @@ namespace Starforge
         bool cableXray;
         float cableTimer;
 
-        /// <summary>Is the engineering view on: only a T-ray scanner in hand, a MOD T-ray or meson visor, or meson goggles
-        /// show what lies under the tiles (BM t_scanner); other tools see cables only where the floor is open.</summary>
+        /// <summary>Is the T-ray view on: a T-ray scanner in hand, a MOD T-ray module or T-ray goggles show what lies under
+        /// the tiles (BM t_scanner, t_ray_scan); meson goggles see the turfs, not the pipes and cables under them.</summary>
         bool XRay()
         {
             CrewMember p = sim.Player;
             if (p == null) return false;
-            if (StationSim.ModOn(p, "t_ray") || StationSim.ModOn(p, "meson")) return true;   // MOD T-ray / meson visor
+            if (StationSim.ModOn(p, "t_ray")) return true;   // MOD T-ray scanner
             ItemEntity h = p.HeldItem;
             if (h != null && h.Def.type.StartsWith("/obj/item/t_scanner")) return true;
             ItemEntity eyes;
-            return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("meson");
+            return p.Worn.TryGetValue("eyes", out eyes) && eyes != null && eyes.Def.type.Contains("/tray");   // glasses/meson/engine/tray
         }
 
         // ------------------------------------------------------------ gases and fire
@@ -1379,10 +1482,10 @@ namespace Starforge
                 foreach (ItemEntity e in HeldAndWorn(c))
                 {
                     float r = StationSim.ItemLight(e);
-                    if (r > 0f) HandLight(ref n, glow, c.Position + new Vector2(0f, 0.2f), r, e.Def.tool == "welder");
+                    if (r > 0f) HandLight(ref n, glow, c.Position + new Vector2(0f, 0.2f), r, e.Def.tool == "welder", StationSim.IsFlare(e.Def));
                 }
             foreach (ItemEntity e in sim.Items)
-                if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false); }
+                if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false, StationSim.IsFlare(e.Def)); }
             for (int i = n; i < handLights.Count; i++) handLights[i].enabled = false;
         }
 
@@ -1392,14 +1495,17 @@ namespace Starforge
             foreach (ItemEntity e in c.Worn.Values) if (e != null) yield return e;
         }
 
-        void HandLight(ref int n, Sprite glow, Vector2 at, float radius, bool welder)
+        void HandLight(ref int n, Sprite glow, Vector2 at, float radius, bool welder) { HandLight(ref n, glow, at, radius, welder, false); }
+
+        void HandLight(ref int n, Sprite glow, Vector2 at, float radius, bool welder, bool flare)
         {
             if (n >= handLights.Count) { SpriteRenderer s = NewSprite(root, "HandLight", Vector3.zero, OrderGlow); s.sharedMaterial = additive; handLights.Add(s); }
             SpriteRenderer v = handLights[n++];
             v.enabled = true;
             v.sprite = glow;
             float flick = welder ? 0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 20f, at.x) : 1f;
-            v.color = welder ? new Color(0.6f, 0.8f, 1f, 0.55f * flick) : new Color(1f, 0.95f, 0.8f, 0.38f);
+            if (flare) flick = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, at.y);   // LIGHT_COLOR_FLARE, flickering
+            v.color = flare ? new Color(0.98f, 0.26f, 0.1f, 0.5f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.55f * flick) : new Color(1f, 0.95f, 0.8f, 0.38f);
             v.transform.position = new Vector3(at.x, at.y, 0f);
             v.transform.localScale = Vector3.one * radius * 1.6f;
         }
@@ -1455,9 +1561,82 @@ namespace Starforge
             if (l != null)
                 foreach (PipeSeg q in l)
                     if ((q.Dirs & Reverse(d)) != 0 && (q.Layer == p.Layer || q.Kind == "layer" || p.Kind == "layer")) return true;
-            Machine m = sim.MachineAt(n);
-            return m != null && m.Info != null && m.Info.type != null && m.Info.type.StartsWith("/obj/machinery/atmospherics")
-                   && (m.Info.layer == 0 || m.Info.layer == p.Layer || p.Kind == "layer");
+            // every atmospherics device on the tile, not only the one the click map keeps (a camera or a light switch can
+            // share the tile with a vent); a unary device (vent, scrubber, port, injector...) has its one node in its dir
+            List<Machine> devs;
+            if (atmosDevices.TryGetValue(n.x + n.y * map.Width, out devs))
+                foreach (Machine m in devs)
+                    if ((m.Info.layer == 0 || m.Info.layer == p.Layer || p.Kind == "layer") && DeviceNodes(m).Contains(Reverse(d))) return true;
+            return false;
+        }
+
+        // the atmospherics devices of the map by tile, rebuilt with the pipes
+        readonly Dictionary<int, List<Machine>> atmosDevices = new Dictionary<int, List<Machine>>();
+
+        void IndexAtmosDevices()
+        {
+            atmosDevices.Clear();
+            foreach (Machine m in sim.Machines)
+            {
+                if (m.Info == null || m.Info.type == null || !m.Info.type.StartsWith("/obj/machinery/atmospherics") || m.Broken) continue;
+                if (m.ObjIndex >= 0 && map.Removed[m.ObjIndex]) continue;
+                List<Machine> l;
+                int k = m.X + m.Y * map.Width;
+                if (!atmosDevices.TryGetValue(k, out l)) { l = new List<Machine>(); atmosDevices[k] = l; }
+                l.Add(m);
+            }
+        }
+
+        /// <summary>BM initialize_directions of a device: unary — its dir; binary — its dir and the opposite; trinary — all
+        /// but the side it turns from (filters and mixers; flipped ones the other side).</summary>
+        static List<int> DeviceNodes(Machine m)
+        {
+            string t = m.Info.type;
+            int dir = m.Info.dir == 0 ? 2 : m.Info.dir;
+            List<int> nodes = new List<int>();
+            if (t.Contains("/components/binary") || t.Contains("/pipe/heat_exchanging/junction") || t.Contains("/valve")) { nodes.Add(dir); nodes.Add(Reverse(dir)); }
+            else if (t.Contains("/components/trinary"))
+            {
+                // trinary SetInitDirections: dir | turn(dir, 180) | (flipped ? turn(dir, 90) : turn(dir, -90))
+                int side = dir == 1 ? (m.Info.flipped ? 8 : 4) : dir == 2 ? (m.Info.flipped ? 4 : 8) : dir == 4 ? (m.Info.flipped ? 1 : 2) : (m.Info.flipped ? 2 : 1);
+                nodes.Add(dir); nodes.Add(Reverse(dir)); nodes.Add(side);
+            }
+            else nodes.Add(dir);
+            return nodes;
+        }
+
+        /// <summary>
+        /// components_base.dm update_icon: a device standing where its pipes show (bare plating, or the pipe is above the
+        /// floor) draws a "pipe_intact" stub toward each connected node in the colour of the pipe there, and "pipe_exposed"
+        /// toward a node left open — so the pipe runs right into the vent, scrubber or pump instead of stopping short.
+        /// </summary>
+        void DeviceStubs(ref int n, Vector2 c, float rx, float ry, bool xray)
+        {
+            foreach (KeyValuePair<int, List<Machine>> kv in atmosDevices)
+            {
+                int x = kv.Key % map.Width, y = kv.Key / map.Width;
+                if (Mathf.Abs(x - c.x) > rx || Mathf.Abs(y - c.y) > ry || map.Away(kv.Key)) continue;
+                bool bare = platingTile[kv.Key];
+                foreach (Machine m in kv.Value)
+                {
+                    int layer = m.Info.layer <= 0 ? 2 : m.Info.layer;
+                    foreach (int d in DeviceNodes(m))
+                    {
+                        Int2 v = StationSim.DirVec(d);
+                        PipeSeg to = null;
+                        List<PipeSeg> l = sim.PipesAt(new Int2(x + v.x, y + v.y));
+                        if (l != null) foreach (PipeSeg q in l) if ((q.Dirs & Reverse(d)) != 0 && (q.Layer == layer || q.Kind == "layer")) { to = q; break; }
+                        bool shown = bare || (to != null && to.Visible);
+                        if (!shown && !xray) continue;
+                        Color col = to != null ? PipeTint(to) : new Color(0.75f, 0.77f, 0.8f);
+                        col.a = shown ? 1f : 0.55f;
+                        // PIPING_LAYER_SHIFT on the underlay: 5 px across the pipe's run per layer off the middle one
+                        float s = (layer - 2) * 5f / 32f;
+                        Vector2 shift = d == 1 || d == 2 ? new Vector2(s, 0f) : new Vector2(0f, s);
+                        PipeSprite(ref n, "pipe_dev_pipe_" + (to != null ? "intact" : "exposed") + "_" + d, x, y, shift, col, shown ? OrderObjects - 1 : OrderItems + 2);
+                    }
+                }
+            }
         }
 
         /// <summary>Pipes with BM's own sprites (icons/obj/atmospherics/pipes): a straight or bent pipe is pipe[n1][n2]-[layer]
@@ -1479,6 +1658,8 @@ namespace Starforge
             pipeCenter = c;
             float rx = cam.orthographicSize * cam.aspect + 8f, ry = cam.orthographicSize + 8f;
             int n = 0;
+            IndexAtmosDevices();
+            DeviceStubs(ref n, c, rx, ry, xray);
             for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
                 for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
                 {
@@ -1535,6 +1716,35 @@ namespace Starforge
         }
 
         readonly List<SpriteRenderer> ventViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> animItemViews = new List<SpriteRenderer>();
+
+        /// <summary>Items lying around whose BM icon is animated (the Hilbert's Hotel sphere, anomaly cores, beacons...): their
+        /// frames run here; the item chunks leave them out.</summary>
+        void RefreshAnimatedItems()
+        {
+            Camera cam = Camera.main;
+            if (cam == null) return;
+            Vector2 c = cam.transform.position;
+            float rx = cam.orthographicSize * cam.aspect + 2f, ry = cam.orthographicSize + 2f;
+            ContentDB db = ContentDB.Instance;
+            int n = 0;
+            for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
+                for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
+                {
+                    List<ItemEntity> l = sim.ItemsAt(new Int2(x, y));
+                    if (l == null) continue;
+                    foreach (ItemEntity e in l)
+                    {
+                        if (e.On || !ContentDB.Animated(e.Def) || e.Def.kind == "mech" || (itemMotion != null && itemMotion.Track(e))) continue;
+                        if (n >= animItemViews.Count) animItemViews.Add(NewSprite(root, "AnimItem", Vector3.zero, OrderItems));
+                        SpriteRenderer s = animItemViews[n++];
+                        s.enabled = true;
+                        s.sprite = db.ItemSprite(e.Def);
+                        s.transform.position = new Vector3(e.Pos.x, e.Pos.y, 0f);
+                    }
+                }
+            for (int i = n; i < animItemViews.Count; i++) animItemViews[i].enabled = false;
+        }
 
         /// <summary>Working vents puff (vent_out / vent_in for siphons), scrubbers spin (scrub_on); BM animations.</summary>
         void RefreshVents()

@@ -11,6 +11,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dm_types import DMTypes
 import dmi as dmi_reader
+import toggle_states
 
 ROOT, RES = sys.argv[1], sys.argv[2]
 db = DMTypes.load(ROOT)
@@ -84,7 +85,13 @@ for it in items:
             continue
         l, r = strip(lf, st), strip(rf, st)
         if l >= 0 and r >= 0:
-            out.append({"type": t, "l": l, "r": r})
+            e = {"type": t, "l": l, "r": r, "lOn": -1, "rOn": -1}
+            for on in toggle_states.inhand_on_candidates(db, t, S(db.var(t, "icon_state")) or ""):
+                lo, ro = strip(lf, on), strip(rf, on)
+                if lo >= 0 and ro >= 0:
+                    e["lOn"], e["rOn"] = lo, ro
+                    break
+            out.append(e)
             break
 
 for i, sh in enumerate(sheets):

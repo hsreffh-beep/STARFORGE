@@ -48,7 +48,7 @@ def main():
     st = json.load(open(os.path.join(RES, "Stations", "BoxStation", "station.json"), encoding="utf-8-sig"))
     on_map = Counter(o["type"] for o in st["objects"] if o.get("type"))
     on_map.update(d["type"] for d in st.get("doors", []) if d.get("type"))   # doors are kept apart in station.json
-    adult = re.compile(r"(lewd|arous|aphro|crocin|succubus|incubus|lust|dildo|vore|horny)", re.I)
+    adult = re.compile(r"(lewd|arous|aphro|crocin|succubus|incubus|lust|dildo|buttplug|bdsm|vore|horny)", re.I)
     for t in [t for t in on_map if adult.search(t)]:
         del on_map[t]   # 18+ is not ported
     decon = {d["type"]: d for d in json.load(open(os.path.join(RES, "Data", "deconstruct.json"), encoding="utf-8"))["objects"]}

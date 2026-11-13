@@ -292,7 +292,7 @@ namespace Starforge
     {
 #pragma warning disable 0649   // filled by JsonUtility
         [System.Serializable] class Strip { public int sheet, x, y; }
-        [System.Serializable] class Entry { public string type; public int l, r; }
+        [System.Serializable] class Entry { public string type; public int l, r, lOn = -1, rOn = -1; }   // lOn/rOn: switched on (energy blades, telescopic batons)
         [System.Serializable] class FileData { public int sheets; public Strip[] strips = new Strip[0]; public Entry[] items = new Entry[0]; }
 #pragma warning restore 0649
         static Dictionary<string, Entry> byType;
@@ -319,12 +319,15 @@ namespace Starforge
         public static bool Has(ItemDef d) { if (byType == null) Load(); return d != null && byType.ContainsKey(d.type); }
 
         /// <summary>S, N, E, W sprites of the item in the left or right hand; null when BM has none.</summary>
-        public static Sprite[] Get(ItemDef d, bool left)
+        public static Sprite[] Get(ItemDef d, bool left) { return Get(d, left, false); }
+
+        /// <summary>The same, switched on when BM has an "on" in-hand look for it (Tools/toggle_states.py).</summary>
+        public static Sprite[] Get(ItemDef d, bool left, bool on)
         {
             if (byType == null) Load();
             Entry e;
             if (d == null || !byType.TryGetValue(d.type, out e)) return null;
-            int id = left ? e.l : e.r;
+            int id = on && e.lOn >= 0 && e.rOn >= 0 ? (left ? e.lOn : e.rOn) : left ? e.l : e.r;
             Sprite[] s;
             if (cache.TryGetValue(id, out s)) return s;
             if (id < 0 || id >= strips.Length) return null;
@@ -414,7 +417,7 @@ namespace Starforge
             if (rideGroup != null)
             {
                 rideGroup.enabled = riding;
-                rideGroup.sortingOrder = StationRenderer.OrderMarkers + 9;
+                rideGroup.sortingOrder = ShuttleView.Lift + 8;   // on the flying copy, under the light and the fog
             }
             // inside a machine, or out of the player's sight (fog of war: behind walls and shut doors)
             bool hidden = Member.InMachine != null || (Member.InTransit && !riding) || (!riding && Member != Sim.Player && !FogOfWar.Visible(carrier != null ? carrier.Position : Member.Position));
@@ -497,7 +500,7 @@ namespace Starforge
                 hr.enabled = it != null && canHold;
                 if (!hr.enabled) continue;
                 int f = Mathf.Clamp(Member.Facing, 0, 3);
-                Sprite[] strip = Inhands.Get(it.Def, hi == 0);
+                Sprite[] strip = Inhands.Get(it.Def, hi == 0, it.On);
                 bool active = hi == Member.ActiveHand;
                 float rot = 0f;
                 if (active && Member.AttackAnim > 0f && !Member.AttackRanged)

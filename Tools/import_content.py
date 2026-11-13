@@ -131,7 +131,7 @@ def frame(icon, state, d=0):
 # Short stems are matched as whole words: "cum" inside "documents", "erp" inside "interpreter", "milk" in a milk carton,
 # "член" in "членов экипажа" or "грудь" on armour are not adult content.
 NSFW = re.compile(r'(genital|horny|arous|lewd|\bvore|breast|penis|vagina|testic|womb|\bcum\b|femcum|semen|cumshot|cumming|milker|milking|\bsex|fetish|pregnan|nympho|bondage|'
-                  r'breast milk|lactat|masoch|sadis|exhibitionis|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|'
+                  r'breast milk|lactat|masoch|sadis|exhibitionis|breed|hypno|condom|dildo|buttplug|bdsm|vibrator|chastity|fleshlight|aphro|'
                   r'crotch|\bnude|nsfw|\berp\b|генитал|секс|эрот|возбужд|оргазм|беремен|бондаж|лактац|\bчлен\b|вагин|фетиш|'
                   r'нимфо|мастурб|похот|изнасил|секс-игрушк|пояс верности|нудист|сосок|сиськ|\bпопа\b|задниц|интим)', re.I)
 

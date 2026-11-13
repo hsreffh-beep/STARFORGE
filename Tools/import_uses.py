@@ -11,7 +11,8 @@ Writes Resources/Data/uses.json, one entry per item type that has one of these B
   roll    /obj/item/dice: sides;  /obj/item/coin: sideslist (heads / tails)
   read    /obj/item/book: dat (the page, HTML stripped) and title
   fold    /obj/item/storage/box: foldable (an empty box folds into it, BM cardboard)
-  deploy  /obj/item/chair: origin_type (the chair stands up as its structure)
+  deploy  /obj/item/chair: origin_type (the chair stands up as its structure); /obj/item/roller: rollertype;
+          /obj/item/bodybag: unfoldedbag_path
 Sounds a behaviour names are copied into Resources/Sounds.
 """
 import html, json, os, re, shutil, sys
@@ -21,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dm_types import DMTypes
 import dmi as dmi_reader
 from item_atlas import ItemAtlas
+import toggle_states
 
 ROOT, RES = sys.argv[1], sys.argv[2]
 db = DMTypes.load(ROOT)
@@ -62,14 +64,33 @@ def sound_id(raw):
     return os.path.splitext(os.path.basename(m.group(1)))[0]
 
 
+def tinted(img, color):
+    """BM mutable_appearance color: the picture multiplied by the colour."""
+    if not color or not color.startswith("#") or len(color) < 7:
+        return img
+    r, g, b = int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16)
+    ch = img.split()
+    return Image.merge("RGBA", (ch[0].point(lambda v: v * r // 255), ch[1].point(lambda v: v * g // 255), ch[2].point(lambda v: v * b // 255), ch[3]))
+
+
 def on_sprite(t, base):
     icon = S(db.var(t, "icon"))
     st = S(db.var(t, "icon_state")) or ""
-    for cand in (S(db.var(t, "icon_state_on")), S(db.var(t, "on_icon_state")), st + "-on", st + "_on", st + "_active",
-                 (st[:-1] + "1") if st.endswith("0") else None):
+    old = base.get("sOn", -1)
+    if t.startswith("/obj/item/melee/transforming/energy/sword/cx"):
+        # cx.dm update_overlays: the hilt, the gem and, when active, the blade, both tinted with light_color
+        hilt, gem, blade = state_img(icon, st), state_img(icon, "cxsword_gem"), state_img(icon, "cxsword_blade")
+        if hilt is not None and blade is not None:
+            col = S(db.var(t, "light_color")) or "#37FFF7"
+            img = hilt.copy()
+            if gem is not None:
+                img.alpha_composite(tinted(gem, col))
+            img.alpha_composite(tinted(blade, col))
+            return atlas.replace(old, img)
+    for cand in toggle_states.on_state_candidates(db, t, st):
         img = state_img(icon, cand)
         if img is not None:
-            return atlas.add(img)
+            return atlas.replace(old, img)
     return -1
 
 
@@ -88,6 +109,8 @@ for t in sorted(by_type):
         s_on = on_sprite(t, it)
         if s_on >= 0:
             it["sOn"] = s_on
+        else:
+            it.pop("sOn", None)
         lighter = t.startswith("/obj/item/lighter")
         add(t, "toggle", forceOn=N(t, "force_on", it["force"]) if not lighter else it["force"], throwforceOn=N(t, "throwforce_on", it["throwforce"]),
             sharpOn=t.startswith("/obj/item/melee/transforming/energy"), light=2.0 if lighter else 0.0,
@@ -117,6 +140,11 @@ for t in sorted(by_type):
         fold = (db.var(t, "foldable") or "").strip()
         if fold.startswith("/obj/item") and fold in by_type:
             add(t, "fold", result=fold)
+    elif t.startswith("/obj/item/roller") or t.startswith("/obj/item/bodybag"):
+        # beds_chairs/bed.dm deploy_roller: new rollertype; bodybag.dm deploy_bodybag: new unfoldedbag_path
+        o = (db.var(t, "rollertype" if t.startswith("/obj/item/roller") else "unfoldedbag_path") or "").strip()
+        if o.startswith("/obj/structure"):
+            add(t, "deploy", result=o)
     elif t.startswith("/obj/item/chair"):
         o = (db.var(t, "origin_type") or "/obj/structure/chair").strip()
         if o.startswith("/obj/structure"):

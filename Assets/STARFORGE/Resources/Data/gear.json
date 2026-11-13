@@ -1,0 +1,255 @@
+{
+ "remotes": [
+  {
+   "type": "/obj/item/door_remote",
+   "department": "civilian",
+   "all": false,
+   "access": [
+    28,
+    25,
+    35,
+    26,
+    22,
+    27,
+    37,
+    46,
+    38,
+    81
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/away",
+   "department": "civilian",
+   "all": false,
+   "access": [
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/captain",
+   "department": "command",
+   "all": false,
+   "access": [
+    19,
+    59,
+    60,
+    15,
+    16,
+    17,
+    18,
+    62,
+    21,
+    57,
+    20,
+    53
+   ],
+   "domain": [
+    "/area/command"
+   ]
+  },
+  {
+   "type": "/obj/item/door_remote/chief_engineer",
+   "department": "engi",
+   "all": false,
+   "access": [
+    32,
+    12,
+    10,
+    11,
+    13,
+    23,
+    24,
+    61,
+    65,
+    56,
+    83
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/chief_medical_officer",
+   "department": "med",
+   "all": false,
+   "access": [
+    5,
+    9,
+    68,
+    6,
+    33,
+    39,
+    45,
+    40,
+    76,
+    78
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/civillian",
+   "department": "civilian",
+   "all": false,
+   "access": [
+    28,
+    25,
+    35,
+    26,
+    22,
+    27,
+    37,
+    46,
+    38,
+    81
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/head_of_personnel",
+   "department": "civilian",
+   "all": false,
+   "access": [
+    28,
+    25,
+    35,
+    26,
+    22,
+    27,
+    37,
+    46,
+    38,
+    81,
+    57
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/head_of_security",
+   "department": "security",
+   "all": false,
+   "access": [
+    63,
+    66,
+    1,
+    2,
+    3,
+    4,
+    42,
+    58,
+    69,
+    70,
+    71,
+    80
+   ],
+   "domain": [
+    "/area/security"
+   ]
+  },
+  {
+   "type": "/obj/item/door_remote/omni",
+   "department": "omni",
+   "all": true,
+   "access": [],
+   "domain": [
+    "/area"
+   ]
+  },
+  {
+   "type": "/obj/item/door_remote/quartermaster",
+   "department": "cargo",
+   "all": false,
+   "access": [
+    50,
+    48,
+    54,
+    64,
+    31,
+    41,
+    53,
+    82
+   ],
+   "domain": []
+  },
+  {
+   "type": "/obj/item/door_remote/research_director",
+   "department": "sci",
+   "all": false,
+   "access": [
+    47,
+    7,
+    8,
+    9,
+    29,
+    55,
+    65,
+    30,
+    67,
+    79
+   ],
+   "domain": [
+    "/area/ai_monitored/turret_protected/ai",
+    "/area/ai_monitored/turret_protected/ai_upload"
+   ]
+  }
+ ],
+ "restricted": [
+  "/area/command/bridge",
+  "/area/security",
+  "/area/ai_monitored/turret_protected/ai_upload",
+  "/area/ai_monitored/turret_protected/ai"
+ ],
+ "gps": [
+  {
+   "type": "/obj/item/gps",
+   "tag": "COM0"
+  },
+  {
+   "type": "/obj/item/gps/computer",
+   "tag": "COM0"
+  },
+  {
+   "type": "/obj/item/gps/cyborg",
+   "tag": "BORG0"
+  },
+  {
+   "type": "/obj/item/gps/embed_gps",
+   "tag": "TRAC"
+  },
+  {
+   "type": "/obj/item/gps/engineering",
+   "tag": "ENG0"
+  },
+  {
+   "type": "/obj/item/gps/internal/mining",
+   "tag": "MINER"
+  },
+  {
+   "type": "/obj/item/gps/mining",
+   "tag": "MINE0"
+  },
+  {
+   "type": "/obj/item/gps/mining/off",
+   "tag": "MINE0"
+  },
+  {
+   "type": "/obj/item/gps/mod",
+   "tag": "COM0"
+  },
+  {
+   "type": "/obj/item/gps/science",
+   "tag": "SCI0"
+  },
+  {
+   "type": "/obj/item/gps/visible_debug",
+   "tag": "ADMIN"
+  }
+ ]
+}

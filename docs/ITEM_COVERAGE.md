@@ -4,10 +4,10 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 
 | | есть | всего | доля |
 |---|---|---|---|
-| картинка предмета | 13272 | 13272 | 100 % |
-| вид в руке (полоска BM; иначе иконка в руке) | 5566 свои + 7706 иконкой | 13272 | 100 % |
+| картинка предмета | 13262 | 13262 | 100 % |
+| вид в руке (полоска BM; иначе иконка в руке) | 5563 свои + 7699 иконкой | 13262 | 100 % |
 | вид на теле (одежда со слотом) | 2977 | 3126 | 95 % |
-| своё поведение BM перенесено | 5786 | 8171 | 70 % |
+| своё поведение BM перенесено | 5852 | 8165 | 71 % |
 
 Предметы без своего поведения в BM (только взять, надеть, ударить) в последнюю строку не входят: у них всё уже есть.
 
@@ -24,15 +24,14 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/choice_beacon` | 46 | attack_self |
 | `/obj/item/ai_module` | 43 | attack_self |
 | `/obj/item/nullrod` | 41 | attack_self |
-| `/obj/item/reagent_containers` | 39 | AltClick, attack, attack_self, process |
 | `/obj/item/electronic_assembly` | 38 | afterattack, attack_self, interact, process, ui_act, ui_interact |
 | `/obj/item/autosurgeon` | 31 | attack_self |
 | `/obj/item/sign` | 30 | afterattack |
 | `/obj/item/implanter` | 28 | attack |
 | `/obj/item/export/bottle` | 27 | attack_self |
 | `/obj/item/implant` | 27 | activate |
-| `/obj/item/assembly` | 24 | activate, attack_self, interact |
 | `/obj/item/implantcase` | 23 | attack_self |
+| `/obj/item/reagent_containers` | 23 | AltClick, attack, attack_self, process |
 | `/obj/item/slimecross/burning` | 23 | attack_self |
 | `/obj/item/slimecross/charged` | 23 | attack_self |
 | `/obj/item/slimecross/chilling` | 23 | attack_self |
@@ -41,6 +40,7 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/slimecross/recurring` | 23 | process |
 | `/obj/item/slimecross/regenerative` | 23 | afterattack, pre_attack |
 | `/obj/item/slimecross/stabilized` | 23 | process |
+| `/obj/item/assembly` | 22 | activate, attack_self, interact |
 | `/obj/item/slime_cookie` | 22 | attack |
 | `/obj/item/lipstick` | 21 | attack, attack_self |
 | `/obj/item/toy/mecha` | 21 | attack, attack_hand, attack_self |
@@ -49,15 +49,13 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/firing_pin` | 19 | afterattack |
 | `/obj/item/instrument` | 17 | attack_self, interact, process, ui_interact |
 | `/obj/item/decoration` | 15 | afterattack, attack_hand |
-| `/obj/item/pinpointer` | 15 | attack_self, process |
 | `/obj/item/clockwork/component` | 14 | attack_self |
 | `/obj/item/toy/prize` | 14 | attack_self |
 | `/obj/item/toy/crayon` | 13 | CtrlClick, afterattack, attack, ui_act, ui_interact |
+| `/obj/item/pinpointer` | 12 | attack_self, process |
 | `/obj/item/slimepotion` | 12 | afterattack |
 | `/obj/item/tank` | 12 | process, ui_act, ui_interact |
 | `/obj/item/clockwork/slab` | 11 | AltClick, attack_self, process, ui_act, ui_interact |
-| `/obj/item/door_remote` | 11 | afterattack, attack_self |
-| `/obj/item/gps` | 11 | attack_self |
 | `/obj/item/guardiancreator` | 11 | attack_self |
 | `/obj/item/hypospray/mkii` | 11 | AltClick, CtrlClick, afterattack, attack, attack_self |
 | `/obj/item/survivalcapsule` | 11 | attack_self |
@@ -82,9 +80,7 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/restraints/legcuffs/beartrap` | 7 | attack_self |
 | `/obj/item/spear` | 7 | AltClick, afterattack |
 | `/obj/item/antag_spawner/nuke_ops` | 6 | attack_self |
-| `/obj/item/bodybag` | 6 | afterattack, attack_self |
 | `/obj/item/device/cooler` | 6 | afterattack, attack_obj, attack_self, process |
-| `/obj/item/healthanalyzer` | 6 | AltClick, CtrlClick, attack, attack_self, toggle_mode |
 | `/obj/item/laser_pointer` | 6 | afterattack, process |
 | `/obj/item/melee/touch_attack` | 6 | afterattack, attack |
 | `/obj/item/pneumatic_cannon` | 6 | afterattack, process |
@@ -94,7 +90,6 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/melee/bokken` | 5 | AltClick, attack_self |
 | `/obj/item/melee/sickly_blade` | 5 | afterattack, attack, attack_self |
 | `/obj/item/melee/skateboard` | 5 | attack_self |
-| `/obj/item/mop` | 5 | afterattack |
 | `/obj/item/scythe` | 5 | pre_attack |
 | `/obj/item/toy/carvingstone` | 5 | attack, attack_self |
 | `/obj/item/toy/talking` | 5 | attack_self |
@@ -115,7 +110,6 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/light` | 4 | attack, attack_obj |
 | `/obj/item/pool/pool_noodle` | 4 | attack |
 | `/obj/item/razor` | 4 | attack |
-| `/obj/item/roller` | 4 | afterattack, attack_self |
 | `/obj/item/sbeacondrop` | 4 | attack_self |
 | `/obj/item/stake` | 4 | afterattack, attack |
 | `/obj/item/toy/beach_ball` | 4 | afterattack, attack_self, process |
@@ -126,7 +120,6 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/aicard` | 3 | afterattack, ui_act, ui_interact |
 | `/obj/item/borg/cyborghug` | 3 | attack, attack_self |
 | `/obj/item/broom` | 3 | afterattack |
-| `/obj/item/buttplug` | 3 | process |
 | `/obj/item/cardpack` | 3 | attack_self |
 | `/obj/item/computermath` | 3 | ui_act, ui_interact |
 | `/obj/item/ctf` | 3 | process |
@@ -135,3 +128,10 @@ _Создано Tools/item_coverage.py. Строгий замер по коду 
 | `/obj/item/hand_labeler` | 3 | afterattack, attack_self |
 | `/obj/item/inteq/uplink` | 3 | AltClick |
 | `/obj/item/melee/classic_baton` | 3 | attack |
+| `/obj/item/melee/cultblade` | 3 | attack |
+| `/obj/item/melee/rapier` | 3 | attack |
+| `/obj/item/pet_carrier` | 3 | AltClick, attack, attack_self |
+| `/obj/item/pitchfork/demonic` | 3 | attack |
+| `/obj/item/pizzabox` | 3 | attack, attack_self, process |
+| `/obj/item/shield/riot/tele` | 3 | attack_self |
+| `/obj/item/shuttle_route_optimisation` | 3 | attack_obj |

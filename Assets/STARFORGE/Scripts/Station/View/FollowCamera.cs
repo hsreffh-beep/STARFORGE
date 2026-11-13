@@ -17,6 +17,8 @@ namespace Starforge
         public float PixelScale = 2f;   // screen pixels per art pixel (2.5: between the old view and the close one)
         public CrewMember Target;
         public Vector2 FreeFocus;
+        /// <summary>Locked onto the focus, no easing: aboard a flying shuttle the view rides with it instead of trailing.</summary>
+        public bool Snap;
         Vector2 lead;
         Vector2 smooth;
 
@@ -53,7 +55,7 @@ namespace Starforge
                 if ((goal - smooth).sqrMagnitude > 400f) smooth = goal;
             }
             else goal = FreeFocus;
-            smooth = Vector2.Lerp(smooth, goal, 1f - Mathf.Exp(-FollowSmooth * dt));
+            smooth = Snap ? goal : Vector2.Lerp(smooth, goal, 1f - Mathf.Exp(-FollowSmooth * dt));
             float unit = 1f / (32f * PixelScale);
             Vector2 jolt = Vector2.zero;
             if (shake > 0.001f)

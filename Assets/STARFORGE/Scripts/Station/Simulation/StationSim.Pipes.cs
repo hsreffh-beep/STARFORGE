@@ -542,8 +542,8 @@ namespace Starforge
                     case "connector":
                     {
                         // A canister on a port is part of the pipeline.
-                        Machine can = MachineAtClass(m.Cell, "canister") ?? MachineAtClass(m.Cell, "pscrubber") ?? MachineAtClass(m.Cell, "ppump");
-                        if (a == null || can == null || can.Gas == null) break;
+                        Machine can = PortableOn(m.Cell);
+                        if (a == null || can == null || can.Gas == null || !can.PortConnected) break;   // BM: only a wrenched-on portable
                         GasMix.Equalize(a, can.Gas);
                         break;
                     }
@@ -594,6 +594,35 @@ namespace Starforge
 
         static readonly Int2[] Here = { new Int2(0, 0) };
         static readonly Int2[] WideNet = { new Int2(0, 0), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) };
+
+        /// <summary>The canister, portable pump or scrubber standing on a tile.</summary>
+        public Machine PortableOn(Int2 cell)
+        {
+            return MachineAtClass(cell, "canister") ?? MachineAtClass(cell, "pscrubber") ?? MachineAtClass(cell, "ppump");
+        }
+
+        /// <summary>
+        /// BM portable_atmospherics attackby TOOL_WRENCH: connect() to the port on the tile (anchored, the "can-connector"
+        /// overlay, its gas joins the pipe), or disconnect() from it. Null when there is no portable on the tile.
+        /// </summary>
+        public string WrenchPortable(CrewMember c, Int2 cell)
+        {
+            Machine p = PortableOn(cell);
+            if (p == null) return null;
+            if (p.Broken) return p.Name + ": сломано.";
+            Sfx("ratchet", p.Center);
+            if (p.PortConnected)
+            {
+                p.PortConnected = false;
+                Notice(c.FirstName + " отсоединяет " + p.Name + " от порта.", c);
+                return "Вы откручиваете " + p.Name + " от порта.";
+            }
+            Machine port = MachineAtClass(cell, "connector");
+            if (port == null) return "Ничего не происходит: под ним нет порта.";
+            p.PortConnected = true;
+            Notice(c.FirstName + " подключает " + p.Name + " к порту.", c);
+            return "Вы прикручиваете " + p.Name + " к порту.";
+        }
 
         Machine MachineAtClass(Int2 cell, string cls)
         {

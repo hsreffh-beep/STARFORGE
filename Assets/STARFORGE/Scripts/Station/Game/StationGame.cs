@@ -311,8 +311,9 @@ namespace Starforge
                 else if (s.Pair != null && s.Pair.Mode == ShuttleMode.Arriving) evacFocus = s.Pair.Center + ShuttleView.Offset(s.Pair, s.Pair.Center);
                 CameraRig.Target = null;
                 CameraRig.FreeFocus = evacFocus ?? Sim.Player.Position;
+                CameraRig.Snap = evacFocus != null;
             }
-            else evacFocus = null;
+            else { evacFocus = null; CameraRig.Snap = false; }
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             // fog of war: seen from the camera while looking through one; a ghost sees it all
             FogOfWar.ViewFrom = UI != null && UI.CameraView != null ? (Vector2?)UI.CameraView.Center : null;
@@ -662,6 +663,9 @@ namespace Starforge
                 string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
+            // a mop dipped into a bucket on the floor (BM bucket attackby mop)
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsMop(p.HeldItem.Def) && StationSim.IsBucket(items[0].Def) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.WetMop(p, p.HeldItem, items[0])); return; }
             // A container in hand on an open container (a bottle on a glass standing on the bar): pour, don't put it down.
             if (items.Count > 0 && p.HeldItem != null && p.HeldItem.Def.volume > 0f && (items[0].Def.volume > 0f || StationSim.IsSlimeExtract(items[0].Def)) && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.Pour(p, p.HeldItem, items[0])); return; }
@@ -675,6 +679,22 @@ namespace Starforge
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && StationSim.IsRoomAtmosDevice(mach)) mach = null;   // vents and scrubbers are set from the air alarm, not by hand
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
+            // a light replacer on a broken light (BM lightreplacer.dm ReplaceLight)
+            if (p.HeldItem != null && StationSim.IsLightReplacer(p.HeldItem.Def))
+            {
+                string lr = Sim.ReplaceLightAt(p, cell, p.HeldItem);
+                if (lr != null) { UI.Toast(lr); return; }
+            }
+            // a mop or soap on a floor tile next to you: clean it (BM mop.dm afterattack, soap do_after cleanspeed)
+            if (p.HeldItem != null && (StationSim.IsMop(p.HeldItem.Def) || StationSim.IsSoap(p.HeldItem.Def)) && Mathf.Max(Mathf.Abs(cell.x - p.Cell.x), Mathf.Abs(cell.y - p.Cell.y)) <= 1 && !Sim.Map.IsSolid(cell.x, cell.y))
+            {
+                ItemEntity tool = p.HeldItem;
+                Int2 at = cell;
+                float secs = StationSim.CleanSeconds(tool.Def);
+                if (secs <= 0f) { if (attackCooldown > 0f) return; attackCooldown = 0.8f; UI.Toast(Sim.CleanTile(p, at, tool)); }
+                else StartAction("Оттираете пол мылом", secs, () => UI.Toast(Sim.CleanTile(p, at, tool)));
+                return;
+            }
             if (ClickBuild(cell)) return;
             if (ClickStructure(cell)) return;
             if (ClickWall(cell)) return;
@@ -1030,6 +1050,7 @@ namespace Starforge
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
                     if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
                     { Sim.Sfx("defib", p.Position); StartAction("Заряжаете дефибриллятор", 4f, () => { string r = Sim.Defibrillate(p, t); Sim.Sfx(r == null ? "defib_ok" : "defib_fail", t.Position); UI.Toast(r ?? t.FirstName + " снова дышит!"); }); return; }
+                    if (held != null && StationSim.IsHealthAnalyzer(held.Def) && dist <= 1.7f) { UI.Toast(Sim.HealthScan(p, t, held)); return; }   // BM healthanalyzer attack
                     if (t.Surgery != null && held != null && dist <= 1.7f)
                     { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1) + " (" + Mathf.RoundToInt(Sim.StepChance(p, t, held)) + "%)", StationSim.StepSeconds(t), () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
                     if (held != null && held.Def.kind == "medical")
@@ -1119,6 +1140,11 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             if (StationSim.IsRoomAtmosDevice(m)) return;   // BM: no attack_hand UI on vents/scrubbers; tools still work through PlanBuild
+            if (p.HeldItem != null && p.HeldItem.Def.tool == "wrench")
+            {
+                string wr = Sim.WrenchPortable(p, m.Cell);   // a canister / portable pump / scrubber on or off its port
+                if (wr != null) { UI.Toast(wr); return; }
+            }
             if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && StationSim.HoldsPeople(m))
             {
                 // Sleeper, cryo cell, morgue tray: open it and the person inside comes out.
@@ -1159,6 +1185,14 @@ namespace Starforge
             if (m.Cls == "fire_alarm") { UI.Toast(Sim.UseFireAlarm(p, m)); return; }
             if (m.Cls == "flasher_button") { UI.Toast(Sim.PressFlashButton(p, m)); return; }
             if (m.Cls == "curtain") { UI.Toast(Sim.ToggleCurtain(p, m)); return; }
+            if (m.Cls == "iv_drip")
+            {
+                // BM iv_drip: a container goes on the hook; an empty hand detaches, ejects, then switches the mode
+                if (p.HeldItem != null) { string ins = Sim.IvInsert(p, m, p.HeldItem); UI.Toast(ins ?? Sim.IvStatus(m)); return; }
+                UI.Toast(Sim.IvHand(p, m) + " " + Sim.IvStatus(m));
+                return;
+            }
+            if (m.Cls == "stasis") { UI.Toast(Sim.ToggleStasis(p, m)); return; }
             if (m.Cls == "filing")
             {
                 if (p.HeldItem != null) { string put = Sim.FilingPut(p, m, p.HeldItem); if (put != null) UI.Toast(put); return; }

@@ -52,8 +52,14 @@ STEPS = [
     ("power_art", "import_power_art.py", []),
     ("slimes", "import_slimes.py", []),
     ("spray", "import_spray.py", []),
-    ("uses", "import_uses.py", ["content"]),
-    ("telecomms", "import_telecomms.py", []),   # BM telecomms machines: ids, autolinkers, frequencies   # BM attack_self as data: toggles, squeaks, figures, dice, boxes, chairs
+    ("uses", "import_uses.py", ["content"]),   # BM attack_self as data: toggles, squeaks, figures, dice, boxes, chairs
+    ("telecomms", "import_telecomms.py", []),   # BM telecomms machines: ids, autolinkers, frequencies
+    ("medical", "import_medical.py", ["content"]),   # BM get_safe_blood, IV drip numbers, filled blood packs
+    ("gear", "import_gear.py", ["content"]),   # BM door remotes (region access), GPS tags
+    ("item_anims", "import_item_anims.py", ["content", "uses"]),   # BM animated item icons: every frame into the atlas
+    ("smokables", "import_smokables.py", ["content"]),   # BM cigarettes: reagents, smoketime, butts, lit sprites
+    ("canister", "import_canister.py", []),   # BM canister overlays: can-connector, pressure lights
+    ("projectiles", "import_projectiles.py", []),   # BM bullet / laser / kinetic sprites, muzzle flashes, impacts
     ("ssu", "import_ssu.py", ["content"]),
     ("vehicles", "import_vehicles.py", ["content"]),
     ("fx", "import_fx.py", []),

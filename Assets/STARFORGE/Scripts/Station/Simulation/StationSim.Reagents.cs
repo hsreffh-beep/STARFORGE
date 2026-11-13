@@ -98,7 +98,9 @@ namespace Starforge
             ReagentHolder blood = Blood(patient);
             string t = e.Def.type;
             float amount = IsPill(e) || t.Contains("medipen") ? h.Total : Mathf.Max(1f, e.Def.transfer);
+            float blood0 = blood.Amount(Chem.Blood);
             float moved = h.TransferTo(blood, amount);
+            if (IsInjector(e) && blood.Amount(Chem.Blood) > blood0) BloodInjected(patient, blood.Amount(Chem.Blood) - blood0);   // BM blood reaction_mob, INJECT
             string who = patient == user ? "" : " " + patient.FirstName;
             string verb = t.Contains("/patch") ? "наклеивает пластырь" + who : IsPill(e) ? (patient == user ? "глотает таблетку" : "даёт таблетку" + who)
                         : t.Contains("syringe") ? "вкалывает шприц" + who : "делает укол" + who;
@@ -127,6 +129,7 @@ namespace Starforge
                 if (d == null) { c.Chem.Remove(a.id, a.amount); continue; }
                 if (c.Dead) continue;
                 foreach (ReagentEffect fx in d.effects) Apply(c, fx, toxinLover);
+                if (d.id == Chem.Blood) BloodOnMobLife(c);
                 if (d.od > 0f && a.amount >= d.od) foreach (ReagentEffect fx in d.odEffects) Apply(c, fx, toxinLover);
                 if (d.booze > 0f) c.Alcohol += Mathf.Sqrt(a.amount) * d.booze * 0.005f * 0.5f * LifeTick;   // BM: sqrt(volume) * boozepwr * ALCOHOL_RATE * REM * delta_time
                 if (d.nutri > 0f) c.Hunger = Mathf.Max(0f, c.Hunger - d.nutri * 0.5f * 0.25f);

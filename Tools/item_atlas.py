@@ -44,6 +44,31 @@ class ItemAtlas:
         self.dirty.add(self.sheet)
         return len(self.sprites) - 1
 
+    def replace(self, index, img):
+        """Draws over sprite `index` when the new picture has its size (re-running a converter keeps the atlas from
+        growing); otherwise adds it as a new sprite. Returns the index to use."""
+        if index is None or index < 0 or index >= len(self.sprites):
+            return self.add(img)
+        r = self.sprites[index]
+        if (r["w"], r["h"]) != img.size:
+            return self.add(img)
+        sheet = self.img if r["sheet"] == self.sheet else self.other(r["sheet"])
+        top = SIZE - r["y"] - r["h"]
+        sheet.paste(Image.new("RGBA", img.size), (r["x"], top))
+        sheet.paste(img, (r["x"], top))
+        self.dirty.add(r["sheet"])
+        return index
+
+    def other(self, n):
+        if not hasattr(self, "_others"):
+            self._others = {}
+        if n not in self._others:
+            self._others[n] = Image.open(self.path(n)).convert("RGBA")
+        return self._others[n]
+
     def save(self):
+        for n, im in getattr(self, "_others", {}).items():
+            if n in self.dirty:
+                im.save(self.path(n))
         if self.sheet in self.dirty:
             self.img.save(self.path(self.sheet))

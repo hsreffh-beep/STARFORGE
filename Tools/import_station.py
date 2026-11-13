@@ -1730,7 +1730,7 @@ OWN_SYSTEM = ("/obj/machinery/door", "/obj/machinery/atmospherics", "/obj/struct
               "/obj/machinery/disposal", "/obj/machinery/power/apc", "/obj/machinery/power/terminal", "/obj/structure/shuttle",
               "/obj/structure/lattice", "/obj/machinery/porta_turret_cover", "/obj/structure/transit_tube", "/obj/machinery/conveyor",
               "/obj/structure/fluff/airlock_filler", "/obj/machinery/navbeacon", "/obj/structure/overmap", "/obj/machinery/hologram/holopad/secure/debug")
-TPL_ADULT = re.compile(r"(lewd|arous|aphro|genital|breast|penis|vagina|dildo|fetish|kink|bdsm|bondage|condom|sexual|\bsex|horny|stripper|milking)", re.I)
+TPL_ADULT = re.compile(r"(lewd|arous|aphro|genital|breast|penis|vagina|dildo|buttplug|fetish|kink|bdsm|bondage|condom|sexual|\bsex|horny|stripper|milking)", re.I)
 all_structures = {p for p in db.types if p.startswith(("/obj/structure/", "/obj/machinery/")) and not p.startswith(OWN_SYSTEM) and not TPL_ADULT.search(p)}
 for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import_engine.STRUCTURES | all_structures):
     if p in on_map or p not in db.types:

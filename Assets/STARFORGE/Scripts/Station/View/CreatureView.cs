@@ -70,7 +70,7 @@ namespace Starforge
                     else if (!deadAt.TryGetValue(c.Id, out since)) deadAt[c.Id] = since = t;
                     float fallK = c.Dead ? Mathf.Clamp01((t - (deadAt.ContainsKey(c.Id) ? deadAt[c.Id] : t)) / 0.35f) : 0f;
                     // hurt: a red flash and a shudder
-                    float hurt = Mathf.Clamp01((c.Hurt - 5.4f) / 0.6f);
+                    float hurt = c.Dead ? 0f : Mathf.Clamp01((c.Hurt - 5.4f) / 0.6f);   // the dead do not flinch (Hurt stops counting down)
                     v.color = c.Dead && !hasDead ? new Color(0.6f, 0.55f, 0.55f, 0.95f) : Color.Lerp(Color.white, new Color(1f, 0.4f, 0.4f), hurt);
                     // a step: a hop and a waddle while it walks; at rest it breathes; a carp swims in the air
                     float spd = Mathf.Clamp01(c.Velocity.magnitude / Mathf.Max(0.3f, d.speed));
@@ -83,7 +83,8 @@ namespace Starforge
                     if (c.Dead && !hasDead) tilt = -90f * (1f - (1f - fallK) * (1f - fallK));
                     // the strike: a lunge at the target with a stretch
                     float atk = c.AttackAnim > 0f ? Mathf.Sin(Mathf.Clamp01(1f - c.AttackAnim / 0.25f) * Mathf.PI) : 0f;
-                    Vector2 lunge = FacingStep(c.Facing) * (atk * 0.28f) + new Vector2(Mathf.Sin(t * 70f) * 0.03f * hurt, 0f);
+                    // hit: one short knock away from the blow that settles, not a buzz
+                    Vector2 lunge = FacingStep(c.Facing) * (atk * 0.28f) - FacingStep(c.Facing) * (hurt * hurt * 0.08f);
                     float sx = 1f + atk * 0.1f - squash * 0.5f, sy = 1f + squash - atk * 0.05f;
                     v.transform.localScale = new Vector3(c.Facing == 3 ? sx : sx, sy, 1f);
                     v.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);

@@ -300,6 +300,7 @@ namespace Starforge
             a.SetFacing(c.Position - a.Position);
             a.AttackAnim = 0.22f;
             a.AttackDir = (c.Position - a.Position).normalized;
+            SwingTrail(a, c.Position - new Vector2(0f, 0.25f), w);
             Sfx(w != null ? "genhit" : "punch", c.Position);
             if (c.Kind == "fauna") { FaunaStruck(a, c); return c.Dead ? Cap(c.Name) + " погибает." : null; }
             if (c.Health <= 0f) { c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; return c.Name + " погибает."; }

@@ -43,6 +43,31 @@ namespace Starforge
             return null;
         }
 
+        /// <summary>
+        /// What an item is called, as BM labels it: an ID card update_label "[registered_name]'s ID Card ([assignment])",
+        /// a PDA update_label "PDA-[owner] ([ownjob])"; otherwise the label given at making it, or the type's name.
+        /// </summary>
+        public static string ItemName(ItemEntity e)
+        {
+            if (e == null) return "";
+            if (e.Def.kind == "id" && !string.IsNullOrEmpty(e.Registered))
+                return "ID-карта: " + e.Registered + (string.IsNullOrEmpty(e.Assignment) ? "" : " (" + e.Assignment + ")");
+            if (IsPda(e.Def) && !string.IsNullOrEmpty(e.Registered))
+                return "КПК-" + e.Registered + (string.IsNullOrEmpty(e.Assignment) ? "" : " (" + e.Assignment + ")");
+            return e.Label ?? e.Def.name;
+        }
+
+        /// <summary>BM ID attackby on a PDA: the card in hand goes into a PDA in the other hand, the ID slot or the belt.</summary>
+        public string InsertHeldId(CrewMember c, ItemEntity card)
+        {
+            if (card == null || card.Def.kind != "id") return null;
+            ItemEntity pda = null;
+            foreach (ItemEntity h in c.Hands) if (h != null && h != card && IsPda(h.Def)) pda = h;
+            if (pda == null) { ItemEntity w; if (c.Worn.TryGetValue("id", out w) && w != null && IsPda(w.Def)) pda = w; }
+            if (pda == null) { ItemEntity w; if (c.Worn.TryGetValue("belt", out w) && w != null && IsPda(w.Def)) pda = w; }
+            return pda == null ? null : InsertId(c, pda, card);
+        }
+
         public string InsertId(CrewMember c, ItemEntity pda, ItemEntity card)
         {
             if (card == null || card.Def.kind != "id") return "Возьмите ID-карту в руку.";
@@ -54,7 +79,7 @@ namespace Starforge
             pda.Contents.Add(card);
             Pda(pda).Card = card;
             Sfx("button", c.Position);
-            return "Карта вставлена: " + (card.Registered ?? card.Def.name) + ".";
+            return "Карта вставлена в КПК: " + ItemName(card) + ".";
         }
 
         public string EjectId(CrewMember c, ItemEntity pda)

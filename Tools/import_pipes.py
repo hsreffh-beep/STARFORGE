@@ -3,7 +3,8 @@
 
 Usage: python -E Tools/import_pipes.py <BlueMoon root> <Unity Resources dir>
 Writes Resources/Sprites/pipe_<icon>_<state>_<dir>.png and their entries in Data/sprites.json:
-  icon  simple | he (he-simple) | manifold | hemanifold (he-manifold)
+  icon  simple | he (he-simple) | manifold | hemanifold (he-manifold) | dev (components/binary_devices: the pipe
+        stubs a device draws under itself toward its nodes, pipe_intact / pipe_exposed)
   state as in the DMI: pipe11-2 (both nodes connected, layer 2), pipe10-1 (second node open, a cap), manifold_center,
         manifold4w_center, pipe-3 (a manifold's arm on layer 3), manifoldlayer ...
   dir   the DM direction: 2 S, 1 N, 4 E, 8 W, 6 SE, 10 SW, 5 NE, 9 NW (the DMI order of a state's frames)
@@ -13,9 +14,10 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dmi as dmi_reader
 
-ICONS = {"simple": "simple.dmi", "he": "he-simple.dmi", "manifold": "manifold.dmi", "hemanifold": "he-manifold.dmi"}
+ICONS = {"simple": "simple.dmi", "he": "he-simple.dmi", "manifold": "manifold.dmi", "hemanifold": "he-manifold.dmi",
+         "dev": "../components/binary_devices.dmi"}   # components_base.dm get_pipe_underlay: pipe_intact / pipe_exposed
 DMI_DIRS = [2, 1, 4, 8, 6, 10, 5, 9]
-WANTED = re.compile(r"^(pipe\d\d-\d|manifold(4w)?(_center)?(-\d)?|manifoldlayer(_center)?|pipe(-\d)?)$")
+WANTED = re.compile(r"^(pipe\d\d-\d|manifold(4w)?(_center)?(-\d)?|manifoldlayer(_center)?|pipe(-\d)?|pipe_intact|pipe_exposed)$")
 
 if __name__ == "__main__":
     ROOT, RES = sys.argv[1], sys.argv[2]

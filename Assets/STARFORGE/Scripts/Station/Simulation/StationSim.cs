@@ -250,6 +250,9 @@ namespace Starforge
             TickMods(dt);
             TickMail(dt);
             TickChemMachines(dt);
+            TickIvDrips(dt);
+            TickMops(dt);
+            TickSmoking(dt);
             TickPhones(dt);
             TickMailRun(dt);
             antagCheck -= dt;

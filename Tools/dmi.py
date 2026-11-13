@@ -32,6 +32,8 @@ def read_meta(path):
             states.append(cur)
         elif cur is not None and k in ("dirs", "frames"):
             cur[k] = int(v)
+        elif cur is not None and k == "delay":
+            cur["delays"] = [float(x) for x in v.split(",") if x.strip()]   # deciseconds per frame
     idx = 0
     for s in states:
         s["index"] = idx

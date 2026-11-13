@@ -10,7 +10,7 @@ Adult entries are left out.
 """
 import json, os, re, sys
 
-NSFW = re.compile(r"bdsm|lewd|genital|dildo|fleshlight|bondage|chastity|condom|\bsex|fetish|horny|stripper|pole|эрот|секс", re.I)
+NSFW = re.compile(r"bdsm|lewd|genital|dildo|buttplug|fleshlight|bondage|chastity|condom|\bsex|fetish|horny|stripper|pole|эрот|секс", re.I)
 ARGS = ["title", "result_type", "req_amount", "res_amount", "max_res_amount", "time", "one_per_turf", "on_floor", "window_checks"]
 
 

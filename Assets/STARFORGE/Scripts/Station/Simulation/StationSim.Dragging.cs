@@ -166,7 +166,7 @@ namespace Starforge
             foreach (CrewMember b in Crew) if (b.BuckledTo == k) b.Position = next;
         }
 
-        public static bool Pulling(CrewMember c) { return c.PullPerson != null || c.PullItem != null || c.PullCloset != null || c.PullObj >= 0; }
+        public static bool Pulling(CrewMember c) { return c.PullPerson != null || c.PullItem != null || c.PullCreature != null || c.PullCloset != null || c.PullObj >= 0; }
 
         Frame FrameOfObject(int k) { return k < 0 ? null : Frames.Find(x => x.Obj == k); }
 
@@ -188,7 +188,7 @@ namespace Starforge
             string type = m.Info != null ? m.Info.type : m.Type;
             if (m.Cls == "closet") return Unanchored().Contains(type) || !IsKnownType(type);
             if (m.Cls == "heater" || m.Cls == "pscrubber" || m.Cls == "ppump" || m.Cls == "canister")
-                return MachineAtClass(m.Cell, "connector") == null;   // wrenched onto a port: it stays
+                return !m.PortConnected;   // wrenched onto a port: it stays (BM connect() anchors it)
             return false;
         }
 

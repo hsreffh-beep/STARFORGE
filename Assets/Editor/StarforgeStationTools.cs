@@ -373,9 +373,309 @@ public static class StarforgeStationTools
         RunShuttles(file, cat, engineer);
         RunLevels(file, cat, engineer);
         RunFauna(file, cat, engineer);
+        RunMedical(file, cat, cat.Job("doctor"));
+        RunGear(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
+    }
+    /// <summary>BM medbay: get_safe_blood, filled blood packs, the IV drip (inject 10 u of a pack per 2 s, the wrong
+    /// type poisons, the needle rips out, taking 4 u per 2 s), the stasis bed (no bleeding, no metabolism), a medic's
+    /// transfusion from the blood freezer.</summary>
+    static void RunMedical(StationFile file, CrewCatalog cat, JobDef doctor)
+    {
+        StationSim sf = new StationSim(file, cat, 7171);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Медицины";
+        CrewMember p = sf.AddMember(me, doctor, true);
+        sf.GenerateCrew(3);
+        sf.Threats = false;
+        Check(sf.BloodCompatible("A+", "O-") && !sf.BloodCompatible("A+", "B+") && sf.BloodCompatible("AB+", "A-") && !sf.BloodCompatible("O-", "O+") && sf.BloodCompatible("L", "SY") && !sf.BloodCompatible("HF", "SY"),
+              "BM get_safe_blood: A+ takes O-, not B+; AB+ takes A-; O- not O+; L takes SY; HF only HF");
+        ItemEntity om = sf.SpawnItem("/obj/item/reagent_containers/blood/OMinus", p.Position);
+        ItemEntity rnd = sf.SpawnItem("/obj/item/reagent_containers/blood/random", p.Position);
+        Check(om != null && om.Chem != null && Mathf.Approximately(om.Chem.Amount(Chem.Blood), 200f) && om.Chem.BloodType == "O-" && rnd != null && rnd.Chem != null && !string.IsNullOrEmpty(rnd.Chem.BloodType) && rnd.Chem.BloodType != "random",
+              "blood packs: O- pack holds 200 u of O- blood; the random pack picked " + (rnd != null && rnd.Chem != null ? rnd.Chem.BloodType : "-"));
+        Machine drip = sf.MachinesOf("iv_drip").Find(m => sf.InMedbay(m.Cell));
+        Machine bed = sf.MachinesOf("stasis").Find(m => sf.Powered(m));
+        Check(sf.MachinesOf("iv_drip").Count >= 8 && sf.MachinesOf("stasis").Count >= 4 && drip != null && bed != null,
+              "medbay machines: " + sf.MachinesOf("iv_drip").Count + " IV drips, " + sf.MachinesOf("stasis").Count + " stasis beds");
+        if (drip == null || bed == null || om == null) return;
+        System.Action<float> run = s => { for (float t = 0f; t < s; t += 0.1f) sf.Tick(0.1f); };
+
+        // inject: O- into an A+ patient, 10 u a process from a pack; the blood integrates 1 cl per 2 s
+        sf.Teleport(p, drip.Center);
+        sf.Rejuvenate(p);
+        p.BloodType = "A+";
+        p.BloodVolume = 300f;
+        string ins = sf.IvInsert(p, drip, om);
+        string att = sf.IvAttach(p, drip, p);
+        float tox0 = p.Tox;
+        run(20.05f);
+        float used = 200f - om.Chem.Amount(Chem.Blood);
+        bool injected = ins != null && att == null && used >= 90f && used <= 110f && p.BloodVolume > 300f && p.IntegratingBlood > 50f && p.Tox <= tox0 + 0.01f;
+        Check(injected, "IV drip, inject: O- pack into A+, " + used.ToString("0") + " u in 20 s (BM 10 per 2 s), blood " + p.BloodVolume.ToString("0") + ", integrating " + p.IntegratingBlood.ToString("0") + ", tox " + p.Tox.ToString("0.0") + " [" + ins + " / " + att + "]");
+
+        // the wrong type poisons: B+ into A+
+        sf.IvHand(p, drip);                       // detach
+        sf.IvHand(p, drip);                       // eject the O- pack
+        StationSim.Blood(p).Remove(Chem.Blood, 1000f);   // BM keeps the first donor's data in mixed blood: start clean
+        p.IntegratingBlood = 0f;
+        ItemEntity bp = sf.SpawnItem("/obj/item/reagent_containers/blood/BPlus", p.Position);
+        sf.IvInsert(p, drip, bp);
+        sf.IvAttach(p, drip, p);
+        p.Tox = 0f;
+        run(10.05f);
+        Check(p.Tox >= 2f, "IV drip, incompatible blood: B+ into A+ gives toxin damage (BM rand(2,8) * REM a tick): tox " + p.Tox.ToString("0.0"));
+
+        // the needle rips out when the patient walks away
+        float brute0 = p.Brute;
+        Int2 away = drip.Cell;
+        for (int dx = 3; dx <= 6; dx++) foreach (int sgn in new[] { 1, -1 }) { Int2 c = new Int2(drip.X + dx * sgn, drip.Y); if (!sf.Map.IsSolid(c.x, c.y) && away.x == drip.X) away = c; }
+        sf.Teleport(p, new Vector2(away.x + 0.5f, away.y + 0.5f));
+        run(2.2f);
+        Check(drip.IvPatient == null && p.Brute >= brute0 + 3f, "IV drip: the needle rips out more than a tile away (3 brute to an arm): attached " + (drip.IvPatient != null) + ", brute +" + (p.Brute - brute0).ToString("0"));
+
+        // take: an empty large beaker, 4 u of the patient's blood per process, recorded as their type
+        sf.Teleport(p, drip.Center);
+        sf.IvHand(p, drip);                       // eject the B+ pack
+        string mode = sf.IvHand(p, drip);         // nothing on it: switch to taking
+        ItemEntity beaker = sf.SpawnItem("/obj/item/reagent_containers/glass/beaker/large", p.Position);
+        sf.IvInsert(p, drip, beaker);
+        sf.IvAttach(p, drip, p);
+        p.BloodVolume = 560f; p.IntegratingBlood = 0f;
+        run(10.05f);
+        float taken = beaker.Chem != null ? beaker.Chem.Amount(Chem.Blood) : 0f;
+        Check(!drip.IvInject && taken >= 18f && taken <= 22f && beaker.Chem.BloodType == "A+" && p.BloodVolume < 545f,
+              "IV drip, take: " + taken.ToString("0") + " u of A+ blood in 10 s (BM 4 per 2 s), donor at " + p.BloodVolume.ToString("0") + " [" + mode + "]");
+        sf.IvHand(p, drip);
+
+        // stasis: buckled on a powered bed that is on, the bleeding and the metabolism stop; switched off, they go on
+        sf.Teleport(p, bed.Center);
+        sf.Rejuvenate(p);
+        string lie = sf.DropPersonOn(p, p, bed.Cell, false);
+        p.Bleed[1] = 1f;
+        ReagentHolder blood = StationSim.Blood(p);
+        blood.Add(Chem.Water, 20f, AtmosGrid.T20C);
+        float bv0 = p.BloodVolume, w0 = blood.Amount(Chem.Water);
+        run(10.05f);
+        bool held = sf.InStasis(p) && Mathf.Abs(p.BloodVolume - bv0) < 0.01f && Mathf.Abs(blood.Amount(Chem.Water) - w0) < 0.01f;
+        string off = sf.ToggleStasis(p, bed);
+        run(10.05f);
+        bool resumed = !sf.InStasis(p) && p.BloodVolume < bv0 - 3f && blood.Amount(Chem.Water) < w0;
+        Check(held && resumed, "stasis bed: buckled (" + lie + "), in stasis " + held + " (blood " + bv0.ToString("0") + "); " + off + " -> bleeding and metabolism resume (" + resumed + ", blood " + p.BloodVolume.ToString("0") + ")");
+        sf.Unbuckle(p, null);
+        p.Bleed[1] = 0f;
+
+        // a medic sets up a transfusion: a compatible pack from the blood freezer, the nearest drip wheeled up
+        CrewMember medic = sf.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        CrewMember pt = sf.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead && c != medic);
+        bool transfused = false;
+        string note = "";
+        if (medic != null && pt != null)
+        {
+            foreach (Machine d in sf.MachinesOf("iv_drip")) d.IvPatient = null;
+            // a medbay floor tile two or three steps from a drip, with a free one beside it for the medic
+            Vector2 spot = Vector2.zero;
+            foreach (Machine d0 in sf.MachinesOf("iv_drip"))
+            {
+                if (!sf.InMedbay(d0.Cell) || spot != Vector2.zero) continue;
+                for (int dx = -3; dx <= 3 && spot == Vector2.zero; dx++)
+                    for (int dy = -3; dy <= 3 && spot == Vector2.zero; dy++)
+                    {
+                        Int2 c = new Int2(d0.X + dx, d0.Y + dy);
+                        if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) < 2 || !sf.InMedbay(c) || sf.Map.IsSolid(c.x, c.y) || sf.Map.IsSolid(c.x, c.y + 1) || sf.MachineAt(c) != null) continue;
+                        spot = new Vector2(c.x + 0.5f, c.y + 0.5f);
+                    }
+            }
+            sf.Teleport(pt, spot);
+            sf.Teleport(medic, spot + new Vector2(0f, 1f));
+            pt.BloodType = "O+";
+            pt.BloodVolume = 380f;
+            note = "[" + (sf.InMedbay(pt.Cell) ? "in medbay" : "NOT in medbay " + pt.Cell.x + "," + pt.Cell.y) + "; " + (sf.BotTransfuse(medic, pt) ?? "set up") + "] ";
+            Machine on = sf.MachinesOf("iv_drip").Find(m => m.IvPatient == pt);
+            transfused = on != null && on.Beaker != null && on.Beaker.Chem != null && sf.BloodCompatible("O+", on.Beaker.Chem.BloodType) && on.IvInject;
+            float v0 = pt.BloodVolume + pt.IntegratingBlood;
+            run(6.05f);
+            note += on != null ? on.Name + " at " + on.X + "," + on.Y + " with " + (on.Beaker != null ? on.Beaker.Def.name + " " + on.Beaker.Chem.BloodType : "nothing") + ", blood+integrating " + v0.ToString("0") + " -> " + (pt.BloodVolume + pt.IntegratingBlood).ToString("0") : "no drip attached";
+            transfused &= pt.BloodVolume + pt.IntegratingBlood > v0;
+        }
+        Check(transfused, "a medic transfuses O+ from the blood freezer on an IV drip: " + note);
+    }
+    /// <summary>tg wiki objects after BM: health analyzer, heads' door remotes, GPS, crew pinpointer, roller bed and body
+    /// bag unfolding, the energy sword's lit look (sword[colour], not the energy axe it inherits).</summary>
+    static void RunGear(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim sf = new StationSim(file, cat, 8181);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Гаджетов";
+        CrewMember p = sf.AddMember(me, engineer, true);
+        sf.GenerateCrew(3);
+        sf.Threats = false;
+        bool openStorage;
+        // health analyzer
+        CrewMember t = sf.Crew.Find(c => !c.IsPlayer && !c.IsSilicon && !c.Dead);
+        ItemEntity ha = sf.SpawnItem("/obj/item/healthanalyzer", p.Position);
+        string scan = "";
+        if (t != null && ha != null) { t.Brute = 60f; t.BloodVolume = 400f; scan = sf.HealthScan(p, t, ha); }
+        Check(scan.Contains("серьёзные") && scan.Contains("НИЗКИЙ УРОВЕНЬ крови") && t != null && scan.Contains(t.BloodType), "health analyzer (BM healthscan): " + scan.Replace("\n", " | "));
+        // door remote: the CE's opens an engineering door, not the bridge; bolts in the second mode
+        ItemEntity ce = sf.SpawnItem("/obj/item/door_remote/chief_engineer", p.Position);
+        DoorState eng = null, bridge = null;
+        foreach (DoorState d in sf.Map.Doors)
+        {
+            if (d.ButtonOnly || d.Open || d.Info.access.Length + d.Info.oneAccess.Length == 0) continue;
+            StationArea a = sf.Map.AreaAt(d.Info.x, d.Info.y);
+            if (a == null) continue;
+            if (eng == null && a.path.StartsWith("/area/engineering") && new AccessSet(new[] { 10, 11, 12, 13 }).Allows(d.Info)) eng = d;
+            if (bridge == null && a.path.StartsWith("/area/command/bridge")) bridge = d;
+        }
+        string rOpen = "-", rBridge = "-", rBolt = "-", mode = "-";
+        bool opened = false, bolted = false, deniedBridge = false;
+        if (ce != null && eng != null)
+        {
+            sf.Teleport(p, new Vector2(eng.Info.x + 0.5f, eng.Info.y - 1.5f));
+            if (sf.Map.IsSolid(eng.Info.x, eng.Info.y - 2)) sf.Teleport(p, new Vector2(eng.Info.x - 1.5f, eng.Info.y + 0.5f));
+            rOpen = sf.DoorRemote(p, ce, eng); opened = eng.Open;
+            mode = sf.UseInHand(p, ce, out openStorage);
+            rBolt = sf.DoorRemote(p, ce, eng); bolted = eng.Bolted;
+            sf.DoorRemote(p, ce, eng);
+        }
+        if (ce != null && bridge != null)
+        {
+            ce.Mode = 0;
+            sf.Teleport(p, new Vector2(bridge.Info.x + 0.5f, bridge.Info.y - 1.5f));
+            if (sf.Map.IsSolid(bridge.Info.x, bridge.Info.y - 2)) sf.Teleport(p, new Vector2(bridge.Info.x - 1.5f, bridge.Info.y + 0.5f));
+            rBridge = sf.DoorRemote(p, ce, bridge); deniedBridge = !bridge.Open;
+        }
+        Check(opened && bolted && deniedBridge, "CE door remote: engineering door " + (eng != null ? eng.Info.name : "-") + " -> " + rOpen + "; " + mode + " -> " + rBolt + "; bridge " + (bridge != null ? bridge.Info.name : "-") + " -> " + rBridge);
+        // GPS: its own tag and the other signals
+        ItemEntity g1 = sf.SpawnItem("/obj/item/gps/engineering", p.Position);
+        sf.SpawnItem("/obj/item/gps/science", p.Position + new Vector2(5f, 0f));
+        string gps = g1 != null ? sf.UseInHand(p, g1, out openStorage) : "";
+        Check(gps.StartsWith("ENG0") && gps.Contains("SCI0"), "GPS: " + gps.Replace("\n", " | "));
+        // crew pinpointer
+        ItemEntity pin = sf.SpawnItem("/obj/item/pinpointer/crew", p.Position);
+        string pr = pin != null ? sf.UseInHand(p, pin, out openStorage) : "";
+        Check(pin != null && pin.On && sf.PinpointerReadout(p, pin) != null, "crew pinpointer: " + pr + " / " + (pin != null ? sf.PinpointerReadout(p, pin) : ""));
+        // roller bed and body bag unfold into their structures
+        sf.Teleport(p, new Vector2(eng != null ? eng.Info.x + 0.5f : p.Position.x, eng != null ? eng.Info.y - 2.5f : p.Position.y));
+        ItemEntity roller = sf.SpawnItem("/obj/item/roller", p.Position);
+        string ro = roller != null ? sf.UseInHand(p, roller, out openStorage) : "";
+        ItemEntity bag = sf.SpawnItem("/obj/item/bodybag", p.Position);
+        p.Facing = (p.Facing + 2) % 4;
+        string bo = bag != null ? sf.UseInHand(p, bag, out openStorage) : "";
+        Check(ro != null && ro.StartsWith("Вы раскладываете") && bo != null && bo.StartsWith("Вы раскладываете"), "roller bed and body bag unfold: " + ro + " / " + bo);
+        // a canister on a port: only a wrench connects it, then it does not move; the wrench again lets it go
+        Machine port = sf.MachinesOf("connector").Find(k => sf.PortableOn(k.Cell) != null);
+        string wr1 = "-", wr2 = "-";
+        bool joined = false, held = false, freed = false;
+        if (port != null)
+        {
+            Machine can = sf.PortableOn(port.Cell);
+            can.PortConnected = false;
+            wr1 = sf.WrenchPortable(p, port.Cell);
+            joined = can.PortConnected;
+            held = !sf.MachineMovable(can);
+            wr2 = sf.WrenchPortable(p, port.Cell);
+            freed = !can.PortConnected && sf.MachineMovable(can);
+        }
+        Check(joined && held && freed, "wrench a portable onto its port (BM connect/disconnect): " + wr1 + " / " + wr2 + " (anchored " + held + ")");
+        // a mop: dry does nothing, dipped in a bucket it cleans the blood off a tile (1 u a tile)
+        ItemEntity mop = sf.SpawnItem("/obj/item/mop", p.Position);
+        ItemEntity bucket = sf.SpawnItem("/obj/item/reagent_containers/glass/bucket", p.Position);
+        string dry = "-", wetR = "-", cleanR = "-";
+        bool clean = false;
+        if (mop != null && bucket != null)
+        {
+            Int2 spot = p.Cell;
+            sf.Messes.Add(new Mess { Cell = spot, Sprite = "fx_bm_floor1", Pos = p.Position });
+            dry = sf.CleanTile(p, spot, mop);
+            bucket.Chem.Add(Chem.Water, 50f, AtmosGrid.T20C);
+            wetR = sf.WetMop(p, mop, bucket);
+            cleanR = sf.CleanTile(p, spot, mop);
+            clean = !sf.Messes.Exists(m => m.Cell == spot) && mop.Chem != null && Mathf.Abs(mop.Chem.Total - 4f) < 0.01f;
+        }
+        Check(dry == "Швабра сухая!" && clean, "mop (BM mop.dm): dry -> " + dry + "; " + wetR + " -> " + cleanR);
+        // smoking: a cigarette in the mouth, a lit lighter used on yourself lights it; it gives its nicotine 0.4 u a tick;
+        // burnt out it leaves its butt
+        string smokeNote = "-";
+        bool smoked = false, butted = false;
+        {
+            foreach (string sl in new[] { "mask" }) { ItemEntity old; if (p.Worn.TryGetValue(sl, out old) && old != null) { p.Worn.Remove(sl); old.Holder = null; } }
+            for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sf.Drop(p, p.Hands[h]);
+            ItemEntity cig = sf.SpawnItem("/obj/item/clothing/mask/cigarette", p.Position);
+            ItemEntity zippo = sf.SpawnItem("/obj/item/lighter", p.Position);
+            if (cig != null && zippo != null)
+            {
+                sf.PickUp(p, cig);
+                sf.PutInSlot(p, "mask");
+                sf.PickUp(p, zippo);
+                zippo.On = true;
+                smokeNote = sf.UseInHand(p, zippo, out openStorage);
+                StationSim.Blood(p).Remove("/datum/reagent/drug/nicotine", 100f);
+                for (int tk = 0; tk < 41; tk++) sf.Tick(0.1f);
+                float nic = StationSim.Blood(p).Amount("/datum/reagent/drug/nicotine");
+                smoked = cig.On && nic > 0.3f && cig.SmokeLeft < cig.Def.smokeTime;
+                smokeNote += " | nicotine in blood " + nic.ToString("0.00") + ", " + cig.SmokeLeft + " ticks left";
+                cig.SmokeLeft = 1.5f;
+                for (int tk = 0; tk < 21; tk++) sf.Tick(0.1f);
+                butted = !sf.Items.Contains(cig) && sf.Items.Exists(i => i.Def.type == "/obj/item/cigbutt" && (i.Pos - p.Position).magnitude < 1.5f);
+            }
+        }
+        Check(smoked && butted, "cigarette (BM cigs_lighters.dm): " + smokeNote + "; burnt out to a butt " + butted);
+        // a flare: lit once, bright, it burns its fuel down and stays out; a mousetrap snaps on bare feet running onto it
+        ItemEntity flare = sf.SpawnItem("/obj/item/flashlight/flare", p.Position);
+        string fl1 = "-", fl2 = "-";
+        bool flareOk = false;
+        if (flare != null)
+        {
+            fl1 = sf.UseInHand(p, flare, out openStorage);
+            bool lit = flare.On && StationSim.ItemLight(flare) >= 7f && flare.SmokeLeft >= 800f;
+            flare.SmokeLeft = 1f;
+            for (int tk = 0; tk < 21; tk++) sf.Tick(0.1f);
+            fl2 = sf.UseInHand(p, flare, out openStorage);
+            flareOk = lit && !flare.On && fl2.Contains("топливо");
+        }
+        Check(flareOk, "flare (BM flashlight.dm): " + fl1 + " / burnt out: " + fl2);
+        ItemEntity trap = sf.SpawnItem("/obj/item/assembly/mousetrap", p.Position + new Vector2(1f, 0f));
+        bool snapped = false;
+        string tr = "-";
+        if (trap != null)
+        {
+            ItemEntity shoes; if (p.Worn.TryGetValue("feet", out shoes) && shoes != null) { p.Worn.Remove("feet"); shoes.Holder = null; }
+            trap.On = true;
+            p.Walking = false;
+            p.Knockdown = 0f;
+            float b0 = p.Brute;
+            sf.Teleport(p, trap.Pos);
+            for (int tk = 0; tk < 3; tk++) sf.Tick(0.1f);
+            snapped = !trap.On && p.Knockdown > 4f && p.Brute >= b0 + 1f;
+            tr = "armed " + trap.On + ", knockdown " + p.Knockdown.ToString("0.0") + ", brute +" + (p.Brute - b0).ToString("0");
+        }
+        Check(snapped, "mousetrap (BM mousetrap.dm): running onto it barefoot -> " + tr);
+        // a light replacer: 10 tubes to start, a broken light next to you gets one, glass refills 5
+        ItemEntity lrep = sf.SpawnItem("/obj/item/lightreplacer", p.Position);
+        LightSource bulb = sf.Lights.Count > 0 ? sf.Lights[sf.Lights.Count / 2] : null;
+        string lr1 = "-", lr2 = "-";
+        bool relit = false;
+        if (lrep != null && bulb != null)
+        {
+            bulb.Broken = true;
+            sf.Teleport(p, new Vector2(bulb.Info.x + 0.5f, bulb.Info.y + 0.5f));
+            lr1 = sf.ReplaceLightAt(p, new Int2(bulb.Info.x, bulb.Info.y), lrep);
+            for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sf.Drop(p, p.Hands[h]);
+            sf.PickUp(p, lrep);
+            ItemEntity gl = sf.SpawnItem("/obj/item/stack/sheet/glass", p.Position);
+            sf.PickUp(p, gl);
+            lr2 = sf.UseInHand(p, lrep, out openStorage);
+            relit = !bulb.Broken && lrep.Matter == 14;
+        }
+        Check(relit, "light replacer (BM lightreplacer.dm): " + lr1 + " / glass: " + lr2);
+        // the energy sword lit is a blade, not the energy axe
+        ItemDef sw = sf.Content.Item("/obj/item/melee/transforming/energy/sword"), axe = sf.Content.Item("/obj/item/melee/transforming/energy/axe");
+        Check(sw != null && axe != null && sw.sOn >= 0 && sw.sOn != axe.sOn && Inhands.Get(sw, true, true) != null && Inhands.Get(sw, true, true) != Inhands.Get(sw, true, false),
+              "energy sword lit: its own sprite " + (sw != null ? sw.sOn : -1) + " (axe " + (axe != null ? axe.sOn : -1) + "), its own in-hand when on");
     }
     /// <summary>Deep space sectors (BM space ruins stamped east of the station) and the map's edge, crossed like BM's linked space levels.</summary>
     static void RunSectors(StationSim sim)

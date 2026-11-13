@@ -8,7 +8,7 @@ namespace Starforge
         void DrawPortableScrubber(Machine m, Rect b)
         {
             float y = b.y;
-            bool port = Sim.MachinesOf("connector").Exists(c => c.X == m.X && c.Y == m.Y);
+            bool port = m.PortConnected;
             GUI.Label(new Rect(b.x, y, b.width, 22), "Бак: " + (m.Gas != null ? m.Gas.Describe() : "-") + UITheme.Colored(port ? "   · на порту трубы" : "", UITheme.Dim), theme.Label);
             y += 30;
             if (GUI.Button(new Rect(b.x, y, 200, 32), m.On ? "Выключить" : "Включить", m.On ? theme.ButtonDanger : theme.ButtonPrimary)) Toast(Sim.TogglePortableScrubber(m));

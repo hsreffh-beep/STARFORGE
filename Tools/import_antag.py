@@ -13,7 +13,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dm_types import DMTypes
 
-ADULT = re.compile(r"(lewd|arous|aphro|dildo|vibrator|fleshlight|chastity|condom|genital|breast|penis|kink|bdsm|crocin)", re.I)
+ADULT = re.compile(r"(lewd|arous|aphro|dildo|buttplug|vibrator|fleshlight|chastity|condom|genital|breast|penis|kink|bdsm|crocin)", re.I)
 CATEGORY_RU = {"dangerous": "Оружие", "stealthy_weapons": "Скрытное оружие", "ammo": "Боеприпасы", "explosives": "Взрывчатка",
                "support": "Поддержка", "stealth": "Скрытность", "stealthy_tools": "Скрытность", "device_tools": "Устройства",
                "implants": "Импланты", "role_restricted": "Для профессий", "badass": "Особое", "bundles_TC": "Наборы", "suits": "Костюмы",

@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dm_types import DMTypes
 
 MAIL = os.path.join("modular_bluemoon", "code", "modules", "mail")
-ADULT = re.compile(r"kinky|mistress|stocking|maid|lewd|self_act|horny|condom|dildo|секс|эрот|пошл|чулк|госпож|горнич|интим|возбужд", re.I)
+ADULT = re.compile(r"kinky|mistress|stocking|maid|lewd|self_act|horny|condom|dildo|buttplug|bdsm|секс|эрот|пошл|чулк|госпож|горнич|интим|возбужд", re.I)
 WEIGHTS = {"MAIL_WEIGHT_EXTREMELY_RARE": 5, "MAIL_WEIGHT_RARE": 20, "MAIL_WEIGHT_UNCOMMON": 60, "MAIL_WEIGHT_DEFAULT": 100, "MAIL_WEIGHT_FREQUENT": 200}
 SENDERS = {"MAIL_SENDER_RANDOM_NAME": "@random", "MAIL_SENDER_RANDOM_FEMALE": "@female", "MAIL_SENDER_RANDOM_MALE": "@male",
            "MAIL_SENDER_CENTCOM": "Центральное Командование"}

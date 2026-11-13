@@ -25,7 +25,7 @@ import hashlib, json, os, re, shutil, time
 from common import RESOURCES, STARFORGE
 
 ADULT = re.compile(r"(lewd|arous|aphro|crocin|camphor|genital|breast|penis|vagina|testic|womb|nipple|semen|\bcum|femcum|lactat|"
-                   r"dildo|vibrator|fleshlight|chastity|condom|kink|bdsm|fetish|bondage|nympho|succubus|incubus|horny|sexual|\bsex|"
+                   r"dildo|buttplug|vibrator|fleshlight|chastity|condom|kink|bdsm|fetish|bondage|nympho|succubus|incubus|horny|sexual|\bsex|"
                    r"_lust|lust_|/interactions?/|(?<![a-z])erp(?![a-z])|pregnan)", re.I)
 EXCLUDE_CATS = {"Executable": "program", "Library": "native library", "Debug Symbols": "debug symbols",
                 "Archive": "archive (package cache), never unpacked", "BYOND Resource": "compiled BYOND resource cache: a packed copy of the icons and sounds"}

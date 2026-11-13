@@ -376,6 +376,7 @@ namespace Starforge
                 if (Map.Removed[k]) continue;
                 string kd = Map.File.objects[k].kind;
                 if (kd == "seat" || kd == "bed") { kind = kd; return k; }
+                if (kd == "machine" && Map.File.objects[k].type.StartsWith("/obj/machinery/stasis")) { kind = "bed"; return k; }   // BM stasis: a bed you buckle onto
                 if (kd == "table") { kind = Map.File.objects[k].type.StartsWith("/obj/structure/table/optable") ? "optable" : "table"; return k; }
             }
             return -1;

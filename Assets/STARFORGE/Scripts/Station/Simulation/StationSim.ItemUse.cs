@@ -81,6 +81,7 @@ namespace Starforge
             if (e == null) return null;
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             string t = e.Def.type;
+            if (IsPda(e.Def) && CardIn(e) != null) return EjectId(c, e);   // BM PDA AltClick: remove_id
             if (e.Def.storage > 0)
             {
                 if (!StorageReach(c, e)) return "Слишком далеко.";
@@ -180,6 +181,13 @@ namespace Starforge
                 return null;
             }
             if (e.Def.kind == "baton") return ToggleBaton(c, e);
+            if (e.Def.kind == "id") { string ins = InsertHeldId(c, e); if (ins != null) return ins; }   // the card into the PDA
+            string gearUse = GearInHand(c, e);   // health analyzers, door remotes, GPS, crew pinpointers (StationSim.Gear)
+            if (gearUse != null) return gearUse;
+            if (IsLightReplacer(e.Def)) return LightReplacerInHand(c, e);
+            string smoke = SmokingInHand(c, e);   // light a cigarette, tread one out (StationSim.Smoking)
+            if (smoke != null) return smoke;
+            if (IsFlare(e.Def)) return LightFlare(c, e);   // BM flare: pull the cord once, it burns until the fuel is gone
             if (t.StartsWith("/obj/item/flashlight") || IsPda(e.Def))
             {
                 e.On = !e.On;
@@ -219,6 +227,7 @@ namespace Starforge
             if (e != null && e.Mod != null) return e.Mod.On("flashlight") ? 4f : 0f;   // MOD flashlight module
             if (e == null || !e.On) return 0f;
             string t = e.Def.type;
+            if (IsFlare(e.Def)) return 7f;   // BM flare light_range 7
             if (t.StartsWith("/obj/item/flashlight")) return t.Contains("seclite") ? 4.5f : t.Contains("pen") ? 2f : 4f;
             if (IsPda(e.Def)) return 2.5f;   // BM modular computer flashlight, range 2.3
             if (e.Def.tool == "welder") return 1.5f;

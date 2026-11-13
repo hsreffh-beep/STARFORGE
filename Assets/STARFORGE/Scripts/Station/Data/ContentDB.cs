@@ -26,12 +26,17 @@ namespace Starforge
         public bool anchored;      // can't be picked up (Hilbert's hotel and the like)
         public string worn = "";   // Resources/Characters strip drawn on the body when worn
         public int sOn = -1;       // sprite while switched on (stun baton "_active"; Tools/import_chargers.py)
+        public int[] anim = new int[0];      // BM animated icon_state: the sprite of each frame (Tools/import_item_anims.py)
+        public float[] delays = new float[0];   // deciseconds each frame shows
+        public float smokeTime;       // cigarettes: BM smoketime, 2 s ticks it burns (Tools/import_smokables.py)
+        public string butt = "";      // cigarettes: BM type_butt
         public string wornAlt = "";   // jumpsuits rolled down
         public int throwforce;
         public bool sharp;            // cuts: wounds bleed
         public int[] armor = new int[3];   // melee, bullet, laser (percent)
         public float volume, transfer, reagentAmount;   // BM reagent containers: capacity, units per sip or pour, what is inside at start
         public string reagent = "";
+        public string bloodType = "";   // blood packs: BM blood_type ("random": picked at spawn; Tools/import_medical.py)
         public ReagentAmount[] reagents = new ReagentAmount[0];   // BM list_reagents
         public ReagentAmount[] grind = new ReagentAmount[0];      // BM grind_results (All-In-One Grinder)
         public ReagentAmount[] juice = new ReagentAmount[0];      // BM juice_results
@@ -196,13 +201,42 @@ namespace Starforge
         public Sprite ItemSprite(ItemDef def)
         {
             if (def == null || def.s < 0 || def.s >= itemRects.Length) return null;
+            return SpriteAt(Animated(def) ? ItemFrame(def, Time.time) : def.s);
+        }
+
+        Sprite SpriteAt(int idx)
+        {
+            if (idx < 0 || idx >= itemRects.Length) return null;
             Sprite s;
-            if (spriteCache.TryGetValue(def.s, out s)) return s;
-            StationSprite r = itemRects[def.s];
+            if (spriteCache.TryGetValue(idx, out s)) return s;
+            StationSprite r = itemRects[idx];
             if (r.sheet >= itemSheets.Length) return null;
             s = Sprite.Create(itemSheets[r.sheet], new Rect(r.x, r.y, r.w, r.h), new Vector2(0.5f, 0.5f), 32f, 0, SpriteMeshType.FullRect);
-            spriteCache[def.s] = s;
+            spriteCache[idx] = s;
             return s;
+        }
+
+        public static bool Animated(ItemDef d) { return d != null && d.anim != null && d.anim.Length > 1; }
+
+        /// <summary>The frame of a BM animated icon shown at this time (each frame its DMI delay, a tenth of a second each).</summary>
+        public int ItemFrame(ItemDef d, float time)
+        {
+            if (!Animated(d)) return d.s;
+            float total = 0f;
+            for (int i = 0; i < d.anim.Length; i++) total += i < d.delays.Length ? Mathf.Max(0.1f, d.delays[i]) : 1f;
+            float t = (time * 10f) % total;
+            for (int i = 0; i < d.anim.Length; i++)
+            {
+                t -= i < d.delays.Length ? Mathf.Max(0.1f, d.delays[i]) : 1f;
+                if (t < 0f) return d.anim[i];
+            }
+            return d.anim[0];
+        }
+
+        public StationSprite ItemFrameRect(ItemDef d, float time)
+        {
+            int i = ItemFrame(d, time);
+            return i >= 0 && i < itemRects.Length ? itemRects[i] : null;
         }
 
         public Texture2D ItemSheet(int i) { return i < itemSheets.Length ? itemSheets[i] : null; }

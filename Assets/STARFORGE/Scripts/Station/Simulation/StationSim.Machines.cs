@@ -76,6 +76,11 @@ namespace Starforge
         public bool AmeCore;                    // a section with the reactor on all eight sides
         public Machine AmeControl;              // the control unit a section is linked to
         public ReagentHolder Chem;              // ChemMaster: the buffer
+        public CrewMember IvPatient;            // IV drip: who the needle is in (BM attached)
+        public bool IvInject = true;            // IV drip: BM mode, IV_INJECTING / IV_TAKING
+        public float IvTimer;                   // IV drip: time to the next 2 s process
+        public float StasisCooldown;            // stasis bed: BM 5 s between toggles
+        public bool PortConnected;              // canister / portable pump / scrubber wrenched onto a port (BM connected_port)
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
     }
@@ -189,6 +194,7 @@ namespace Starforge
                 if (m.Cls == "smes") { m.Capacity = 60000f; m.Charge = m.Capacity * 0.35f; }
             }
             AdoptModularConsoles(ref id);
+            AdoptMedicalMachines(ref id);
             foreach (StationLight l in f.lights)
             {
                 LightSource s = new LightSource();

@@ -36,7 +36,7 @@ namespace Starforge
     /// <summary>The chemistry database: reagents by type path and the reactions that use each reagent.</summary>
     public static class Chem
     {
-        public const string Water = "/datum/reagent/water", Fuel = "/datum/reagent/fuel";
+        public const string Water = "/datum/reagent/water", Fuel = "/datum/reagent/fuel", Blood = "/datum/reagent/blood";
         public static readonly string[] Dispensable = {
             "/datum/reagent/hydrogen", "/datum/reagent/lithium", "/datum/reagent/carbon", "/datum/reagent/nitrogen", "/datum/reagent/oxygen",
             "/datum/reagent/fluorine", "/datum/reagent/sodium", "/datum/reagent/aluminium", "/datum/reagent/silicon", "/datum/reagent/phosphorus",
@@ -113,6 +113,7 @@ namespace Starforge
         public readonly List<ReagentAmount> List = new List<ReagentAmount>();
         public float Volume, Temperature = AtmosGrid.T20C;
         [NonSerialized] public string LastReaction;
+        public string BloodType;   // BM blood reagent data["blood_type"]: the donor's group (null: none recorded)
 
         public ReagentHolder(float volume) { Volume = volume; }
 
@@ -170,6 +171,8 @@ namespace Starforge
             amount = Mathf.Min(amount, total, target.Free);
             if (amount <= 0f) return 0f;
             float part = amount / total, moved = 0f;
+            // BM: the blood keeps its data; mixed into blood that is already there, the first donor's data stays
+            if (BloodType != null && Amount(Starforge.Chem.Blood) > 0f && (target.BloodType == null || target.Amount(Starforge.Chem.Blood) <= 0f)) target.BloodType = BloodType;
             foreach (ReagentAmount a in List.ToArray())
             {
                 float take = a.amount * part;

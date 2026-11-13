@@ -17,6 +17,7 @@ namespace Starforge
             public Machine Machine;
             public int Object = -1;
             public DoorState Door;
+            public Creature Creature;   // an animal or its body
             public string Name;
         }
 
@@ -37,6 +38,9 @@ namespace Starforge
             PickResult r = new PickResult();
             r.Crew = Picking.CrewAt(Sim, w);
             if (r.Crew != null) { r.Name = r.Crew.Name; return r; }
+            // animals, slimes, monkeys — and their bodies: named under the cursor, pulled with ctrl + click
+            Creature cr = Sim.CreatureAt(w + new Vector2(0f, 0.15f), 0.5f);
+            if (cr != null && (GIn.V != null || FogOfWar.Visible(cr.Position))) { r.Creature = cr; r.Name = cr.Name + (cr.Dead ? " (мёртв)" : ""); return r; }
             ContentDB db = ContentDB.Instance;
             int cx = Mathf.FloorToInt(w.x), cy = Mathf.FloorToInt(w.y);
             for (int dy = 1; dy >= -1 && r.Item == null; dy--)
@@ -47,7 +51,7 @@ namespace Starforge
                     for (int i = l.Count - 1; i >= 0; i--)
                         if (Picking.ItemOpaque(l[i], w)) { r.Item = l[i]; break; }   // only on the item's own pixels
                 }
-            if (r.Item != null) { r.Name = r.Item.Label ?? r.Item.Def.name; return r; }
+            if (r.Item != null) { r.Name = StationSim.ItemName(r.Item); return r; }
             // Objects are hit by their drawn rectangle, so a fire alarm on a wall is picked where it is drawn.
             float best = -1f;
             StationFile f = Sim.Map.File;
@@ -84,6 +88,7 @@ namespace Starforge
         {
             Machine m = Sim.MachineAt(cell);
             if (m != null && StationSim.HoldsPeople(m) && who != p) return Sim.MachineDropHint(p, dragged, m);
+            if (m != null && m.Cls == "iv_drip") return m.IvPatient != null ? "Отсоединить капельницу" : (dragged == p ? "Поставить себе капельницу" : "Подсоединить капельницу к " + dragged.FirstName);
             if (dragged == p)
             {
                 if (who != null && who != p) return p.GrabbedBy == who || who.OpinionOf(p) > 20f ? "Забраться на закорки к " + who.FirstName : who.FirstName + " должен(на) вас держать";
@@ -98,6 +103,12 @@ namespace Starforge
             if (m != null && StationSim.HoldsPeople(m) && who != p)
             {
                 StartAction(dragged == p ? "Залезаете" : "Помещаете " + dragged.FirstName, dragged == p ? 1f : 2.5f, () => { string r = Sim.PutPersonIn(p, dragged, m); if (r != null) UI.Toast(r); });
+                return;
+            }
+            if (m != null && m.Cls == "iv_drip")
+            {
+                string iv = Sim.IvAttach(p, m, dragged);
+                UI.Toast(iv ?? Sim.IvStatus(m));
                 return;
             }
             if (dragged == p && who != null && who != p)
@@ -179,6 +190,11 @@ namespace Starforge
             {
                 PickResult r = Pick(w);
                 if (r.Crew == p) { Sim.StopPull(p); return true; }
+                if (r.Crew == null && r.Item == null)
+                {
+                    Creature cr = Sim.CreatureAt(w, 0.55f);   // an animal or its body
+                    if (cr != null) { string cp = Sim.StartPullCreature(p, cr); if (cp != null) UI.Toast(cp); return true; }
+                }
                 Machine mach = r.Machine != null && (r.Machine.Cls == "closet" || Sim.MachineMovable(r.Machine)) ? r.Machine : null;
                 int obj = -1;
                 if (r.Crew == null && r.Item == null && mach == null)
@@ -362,6 +378,7 @@ namespace Starforge
             CrewMember p = Sim.Player;
             DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
             if (d == null) return false;
+            if (p.HeldItem != null && StationSim.IsDoorRemote(p.HeldItem.Def)) { UI.Toast(Sim.DoorRemote(p, p.HeldItem, d)); return true; }   // BM control wand: at range, in sight
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
             if ((at - p.Position).magnitude > 1.8f) return false;
             ItemEntity h = p.HeldItem;

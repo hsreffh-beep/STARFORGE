@@ -8,7 +8,8 @@ namespace Starforge
         public Vector2 Pos, Dir;
         public float Speed = 22f, Range = 12f, Travelled;
         public CrewMember Owner;
-        public string Kind;      // disabler, laser, bullet
+        public string Kind;      // disabler, laser, bullet, kinetic
+        public float Damage;     // kinetic force: its brute damage before the pressure cut
         public Color Color;
     }
 
@@ -400,7 +401,24 @@ namespace Starforge
         public void StopPull(CrewMember c)
         {
             if (c.PullObj >= 0 || c.PullCloset != null) EndDrag(c);
-            c.PullPerson = null; c.PullItem = null; c.PullCloset = null; c.PullObj = -1; c.HasPullTarget = false;
+            c.PullPerson = null; c.PullItem = null; c.PullCreature = null; c.PullCloset = null; c.PullObj = -1; c.HasPullTarget = false;
+        }
+
+        /// <summary>Ctrl + click on an animal or its body: pull it (again to let go). BM start_pulling works on any mob.</summary>
+        public string StartPullCreature(CrewMember c, Creature cr)
+        {
+            if (!HandsFree(c)) return "Вы не можете тащить.";
+            if ((cr.Position - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            bool same = c.PullCreature == cr;
+            StopPull(c);
+            if (same) return "Вы отпускаете.";
+            FaunaDef d = cr.Kind == "fauna" ? FaunaOf(cr.Type) : null;
+            if (d != null && d.pixelW > 64 && !cr.Dead) return "Слишком большое — не сдвинуть.";
+            c.PullCreature = cr;
+            c.PullVel = Vector2.zero;
+            Sfx("swing", cr.Position);
+            Notice(c.FirstName + " тащит " + (cr.Dead ? "тело: " : "") + cr.Name + ".", c);
+            return null;
         }
 
         /// <summary>Weightless here: no gravity without magboots, or out in open space (pulled things keep drifting).</summary>
@@ -458,7 +476,7 @@ namespace Starforge
 
         void TickPull(CrewMember c, float dt)
         {
-            if (c.PullPerson == null && c.PullItem == null && c.PullCloset == null && c.PullObj < 0) return;
+            if (c.PullPerson == null && c.PullItem == null && c.PullCreature == null && c.PullCloset == null && c.PullObj < 0) return;
             if (!HandsFree(c)) { StopPull(c); return; }
             if (c.PullObj >= 0 || c.PullCloset != null) { TickDragBody(c, dt); return; }   // StationSim.Dragging: rope physics
             if (c.PullPerson != null)
@@ -469,6 +487,23 @@ namespace Starforge
                 c.PullVel = RopeVelocity(c.Position, c.Velocity, t.Position, c.PullVel, t.Lying ? 1.0f : 0.85f, friction, dt);
                 if (c.PullVel.sqrMagnitude > 0.0004f) SlideDrag(t, t.Position + c.PullVel * dt, ref c.PullVel);
                 if (t.Lying && c.Velocity.sqrMagnitude > 0.01f && t.BleedTotal > 0f) t.DripTimer -= dt * 2f;   // dragging a bleeding body smears it
+            }
+            else if (c.PullCreature != null)
+            {
+                Creature cr = c.PullCreature;
+                if (!Creatures.Contains(cr) || (cr.Position - c.Position).magnitude > 2.6f) { StopPull(c); return; }
+                float friction = WeightlessAt(null, cr.Position) ? 0.1f : cr.Dead ? 9f : 7f;
+                c.PullVel = RopeVelocity(c.Position, c.Velocity, cr.Position, c.PullVel, 0.9f, friction, dt);
+                if (c.PullVel.sqrMagnitude < 0.0004f) return;
+                Vector2 to = cr.Position + c.PullVel * dt;
+                if (!ItemStepFree(cr.Position, to))
+                {
+                    Vector2 tx = new Vector2(to.x, cr.Position.y), ty = new Vector2(cr.Position.x, to.y);
+                    if (ItemStepFree(cr.Position, tx)) { to = tx; c.PullVel.y = 0f; }
+                    else if (ItemStepFree(cr.Position, ty)) { to = ty; c.PullVel.x = 0f; }
+                    else { c.PullVel = Vector2.zero; return; }
+                }
+                cr.Position = to;
             }
             else if (c.PullItem != null)
             {
@@ -526,11 +561,19 @@ namespace Starforge
         /// A shot toward a point, in any intent. Spread grows with recoil and moving and shrinks with the combat skill;
         /// energy guns use their cell (disabler 20 shots, laser 10).
         /// </summary>
+        static string ImpactSprite(Projectile p) { return p.Kind == "bullet" ? "impact_bullet" : p.Kind == "laser" ? "impact_laser" : p.Kind == "kinetic" ? "kinetic_blast" : "impact_energy"; }
+
         public string Fire(CrewMember c, ItemEntity gun, Vector2 target)
         {
             if (gun == null || gun.Def.kind != "gun") return null;
             if (!HandsFree(c)) return "Вы не можете стрелять.";
             string kind = GunKind(gun);
+            if (kind == "kinetic")
+            {
+                // kinetic_accelerator.dm: it recharges by itself, overheat_time 16 deciseconds (20 for the premium one)
+                if (Elapsed < gun.ReadyAt) { Sfx("denied", c.Position); return gun.Def.name + ": перезаряжается."; }
+                gun.ReadyAt = Elapsed + (gun.Def.type.Contains("premium") ? 2f : 1.6f);
+            }
             float cost = kind == "disabler" ? 50f : kind == "laser" ? 100f : 0f;
             if (gun.Charge < cost) { Sfx("denied", c.Position); return gun.Def.name + ": батарея разряжена."; }
             if (!UseRound(c, gun)) return gun.Def.name + ": пусто. Z — извлечь магазин; магазин или патроны в другой руке + Z — зарядить.";
@@ -550,11 +593,17 @@ namespace Starforge
             c.AttackAnim = 0.22f;
             c.AttackDir = dir;
             c.AttackRanged = true;
-            Color col = kind == "disabler" ? new Color(0.35f, 0.75f, 1f) : kind == "laser" ? new Color(1f, 0.2f, 0.15f) : new Color(1f, 0.9f, 0.5f);
-            Projectiles.Add(new Projectile { Pos = c.Position + new Vector2(0f, 0.25f) + shot * 0.35f, Dir = shot, Owner = c, Kind = kind, Color = col, Speed = kind == "bullet" ? 30f : 22f });
-            Sfx(kind == "disabler" ? "disabler" : kind == "laser" ? "laser" : gun.Def.type.Contains("shotgun") ? "shotgun" : "gunshot", c.Position);
+            Color col = kind == "disabler" ? new Color(0.35f, 0.75f, 1f) : kind == "laser" ? new Color(1f, 0.2f, 0.15f) : kind == "kinetic" ? new Color(0.75f, 0.9f, 1f) : new Color(1f, 0.9f, 0.5f);
+            // /obj/item/projectile/kinetic: range 3 tiles (4 for the premium one), 40 brute (50); others fly 12
+            float range = kind == "kinetic" ? (gun.Def.type.Contains("premium") ? 4f : 3f) : 12f;
+            Projectiles.Add(new Projectile { Pos = c.Position + new Vector2(0f, 0.25f) + shot * 0.35f, Dir = shot, Owner = c, Kind = kind, Color = col, Speed = kind == "bullet" ? 30f : kind == "kinetic" ? 16f : 22f, Range = range,
+                                             Damage = kind == "kinetic" ? (gun.Def.type.Contains("premium") ? 50f : 40f) : 0f });
+            Sfx(kind == "disabler" ? "disabler" : kind == "laser" ? "laser" : kind == "kinetic" ? "kinetic_accel" : gun.Def.type.Contains("shotgun") ? "shotgun" : "gunshot", c.Position);
             Effect("spark", c.Position + new Vector2(0f, 0.25f) + shot * 0.45f, c.Position, col, 0.12f);
             Effect("muzzle", c.Position + new Vector2(0f, 0.25f) + shot * 0.5f, c.Position + new Vector2(0f, 0.25f) + shot * 1.2f, col, 0.08f);
+            // BM muzzle flash (projectiles_muzzle.dmi) and the kick: shake_camera on the shooter, harder for shotguns
+            Effect("proj:" + (kind == "bullet" ? "muzzle_bullet" : kind == "laser" ? "muzzle_laser" : "muzzle_stun"), c.Position + new Vector2(0f, 0.25f) + shot * 0.62f, c.Position + new Vector2(0f, 0.25f) + shot * 2f, Color.white, 0.1f);
+            Shake(c.Position, kind == "bullet" ? (gun.Def.type.Contains("shotgun") ? 0.4f : 0.2f) : 0.05f);
             if (kind == "bullet")
             {
                 // the spent casing jumps out to the right of the barrel and rattles on the deck (sound: Tools/gen_sounds.py)
@@ -568,6 +617,7 @@ namespace Starforge
         public static string GunKind(ItemEntity gun)
         {
             string t = gun.Def.type;
+            if (t.StartsWith("/obj/item/gun/energy/kinetic_accelerator")) return "kinetic";
             if (t.Contains("disabler") || t.Contains("taser") || (t.Contains("e_gun") && gun.Mode == 0)) return "disabler";
             if (t.Contains("energy") || t.Contains("laser")) return "laser";
             return "bullet";
@@ -596,6 +646,8 @@ namespace Starforge
                     if (wall)
                     {
                         Effect("spark", prev, prev, p.Color, 0.2f);
+                        Effect("proj:" + ImpactSprite(p), prev, prev, Color.white, 0.25f);   // temp_visual/impact_effect
+                        if (p.Kind == "kinetic") KineticStrike(p, prev, b);
                         ProjectileImpact(p, prev, b);
                         LastShot = "wall " + b.x + "," + b.y + (door != null ? " door" : "") + (Map.IsSolid(b.x, b.y) ? " solid" : "");
                         Sfx(p.Kind == "bullet" ? "genhit" : "tap", prev);
@@ -616,7 +668,8 @@ namespace Starforge
                         {
                             // animals, slimes and monkeys are shot too (BM: a projectile hits any mob in its way)
                             if (cr.Dead || (cr.Position - p.Pos).magnitude > 0.38f) continue;
-                            float dmg = p.Kind == "disabler" ? 6f : p.Kind == "laser" ? 20f : 25f;
+                            float dmg = p.Kind == "disabler" ? 6f : p.Kind == "laser" ? 20f : p.Kind == "kinetic" ? p.Damage * KineticPressureMult(Cell(cr.Position)) : 25f;
+                            if (p.Kind == "kinetic") KineticStrike(p, cr.Position, Cell(cr.Position));
                             cr.Health -= dmg;
                             Effect("spark", p.Pos, p.Pos, p.Color, 0.2f);
                             Sfx(p.Kind == "bullet" ? "genhit" : "tap", p.Pos);
@@ -626,10 +679,33 @@ namespace Starforge
                             done = true;
                             break;
                         }
-                    if (p.Travelled > p.Range) { done = true; LastShot = "range"; }
+                    if (p.Travelled > p.Range) { done = true; LastShot = "range"; if (p.Kind == "kinetic") KineticStrike(p, p.Pos, Cell(p.Pos)); }   // on_range: strike_thing
                 }
                 if (done) Projectiles.RemoveAt(i);
             }
+        }
+
+        /// <summary>
+        /// get_pressure_damage_multiplier(turf, LAVALAND_EQUIPMENT_EFFECT_PRESSURE 50 kPa, pressure_decrease 0.25): full
+        /// damage at or below 50 kPa, a quarter from one atmosphere, linear between.
+        /// </summary>
+        public float KineticPressureMult(Int2 cell)
+        {
+            if (!Map.InBounds(cell.x, cell.y)) return 1f;
+            float kpa = Atmos.Pressure(Map.Index(cell.x, cell.y));
+            const float th = 50f, atm = 101.325f;
+            if (kpa <= th) return 1f;
+            if (kpa >= atm) return 0.25f;
+            return Mathf.Lerp(1f, 0.25f, (kpa - th) / (atm - th));
+        }
+
+        /// <summary>kinetic.dm strike_thing: a mineral turf is drilled, and the kinetic blast bursts where it struck.</summary>
+        void KineticStrike(Projectile p, Vector2 at, Int2 cell)
+        {
+            if (IsMineralRock(cell)) Dig(p.Owner, cell);
+            Vector2 c = Map.InBounds(cell.x, cell.y) && Map.IsSolid(cell.x, cell.y) ? new Vector2(cell.x + 0.5f, cell.y + 0.5f) : at;
+            Effect("proj:kinetic_blast", c, c, Color.white, 0.4f);   // temp_visual/kinetic_blast, duration 4
+            Shake(c, 0.08f);
         }
 
         void HitByProjectile(Projectile p, CrewMember t)
@@ -638,9 +714,19 @@ namespace Starforge
             t.HitAnim = 0.3f;
             t.HitDir = p.Dir;
             Effect("spark", t.Position + new Vector2(0f, 0.25f), t.Position, p.Color, 0.22f);
+            Effect("proj:" + ImpactSprite(p), t.Position + new Vector2(0f, 0.25f), t.Position, Color.white, 0.25f);
             string zone = a != null ? a.Zone ?? "chest" : "chest";
             if (t.BodySprite == "mech_ripley") { t.MechIntegrity -= p.Kind == "disabler" ? 0f : 20f; if (t.MechIntegrity <= 0f) ExitMech(t, true); return; }
-            if (p.Kind == "disabler")
+            if (p.Kind == "kinetic")
+            {
+                float kd = p.Damage * KineticPressureMult(t.Cell) * (1f - ArmorOf(t, zone, 0) / 100f);   // flag BOMB, brute
+                t.Brute += kd;
+                HitBody(a, t, zone, kd, null, Vector2.zero);
+                Pain(t, kd);
+                KineticStrike(p, t.Position, t.Cell);
+                Notice((a != null ? a.FirstName : "Кто-то") + " попадает кинетическим зарядом в " + t.FirstName + ".", t);
+            }
+            else if (p.Kind == "disabler")
             {
                 DamageStamina(t, 30f);
                 Sfx("taserhit", t.Position);

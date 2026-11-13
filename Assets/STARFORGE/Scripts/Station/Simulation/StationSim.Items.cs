@@ -53,6 +53,7 @@ namespace Starforge
                 e.Chem = new ReagentHolder(Mathf.Max(def.volume, sum));
                 if (def.reagents != null) foreach (ReagentAmount ra in def.reagents) e.Chem.Add(ra.id, ra.amount, AtmosGrid.T20C);
                 e.Chem.LastReaction = null;
+                InitBloodPack(e);
             }
             // BM grown/New: produce made without a plant still carries its default seed's reagents
             if (e.Chem == null || e.Chem.Total <= 0f) { SeedDef sd0 = def.type.Contains("/grown") ? Botany.SeedOfProduct(def.type) : null; if (sd0 != null) GrowProduct(e, PlantSeed.Of(sd0)); }
@@ -155,6 +156,7 @@ namespace Starforge
         {
             if (e == null || e.Holder != null || !Adjacent(c, e.Pos) || !c.CanAct) return false;
             if (c.Hands[0] != null && c.Hands[1] != null && c.Backpack.Count >= 12) return false;
+            if (e.On && IsMousetrap(e.Def)) { TriggerMousetrap(e, c, null, true); return false; }   // mousetrap attack_hand: it snaps on the fingers
             Give(c, e);
             if (!string.IsNullOrEmpty(e.Origin) && e.Origin != c.Department && IsRestrictedOrigin(e.Origin) && !EntitledTo(c, e.Origin))
                 ReportCrime(c, CrimeKind.Theft, "кража: " + e.Def.name, 1);
@@ -268,6 +270,9 @@ namespace Starforge
                 card.Registered = c.Name;
                 card.Assignment = c.JobName;
             }
+            // BM PDA: owner and ownjob set when the job equips it ("PDA-[owner] ([ownjob])")
+            ItemEntity ownPda = PdaOf(c);
+            if (ownPda != null && string.IsNullOrEmpty(ownPda.Registered)) { ownPda.Registered = c.Name; ownPda.Assignment = c.JobName; }
             foreach (string[] kit in Kits)
             {
                 if (kit[0] != c.Department) continue;

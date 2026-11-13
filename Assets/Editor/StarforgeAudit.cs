@@ -190,6 +190,8 @@ public static class StarforgeAudit
                     sim.Atmos.Activate(i);
                 }
             float canBefore = thCan.Gas.Moles;
+            string wrenched = sim.WrenchPortable(dummy, thCan.Cell);   // BM: a canister joins the pipe only wrenched onto the port
+            Line(thCan.PortConnected, "гаечный ключ прикручивает канистру к порту: " + wrenched);
             Tick(sim, 60f, 0.2f);
             GasMix pipe = sim.PipeNet(thVent.PipeA);
             float room = 0f;
@@ -204,6 +206,10 @@ public static class StarforgeAudit
         Machine thInj = sim.MachinesOf("injector").Find(m => m.X >= th.x && m.X < th.x + th.w && m.Y >= th.y && m.Y < th.y + th.h);
         if (thPump != null && thInj != null)
         {
+            // the plasma canister feeding the pump goes onto its port with a wrench first (BM connect())
+            foreach (Machine port in sim.MachinesOf("connector"))
+                if (port.X >= th.x && port.X < th.x + th.w && port.Y >= th.y && port.Y < th.y + th.h && sim.PortableOn(port.Cell) != null && !sim.PortableOn(port.Cell).PortConnected)
+                    sim.WrenchPortable(dummy, port.Cell);
             thPump.On = true; thPump.Target = 600f; thInj.On = true;
             Tick(sim, 30f, 0.2f);
             int ii = sim.Map.Index(thInj.X, thInj.Y);

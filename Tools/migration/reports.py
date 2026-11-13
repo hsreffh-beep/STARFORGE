@@ -7,7 +7,7 @@ from common import REPORTS, RESOURCES, FORMATS, ported_types
 
 # the union of the STARFORGE importers' 18+ filters (import_anchored, _antag, _containers, _reagents, _surgery, _mail...)
 ADULT = re.compile(r"(lewd|arous|aphro|crocin|camphor|genital|breast|penis|vagina|testic|womb|nipple|semen|\bcum|femcum|lactat|"
-                   r"dildo|vibrator|fleshlight|chastity|condom|kink|bdsm|fetish|bondage|nympho|succubus|incubus|horny|sexual|\bsex|"
+                   r"dildo|buttplug|vibrator|fleshlight|chastity|condom|kink|bdsm|fetish|bondage|nympho|succubus|incubus|horny|sexual|\bsex|"
                    r"_lust|lust_|interaction|modular_splurt|(?<![a-z])erp(?![a-z])|pregnan|секс|эрот|интим|возбужд)", re.I)
 
 # where each DM system lands in STARFORGE (its existing systems; no parallel architecture)

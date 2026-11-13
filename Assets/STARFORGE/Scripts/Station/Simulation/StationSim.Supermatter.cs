@@ -344,6 +344,8 @@ namespace Starforge
                     case "valve": m.On = true; break;
                     case "vent": case "scrubber": m.On = true; break;
                     case "collector": if (m.Gas == null) LoadCollector(who, m, null); m.On = true; break;
+                    // the start-up guide: the nitrogen canisters are wrenched onto the loop's ports (BM portable connect())
+                    case "canister": case "ppump": case "pscrubber": if (MachineAtClass(m.Cell, "connector") != null) m.PortConnected = true; break;
                 }
             }
             SetEmitters(true, who);

@@ -83,7 +83,7 @@ namespace Starforge
             {
                 // Without a heartbeat the brain dies in about five minutes; past that no defibrillator helps.
                 // A body colder than 154 K is preserved (BM BODYTEMP_FROZEN_THRESHOLD, organ decay stops).
-                if (!c.OrganMissing[Brain] && !BodyFrozen(c)) c.Organ[Brain] = Mathf.Min(100f, c.Organ[Brain] + dt / 3f);
+                if (!c.OrganMissing[Brain] && !BodyFrozen(c) && !InStasis(c)) c.Organ[Brain] = Mathf.Min(100f, c.Organ[Brain] + dt / 3f);
                 return;
             }
             if (c.OrganMissing[Brain] || c.Organ[Brain] >= 100f) { Die(c); return; }
@@ -406,7 +406,7 @@ namespace Starforge
         {
             p.Heal(70f);
             for (int z = 0; z < 6; z++) p.Bleed[z] = 0f;
-            if (p.BloodVolume < BloodOkay && InMedbay(p.Cell)) { p.BloodVolume = Mathf.Max(p.BloodVolume, BloodOkay); Notice(c.FirstName + " ставит " + p.FirstName + " капельницу с кровью (" + p.BloodType + ").", c); }
+            if (p.BloodVolume + p.IntegratingBlood < BloodSafe && InMedbay(p.Cell)) { string tr = BotTransfuse(c, p); if (tr != null) Say(c, tr); }
             if (InMedbay(p.Cell) && c.Department == "medical") BotSurgery(c, p);
             else if (p.HasFracture && c.FindItem(d => d.tool == "boneset") != null) SetBones(c, p);
             if (p.Dead)

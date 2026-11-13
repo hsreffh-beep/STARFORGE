@@ -29,6 +29,37 @@ namespace Starforge
         }
 
         /// <summary>Harm intent: fists, a weapon, a stun baton (stamina) or a gun.</summary>
+        /// <summary>
+        /// The look of a melee blow, by what does it: a blade cuts an arc that trails behind the edge (fore- and backhand in
+        /// turn), a lit energy blade leaves a wide glowing slash in its colour, a spear or a knife thrusts in a line, a club
+        /// or a fist lands with a burst at the target.
+        /// </summary>
+        public void SwingTrail(CrewMember a, Vector2 at, ItemEntity w)
+        {
+            a.SwingCount++;
+            string flip = a.SwingCount % 2 == 0 ? "1" : "0";
+            Vector2 from = a.Position + new Vector2(0f, 0.25f), to = at + new Vector2(0f, 0.25f);
+            if (w == null) { Effect("bash", to, from, new Color(1f, 0.95f, 0.85f), 0.16f); return; }
+            string t = w.Def.type;
+            bool energy = t.StartsWith("/obj/item/melee/transforming/energy") || t.Contains("plasmasword") || t.Contains("/dualsaber");
+            if (energy && (w.On || !t.StartsWith("/obj/item/melee/transforming"))) { Effect("eslash" + flip, from, to, BladeColor(t), 0.24f); return; }
+            bool pointy = t.Contains("/spear") || t.Contains("knife") || t.Contains("dagger") || t.Contains("rapier") || t.Contains("/screwdriver") || t.Contains("lance");
+            if (SharpOf(w) && pointy) { Effect("thrust", from, to, new Color(0.9f, 0.95f, 1f), 0.16f); return; }
+            if (SharpOf(w) || t.Contains("sword") || t.Contains("katana") || t.Contains("axe") || t.Contains("sabre") || t.Contains("blade")) { Effect("slash" + flip, from, to, new Color(0.92f, 0.96f, 1f), 0.2f); return; }
+            Effect("bash", to, from, new Color(1f, 0.9f, 0.7f), 0.18f);
+        }
+
+        static Color BladeColor(string t)
+        {
+            if (t.Contains("bananium")) return new Color(1f, 0.95f, 0.2f);
+            if (t.Contains("/cx")) return new Color(0.22f, 1f, 0.97f);
+            if (t.Contains("ert_") || t.Contains("blue")) return new Color(0.4f, 0.75f, 1f);
+            if (t.Contains("green")) return new Color(0.35f, 1f, 0.35f);
+            if (t.Contains("purple")) return new Color(0.8f, 0.45f, 1f);
+            if (t.Contains("plasmasword")) return new Color(1f, 0.35f, 0f);
+            return new Color(1f, 0.22f, 0.18f);   // sword_color red
+        }
+
         public void Attack(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
             // the player may beat a corpse or hit themselves (BM attack on any mob); bots never do
@@ -45,6 +76,7 @@ namespace Starforge
             attacker.AttackAnim = 0.22f;
             attacker.AttackDir = dir;
             attacker.AttackRanged = shot;
+            if (!shot) SwingTrail(attacker, target.Position, weapon);
             if (shot && !UseRound(attacker, weapon)) return;
             if (shot)
             {
@@ -344,7 +376,8 @@ namespace Starforge
             TickSpecies(c, dt);
             TickBuckle(c, dt);
             TickOccupant(c, dt);
-            TickMetabolism(c, dt);
+            bool stasis = InStasis(c);   // BM IS_IN_STASIS: Life() stops — no metabolism, blood or organs
+            if (!stasis) TickMetabolism(c, dt);
             if (c.ParryTimer > 0f) c.ParryTimer -= dt;
             if (c.ParryCooldown > 0f) c.ParryCooldown -= dt;
             if (c.JumpAnim > 0f) c.JumpAnim -= dt;
@@ -361,8 +394,8 @@ namespace Starforge
             if (c.Blocking && (!c.CanAct || c.StaminaLoss >= 90f)) c.Blocking = false;
             TickFeedback(c, dt);
             TickLines(c, dt);
-            TickBlood(c, dt);
-            TickOrgans(c, dt);
+            if (!stasis) { TickBlood(c, dt); TickIntegration(c, dt); }
+            if (!stasis || c.Dead) TickOrgans(c, dt);
             TickPull(c, dt);
             if (c.ResistCooldown > 0f) c.ResistCooldown -= dt;
             if (c.Knockdown > 0f) c.Knockdown -= dt;

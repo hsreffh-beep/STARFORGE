@@ -13,7 +13,7 @@ db = DMTypes.load(ROOT)
 S = db.string
 
 ADULT = re.compile(r'(lewd|genital|arous|breast|penis|vagina|testic|womb|cum|sex|fetish|pregnan|nympho|bondage|milk|lactat|'
-                   r'masoch|sadis|exhibit|breed|hypno|condom|dildo|vibrator|chastity|fleshlight|aphro|crotch|nude|nsfw|erp|'
+                   r'masoch|sadis|exhibit|breed|hypno|condom|dildo|buttplug|bdsm|vibrator|chastity|fleshlight|aphro|crotch|nude|nsfw|erp|'
                    r'moan|grope|lick|kiss_lewd|orgasm|climax|fuck|thrust|butt|ass\b|spank|nipple|tits)', re.I)
 
 types = db.types

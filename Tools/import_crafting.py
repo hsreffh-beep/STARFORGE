@@ -11,7 +11,7 @@ import json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dm_types import DMTypes
 
-NSFW = re.compile(r"genital|lewd|arous|dildo|vibrator|fleshlight|condom|bondage|\bsex|fetish|chastity|nsfw|эрот|секс|оргазм|интим", re.I)
+NSFW = re.compile(r"genital|lewd|arous|dildo|buttplug|bdsm|vibrator|fleshlight|condom|bondage|\bsex|fetish|chastity|nsfw|эрот|секс|оргазм|интим", re.I)
 
 
 def pairs(db, raw):
