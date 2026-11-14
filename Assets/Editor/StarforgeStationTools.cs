@@ -805,6 +805,27 @@ public static class StarforgeStationTools
             went = !sf.Items.Contains(casing) && sf.ChemEffects > fx;
         }
         Check(earlyArm != null && earlyArm.Contains("механизм") && built && went, "chem grenade: needs a trigger first, wired + 2 beakers + screwdriver = ready " + built + ", 5 s later potassium meets water and reacts " + went);
+        // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
+        sf = new StationSim(file, cat, 6161);
+        p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);
+        sf.Threats = false;
+        ItemEntity cam = sf.SpawnItem("/obj/item/camera", p.Position);
+        CrewMember model = sf.AddMember(new CharacterProfile { name = "Фотомодель" }, engineer, false);
+        bool shot = false, cooldown = false, tagged = false;
+        if (cam != null && model != null)
+        {
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            sf.PickUpActive(p, cam);
+            model.Position = p.Position;
+            int items0 = sf.Items.Count;
+            string r1 = sf.TakePhoto(p, model.Position);
+            ItemEntity photo = p.Hands[1];
+            shot = r1 != null && r1.Contains("9") && photo != null && StationSim.IsPhoto(photo.Def) && photo.Text.Contains("Фотомодель");
+            cooldown = sf.TakePhoto(p, model.Position) == "Вспышка ещё заряжается.";
+            ItemEntity tagger = sf.SpawnItem("/obj/item/price_tagger", p.Position), goods = sf.SpawnItem("/obj/item/pen", p.Position);
+            if (tagger != null && goods != null) { sf.SetTaggerPrice(tagger, 25); sf.TagPrice(p, tagger, goods); tagged = goods.Price == 25 && sf.DescribeItem(goods).Contains("25 кр"); }
+        }
+        Check(shot && cooldown && tagged, "camera: photo of the model comes out with her name, 9 shots left " + shot + ", 6.4 s cooldown " + cooldown + "; price tagger sticks 25 cr " + tagged);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

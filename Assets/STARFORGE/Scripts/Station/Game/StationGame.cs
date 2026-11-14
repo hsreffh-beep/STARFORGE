@@ -583,6 +583,7 @@ namespace Starforge
                 if (pr != null) UI.Toast(pr);
                 return;
             }
+            if (left && !replay && p.HeldItem != null && StationSim.IsCamera(p.HeldItem.Def)) { string ph = Sim.TakePhoto(p, w); if (ph != null) UI.Toast(ph); return; }   // BM camera afterattack: any tile in view
             if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftControl) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
             {
                 PickResult dpk = Pick(w);
@@ -696,6 +697,8 @@ namespace Starforge
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
             // hand labeler on an item (BM afterattack), broom sweeping a tile
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsPriceTagger(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.TagPrice(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsLabeler(p.HeldItem.Def) && p.HeldItem.On && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.LabelItem(p, p.HeldItem, items[0])); return; }
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsBroom(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
@@ -1417,6 +1420,8 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsCamera(h.Def) && other != null && other.Def.type.StartsWith("/obj/item/camera_film")) { UI.Toast(Sim.LoadCameraFilm(p, h, other)); return; }
+            if (StationSim.IsPriceTagger(h.Def)) { int[] steps = { 1, 5, 10, 25, 50, 100, 250, 500, 1000 }; int cur = Sim.TaggerPrice(h), next = steps[0]; foreach (int s in steps) if (s > cur) { next = s; break; } UI.Toast(Sim.SetTaggerPrice(h, next)); return; }
             if (other != null && StationSim.IsBuildableCasing(h.Def)) { string cr = Sim.CasingUse(p, h, other); if (cr != null) { UI.Toast(cr); return; } }
             if (other != null && StationSim.IsBuildableCasing(other.Def)) { string cr = Sim.CasingUse(p, other, h); if (cr != null) { UI.Toast(cr); return; } }
             if (StationSim.IsTransferValve(h.Def) && other != null) { string ar = Sim.AttachToValve(p, h, other); if (ar != null) { UI.Toast(ar); return; } }

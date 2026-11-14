@@ -198,6 +198,9 @@ namespace Starforge
             if (e.Chem != null && e.Chem.Total > 0f && (e.Def.type.Contains("/pill") || e.Def.type.Contains("/bottle"))) s += "\nВнутри: " + e.Chem.Detail() + ".";
             if (!string.IsNullOrEmpty(e.Def.desc)) s += "\n<i>" + e.Def.desc + "</i>";
             if (IsGasTank(e.Def)) s += "\n" + DescribeTank(e);
+            if (IsPhoto(e.Def) && !string.IsNullOrEmpty(e.Text)) s += "\n<i>" + e.Text + "</i>";
+            if (IsCamera(e.Def)) s += "\nСнимков осталось: " + PicturesLeft(e) + ".";
+            if (e.Price > 0) s += "\nЦенник: " + e.Price + " кр.";
             if (IsTransferValve(e.Def)) s += "\nБаллоны: " + (ValveTank(e, 0) != null ? ItemName(ValveTank(e, 0)) : "—") + ", " + (ValveTank(e, 1) != null ? ItemName(ValveTank(e, 1)) : "—") + "; устройство: " + (ValveDevice(e) != null ? ItemName(ValveDevice(e)) : "—") + (e.On ? "; клапан ОТКРЫТ" : "") + ".";
             if (e.Mail != null) s += "\n<b>ПОЧТОВОЕ АГЕНТСТВО ЦК</b>\n" + MailInfo(e) + (e.Mail.Opened ? "" : "\nОткроет только получатель: Z в руке.");
             if (e.Def.force > 0) s += "\nУрон: " + e.Def.force + ".";
