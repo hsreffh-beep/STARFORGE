@@ -119,7 +119,8 @@ namespace Starforge
             ItemEntity h = e.InItem;
             if (h != null && IsTransferValve(h.Def)) { ToggleTransferValve(h); return; }   // an assembly on a tank transfer valve opens it
             if (h == null || !IsAssemblyHolder(h.Def)) return;
-            if (h.InItem != null && IsTransferValve(h.InItem.Def)) ToggleTransferValve(h.InItem);   // a holder on the valve: its pulse reaches the valve too
+            if (h.InItem != null && IsTransferValve(h.InItem.Def)) ToggleTransferValve(h.InItem);
+            if (h.InItem != null && IsBuildableCasing(h.InItem.Def) && h.InItem.Mode == CasingReady && e != null && !IsIgniter(e.Def)) { DetonateCasing(h.InItem); return; }   // nadeassembly → master.prime()   // a holder on the valve: its pulse reaches the valve too
             foreach (ItemEntity part in h.Contents.ToArray()) if (part != e) ActivateAssembly(null, part);
         }
 

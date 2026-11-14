@@ -36,6 +36,7 @@ namespace Starforge
         {
             if (e == null || !IsGrenade(e.Def)) return null;
             if (e.Fuse >= 0f) return e.Def.name + " уже взведена!";
+            if (IsBuildableCasing(e.Def)) return PrimeCasing(c, e);   // home-made chemical grenade (StationSim.ChemGrenades)
             if (IsEmptyCasing(e.Def)) return e.Def.name + ": пустая оболочка — в ней нечему срабатывать.";
             e.Fuse = FuseOf(e.Def);
             e.PrimedBy = c;
@@ -69,6 +70,7 @@ namespace Starforge
                 e.Fuse -= dt;
                 if (e.Fuse > 0f) continue;
                 Primed.RemoveAt(i);
+                if (IsBuildableCasing(e.Def)) { DetonateCasing(e); continue; }
                 Vector2 at = WhereIs(e);
                 CrewMember by = e.PrimedBy;
                 string type = e.Def.type;

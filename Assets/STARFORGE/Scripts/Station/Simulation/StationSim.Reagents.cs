@@ -259,7 +259,7 @@ namespace Starforge
         bool HolderPosition(ReagentHolder h, out Vector2 at)
         {
             at = Vector2.zero;
-            foreach (ItemEntity e in Items) if (e.Chem == h) { at = e.Pos; return true; }
+            foreach (ItemEntity e in Items) if (e.Chem == h) { at = ItemWorldPos(e); return true; }   // also inside a grenade casing
             foreach (CrewMember c in Crew)
             {
                 if (c.Chem == h) { at = c.Position; return true; }

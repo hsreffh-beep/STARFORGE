@@ -779,6 +779,32 @@ public static class StarforgeStationTools
             boomed = !sf.Items.Contains(ttv);
         }
         Check(populated && safeCold && merged && boomed, "gas tanks: populate_gas 6 atm O2 / 3 atm plasma " + populated + ", a cold mix holds " + safeCold + ", a signal opens the valve " + merged + ", a hot mix fragments the tank " + boomed);
+        // home-made chemical grenade (chem_grenade.dm): cable, two beakers, screwdriver, 5 s, the mix reacts where it lies
+        ItemEntity casing = sf.SpawnItem("/obj/item/grenade/chem_grenade", p.Position);
+        ItemEntity coil = sf.SpawnItem("/obj/item/stack/cable_coil", p.Position), b1 = sf.SpawnItem("/obj/item/reagent_containers/glass/beaker", p.Position), b2 = sf.SpawnItem("/obj/item/reagent_containers/glass/beaker", p.Position);
+        ItemEntity sdriver = sf.SpawnItem("/obj/item/screwdriver", p.Position);
+        bool built = false, went = false;
+        string earlyArm = "-";
+        if (casing != null && coil != null && b1 != null && b2 != null && sdriver != null)
+        {
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            sf.PickUpActive(p, casing); p.ActiveHand = 1;
+            earlyArm = sf.CasingUse(p, casing, sdriver);
+            sf.PickUpActive(p, coil); sf.CasingUse(p, casing, coil);
+            b1.Chem = new ReagentHolder(50f); b1.Chem.Add("/datum/reagent/potassium", 10f, AtmosGrid.T20C);
+            b2.Chem = new ReagentHolder(50f); b2.Chem.Add(Chem.Water, 10f, AtmosGrid.T20C);
+            sf.PickUpActive(p, b1); sf.CasingUse(p, casing, b1);
+            sf.PickUpActive(p, b2); sf.CasingUse(p, casing, b2);
+            sf.PickUpActive(p, sdriver); string seal = sf.CasingUse(p, casing, sdriver);
+            built = casing.Mode == StationSim.CasingReady && sf.CasingBeakers(casing).Count == 2 && seal != null;
+            p.ActiveHand = 0;
+            int fx = sf.ChemEffects;
+            sf.PrimeGrenade(p, casing);
+            sf.Drop(p, casing);
+            for (int t = 0; t < 60 && sf.Items.Contains(casing); t++) sf.Tick(0.1f);
+            went = !sf.Items.Contains(casing) && sf.ChemEffects > fx;
+        }
+        Check(earlyArm != null && earlyArm.Contains("механизм") && built && went, "chem grenade: needs a trigger first, wired + 2 beakers + screwdriver = ready " + built + ", 5 s later potassium meets water and reacts " + went);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

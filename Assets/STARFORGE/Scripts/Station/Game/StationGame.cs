@@ -1417,6 +1417,8 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (other != null && StationSim.IsBuildableCasing(h.Def)) { string cr = Sim.CasingUse(p, h, other); if (cr != null) { UI.Toast(cr); return; } }
+            if (other != null && StationSim.IsBuildableCasing(other.Def)) { string cr = Sim.CasingUse(p, other, h); if (cr != null) { UI.Toast(cr); return; } }
             if (StationSim.IsTransferValve(h.Def) && other != null) { string ar = Sim.AttachToValve(p, h, other); if (ar != null) { UI.Toast(ar); return; } }
             if (other != null && StationSim.IsTransferValve(other.Def)) { string ar = Sim.AttachToValve(p, other, h); if (ar != null) { UI.Toast(ar); return; } }
             if (StationSim.IsTransferValve(h.Def)) { ItemEntity dev = Sim.ValveDevice(h); UI.Toast(dev != null ? (Sim.ActivateAssembly(p, dev) ?? "") : Sim.ToggleTransferValve(h)); return; }
