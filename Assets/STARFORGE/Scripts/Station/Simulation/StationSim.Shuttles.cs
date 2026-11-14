@@ -779,6 +779,8 @@ namespace Starforge
             cargoDocked = 0f;
             ShuttleDepart(s, false);
             if (s.stowed.Count == 0) return;
+            int bountied = ShipBounties(s.stowed);   // BM bounties take what they want first (StationSim.Bounties)
+            if (bountied > 0) Notice("Карго: в зачёт заданий ЦентКома ушло вещей: " + bountied + ".");
             int sold;
             int credits = SellExports(s.stowed, out sold);   // BM exports: each thing at its own elastic price (StationSim.Exports)
             s.stowed.Clear();

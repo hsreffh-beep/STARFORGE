@@ -889,6 +889,32 @@ public static class StarforgeStationTools
             Check(StationSim.ExportData.exports.Length > 300 && Mathf.Abs(sold1 - 2438) <= 2 && sold2 < sold1 && sold2 > 2200 && !ex.Items.Contains(junk),
                   "cargo exports: " + StationSim.ExportData.exports.Length + " BM prices; ten diamonds sell for " + sold1 + " cr, the next ten " + sold2 + " (elastic), unsold junk goes too");
         }
+        // cargo bounties (bounty.dm): setup, shipping, claiming
+        {
+            StationSim bo = new StationSim(file, cat, 1717);
+            bo.AddMember(new CharacterProfile { name = "Квартирмейстер" }, engineer, true);
+            bo.Threats = false;
+            StationSim.Bounty target = null;
+            List<ItemEntity> crate = new List<ItemEntity>();
+            int highs = 0;
+            foreach (StationSim.Bounty x in bo.Bounties)
+            {
+                if (x.HighPriority) highs++;
+                if (target != null || x.Def.count > 5 || x.Def.wanted[0].StartsWith("/obj/item/stack")) continue;
+                ItemEntity probe = bo.SpawnItem(x.Def.wanted[0], Vector2.zero);
+                if (probe == null) continue;
+                target = x;
+                crate.Add(probe);
+                for (int k = 1; k < x.Def.count; k++) crate.Add(bo.SpawnItem(x.Def.wanted[0], Vector2.zero));
+            }
+            ItemEntity spare = bo.SpawnItem("/obj/item/trash/candy", Vector2.zero);
+            if (spare != null) crate.Add(spare);
+            int took = bo.ShipBounties(crate), budget0 = bo.CargoBudget;
+            string claim = target != null ? bo.ClaimBounty(target) : "";
+            Check(bo.Bounties.Count >= 15 && highs == 1 && target != null && took == target.Def.count && target.Claimed && bo.CargoBudget == budget0 + target.Reward
+                  && crate.Count == (spare != null ? 1 : 0) && bo.ClaimBounty(target) == "Уже получено.",
+                  "cargo bounties: " + bo.Bounties.Count + " from BM, " + highs + " high priority; '" + (target != null ? target.Def.name : "?") + "' took " + took + " things, claim: " + claim);
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

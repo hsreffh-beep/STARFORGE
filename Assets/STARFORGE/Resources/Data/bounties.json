@@ -1,0 +1,2772 @@
+{
+ "bounties": [
+  {
+   "type": "/datum/bounty/item/adamantine",
+   "cat": "adamantine",
+   "name": "Adamantine",
+   "desc": "Nanotrasen's anomalous materials division is in desparate need for Adamantine. Send them a large shipment and we'll make it worth your while.",
+   "reward": 30000,
+   "count": 10,
+   "wanted": [
+    "/obj/item/stack/sheet/mineral/adamantine"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/alien_organs",
+   "cat": "alien_organs",
+   "name": "Alien Organs",
+   "desc": "Nanotrasen is interested in studying Xenomorph biology. Ship a set of organs to be thoroughly compensated.",
+   "reward": 35000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/brain/alien",
+    "/obj/item/organ/alien",
+    "/obj/item/organ/body_egg/alien_embryo"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/baseball_bat",
+   "cat": "assistant",
+   "name": "Baseball Bat",
+   "desc": "Baseball fever is going on at CentCom! Be a dear and ship them some baseball bats, so that management can live out their childhood dream.",
+   "reward": 6500,
+   "count": 5,
+   "wanted": [
+    "/obj/item/melee/baseball_bat"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/bolas",
+   "cat": "assistant",
+   "name": "Bolas",
+   "desc": "Centcom's chef has lost their mind. They're streaking naked though the halls, greased up with butter and cooking oil. Send some bola's so we can capture them.",
+   "reward": 4300,
+   "count": 3,
+   "wanted": [
+    "/obj/item/restraints/legcuffs/bola"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/briefcase",
+   "cat": "assistant",
+   "name": "Briefcase",
+   "desc": "Central Command will be holding a business convention this year. Ship a few briefcases in support.",
+   "reward": 4900,
+   "count": 3,
+   "wanted": [
+    "/obj/item/storage/briefcase",
+    "/obj/item/storage/secure/briefcase"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/cheesiehonkers",
+   "cat": "assistant",
+   "name": "Cheesie Honkers",
+   "desc": "Apparently the company that makes Cheesie Honkers is going out of business soon. CentCom wants to stock up before it happens!",
+   "reward": 5500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/cheesiehonkers"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/comfy_chair",
+   "cat": "assistant",
+   "name": "Comfortable Chairs",
+   "desc": "Commander Pat is unhappy with his chair. He claims it hurts his back. Ship some alternatives out to humor him.",
+   "reward": 2900,
+   "count": 5,
+   "wanted": [
+    "/obj/structure/chair/comfy"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/corgimeat",
+   "cat": "assistant",
+   "name": "Raw Corgi Meat",
+   "desc": "The Syndicate recently stole all of CentCom's corgi meat. Ship out a replacement immediately.",
+   "reward": 6000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/meat/slab/corgi"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/cuffs",
+   "cat": "assistant",
+   "name": "Handcuffs",
+   "desc": "A large influx of escaped convicts have arrived at Central Command. Now is the perfect time to ship out spare handcuffs (or restraints).",
+   "reward": 5000,
+   "count": 5,
+   "wanted": [
+    "/obj/item/restraints/handcuffs"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/extendohand",
+   "cat": "assistant",
+   "name": "Extendo-Hand",
+   "desc": "Commander Betsy is getting old, and can't bend over to get the telescreen remote anymore. Management has requested an extendo-hand to help her out.",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/extendohand"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/gasmasks",
+   "cat": "assistant",
+   "name": "Gas Masks",
+   "desc": "The good news is that we have more miasma than we'll ever need. The bad news is, somone opened the release valve on the canisters. Ship us some gas masks!",
+   "reward": 2950,
+   "count": 4,
+   "wanted": [
+    "/obj/item/clothing/mask/gas"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/ied",
+   "cat": "assistant",
+   "name": "IED",
+   "desc": "Nanotrasen's maximum security prison at CentCom is undergoing personnel training. Ship a handful of IEDs to serve as a training tools.",
+   "reward": 5500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/grenade/iedcasing"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/metalshields",
+   "cat": "assistant",
+   "name": "Metal Shields",
+   "desc": "NT is testing the effects of electricity on clowns wielding metal shields. We have clowns, and we have electricity. Send us the shields.",
+   "reward": 5000,
+   "count": 2,
+   "wanted": [
+    "/obj/item/shield/makeshift"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/monkey_hide",
+   "cat": "assistant",
+   "name": "Monkey Hide",
+   "desc": "One of the scientists at CentCom is interested in testing products on monkey skin. Your mission is to acquire monkey's hide and ship it.",
+   "reward": 6950,
+   "count": 3,
+   "wanted": [
+    "/obj/item/stack/sheet/animalhide/monkey"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/pneumatic_cannon",
+   "cat": "assistant",
+   "name": "Pneumatic Cannons",
+   "desc": "Have you ever launched a tennis ball, newspaper, or ***** at someones head from across the room? No? We haven't either. Help us rectify this.",
+   "reward": 5500,
+   "count": 2,
+   "wanted": [
+    "/obj/item/pneumatic_cannon/ghetto"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/poppy",
+   "cat": "assistant",
+   "name": "Poppies",
+   "desc": "Commander Zot really wants to sweep Security Officer Olivia off her feet. Send a shipment of Poppies - her favorite flower - and he'll happily reward you.",
+   "reward": 2000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/poppy"
+   ],
+   "exclude": [],
+   "subtypes": false
+  },
+  {
+   "type": "/datum/bounty/item/assistant/potted_plants",
+   "cat": "assistant",
+   "name": "Potted Plants",
+   "desc": "Central Command is looking to commission a new BirdBoat-class station. You've been ordered to supply the potted plants.",
+   "reward": 4500,
+   "count": 8,
+   "wanted": [
+    "/obj/item/kirbyplants"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/scooter",
+   "cat": "assistant",
+   "name": "Scooter",
+   "desc": "Nanotrasen has determined walking to be wasteful. Ship a scooter to CentCom to speed operations up.",
+   "reward": 5000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/ridden/scooter"
+   ],
+   "exclude": [],
+   "subtypes": false
+  },
+  {
+   "type": "/datum/bounty/item/assistant/shadyjims",
+   "cat": "assistant",
+   "name": "Shady Jim's",
+   "desc": "There's an irate officer at CentCom demanding that he receive a box of Shady Jim's cigarettes. Please ship one. He's starting to make threats.",
+   "reward": 2600,
+   "count": 1,
+   "wanted": [
+    "/obj/item/storage/fancy/cigarettes/cigpack_shadyjims"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/shard",
+   "cat": "assistant",
+   "name": "Shards",
+   "desc": "A killer clown has been stalking CentCom, and staff have been unable to catch her because she's not wearing shoes. Please ship some shards so that a booby trap can be constructed.",
+   "reward": 4300,
+   "count": 15,
+   "wanted": [
+    "/obj/item/shard"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/skateboard",
+   "cat": "assistant",
+   "name": "Skateboard",
+   "desc": "Nanotrasen has determined walking to be wasteful. Ship a skateboard to CentCom to speed operations up.",
+   "reward": 3200,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/ridden/scooter/skateboard"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/soap",
+   "cat": "assistant",
+   "name": "Soap",
+   "desc": "Soap has gone missing from CentCom's bathrooms and nobody knows who took it. Replace it and be the hero CentCom needs.",
+   "reward": 3800,
+   "count": 3,
+   "wanted": [
+    "/obj/item/soap"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/spear",
+   "cat": "assistant",
+   "name": "Spears",
+   "desc": "CentCom's security forces are going through budget cuts. You will be paid if you ship a set of spears.",
+   "reward": 4900,
+   "count": 5,
+   "wanted": [
+    "/obj/item/spear"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/statue",
+   "cat": "assistant",
+   "name": "Statue",
+   "desc": "Central Command would like to commision an artsy statue for the lobby. Ship one out, when possible.",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/structure/statue"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/stunprod",
+   "cat": "assistant",
+   "name": "Stunprod",
+   "desc": "CentCom demands a stunprod to use against dissidents. Craft one, then ship it.",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/melee/baton/cattleprod"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/toolbelts",
+   "cat": "assistant",
+   "name": "Tool Belts",
+   "desc": "These things always seem to go missing. Ship us a few to help us restock.",
+   "reward": 5200,
+   "count": 3,
+   "wanted": [
+    "/obj/item/storage/belt/utility"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/assistant/toolbox",
+   "cat": "assistant",
+   "name": "Toolboxes",
+   "desc": "There's an absence of robustness at Central Command. Hurry up and ship some toolboxes as a solution.",
+   "reward": 5700,
+   "count": 6,
+   "wanted": [
+    "/obj/item/storage/toolbox"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/bot/ed209",
+   "cat": "bot",
+   "name": "ED-209 Security Robot",
+   "desc": "Our appointed meeting with TerraGov generals is near failure: our newest unmanned weaponry was scrapped! Send us something lethal!",
+   "reward": 18000,
+   "count": 1,
+   "wanted": [
+    "/mob/living/simple_animal/bot/ed209"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/bot/firebot",
+   "cat": "bot",
+   "name": "Firebot",
+   "desc": "Desperate times requieres desperate measures: we need one firebot as a mascot for our atmoshepic technicians.",
+   "reward": 8000,
+   "count": 1,
+   "wanted": [
+    "/mob/living/simple_animal/bot/firebot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/bot/floorbot",
+   "cat": "bot",
+   "name": "Floorbots",
+   "desc": "Station 14 is devastated after recent security armory update. We need you to deploy floorbots to cover hull breaches and help their engineers.",
+   "reward": 6600,
+   "count": 2,
+   "wanted": [
+    "/mob/living/simple_animal/bot/floorbot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/bot/medbot",
+   "cat": "bot",
+   "name": "Medbots",
+   "desc": "All our medbots were eliminated after some antisilicon revolutionary pogrom. Could you construct us a fresh new pair?",
+   "reward": 6000,
+   "count": 2,
+   "wanted": [
+    "/mob/living/simple_animal/bot/medbot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/Melon",
+   "cat": "botany",
+   "name": "Melons",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/melon"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/ambrosia_gaia",
+   "cat": "botany",
+   "name": "Ambrosia Gaia Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/gaia"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/ambrosia_vulgaris",
+   "cat": "botany",
+   "name": "Ambrosia Vulgaris Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/ambrosia/vulgaris"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/apple_golden",
+   "cat": "botany",
+   "name": "Golden Apples",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/apple/gold"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/banana",
+   "cat": "botany",
+   "name": "Bananas",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/banana"
+   ],
+   "exclude": [
+    "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/banana_bluespace",
+   "cat": "botany",
+   "name": "Bluespace Bananas",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/banana/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/beans_koi",
+   "cat": "botany",
+   "name": "Koi Beans",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/koibeans"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/berries_death",
+   "cat": "botany",
+   "name": "Death Berries",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/berries/death"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/berries_glow",
+   "cat": "botany",
+   "name": "Glow-Berries",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/berries/glow"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/bonfire",
+   "cat": "botany",
+   "name": "Lit Bonfire",
+   "desc": "Space heaters are malfunctioning and the cargo crew of Central Command is starting to feel cold. Grow some logs and Ship a lit bonfire to warm them up.",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/structure/bonfire"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/bungopit",
+   "cat": "botany",
+   "name": "Bungo Pits",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/bungopit"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/cannabis",
+   "cat": "botany",
+   "name": "Cannabis Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis"
+   ],
+   "exclude": [
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/white",
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/death",
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/cannabis_death",
+   "cat": "botany",
+   "name": "Deathweed Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/death"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/cannabis_ultimate",
+   "cat": "botany",
+   "name": "Omega Weed Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/ultimate"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/cannabis_white",
+   "cat": "botany",
+   "name": "Lifeweed Leaves",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/cannabis/white"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/chili",
+   "cat": "botany",
+   "name": "Ghost Chili Peppers",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/ghost_chili"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/citrus_lemon",
+   "cat": "botany",
+   "name": "Lemons",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lemon"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/citrus_lime",
+   "cat": "botany",
+   "name": "Limes",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/lime"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/citrus_oranges",
+   "cat": "botany",
+   "name": "Oranges",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/citrus/orange"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/coconuts",
+   "cat": "botany",
+   "name": "Coconuts",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/coconut"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/coffee_robusta",
+   "cat": "botany",
+   "name": "Coffee Robusta Beans",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/coffee/robusta"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/eggplant",
+   "cat": "botany",
+   "name": "Eggplants",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/eggplant"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/eggplant_eggy",
+   "cat": "botany",
+   "name": "Egg-plants",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/shell/eggy"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/glowshroom",
+   "cat": "botany",
+   "name": "Glowshrooms",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom"
+   ],
+   "exclude": [
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap",
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/glowshroom_cap",
+   "cat": "botany",
+   "name": "Glowcaps",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/glowcap"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/glowshroom_shadow",
+   "cat": "botany",
+   "name": "Shadowshrooms",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/mushroom/glowshroom/shadowshroom"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/moonflower",
+   "cat": "botany",
+   "name": "Moonflowers",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/moonflower"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/nettles_death",
+   "cat": "botany",
+   "name": "Death Nettles",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/nettle/death"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/novaflower",
+   "cat": "botany",
+   "name": "Novaflowers",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/grown/novaflower"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/pineapples",
+   "cat": "botany",
+   "name": "Pineapples",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/pineapple"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/rice",
+   "cat": "botany",
+   "name": "Rice Grains",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/rice"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/steelcaps",
+   "cat": "botany",
+   "name": "Steelcap Logs",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/grown/log/steel"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/tomato",
+   "cat": "botany",
+   "name": "Tomatoes",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/tomato"
+   ],
+   "exclude": [
+    "/obj/item/reagent_containers/food/snacks/grown/tomato/blue"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/tomato_bluespace",
+   "cat": "botany",
+   "name": "Bluespace Tomatoes",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/tomato/blue/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/watermelon",
+   "cat": "botany",
+   "name": "Watermelons",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/watermelon"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/watermelon_holy",
+   "cat": "botany",
+   "name": "Holy Melons",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/holymelon"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/botany/wheat",
+   "cat": "botany",
+   "name": "Wheat Grains",
+   "desc": "",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/grown/wheat"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/benedict",
+   "cat": "chef",
+   "name": "Eggs Benedict",
+   "desc": "Command requires a high-calory breakfast item. Ship it right away.",
+   "reward": 4400,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/benedict"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/birthday_cake",
+   "cat": "chef",
+   "name": "Birthday Cake",
+   "desc": "Nanotrasen's birthday is coming up! Ship them a birthday cake to celebrate!",
+   "reward": 3400,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/store/cake/birthday",
+    "/obj/item/reagent_containers/food/snacks/cakeslice/birthday"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/braincake",
+   "cat": "chef",
+   "name": "Brain Cake",
+   "desc": "The science division requires a brain cake for testing purposes. Don't ask.",
+   "reward": 4000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/store/cake/brain"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/bread",
+   "cat": "chef",
+   "name": "Bread",
+   "desc": "Problems with central planning have led to bread prices skyrocketing. Ship some bread to ease tensions.",
+   "reward": 2800,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/store/bread",
+    "/obj/item/reagent_containers/food/snacks/breadslice",
+    "/obj/item/reagent_containers/food/snacks/bun",
+    "/obj/item/reagent_containers/food/snacks/pizzabread",
+    "/obj/item/reagent_containers/food/snacks/rawpastrybase"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/chawanmushi",
+   "cat": "chef",
+   "name": "Chawanmushi",
+   "desc": "Nanotrasen wants to improve relations with its sister company, Japanotrasen. Ship Chawanmushi immediately.",
+   "reward": 7000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/chawanmushi"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/corgifarming",
+   "cat": "chef",
+   "name": "Corgi Hides",
+   "desc": "Admiral Weinstein's space yacht needs new upholstery. A dozen Corgi furs should do just fine.",
+   "reward": 70000,
+   "count": 12,
+   "wanted": [
+    "/obj/item/stack/sheet/animalhide/corgi"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/fiestaskewer",
+   "cat": "chef",
+   "name": "Fiesta Skewer",
+   "desc": "Apparently people are putting vegetables on kebabs now. Central Command has taken an interest in this turn of events and would like to know more.",
+   "reward": 4800,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/kebab/fiesta"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/hotdog",
+   "cat": "chef",
+   "name": "Hot Dog",
+   "desc": "Nanotrasen is conducting taste tests to determine the best hot dog recipe. Ship your station's version to participate.",
+   "reward": 6500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/hotdog"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/icecreamsandwich",
+   "cat": "chef",
+   "name": "Ice Cream Sandwiches",
+   "desc": "Upper management has been screaming non-stop for ice cream. Please send some.",
+   "reward": 4300,
+   "count": 5,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/icecreamsandwich"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/kebab",
+   "cat": "chef",
+   "name": "Kebabs",
+   "desc": "Remove all kebab from station you are best food. Ship to CentCom to remove from the premises.",
+   "reward": 4500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/kebab"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/khachapuri",
+   "cat": "chef",
+   "name": "Khachapuri",
+   "desc": "Bread and eggs. Bread and eggs. Bread and eggs. Also, cheese.",
+   "reward": 4700,
+   "count": 2,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/khachapuri"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/muffin",
+   "cat": "chef",
+   "name": "Muffins",
+   "desc": "The Muffin Man is visiting CentCom, but he's forgotten his muffins! Your order is to rectify this.",
+   "reward": 7500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/muffin"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/nuggies",
+   "cat": "chef",
+   "name": "Chicken Nuggets",
+   "desc": "The vice president's son won't shut up about chicken nuggies. Would you mind shipping some?",
+   "reward": 5900,
+   "count": 6,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/nugget"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/pie",
+   "cat": "chef",
+   "name": "Pie",
+   "desc": "3.14159? No! CentCom management wants edible pie! Ship a whole one.",
+   "reward": 3142,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/pie"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/poppypretzel",
+   "cat": "chef",
+   "name": "Poppy Pretzel",
+   "desc": "Central Command needs a reason to fire their HR head. Send over a poppy pretzel to force a failed drug test.",
+   "reward": 2400,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/poppypretzel"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/ratkebab",
+   "cat": "chef",
+   "name": "Rat Kebabs",
+   "desc": "Centcom is requesting some -special- kebabs for it's service staff.",
+   "reward": 4500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/kebab/rat"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/salad",
+   "cat": "chef",
+   "name": "Salad or Rice Bowls",
+   "desc": "CentCom management is going on a health binge. Your order is to ship salad or rice bowls.",
+   "reward": 3600,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/salad"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/soup",
+   "cat": "chef",
+   "name": "Soup",
+   "desc": "To quell the homeless uprising, Nanotrasen will be serving soup to all underpaid workers. Ship any type of soup. Do NOT ship bowls of water.",
+   "reward": 4000,
+   "count": 4,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/soup"
+   ],
+   "exclude": [
+    "/obj/item/reagent_containers/food/snacks/soup/wish"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/soylentgreen",
+   "cat": "chef",
+   "name": "Soylent Green",
+   "desc": "CentCom has heard wonderful things about the product 'Soylent Green', and would love to try some. If you endulge them, expect a pleasant bonus.",
+   "reward": 5900,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/soylentgreen"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/sugarcookie",
+   "cat": "chef",
+   "name": "Sugar Cookies",
+   "desc": "Everyone needs a little sugar in their life. Ship some sweets to Command so we can satiate our sweet tooth.",
+   "reward": 3400,
+   "count": 6,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/sugarcookie"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/superbite",
+   "cat": "chef",
+   "name": "Super Bite Burger",
+   "desc": "Commander Tubbs thinks he can set a competitive eating world record. All he needs is a super bite burger shipped to him.",
+   "reward": 3980,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/burger/superbite"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/chef/waffles",
+   "cat": "chef",
+   "name": "Waffles",
+   "desc": "Security staff at Centcom are looking for a fun treat. Ship us some waffles so they can fill the cells.",
+   "reward": 3800,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/waffles"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/cyborglimbs/arms",
+   "cat": "cyborglimbs",
+   "name": "Cyborg Arms",
+   "desc": "",
+   "reward": 1000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bodypart/l_arm/robot",
+    "/obj/item/bodypart/r_arm/robot"
+   ],
+   "exclude": [],
+   "subtypes": false
+  },
+  {
+   "type": "/datum/bounty/item/cyborglimbs/chest",
+   "cat": "cyborglimbs",
+   "name": "Cyborg Chests",
+   "desc": "",
+   "reward": 1000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bodypart/chest/robot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/cyborglimbs/heads",
+   "cat": "cyborglimbs",
+   "name": "Cyborg Heads",
+   "desc": "",
+   "reward": 1000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bodypart/head/robot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/cyborglimbs/legs",
+   "cat": "cyborglimbs",
+   "name": "Cyborg Legs",
+   "desc": "",
+   "reward": 1000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bodypart/l_leg/robot",
+    "/obj/item/bodypart/r_leg/robot"
+   ],
+   "exclude": [],
+   "subtypes": false
+  },
+  {
+   "type": "/datum/bounty/item/engineering/arcadebattle",
+   "cat": "engineering",
+   "name": "Battle Arcade Games",
+   "desc": "The staff have nothing to do when off-work. Can you send us some Battle Arcade games to play?",
+   "reward": 8700,
+   "count": 2,
+   "wanted": [
+    "/obj/machinery/computer/arcade/battle"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/arcadetrail",
+   "cat": "engineering",
+   "name": "Orion Trail Arcade Games",
+   "desc": "The staff have nothing to do when off-work. Can you send us some Orion Trail games to play?",
+   "reward": 8700,
+   "count": 2,
+   "wanted": [
+    "/obj/machinery/computer/arcade/orion_trail"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/cablecoil",
+   "cat": "engineering",
+   "name": "Cables",
+   "desc": "We are out of pre-shift cables for our nearest stations, could you send us some?",
+   "reward": 2300,
+   "count": 120,
+   "wanted": [
+    "/obj/item/stack/cable_coil"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/canisters",
+   "cat": "engineering",
+   "name": "Gas Canisters",
+   "desc": "After a recent debacle in a nearby sector, 8 gas canisters are needed for containing an experimental aerosol before it kills all the local fauna.",
+   "reward": 5200,
+   "count": 8,
+   "wanted": [
+    "/obj/machinery/portable_atmospherics/canister"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/emitter",
+   "cat": "engineering",
+   "name": "Emitter",
+   "desc": "We think there may be a defect in your station's emitter designs, based on the sheer number of delaminations your sector seems to see. Ship us one of yours.",
+   "reward": 3300,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/power/emitter"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/energy_ball",
+   "cat": "engineering",
+   "name": "Contained Tesla Ball",
+   "desc": "Station 24 is being overrun by hordes of angry Mothpeople. They are requesting the ultimate bug zapper.",
+   "reward": 70000,
+   "count": 1,
+   "wanted": [
+    "/obj/singularity/energy_ball"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/gas",
+   "cat": "engineering",
+   "name": "Full Tank of Pluoxium",
+   "desc": "CentCom RnD is researching extra compact internals. Ship us a tank full of Pluoxium and you'll be compensated.",
+   "reward": 20000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/tank"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/gas/bz_tank",
+   "cat": "engineering",
+   "name": "Full Tank of BZ gas",
+   "desc": "Station 69 is in need of sleep gas for their xenobiology division. Place full tank of BZ gas.",
+   "reward": 20000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/tank"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/gas/tritium_tank",
+   "cat": "engineering",
+   "name": "Full Tank of Tritium",
+   "desc": "Station 49 is looking to kickstart their research program. Ship them a tank full of Tritium.",
+   "reward": 20000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/tank"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/heaters",
+   "cat": "engineering",
+   "name": "Space Heaters",
+   "desc": "The kitchen freezer was left open and now the whole place is frozen solid! We need a few space heaters to warm it back up before anyone gets hungry.",
+   "reward": 4500,
+   "count": 2,
+   "wanted": [
+    "/obj/machinery/space_heater"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/hydro_tray",
+   "cat": "engineering",
+   "name": "Hydroponics Tray",
+   "desc": "The lab technicians are trying to figure out how to lower the power drain of hydroponics trays, but we fried our last one. Mind building one for us?",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/hydroponics/constructable"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/microwave",
+   "cat": "engineering",
+   "name": "Microwaves",
+   "desc": "Due to a shortage of microwaves, our chefs are incapable of keeping up with our sheer volume of orders. We need at least three microwaves to keep up with our crew's dietary habits.",
+   "reward": 7500,
+   "count": 2,
+   "wanted": [
+    "/obj/machinery/microwave"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/mrspacman",
+   "cat": "engineering",
+   "name": "M.R.S.P.A.C.M.A.N.-type port. gen.",
+   "desc": "A neighboring station got a harvester goal to deal with with a need to supply the machine with some real power. Can you send them a M.R.S.P.A.C.M.A.N.?",
+   "reward": 11500,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/power/port_gen/pacman/mrs"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/pacman",
+   "cat": "engineering",
+   "name": "P.A.C.M.A.N.-type port. generator",
+   "desc": "A neighboring station had a problem with their SMES, and now need something to power their communications console. Can you send them a P.A.C.M.A.N.?",
+   "reward": 9000,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/power/port_gen/pacman"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/rcd",
+   "cat": "engineering",
+   "name": "Spare RCD",
+   "desc": "Construction and repairs to are shuttles are going slowly. As it turns out, we're a little short on RCDs, can you send us a few?",
+   "reward": 5000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/construction/rcd"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/rpd",
+   "cat": "engineering",
+   "name": "Spare RPD",
+   "desc": "Our Atmospheric Technicians are still living in the past, relying on stationary pipe dispensers to produce the pipes necessary to accomplish their strenuous tasks. They could use an upgrade. Could you send us some Rapid Pipe Dispensers?",
+   "reward": 5900,
+   "count": 3,
+   "wanted": [
+    "/obj/item/pipe_dispenser"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/engineering/superpacman",
+   "cat": "engineering",
+   "name": "S.U.P.E.R.P.A.C.M.A.N.-type port. gen.",
+   "desc": "A neighboring station got their RBMK engine exploded as well with their SMES units. They have some uranium left, though. Can you send them a S.U.P.E.R.P.A.C.M.A.N.?",
+   "reward": 10000,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/power/port_gen/pacman/super"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/bakedbeans",
+   "cat": "gardencook",
+   "name": "Beans",
+   "desc": "Management wants to make sure we have a fallback shelter to rely on. Prepare some beans to stock it with.",
+   "reward": 3350,
+   "count": 8,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/beans"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/carrotfries",
+   "cat": "gardencook",
+   "name": "Carrot Fries",
+   "desc": "Night sight can mean life or death! A shipment of carrot fries is the order.",
+   "reward": 2900,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/carrotfries"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/eggplantparm",
+   "cat": "gardencook",
+   "name": "Eggplant Parmigianas",
+   "desc": "A famous singer will be arriving at CentCom, and their contract demands that they only be served Eggplant Parmigiana. Ship some, please!",
+   "reward": 3500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/eggplantparm"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/honeybun",
+   "cat": "gardencook",
+   "name": "Honeybun",
+   "desc": "Something sticky, something fun, ship us a honeybun.",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/honeybun"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/khinkali",
+   "cat": "gardencook",
+   "name": "Khinkali",
+   "desc": "Requesting -some khinki stuff- for a private staff party at Centcom.",
+   "reward": 4900,
+   "count": 6,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/khinkali"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/onionrings",
+   "cat": "gardencook",
+   "name": "Onion Rings",
+   "desc": "Nanotrasen is remembering Saturn day. Ship onion rings to show the station's support.",
+   "reward": 3900,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/onionrings"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/gardencook/popcorn",
+   "cat": "gardencook",
+   "name": "Popcorn Bags",
+   "desc": "Upper management wants to host a movie night. Ship bags of popcorn for the occasion.",
+   "reward": 2900,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/popcorn"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/durand",
+   "cat": "mech",
+   "name": "Durand",
+   "desc": "",
+   "reward": 53000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/combat/durand"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/firefighter",
+   "cat": "mech",
+   "name": "APLU \\\"Firefighter\\\"",
+   "desc": "",
+   "reward": 35000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/working/ripley/firefighter"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/gygax",
+   "cat": "mech",
+   "name": "Gygax",
+   "desc": "",
+   "reward": 55000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/combat/gygax"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/medigax",
+   "cat": "mech",
+   "name": "Medical Gygax",
+   "desc": "",
+   "reward": 34200,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/medical/medigax"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/odysseus",
+   "cat": "mech",
+   "name": "Odysseus",
+   "desc": "",
+   "reward": 25000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/medical/odysseus"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/phazon",
+   "cat": "mech",
+   "name": "Phazon",
+   "desc": "",
+   "reward": 66600,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/combat/phazon"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/ripley",
+   "cat": "mech",
+   "name": "APLU \\\"Ripley\\\"",
+   "desc": "",
+   "reward": 28000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/working/ripley"
+   ],
+   "exclude": [
+    "/obj/vehicle/sealed/mecha/working/ripley/firefighter"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mech/savannah_ivanov",
+   "cat": "mech",
+   "name": "Savannah Ivanov",
+   "desc": "",
+   "reward": 57000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/sealed/mecha/combat/savannah_ivanov"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/advhealthscaner",
+   "cat": "medical",
+   "name": "Advanced Health Analyzer",
+   "desc": "A ERT Medical unit needs the new 'advanced health analyzer', for a mission at a Station 4. Can you send some?.",
+   "reward": 6700,
+   "count": 5,
+   "wanted": [
+    "/obj/item/healthanalyzer/advanced"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/appendix",
+   "cat": "medical",
+   "name": "Appendix",
+   "desc": "Chef Gibb of Central Command wants to prepare a meal using a very special delicacy: an appendix. If you ship one, he'll pay.",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/organ/appendix"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/cat_tail",
+   "cat": "medical",
+   "name": "Cat Tail",
+   "desc": "Central Command has run out of heavy duty pipe cleaners. Can you ship over a cat tail to help us out?",
+   "reward": 6000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/organ/tail/cat"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/chainsaw",
+   "cat": "medical",
+   "name": "Chainsaw",
+   "desc": "A CMO at CentCom is having trouble operating on golems. She requests one chainsaw, please.",
+   "reward": 15500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/chainsaw"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/chemmaker",
+   "cat": "medical",
+   "name": "Portable Chem Dispenser",
+   "desc": "After a new chemist mixed up some water and a banana, we lost our only chem dispenser. Please send us a replacement and you will be compensated.",
+   "reward": 5000,
+   "count": 1,
+   "wanted": [
+    "/obj/machinery/chem_dispenser"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/defibrillator",
+   "cat": "medical",
+   "name": "New defibillators",
+   "desc": "After years of storage our defibrillation units have worn out. Please send us some new ones.",
+   "reward": 6800,
+   "count": 5,
+   "wanted": [
+    "/obj/item/defibrillator"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/ears",
+   "cat": "medical",
+   "name": "Ears",
+   "desc": "Multiple staff at Station 12 have been left deaf due to unauthorized clowning. Ship them new ears.",
+   "reward": 8000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/ears"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/eye",
+   "cat": "medical",
+   "name": "Organic Eyes",
+   "desc": "Station 5's Research Director Willem is requesting a few pairs of non-robotic eyes. Don't ask questions, just ship them.",
+   "reward": 6000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/eyes"
+   ],
+   "exclude": [
+    "/obj/item/organ/eyes/robotic"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/heart",
+   "cat": "medical",
+   "name": "Heart",
+   "desc": "Commander Johnson is in critical condition after suffering yet another heart attack. Doctors say he needs a new heart fast. Ship one, pronto!",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/organ/heart"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/liver",
+   "cat": "medical",
+   "name": "Livers",
+   "desc": "Multiple high-ranking CentCom diplomats have been hospitalized with liver failure after a recent meeting with Third Soviet Union ambassadors. Help us out, will you?",
+   "reward": 8500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/liver"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/lizard_tail",
+   "cat": "medical",
+   "name": "Lizard Tail",
+   "desc": "The Wizard Federation has made off with Nanotrasen's supply of lizard tails. While CentCom is dealing with the wizards, can the station spare a tail of their own?",
+   "reward": 6000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/organ/tail/lizard"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/lung",
+   "cat": "medical",
+   "name": "Lungs",
+   "desc": "A recent explosion at Central Command has left multiple staff with punctured lungs. Ship spare lungs to be rewarded.",
+   "reward": 7000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/lungs"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/surgery",
+   "cat": "medical",
+   "name": "Surgery tool implants",
+   "desc": "Our medical interns keep dropping their Shambler's Juice while they're performing open heart surgery. One of them even had the audacity to say he only had two hands!",
+   "reward": 9500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/cyberimp/arm/surgery"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/tail_whip",
+   "cat": "medical",
+   "name": "Nine Tails whip",
+   "desc": "Commander Jackson is looking for a fine addition to her exotic weapons collection. She will reward you handsomely for either a Cat or Liz o' Nine Tails.",
+   "reward": 4000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/melee/chainofcommand/tailwhip"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/tongue",
+   "cat": "medical",
+   "name": "Tongues",
+   "desc": "A recent attack by Mime extremists has left staff at Station 23 speechless. Ship some spare tongues.",
+   "reward": 6500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/organ/tongue"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/medical/wallmounts",
+   "cat": "medical",
+   "name": "Defibrillator Wall Mounts",
+   "desc": "New Space OSHA regulation state that are new cloning medical wing needs a few 'Easy to access defibrillartors'. Can you send a few before we get a lawsuit?",
+   "reward": 3600,
+   "count": 3,
+   "wanted": [
+    "/obj/item/wallframe/defib_mount"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/basalt",
+   "cat": "mining",
+   "name": "Artificial Basalt Tiles",
+   "desc": "Central Command's Ash Walker exhibit needs to be expanded again, we just need some more basalt flooring.",
+   "reward": 6200,
+   "count": 60,
+   "wanted": [
+    "/obj/item/stack/tile/basalt"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/bone_armor",
+   "cat": "mining",
+   "name": "Bone Armor",
+   "desc": "Station 14 has volunteered their lizard crew for ballistic armor testing. Ship over some bone armor.",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/clothing/suit/armor/bone"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/bone_axe",
+   "cat": "mining",
+   "name": "Bone Axe",
+   "desc": "Station 12 has had their fire axes stolen by marauding clowns. Ship them a bone axe as a replacement.",
+   "reward": 4500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/fireaxe/boneaxe"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/bone_dagger",
+   "cat": "mining",
+   "name": "Bone Daggers",
+   "desc": "Central Command's canteen is undergoing budget cuts. Ship over some bone daggers so our Chef can keep working.",
+   "reward": 5000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/kitchen/knife/combat/bone"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/bone_oar",
+   "cat": "mining",
+   "name": "Bone Oars",
+   "desc": "Commander Menkov requires oars to participate in the annual Lavaland Regatta. Ship a pair over.",
+   "reward": 6000,
+   "count": 2,
+   "wanted": [
+    "/obj/item/oar"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/bone_talisman",
+   "cat": "mining",
+   "name": "Bone Talismans",
+   "desc": "Station 14's Research Director claims that pagan bone talismans protect their wearer. Ship them a few so they can start testing.",
+   "reward": 4500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/clothing/accessory/talisman"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/fruit",
+   "cat": "mining",
+   "name": "Cactus Fruit",
+   "desc": "Central Command's Ash Walker habitat needs more fauna, send us some local fruit seeds!",
+   "reward": 2000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/seeds/lavaland/cactus"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/goliath_boat",
+   "cat": "mining",
+   "name": "Goliath Hide Boat",
+   "desc": "Commander Menkov wants to participate in the annual Lavaland Regatta. He is asking your shipwrights to build the swiftest boat known to man.",
+   "reward": 6000,
+   "count": 1,
+   "wanted": [
+    "/obj/vehicle/ridden/lavaboat"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/goliath_steaks",
+   "cat": "mining",
+   "name": "Lava-Cooked Goliath Steaks",
+   "desc": "Admiral Pavlov has gone on hunger strike ever since the canteen started serving only monkey and monkey byproducts. She is demanding lava-cooked Goliath steaks.",
+   "reward": 6000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/reagent_containers/food/snacks/meat/steak/goliath"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/mining/skull_helmet",
+   "cat": "mining",
+   "name": "Skull Helmet",
+   "desc": "Station 42's Head of Security has her birthday tomorrow! We want to suprise her with a fashionable skull helmet.",
+   "reward": 3000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/clothing/head/helmet/skull"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/roboticist/endoskeleton",
+   "cat": "roboticist",
+   "name": "Cyborg endoskeletons",
+   "desc": "We got fresh MMIs with ready-to-hard-work brains in them. Send us some fully assembled frames to work with.",
+   "reward": 7500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/robot_suit"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/roboticist/powerarmor",
+   "cat": "roboticist",
+   "name": "Power Armor",
+   "desc": "Fellow General Cross is willing to remember his old days blues. Send him some powered armor.",
+   "reward": 12000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/clothing/suit/space/hardsuit/powerarmor"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/advanced_egun",
+   "cat": "science",
+   "name": "Advanced Energy Gun",
+   "desc": "With the price of rechargers on the rise, upper management is interested in purchasing guns that are self-powered. If you ship one, they'll pay.",
+   "reward": 8980,
+   "count": 1,
+   "wanted": [
+    "/obj/item/gun/energy/e_gun/nuclear"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/advanced_mop",
+   "cat": "science",
+   "name": "Advanced Mop",
+   "desc": "Excuse me. I'd like to request 17 cr for a push broom rebristling. Either that, or an advanced mop.",
+   "reward": 4700,
+   "count": 1,
+   "wanted": [
+    "/obj/item/mop/advanced"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/anomaly_core",
+   "cat": "science",
+   "name": "Anomaly Core",
+   "desc": "A new theory has begun that each sector of space has different anomalies, this all started when a local station tried to make a fire based reactive suit and failed making a stealth version, please send us a core so we may study it more.",
+   "reward": 7500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/assembly/signaler/anomaly"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/anomaly_neutralizer",
+   "cat": "science",
+   "name": "Anomaly Neutralizers",
+   "desc": "An idea for a long time was to use an unstable Supermatter Shard to help create the breeding grounds for an unstable part of space to harvest any anomalies we want. It worked a little too well and now we're out of anomaly neutralizers, please send us a baker's dozen.",
+   "reward": 4000,
+   "count": 13,
+   "wanted": [
+    "/obj/item/anomaly_neutralizer"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/bluespace_body_bag",
+   "cat": "science",
+   "name": "Bluespace Body Bag",
+   "desc": "Nanotrasen would make good use of high-capacity body bags. If you have any, please ship them.",
+   "reward": 7000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bodybag/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/bluespace_syringe",
+   "cat": "science",
+   "name": "Bluespace Syringe",
+   "desc": "Nanotrasen would make good use of high-capacity syringes. If you have any, please ship them.",
+   "reward": 1500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/syringe/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/boh",
+   "cat": "science",
+   "name": "Bag of Holding",
+   "desc": "Nanotrasen would make good use of high-capacity backpacks. If you have any, please ship them.",
+   "reward": 8000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/storage/backpack/holding"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/bscells",
+   "cat": "science",
+   "name": "Bluespace Power Cells",
+   "desc": "Someone in upper management keeps using the excuse that his tablet battery dies when he's in the middle of work. This will be the last time he doesn't have his presentation, I swear to -",
+   "reward": 13000,
+   "count": 10,
+   "wanted": [
+    "/obj/item/stock_parts/cell/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/cryostasis_beaker",
+   "cat": "science",
+   "name": "Cryostasis Beaker",
+   "desc": "Chemists at Central Command have discovered a new chemical that can only be held in cryostasis beakers. The only problem is they don't have any! Rectify this to receive payment.",
+   "reward": 3400,
+   "count": 1,
+   "wanted": [
+    "/obj/item/reagent_containers/glass/beaker/noreact"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/diamond_drill",
+   "cat": "science",
+   "name": "Diamond Mining Drill",
+   "desc": "Central Command is willing to pay three months salary in exchange for one diamond mining drill.",
+   "reward": 5500,
+   "count": 1,
+   "wanted": [
+    "/obj/item/pickaxe/drill/diamonddrill",
+    "/obj/item/mecha_parts/mecha_equipment/drill/diamonddrill"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/experimental_welding_tool",
+   "cat": "science",
+   "name": "Experimental Welding Tool",
+   "desc": "A recent accident has left most of CentCom's welding tools exploded. Ship replacements to be rewarded.",
+   "reward": 8800,
+   "count": 3,
+   "wanted": [
+    "/obj/item/weldingtool/experimental"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/fakecrystals",
+   "cat": "science",
+   "name": "Synthetic Bluespace Crystals",
+   "desc": "Don't, uh, tell anyone, but one of our BSA arrays might have had a little... accident. Send us some bluespace crystals so we can recalibrate it before anyone realizes. The whole set uses artificial bluespace crystals, so we need and not any other type of bluespace crystals...",
+   "reward": 10000,
+   "count": 5,
+   "wanted": [
+    "/obj/item/stack/ore/bluespace_crystal/artificial"
+   ],
+   "exclude": [
+    "/obj/item/stack/ore/bluespace_crystal",
+    "/obj/item/stack/sheet/bluespace_crystal",
+    "/obj/item/stack/ore/bluespace_crystal/refined"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/floor_buffer",
+   "cat": "science",
+   "name": "Floor Buffer Upgrade",
+   "desc": "One of CentCom's janitors made a small fortune betting on carp races. Now they'd like to commission an upgrade to their floor buffer.",
+   "reward": 3700,
+   "count": 1,
+   "wanted": [
+    "/obj/item/janicart_upgrade/buffer"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/integrated_circuit_disks",
+   "cat": "science",
+   "name": "Integrated Circuit Printer Upgrade Disks",
+   "desc": "HR has requested ten more integrated circuit printer upgrade disks, please send them to CC as soon as possible.",
+   "reward": 4000,
+   "count": 10,
+   "wanted": [
+    "/obj/item/disk/integrated_circuit/upgrade"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/integrated_circuit_printer",
+   "cat": "science",
+   "name": "Integrated Circuit Printer",
+   "desc": "Due to a paperwork error, a newly made integrated circuit manufacturer line is missing three of its printers needed to operate. Until the paper work is corrected we are outsourcing this problem, so please send us three integrated circuit printers.",
+   "reward": 3000,
+   "count": 3,
+   "wanted": [
+    "/obj/item/integrated_circuit_printer"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/nanite_trash",
+   "cat": "science",
+   "name": "Nanite Based Gear",
+   "desc": "CC wants to make nanite based gear available to a new wing of development but lacks the hand held tools to get it fully up and running. Please send us any you have.",
+   "reward": 4500,
+   "count": 20,
+   "wanted": [
+    "/obj/item/nanite_remote",
+    "/obj/item/nanite_remote/comm",
+    "/obj/item/nanite_scanner"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/nightvision_goggles",
+   "cat": "science",
+   "name": "Night Vision Goggles",
+   "desc": "An electrical storm has busted all the lights at CentCom. While management is waiting for replacements, perhaps some night vision goggles can be shipped?",
+   "reward": 4250,
+   "count": 1,
+   "wanted": [
+    "/obj/item/clothing/glasses/night",
+    "/obj/item/clothing/glasses/meson/night",
+    "/obj/item/clothing/glasses/hud/health/night",
+    "/obj/item/clothing/glasses/hud/security/night",
+    "/obj/item/clothing/glasses/hud/diagnostic/night"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/noneactive_reactivearmor",
+   "cat": "science",
+   "name": "Reactive Armor Shells",
+   "desc": "Due to the breakthroughs in anomalies, we can not keep up in making reactive armor shells, can you send us a few?",
+   "reward": 5500,
+   "count": 5,
+   "wanted": [
+    "/obj/item/reactive_armour_shell",
+    "/obj/item/clothing/suit/armor/reactive"
+   ],
+   "exclude": [
+    "/obj/item/clothing/suit/armor/reactive/repulse",
+    "/obj/item/clothing/suit/armor/reactive/tesla",
+    "/obj/item/clothing/suit/armor/reactive/teleport",
+    "/obj/item/clothing/suit/armor/reactive/stealth",
+    "/obj/item/clothing/suit/armor/reactive/fire"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/t4bins",
+   "cat": "science",
+   "name": "Bluespace Matter Bins",
+   "desc": "The local Janitorial union has gone on strike. Can you send us some bluespace bins so we don't have to take out our own trash?",
+   "reward": 13000,
+   "count": 20,
+   "wanted": [
+    "/obj/item/stock_parts/matter_bin/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/t4capacitor",
+   "cat": "science",
+   "name": "Quadratic Capacitor",
+   "desc": "One of our linguists doesn't understand why they're called Quadratic capacitors. Can you give him a few so he leaves us alone about it?",
+   "reward": 13000,
+   "count": 20,
+   "wanted": [
+    "/obj/item/stock_parts/capacitor/quadratic"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/t4manip",
+   "cat": "science",
+   "name": "Femto-Manipulators",
+   "desc": "One of our Chief Engineers has OCD. Can you send us some femto-manipulators so he stops complaining that his ID doesn't fit perfectly in the PDA slot?",
+   "reward": 13000,
+   "count": 20,
+   "wanted": [
+    "/obj/item/stock_parts/manipulator/femto"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/t4microlaser",
+   "cat": "science",
+   "name": "Quad-Ultra Micro-Laser",
+   "desc": "The cats on Vega 9 are breeding out of control. We need something to corral them into one area so we can saturation bomb it.",
+   "reward": 13000,
+   "count": 20,
+   "wanted": [
+    "/obj/item/stock_parts/micro_laser/quadultra"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/t4triphasic",
+   "cat": "science",
+   "name": "Triphasic Scanning Module",
+   "desc": "One of our scientists got into the liberty caps and is demanding new scanning modules so he can talk to ghosts. At this point we just want him out of our office.",
+   "reward": 13000,
+   "count": 20,
+   "wanted": [
+    "/obj/item/stock_parts/scanning_module/triphasic"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/science/tboh",
+   "cat": "science",
+   "name": "Trash Bag of Holding",
+   "desc": "Nanotrasen would make good use of high-capacity trash bags. If you have any, please ship them.",
+   "reward": 5000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/storage/bag/trash/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/earmuffs",
+   "cat": "security",
+   "name": "Earmuffs",
+   "desc": "Central Command is getting tired of your station's messages. They've ordered that you ship some earmuffs to lessen the annoyance.",
+   "reward": 3700,
+   "count": 1,
+   "wanted": [
+    "/obj/item/clothing/ears/earmuffs"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/flashshield",
+   "cat": "security",
+   "name": "Strobe Shield",
+   "desc": "One of our Emergency Response Agents thinks there's vampires in a local station. Send him something to help with his fear of the dark and protect him, too.",
+   "reward": 9000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/shield/riot/flash"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/handcuffs",
+   "cat": "security",
+   "name": "Handcuffs",
+   "desc": "A large influx of escaped convicts have arrived at Central Command. Now is the perfect time to ship out spare handcuffs (or restraints).",
+   "reward": 5500,
+   "count": 5,
+   "wanted": [
+    "/obj/item/restraints/handcuffs"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/pepperspray",
+   "cat": "security",
+   "name": "Pepperspray",
+   "desc": "We've been having a bad run of riots on Space Station 76. We could use some new pepperspray cans.",
+   "reward": 6700,
+   "count": 4,
+   "wanted": [
+    "/obj/item/reagent_containers/spray/pepper"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/pins",
+   "cat": "security",
+   "name": "Test range firing pins",
+   "desc": "Nanotrasen Military Academy just got a new set of guns, sadly they didn't come with any pins. Can you send us some Test range locked firing pins?",
+   "reward": 9750,
+   "count": 3,
+   "wanted": [
+    "/obj/item/firing_pin/test_range"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/plates",
+   "cat": "security",
+   "name": "License Plates",
+   "desc": "As a result of a bad clown car crash, we could use an advance on some of your prisoner's license plates.",
+   "reward": 10000,
+   "count": 100,
+   "wanted": [
+    "/obj/item/stack/license_plates/filled"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/practice",
+   "cat": "security",
+   "name": "Practice Laser Gun",
+   "desc": "Nanotrasen Military Academy is conducting routine marksmanship exercises. The clown hid all the practice lasers, and we're not using live weapons after last time.",
+   "reward": 12500,
+   "count": 3,
+   "wanted": [
+    "/obj/item/gun/energy/laser/practice"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/prison_clothes",
+   "cat": "security",
+   "name": "Prison Uniforms",
+   "desc": "Terragov has been unable to source any new prisoner uniforms, so if you have any spares, we'll take them off your hands.",
+   "reward": 5000,
+   "count": 4,
+   "wanted": [
+    "/obj/item/clothing/under/rank/prisoner"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/recharger",
+   "cat": "security",
+   "name": "Rechargers",
+   "desc": "Nanotrasen military academy is conducting marksmanship exercises. They request that rechargers be shipped.",
+   "reward": 6750,
+   "count": 3,
+   "wanted": [
+    "/obj/machinery/recharger"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/riotshotgun",
+   "cat": "security",
+   "name": "Riot Shotguns",
+   "desc": "Hooligans have boarded CentCom! Ship riot shotguns quick, or things are going to get dirty.",
+   "reward": 16500,
+   "count": 2,
+   "wanted": [
+    "/obj/item/gun/ballistic/shotgun/riot"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/sechuds",
+   "cat": "security",
+   "name": "Sec HUDs",
+   "desc": "Nanotrasen military academy has started to train officers how to use Sec HUDs to the fullest affect. Please send spare Sec HUDs so we can teach the men.",
+   "reward": 12250,
+   "count": 5,
+   "wanted": [
+    "/obj/item/clothing/glasses/hud/security"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/techslugs",
+   "cat": "security",
+   "name": "Tech Slugs",
+   "desc": "Nanotrasen Military Academy is conducting an ammo loading and use lessons, on the new 'Tech Slugs'. Problem is we don't have any, please fix this...",
+   "reward": 6500,
+   "count": 15,
+   "wanted": [
+    "/obj/item/ammo_casing/shotgun/techshell"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/security/wt550",
+   "cat": "security",
+   "name": "Spare WT-550 clips",
+   "desc": "Nanotrasen Military Academy's ammunition is running low, please send in spare ammo for practice.",
+   "reward": 5500,
+   "count": 5,
+   "wanted": [
+    "/obj/item/ammo_box/magazine/wt550m9"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/action_figures",
+   "cat": "silly",
+   "name": "Action Figures",
+   "desc": "The vice president's son saw an ad for action figures on the telescreen and now he won't shut up about them. Ship some to ease his complaints.",
+   "reward": 3000,
+   "count": 5,
+   "wanted": [
+    "/obj/item/toy/figure"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/clown_box",
+   "cat": "silly",
+   "name": "Clown Box",
+   "desc": "The universe needs laughter. Stamp cardboard with a clown stamp and ship it out.",
+   "reward": 1000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/storage/box/clown"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/coconut_bong",
+   "cat": "silly",
+   "name": "Coconut Bong",
+   "desc": "Duuuude, what if we like, carved out a coconut, and smoked some stuff in it. It'd be like, coconut flavored maaaaaan.",
+   "reward": 2750,
+   "count": 1,
+   "wanted": [
+    "/obj/item/bong/coconut"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/mousetraps",
+   "cat": "silly",
+   "name": "Mouse Traps",
+   "desc": "Some shoeless hoodlum is intentionally tracking paint all over Centcom. Send us some mouse traps so we can capture the culprit.",
+   "reward": 1200,
+   "count": 12,
+   "wanted": [
+    "/obj/item/assembly/mousetrap"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/paper_plane",
+   "cat": "silly",
+   "name": "Paper Planes",
+   "desc": "Centcom is running an experiment on which type of paper plane is the most aerodynamically stable. Send us some samples to further our study.",
+   "reward": 900,
+   "count": 15,
+   "wanted": [
+    "/obj/item/paperplane"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/peels",
+   "cat": "silly",
+   "name": "Banana Peels",
+   "desc": "Centcom is running an experiment to see if a slip-n-slide can be made entirely out of banana peels, but noone wants to eat that many bananas. Ship us some fresh peels.",
+   "reward": 950,
+   "count": 12,
+   "wanted": [
+    "/obj/item/grown/bananapeel"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/shoes",
+   "cat": "silly",
+   "name": "Shoes",
+   "desc": "An assistant stole a clown's shoes, the clown incinerated every pair we had. Send us some new footwear please.",
+   "reward": 3200,
+   "count": 8,
+   "wanted": [
+    "/obj/item/clothing/shoes"
+   ],
+   "exclude": [
+    "/obj/item/clothing/shoes/wraps",
+    "/obj/item/clothing/shoes/wraps/silver",
+    "/obj/item/clothing/shoes/wraps/red",
+    "/obj/item/clothing/shoes/wraps/blue"
+   ],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/strange_object",
+   "cat": "silly",
+   "name": "Strange Object",
+   "desc": "Nanotrasen has taken an interest in strange objects. Find one in maint, and ship it off to CentCom right away.",
+   "reward": 3300,
+   "count": 1,
+   "wanted": [
+    "/obj/item/relic"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/silly/sunglasses",
+   "cat": "silly",
+   "name": "Sunglasses",
+   "desc": "A famous blues duo is passing through the sector, but they've lost their shades and they can't perform. Ship new sunglasses to CentCom to rectify this.",
+   "reward": 2400,
+   "count": 2,
+   "wanted": [
+    "/obj/item/clothing/glasses/sunglasses"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/adamantine",
+   "cat": "slime",
+   "name": "Adamantine Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/adamantine"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/black",
+   "cat": "slime",
+   "name": "Black Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/black"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/gold",
+   "cat": "slime",
+   "name": "Gold Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/gold"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/green",
+   "cat": "slime",
+   "name": "Green Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/green"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/lightpink",
+   "cat": "slime",
+   "name": "Light Pink Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/lightpink"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/oil",
+   "cat": "slime",
+   "name": "Oil Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/oil"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/pink",
+   "cat": "slime",
+   "name": "Pink Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/pink"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/slime/rainbow",
+   "cat": "slime",
+   "name": "Rainbow Slime Extracts",
+   "desc": "",
+   "reward": 3000,
+   "count": 6,
+   "wanted": [
+    "/obj/item/slime_extract/rainbow"
+   ],
+   "exclude": [],
+   "subtypes": true
+  },
+  {
+   "type": "/datum/bounty/item/syndicate_documents",
+   "cat": "syndicate_documents",
+   "name": "Syndicate Documents",
+   "desc": "Intel regarding the syndicate is highly prized at CentCom. If you find syndicate documents, ship them. You could save lives.",
+   "reward": 40000,
+   "count": 1,
+   "wanted": [
+    "/obj/item/documents/syndicate",
+    "/obj/item/documents/photocopy"
+   ],
+   "exclude": [],
+   "subtypes": true
+  }
+ ]
+}

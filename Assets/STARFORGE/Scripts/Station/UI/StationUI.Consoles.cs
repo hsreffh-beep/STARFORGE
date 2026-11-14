@@ -118,6 +118,26 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM bounty console: CentCom's bounties, their progress, Claim.</summary>
+        void DrawBountyConsole(Rect b)
+        {
+            List<StationSim.Bounty> list = Sim.Bounties;
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Задания ЦентКома. Счёт карго: <b>" + Sim.CargoBudget + " кр.</b> Отправляйте нужное шаттлом снабжения.", theme.Small);
+            Rect view = new Rect(b.x, b.y + 26, b.width, b.height - 26);
+            machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, list.Count * 52));
+            float y = 0;
+            foreach (StationSim.Bounty x in list)
+            {
+                string head = (x.HighPriority ? UITheme.Colored("[ВАЖНО] ", UITheme.Amber) : "") + "<b>" + x.Def.name + "</b>  " + x.Reward + " кр.  " +
+                              (x.Claimed ? UITheme.Colored("получено", UITheme.Dim) : UITheme.Colored(x.Shipped + "/" + x.Def.count, x.Done ? UITheme.Green : UITheme.Dim));
+                GUI.Label(new Rect(4, y, view.width - 130, 22), head, theme.Small);
+                GUI.Label(new Rect(4, y + 20, view.width - 130, 30), UITheme.Colored("<i>" + x.Def.desc + "</i>", UITheme.Dim), theme.Small);
+                if (x.Done && !x.Claimed && GUI.Button(new Rect(view.width - 120, y + 6, 96, 28), "Получить", theme.Button)) Toast(Sim.ClaimBounty(x));
+                y += 52;
+            }
+            GUI.EndScrollView();
+        }
+
         void DrawApcControl(Machine m, Rect b)
         {
             if (!Sim.CanUseApcControl(Sim.Player)) { GUI.Label(new Rect(b.x, b.y, b.width, 24), UITheme.Colored("Требуется ID старшего инженера.", UITheme.Amber), theme.Label); return; }
