@@ -1232,6 +1232,13 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "deepfryer")   // BM deep fryer: something in, a grabbed face dunked, or the fried thing out
+            {
+                if (p.HeldItem != null) { string fi = Sim.FryerInsert(p, m, p.HeldItem); if (fi != null) UI.Toast(fi); return; }
+                if (p.PullPerson != null && p.Intent == StationSim.IntentGrab && Sim.FryerItem(m) == null) { string dk = Sim.FryerDunk(p, m, p.PullPerson); if (dk != null) { UI.Toast(dk); return; } }
+                UI.Toast(Sim.FryerEject(p, m));
+                return;
+            }
             if (m.Cls == "smartfridge") { if (p.HeldItem != null) UI.Toast(Sim.FridgeLoad(p, m, p.HeldItem)); else UI.OpenMachine(m); return; }   // BM smartfridge
             if (m.Cls == "biogen") { if (p.HeldItem != null) UI.Toast(Sim.BiogenInsert(p, m, p.HeldItem)); else UI.OpenMachine(m); return; }   // BM biogenerator
             if (m.Cls == "satellite") { UI.Toast(Sim.ToggleSatellite(p, m) + " Покрытие щита: " + Sim.Coverage(Sim.MachinesOf("satellite")) + " / " + StationSim.ShieldCoverageGoal + ", сбито метеоров: " + Sim.SatelliteKills(m) + "."); return; }   // BM satellite/interact
@@ -1423,7 +1430,7 @@ namespace Starforge
             ItemEntity h = p.HeldItem;
             if (h == null) return;
             if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
-            if (h.Def.kind == "food" || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
+            if (h.Def.kind == "food" || h.Fried > 0 || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
             if (h.Def.kind == "medical") { StartAction("Обрабатываете свои раны", 2f, () => { if (p.HeldItem == null) return; Sim.UseMedical(p, p, p.HeldItem); UI.Toast("Вы обработали раны."); }); return; }
             if (p.Intent == StationSim.IntentHarm && h.Def.force > 0f) { Sim.Attack(p, p, h); return; }
             UI.Toast("Вы не знаете, что сделать с " + h.Def.name + " на себе. (Z — использовать в руке, E — надеть)");

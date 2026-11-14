@@ -307,6 +307,7 @@ namespace Starforge
             TickGoals(dt);
             TickSatchels();
             TickStackers(dt);
+            TickFryers(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

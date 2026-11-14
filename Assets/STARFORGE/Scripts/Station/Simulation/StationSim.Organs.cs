@@ -190,7 +190,7 @@ namespace Starforge
         public string Consume(CrewMember c, ItemEntity e)
         {
             if (e == null) return null;
-            if (e.Def.kind == "food")
+            if (e.Def.kind == "food" || e.Fried > 0)   // fried things are edible (BM fried component adds edible)
             {
                 if (c.OrganMissing[Stomach]) return "Вы не можете есть: нет желудка.";
                 if (e.Chem != null && e.Chem.Total > 0.01f) return EatBite(c, e);

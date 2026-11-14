@@ -1161,6 +1161,37 @@ public static class StarforgeStationTools
             Check(fr.Count >= 8 && chemStart == 19 && refused.EndsWith("это не принимает.") && foodF != null && foodF.Contents.Count == 1 && vended.Length > 0 && chemF.Contents.Count < chemStart,
                   "smart fridges: " + fr.Count + " on Box; chemistry starts with " + chemStart + " (BM 12+5+1+1); a wrench refused, a pie kept; " + vended);
         }
+        // deep fryer (deep_fryer.dm, fried.dm): dings at 30 cook steps, names by power, fried junk is edible with a bad chem
+        {
+            StationSim dfz = new StationSim(file, cat, 2525);
+            dfz.AddMember(new CharacterProfile { name = "Повар" }, engineer, true);
+            dfz.Threats = false;
+            Machine fry = dfz.MachinesOf("deepfryer").Count > 0 ? dfz.MachinesOf("deepfryer")[0] : null;
+            ItemEntity donk = dfz.SpawnItem("/obj/item/reagent_containers/food/snacks/donut", dfz.Player.Position);
+            ItemEntity sock = dfz.SpawnItem("/obj/item/clothing/head/soft", dfz.Player.Position);
+            string refusedTool = "", outDonut = "", outJunk = "", eatJunk = "";
+            float oil0 = 0f, oilDonut = 0f;
+            ItemEntity wrenchF = dfz.SpawnItem("/obj/item/wrench", dfz.Player.Position);
+            if (fry != null && donk != null && sock != null && wrenchF != null)
+            {
+                dfz.Player.Position = fry.Center + new Vector2(0f, -1f);
+                dfz.Player.Hands[0] = null; dfz.Player.Hands[1] = null;
+                oil0 = dfz.FryerOil(fry);
+                dfz.Give(dfz.Player, wrenchF); refusedTool = dfz.FryerInsert(dfz.Player, fry, wrenchF) ?? "refused"; dfz.Destroy(wrenchF);
+                dfz.Give(dfz.Player, donk); dfz.FryerInsert(dfz.Player, fry, donk);
+                for (int k = 0; k < 64; k++) dfz.Tick(1f);   // 32 machine ticks
+                oilDonut = donk.Chem != null ? donk.Chem.Amount(StationSim.CookingOil) : 0f;
+                outDonut = dfz.FryerEject(dfz.Player, fry);
+                dfz.Player.Hands[0] = null; dfz.Player.Hands[1] = null;
+                dfz.Give(dfz.Player, sock); dfz.FryerInsert(dfz.Player, fry, sock);
+                for (int k = 0; k < 20; k++) dfz.Tick(1f);
+                outJunk = dfz.FryerEject(dfz.Player, fry);
+                eatJunk = dfz.Consume(dfz.Player, sock) ?? "";
+            }
+            Check(fry != null && refusedTool == "refused" && donk.Fried >= 30 && donk.Label.StartsWith("обжаренный") && oilDonut > 0f && dfz.FryerOil(fry) < oil0
+                  && sock.Fried > 0 && sock.Label.StartsWith("слегка обжаренный") && eatJunk.Length > 0,
+                  "deep fryer: tools refused; " + outDonut + " (power " + donk.Fried + ", oil soaked " + oilDonut.ToString("0.00") + "); " + outJunk + " -> eaten: " + eatJunk);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
