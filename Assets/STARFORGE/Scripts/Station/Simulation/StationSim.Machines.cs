@@ -102,6 +102,9 @@ namespace Starforge
         public string[] Items;
         public string Material;
         public int MaterialAmount;
+        // BM supply_pack (StationSim.Supply): catalogue group, description, the crate it comes in and the crate's access
+        public string Group = "Материалы", Desc = "", Crate, CrateName;
+        public int[] Access = new int[0], AccessAny = new int[0];
     }
 
     /// <summary>Machines, power, research, fabrication, robotics, cargo.</summary>
@@ -585,15 +588,7 @@ namespace Starforge
             CargoPacks.Add(new CargoPack { Name = "Металл (50 листов)", Cost = 800, Material = "iron", MaterialAmount = 100000 });
             CargoPacks.Add(new CargoPack { Name = "Стекло (50 листов)", Cost = 600, Material = "glass", MaterialAmount = 100000 });
             CargoPacks.Add(new CargoPack { Name = "Плазма (10 листов)", Cost = 1200, Material = "plasma", MaterialAmount = 20000 });
-            CargoPacks.Add(new CargoPack { Name = "Набор инструментов", Cost = 500, Items = new[] { "/obj/item/storage/toolbox/mechanical", "/obj/item/weldingtool", "/obj/item/multitool", "/obj/item/stack/cable_coil" } });
-            CargoPacks.Add(new CargoPack { Name = "Медикаменты", Cost = 700, Items = new[] { "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/bruise_pack", "/obj/item/stack/medical/ointment", "/obj/item/stack/medical/ointment" } });
-            CargoPacks.Add(new CargoPack { Name = "Снаряжение СБ", Cost = 1500, Items = new[] { "/obj/item/restraints/handcuffs", "/obj/item/restraints/handcuffs", "/obj/item/melee/baton/loaded", "/obj/item/gun/energy/disabler" } });
-            CargoPacks.Add(new CargoPack { Name = "Скафандры (2)", Cost = 1600, Items = new[] { "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/clothing/suit/space", "/obj/item/clothing/head/helmet/space", "/obj/item/tank/internals/oxygen" } });
-            // BM cargo/packs/engine.dm: the antimatter engine
-            CargoPacks.Add(new CargoPack { Name = "Антиматерия: банки с топливом (2)", Cost = 2300, Items = new[] { AmeJar, AmeJar } });
-            CargoPacks.Add(new CargoPack { Name = "Антиматерия: блок управления", Cost = 5200, Items = new[] { AmeControlPack } });
-            CargoPacks.Add(new CargoPack { Name = "Антиматерия: секции реактора (9)", Cost = 2500, Items = new[] { AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack, AmeShieldPack } });
-            CargoPacks.Add(new CargoPack { Name = "Батареи и детали", Cost = 900, Items = new[] { "/obj/item/stock_parts/cell/high", "/obj/item/stock_parts/cell/high", "/obj/item/mmi" } });
+            AddSupplyPacks();   // the whole BM catalogue, in crates (StationSim.Supply)
         }
 
         public string OrderCargo(CargoPack p, CrewMember who)
@@ -619,7 +614,9 @@ namespace Starforge
                 Silo.TryGetValue(p.Material, out have);
                 Silo[p.Material] = have + p.MaterialAmount;
             }
-            if (p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
+            Int2 bayCell = p.Items != null ? FreeBayCell() : new Int2(-1, -1);
+            Machine crate = bayCell.x >= 0 ? SpawnSupplyCrate(p, bayCell) : null;
+            if (crate == null && p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
             Announce("Карго: груз «" + p.Name + "» доставлен на склад снабжения.");
             if (MailWaiting > 0) DeliverMailCrate();   // BM request_mail: the waiting mail rides the same supply run
         }

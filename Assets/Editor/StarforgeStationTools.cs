@@ -915,6 +915,29 @@ public static class StarforgeStationTools
                   && crate.Count == (spare != null ? 1 : 0) && bo.ClaimBounty(target) == "Уже получено.",
                   "cargo bounties: " + bo.Bounties.Count + " from BM, " + highs + " high priority; '" + (target != null ? target.Def.name : "?") + "' took " + took + " things, claim: " + claim);
         }
+        // supply packs (packs.dm): the BM catalogue, a locked crate for a security order
+        {
+            StationSim sp = new StationSim(file, cat, 1313);
+            sp.AddMember(new CharacterProfile { name = "Карго-техник" }, engineer, true);
+            sp.Threats = false;
+            CargoPack armor = sp.CargoPacks.Find(pk => pk.Crate != null && pk.Crate.StartsWith("/obj/structure/closet/crate/secure") && pk.Access.Length > 0 && pk.Items.Length >= 2);
+            Machine box = null;
+            string shut = "", opened = "";
+            if (armor != null)
+            {
+                box = sp.SpawnSupplyCrate(armor, sp.Player.Cell);
+                if (box != null)
+                {
+                    CrewMember nobody = sp.AddMember(new CharacterProfile { name = "Посторонний" }, engineer, false);
+                    nobody.Access = new AccessSet(new[] { 13 });
+                    shut = sp.ToggleCloset(nobody, box) ?? "открыл";
+                    sp.Player.Access = new AccessSet(armor.Access);
+                    opened = sp.ToggleLock(sp.Player, box) ?? (sp.ToggleCloset(sp.Player, box) ?? "открыл");
+                }
+            }
+            Check(sp.CargoPacks.Count > 300 && armor != null && box != null && box.Contents.Count == 0 && shut.StartsWith("Заперто") && opened == "открыл" && box.Opened,
+                  "supply packs: " + sp.CargoPacks.Count + " in the catalogue; '" + (armor != null ? armor.Name : "?") + "' comes locked (" + shut + "), access opens it and the contents fall out");
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

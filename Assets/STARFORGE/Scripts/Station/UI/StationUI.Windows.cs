@@ -362,19 +362,40 @@ namespace Starforge
         void DrawCargo(Rect b)
         {
             GUI.Label(new Rect(b.x, b.y, b.width, 20), "Бюджет карго: <b>" + Sim.CargoBudget + " кр.</b>   В пути: " + Sim.PendingDeliveries, theme.Label);
-            float y = b.y + 30;
-            foreach (CargoPack p in Sim.CargoPacks)
+            // BM supply console: the catalogue by group
+            List<string> groups = new List<string>();
+            foreach (CargoPack p in Sim.CargoPacks) if (!groups.Contains(p.Group)) groups.Add(p.Group);
+            if (cargoGroup == null || !groups.Contains(cargoGroup)) cargoGroup = groups.Count > 0 ? groups[0] : "";
+            float gx = b.x, gy = b.y + 26;
+            foreach (string g in groups)
             {
-                Rect row = new Rect(b.x, y, b.width, 34);
+                float w = Mathf.Max(70f, g.Length * 7f + 16f);
+                if (gx + w > b.xMax) { gx = b.x; gy += 26; }
+                if (GUI.Toggle(new Rect(gx, gy, w, 24), cargoGroup == g, g, theme.Button) && cargoGroup != g) { cargoGroup = g; cargoScroll = Vector2.zero; }
+                gx += w + 4;
+            }
+            List<CargoPack> shown = Sim.CargoPacks.FindAll(p => p.Group == cargoGroup);
+            Rect view = new Rect(b.x, gy + 30, b.width, b.yMax - gy - 30);
+            cargoScroll = GUI.BeginScrollView(view, cargoScroll, new Rect(0, 0, view.width - 20, shown.Count * 38));
+            float y = 0;
+            foreach (CargoPack p in shown)
+            {
+                Rect row = new Rect(0, y, view.width - 20, 34);
                 theme.BoxLight(row);
-                GUI.Label(new Rect(row.x + 10, row.y + 8, 400, 18), p.Name, theme.Small);
+                bool locked = (p.Access != null && p.Access.Length > 0) || (p.AccessAny != null && p.AccessAny.Length > 0);
+                GUI.Label(new Rect(row.x + 10, row.y + 8, row.width - 290, 18), (locked ? UITheme.Colored("[замок] ", UITheme.Amber) : "") + p.Name, theme.Small);
+                if (p.Desc.Length > 0 && row.Contains(Event.current.mousePosition)) GUI.tooltip = p.Desc;
                 GUI.Label(new Rect(row.xMax - 260, row.y + 8, 120, 18), p.Cost + " кр.", theme.Right);
                 GUI.enabled = Sim.CargoBudget >= p.Cost;
                 if (GUI.Button(new Rect(row.xMax - 128, row.y + 4, 120, 26), "Заказать", theme.Button)) Toast(Sim.OrderCargo(p, Sim.Player) ?? "Заказ принят, доставка ~45 с.");
                 GUI.enabled = true;
                 y += 38;
             }
+            GUI.EndScrollView();
         }
+
+        string cargoGroup;
+        Vector2 cargoScroll;
 
         string announcement = "";
 

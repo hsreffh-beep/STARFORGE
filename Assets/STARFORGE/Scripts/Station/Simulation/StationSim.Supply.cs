@@ -1,0 +1,84 @@
+﻿using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    [Serializable] public class SupplyPackDef { public string type, name, group, desc, crate, crateName; public int cost; public string[] contains = new string[0]; public int[] access = new int[0], accessAny = new int[0]; public bool goody; }
+    [Serializable] public class SupplyFile { public SupplyPackDef[] packs = new SupplyPackDef[0]; }
+
+    /// <summary>
+    /// The BM supply catalogue (modules/cargo/packs.dm, packs/*.dm → Tools/import_supply.py → Data/supply.json): every
+    /// orderable pack with its group, price and contents. supply_pack/generate: the order arrives as its crate_type named
+    /// crate_name with the contents inside; a pack's access becomes the crate's req_access (access_any its
+    /// req_one_access), and a secure crate comes locked, so only someone with that access opens it (the closet lock of
+    /// StationSim.Containers). Packs whose contents are all machines or mobs here are left out of the catalogue.
+    /// </summary>
+    public partial class StationSim
+    {
+        static SupplyFile supplyData;
+
+        public static SupplyFile SupplyData
+        {
+            get
+            {
+                if (supplyData == null) { TextAsset t = Resources.Load<TextAsset>("Data/supply"); supplyData = t != null ? JsonUtility.FromJson<SupplyFile>(t.text) : new SupplyFile(); }
+                return supplyData;
+            }
+        }
+
+        /// <summary>The BM packs after the bulk material orders (they go straight to the ore silo).</summary>
+        void AddSupplyPacks()
+        {
+            foreach (SupplyPackDef d in SupplyData.packs)
+            {
+                List<string> items = new List<string>();
+                foreach (string c in d.contains) if (Content.ItemLike(c) != null) items.Add(c);
+                if (items.Count == 0) continue;
+                CargoPacks.Add(new CargoPack { Name = d.name, Cost = d.cost, Items = items.ToArray(), Group = d.group, Desc = d.desc, Crate = d.crate, CrateName = d.crateName, Access = d.access, AccessAny = d.accessAny });
+            }
+        }
+
+        static bool IsSecureCrate(string type) { return type != null && (type.StartsWith("/obj/structure/closet/crate/secure") || type.StartsWith("/obj/structure/closet/secure_closet")); }
+
+        /// <summary>supply_pack/generate: the crate in the bay, locked to the pack's access when it is a secure one.</summary>
+        public Machine SpawnSupplyCrate(CargoPack p, Int2 cell)
+        {
+            string type = p.Crate ?? "/obj/structure/closet/crate";
+            StructureTemplate t = TemplateFor(type);
+            if (t == null) { type = IsSecureCrate(type) ? "/obj/structure/closet/crate/secure" : "/obj/structure/closet/crate"; t = TemplateFor(type); }
+            if (t == null) return null;
+            string name = string.IsNullOrEmpty(p.CrateName) ? p.Name : p.CrateName;
+            StationObject n = new StationObject { type = t.type, kind = "closet", name = name, s = t.s, layer = t.layer, dense = true, dir = 2, x = cell.x, y = cell.y };
+            int idx = Map.AddObject(n);
+            if (objIntegrity != null && objIntegrity.Length <= idx) Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            bool locks = IsSecureCrate(type) && ((p.Access != null && p.Access.Length > 0) || (p.AccessAny != null && p.AccessAny.Length > 0));
+            StationMachine sm = new StationMachine { x = cell.x, y = cell.y, cls = "closet", type = t.type, name = name, obj = idx, spriteOpen = t.spriteOpen, spriteBody = t.spriteBody, dir = 2,
+                                                     access = locks ? p.Access : new int[0], oneAccess = locks ? (p.AccessAny ?? new int[0]) : new int[0], locked = locks };
+            Machine crate = new Machine { Cls = "closet", Type = t.type, X = cell.x, Y = cell.y, Name = name, Info = sm, ObjIndex = idx, Opened = false, Locked = locks };
+            crate.Area = Map.File.area[Map.Index(cell.x, cell.y)];
+            RegisterMachine(crate);
+            Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            foreach (string it in p.Items)
+            {
+                ItemEntity e = SpawnItem(it, at);
+                if (e != null) StoreIn(crate, e);
+            }
+            if (ObjectsChanged != null) ObjectsChanged(cell);
+            if (ItemsChanged != null) ItemsChanged(cell);
+            return crate;
+        }
+
+        /// <summary>A free floor cell of the cargo bay for a crate.</summary>
+        Int2 FreeBayCell()
+        {
+            List<Int2> bay = Map.RoleSpots("cargo") ?? Map.Hallway;
+            for (int tries = 0; tries < 40; tries++)
+            {
+                Int2 c = bay[rng.Next(bay.Count)];
+                if (!Map.IsSolid(c.x, c.y) && MachineAt(c) == null && Map.DoorAt(c.x, c.y) == null && !Crew.Exists(o => o.Cell == c)) return c;
+            }
+            return new Int2(-1, -1);
+        }
+    }
+}
