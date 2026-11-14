@@ -1225,6 +1225,14 @@ namespace Starforge
             { Sim.Sfx("stonedoor", m.Center); StartAction(m.Flip ? "Ставите крышку бачка" : "Снимаете крышку бачка", 3f, () => UI.Toast(Sim.ToiletCistern(p, m))); return; }
             if (m.Cls == "toilet" && p.PullPerson != null && p.Intent == StationSim.IntentGrab)
             { CrewMember v = p.PullPerson; if (m.Opened && v.Cell == m.Cell && p.GrabLevel >= 2) StartAction("Макаете " + v.FirstName + " в унитаз", 3f, () => UI.Toast(Sim.ToiletSwirlie(p, m, v))); else UI.Toast(Sim.ToiletSwirlie(p, m, v)); return; }
+            if (m.Cls == "bookcase")   // BM bookcase: a book goes on the shelf, an empty hand picks one off
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.BookcasePut(p, m, p.HeldItem)); return; }
+                Sim.LoadBookcase(m);
+                UI.OpenMachine(m);
+                return;
+            }
+            if (m.Cls == "bookbinder") { UI.Toast(p.HeldItem != null ? Sim.BindPaper(p, m, p.HeldItem) : "Переплётчик: вставьте лист бумаги — получится книга."); return; }
             if (StationSim.IsFixture(m.Cls))
             {
                 bool window;
@@ -1467,7 +1475,7 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
-            if (StationSim.IsPaper(h.Def)) { UI.OpenPaper(h); return; }
+            if (StationSim.IsPaper(h.Def) || StationSim.IsBook(h.Def)) { UI.OpenPaper(h); return; }
             if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }
             bool openStorage;
             string used = Sim.UseInHand(p, h, out openStorage);

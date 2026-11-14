@@ -68,7 +68,8 @@ STEPS = [
     ("diseases", "import_diseases.py", []),
     ("exports", "import_exports.py", []),
     ("bounties", "import_bounties.py", []),
-    ("supply", "import_supply.py", []),   # BM supply packs: the cargo catalogue, crates and their access   # BM cargo bounties: what CentCom asks for and pays   # BM cargo exports: prices and elasticity of everything CentCom buys   # BM diseases: stages, cures, spread, the stage_act symptoms   # BM battle arcade: worlds, gear, enemy names, prize pool
+    ("supply", "import_supply.py", []),
+    ("books", "import_books.py", ["content"]),   # BM book and manual texts into items.json   # BM supply packs: the cargo catalogue, crates and their access   # BM cargo bounties: what CentCom asks for and pays   # BM cargo exports: prices and elasticity of everything CentCom buys   # BM diseases: stages, cures, spread, the stage_act symptoms   # BM battle arcade: worlds, gear, enemy names, prize pool
     ("vehicles", "import_vehicles.py", ["content"]),
     ("fx", "import_fx.py", []),
     ("sounds", "import_sounds.py", []),

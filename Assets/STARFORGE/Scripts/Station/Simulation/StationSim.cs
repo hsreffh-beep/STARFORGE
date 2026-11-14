@@ -303,6 +303,7 @@ namespace Starforge
             TickDiseases(dt);
             TickExports(dt);
             TickDisposalHolders(dt);
+            TickLibrary();
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

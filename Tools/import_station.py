@@ -745,6 +745,8 @@ def icon_of(t, ov):
 
 
 def state_of(t, ov):
+    if t.startswith("/obj/structure/bookcase/random") and not (ov and "icon_state" in ov):
+        return "book-2"     # BM bookcase update_icon_state: a loaded random shelf ("random_bookcase" is the map editor's)
     v = var(t, "icon_state", ov)
     return s_(v) if v is not None else ""
 
@@ -1008,6 +1010,7 @@ MACHINES = [
     ("tele_console", "/obj/machinery/computer/teleporter"), ("bank_machine", "/obj/machinery/computer/bank_machine"),
     ("prisoner", "/obj/machinery/computer/prisoner/management"), ("toilet", "/obj/structure/toilet"),
     ("linen_bin", "/obj/structure/bedsheetbin"), ("bounty", "/obj/machinery/computer/bounty"),
+    ("bookcase", "/obj/structure/bookcase"), ("bookbinder", "/obj/machinery/bookbinder"),
 ]
 
 
@@ -1442,6 +1445,8 @@ for x in range(X0, X1 + 1):
             direction = int(num(p, "dir", ov, 2))
             px, py = num(p, "pixel_x", ov, 0), num(p, "pixel_y", ov, 0)
             name = s_(var(p, "name", ov)) or p.split("/")[-1]
+            if p.startswith("/obj/structure/bookcase/random/adult"):
+                name = "bookcase"
             if p.startswith(("/obj/machinery/door/airlock", "/obj/machinery/door/window", "/obj/machinery/door/poddoor", "/obj/machinery/door/firedoor")):
                 doors.append(door_entry(p, ov, x - X0, y - Y0, name, direction))
                 # BM cyclelink_helper on the airlock's tile: the airlock pair (inner/outer) never stands open together

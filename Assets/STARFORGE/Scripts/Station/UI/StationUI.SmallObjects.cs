@@ -8,6 +8,25 @@ namespace Starforge
     {
         Vector2 filingScroll;
 
+        /// <summary>BM bookcase: which book to take off the shelf.</summary>
+        void DrawBookcase(Machine m, Rect b)
+        {
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Книг на полках: " + m.Contents.Count + UITheme.Colored("   · поставить — кликните по шкафу с книгой в руке", UITheme.Dim), theme.Label);
+            Rect view = new Rect(b.x, b.y + 30, b.width, b.height - 30);
+            filingScroll = GUI.BeginScrollView(view, filingScroll, new Rect(0, 0, view.width - 20, m.Contents.Count * 34));
+            for (int i = 0; i < m.Contents.Count; i++)
+            {
+                ItemEntity e = m.Contents[i];
+                if (GUI.Button(new Rect(0, i * 34, view.width - 24, 30), StationSim.BookTitle(e), theme.Button))
+                {
+                    string r = Sim.BookcaseTake(Sim.Player, m, e);
+                    if (r != null) Toast(r);
+                    break;
+                }
+            }
+            GUI.EndScrollView();
+        }
+
         void DrawFiling(Machine m, Rect b)
         {
             GUI.Label(new Rect(b.x, b.y, b.width, 22), "Внутри: " + m.Contents.Count + UITheme.Colored("   · положить — кликните по шкафу с вещью в руке (меньше обычного размера)", UITheme.Dim), theme.Label);

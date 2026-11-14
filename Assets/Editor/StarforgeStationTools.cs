@@ -1012,6 +1012,31 @@ public static class StarforgeStationTools
                   && fo.ScannerLog(scannerF).Count == 0,
                   "detective work: bare hands leave a print on the knife, gloves keep it off the glass; scanner: '" + scanKnife + "' / '" + scanCup + "'; " + report);
         }
+        // library (modules/library): bookcases load their books, manuals have text and refuse a pen, the binder makes a book
+        {
+            StationSim li = new StationSim(file, cat, 1616);
+            li.AddMember(new CharacterProfile { name = "Библиотекарь" }, engineer, true);
+            li.Threats = false;
+            int shelved = 0, cases = li.MachinesOf("bookcase").Count;
+            foreach (Machine bc in li.MachinesOf("bookcase")) { li.LoadBookcase(bc); shelved += bc.Contents.Count; }
+            ItemEntity manual = li.SpawnItem("/obj/item/book/manual/chef_recipes", li.Player.Position);
+            ItemEntity penL = li.SpawnItem("/obj/item/pen", li.Player.Position);
+            string penOnManual = manual != null && penL != null ? li.WritePaper(li.Player, manual, penL, "каракули") : "";
+            Machine binder = li.MachinesOf("bookbinder").Count > 0 ? li.MachinesOf("bookbinder")[0] : null;
+            ItemEntity sheet = li.SpawnItem("/obj/item/paper", li.Player.Position);
+            ItemEntity bound = null;
+            if (binder != null && sheet != null)
+            {
+                sheet.Text = "Глава первая. Станция спала.";
+                li.Player.Hands[0] = null; li.Player.Hands[1] = null;
+                li.Give(li.Player, sheet);
+                li.BindPaper(li.Player, binder, sheet);
+                for (int k = 0; k < 400 && li.PendingBindJobs > 0; k++) li.Tick(0.05f);
+                foreach (ItemEntity it in li.Items) if (it.Def.type == "/obj/item/book" && it.Text == "Глава первая. Станция спала.") bound = it;
+            }
+            Check(cases >= 5 && shelved >= 5 && manual != null && StationSim.PaperText(manual).Length > 200 && penOnManual.StartsWith("Чернила") && bound != null && bound.Label.StartsWith("Print Job #"),
+                  "library: " + cases + " bookcases hold " + shelved + " books; the chef's manual reads " + (manual != null ? StationSim.PaperText(manual).Length : 0) + " chars and refuses a pen; binder made '" + (bound != null ? bound.Label : "?") + "'");
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

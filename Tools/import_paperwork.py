@@ -26,7 +26,25 @@ def plain(raw):
     return s.strip()
 
 
+def book_text(db, t):
+    """A book's pages (dat without its <head>/<style>), its author on top; a wiki manual names its wiki page."""
+    author = db.string(db.var(t, "author")) or ""
+    raw = db.var(t, "dat") or ""
+    m = re.match(r'^\s*\{?"(.*)"\}?\s*$', raw, re.S)
+    body = m.group(1) if m else (db.string(raw) or "")
+    body = re.sub(r"(?is)<head>.*?</head>|<style>.*?</style>|<script.*?</script>", "", body)
+    text = plain(body)
+    if not text and t.startswith("/obj/item/book/manual/wiki"):
+        page = db.string(db.var(t, "page_link")) or ""
+        text = ("Руководство отсылает к странице вики: " + page.replace("_", " ") + ".") if page else ""
+    if not text:
+        return ""
+    return ((("Автор: " + author) + "\n\n") if author else "") + text[:8000]
+
+
 def paper_text(db, t):
+    if t.startswith("/obj/item/book/manual") or t == "/obj/item/book":
+        return book_text(db, t)
     if not t.startswith("/obj/item/paper") or t.startswith("/obj/item/paper_bin") or t.startswith("/obj/item/paperplane"):
         return ""
     raw = db.var(t, "default_raw_text") or ""

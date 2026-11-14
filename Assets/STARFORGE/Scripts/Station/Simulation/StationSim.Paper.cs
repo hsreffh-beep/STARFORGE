@@ -63,6 +63,7 @@ namespace Starforge
         public string WritePaper(CrewMember c, ItemEntity paper, ItemEntity pen, string text)
         {
             if (paper == null || pen == null || !IsPen(pen.Def)) return "Нужна ручка.";
+            if (IsManual(paper.Def)) return "Чернила не ложатся на эти страницы — руководство не исправить.";   // BM book.unique
             text = (text ?? "").Trim();
             if (text.Length == 0) return null;
             string now = PaperText(paper);

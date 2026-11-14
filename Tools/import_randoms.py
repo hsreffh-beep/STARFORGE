@@ -110,8 +110,7 @@ class Randoms:
             return rng.choice(pool) if pool else "/obj/item/reagent_containers/blood"
         if p == "/obj/item/reagent_containers/rag/towel/random":
             return "/obj/item/reagent_containers/rag/towel"
-        if p.startswith("/obj/structure/bookcase/random"):
-            return "/obj/structure/bookcase"
+        # /obj/structure/bookcase/random/*: kept — StationSim.Library loads its books when first touched
         return None
 
     def expand(self, objs, x, y):
