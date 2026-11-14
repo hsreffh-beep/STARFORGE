@@ -118,6 +118,24 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM smartfridge: its contents by name, take one or five.</summary>
+        void DrawFridge(Machine m, Rect b)
+        {
+            List<KeyValuePair<string, int>> list = Sim.FridgeList(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Внутри: " + m.Contents.Count + " / " + StationSim.FridgeCapacity(m) + UITheme.Colored("   · положить — кликните с вещью в руке (сумка — всё подходящее)", UITheme.Dim), theme.Label);
+            Rect view = new Rect(b.x, b.y + 28, b.width, b.height - 28);
+            machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, list.Count * 30));
+            float y = 0;
+            foreach (KeyValuePair<string, int> kv in list)
+            {
+                GUI.Label(new Rect(4, y + 4, view.width - 200, 22), kv.Key + UITheme.Colored("  ×" + kv.Value, UITheme.Dim), theme.Small);
+                if (GUI.Button(new Rect(view.width - 190, y + 2, 76, 24), "Взять", theme.Button)) { Toast(Sim.FridgeVend(Sim.Player, m, kv.Key, 1) ?? ""); break; }
+                if (kv.Value > 1 && GUI.Button(new Rect(view.width - 108, y + 2, 76, 24), "×5", theme.Button)) { Toast(Sim.FridgeVend(Sim.Player, m, kv.Key, 5) ?? ""); break; }
+                y += 30;
+            }
+            GUI.EndScrollView();
+        }
+
         string biogenCat = "Food";
 
         /// <summary>BM Biogenerator: biomass, the container, Activate, the designs by category (×1 / ×5).</summary>

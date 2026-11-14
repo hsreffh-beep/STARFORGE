@@ -1136,6 +1136,31 @@ public static class StarforgeStationTools
             Check(picked == StationSim.SatchelCapacity && stk != null && silo1 - silo0 == 10 * StationSim.SheetMaterial && woodOut == 50,
                   "mining: the satchel scoops " + picked + " of 70 ore off the tile; stacker (" + stackerMsg + ") sends 10 metal to the silo (+" + (silo1 - silo0) + "), 50 wood out as a stack (" + woodOut + ")");
         }
+        // smart fridges (smartfridge.dm): preloaded chemistry and virology, accept checks, vending
+        {
+            StationSim sfz = new StationSim(file, cat, 2424);
+            sfz.AddMember(new CharacterProfile { name = "Химик" }, engineer, true);
+            sfz.Threats = false;
+            List<Machine> fr = sfz.MachinesOf("smartfridge");
+            Machine chemF = fr.Find(f => f.Type == "/obj/machinery/smartfridge/chemistry/preloaded");
+            Machine foodF = fr.Find(f => f.Type == "/obj/machinery/smartfridge/food");
+            int chemStart = chemF != null ? chemF.Contents.Count : 0;
+            string refused = "", vended = "";
+            if (foodF != null && chemF != null)
+            {
+                ItemEntity wrench = sfz.SpawnItem("/obj/item/wrench", sfz.Player.Position);
+                ItemEntity pie = sfz.SpawnItem("/obj/item/reagent_containers/food/snacks/pie/applepie", sfz.Player.Position);
+                sfz.Player.Hands[0] = null; sfz.Player.Hands[1] = null;
+                if (wrench != null) { sfz.Give(sfz.Player, wrench); refused = sfz.FridgeLoad(sfz.Player, foodF, wrench); sfz.Destroy(wrench); }
+                if (pie != null) { sfz.Give(sfz.Player, pie); sfz.FridgeLoad(sfz.Player, foodF, pie); }
+                sfz.Player.Position = chemF.Center + new Vector2(0f, -1f);
+                sfz.Player.Hands[0] = null; sfz.Player.Hands[1] = null;
+                List<KeyValuePair<string, int>> inChem = sfz.FridgeList(chemF);
+                if (inChem.Count > 0) vended = sfz.FridgeVend(sfz.Player, chemF, inChem[0].Key, 5) ?? "";
+            }
+            Check(fr.Count >= 8 && chemStart == 19 && refused.EndsWith("это не принимает.") && foodF != null && foodF.Contents.Count == 1 && vended.Length > 0 && chemF.Contents.Count < chemStart,
+                  "smart fridges: " + fr.Count + " on Box; chemistry starts with " + chemStart + " (BM 12+5+1+1); a wrench refused, a pie kept; " + vended);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

@@ -30,6 +30,7 @@ namespace Starforge
                 }
             }
             InitBrigCells();
+            InitFridges();   // BM smartfridge initial_contents (StationSim.SmartFridge)
         }
 
         void StoreIn(Machine m, ItemEntity e)

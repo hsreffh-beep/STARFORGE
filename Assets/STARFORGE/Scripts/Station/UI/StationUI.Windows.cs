@@ -81,6 +81,7 @@ namespace Starforge
                 case "bookcase": DrawBookcase(m, b); break;
                 case "sat_control": DrawSatControl(m, b); break;
                 case "biogen": DrawBiogen(m, b); break;
+                case "smartfridge": DrawFridge(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;

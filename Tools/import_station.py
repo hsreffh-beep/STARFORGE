@@ -1012,7 +1012,7 @@ MACHINES = [
     ("linen_bin", "/obj/structure/bedsheetbin"), ("bounty", "/obj/machinery/computer/bounty"),
     ("bookcase", "/obj/structure/bookcase"), ("bookbinder", "/obj/machinery/bookbinder"),
     ("satellite", "/obj/machinery/satellite"), ("biogen", "/obj/machinery/biogenerator"),
-    ("stacker", "/obj/machinery/mineral/stacking_machine"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("stacker", "/obj/machinery/mineral/stacking_machine"), ("smartfridge", "/obj/machinery/smartfridge"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
@@ -1134,6 +1134,14 @@ def _scan_populate():
 
 POPULATE = _scan_populate()
 print("closet types with contents:", len(POPULATE))
+
+
+def fridge_contents(p):
+    """BM smartfridge initial_contents: list(/type = n, ...) into n entries each (a bare type is one)."""
+    out = []
+    for path, n in re.findall(r"(/obj/item/[\w/]+)\s*(?:=\s*(\d+))?", var(p, "initial_contents") or ""):
+        out.extend([path] * int(n or 1))
+    return out[:60]
 
 
 def closet_contents(p):
@@ -1534,7 +1542,7 @@ for x in range(X0, X1 + 1):
                                  "dept": s_(var(p, "department_tag", ov)) or "", "id": id_of(p, ov),
                                  "access": acc[0], "oneAccess": acc[1],
                                  "products": products_of(p, ov) if cls == "vending" else [],
-                                 "contents": closet_contents(p) if cls in ("closet", "suit_storage") else [],
+                                 "contents": closet_contents(p) if cls in ("closet", "suit_storage") else fridge_contents(p) if cls == "smartfridge" else [],
                                  "spriteOpen": second_sprite(cls, p, ov, direction),
                                  "spriteBody": ATLAS.add(("closet", p, "body"), closet_body(p, ov, direction)) if cls == "closet" and closet_body(p, ov, direction) is not None else -1,
                                  "locked": cls == "closet" and num(p, "locked", ov, 0) > 0,
