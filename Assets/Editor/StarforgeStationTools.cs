@@ -583,6 +583,22 @@ public static class StarforgeStationTools
             won = g.Panel == "between" && g.Gold > gold && g.Wins == 1;
             prized = sf.Items.Count > itemsBefore;
         }
+        // teleporter (machinery/teleporter.dm): lock on a beacon, engage, walk into the hub, calibrate
+        TeleporterRig rig = sf.Teleporters.Find(x => x.Console != null);
+        ItemEntity beacon = sf.SpawnItem("/obj/item/beacon", new Vector2(p.Position.x + 3f, p.Position.y));
+        string noTarget = rig != null ? sf.TeleporterToggle(rig) : "-";
+        bool jumped = false, calibrated = false;
+        if (rig != null && beacon != null)
+        {
+            sf.TeleporterSetTarget(rig, beacon);
+            sf.TeleporterToggle(rig);
+            sf.TeleporterCalibrate(rig);
+            for (int t = 0; t < 110; t++) sf.Tick(0.1f);
+            calibrated = rig.Calibrated;
+            float tox = p.Tox;
+            jumped = sf.TeleportThroughHub(rig, p) && (p.Position - sf.ItemWorldPos(beacon)).magnitude < 1f && p.Tox == tox && !rig.Calibrated;
+        }
+        Check(rig != null && noTarget == "Цель не задана." && calibrated && jumped, "teleporter: " + sf.Teleporters.Count + " rigs, engage without a target refused, calibration in 10 s " + calibrated + ", jump to the beacon " + jumped);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

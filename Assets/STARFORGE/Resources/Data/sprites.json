@@ -17897,6 +17897,14 @@
    "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
   },
   {
+   "name": "anim_screen_computer_teleport_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_teleporter_controller_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18167,6 +18175,14 @@
    "frames": 4,
    "fps": 0.7,
    "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_screen_computer_invaders_2",
@@ -18561,14 +18577,6 @@
    "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
   },
   {
-   "name": "anim_screen_computer_teleport_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_idle_mecha_mauler_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18711,14 +18719,6 @@
    "frames": 2,
    "fps": 2.0,
    "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_screen_computer_teleport_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_idle_kitchen_synthesizer_2",

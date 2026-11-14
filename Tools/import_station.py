@@ -1005,6 +1005,7 @@ MACHINES = [
     ("station_alert", "/obj/machinery/computer/station_alert"), ("atmos_alert", "/obj/machinery/computer/atmos_alert"),
     ("slot_machine", "/obj/machinery/computer/slot_machine"), ("operating", "/obj/machinery/computer/operating"),
     ("apc_control", "/obj/machinery/computer/apc_control"), ("arcade", "/obj/machinery/computer/arcade/battle"),
+    ("tele_console", "/obj/machinery/computer/teleporter"),
 ]
 
 

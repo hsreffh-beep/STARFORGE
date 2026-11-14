@@ -2067,6 +2067,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/teleporter",
+   "dir": 8,
+   "sprite": "anim_screen_computer_teleport_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/teleport/station",
    "dir": 2,
    "sprite": "anim_idle_teleporter_controller_2",
@@ -2431,6 +2439,14 @@
    "dir": 8,
    "sprite": "anim_idle_camera_camera_8",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/teleporter",
+   "dir": 1,
+   "sprite": "anim_screen_computer_teleport_1",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -3139,14 +3155,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/teleporter",
-   "dir": 8,
-   "sprite": "anim_screen_computer_teleport_8",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/vehicle/sealed/mecha/combat/marauder/mauler/loaded",
    "dir": 2,
    "sprite": "anim_idle_mecha_mauler_2",
@@ -3414,14 +3422,6 @@
    "type": "/obj/machinery/computer",
    "dir": 1,
    "sprite": "anim_screen_computer_generic_1",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/teleporter",
-   "dir": 1,
-   "sprite": "anim_screen_computer_teleport_1",
    "kind": "screen",
    "w": 32,
    "h": 32
