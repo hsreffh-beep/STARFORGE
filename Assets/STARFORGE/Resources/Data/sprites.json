@@ -17753,6 +17753,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_screen_computer_explosive_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_screen_computer_cameras_4",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -17782,6 +17790,14 @@
    "frameHeight": 32,
    "frames": 7,
    "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
@@ -18529,14 +18545,6 @@
    "source": "BlueMoon icons/obj/machines/telecomms.dmi"
   },
   {
-   "name": "anim_screen_computer_explosive_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_idle_terminals_dorm_taken_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18551,14 +18559,6 @@
    "frames": 8,
    "fps": 5.0,
    "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_screen_computer_explosive_4",

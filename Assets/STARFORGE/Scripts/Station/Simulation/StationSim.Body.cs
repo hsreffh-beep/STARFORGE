@@ -84,6 +84,7 @@ namespace Starforge
             if (!c.Dead && BloodsuckerDeath(c) && !c.Dead) return;   // a bloodsucker falls into torpor instead
             c.DiedOnce = true;
             if (c.Dead) return;
+            ChemImplantsOnDeath(c);   // deathgasp: chem implants empty into the body
             StationArea where = Map.AreaAt(c.Cell.x, c.Cell.y);
             int ti = Map.InBounds(c.Cell.x, c.Cell.y) ? Map.Index(c.Cell.x, c.Cell.y) : 0;
             DeathLog.Add(TimeText + " " + c.Name + " (" + c.JobName + ") в " + (where != null ? where.name : "?") + ": brute " + c.Brute.ToString("0") + " burn " + c.Burn.ToString("0")

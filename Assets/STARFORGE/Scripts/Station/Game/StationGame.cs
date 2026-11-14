@@ -1094,6 +1094,8 @@ namespace Starforge
                     if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
                     { Sim.Sfx("defib", p.Position); StartAction("Заряжаете дефибриллятор", 4f, () => { string r = Sim.Defibrillate(p, t); Sim.Sfx(r == null ? "defib_ok" : "defib_fail", t.Position); UI.Toast(r ?? t.FirstName + " снова дышит!"); }); return; }
                     if (held != null && StationSim.IsHealthAnalyzer(held.Def) && dist <= 1.7f) { UI.Toast(Sim.HealthScan(p, t, held)); return; }   // BM healthanalyzer attack
+                    if (held != null && StationSim.IsImplanter(held.Def) && dist <= 1.7f && Sim.ImplantIn(held).Length > 0)   // BM implanter attack: do_mob 50
+                    { StartAction("Имплантируете " + t.FirstName, 5f, () => { if (p.HeldItem == held) UI.Toast(Sim.Implant(p, t, held)); }); return; }
                     if (t.Surgery != null && held != null && dist <= 1.7f)
                     { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1) + " (" + Mathf.RoundToInt(Sim.StepChance(p, t, held)) + "%)", StationSim.StepSeconds(t), () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
                     if (held != null && held.Def.kind == "medical")
@@ -1398,6 +1400,8 @@ namespace Starforge
             if (h == null) return;
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
+            { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
+            if (StationSim.IsImplanter(h.Def) && Sim.ImplantIn(h).Length > 0) { UI.Toast(Sim.Implant(p, p, h)); return; }   // into yourself, at once
             if (h.Def.kind == "ammo" && other != null)
             {
                 string lr = Sim.LoadAmmo(p, other, h);

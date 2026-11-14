@@ -251,5 +251,203 @@
    "type": "/obj/item/gps/visible_debug",
    "tag": "ADMIN"
   }
+ ],
+ "implants": [
+  {
+   "type": "/obj/item/implantcase",
+   "implant": ""
+  },
+  {
+   "type": "/obj/item/implantcase/adrenaline",
+   "implant": "/obj/item/implant/adrenalin"
+  },
+  {
+   "type": "/obj/item/implantcase/anchor",
+   "implant": "/obj/item/implant/anchor"
+  },
+  {
+   "type": "/obj/item/implantcase/chem",
+   "implant": "/obj/item/implant/chem"
+  },
+  {
+   "type": "/obj/item/implantcase/cqc",
+   "implant": "/obj/item/implant/cqc"
+  },
+  {
+   "type": "/obj/item/implantcase/death_alert",
+   "implant": "/obj/item/implant/death_alert"
+  },
+  {
+   "type": "/obj/item/implantcase/deathrattle",
+   "implant": "/obj/item/implant/deathrattle"
+  },
+  {
+   "type": "/obj/item/implantcase/disrobe",
+   "implant": "/obj/item/implant/disrobe"
+  },
+  {
+   "type": "/obj/item/implantcase/exile",
+   "implant": "/obj/item/implant/exile"
+  },
+  {
+   "type": "/obj/item/implantcase/explosive",
+   "implant": "/obj/item/implant/explosive"
+  },
+  {
+   "type": "/obj/item/implantcase/fake_mindshield",
+   "implant": "/obj/item/implant/fake_mindshield"
+  },
+  {
+   "type": "/obj/item/implantcase/freedom",
+   "implant": "/obj/item/implant/freedom"
+  },
+  {
+   "type": "/obj/item/implantcase/hide_backpack",
+   "implant": "/obj/item/implant/hide_backpack"
+  },
+  {
+   "type": "/obj/item/implantcase/krav_maga",
+   "implant": "/obj/item/implant/krav_maga"
+  },
+  {
+   "type": "/obj/item/implantcase/mindshield",
+   "implant": "/obj/item/implant/mindshield"
+  },
+  {
+   "type": "/obj/item/implantcase/nanite_pump",
+   "implant": "/obj/item/implant/nanite_pump"
+  },
+  {
+   "type": "/obj/item/implantcase/radio",
+   "implant": "/obj/item/implant/radio"
+  },
+  {
+   "type": "/obj/item/implantcase/sad_trombone",
+   "implant": "/obj/item/implant/sad_trombone"
+  },
+  {
+   "type": "/obj/item/implantcase/spell",
+   "implant": "/obj/item/implant/spell"
+  },
+  {
+   "type": "/obj/item/implantcase/track",
+   "implant": "/obj/item/implant/tracking"
+  },
+  {
+   "type": "/obj/item/implantcase/tracking",
+   "implant": "/obj/item/implant/tracking"
+  },
+  {
+   "type": "/obj/item/implantcase/weapons_auth",
+   "implant": "/obj/item/implant/weapons_auth"
+  },
+  {
+   "type": "/obj/item/implanter",
+   "implant": ""
+  },
+  {
+   "type": "/obj/item/implanter/adrenalin",
+   "implant": "/obj/item/implant/adrenalin"
+  },
+  {
+   "type": "/obj/item/implanter/anchor",
+   "implant": "/obj/item/implant/anchor"
+  },
+  {
+   "type": "/obj/item/implanter/cqc",
+   "implant": "/obj/item/implant/cqc"
+  },
+  {
+   "type": "/obj/item/implanter/death_alert",
+   "implant": "/obj/item/implant/death_alert"
+  },
+  {
+   "type": "/obj/item/implanter/disrobe",
+   "implant": "/obj/item/implant/disrobe"
+  },
+  {
+   "type": "/obj/item/implanter/emp",
+   "implant": "/obj/item/implant/emp"
+  },
+  {
+   "type": "/obj/item/implanter/exile",
+   "implant": "/obj/item/implant/exile"
+  },
+  {
+   "type": "/obj/item/implanter/explosive",
+   "implant": "/obj/item/implant/explosive"
+  },
+  {
+   "type": "/obj/item/implanter/fake_mindshield",
+   "implant": "/obj/item/implant/fake_mindshield"
+  },
+  {
+   "type": "/obj/item/implanter/freedom",
+   "implant": "/obj/item/implant/freedom"
+  },
+  {
+   "type": "/obj/item/implanter/hide_backpack",
+   "implant": "/obj/item/implant/hide_backpack"
+  },
+  {
+   "type": "/obj/item/implanter/hijack",
+   "implant": "/obj/item/implant/hijack"
+  },
+  {
+   "type": "/obj/item/implanter/krav_maga",
+   "implant": "/obj/item/implant/krav_maga"
+  },
+  {
+   "type": "/obj/item/implanter/mindshield",
+   "implant": "/obj/item/implant/mindshield"
+  },
+  {
+   "type": "/obj/item/implanter/radio",
+   "implant": "/obj/item/implant/radio"
+  },
+  {
+   "type": "/obj/item/implanter/radio/centcom",
+   "implant": "/obj/item/implant/radio/centcom"
+  },
+  {
+   "type": "/obj/item/implanter/radio/syndicate",
+   "implant": "/obj/item/implant/radio/inteq_subspace"
+  },
+  {
+   "type": "/obj/item/implanter/sad_trombone",
+   "implant": "/obj/item/implant/sad_trombone"
+  },
+  {
+   "type": "/obj/item/implanter/spell",
+   "implant": "/obj/item/implant/spell"
+  },
+  {
+   "type": "/obj/item/implanter/stealth",
+   "implant": "/obj/item/implant/stealth"
+  },
+  {
+   "type": "/obj/item/implanter/storage",
+   "implant": "/obj/item/implant/storage"
+  },
+  {
+   "type": "/obj/item/implanter/tracking",
+   "implant": "/obj/item/implant/tracking"
+  },
+  {
+   "type": "/obj/item/implanter/tracking/gps",
+   "implant": "/obj/item/implant/gps"
+  },
+  {
+   "type": "/obj/item/implanter/uplink",
+   "implant": "/obj/item/implant/uplink"
+  },
+  {
+   "type": "/obj/item/implanter/uplink/precharged",
+   "implant": "/obj/item/implant/uplink/precharged"
+  },
+  {
+   "type": "/obj/item/implanter/warp",
+   "implant": "/obj/item/implant/warp"
+  }
  ]
 }

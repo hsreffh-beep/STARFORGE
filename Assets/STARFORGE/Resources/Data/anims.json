@@ -1907,6 +1907,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/prisoner/management",
+   "dir": 2,
+   "sprite": "anim_screen_computer_explosive_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/security",
    "dir": 4,
    "sprite": "anim_screen_computer_cameras_4",
@@ -1934,6 +1942,14 @@
    "type": "/obj/machinery/computer/monitor",
    "dir": 2,
    "sprite": "anim_screen_computer_power_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/management",
+   "dir": 8,
+   "sprite": "anim_screen_computer_explosive_8",
    "kind": "screen",
    "w": 32,
    "h": 32
@@ -3059,14 +3075,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/prisoner/management",
-   "dir": 2,
-   "sprite": "anim_screen_computer_explosive_2",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/emergency_shuttle",
    "dir": 2,
    "sprite": "anim_screen_computer_shuttle_2",
@@ -3087,14 +3095,6 @@
    "dir": 8,
    "sprite": "anim_idle_mining_machines_console_8",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/prisoner/management",
-   "dir": 8,
-   "sprite": "anim_screen_computer_explosive_8",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },

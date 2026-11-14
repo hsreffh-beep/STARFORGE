@@ -61,9 +61,17 @@ def main():
         remotes.append({"type": t, "department": S(db.var(t, "department")) or "civilian", "all": code == 0,
                         "access": acc, "domain": paths(db.var(t, "our_domain"))})
     gps = [{"type": t, "tag": S(db.var(t, "gpstag")) or "COM0"} for t in sorted(x for x in items if x.startswith("/obj/item/gps"))]
+    # implanters and implant cases (implanter.dm, implantcase.dm): the implant each starts with (imp_type)
+    adult = re.compile(r"(slave|lewd|arous|aphro|kink|bdsm)", re.I)
+    implants = []
+    for t in sorted(x for x in items if x.startswith(("/obj/item/implanter", "/obj/item/implantcase"))):
+        imp = (db.var(t, "imp_type") or "").strip()
+        if adult.search(t) or adult.search(imp):
+            continue
+        implants.append({"type": t, "implant": imp if imp.startswith("/obj/item/implant") else ""})
     with open(os.path.join(RES, "Data", "gear.json"), "w", encoding="utf-8") as f:
-        json.dump({"remotes": remotes, "restricted": restricted, "gps": gps}, f, ensure_ascii=False, indent=1)
-    print("gear: %d door remotes, restricted %s, %d GPS types" % (len(remotes), restricted, len(gps)))
+        json.dump({"remotes": remotes, "restricted": restricted, "gps": gps, "implants": implants}, f, ensure_ascii=False, indent=1)
+    print("gear: %d door remotes, restricted %s, %d GPS types, %d implanters/cases" % (len(remotes), restricted, len(gps), len(implants)))
 
 
 main()

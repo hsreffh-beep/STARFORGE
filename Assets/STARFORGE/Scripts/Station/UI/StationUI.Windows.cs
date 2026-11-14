@@ -98,6 +98,7 @@ namespace Starforge
                 case "arcade": DrawArcade(m, b); break;
                 case "tele_console": case "teleporter": DrawTeleporter(m, b); break;
                 case "bank_machine": DrawBankMachine(m, b); break;
+                case "prisoner": DrawPrisonerConsole(m, b); break;
                 default:
                     GUI.Label(new Rect(b.x, b.y, b.width, 44), MachineDescription(m), theme.Label);
                     string bm = Sim.TypeDesc(m.Info.type);

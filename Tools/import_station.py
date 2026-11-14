@@ -1006,6 +1006,7 @@ MACHINES = [
     ("slot_machine", "/obj/machinery/computer/slot_machine"), ("operating", "/obj/machinery/computer/operating"),
     ("apc_control", "/obj/machinery/computer/apc_control"), ("arcade", "/obj/machinery/computer/arcade/battle"),
     ("tele_console", "/obj/machinery/computer/teleporter"), ("bank_machine", "/obj/machinery/computer/bank_machine"),
+    ("prisoner", "/obj/machinery/computer/prisoner/management"),
 ]
 
 

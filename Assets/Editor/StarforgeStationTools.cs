@@ -611,6 +611,32 @@ public static class StarforgeStationTools
             siphoned = got >= 400 && got <= 600 && sf.CargoBudget == budget - got && p.Credits == cr + got;
         }
         Check(banksM.Count > 0 && siphoned, "bank machine: " + banksM.Count + " in the vault, siphons 200 per 2 s from the cargo budget " + siphoned);
+        // implants (implanter.dm, implantcase.dm, implant_chem.dm) and the prisoner management console
+        ItemEntity imper = sf.SpawnItem("/obj/item/implanter", p.Position), tcase = sf.SpawnItem("/obj/item/implantcase/tracking", p.Position);
+        string load = imper != null && tcase != null ? sf.ImplantHandsUse(p, imper, tcase) : "-";
+        string imp1 = imper != null ? sf.Implant(p, p, imper) : "-";
+        bool tracked = sf.TrackedImplants("/obj/item/implant/tracking").Exists(x => x.Who == p);
+        ItemEntity imper2 = sf.SpawnItem("/obj/item/implanter/tracking", p.Position);
+        string dup = imper2 != null ? sf.Implant(p, p, imper2) : "-";
+        ItemEntity ccase = sf.SpawnItem("/obj/item/implantcase/chem", p.Position), beaker = sf.SpawnItem("/obj/item/reagent_containers/glass/beaker", p.Position), imper3 = sf.SpawnItem("/obj/item/implanter", p.Position);
+        string fill = "-", chemImp = "-", inj = "-", deniedInj = "-";
+        float before = 0f, after = 0f;
+        if (ccase != null && beaker != null && imper3 != null)
+        {
+            beaker.Units = 20f;
+            fill = sf.ImplantHandsUse(p, beaker, ccase);
+            sf.ImplantHandsUse(p, imper3, ccase);
+            chemImp = sf.Implant(p, p, imper3);
+            StationSim.TrackedImplant ti = sf.TrackedImplants("/obj/item/implant/chem").Find(x => x.Who == p);
+            deniedInj = sf.ChemImplantInject(p, p, ti.Implant, 5f);
+            sf.GodMode = true;
+            before = p.Chem != null ? p.Chem.Total : 0f;
+            inj = sf.ChemImplantInject(p, p, ti.Implant, 5f);
+            after = p.Chem != null ? p.Chem.Total : 0f;
+            sf.GodMode = false;
+        }
+        Check(load.StartsWith("Имплант заряжен") && tracked && dup.Contains("уже есть") && fill.StartsWith("Вы заливаете") && deniedInj == "Доступ запрещён." && after - before >= 4.9f && sf.MachinesOf("prisoner").Count > 0,
+              "implants: case → implanter (" + load + "), tracking on the console " + tracked + ", one per body (" + dup + "), chem case filled (" + fill + "), " + chemImp + ", engineer refused, brig access injects " + (after - before) + " u; consoles " + sf.MachinesOf("prisoner").Count);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

@@ -75,6 +75,40 @@ namespace Starforge
             }
         }
 
+        string prisonerMsg = "";
+
+        void DrawPrisonerConsole(Machine m, Rect b)
+        {
+            if (!Sim.CanUsePrisonerConsole(Sim.Player)) { GUI.Label(new Rect(b.x, b.y, b.width, 24), UITheme.Colored("Требуется доступ брига.", UITheme.Amber), theme.Label); return; }
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "<b>Химические импланты</b>", theme.Label); y += 26;
+            List<StationSim.TrackedImplant> chem = Sim.TrackedImplants("/obj/item/implant/chem");
+            if (chem.Count == 0) { GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("нет", UITheme.Dim), theme.Small); y += 22; }
+            foreach (StationSim.TrackedImplant t in chem)
+            {
+                GUI.Label(new Rect(b.x, y + 4, 330, 20), t.Who.Name + "  ·  " + Mathf.RoundToInt(t.Implant.Chem != null ? t.Implant.Chem.Total : 0f) + " ед.", theme.Small);
+                float[] doses = { 1f, 5f, 10f };
+                for (int i = 0; i < 3; i++)
+                    if (GUI.Button(new Rect(b.x + 340 + i * 64, y, 60, 26), "×" + doses[i], theme.Button)) Toast(Sim.ChemImplantInject(Sim.Player, t.Who, t.Implant, doses[i]));
+                y += 30;
+            }
+            y += 8;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "<b>Следящие импланты</b>", theme.Label); y += 26;
+            prisonerMsg = GUI.TextField(new Rect(b.x, y, 330, 24), prisonerMsg ?? "");
+            GUI.Label(new Rect(b.x + 340, y + 2, 300, 22), UITheme.Colored("← сообщение для «Написать»", UITheme.Dim), theme.Small);
+            y += 30;
+            List<StationSim.TrackedImplant> track = Sim.TrackedImplants("/obj/item/implant/tracking");
+            if (track.Count == 0) GUI.Label(new Rect(b.x, y, b.width, 20), UITheme.Colored("нет", UITheme.Dim), theme.Small);
+            foreach (StationSim.TrackedImplant t in track)
+            {
+                StationArea a = Sim.Map.AreaAt(t.Who.Cell.x, t.Who.Cell.y);
+                GUI.Label(new Rect(b.x, y + 4, 330, 20), t.Who.Name + "  ·  " + (a != null ? a.name : "неизвестно") + (t.Who.Dead ? UITheme.Colored("  (мёртв)", UITheme.Red) : ""), theme.Small);
+                if (GUI.Button(new Rect(b.x + 340, y, 120, 26), "Написать", theme.Button)) Toast(Sim.PrisonerMessage(Sim.Player, t.Who, prisonerMsg) ?? "Введите текст.");
+                y += 30;
+                if (y > b.yMax - 30) break;
+            }
+        }
+
         void DrawBankMachine(Machine m, Rect b)
         {
             StationSim.BankState s = Sim.Bank(m);
