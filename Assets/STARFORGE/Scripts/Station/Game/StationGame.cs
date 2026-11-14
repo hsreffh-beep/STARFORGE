@@ -1406,12 +1406,18 @@ namespace Starforge
             CrewMember p = Sim.Player;
             if (p.BodySprite == "mech_ripley") { Sim.ExitMech(p); UI.Toast("Вы вышли из меха."); return; }
             ItemEntity h = p.HeldItem;
-            if (h == null) return;
+            if (h == null)
+            {
+                if (p.Embedded.Count > 0) { ItemEntity stuck = p.Embedded[0]; StartAction("Выдёргиваете " + StationSim.ItemName(stuck), StationSim.PullOutSeconds(stuck), () => { string r = Sim.PullOutEmbedded(p); if (r != null) UI.Toast(r); }); }
+                return;
+            }
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (other != null && (StationSim.IsStickyTape(h.Def) || StationSim.IsStickyTape(other.Def)) && !(StationSim.IsStickyTape(h.Def) && StationSim.IsStickyTape(other.Def)))
+            { ItemEntity tape = StationSim.IsStickyTape(h.Def) ? h : other, item = tape == h ? other : h; StartAction("Обматываете лентой", StationSim.TapeSeconds(tape), () => { string r = Sim.WrapWithTape(p, tape, item); if (r != null) UI.Toast(r); }); return; }
             if (StationSim.IsRecorder(h.Def) && other != null && StationSim.IsTape(other.Def)) { UI.Toast(Sim.RecorderInsert(p, h, other)); return; }
             if (StationSim.IsRecorder(h.Def)) { UI.OpenRecorder(h); return; }
             if (StationSim.IsBedsheet(h.Def) && other != null) { string tr = Sim.TearBedsheet(p, h, other); if (tr != null) { UI.Toast(tr); return; } }

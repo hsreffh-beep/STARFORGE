@@ -247,6 +247,7 @@ namespace Starforge
                 Sfx(tf >= 8f ? "genhit" : "tap", hit.Position);
                 AfterScuffle(c, hit, ForceOf(e) > 10 ? 2 : 1);
             }
+            if (hit != null) TryEmbed(e, hit);   // taped things stick (StationSim.Tape)
             return null;
         }
 

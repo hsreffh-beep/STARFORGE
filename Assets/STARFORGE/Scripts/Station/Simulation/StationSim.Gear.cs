@@ -172,6 +172,7 @@ namespace Starforge
             for (int k = 0; k < 8 && e != null; k++)
             {
                 if (e.Holder != null) return e.Holder.Position;
+                if (e.EmbeddedIn != null) return e.EmbeddedIn.Position;
                 if (e.Container != null) return e.Container.Center;
                 if (e.InItem != null) { e = e.InItem; continue; }
                 return e.Pos;

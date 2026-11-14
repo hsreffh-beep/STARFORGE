@@ -716,6 +716,25 @@ public static class StarforgeStationTools
             ejected = sf.RecorderEject(p, rec) == "Вы достаёте кассету." && sf.TapeIn(rec) == null;
         }
         Check(recorded && played && printed && ejected, "tape recorder: line at [00:03] recorded " + recorded + ", played back " + played + ", transcript printed " + printed + ", tape ejected " + ejected);
+        // sticky tape (stacks/tape.dm) and embedding
+        ItemEntity roll = sf.SpawnItem("/obj/item/stack/sticky_tape/super", p.Position), ball = sf.SpawnItem("/obj/item/toy/beach_ball", p.Position);
+        CrewMember mark = sf.AddMember(new CharacterProfile { name = "Мишень Ленты" }, engineer, false);
+        bool wrapped = false, stuck = false, pulled = false;
+        if (roll != null && ball != null && mark != null)
+        {
+            int rollAmount = roll.Amount;
+            string w = sf.WrapWithTape(p, roll, ball);
+            wrapped = w != null && ball.Sticky == 2 && StationSim.ItemName(ball).StartsWith("суперлипкий") && (rollAmount <= 1 || roll.Amount == rollAmount - 1);
+            mark.Position = p.Position + new Vector2(2f, 0f);
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            sf.PickUpActive(p, ball);
+            sf.Throw(p, mark.Position);
+            stuck = mark.Embedded.Contains(ball) && ball.EmbeddedIn == mark && (sf.ItemWorldPos(ball) - mark.Position).magnitude < 0.01f;
+            mark.Hands[0] = null; mark.Hands[1] = null; mark.ActiveHand = 0;
+            string pr = sf.PullOutEmbedded(mark);
+            pulled = pr != null && mark.HeldItem == ball && mark.Embedded.Count == 0;
+        }
+        Check(wrapped && stuck && pulled, "sticky tape: super sticky wrap " + wrapped + ", thrown ball sticks to the target " + stuck + ", pulled out by hand " + pulled);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

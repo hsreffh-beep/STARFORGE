@@ -55,6 +55,7 @@ namespace Starforge
         Vector2 WhereIs(ItemEntity e)
         {
             if (e.Holder != null) return e.Holder.Position;
+            if (e.EmbeddedIn != null) return e.EmbeddedIn.Position;   // a taped grenade stuck to someone
             if (e.Container != null) return e.Container.Center;
             if (e.InItem != null) return WhereIs(e.InItem);
             return e.Pos;

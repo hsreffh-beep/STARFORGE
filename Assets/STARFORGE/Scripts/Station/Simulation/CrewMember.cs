@@ -64,6 +64,8 @@ namespace Starforge
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
         public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
+        public int Sticky;          // wrapped in sticky tape: 1 sticky, 2 super sticky, 3 pointy, 4 super pointy (StationSim.Tape)
+        public CrewMember EmbeddedIn;  // stuck in someone
         public ItemEntity Cassette;  // tape recorders: the tape inside (StationSim.Recorder)
         public TapeState TapeData;  // tapes: what is recorded
         public string ImplantSlot;  // implanters and implant cases: "#" + the implant inside (null: not set yet, StationSim.ImplantIn)
@@ -146,6 +148,7 @@ namespace Starforge
         public float MechIntegrity;      // APLU Ripley armour while piloting
         public readonly List<ItemEntity> MechCargo = new List<ItemEntity>();   // hydraulic clamp hold
         public readonly List<ImplantState> Implants = new List<ImplantState>();   // BM implants (StationSim.Implants)
+        public readonly List<ItemEntity> Embedded = new List<ItemEntity>();   // things stuck in the body (StationSim.Tape)
         public readonly bool[] BrokenArm = new bool[2];   // per hand (0 right, 1 left): weak punches, dropped items until set
 
         // Animation cues for the view (set by the simulation, counted down by PawnView).
