@@ -1204,6 +1204,10 @@ namespace Starforge
                 Sound.Click();
                 return;
             }
+            if (m.Cls == "toilet" && p.HeldItem != null && p.HeldItem.Def.tool == "crowbar")
+            { Sim.Sfx("stonedoor", m.Center); StartAction(m.Flip ? "Ставите крышку бачка" : "Снимаете крышку бачка", 3f, () => UI.Toast(Sim.ToiletCistern(p, m))); return; }
+            if (m.Cls == "toilet" && p.PullPerson != null && p.Intent == StationSim.IntentGrab)
+            { CrewMember v = p.PullPerson; if (m.Opened && v.Cell == m.Cell && p.GrabLevel >= 2) StartAction("Макаете " + v.FirstName + " в унитаз", 3f, () => UI.Toast(Sim.ToiletSwirlie(p, m, v))); else UI.Toast(Sim.ToiletSwirlie(p, m, v)); return; }
             if (StationSim.IsFixture(m.Cls))
             {
                 bool window;

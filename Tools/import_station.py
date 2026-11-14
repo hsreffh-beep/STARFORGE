@@ -1006,7 +1006,7 @@ MACHINES = [
     ("slot_machine", "/obj/machinery/computer/slot_machine"), ("operating", "/obj/machinery/computer/operating"),
     ("apc_control", "/obj/machinery/computer/apc_control"), ("arcade", "/obj/machinery/computer/arcade/battle"),
     ("tele_console", "/obj/machinery/computer/teleporter"), ("bank_machine", "/obj/machinery/computer/bank_machine"),
-    ("prisoner", "/obj/machinery/computer/prisoner/management"),
+    ("prisoner", "/obj/machinery/computer/prisoner/management"), ("toilet", "/obj/structure/toilet"),
 ]
 
 
@@ -1061,6 +1061,8 @@ def second_sprite(cls, p, ov, direction):
         return state_sprite(p, ov, direction, (state_of(p, ov) or "filingcabinet") + "-open")
     if cls == "keycard":
         return state_sprite(p, ov, direction, "auth_on")
+    if cls == "toilet":                                   # watercloset.dm: toilet[open][cistern], the lid up
+        return state_sprite(p, ov, direction, "toilet10")
     return -1
 
 

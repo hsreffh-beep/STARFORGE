@@ -72,6 +72,75 @@ namespace Starforge
             return "Вы вставляете рулон этикеток.";
         }
 
+        // ------------------------------------------------------------ toilet (structures/watercloset.dm)
+
+        public const int ToiletCisternMax = 5;       // WEIGHT_CLASS_HUGE: the combined size the cistern holds
+        public const int ToiletItemMax = 3;          // WEIGHT_CLASS_NORMAL: the biggest thing that fits
+
+        /// <summary>on_attack_hand and attackby. m.Opened: the lid is up; m.Flip: the cistern lid is off.</summary>
+        public string UseToilet(CrewMember c, Machine m)
+        {
+            ItemEntity held = c.HeldItem;
+            if (held != null && held.Def.tool == "crowbar") return null;            // the 3 s cistern job: ToiletCistern
+            if (held != null && m.Flip && c.Intent != IntentHarm && held.Def.volume <= 0f)
+            {
+                if (held.Def.wclass > ToiletItemMax) return held.Def.name + " не помещается!";
+                int w = 0;
+                foreach (ItemEntity e in m.Contents) w += e.Def.wclass;
+                if (w + held.Def.wclass > ToiletCisternMax) return "Бачок полон!";
+                c.Hands[c.ActiveHand] = null;
+                held.Holder = null;
+                StoreIn(m, held);
+                return "Вы аккуратно кладёте " + held.Def.name + " в бачок.";
+            }
+            if (held != null && IsMonkeyCube(held.Def)) { Unhold(c, held); ExpandCube(held, m.Center + new Vector2(0f, -1f)); return "Кубик разбухает в воде — это обезьяна!"; }
+            if (held != null && held.Def.volume > 0f)
+            {
+                if (!m.Opened) return null;
+                FillWith(held, "вода", m.Center);
+                return "Вы набираете воду из унитаза. Фу.";
+            }
+            if (held != null) return null;
+            if (m.Flip && !m.Opened)
+            {
+                if (m.Contents.Count == 0) return "Бачок пуст.";
+                ItemEntity e = m.Contents[rng.Next(m.Contents.Count)];
+                m.Contents.Remove(e);
+                e.Container = null;
+                if (c.Hands[c.ActiveHand] == null) { e.Holder = c; c.Hands[c.ActiveHand] = e; }
+                else { e.Pos = m.Center; AddToCell(e); if (ItemsChanged != null) ItemsChanged(m.Cell); }
+                return "Вы находите в бачке " + e.Def.name + ".";
+            }
+            m.Opened = !m.Opened;
+            Sfx("button", m.Center);
+            return null;
+        }
+
+        /// <summary>Crowbar, 3 s: the cistern lid comes off or goes back.</summary>
+        public string ToiletCistern(CrewMember c, Machine m)
+        {
+            m.Flip = !m.Flip;
+            Sfx("stonedoor", m.Center);
+            return m.Flip ? "Вы снимаете крышку бачка!" : "Вы ставите крышку бачка на место!";
+        }
+
+        /// <summary>A swirlie: someone held in an aggressive grab, standing on the toilet. Lid up: 3 s and 5 suffocation
+        /// (none with internals on); lid down: slammed in, 5 brute.</summary>
+        public string ToiletSwirlie(CrewMember c, Machine m, CrewMember victim)
+        {
+            if (victim.Cell != m.Cell) return victim.FirstName + " должен стоять над унитазом!";
+            if (c.GrabLevel < 2) return "Нужен захват покрепче!";
+            if (m.Opened)
+            {
+                if (!BreathesInternals(victim)) victim.Oxy += 5f;
+                Sfx("toilet_flush", m.Center);
+                return c.FirstName + " макает " + victim.FirstName + " в унитаз!";
+            }
+            victim.Brute += 5f;
+            Sfx("bang", m.Center);
+            return c.FirstName + " впечатывает " + victim.FirstName + " в унитаз!";
+        }
+
         // ------------------------------------------------------------ broom
 
         readonly Dictionary<CrewMember, Int2> broomCells = new Dictionary<CrewMember, Int2>();

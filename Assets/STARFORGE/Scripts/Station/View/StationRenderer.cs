@@ -807,7 +807,7 @@ namespace Starforge
 
         /// <summary>Objects with a second look the sim switches: curtains (open/closed), filing cabinets (drawer out),
         /// keycard authentication devices (auth_on).</summary>
-        static bool IsToggleView(Machine m) { return (m.Cls == "curtain" || m.Cls == "filing" || m.Cls == "keycard") && m.Info.spriteOpen >= 0; }
+        static bool IsToggleView(Machine m) { return (m.Cls == "curtain" || m.Cls == "filing" || m.Cls == "keycard" || m.Cls == "toilet") && m.Info.spriteOpen >= 0; }
 
         WallDepth walls;
         FogOfWar fog;

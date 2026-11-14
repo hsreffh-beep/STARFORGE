@@ -649,6 +649,32 @@ public static class StarforgeStationTools
         int swept = sf.Sweep(p, here, false);
         bool moved = junk1 != null && Mathf.FloorToInt(junk1.Pos.x) == here.x + 1 && sf.ItemsAt(new Int2(here.x + 1, here.y)) != null && sf.ItemsAt(new Int2(here.x + 1, here.y)).Contains(junk1);
         Check(labeled && (swept >= 2 && moved || !sf.Map.Passable(here.x + 1, here.y, null)), "labeler: off does nothing, on renames to '" + StationSim.ItemName(tgt) + "', " + sf.LabelsLeft(lab) + " labels left; broom swept " + swept + " east " + moved);
+        // toilet (watercloset.dm): the lid, the cistern stash, water from the bowl
+        List<Machine> toilets = sf.MachinesOf("toilet");
+        bool lid = false, stash = false, water = false;
+        if (toilets.Count > 0)
+        {
+            Machine wc = toilets[0];
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            bool was = wc.Opened;
+            sf.UseToilet(p, wc);
+            lid = wc.Opened != was;
+            if (wc.Opened) sf.UseToilet(p, wc);                          // lid down for the cistern
+            sf.ToiletCistern(p, wc);
+            ItemEntity pen = sf.SpawnItem("/obj/item/pen", p.Position);
+            sf.PickUpActive(p, pen);
+            string put = sf.UseToilet(p, wc);
+            string took = sf.UseToilet(p, wc);
+            stash = put != null && put.StartsWith("Вы аккуратно") && took != null && took.Contains("находите") && p.HeldItem == pen;
+            sf.Drop(p, pen);
+            ItemEntity cup = sf.SpawnItem("/obj/item/reagent_containers/glass/beaker", p.Position);
+            if (wc.Flip) sf.ToiletCistern(p, wc);                        // cistern lid back: a hand on an open cistern searches it
+            if (!wc.Opened) sf.UseToilet(p, wc);                        // lid up (BM: a container does nothing on a shut lid)
+            sf.PickUpActive(p, cup);
+            string bowl = sf.UseToilet(p, wc);
+            water = bowl != null && cup.Units > 0f;
+        }
+        Check(toilets.Count > 0 && lid && stash && water, "toilet: " + toilets.Count + " on Box, lid " + lid + ", cistern stash " + stash + ", water from the bowl " + water);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 
