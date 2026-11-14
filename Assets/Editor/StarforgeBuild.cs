@@ -11,6 +11,14 @@ public static class StarforgeBuild
         // The factory keeps running when the window loses focus; resolution is chosen in the in-game settings.
         PlayerSettings.runInBackground = true;
         PlayerSettings.displayResolutionDialog = ResolutionDialogSetting.Disabled;
+        // The game opens on its own boot screen (StationUI.Boot). Unity's splash goes where the licence allows it
+        // (Plus/Pro); with a Personal licence Unity keeps "Made with Unity", so it is made short and dark like ours.
+        PlayerSettings.SplashScreen.show = false;
+        PlayerSettings.SplashScreen.showUnityLogo = false;
+        PlayerSettings.SplashScreen.backgroundColor = new Color(0.004f, 0.008f, 0.02f);
+        PlayerSettings.SplashScreen.unityLogoStyle = PlayerSettings.SplashScreen.UnityLogoStyle.LightOnDark;
+        PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
+        PlayerSettings.SplashScreen.overlayOpacity = 0f;
         string[] scenes = { StarforgeStationTools.ScenePath };
         System.DateTime started = System.DateTime.Now.AddSeconds(-1);
         string error = BuildPipeline.BuildPlayer(scenes, "Build/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);

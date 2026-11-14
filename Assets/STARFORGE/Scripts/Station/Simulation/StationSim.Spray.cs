@@ -123,10 +123,12 @@ namespace Starforge
                 return "Вы брызгаете краской в лицо " + who.Name + ".";
             }
             // the bluespace can on a lamp: the light's colour
-            if (s.LightMode && IsBluespaceCan(can.Def))
+            LightSource lampHere = Lights.Find(x => x.Info.x == cell.x && x.Info.y == cell.y);
+            if ((s.LightMode && IsBluespaceCan(can.Def)) || (lampHere != null && !IsBluespaceCan(can.Def) && obj < 0 && door == null))
             {
-                LightSource l = Lights.Find(x => x.Info.x == cell.x && x.Info.y == cell.y);
+                LightSource l = lampHere;
                 if (l == null) return "Здесь нет источника света.";
+                if (l.Empty) return "В светильнике нет лампы — красить нечего.";
                 string e1 = UseCharges(s, 2);
                 if (e1 != null) return e1;
                 l.Info.color = "#" + ColorUtility.ToHtmlStringRGB(s.Color);

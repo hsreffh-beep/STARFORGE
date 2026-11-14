@@ -174,6 +174,7 @@ namespace Starforge
             if (Event.current.type == EventType.Layout) nextBlockers.Clear();
             switch (game.Phase)
             {
+                case GamePhase.Boot: DrawBoot(); break;
                 case GamePhase.MainMenu: DrawMainMenu(); break;
                 case GamePhase.Settings: DrawSettings(); break;
                 case GamePhase.Creator: DrawCreator(); break;

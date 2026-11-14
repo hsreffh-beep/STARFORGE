@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum GamePhase { MainMenu, Settings, Creator, Jobs, Loading, Playing }
+    public enum GamePhase { MainMenu, Settings, Creator, Jobs, Loading, Playing, Boot }
 
     /// <summary>A timed player action (repairing, building...). Cancelled when the player walks away.</summary>
     public class PlayerAction
@@ -107,7 +107,38 @@ namespace Starforge
         {
             StationDemo.AttachIfRequested(this);
             StationNetDemo.AttachIfRequested(this);
-            BuildMenuBackground();
+            if (StationDemo.Active) { BuildMenuBackground(); return; }   // the screenshot runs drive the menus themselves
+            Phase = GamePhase.Boot;
+            Sound.InMenu = true;
+            StartCoroutine(Boot());
+        }
+
+        /// <summary>The boot screen's real loading, a step a frame or two so the bar moves, then the fade to the menu.</summary>
+        System.Collections.IEnumerator Boot()
+        {
+            string[] names = { "Инициализация систем", "Каталог экипажа и профессий", "База предметов BlueMoon", "Химия и реагенты", "Карта станции NTSS Box", "Экипаж на борту", "Готово" };
+            for (int step = 0; step < names.Length; step++)
+            {
+                UI.BootStep = names[step];
+                yield return null;
+                yield return null;
+                try
+                {
+                    switch (step)
+                    {
+                        case 1: if (Catalog == null) Catalog = CrewCatalog.Instance; break;
+                        case 2: ContentDB db = ContentDB.Instance; break;
+                        case 3: Chem.Get(Chem.Water); break;
+                        case 4: EnsureStation(); break;
+                        case 5: BuildMenuBackground(); break;
+                    }
+                }
+                catch (Exception e) { Debug.LogException(e); }
+                UI.BootProgress = (step + 1f) / names.Length;
+            }
+            float until = Time.realtimeSinceStartup + 0.9f;   // let the bar fill and the emblem settle
+            while (Time.realtimeSinceStartup < until) yield return null;
+            UI.FinishBoot();
         }
 
         public CharacterProfile NewRandomProfile()
@@ -192,6 +223,7 @@ namespace Starforge
                 Sim.PlayerAntagMode = Settings.PlayerAntag;
                 // the player rides in on the arrivals shuttle: it drops out of bluespace and docks under the titles
                 Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
+                Sim.BoardArrivalsAll();   // the shift is starting: everyone else comes in on the same shuttle
                 Sound.InMenu = false;
                 HookLocalSound();
                 Renderer.Build(Sim, atlas);
@@ -679,6 +711,16 @@ namespace Starforge
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && StationSim.IsRoomAtmosDevice(mach)) mach = null;   // vents and scrubbers are set from the air alarm, not by hand
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
+            // a light fixture: the tube out by hand, a new tube in (BM machinery/lighting.dm)
+            if (p.HeldItem == null || p.HeldItem.Def.type.StartsWith("/obj/item/light/"))
+            {
+                LightSource lamp = Sim.LampAt(cell);
+                if (lamp != null && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.8f)
+                {
+                    string lh = Sim.LampHand(p, lamp, p.HeldItem);
+                    if (lh != null) { UI.Toast(lh); return; }
+                }
+            }
             // a light replacer on a broken light (BM lightreplacer.dm ReplaceLight)
             if (p.HeldItem != null && StationSim.IsLightReplacer(p.HeldItem.Def))
             {
@@ -1018,6 +1060,7 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             if (StationSim.IsHotelSphere(e.Def)) { UI.OpenHotel(e); Sound.Click(); return; }   // BM Infinite Dormitories
+            if (StationSim.IsIntercom(e.Def) && p.HeldItem == null) { UI.Toast(Sim.ToggleRadioMic(p, e)); return; }   // the intercom's microphone
             if (e.Def.kind == "mech")
             {
                 if (p.BodySprite == null && (e.Pos - p.Position).magnitude <= 1.6f) StartAction("Забираетесь в «Рипли»", 2f, () => { Sim.EnterMech(p, e); UI.Toast("Вы в мехе. Z — выйти, ЛКМ по предмету — зажим, Q — выгрузить."); });

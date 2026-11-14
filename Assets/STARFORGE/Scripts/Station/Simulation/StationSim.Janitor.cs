@@ -102,7 +102,7 @@ namespace Starforge
             if (e == null || !IsLightReplacer(e.Def)) return null;
             LightSource best = null;
             foreach (LightSource l in Lights)
-                if (l.Broken && Mathf.Abs(l.Info.x - cell.x) <= 0 && Mathf.Abs(l.Info.y - cell.y) <= 0) { best = l; break; }
+                if ((l.Broken || l.Empty) && l.Info.x == cell.x && l.Info.y == cell.y) { best = l; break; }
             if (best == null) return null;
             bool blue = e.Def.type.Contains("bluespace");
             Vector2 at = new Vector2(best.Info.x + 0.5f, best.Info.y + 0.5f);
@@ -111,11 +111,55 @@ namespace Starforge
             if (ReplacerUses(e) <= 0) return e.Def.name + ": кончились лампы. Заправьте стеклом.";
             e.Matter--;
             best.Broken = false;
+            best.Empty = false;
             PowerDirty = true;
             foreach (StationTask t in Tasks) if (t.Kind == TaskKind.ReplaceLight && t.Light == best) t.Done = true;
             Sfx(blue ? "pshoom" : "button", at);
             return "Вы меняете лампу. Осталось " + e.Matter + ".";
         }
+
+        // ------------------------------------------------------------ light tubes by hand (machinery/lighting.dm)
+
+        public LightSource LampAt(Int2 cell) { return Lights.Find(l => l.Info.x == cell.x && l.Info.y == cell.y); }
+
+        static bool IsLightBulb(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/light/"); }
+
+        /// <summary>attack_hand: the tube comes out into the hand (a working one is hot — BM burns bare hands for 2 burn
+        /// unless gloved); attackby a tube: it goes in, a broken one stays broken.</summary>
+        public string LampHand(CrewMember c, LightSource l, ItemEntity held)
+        {
+            Vector2 at = new Vector2(l.Info.x + 0.5f, l.Info.y + 0.5f);
+            if ((at - c.Position).magnitude > 1.8f) return "Подойдите ближе.";
+            string tube = l.Info.fixture ? "/obj/item/light/tube" : "/obj/item/light/bulb";
+            if (held != null)
+            {
+                if (!IsLightBulb(held.Def)) return null;
+                if (!l.Empty) return "В светильнике уже есть лампа.";
+                bool broken = held.Def.type.Contains("broken") || held.Mode == 1;
+                Destroy(held);
+                l.Empty = false;
+                l.Broken = broken;
+                PowerDirty = true;
+                Sfx("button", at);
+                return broken ? "Вы вставляете разбитую лампу. Света не будет." : "Вы вставляете лампу.";
+            }
+            if (l.Empty) return "В светильнике нет лампы.";
+            bool wasBroken = l.Broken;
+            ItemEntity gloves;
+            bool gloved = c.Worn.TryGetValue("gloves", out gloves) && gloves != null;
+            if (!wasBroken && sim_LightLit(l) && !gloved) { c.Burn += 2f; Pain(c, 5f); }   // BM: the lit tube burns the fingers
+            l.Empty = true;
+            l.Broken = false;
+            PowerDirty = true;
+            foreach (StationTask t in Tasks) if (t.Kind == TaskKind.ReplaceLight && t.Light == l) t.Done = true;
+            ItemEntity out1 = SpawnItem(wasBroken ? tube + "/broken" : tube, c.Position);
+            if (out1 == null) out1 = SpawnItem(tube, c.Position);
+            if (out1 != null) { if (wasBroken) out1.Mode = 1; PickUp(c, out1); }
+            Sfx("tap", at);
+            return wasBroken ? "Вы вынимаете разбитую лампу." : "Вы вынимаете лампу" + (!gloved ? " — горячо!" : ".");
+        }
+
+        bool sim_LightLit(LightSource l) { return l.On && LightPowered(l.Area); }
 
         /// <summary>The advanced mop's condenser: 1 u of water a life tick up to its cap.</summary>
         void TickMops(float dt)

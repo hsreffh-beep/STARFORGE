@@ -253,6 +253,7 @@ namespace Starforge
             TickIvDrips(dt);
             TickMops(dt);
             TickSmoking(dt);
+            TickAssemblies(dt);
             TickPhones(dt);
             TickMailRun(dt);
             antagCheck -= dt;
@@ -649,6 +650,7 @@ namespace Starforge
             c.BubbleTimer = 3.5f + heard.Length * 0.04f;
             PushLine(c, heard, false);
             if (c.Handset != null) PhoneRelay(c, text, lang);
+            RelayToRadios(c, text);   // radios and intercoms with the microphone on (StationSim.Radios)
             // Do not decide who hears speech on the host's player position. In multiplayer every client has a
             // different listener position and LOS, so send the source line and let each client filter it locally.
             ChatMessage m = Message(c, null, RadioSystem.LocalColor, text);

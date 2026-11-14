@@ -1140,9 +1140,11 @@ namespace Starforge
             for (int i = 0; i < n; i++)
             {
                 bool spaceTile = f.turfKind[i] == StationFile.TurfSpace && !sim.Atmos.IsBlocked(i);
-                float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.24f;   // unlit rooms stay readable, lamps still make the mood
+                // light comes from the lamps: a room with no working tube is dark (a faint blue so shapes still read
+                // up close); the lowest quality keeps the old flat ambient for weak machines
+                float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.05f;
                 lr[i] = lg[i] = lb[i] = amb;
-                if (!spaceTile && PostFX.Mood && LightQuality >= 2) { lr[i] = 0.26f; lg[i] = 0.29f; lb[i] = 0.38f; }   // the dark of an unlit room: dim blue, still readable   // the dark is the blue night of space
+                if (!spaceTile && LightQuality >= 2) { lr[i] = 0.035f; lg[i] = 0.045f; lb[i] = 0.075f; }
             }
             int fireLights = 0;
             for (int k = 0; k < sim.Lights.Count; k++)
@@ -1150,11 +1152,11 @@ namespace Starforge
                 LightSource l = sim.Lights[k];
                 bool powered = sim.LightPowered(l.Area);
                 bool gone = map.Away(l.Info.x, l.Info.y);   // a lamp of a shuttle that is away
-                bool on = !l.Broken && powered && !gone;
+                bool on = l.On && powered && !gone;   // no tube, a broken one or no power: no light
                 if (k < glows.Count) glows[k].enabled = on && Bloom;
                 if (k < cones.Count && cones[k] != null) cones[k].enabled = on && Bloom;
                 if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.12f : 1f));
-                else if (!gone && !powered && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);
+                else if (!gone && !powered && l.On && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);   // BM emergency lights need their tube
             }
             for (int i = 0; i < n; i++)
             {

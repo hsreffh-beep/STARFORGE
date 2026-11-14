@@ -82,6 +82,7 @@ namespace Starforge
             if (!HandsFree(c)) return "Вы не можете этого сделать.";
             string t = e.Def.type;
             if (IsPda(e.Def) && CardIn(e) != null) return EjectId(c, e);   // BM PDA AltClick: remove_id
+            if (IsRadio(e.Def)) return TuneRadio(c, e);
             if (e.Def.storage > 0)
             {
                 if (!StorageReach(c, e)) return "Слишком далеко.";
@@ -185,6 +186,9 @@ namespace Starforge
             string gearUse = GearInHand(c, e);   // health analyzers, door remotes, GPS, crew pinpointers (StationSim.Gear)
             if (gearUse != null) return gearUse;
             if (IsLightReplacer(e.Def)) return LightReplacerInHand(c, e);
+            string asm = AssemblyInHand(c, e);   // timers, sensors, igniters, holders (StationSim.Assemblies)
+            if (asm != null) return asm;
+            if (IsRadio(e.Def)) return ToggleRadioMic(c, e);
             string smoke = SmokingInHand(c, e);   // light a cigarette, tread one out (StationSim.Smoking)
             if (smoke != null) return smoke;
             if (IsFlare(e.Def)) return LightFlare(c, e);   // BM flare: pull the cord once, it burns until the fuel is gone

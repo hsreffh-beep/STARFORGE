@@ -375,6 +375,7 @@ public static class StarforgeStationTools
         RunFauna(file, cat, engineer);
         RunMedical(file, cat, cat.Job("doctor"));
         RunGear(file, cat, engineer);
+        RunArrival(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -502,6 +503,30 @@ public static class StarforgeStationTools
         }
         Check(transfused, "a medic transfuses O+ from the blood freezer on an IV drip: " + note);
     }
+    /// <summary>Shift start: the whole crew rides the arrivals shuttle in with the player and walks off to work.</summary>
+    static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim sf = new StationSim(file, cat, 9191);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Прибытия";
+        CrewMember p = sf.AddMember(me, engineer, true);
+        sf.GenerateCrew(12);
+        sf.Threats = false;
+        sf.ArriveByShuttle(p, 6f);
+        sf.BoardArrivalsAll();
+        ShuttleCraft s = sf.ShuttleOfKind("arrival");
+        int humans = 0, aboard = 0;
+        foreach (CrewMember c in sf.Crew) if (!c.IsSilicon && !c.Dead) { humans++; if (c.InTransit && s != null && s.CellSet.Contains(sf.Map.Index(c.Cell.x, c.Cell.y))) aboard++; }
+        for (int t = 0; t < 70; t++) sf.Tick(0.1f);
+        int landed = 0;
+        foreach (CrewMember c in sf.Crew) if (!c.IsSilicon && !c.Dead && !c.InTransit) landed++;
+        for (int t = 0; t < 900; t++) sf.Tick(0.1f);
+        int left = 0;
+        foreach (CrewMember c in sf.Crew) if (!c.IsSilicon && !c.Dead && !c.IsPlayer && s != null && !s.CellSet.Contains(sf.Map.Index(c.Cell.x, c.Cell.y))) left++;
+        Check(s != null && aboard == humans && landed == humans && left >= (humans - 1) * 2 / 3,
+              "arrival: " + aboard + "/" + humans + " aboard the arrivals shuttle, " + landed + " off it after docking, " + left + " walked off to work in 90 s");
+    }
+
     /// <summary>tg wiki objects after BM: health analyzer, heads' door remotes, GPS, crew pinpointer, roller bed and body
     /// bag unfolding, the energy sword's lit look (sword[colour], not the energy axe it inherits).</summary>
     static void RunGear(StationFile file, CrewCatalog cat, JobDef engineer)
@@ -655,6 +680,7 @@ public static class StarforgeStationTools
         }
         Check(snapped, "mousetrap (BM mousetrap.dm): running onto it barefoot -> " + tr);
         // a light replacer: 10 tubes to start, a broken light next to you gets one, glass refills 5
+        sf.Rejuvenate(p);   // up again after the mousetrap
         ItemEntity lrep = sf.SpawnItem("/obj/item/lightreplacer", p.Position);
         LightSource bulb = sf.Lights.Count > 0 ? sf.Lights[sf.Lights.Count / 2] : null;
         string lr1 = "-", lr2 = "-";
@@ -662,9 +688,12 @@ public static class StarforgeStationTools
         if (lrep != null && bulb != null)
         {
             bulb.Broken = true;
+            Vector2 back = p.Position;
             sf.Teleport(p, new Vector2(bulb.Info.x + 0.5f, bulb.Info.y + 0.5f));
             lr1 = sf.ReplaceLightAt(p, new Int2(bulb.Info.x, bulb.Info.y), lrep);
+            sf.Teleport(p, back);   // off the wall the lamp hangs on, back to the floor
             for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sf.Drop(p, p.Hands[h]);
+            lrep.Pos = p.Position;
             sf.PickUp(p, lrep);
             ItemEntity gl = sf.SpawnItem("/obj/item/stack/sheet/glass", p.Position);
             sf.PickUp(p, gl);
@@ -672,6 +701,53 @@ public static class StarforgeStationTools
             relit = !bulb.Broken && lrep.Matter == 14;
         }
         Check(relit, "light replacer (BM lightreplacer.dm): " + lr1 + " / glass: " + lr2);
+        // a station bounced radio: with the microphone on it passes nearby speech into the common channel; off, nothing
+        ItemEntity sbr = sf.SpawnItem("/obj/item/radio/off", p.Position + new Vector2(1f, 0f));
+        bool onAir = false, offAir = true;
+        string rm = "-";
+        if (sbr != null)
+        {
+            rm = sf.ToggleRadioMic(p, sbr);
+            sf.Say(p, "проверка связи раз два");
+            onAir = sf.Radio.Log.Exists(m => m.Channel == "Общий" && m.Text != null && m.Text.Contains("раз два") && !m.Local);
+            sf.ToggleRadioMic(p, sbr);
+            sf.Say(p, "это не должно уйти в эфир");
+            offAir = !sf.Radio.Log.Exists(m => m.Channel == "Общий" && m.Text != null && m.Text.Contains("не должно уйти"));
+        }
+        Check(onAir && offAir, "station bounced radio (BM radio.dm broadcasting): " + rm + "; on air " + onAir + ", silent when off " + offAir);
+        // assemblies: a screwdriver unsecures a timer and an igniter, together they make a holder; the timer runs 5 s and
+        // the igniter sets the plasma on the tile alight
+        sf.Rejuvenate(p);
+        string asm1 = "-", asm2 = "-";
+        bool burned = false;
+        {
+            for (int h = 0; h < 2; h++) if (p.Hands[h] != null) sf.Drop(p, p.Hands[h]);
+            ItemEntity tmr = sf.SpawnItem("/obj/item/assembly/timer", p.Position), ign = sf.SpawnItem("/obj/item/assembly/igniter", p.Position), sd = sf.SpawnItem("/obj/item/screwdriver", p.Position);
+            if (tmr != null && ign != null && sd != null)
+            {
+                sf.PickUp(p, tmr); sf.PickUp(p, sd);
+                sf.UseInHand(p, tmr, out openStorage);
+                sf.Drop(p, tmr);
+                sf.PickUp(p, ign);
+                sf.UseInHand(p, ign, out openStorage);
+                sf.Drop(p, sd);
+                sf.PickUp(p, tmr);
+                asm1 = sf.UseInHand(p, ign, out openStorage);
+                ItemEntity holder = p.Hands[0] != null && StationSim.IsAssemblyHolder(p.Hands[0].Def) ? p.Hands[0] : p.Hands[1];
+                if (holder != null && StationSim.IsAssemblyHolder(holder.Def))
+                {
+                    sf.Drop(p, holder);
+                    int ci = sf.Map.Index((int)holder.Pos.x, (int)holder.Pos.y);
+                    sf.Atmos.AddGas(ci, 20f, 0f, 0f, 30f, 293f);
+                    asm2 = sf.UseInHand(p, holder, out openStorage);
+                    sf.Teleport(p, holder.Pos + new Vector2(4f, 0f));
+                    int fires = 0;
+                    for (int tk = 0; tk < 70; tk++) { sf.Tick(0.1f); fires = Mathf.Max(fires, sf.Atmos.FireCount); }
+                    burned = fires > 0;
+                }
+            }
+        }
+        Check(burned, "timer-igniter assembly (BM assembly holder): " + asm1 + " / " + asm2 + " -> fire on the tile " + burned);
         // the energy sword lit is a blade, not the energy axe
         ItemDef sw = sf.Content.Item("/obj/item/melee/transforming/energy/sword"), axe = sf.Content.Item("/obj/item/melee/transforming/energy/axe");
         Check(sw != null && axe != null && sw.sOn >= 0 && sw.sOn != axe.sOn && Inhands.Get(sw, true, true) != null && Inhands.Get(sw, true, true) != Inhands.Get(sw, true, false),

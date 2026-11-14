@@ -427,7 +427,7 @@ namespace Starforge
         public void FixAll()
         {
             foreach (Machine m in Machines) { m.Broken = false; m.On = true; }
-            foreach (LightSource l in Lights) l.Broken = false;
+            foreach (LightSource l in Lights) { l.Broken = false; l.Empty = false; }
             foreach (StationTask t in Tasks) if (t.Kind == TaskKind.Repair || t.Kind == TaskKind.FixPower || t.Kind == TaskKind.ReplaceLight) t.Done = true;
             UpdateAreaPower();
             PowerDirty = true;

@@ -461,7 +461,8 @@ namespace Starforge
             new[] { "engineering", "science", "service", "civilian" },
         };
 
-        void DrawJobs()
+        /// <summary>The old one-page job board (kept for reference; StationUI.JobFlow draws the job choice now).</summary>
+        void DrawJobBoard()
         {
             MenuShade();
             Rect r = new Rect(16, 16, W - 32, H - 32);

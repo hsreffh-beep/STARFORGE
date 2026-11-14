@@ -765,6 +765,7 @@ namespace Starforge
             {
                 s.Save();
                 game.SaveBotCount();
+                jobStage = 0; jobStageT = 0f;
                 StartTransition(() => game.Phase = GamePhase.Jobs);
             }
         }

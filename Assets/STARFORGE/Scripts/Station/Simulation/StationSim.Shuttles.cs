@@ -879,6 +879,38 @@ namespace Starforge
             return floor.Count > 0 ? floor[0] : Map.FromIndex(s.Cells[0]);
         }
 
+        /// <summary>
+        /// The shift is only starting: the whole crew rides in on the arrivals shuttle with the player — the seats first,
+        /// then the floor of the cabin, a few to a tile when it is full — and when it docks they walk off to their posts.
+        /// Cyborgs and the AI are already at their stations.
+        /// </summary>
+        public void BoardArrivalsAll()
+        {
+            ShuttleCraft s = ShuttleOfKind("arrival");
+            if (s == null) return;
+            StationFile f = Map.File;
+            List<Int2> places = new List<Int2>();
+            foreach (int o in s.Objects) if (f.objects[o].kind == "seat") places.Add(new Int2(f.objects[o].x, f.objects[o].y));
+            foreach (int i in s.Cells) { Int2 c = Map.FromIndex(i); if (s.TurfKind(f, i) == StationFile.TurfFloor && !places.Contains(c) && !Map.IsSolid(c.x, c.y)) places.Add(c); }
+            if (places.Count == 0) return;
+            int k = 0;
+            foreach (CrewMember c in Crew)
+            {
+                if (c.IsPlayer || c.IsSilicon || c.Dead) continue;
+                Int2 at = places[k % places.Count];
+                if (Player != null && at == Player.Cell) { k++; at = places[k % places.Count]; }
+                int round = k / places.Count;   // more people than room: they stand close together
+                Vector2 jitter = round == 0 ? Vector2.zero : new Vector2(((round * 37) % 7 - 3) * 0.08f, ((round * 53) % 7 - 3) * 0.06f);
+                c.Position = new Vector2(at.x + 0.5f, at.y + 0.5f) + jitter;
+                c.Velocity = Vector2.zero;
+                c.InTransit = true;
+                c.Riding = -1;
+                c.Path.Clear();
+                c.PathIndex = 0;
+                k++;
+            }
+        }
+
         /// <summary>Shift start with the arrival titles: the player rides in on the arrivals shuttle, which drops out of
         /// bluespace and docks after so many seconds (StationUI.Intro).</summary>
         public void ArriveByShuttle(CrewMember c, float seconds)

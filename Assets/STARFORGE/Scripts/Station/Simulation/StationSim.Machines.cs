@@ -91,6 +91,8 @@ namespace Starforge
         public int Area;
         public bool Broken;
         public bool Painted;   // recoloured with a spraycan (BM: spraying a light changes its colour)
+        public bool Empty;     // BM LIGHT_EMPTY: the tube or bulb taken out — no light at all
+        public bool On { get { return !Broken && !Empty; } }
     }
 
     public class CargoPack

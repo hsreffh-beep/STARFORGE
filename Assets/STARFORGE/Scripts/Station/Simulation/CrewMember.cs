@@ -48,6 +48,9 @@ namespace Starforge
         public int Mode;            // energy guns: 0 disable, 1 kill (e-gun)
         public float ReadyAt;       // proto-kinetic accelerator: when it has recharged (BM overheat_time)
         public float SmokeLeft = -1f;   // a lit cigarette: 2 s ticks of burning left (-1: never lit)
+        public int RadioFreq;           // radios and intercoms: the frequency ×10 (0: FREQ_COMMON 145.9)
+        public bool AsmUnsecured, AsmScanning;   // assemblies: unsecured by a screwdriver; a proximity sensor scanning
+        public float AsmTime = -1f, AsmRest;     // assemblies: the timer / arming countdown (-1 idle), the sensor's rest
         public bool On;             // flashlights lit, welding visors down, headsets loud, masks pushed down
         public bool Rolled;         // jumpsuit rolled down
         public bool Bloody;         // clothes get blood on them

@@ -284,6 +284,8 @@ namespace Starforge
             Sfx("multitool", c.Position);
             int n = 0;
             foreach (Anomaly a in Anomalies.ToArray()) if (a.Freq == freq && a.Code == code) { NeutralizeAnomaly(a); n++; }
+            int pulsed = PulseSignalers(freq, code);   // signalers in assemblies on this frequency and code
+            if (pulsed > 0 && n == 0) return "Сигнал отправлен: сработало сборок — " + pulsed + ".";
             return n > 0 ? "Сигнал отправлен: аномалия нейтрализована!" : "Сигнал отправлен (" + FormatFreq(freq) + ", код " + code + ").";
         }
 
