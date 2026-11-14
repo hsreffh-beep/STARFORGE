@@ -245,6 +245,7 @@ namespace Starforge
             if (hotelSphere != null) DrawHotel(sim);
             DrawPaperwork(sim);
             DrawSignaler(sim);
+            DrawLabeler(sim);
             DrawSpray(sim);
             DrawPda(sim);
             if (BuildMode >= 0) DrawBuildmode();

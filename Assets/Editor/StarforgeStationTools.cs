@@ -637,6 +637,18 @@ public static class StarforgeStationTools
         }
         Check(load.StartsWith("Имплант заряжен") && tracked && dup.Contains("уже есть") && fill.StartsWith("Вы заливаете") && deniedInj == "Доступ запрещён." && after - before >= 4.9f && sf.MachinesOf("prisoner").Count > 0,
               "implants: case → implanter (" + load + "), tracking on the console " + tracked + ", one per body (" + dup + "), chem case filled (" + fill + "), " + chemImp + ", engineer refused, brig access injects " + (after - before) + " u; consoles " + sf.MachinesOf("prisoner").Count);
+        // hand labeler (handlabeler.dm) and broom (broom.dm)
+        ItemEntity lab = sf.SpawnItem("/obj/item/hand_labeler", p.Position), tgt = sf.SpawnItem("/obj/item/storage/toolbox/mechanical", p.Position);
+        string offTry = lab != null && tgt != null ? sf.LabelItem(p, lab, tgt) : "-";
+        sf.SetLabeler(p, lab, true, "Инженерия");
+        string lr = sf.LabelItem(p, lab, tgt);
+        bool labeled = offTry == null && lr != null && StationSim.ItemName(tgt).EndsWith("(Инженерия)") && sf.LabelsLeft(lab) == StationSim.LabelsMax - 1;
+        Int2 here = p.Cell;
+        ItemEntity junk1 = sf.SpawnItem("/obj/item/trash/candy", new Vector2(here.x + 0.5f, here.y + 0.5f)), junk2 = sf.SpawnItem("/obj/item/trash/chips", new Vector2(here.x + 0.5f, here.y + 0.5f));
+        p.Facing = 2;
+        int swept = sf.Sweep(p, here, false);
+        bool moved = junk1 != null && Mathf.FloorToInt(junk1.Pos.x) == here.x + 1 && sf.ItemsAt(new Int2(here.x + 1, here.y)) != null && sf.ItemsAt(new Int2(here.x + 1, here.y)).Contains(junk1);
+        Check(labeled && (swept >= 2 && moved || !sf.Map.Passable(here.x + 1, here.y, null)), "labeler: off does nothing, on renames to '" + StationSim.ItemName(tgt) + "', " + sf.LabelsLeft(lab) + " labels left; broom swept " + swept + " east " + moved);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

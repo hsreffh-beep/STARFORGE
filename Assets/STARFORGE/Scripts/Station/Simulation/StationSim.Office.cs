@@ -1,0 +1,140 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// General items of BM:
+    ///  • hand labeler (paperwork/handlabeler.dm): Z switches it on and sets the text (up to MAX_NAME_LEN 42); on, it
+    ///    sticks a label on an item or a machine: the name gets "(text)", if the result fits in 64 characters; 30 labels,
+    ///    a refill restores them; people can't be labeled;
+    ///  • broom (items/broom.dm): Z takes it in both hands (the other hand must be free); wielded, every step pushes up to
+    ///    BROOM_PUSH_LIMIT 20 loose items from the tile you leave and the tile you enter one tile on, straight into a
+    ///    disposal bin standing there; a click with it sweeps a tile the same way (grab intent: toward you).
+    /// </summary>
+    public partial class StationSim
+    {
+        public const int LabelsMax = 30, LabelTextMax = 42, LabelNameMax = 64, BroomPushLimit = 20;
+
+        public static bool IsLabeler(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/hand_labeler") && !d.type.StartsWith("/obj/item/hand_labeler_refill"); }
+        public static bool IsLabelerRefill(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/hand_labeler_refill"); }
+        public static bool IsBroom(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/broom"); }
+
+        public int LabelsLeft(ItemEntity labeler) { if (labeler.Papers < 0) labeler.Papers = LabelsMax; return labeler.Papers; }
+
+        /// <summary>attack_self: on with this text, or off.</summary>
+        public string SetLabeler(CrewMember c, ItemEntity labeler, bool on, string text)
+        {
+            if (!on) { labeler.On = false; return "Этикетировщик выключен."; }
+            text = (text ?? "").Trim();
+            if (text.Length > LabelTextMax) text = text.Substring(0, LabelTextMax);
+            if (text.Length == 0) { labeler.On = false; return "Неверный текст!"; }
+            labeler.On = true;
+            labeler.Text = text;
+            return "Текст этикетки: «" + text + "».";
+        }
+
+        /// <summary>afterattack: the label on an item.</summary>
+        public string LabelItem(CrewMember c, ItemEntity labeler, ItemEntity target)
+        {
+            if (!labeler.On) return null;
+            string err = LabelCheck(labeler, ItemName(target));
+            if (err != null) return err;
+            target.Label = ItemName(target) + " (" + labeler.Text + ")";
+            labeler.Papers--;
+            return "Вы наклеиваете на " + ItemName(target) + " этикетку «" + labeler.Text + "».";
+        }
+
+        /// <summary>afterattack on a machine: its name gets the label.</summary>
+        public string LabelMachine(CrewMember c, ItemEntity labeler, Machine m)
+        {
+            if (!labeler.On) return null;
+            string err = LabelCheck(labeler, m.Name);
+            if (err != null) return err;
+            m.Name = m.Name + " (" + labeler.Text + ")";
+            labeler.Papers--;
+            return "Вы наклеиваете на " + m.Name + " этикетку.";
+        }
+
+        string LabelCheck(ItemEntity labeler, string name)
+        {
+            if (LabelsLeft(labeler) <= 0) return "Этикетки кончились!";
+            if (string.IsNullOrEmpty(labeler.Text)) return "Текст не задан!";
+            if (name.Length + labeler.Text.Length > LabelNameMax) return "Этикетка слишком длинная!";
+            return null;
+        }
+
+        /// <summary>attackby refill: back to 30 labels, the refill is used up.</summary>
+        public string RefillLabeler(CrewMember c, ItemEntity labeler, ItemEntity refill)
+        {
+            labeler.Papers = LabelsMax;
+            Destroy(refill);
+            return "Вы вставляете рулон этикеток.";
+        }
+
+        // ------------------------------------------------------------ broom
+
+        readonly Dictionary<CrewMember, Int2> broomCells = new Dictionary<CrewMember, Int2>();
+
+        /// <summary>two_handed: wield with the other hand free.</summary>
+        public string WieldBroom(CrewMember c, ItemEntity broom)
+        {
+            if (broom.On) { broom.On = false; return "Вы перехватываете метлу одной рукой."; }
+            if (c.OtherHand != null) return "Нужна свободная вторая рука.";
+            broom.On = true;
+            return "Вы берёте метлу обеими руками и готовитесь толкать МУСОР.";
+        }
+
+        public static Int2 FacingStep(int facing) { return facing == 1 ? new Int2(0, 1) : facing == 2 ? new Int2(1, 0) : facing == 3 ? new Int2(-1, 0) : new Int2(0, -1); }
+
+        /// <summary>sweep(): up to 20 loose items from a tile one tile on (or toward the sweeper on grab intent), into a
+        /// disposal bin if one stands on the destination. Returns how many moved.</summary>
+        public int Sweep(CrewMember c, Int2 from, bool towardSelf)
+        {
+            Int2 step = FacingStep(c.Facing);
+            Int2 to = towardSelf ? c.Cell : new Int2(from.x + step.x, from.y + step.y);
+            if (to == from) return 0;
+            Machine bin = MachineAt(to);
+            if (bin != null && bin.Cls != "disposal") bin = null;
+            if (bin == null && !Map.Passable(to.x, to.y, null)) return 0;
+            List<ItemEntity> here = ItemsAt(from);
+            if (here == null || here.Count == 0) return 0;
+            int n = 0;
+            foreach (ItemEntity e in new List<ItemEntity>(here))
+            {
+                if (e.Def.anchored || e.Holder != null || e.Container != null) continue;
+                if (bin != null) { StoreIn(bin, e); bin.Timer = 3f; }
+                else
+                {
+                    RemoveFromCell(e);
+                    e.Pos = new Vector2(to.x + 0.5f, to.y + 0.5f) + (e.Pos - new Vector2(from.x + 0.5f, from.y + 0.5f));
+                    AddToCell(e);
+                }
+                if (++n >= BroomPushLimit) break;
+            }
+            if (n > 0)
+            {
+                Sfx("thudswoosh", new Vector2(from.x + 0.5f, from.y + 0.5f));
+                if (ItemsChanged != null) { ItemsChanged(from); ItemsChanged(to); }
+            }
+            return n;
+        }
+
+        void TickBrooms()
+        {
+            foreach (CrewMember c in Crew)
+            {
+                ItemEntity h = c.HeldItem;
+                bool wielding = h != null && IsBroom(h.Def) && h.On && !c.Dead;
+                if (!wielding) { if (h != null && IsBroom(h.Def) && h.On && c.OtherHand != null) h.On = false; broomCells.Remove(c); continue; }
+                Int2 last;
+                if (broomCells.TryGetValue(c, out last) && last != c.Cell)
+                {
+                    Sweep(c, last, false);   // do_sweep: the tile you leave...
+                    Sweep(c, c.Cell, false); // ...and the one you step on, pushed on ahead of you
+                }
+                broomCells[c] = c.Cell;
+            }
+        }
+    }
+}

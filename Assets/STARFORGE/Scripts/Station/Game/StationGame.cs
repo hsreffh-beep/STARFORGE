@@ -695,6 +695,11 @@ namespace Starforge
                 string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
+            // hand labeler on an item (BM afterattack), broom sweeping a tile
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsLabeler(p.HeldItem.Def) && p.HeldItem.On && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.LabelItem(p, p.HeldItem, items[0])); return; }
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsBroom(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
+            { int sw = Sim.Sweep(p, cell, p.Intent == StationSim.IntentGrab); UI.Toast(sw > 0 ? "Вы сметаете " + sw + " предм." : "Нечего сметать."); return; }
             // a mop dipped into a bucket on the floor (BM bucket attackby mop)
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsMop(p.HeldItem.Def) && StationSim.IsBucket(items[0].Def) && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.WetMop(p, p.HeldItem, items[0])); return; }
@@ -1401,6 +1406,8 @@ namespace Starforge
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
+            if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
+            if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
             if (StationSim.IsImplanter(h.Def) && Sim.ImplantIn(h).Length > 0) { UI.Toast(Sim.Implant(p, p, h)); return; }   // into yourself, at once
             if (h.Def.kind == "ammo" && other != null)
             {

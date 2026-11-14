@@ -67,7 +67,7 @@ namespace Starforge
         public string ImplantSlot;  // implanters and implant cases: "#" + the implant inside (null: not set yet, StationSim.ImplantIn)
         public string Text;         // paper: what is written (null: the type's own text)
         public List<string> Stamps; // paper: the stamp marks on it
-        public int Papers = -1;     // paper bins: sheets left (-1: a full bin of 30)
+        public int Papers = -1;     // paper bins: sheets left (-1: a full bin of 30); hand labelers: labels left
         public float Units { get { return Chem != null ? Chem.Total : 0f; } set { if (Chem == null) { if (value <= 0f) return; Chem = new ReagentHolder(Mathf.Max(value, Def.volume)); } if (Chem.Total <= 0f && value > 0f) Chem.Add(Starforge.Chem.Water, value, AtmosGrid.T20C); else Chem.SetTotal(value); } }
         public string Reagent { get { return Chem != null ? Chem.Describe() : ""; } }
         public readonly List<ItemEntity> Contents = new List<ItemEntity>();
