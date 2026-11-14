@@ -64,6 +64,8 @@ namespace Starforge
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
         public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
+        public ItemEntity Cassette;  // tape recorders: the tape inside (StationSim.Recorder)
+        public TapeState TapeData;  // tapes: what is recorded
         public string ImplantSlot;  // implanters and implant cases: "#" + the implant inside (null: not set yet, StationSim.ImplantIn)
         public string Text;         // paper: what is written (null: the type's own text)
         public List<string> Stamps; // paper: the stamp marks on it

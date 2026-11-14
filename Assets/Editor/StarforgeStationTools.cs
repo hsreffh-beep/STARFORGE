@@ -695,6 +695,27 @@ public static class StarforgeStationTools
             torn = tear != null && tear.Contains("(3)");
         }
         Check(bins.Count > 0 && tookSheet && hid && torn, "linen: " + bins.Count + " bins on Box, a sheet out of a bin " + tookSheet + ", a pen hidden among the sheets falls out " + hid + ", wirecutters tear a sheet into 3 cloth " + torn);
+        // tape recorder (taperecorder.dm): records speech in earshot with timestamps, plays it back, prints it
+        ItemEntity rec = sf.SpawnItem("/obj/item/taperecorder", p.Position);
+        bool recorded = false, played = false, printed = false, ejected = false;
+        if (rec != null)
+        {
+            sf.RecorderRecord(p, rec);
+            for (int t = 0; t < 30; t++) sf.Tick(0.1f);
+            sf.Say(p, "Проверка записи");
+            for (int t = 0; t < 30; t++) sf.Tick(0.1f);
+            sf.RecorderStop(p, rec);
+            TapeState ts = sf.TapeIn(rec).TapeData;
+            recorded = ts != null && ts.Lines.Count == 1 && ts.Lines[0].StartsWith("[00:03]") && ts.Lines[0].EndsWith("Проверка записи") && ts.Used >= 5.9f;
+            int msgs = 0;
+            sf.RecorderPlay(p, rec);
+            for (int t = 0; t < 20; t++) sf.Tick(0.1f);
+            played = msgs == 0 && sf.Radio.Log.Exists(m => m.Speaker == rec.Def.name && m.Text.Contains("Проверка записи")) && rec.Mode == 0;
+            int items = sf.Items.Count;
+            printed = sf.RecorderPrint(p, rec) == "Диктофон печатает расшифровку." && sf.Items.Count == items + 1;
+            ejected = sf.RecorderEject(p, rec) == "Вы достаёте кассету." && sf.TapeIn(rec) == null;
+        }
+        Check(recorded && played && printed && ejected, "tape recorder: line at [00:03] recorded " + recorded + ", played back " + played + ", transcript printed " + printed + ", tape ejected " + ejected);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

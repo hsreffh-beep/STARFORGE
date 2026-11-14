@@ -295,6 +295,7 @@ namespace Starforge
             TickTeleporters(dt);
             TickBanks(dt);
             TickBrooms();
+            TickRecorders(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);
@@ -656,6 +657,7 @@ namespace Starforge
             PushLine(c, heard, false);
             if (c.Handset != null) PhoneRelay(c, text, lang);
             RelayToRadios(c, text);   // radios and intercoms with the microphone on (StationSim.Radios)
+            RecordSpeech(c, text);    // tape recorders recording nearby (StationSim.Recorder)
             // Do not decide who hears speech on the host's player position. In multiplayer every client has a
             // different listener position and LOS, so send the source line and let each client filter it locally.
             ChatMessage m = Message(c, null, RadioSystem.LocalColor, text);

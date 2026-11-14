@@ -1412,6 +1412,8 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsRecorder(h.Def) && other != null && StationSim.IsTape(other.Def)) { UI.Toast(Sim.RecorderInsert(p, h, other)); return; }
+            if (StationSim.IsRecorder(h.Def)) { UI.OpenRecorder(h); return; }
             if (StationSim.IsBedsheet(h.Def) && other != null) { string tr = Sim.TearBedsheet(p, h, other); if (tr != null) { UI.Toast(tr); return; } }
             if (other != null && StationSim.IsBedsheet(other.Def)) { string tr = Sim.TearBedsheet(p, other, h); if (tr != null) { UI.Toast(tr); return; } }
             if (StationSim.IsBedsheet(h.Def)) { UI.Toast(Sim.CoverWithBedsheet(p, h)); return; }

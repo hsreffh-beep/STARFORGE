@@ -246,6 +246,7 @@ namespace Starforge
             DrawPaperwork(sim);
             DrawSignaler(sim);
             DrawLabeler(sim);
+            DrawRecorder(sim);
             DrawSpray(sim);
             DrawPda(sim);
             if (BuildMode >= 0) DrawBuildmode();
