@@ -735,6 +735,19 @@ public static class StarforgeStationTools
             pulled = pr != null && mark.HeldItem == ball && mark.Embedded.Count == 0;
         }
         Check(wrapped && stuck && pulled, "sticky tape: super sticky wrap " + wrapped + ", thrown ball sticks to the target " + stuck + ", pulled out by hand " + pulled);
+        // radio listening (radio.dm receive): no headset, only a radio or intercom in earshot on the frequency
+        ItemEntity ears;
+        if (p.Worn.TryGetValue("ears", out ears)) p.Worn.Remove("ears");
+        bool deaf = !sf.HearsRadio(p, "Общий");
+        ItemEntity hr = sf.SpawnItem("/obj/item/radio", p.Position + new Vector2(1f, 0f));
+        sf.Tick(1.1f);
+        bool nearRadio = hr != null && sf.HearsRadio(p, "Общий");
+        if (hr != null) sf.ToggleRadioSpeaker(p, hr);
+        sf.Tick(1.1f);
+        bool muted = !sf.HearsRadio(p, "Общий");
+        if (ears != null) p.Worn["ears"] = ears;
+        bool headset = ears == null || sf.HearsRadio(p, "Общий");
+        Check(deaf && nearRadio && muted && headset, "radio listening: no headset deaf " + deaf + ", a radio next to you on 145.9 " + nearRadio + ", its speaker off " + muted + ", with the headset back " + headset);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

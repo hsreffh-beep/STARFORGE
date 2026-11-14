@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace Starforge
 {
@@ -6,6 +7,18 @@ namespace Starforge
     public partial class StationUI
     {
         ItemEntity openRecorder;
+        readonly Dictionary<ChatMessage, bool> radioHeard = new Dictionary<ChatMessage, bool>();
+
+        /// <summary>Decided once, when the message arrives: walking up to an intercom later does not replay old traffic.</summary>
+        bool RadioHeard(StationSim sim, ChatMessage m)
+        {
+            bool heard;
+            if (radioHeard.TryGetValue(m, out heard)) return heard;
+            if (radioHeard.Count > 2000) radioHeard.Clear();
+            heard = sim.HearsRadio(sim.Player, m.Channel);
+            radioHeard[m] = heard;
+            return heard;
+        }
 
         public void OpenRecorder(ItemEntity e) { openRecorder = e; }
 

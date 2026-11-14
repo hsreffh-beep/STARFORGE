@@ -79,6 +79,12 @@ namespace Starforge
                     ItemEntity i = it;
                     TileEntry e = new TileEntry { Label = i.Def.name + (i.Amount > 1 ? " ×" + i.Amount : ""), Icon = ContentDB.Instance.ItemSprite(i.Def) };
                     e.Add("Осмотреть", () => ExamineToChat(sim.DescribeItem(i)));
+                    if (StationSim.IsRadio(i.Def))
+                    {
+                        e.Add(i.On ? "Микрофон: выключить" : "Микрофон: включить", () => Toast(sim.ToggleRadioMic(sim.Player, i)));
+                        e.Add(i.Muted ? "Динамик: включить" : "Динамик: выключить", () => Toast(sim.ToggleRadioSpeaker(sim.Player, i)));
+                        e.Add("Частота +0.2", () => Toast(sim.TuneRadio(sim.Player, i)));
+                    }
                     if (i.Def.kind == "mech") e.Add("Забраться в кабину", () => game.ClickItem(i));
                     else if (!i.Def.anchored) e.Add("Взять в руку", () => game.ClickItem(i));
                     l.Add(e);

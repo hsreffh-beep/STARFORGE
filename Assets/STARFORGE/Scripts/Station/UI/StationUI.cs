@@ -461,6 +461,7 @@ namespace Starforge
                     localDistance = Vector2.Distance(sim.Player.Position, m.Origin);
                     if (localDistance > Mathf.Max(0f, m.HearingRange) || !FogOfWar.Visible(m.Origin)) continue;
                 }
+                if (!m.Local && !m.System && !RadioHeard(sim, m)) continue;   // no headset: only radios and intercoms nearby (BM receive)
                 if (chatTab == 1 && (m.Local || m.System)) continue;
                 if (chatTab == 2 && !m.Local) continue;
                 if (chatTab == 3 && !m.System) continue;

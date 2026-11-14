@@ -66,6 +66,55 @@ namespace Starforge
             return null;
         }
 
+        // ------------------------------------------------------------ listening (radio.dm receive → canhear_range)
+
+        List<ItemEntity> speakers = new List<ItemEntity>();
+        float speakersAt = -10f;
+
+        /// <summary>The speaker switch (BM listening, on by default): off, the radio stays silent.</summary>
+        public string ToggleRadioSpeaker(CrewMember c, ItemEntity e)
+        {
+            if (!IsRadio(e.Def)) return null;
+            e.Muted = !e.Muted;
+            Sfx("button", c.Position);
+            return e.Def.name + ": динамик " + (e.Muted ? "выключен" : "включён") + ".";
+        }
+
+        public static bool IsHeadset(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/radio/headset"); }
+
+        int FrequencyOfChannel(string channel)
+        {
+            if (string.IsNullOrEmpty(channel)) return 0;
+            if (channelFreq != null) { int f; if (channelFreq.TryGetValue(channel, out f)) return f; }
+            if (channel == "Общий") return FreqCommon;
+            float mhz;
+            return float.TryParse(channel, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out mhz) ? Mathf.RoundToInt(mhz * 10f) : 0;
+        }
+
+        /// <summary>Does this person hear a message on this radio channel? A headset on the ears (or a silicon's built-in
+        /// radio) hears the channels; without one only a radio or an intercom does, with its speaker on, tuned to that
+        /// frequency, within its canhear_range (3 tiles, an intercom 2) — or held.</summary>
+        public bool HearsRadio(CrewMember p, string channel)
+        {
+            if (p == null || p.IsSilicon || GodMode) return true;
+            ItemEntity ears;
+            if (p.Worn.TryGetValue("ears", out ears) && ears != null && IsHeadset(ears.Def)) return true;
+            int f = FrequencyOfChannel(channel);
+            if (f == 0) return true;   // not a radio frequency (system feeds)
+            if (Elapsed - speakersAt > 1f || Elapsed < speakersAt)
+            {
+                speakersAt = Elapsed;
+                speakers = Items.FindAll(e => IsRadio(e.Def));
+            }
+            foreach (ItemEntity e in speakers)
+            {
+                if (e.Muted || RadioFreq(e) != f || !Items.Contains(e)) continue;
+                if (e.Holder == p) return true;
+                if ((ItemWorldPos(e) - p.Position).magnitude <= CanHearRange(e.Def) + 0.5f) return true;
+            }
+            return false;
+        }
+
         /// <summary>radio Hear → talk_into: every microphone in range passes the words on.</summary>
         void RelayToRadios(CrewMember c, string text)
         {
