@@ -871,6 +871,24 @@ public static class StarforgeStationTools
             bool immune = !ds.Infect(pz, flu);
             Check(loaded && spread && cured && immune, "diseases: " + StationSim.DiseaseData.diseases.Length + " from BM, the flu spreads through the air " + spread + ", spaceacillin cures it " + cured + ", resistance after " + immune);
         }
+        // cargo exports (exports.dm): prices, elasticity, recovery
+        {
+            StationSim ex = new StationSim(file, cat, 2121);
+            ex.AddMember(new CharacterProfile { name = "Грузчик" }, engineer, true);
+            ex.Threats = false;
+            ItemEntity dia = ex.SpawnItem("/obj/item/stack/sheet/mineral/diamond", Vector2.zero), dia2 = ex.SpawnItem("/obj/item/stack/sheet/mineral/diamond", Vector2.zero);
+            ItemEntity junk = ex.SpawnItem("/obj/item/trash/candy", Vector2.zero);
+            int sold1 = 0, sold2 = 0, n;
+            if (dia != null && dia2 != null && junk != null)
+            {
+                dia.Amount = 10; dia2.Amount = 10;
+                sold1 = ex.SellExports(new List<ItemEntity> { dia, junk }, out n);
+                sold2 = ex.SellExports(new List<ItemEntity> { dia2 }, out n);
+            }
+            // diamond 250 cr, k 1/200: 250 * 200 * (1 - e^-0.05) = 2438 for ten; the next ten sell lower
+            Check(StationSim.ExportData.exports.Length > 300 && Mathf.Abs(sold1 - 2438) <= 2 && sold2 < sold1 && sold2 > 2200 && !ex.Items.Contains(junk),
+                  "cargo exports: " + StationSim.ExportData.exports.Length + " BM prices; ten diamonds sell for " + sold1 + " cr, the next ten " + sold2 + " (elastic), unsold junk goes too");
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

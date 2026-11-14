@@ -1,0 +1,5894 @@
+{
+ "exports": [
+  {
+   "type": "/datum/export/bounty_box",
+   "cost": 1.0,
+   "k": 0.0,
+   "types": [
+    "/obj/item/bounty_cube"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "completed bounty cube",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/plutonium_rod",
+   "cost": 20000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/fuel_rod/plutonium"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Plutonium Rod",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/meat",
+   "cost": 5.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/meat/slab"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "protein based food",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/raw_cutlets",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/meat/rawcutlet"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "protein based food",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cooked_cutlets",
+   "cost": 4.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/meat/cutlet"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked protein based food",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cooked_meat",
+   "cost": 8.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/meat/steak"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked protein based food",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/dough",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/dough",
+    "/obj/item/reagent_containers/food/snacks/flatdough"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "uncooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cooked_dough",
+   "cost": 5.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/pizzabread"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/buns",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/bun"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/eggs",
+   "cost": 4.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/friedegg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/eggs_food",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/omelette",
+    "/obj/item/reagent_containers/food/snacks/benedict",
+    "/obj/item/reagent_containers/food/snacks/salad/eggbowl"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked egg based food",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/sweets",
+   "cost": 4.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/rawpastrybase",
+    "/obj/item/reagent_containers/food/snacks/pastrybase"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pastery base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cake_pie_raw",
+   "cost": 12.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/cakebatter",
+    "/obj/item/reagent_containers/food/snacks/piedough"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "uncooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cooked_cake_pie",
+   "cost": 15.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/store/cake/plain",
+    "/obj/item/reagent_containers/food/snacks/pie/plain"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cooked food base",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/glassbottle",
+   "cost": 10.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/drinks/bottle"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "glass bottle",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/produce",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/grown"
+   ],
+   "exclude": [
+    "/obj/item/grown/log"
+   ],
+   "subtypes": true,
+   "unit": "produce",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/egg",
+   "cost": 2.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/egg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "egg",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/soup",
+   "cost": 30.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/soup"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "bowl of soup",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/bread",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/store/bread"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "load of bread",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/bread_slice",
+   "cost": 4.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/breadslice"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "slice of bread",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/burger",
+   "cost": 12.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/burger"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "burger",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cake",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/store/cake"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cake",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cake_slice",
+   "cost": 10.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/cakeslice"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cake slice",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/cheese_wheel",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/cheesewedge"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cheese wedge",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/candy",
+   "cost": 5.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/candy_corn",
+    "/obj/item/reagent_containers/food/snacks/chocolatebar",
+    "/obj/item/reagent_containers/food/snacks/candiedapple",
+    "/obj/item/reagent_containers/food/snacks/spiderlollipop",
+    "/obj/item/reagent_containers/food/snacks/chococoin",
+    "/obj/item/reagent_containers/food/snacks/fudgedice",
+    "/obj/item/reagent_containers/food/snacks/chocoorange",
+    "/obj/item/reagent_containers/food/snacks/lollipop",
+    "/obj/item/reagent_containers/food/snacks/gumball",
+    "/obj/item/reagent_containers/food/snacks/tinychocolate"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "candy",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/pastery",
+   "cost": 30.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/donut",
+    "/obj/item/reagent_containers/food/snacks/muffin",
+    "/obj/item/reagent_containers/food/snacks/waffles",
+    "/obj/item/reagent_containers/food/snacks/plumphelmetbiscuit",
+    "/obj/item/reagent_containers/food/snacks/chococornet",
+    "/obj/item/reagent_containers/food/snacks/cherrycupcake",
+    "/obj/item/reagent_containers/food/snacks/bluecherrycupcake",
+    "/obj/item/reagent_containers/food/snacks/honeybun",
+    "/obj/item/reagent_containers/food/snacks/pancakes"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "baked goods",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/pasta",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/spaghetti",
+    "/obj/item/reagent_containers/food/snacks/boiledspaghetti",
+    "/obj/item/reagent_containers/food/snacks/pastatomato",
+    "/obj/item/reagent_containers/food/snacks/copypasta",
+    "/obj/item/reagent_containers/food/snacks/meatballspaghetti",
+    "/obj/item/reagent_containers/food/snacks/spesslaw",
+    "/obj/item/reagent_containers/food/snacks/chowmein",
+    "/obj/item/reagent_containers/food/snacks/beefnoodle",
+    "/obj/item/reagent_containers/food/snacks/butternoodles"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pasta based meal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/pizza",
+   "cost": 120.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/pizza"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pizza",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/sliced_pizza",
+   "cost": 12.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/pizzaslice"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pizza slice",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/food/snowcone",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/reagent_containers/food/snacks/snowcones"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "snowcone",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/booze/brands",
+   "cost": 200.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/export/bottle/kahlua",
+    "/obj/item/export/bottle/whiskey",
+    "/obj/item/export/bottle/vodka",
+    "/obj/item/export/bottle/gin",
+    "/obj/item/export/bottle/rum",
+    "/obj/item/export/bottle/tequila",
+    "/obj/item/export/bottle/vermouth",
+    "/obj/item/export/bottle/wine",
+    "/obj/item/export/bottle/grappa",
+    "/obj/item/export/bottle/cognac",
+    "/obj/item/export/bottle/absinthe",
+    "/obj/item/export/bottle/goldschlager",
+    "/obj/item/export/bottle/patron",
+    "/obj/item/export/bottle/sake",
+    "/obj/item/export/bottle/hcider",
+    "/obj/item/export/bottle/champagne",
+    "/obj/item/export/bottle/applejack",
+    "/obj/item/export/bottle/trappist",
+    "/obj/item/export/bottle/blazaam",
+    "/obj/item/export/bottle/grenadine",
+    "/obj/item/export/bottle/fernet"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "export bottle",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/booze/bottled",
+   "cost": 400.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/export/bottle/blooddrop",
+    "/obj/item/export/bottle/slim_gold",
+    "/obj/item/export/bottle/white_bloodmoon",
+    "/obj/item/export/bottle/greenroad"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "exotic brews",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/booze/bottledkeg",
+   "cost": 250.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/export/bottle/minikeg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "exotic brews",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hat",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmet",
+   "cost": 70.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/sec"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_soft",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/soft/sec"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "soft sec cap",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmetalt",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/alt"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "bullet proof helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmetold",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/old"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "old helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmetblue",
+   "cost": 75.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/blueshirt"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "blue helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmetriot",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/riot"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "riot helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmet_light",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/justice/escape"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "justice helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/syndicate_helmetswat",
+   "cost": 250.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/swat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "syndicate helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_helmetswat",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/swat/nanotrasen"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "swat helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/thunder_helmet",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/thunderdome"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "thunder dome helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/roman_real",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/roman"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "roman helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/roman_realalt",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/roman/legionnaire"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "legionnaire helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/roman_fake",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/roman/fake"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "toy roman helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/roman_fakealt",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/roman/legionnaire/fake"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "toy legionnaire helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/ash_walker_helm",
+   "cost": 70.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/gladiator"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "gladiator helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/lasertag",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/redtaghelm"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "lasertag helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/lasertag/blue",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/bluetaghelm"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "lasertag helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/knight_helmet",
+   "cost": 200.0,
+   "k": 0.2,
+   "types": [
+    "/obj/item/clothing/head/helmet/knight",
+    "/obj/item/clothing/head/helmet/knight/blue",
+    "/obj/item/clothing/head/helmet/knight/yellow",
+    "/obj/item/clothing/head/helmet/knight/red"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "knight helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/skull_hat",
+   "cost": 70.0,
+   "k": 0.06666666666666667,
+   "types": [
+    "/obj/item/clothing/head/helmet/skull"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "skull",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/durathread_helm",
+   "cost": 100.0,
+   "k": 0.06666666666666667,
+   "types": [
+    "/obj/item/clothing/head/helmet/durathread",
+    "/obj/item/clothing/head/beret/durathread",
+    "/obj/item/clothing/head/beanie/durathread"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "durathread hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hard_hats",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/hardhat",
+    "/obj/item/clothing/head/hardhat/orange",
+    "/obj/item/clothing/head/hardhat/white",
+    "/obj/item/clothing/head/hardhat/dblue"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hard hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/atmos_helm",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/hardhat/atmos"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "atmos hard hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/crowns",
+   "cost": 350.0,
+   "k": 0.2,
+   "types": [
+    "/obj/item/clothing/head/crown",
+    "/obj/item/clothing/head/crown/fancy"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "crown",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/cchat",
+   "cost": 40.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/centhat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "centcom hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/caphat",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/caphat",
+    "/obj/item/clothing/head/caphat/parade",
+    "/obj/item/clothing/head/caphat/beret"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "command hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hophat",
+   "cost": 130.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/hopcap",
+    "/obj/item/clothing/head/hopcap/beret"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hop hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/dechat",
+   "cost": 75.0,
+   "k": 0.125,
+   "types": [
+    "/obj/item/clothing/head/fedora/det_hat",
+    "/obj/item/clothing/head/fedora/curator",
+    "/obj/item/clothing/head/fedora"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "fedora",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hoshat",
+   "cost": 140.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/HoS",
+    "/obj/item/clothing/head/HoS/beret",
+    "/obj/item/clothing/head/beret/sec/navyhos"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hos hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/syndahoshat",
+   "cost": 300.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/HoS/syndicate",
+    "/obj/item/clothing/head/HoS/beret/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "syndicate command hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/wardenhat",
+   "cost": 90.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/warden",
+    "/obj/item/clothing/head/warden/drill",
+    "/obj/item/clothing/head/beret/sec/navywarden"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "warden hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sechats",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/beret/sec",
+    "/obj/item/clothing/head/beret/sec/navyofficer"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "sec beret",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/berets",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/beret/qm",
+    "/obj/item/clothing/head/beret/rd",
+    "/obj/item/clothing/head/beret/cmo",
+    "/obj/item/clothing/head/beret"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "beret",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/collectable",
+   "cost": 500.0,
+   "k": 0.1,
+   "types": [
+    "/obj/item/clothing/head/collectable"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "collectable hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/fancyhats",
+   "cost": 75.0,
+   "k": 0.1,
+   "types": [
+    "/obj/item/clothing/head/that",
+    "/obj/item/clothing/head/bowler",
+    "/obj/item/clothing/head/lizard",
+    "/obj/item/clothing/head/canada"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "fancy hat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/welders",
+   "cost": 30.0,
+   "k": 0.05,
+   "types": [
+    "/obj/item/clothing/head/welding"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "welder helm",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/shoes",
+   "cost": 1.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "shoes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/clown_shoesmk",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/clown_shoes/banana_shoes"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mk-honk prototype shoes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/magboots",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/magboots"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "magboots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/syndamagboots",
+   "cost": 250.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/magboots/syndie"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "blood redmagboots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/combatboots",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/combat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "combat boots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/swatboots",
+   "cost": 45.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/combat/swat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "swat boots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/galoshes",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/galoshes",
+    "/obj/item/clothing/shoes/galoshes/dry"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "galoshes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/clown",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/clown_shoes",
+    "/obj/item/clothing/shoes/clown_shoes/jester"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "clown shoes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/dressshoes",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/laceup",
+    "/obj/item/clothing/shoes/singerb",
+    "/obj/item/clothing/shoes/singery"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "dress shoes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/working",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/jackboots/fast",
+    "/obj/item/clothing/shoes/winterboots",
+    "/obj/item/clothing/shoes/jackboots",
+    "/obj/item/clothing/shoes/workboots",
+    "/obj/item/clothing/shoes/workboots/mining"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "boots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hopboots",
+   "cost": 350.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/shoes/bhop"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "jump boots",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/ears",
+   "cost": 2.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/ears",
+    "/obj/item/radio/headset"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "ear gear",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/gloves",
+   "cost": 4.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/boxing",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/boxing"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "boxing gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/combatgloves",
+   "cost": 80.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/tackler/combat",
+    "/obj/item/clothing/gloves/tackler/dolphin",
+    "/obj/item/clothing/gloves/krav_maga"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "combat gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/bonegloves",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/bracer"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "bone bracers",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/yellowgloves",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/color/yellow",
+    "/obj/item/clothing/gloves/color/red/insulated"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "insulated gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/leathergloves",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/botanic_leather"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "leather gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/fancy",
+   "cost": 25.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/color/black",
+    "/obj/item/clothing/gloves/color/captain",
+    "/obj/item/clothing/gloves/color/white"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "fancy gloves",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/neck",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/neck"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "neck based gear",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/collar",
+   "cost": 7.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/neck/petcollar"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "collar",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/bling",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/neck/necklace/dope"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "gold plated necklace",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/masks",
+   "cost": 3.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/mask"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "face gear",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/gasmask",
+   "cost": 4.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/mask/gas",
+    "/obj/item/clothing/mask/gas/glass"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "gas mask",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/minermask",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/mask/gas/welding",
+    "/obj/item/clothing/mask/gas/explorer",
+    "/obj/item/clothing/mask/gas/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "armored mask",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sechailer",
+   "cost": 6.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/mask/gas/sechailer"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sec hailer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/mask/breath",
+   "cost": 2.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/mask/breath"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "breath mask",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hardsuit",
+   "cost": 250.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "unknown hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/engi_hardsuit",
+   "cost": 1000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/engine/elite"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "elite engine hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/atmos_hardsuit",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/engine/atmos"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "atmos hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/mining_hardsuit",
+   "cost": 350.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/mining"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mining hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_hardsuit",
+   "cost": 750.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/security"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "sec hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/syndi_hardsuit",
+   "cost": 2750.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/syndi/elite"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "elite syndi hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/medical_hardsuit",
+   "cost": 350.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/medical"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "meidcal hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/rd_hardsuit",
+   "cost": 850.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/rd"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "prototype hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/command_hardsuit",
+   "cost": 1300.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/security/hos",
+    "/obj/item/clothing/suit/space/hardsuit/captain"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "command hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/magic_hardsuit",
+   "cost": 3000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/wizard",
+    "/obj/item/clothing/suit/space/hardsuit/shielded/wizard",
+    "/obj/item/clothing/suit/space/hardsuit/cult"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "magic hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/shield_hardsuit",
+   "cost": 2000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/shielded"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "shielded hardsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/rigs",
+   "cost": 2750.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/hardsuit/ancient",
+    "/obj/item/clothing/suit/space/hardsuit/ancient/mason"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "RIG",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/helmet",
+   "cost": 55.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/space"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "space helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/suit",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "space suit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/helmet/plasma",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/eva/plasmaman"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "plasmaman space helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/suit/plasma",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/eva/plasmaman"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "plasmaman space suit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/helmet/synda",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/space/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "syndicate space helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/space/suit/synda",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/helmet/space/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "syndicate space suit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/mesons",
+   "cost": 6.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/meson",
+    "/obj/item/clothing/glasses/material/mining"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "mesons",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/scigoggles",
+   "cost": 8.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/science"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "chem giggles",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/nvgoggles",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/night"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "night vison giggles",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sunglasses",
+   "cost": 12.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/sunglasses"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sunglasses",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/huds",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/hud"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "huds",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/huds/glasses",
+   "cost": 22.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/hud/health/sunglasses",
+    "/obj/item/clothing/glasses/hud/security/sunglasses"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "huds",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/weldinggoggles",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/welding"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "welding goggles",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/thermals",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/thermal",
+    "/obj/item/clothing/glasses/hud/toggle/thermal"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "heat seeing goggles",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/magic_glasses",
+   "cost": 140.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/glasses/godeye",
+    "/obj/item/clothing/glasses/hud/health/night/cultblind",
+    "/obj/item/clothing/glasses/wraith_spectacles",
+    "/obj/item/clothing/glasses/judicial_visor"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "magic goggles",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/jumpsuit",
+   "cost": 3.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/under"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "jumpsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/fancy_jumpsuit",
+   "cost": 10.0,
+   "k": 0.011111111111111112,
+   "types": [
+    "/obj/item/clothing/under/suit/white_on_white",
+    "/obj/item/clothing/under/suit/sl",
+    "/obj/item/clothing/under/misc/vice_officer",
+    "/obj/item/clothing/under/suit/black",
+    "/obj/item/clothing/under/misc/burial",
+    "/obj/item/clothing/under/dress/skirt",
+    "/obj/item/clothing/under/rank/captain/parade",
+    "/obj/item/clothing/under/rank/security/head_of_security/parade",
+    "/obj/item/clothing/under/rank/security/head_of_security/parade/female",
+    "/obj/item/clothing/under/misc/assistantformal",
+    "/obj/item/clothing/under/dress/striped",
+    "/obj/item/clothing/under/dress/redeveninggown",
+    "/obj/item/clothing/under/dress/skirt/plaid",
+    "/obj/item/clothing/under/costume/geisha",
+    "/obj/item/clothing/under/trek",
+    "/obj/item/clothing/under/rank"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "fancy clothing",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/armored_jumpsuit",
+   "cost": 15.0,
+   "k": 0.011111111111111112,
+   "types": [
+    "/obj/item/clothing/under/misc/durathread",
+    "/obj/item/clothing/under/rank/security/officer",
+    "/obj/item/clothing/under/plasmaman",
+    "/obj/item/clothing/under/syndicate",
+    "/obj/item/clothing/under/rank/security/detective",
+    "/obj/item/clothing/under/rank/security/head_of_security",
+    "/obj/item/clothing/under/rank/security/officer/spacepol"
+   ],
+   "exclude": [
+    "/obj/item/clothing/under/syndicate/tacticool",
+    "/obj/item/clothing/under/syndicate/tacticool/skirt"
+   ],
+   "subtypes": true,
+   "unit": "armored_jumpsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/jumpsuit_addon",
+   "cost": 12.0,
+   "k": 0.1,
+   "types": [
+    "/obj/item/clothing/accessory"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "jumpsuit add on",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/robes_magic",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/wizrobe",
+    "/obj/item/clothing/suit/cultrobes",
+    "/obj/item/clothing/suit/magusred",
+    "/obj/item/clothing/suit/hooded/cultrobes"
+   ],
+   "exclude": [
+    "/obj/item/clothing/suit/wizrobe/fake"
+   ],
+   "subtypes": true,
+   "unit": "magic robes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/armor",
+   "cost": 80.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "misc armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/sec_armor",
+   "cost": 180.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/vest/leather",
+    "/obj/item/clothing/suit/armor/bulletproof",
+    "/obj/item/clothing/suit/armor/vest/det_suit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sec armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/hosarmor",
+   "cost": 380.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/hos"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "hos armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/wardenarmor",
+   "cost": 280.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/vest/warden"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "warden armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/reflector",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/hooded/ablative"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "ablative trenchcoat",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/heavy_armor",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/heavy"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "heavy armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/plate_armor",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/riot/knight"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "plate armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/riot_armor",
+   "cost": 250.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/riot"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "riot armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/bone_armor",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/bone"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "bone armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/swat_armor",
+   "cost": 350.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/space/swat"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "swat mki armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/dragon_armor",
+   "cost": 750.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/hooded/cloak/drake"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "drake bone armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/commandamor",
+   "cost": 480.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/armor/vest/capcarapace",
+    "/obj/item/clothing/suit/armor/centcom"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "command armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/reactive_base",
+   "cost": 600.0,
+   "k": 0.5,
+   "types": [
+    "/obj/item/reactive_armour_shell",
+    "/obj/item/clothing/suit/armor/reactive"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hollow reactive armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/reactive_active",
+   "cost": 1200.0,
+   "k": 0.3333333333333333,
+   "types": [
+    "/obj/item/clothing/suit/armor/reactive/repulse",
+    "/obj/item/clothing/suit/armor/reactive/tesla",
+    "/obj/item/clothing/suit/armor/reactive/teleport"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working reactive armor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/radhelmet",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/radiation"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "radsuit hood",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/radsuit",
+   "cost": 40.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/radiation"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "radsuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/firehelmet",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/hardhat/red"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "firesuit helmet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/fireatmos",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/fire/atmos"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "atmos firesuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/firesuit",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/fire",
+    "/obj/item/clothing/suit/fire/firefighter",
+    "/obj/item/clothing/suit/fire/heavy"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "firesuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/biohood",
+   "cost": 40.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/bio_hood"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "biosuit hood",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/biosuit",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/bio_suit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "biosuit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/bombhelmet",
+   "cost": 40.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/head/bomb_hood"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "bomb suit hood",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/bombsuit",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/bomb_suit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "bomb suit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/cloaks",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/neck/cloak"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cloak",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/cloaksmining",
+   "cost": 90.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/hooded/cloak/goliath"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "lava land cloak",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/labcoats",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/toggle/labcoat"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "labcoats",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/wintercoats",
+   "cost": 25.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit/hooded/wintercoat"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "wintercoats",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/suits",
+   "cost": 40.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/suit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "suit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/crate",
+   "cost": 500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/closet/crate"
+   ],
+   "exclude": [
+    "/obj/structure/closet/crate/large",
+    "/obj/structure/closet/crate/wooden",
+    "/obj/structure/closet/crate/bin",
+    "/obj/structure/closet/crate/mail",
+    "/obj/structure/closet/crate/coffin"
+   ],
+   "subtypes": true,
+   "unit": "crate",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/crate/wooden",
+   "cost": 100.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/closet/crate/large"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "large wooden crate",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/crate/wooden/ore",
+   "cost": 100.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/ore_box"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "ore box",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/crate/wood",
+   "cost": 140.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/closet/crate/wooden"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "wooden crate",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/barrel",
+   "cost": 300.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/fermenting_barrel"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "wooden barrel",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/crate/coffin",
+   "cost": 150.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/closet/crate/coffin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "coffin",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/reagent_dispenser/water",
+   "cost": 100.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/reagent_dispensers/watertank"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "watertank",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/reagent_dispenser/fuel",
+   "cost": 100.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/reagent_dispensers/fueltank"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "fueltank",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/reagent_dispenser/beer",
+   "cost": 100.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/reagent_dispensers/beerkeg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "beer keg",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/pipedispenser",
+   "cost": 500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/pipedispenser"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pipe dispenser",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/emitter",
+   "cost": 550.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/emitter"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "emitter",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/field_generator",
+   "cost": 550.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/field/generator"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "field generator",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/collector",
+   "cost": 400.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/rad_collector"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "radiation collector",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/tesla_coil",
+   "cost": 450.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/tesla_coil"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "tesla coil",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/pa",
+   "cost": 350.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/particle_accelerator"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "particle accelerator part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/pa/controls",
+   "cost": 500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/particle_accelerator/control_box"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "particle accelerator control console",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/supermatter",
+   "cost": 8000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/supermatter_crystal/shard"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "supermatter shard",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/grounding_rod",
+   "cost": 350.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/grounding_rod"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "grounding rod",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/tesla_gen",
+   "cost": 4000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/the_singularitygen/tesla"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "energy ball generator",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/singulo_gen",
+   "cost": 4000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/the_singularitygen"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "gravitational singularity generator",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/am_control_unit",
+   "cost": 2000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/am_control_unit"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "antimatter control unit",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/am_shielding_container",
+   "cost": 150.0,
+   "k": 0.02,
+   "types": [
+    "/obj/item/am_shielding_container"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "packaged antimatter reactor section",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/iv",
+   "cost": 50.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/iv_drip"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "iv drip",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/barrier",
+   "cost": 25.0,
+   "k": 0.02,
+   "types": [
+    "/obj/item/grenade/barrier",
+    "/obj/structure/barricade/security"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "security barrier",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/frame",
+   "cost": 20.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/frame",
+    "/obj/structure/table_frame"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "structure frame",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/pacman",
+   "cost": 175.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/power/port_gen/pacman/mrs"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "mrs super pacman",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/hydroponics",
+   "cost": 120.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/hydroponics"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "hydroponics tray",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/nice_chair",
+   "cost": 12.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/chair/comfy"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Padded Chair",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/gas_canister",
+   "cost": 10.0,
+   "k": 0.02,
+   "types": [
+    "/obj/machinery/portable_atmospherics/canister"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Gas Canister",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/nukestatue",
+   "cost": 175.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/uranium/nuke"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Nuke statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/engstatue",
+   "cost": 175.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/uranium/eng"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Engine statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/plasmastatue",
+   "cost": 720.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/plasma/scientist"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Scientist statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/hosstatue",
+   "cost": 225.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/gold/hos"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "HoS statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/rdstatue",
+   "cost": 225.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/gold/rd"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "RD statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/hopstatue",
+   "cost": 225.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/gold/hop"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "HoP statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/cmostatue",
+   "cost": 225.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/gold/cmo"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "CMO statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/cestatue",
+   "cost": 225.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/gold/ce"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "CE statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mdstatue",
+   "cost": 200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/silver/md"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "MD statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/janitorstatue",
+   "cost": 200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/silver/janitor"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Janitor statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/secstatue",
+   "cost": 200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/silver/sec"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Sec statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/medborgstatue",
+   "cost": 200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/silver/medborg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Medborg statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/secborgstatue",
+   "cost": 200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/silver/secborg"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Secborg statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/capstatue",
+   "cost": 1200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/diamond/captain"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Captain statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/aistatue",
+   "cost": 1200.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/diamond/ai1",
+    "/obj/structure/statue/diamond/ai2"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "AI statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/clownstatue",
+   "cost": 2750.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/bananium/clown"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "Clown statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/sandstatue",
+   "cost": 90.0,
+   "k": 0.02,
+   "types": [
+    "/obj/structure/statue/sandstone/assistant"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sandstone statue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/odysseus",
+   "cost": 7500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/medical/odysseus"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working odysseus",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/ripley",
+   "cost": 12000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/working/ripley"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working ripley",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/firefighter",
+   "cost": 14000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/working/ripley/firefighter"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working firefighter",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/gygax",
+   "cost": 19000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/gygax"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working gygax",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/durand",
+   "cost": 16000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/durand"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working durand",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/phazon",
+   "cost": 35000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/phazon"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working phazon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/marauder",
+   "cost": 15000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/marauder"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working marauder",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/deathripley",
+   "cost": 18500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/working/ripley/deathripley"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working illegally modified",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/gygaxdark",
+   "cost": 28500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/gygax/dark"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working illegally modified gygax",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/oldripley",
+   "cost": 6250.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/working/ripley/mining"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working miner ripley",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/honk",
+   "cost": 16000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/honker"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working honker",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/reticence",
+   "cost": 16000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/reticence"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working reticence",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/seraph",
+   "cost": 25500.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/marauder/seraph"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working seraph",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/large/mech/mauler",
+   "cost": 25000.0,
+   "k": 0.02,
+   "types": [
+    "/obj/vehicle/sealed/mecha/combat/marauder/mauler"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "working legally modified marauder",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/manifest_correct",
+   "cost": 200.0,
+   "k": 0.0,
+   "types": [
+    "/obj/item/paper/fluff/jobs/cargo/manifest"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "approved manifest",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/manifest_error",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/paper/fluff/jobs/cargo/manifest"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "erroneously approved manifest",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/manifest_correct_denied",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/paper/fluff/jobs/cargo/manifest"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "erroneously denied manifest",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/material/bananium",
+   "cost": 500.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "bananium"
+  },
+  {
+   "type": "/datum/export/material/diamond",
+   "cost": 250.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "diamond"
+  },
+  {
+   "type": "/datum/export/material/plasma",
+   "cost": 100.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "plasma"
+  },
+  {
+   "type": "/datum/export/material/uranium",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "uranium"
+  },
+  {
+   "type": "/datum/export/material/gold",
+   "cost": 60.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "gold"
+  },
+  {
+   "type": "/datum/export/material/silver",
+   "cost": 25.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "silver"
+  },
+  {
+   "type": "/datum/export/material/titanium",
+   "cost": 60.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "titanium"
+  },
+  {
+   "type": "/datum/export/material/plastic",
+   "cost": 5.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "plastic"
+  },
+  {
+   "type": "/datum/export/material/metal",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/metal",
+    "/obj/item/stack/tile/plasteel",
+    "/obj/item/stack/rods",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "iron"
+  },
+  {
+   "type": "/datum/export/material/glass",
+   "cost": 3.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/glass",
+    "/obj/item/stack/ore",
+    "/obj/item/shard"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "glass"
+  },
+  {
+   "type": "/datum/export/material/adamantine",
+   "cost": 300.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "adamantine"
+  },
+  {
+   "type": "/datum/export/material/mythril",
+   "cost": 1000.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "mythril"
+  },
+  {
+   "type": "/datum/export/material/bscrystal",
+   "cost": 150.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "bluespace"
+  },
+  {
+   "type": "/datum/export/material/runite",
+   "cost": 300.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral",
+    "/obj/item/stack/tile/mineral",
+    "/obj/item/stack/ore",
+    "/obj/item/coin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "",
+   "stack": true,
+   "material": "runite"
+  },
+  {
+   "type": "/datum/export/implant/autodoc",
+   "cost": 150.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/autosurgeon"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "autsurgeon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/implant",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/implant"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/cnsreboot",
+   "cost": 350.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/brain/anti_drop"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "anti drop implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/antistun",
+   "cost": 450.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/brain/anti_stun"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "rebooter implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/breathtube",
+   "cost": 175.0,
+   "k": 0.002857142857142857,
+   "types": [
+    "/obj/item/organ/cyberimp/mouth/breathing_tube"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "breath implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/hungerbgone",
+   "cost": 200.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/chest/nutriment"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "nutriment implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/hungerbgoneplus",
+   "cost": 300.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/chest/nutriment/plus"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "upgraded nutriment implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/reviver",
+   "cost": 350.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/chest/reviver"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "reviver implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/thrusters",
+   "cost": 150.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/chest/thrusters"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "thrusters set implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/arm",
+   "cost": 200.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/arm/toolset",
+    "/obj/item/organ/cyberimp/arm/surgery"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "arm set implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/implant/combatarm",
+   "cost": 800.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/organ/cyberimp/arm/gun/laser",
+    "/obj/item/organ/cyberimp/arm/gun/taser",
+    "/obj/item/organ/cyberimp/arm/esword",
+    "/obj/item/organ/cyberimp/arm/medibeam",
+    "/obj/item/organ/cyberimp/arm/combat",
+    "/obj/item/organ/cyberimp/arm/flash",
+    "/obj/item/organ/cyberimp/arm/baton"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "combat arm set implant",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/heart",
+   "cost": 250.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/heart"
+   ],
+   "exclude": [
+    "/obj/item/organ/heart/cursed",
+    "/obj/item/organ/heart/cybernetic/tier2",
+    "/obj/item/organ/heart/cybernetic/tier3"
+   ],
+   "subtypes": true,
+   "unit": "heart",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/tongue",
+   "cost": 75.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/tongue"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "tongue",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/eyes",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/eyes"
+   ],
+   "exclude": [
+    "/obj/item/organ/eyes/robotic"
+   ],
+   "subtypes": true,
+   "unit": "eyes",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/stomach",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/stomach"
+   ],
+   "exclude": [
+    "/obj/item/organ/stomach/cybernetic/tier2",
+    "/obj/item/organ/stomach/cybernetic/tier3"
+   ],
+   "subtypes": true,
+   "unit": "stomach",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/lungs",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/lungs"
+   ],
+   "exclude": [
+    "/obj/item/organ/lungs/cybernetic/tier2",
+    "/obj/item/organ/lungs/cybernetic/tier3"
+   ],
+   "subtypes": true,
+   "unit": "lungs",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/liver",
+   "cost": 175.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/liver"
+   ],
+   "exclude": [
+    "/obj/item/organ/liver/cybernetic/tier2",
+    "/obj/item/organ/liver/cybernetic/tier3"
+   ],
+   "subtypes": true,
+   "unit": "liver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/cybernetic",
+   "cost": 225.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/liver/cybernetic/tier2",
+    "/obj/item/organ/lungs/cybernetic/tier2",
+    "/obj/item/organ/eyes/robotic/toggled/w_shield",
+    "/obj/item/organ/eyes/robotic/toggled/glow",
+    "/obj/item/organ/stomach/cybernetic/tier2",
+    "/obj/item/organ/heart/cybernetic/tier2"
+   ],
+   "exclude": [
+    "/obj/item/organ/liver/cybernetic/tier3",
+    "/obj/item/organ/lungs/cybernetic/tier3",
+    "/obj/item/organ/eyes/robotic/toggled/xray",
+    "/obj/item/organ/eyes/robotic/toggled/thermals",
+    "/obj/item/organ/stomach/cybernetic/tier3",
+    "/obj/item/organ/heart/cybernetic/tier3"
+   ],
+   "subtypes": true,
+   "unit": "cybernetic organ",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/upgraded",
+   "cost": 275.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/liver/cybernetic/tier3",
+    "/obj/item/organ/lungs/cybernetic/tier3",
+    "/obj/item/organ/eyes/robotic/toggled/xray",
+    "/obj/item/organ/eyes/robotic/toggled/thermals",
+    "/obj/item/organ/stomach/cybernetic/tier3",
+    "/obj/item/organ/heart/cybernetic/tier3"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "upgraded cybernetic organ",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/organs/vocal_cords",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/organ/vocal_cords"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "vocal cords",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/limbs",
+   "cost": 60.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/bodypart/l_arm/robot",
+    "/obj/item/bodypart/r_arm/robot",
+    "/obj/item/bodypart/l_leg/robot",
+    "/obj/item/bodypart/r_leg/robot",
+    "/obj/item/bodypart/chest/robot",
+    "/obj/item/bodypart/head/robot"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "robotic limb replacement",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/surpluse",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/bodypart/l_arm/robot/surplus",
+    "/obj/item/bodypart/r_arm/robot/surplus",
+    "/obj/item/bodypart/l_leg/robot/surplus",
+    "/obj/item/bodypart/r_leg/robot/surplus"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "robotic limb replacement",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/surplus_upgraded",
+   "cost": 80.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/bodypart/l_arm/robot/surplus_upgraded",
+    "/obj/item/bodypart/r_arm/robot/surplus_upgraded",
+    "/obj/item/bodypart/l_leg/robot/surplus_upgraded",
+    "/obj/item/bodypart/r_leg/robot/surplus_upgraded"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "upgraded robotic limb replacement",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/surgery_gear_basic",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/retractor",
+    "/obj/item/hemostat",
+    "/obj/item/cautery",
+    "/obj/item/surgicaldrill",
+    "/obj/item/scalpel",
+    "/obj/item/circular_saw",
+    "/obj/item/bonesetter",
+    "/obj/item/blood_filter",
+    "/obj/item/surgical_drapes"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "surgery tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_weapon_laser",
+   "cost": 300.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/medical/mechmedbeam",
+    "/obj/item/mecha_parts/mecha_equipment/weapon/energy"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "mech laser based weapon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_weapon_bullet",
+   "cost": 250.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/medical/syringe_gun",
+    "/obj/item/mecha_parts/mecha_equipment/weapon/honker",
+    "/obj/item/mecha_parts/mecha_equipment/weapon/ballistic"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "mech bullet based weapon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_tools",
+   "cost": 150.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/hydraulic_clamp",
+    "/obj/item/mecha_parts/mecha_equipment/extinguisher",
+    "/obj/item/mecha_parts/mecha_equipment/rcd",
+    "/obj/item/mecha_parts/mecha_equipment/drill",
+    "/obj/item/mecha_parts/mecha_equipment/mining_scanner",
+    "/obj/item/mecha_parts/mecha_equipment/medical/sleeper"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "mech based tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_blue_space",
+   "cost": 750.0,
+   "k": 0.1,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/teleporter",
+    "/obj/item/mecha_parts/mecha_equipment/wormhole_generator",
+    "/obj/item/mecha_parts/mecha_equipment/gravcatapult"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mech bluespace tech",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_reactors",
+   "cost": 350.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/tesla_energy_relay",
+    "/obj/item/mecha_parts/mecha_equipment/generator",
+    "/obj/item/mecha_parts/mecha_equipment/generator/nuclear"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mech based reactor",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/robotics/mech_armor",
+   "cost": 350.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/mecha_parts/mecha_equipment/anticcw_armor_booster",
+    "/obj/item/mecha_parts/mecha_equipment/antiproj_armor_booster",
+    "/obj/item/mecha_parts/mecha_equipment/repair_droid"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mech armor tech",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/solar/assembly",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/solar_assembly"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "solar panel assembly",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/solar/tracker_board",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/electronics/tracker"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "solar tracker board",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/solar/control_board",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/circuitboard/computer/solar_control"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "solar panel control board",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/swarmer",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/deactivated_swarmer"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "deactivated alien deconstruction drone",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/board",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/circuitboard"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "circuit board",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/board/SMES",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/circuitboard/machine/smes"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "smes board",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/subspace",
+   "cost": 3.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/subspace"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "subspace part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/t1",
+   "cost": 1.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/capacitor",
+    "/obj/item/stock_parts/scanning_module",
+    "/obj/item/stock_parts/manipulator",
+    "/obj/item/stock_parts/micro_laser",
+    "/obj/item/stock_parts/matter_bin"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "basic stock part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/t2",
+   "cost": 2.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/capacitor/adv",
+    "/obj/item/stock_parts/scanning_module/adv",
+    "/obj/item/stock_parts/manipulator/nano",
+    "/obj/item/stock_parts/micro_laser/high",
+    "/obj/item/stock_parts/matter_bin/adv"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "upgraded stock part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/t3",
+   "cost": 3.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/capacitor/super",
+    "/obj/item/stock_parts/scanning_module/phasic",
+    "/obj/item/stock_parts/manipulator/pico",
+    "/obj/item/stock_parts/micro_laser/ultra",
+    "/obj/item/stock_parts/matter_bin/super"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "advanced stock part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/t4",
+   "cost": 4.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/capacitor/quadratic",
+    "/obj/item/stock_parts/scanning_module/triphasic",
+    "/obj/item/stock_parts/manipulator/femto",
+    "/obj/item/stock_parts/micro_laser/quadultra",
+    "/obj/item/stock_parts/matter_bin/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "blue space stock part",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cell",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellupgraded",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/upgraded",
+    "/obj/item/stock_parts/cell/upgraded/plus"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "upgraded power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellhigh",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/high",
+    "/obj/item/stock_parts/cell/high/plus"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "high power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellhyper",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/super",
+    "/obj/item/stock_parts/cell/hyper"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "super-capacity power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellbs",
+   "cost": 25.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "bluespace power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellyellow",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/high/slime"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "slime power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/cellyellowhyper",
+   "cost": 1200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/stock_parts/cell/high/slime/hypercharged"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "hyper slime power cell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_dish",
+   "cost": 300.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/reagent_containers/glass/beaker/glass_dish"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "small glass dish",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_lens",
+   "cost": 1600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/glasswork/glass_base/lens"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "small glass lens",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_spouty",
+   "cost": 1200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/reagent_containers/glass/beaker/flask/spouty"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flask with spout",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_smallflask",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/reagent_containers/glass/beaker/flask"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "small flask",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_largeflask",
+   "cost": 1000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/reagent_containers/glass/beaker/flask/large"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "large flask",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_teaplate",
+   "cost": 1000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/tea_plate"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "tea gear",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_teacup",
+   "cost": 1600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/tea_cup"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "tea gear",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_laserpointer",
+   "cost": 2600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/laser_pointer/blue/handmade"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hand made laserpointer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/glasswork_glasses",
+   "cost": 5000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/glasswork/glasses"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hand made glasses",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/seed",
+   "cost": 50.0,
+   "k": 1.0,
+   "types": [
+    "/obj/item/seeds"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "new plant species sample",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/seed/potency",
+   "cost": 2.5,
+   "k": 1.0,
+   "types": [
+    "/obj/item/seeds"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "improved plant sample",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/leather",
+   "cost": 30.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/leather"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "leather",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/skin/monkey",
+   "cost": 30.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/animalhide/monkey"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "monkey hide",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/skin/goliath_hide",
+   "cost": 160.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/animalhide/goliath_hide"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "goliath hide",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/skin/lizard",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/animalhide/lizard"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "lizard hide",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/skin/gondola",
+   "cost": 1000.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/animalhide/gondola"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "gondola hide",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/skin/xeno",
+   "cost": 300.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/animalhide/xeno"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "alien hide",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/licenseplate",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/license_plates/filled"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "license plate",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/plasteel",
+   "cost": 105.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/plasteel"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/rglass",
+   "cost": 6.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/rglass"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/plastitanium",
+   "cost": 165.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/plastitanium"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/wood",
+   "cost": 15.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/wood"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "wood plank",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/log",
+   "cost": 10.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/grown/log"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "raw wood",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/cardboard",
+   "cost": 2.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/cardboard"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/sandstone",
+   "cost": 1.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/sandstone"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "block",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/cable",
+   "cost": 0.2,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/cable_coil"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "cable piece",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/cloth",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/cloth"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheets",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/duracloth",
+   "cost": 40.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/durathread"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheets",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/abductor",
+   "cost": 400.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/abductor"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/bone",
+   "cost": 20.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/bone"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/sheet/bronze",
+   "cost": 5.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/bronze"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "tiles",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/brass",
+   "cost": 50.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/tile/brass"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "tiles",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/paper",
+   "cost": 30.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/paperframes"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "sheets",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/telecrystal",
+   "cost": 1000.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/telecrystal"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "raw",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/hot_ice",
+   "cost": 100.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/hot_ice"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "hot ice sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/metal_hydrogen",
+   "cost": 100.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/metal_hydrogen"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "metallic hydrogen sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/ammonia_crystals",
+   "cost": 100.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/ammonia_crystals"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "ammonia crystal",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/stack/zaukerite",
+   "cost": 100.0,
+   "k": 0.005,
+   "types": [
+    "/obj/item/stack/sheet/mineral/zaukerite"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "zaukerite sheet",
+   "stack": true,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/nitrium_crystal",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/nitrium_crystal"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "nitrium crystal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/hypernoblium_crystal",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/hypernoblium_crystal"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hypernoblium crystal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/fuel_pellet",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/fuel_pellet"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "fuel pellet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/fuel_pellet/advanced",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/fuel_pellet/advanced"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced fuel pellet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/fuel_pellet/exotic",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/fuel_pellet/exotic"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "exotic fuel pellet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/gas_crystal_healium",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/gas_crystal/healium_crystal"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "healium crystal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/gas_crystal_proto_nitrate",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/gas_crystal/proto_nitrate_crystal"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "proto nitrate crystal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/gas_crystal_n2o",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/gas_crystal/nitrous_oxide_crystal"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "N2O crystal",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/crystallizer_item/gas_crystal_foam",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/gas_crystal/crystal_foam"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "crystal foam",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/toolbox",
+   "cost": 6.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/storage/toolbox"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "toolbox",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/powerdrill",
+   "cost": 25.0,
+   "k": 0.0125,
+   "types": [
+    "/obj/item/crowbar/power",
+    "/obj/item/screwdriver/power",
+    "/obj/item/weldingtool/experimental",
+    "/obj/item/wirecutters/power",
+    "/obj/item/wrench/power"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "power tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/gear/advtool",
+   "cost": 175.0,
+   "k": 0.0,
+   "types": [
+    "/obj/item/crowbar/advanced",
+    "/obj/item/crowbar/abductor",
+    "/obj/item/screwdriver/abductor",
+    "/obj/item/screwdriver/advanced",
+    "/obj/item/weldingtool/abductor",
+    "/obj/item/weldingtool/advanced",
+    "/obj/item/wirecutters/abductor",
+    "/obj/item/wirecutters/advanced",
+    "/obj/item/wrench/abductor",
+    "/obj/item/wrench/advanced"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "adv tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/lights",
+   "cost": 10.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/wallframe/light_fixture"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "light fixer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/apc_board",
+   "cost": 5.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/electronics/apc"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "apc electronics",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/apc_frame",
+   "cost": 3.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/wallframe/apc"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "apc frame",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/floodlights",
+   "cost": 15.0,
+   "k": 0.002,
+   "types": [
+    "/obj/structure/floodlight_frame"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "floodlight fixer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/bolbstubes",
+   "cost": 1.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/light/tube",
+    "/obj/item/light/bulb"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "light replacement",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/lightreplacer",
+   "cost": 20.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/lightreplacer"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "lightreplacer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/basicmining",
+   "cost": 30.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/pickaxe",
+    "/obj/item/pickaxe/mini",
+    "/obj/item/shovel",
+    "/obj/item/resonator"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "basic mining tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/upgradedmining",
+   "cost": 80.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/pickaxe/silver",
+    "/obj/item/pickaxe/drill",
+    "/obj/item/gun/energy/plasmacutter",
+    "/obj/item/resonator/upgraded"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mining tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/advdmining",
+   "cost": 150.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/pickaxe/diamond",
+    "/obj/item/pickaxe/drill/diamonddrill",
+    "/obj/item/pickaxe/drill/jackhammer",
+    "/obj/item/gun/energy/plasmacutter/adv"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced mining tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/screwdriver",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/screwdriver"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "screwdriver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/wrench",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/wrench"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "wrench",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/crowbar",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/crowbar"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "crowbar",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/wirecutters",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/wirecutters"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "pair",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/weldingtool",
+   "cost": 5.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/weldingtool"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "welding tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/weldingtool/emergency",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/weldingtool/mini"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "emergency welding tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/weldingtool/industrial",
+   "cost": 10.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/weldingtool/largetank",
+    "/obj/item/weldingtool/hugetank"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "industrial welding tool",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/extinguisher",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/extinguisher"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "fire extinguisher",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/extinguisher/mini",
+   "cost": 2.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/extinguisher/mini"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "pocket fire extinguisher",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/flashlight",
+   "cost": 3.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/flashlight"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flashlight",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/flashlight/flare",
+   "cost": 2.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/flashlight/flare"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flare",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/flashlight/seclite",
+   "cost": 5.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/flashlight/seclite"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "seclite",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/analyzer",
+   "cost": 5.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/analyzer"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "analyzer",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/analyzer/t_scanner",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/t_scanner"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "t-ray scanner",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/radio",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/radio"
+   ],
+   "exclude": [
+    "/obj/item/radio/mech"
+   ],
+   "subtypes": true,
+   "unit": "radio",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/rcd",
+   "cost": 100.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/construction/rcd"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "rapid construction device",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/rcd_ammo",
+   "cost": 60.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/rcd_ammo"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "compressed matter cardridge",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/rpd",
+   "cost": 100.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/pipe_dispenser"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "rapid piping device",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/rld",
+   "cost": 150.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/construction/rld"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "rapid light device",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/rped",
+   "cost": 100.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/storage/part_replacer"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "rapid part exchange device",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/tool/bsrped",
+   "cost": 200.0,
+   "k": 0.002,
+   "types": [
+    "/obj/item/storage/part_replacer/bluespace"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "blue space part exchange device",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/makeshift_shield",
+   "cost": 30.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/shield/riot",
+    "/obj/item/shield/riot/roman",
+    "/obj/item/shield/riot/buckler",
+    "/obj/item/shield/makeshift"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "nonstandard shield",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/riot_shield",
+   "cost": 70.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/shield/riot/flash"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flash shield",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/tele_shield",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/shield/riot/tele",
+    "/obj/item/shield/energy"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "tele shield",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/baton",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/melee/baton"
+   ],
+   "exclude": [
+    "/obj/item/melee/baton/cattleprod"
+   ],
+   "subtypes": true,
+   "unit": "stun baton",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/knife",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/kitchen/knife/combat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "combat knife",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/taser",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/e_gun/advtaser"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "hybrid taser",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/laser",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/laser"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "laser gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/disabler",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/disabler"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "disabler",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/energy_gun",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/e_gun"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "energy gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/wt550",
+   "cost": 130.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/wt550"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "WT-550 automatic rifle",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/shotgun",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/shotgun/automatic/combat"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "combat shotgun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/flashbang",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/flashbang"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flashbang grenade",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/teargas",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/chem_grenade/teargas"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "tear gas grenade",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/flash",
+   "cost": 5.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/assembly/flash"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "handheld flash",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/handcuffs",
+   "cost": 3.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/restraints/handcuffs"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "pair",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/lasercarbine",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/laser/carbine"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "laser carbine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/teslagun",
+   "cost": 130.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/tesla_revolver"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "tesla revolver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/aeg",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/e_gun/nuclear"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced energy gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/deconer",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/decloner"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "decloner",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/ntsniper",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/beam_rifle"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "beam rifle",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/needle_gun",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/syringe/rapidsyringe"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "syringe revolver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/temp_gun",
+   "cost": 175.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/temperature"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "small temperature gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/flowergun",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/floragun"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "floral somatoray",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/xraygun",
+   "cost": 300.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/xray"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "x ray gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/ioncarbine",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/ionrifle/carbine"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "ion carbine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/largeebow",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/kinetic_accelerator/crossbow/large"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "crossbow",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/largebomb",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/chem_grenade/large"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "large grenade",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/gravworm",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/wormhole_projector",
+    "/obj/item/gun/energy/gravity_gun"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "bluespace weapon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/cryopryo",
+   "cost": 70.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/chem_grenade/pyro",
+    "/obj/item/grenade/chem_grenade/cryo"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "heat based grenade",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/advgrenade",
+   "cost": 80.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/grenade/chem_grenade/adv_release"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced grenade",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/wtammo",
+   "cost": 15.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/wt550m9",
+    "/obj/item/ammo_box/magazine/wt550m9/wtrubber"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "WT-550 automatic rifle ammo",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/wtammo/advanced",
+   "cost": 45.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/wt550m9/wtap",
+    "/obj/item/ammo_box/magazine/wt550m9/wttx",
+    "/obj/item/ammo_box/magazine/wt550m9/wtic"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced WT-550 automatic rifle ammo",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/mindshield",
+   "cost": 80.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/firing_pin/implant/mindshield"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "mindshield locked pin",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/testrange",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/firing_pin/test_range"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "test range pin",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/techslug",
+   "cost": 30.0,
+   "k": 0.0,
+   "types": [
+    "/obj/item/ammo_casing/shotgun/dragonsbreath",
+    "/obj/item/ammo_casing/shotgun/meteorslug",
+    "/obj/item/ammo_casing/shotgun/pulseslug",
+    "/obj/item/ammo_casing/shotgun/frag12",
+    "/obj/item/ammo_casing/shotgun/ion",
+    "/obj/item/ammo_casing/shotgun/laserslug"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "advanced shotgun shell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/bows",
+   "cost": 450.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/bow"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "bow",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/arrows",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_casing/caseless/arrow",
+    "/obj/item/ammo_casing/caseless/arrow/bone",
+    "/obj/item/ammo_casing/caseless/arrow/ash"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "arrow",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/quiver",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/storage/belt/quiver"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "quiver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/pistol",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/pistol"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "nonstandard sidearm",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/revolver",
+   "cost": 200.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/revolver"
+   ],
+   "exclude": [
+    "/obj/item/gun/ballistic/revolver/russian",
+    "/obj/item/gun/ballistic/revolver/doublebarrel"
+   ],
+   "subtypes": false,
+   "unit": "large-caliber revolver",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/rocketlauncher",
+   "cost": 1000.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/rocketlauncher"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "PML-9 rocket-propelled grenade launcher",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/antitank",
+   "cost": 300.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/pistol/antitank/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "anti-tank pistol",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/clownstuff",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/pneumatic_cannon/pie/selfcharge",
+    "/obj/item/shield/energy/bananium",
+    "/obj/item/melee/transforming/energy/sword/bananium"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "clown combat equipment",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/bulldog",
+   "cost": 400.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/shotgun/bulldog"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "drum-fed compact combat shotgun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/smg",
+   "cost": 350.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/c20r"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "C-20r sub-machine gun",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/duelsaber",
+   "cost": 360.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/dualsaber"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "double-bladed energy saber",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/esword",
+   "cost": 130.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/melee/transforming/energy/sword/cx/traitor",
+    "/obj/item/melee/transforming/energy/sword/saber"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "energy saber",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/rapier",
+   "cost": 150.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/storage/belt/sabre/rapier"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "rapier",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/flamer",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/flamethrower"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "flamethrower",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/gloves",
+   "cost": 90.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/clothing/gloves/fingerless/pugilist/rapid"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "anomalous armwraps",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/l6",
+   "cost": 500.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/l6_saw"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "Aussec Armory L6 SAW",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/m90",
+   "cost": 400.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/m90"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "M90-gl carbine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/powerglove",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/melee/powerfist"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "pneumatic gauntlet",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/sniper",
+   "cost": 750.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/ballistic/automatic/sniper_rifle/syndicate"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "anti-materiel rifle",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/ebow",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun/energy/kinetic_accelerator/crossbow"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "compact energy crossbow",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/m10mm",
+   "cost": 10.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/m10mm"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "10mm magazine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/dj_a_bomb",
+   "cost": 100.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_casing/a40mm"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "40mm shell",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/point50mags",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/sniper_rounds"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": ".50 magazine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/smg_mag",
+   "cost": 45.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/smgm45",
+    "/obj/item/ammo_box/magazine/m556"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "SMG/carbine magazine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/l6sawammo",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/mm712x82"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "L6 SAW ammo box",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/rocket",
+   "cost": 120.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_casing/caseless/rocket"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "rocket",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/ninemmammo",
+   "cost": 20.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/pistolm9mm"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "9mm ammo magazine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/fletcher_ammo",
+   "cost": 60.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/ammo_box/magazine/flechette"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "flechette launcher magazine",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/real_toolbox",
+   "cost": 600.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/storage/toolbox/plastitanium/gold_real"
+   ],
+   "exclude": [],
+   "subtypes": false,
+   "unit": "golden toolbox",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/melee",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/melee"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "any other melee weapon",
+   "stack": false,
+   "material": ""
+  },
+  {
+   "type": "/datum/export/weapon/gun",
+   "cost": 50.0,
+   "k": 0.01,
+   "types": [
+    "/obj/item/gun"
+   ],
+   "exclude": [],
+   "subtypes": true,
+   "unit": "any other weapon",
+   "stack": false,
+   "material": ""
+  }
+ ]
+}

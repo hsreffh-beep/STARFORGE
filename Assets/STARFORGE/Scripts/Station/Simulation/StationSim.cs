@@ -301,6 +301,7 @@ namespace Starforge
             CheckHusks(dt);
             TickEarsAppendix(dt);
             TickDiseases(dt);
+            TickExports(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

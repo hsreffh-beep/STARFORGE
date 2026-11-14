@@ -778,13 +778,13 @@ namespace Starforge
             if (cargoDocked < 90f || Passengers(s).Count > 0) return;
             cargoDocked = 0f;
             ShuttleDepart(s, false);
-            int n = s.stowed.Count;
-            if (n == 0) return;
-            foreach (ItemEntity e in s.stowed) if (e.Contents != null) n += e.Contents.Count;
+            if (s.stowed.Count == 0) return;
+            int sold;
+            int credits = SellExports(s.stowed, out sold);   // BM exports: each thing at its own elastic price (StationSim.Exports)
             s.stowed.Clear();
-            CargoBudget += n * 10;
-            CargoExported += n;
-            Announce("Карго: шаттл снабжения ушёл на ЦентКом, продано вещей: " + n + " (+" + (n * 10) + " кр.).");
+            CargoBudget += credits;
+            CargoExported += sold;
+            Announce("Карго: шаттл снабжения ушёл на ЦентКом, продано: " + sold + " (+" + credits + " кр.)" + (LastExportReport.Length > 0 ? " — " + LastExportReport : "") + ".");
         }
 
         /// <summary>BM: the emergency shuttle leaves, the escape pods launch with it, the shift ends.</summary>

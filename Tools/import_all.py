@@ -65,7 +65,8 @@ STEPS = [
     ("projectiles", "import_projectiles.py", []),   # BM bullet / laser / kinetic sprites, muzzle flashes, impacts
     ("ssu", "import_ssu.py", ["content"]),
     ("arcade", "import_arcade.py", ["content"]),
-    ("diseases", "import_diseases.py", []),   # BM diseases: stages, cures, spread, the stage_act symptoms   # BM battle arcade: worlds, gear, enemy names, prize pool
+    ("diseases", "import_diseases.py", []),
+    ("exports", "import_exports.py", []),   # BM cargo exports: prices and elasticity of everything CentCom buys   # BM diseases: stages, cures, spread, the stage_act symptoms   # BM battle arcade: worlds, gear, enemy names, prize pool
     ("vehicles", "import_vehicles.py", ["content"]),
     ("fx", "import_fx.py", []),
     ("sounds", "import_sounds.py", []),
