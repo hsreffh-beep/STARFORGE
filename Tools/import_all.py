@@ -2,7 +2,7 @@
 
 Usage:
   python -E Tools/import_all.py <BlueMoon root> [--only a,b] [--skip a,b] [--no-station] [--hud <BlueMoon_HUD_PNG dir>]
-                                [--library <dir>] [--library-only]
+                                [--library <dir>] [--library-only] [--map <map.dmm | map.sfmap>]
 
 1. Runs every converter in dependency order (content first: items.json and the item atlas; then what builds on it:
    stacks, crafting, xenoarch, robotics composites...; the station last: the map, its atlas, the HD remap of hd.json,
@@ -13,6 +13,9 @@ Usage:
 3. --library <dir>: the whole of BlueMoon's art and sound, outside the Unity project (gigabytes: every .dmi state as a
    PNG strip, every sound, and an index of which BM types use which icon state), to pick from when porting the next
    thing. It is kept out of Resources on purpose: Unity puts everything under Resources into the build.
+
+--map: the station is built from this map instead of BoxStation.dmm (a .dmm, or a .sfmap made in the map editor,
+MapEditor/index.html); Tools/build_map.py runs just the station steps with it.
 
 The art and sound are BlueMoon's (CC BY-SA 3.0), converted from the user's own checkout; nothing is downloaded.
 """
@@ -81,11 +84,18 @@ def run(args, log):
     return p.returncode == 0, time.time() - t, tail if p.returncode == 0 else (p.stderr.strip().splitlines() or ["?"])[-1]
 
 
-def station(bm, log):
+def station(bm, log, map_path=None):
     """The map: import into a scratch folder, keep hd.json's frame ids by sprite pixels (remap_hd), install it."""
     out = os.path.join(PROJECT, "..", "_station_import")
     os.makedirs(out, exist_ok=True)
-    ok, dt, tail = run([os.path.join(HERE, "import_station.py"), bm, os.path.join(bm, STATION_MAP), out, STATION_NAME], log)
+    dmm = map_path or os.path.join(bm, STATION_MAP)
+    if dmm.lower().endswith(".sfmap"):                     # a map from the editor: to .dmm, object for object
+        sys.path.insert(0, HERE)
+        import sfmap
+        dmm = os.path.join(PROJECT, "..", "_station_map.dmm")
+        with open(dmm, "w", encoding="utf-8", newline="\n") as f:
+            f.write(sfmap.sfmap_to_dmm_text(sfmap.load_sfmap(map_path)))
+    ok, dt, tail = run([os.path.join(HERE, "import_station.py"), bm, os.path.abspath(dmm), out, STATION_NAME], log)
     if not ok:
         return ok, dt, tail
     hd = os.path.join(STATION_DIR, "hd.json")
@@ -200,7 +210,7 @@ def main():
                     failed.append(name)
                     continue
                 if name == "station":
-                    ok, dt, tail = station(bm, log)
+                    ok, dt, tail = station(bm, log, opt("--map"))
                 elif name == "hud":
                     ok, dt, tail = run([os.path.join(HERE, script), bm, hud, RES], log)
                 else:

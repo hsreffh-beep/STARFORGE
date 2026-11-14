@@ -14313,6 +14313,2222 @@
    "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
   },
   {
+   "name": "pipe_simple_pipe11-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe11-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe10-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe01-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_simple_pipe00-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe11-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe10-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe01-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-1_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-2_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_he_pipe00-3_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold4w-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold4w-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold4w-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold_center_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold_center_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold_center_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold_center_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifold4w_center_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_center_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_center_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_center_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_manifoldlayer_center_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_manifold_pipe-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold4w-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold4w-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold4w-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold_center_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold_center_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold_center_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold_center_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_manifold4w_center_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-2_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-2_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-2_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-2_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-3_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-3_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_hemanifold_pipe-3_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_intact_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_intact_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_intact_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_intact_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_exposed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_exposed_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_exposed_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "pipe_dev_pipe_exposed_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_bm_ash",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/objects.dmi ash"
+  },
+  {
    "name": "anim_closet_closet_generic",
    "frameWidth": 64,
    "frameHeight": 80,
@@ -17727,2222 +19943,6 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe11-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe10-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe01-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_simple_pipe00-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe11-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe10-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe01-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-1_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-2_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_he_pipe00-3_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-simple.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold4w-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold4w-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold4w-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold_center_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold_center_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold_center_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold_center_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifold4w_center_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_center_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_center_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_center_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_manifoldlayer_center_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_manifold_pipe-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold4w-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold4w-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold4w-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold_center_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold_center_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold_center_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold_center_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_manifold4w_center_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-2_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-2_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-2_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-2_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-3_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-3_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_hemanifold_pipe-3_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/he-manifold.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_intact_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_intact_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_intact_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_intact_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_exposed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_exposed_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_exposed_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "pipe_dev_pipe_exposed_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/../components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_bm_ash",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/objects.dmi ash"
   }
  ]
 }

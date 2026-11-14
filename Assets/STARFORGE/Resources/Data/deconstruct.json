@@ -1978,13 +1978,6 @@
 "unanchor": true
 },
 {
-"type": "/obj/structure/reagent_dispensers/keg/semen",
-"tool": "",
-"seconds": 2.0,
-"drops": [],
-"unanchor": true
-},
-{
 "type": "/obj/structure/reagent_dispensers/peppertank",
 "tool": "",
 "seconds": 2.0,

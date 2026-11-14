@@ -39,3 +39,7 @@ preview*.png
 # the whole of BlueMoon, made by Tools/bm_import.ps1 (LIBRARY step); too big for git, regenerated from the BM checkout
 /Assets/BM/
 /Assets/BM.meta
+
+# map editor: catalog and bundled maps are generated from the BM checkout (Tools/mapeditor_setup.py)
+/MapEditor/catalog/
+/MapEditor/maps/maps.js
