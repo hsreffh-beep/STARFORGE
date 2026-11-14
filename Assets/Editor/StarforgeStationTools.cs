@@ -1071,6 +1071,35 @@ public static class StarforgeStationTools
                   && satRock != null && satRock.Gone && sg.SatelliteKills(satList[0]) >= 1 && sg.ShieldCoverage >= StationSim.ShieldCoverageGoal && sg.StationGoalDone,
                   "station goal: '" + sg.StationGoal + "', " + (satList.Count - satsBefore) + " satellites from cargo, satIndoors: " + satIndoors + " " + satsOn + " satsOn in space, coverage " + sg.ShieldCoverage + ", meteor shot " + (satRock != null && satRock.Gone));
         }
+        // biogenerator (biogenerator.dm): produce to biomass by its nutriment, milk into a beaker, cloth at the machine
+        {
+            StationSim bg = new StationSim(file, cat, 1919);
+            bg.AddMember(new CharacterProfile { name = "Ботаник" }, engineer, true);
+            bg.Threats = false;
+            Machine gen = bg.MachinesOf("biogen").Count > 0 ? bg.MachinesOf("biogen")[0] : null;
+            ItemEntity melon = bg.SpawnItem("/obj/item/reagent_containers/food/snacks/grown/watermelon", bg.Player.Position);
+            ItemEntity jug = bg.SpawnItem("/obj/item/reagent_containers/glass/beaker/large", bg.Player.Position);
+            string act = "", milkR = "", clothR = "";
+            float pts = 0f, nut = 0f, milkU = 0f;
+            if (gen != null && melon != null && jug != null)
+            {
+                nut = melon.Chem != null ? melon.Chem.Amount(StationSim.Nutriment) : 0f;
+                bg.Player.Hands[0] = null; bg.Player.Hands[1] = null;
+                bg.Give(bg.Player, melon); bg.BiogenInsert(bg.Player, gen, melon);
+                bg.Give(bg.Player, jug); bg.BiogenInsert(bg.Player, gen, jug);
+                act = bg.BiogenActivate(bg.Player, gen);
+                pts = bg.Biomass(gen);
+                for (int k = 0; k < 10; k++) bg.Tick(0.5f);
+                BiogenDesign milk = System.Array.Find(StationSim.BiogenData.designs, d => d.id == "milk");
+                BiogenDesign cloth = System.Array.Find(StationSim.BiogenData.designs, d => d.id == "cloth");
+                bg.AddBiomass(gen, 200f);
+                if (milk != null) milkR = bg.BiogenCreate(bg.Player, gen, milk, 1);
+                milkU = jug.Chem != null ? jug.Chem.Amount("/datum/reagent/consumable/milk") : 0f;
+                if (cloth != null) clothR = bg.BiogenCreate(bg.Player, gen, cloth, 2);
+            }
+            Check(StationSim.BiogenData.designs.Length >= 30 && gen != null && Mathf.Abs(pts - (nut < 0.1f ? 1f : nut * 10f)) < 0.01f && Mathf.Abs(milkU - 10f) < 0.01f && clothR.Contains("×2"),
+                  "biogenerator: " + StationSim.BiogenData.designs.Length + " BM designs; a watermelon with " + nut + "u nutriment gives " + pts + " biomass (" + act + "); " + milkR + " / " + clothR);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

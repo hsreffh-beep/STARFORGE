@@ -37,8 +37,13 @@ def put(name, path, state, d=0):
     s = st[state]
     img = dmi_reader.frame(im, w, h, s["index"] + min(d, s["dirs"] - 1))
     img.save(os.path.join(RES, "Sprites", name + ".png"))
-    sp[:] = [e for e in sp if e["name"] != name]
-    sp.append({"name": name, "frameWidth": w, "frameHeight": h, "frames": 1, "fps": 0, "source": "bluemoon"})
+    entry = {"name": name, "frameWidth": w, "frameHeight": h, "frames": 1, "fps": 0, "source": "bluemoon"}
+    at = [i for i, e in enumerate(sp) if e["name"] == name]   # updated where it stands, so the manifest keeps its order
+    if at:
+        sp[at[0]] = entry
+        sp[:] = [e for i, e in enumerate(sp) if e["name"] != name or i == at[0]]
+    else:
+        sp.append(entry)
     return name
 
 

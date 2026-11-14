@@ -118,6 +118,37 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        string biogenCat = "Food";
+
+        /// <summary>BM Biogenerator: biomass, the container, Activate, the designs by category (×1 / ×5).</summary>
+        void DrawBiogen(Machine m, Rect b)
+        {
+            bool busy = Sim.BiogenProcessing(m);
+            string beaker = m.Beaker != null ? m.Beaker.Def.name + " (" + Mathf.RoundToInt(m.Beaker.Units) + "/" + Mathf.RoundToInt(m.Beaker.Def.volume) + ")" : UITheme.Colored("нет ёмкости", UITheme.Amber);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Биомасса: <b>" + Mathf.FloorToInt(Sim.Biomass(m)) + "</b>   Урожая внутри: " + m.Contents.Count + "   Ёмкость: " + beaker + (busy ? UITheme.Colored("   перерабатывает…", UITheme.Teal) : ""), theme.Label);
+            GUI.enabled = !busy;
+            if (GUI.Button(new Rect(b.x, b.y + 26, 160, 26), "Переработать", theme.Button)) Toast(Sim.BiogenActivate(Sim.Player, m));
+            if (m.Beaker != null && GUI.Button(new Rect(b.x + 168, b.y + 26, 160, 26), "Достать ёмкость", theme.Button)) Toast(Sim.EjectBeaker(Sim.Player, m));
+            string[] cats = { "Food", "Botany Chemicals", "Organic Materials" };
+            string[] names = { "Еда", "Химия для ботаники", "Органика" };
+            for (int i = 0; i < cats.Length; i++)
+                if (GUI.Toggle(new Rect(b.x + i * 170, b.y + 58, 164, 24), biogenCat == cats[i], names[i], theme.Button)) biogenCat = cats[i];
+            List<BiogenDesign> list = new List<BiogenDesign>();
+            foreach (BiogenDesign d in StationSim.BiogenData.designs) if (d.category == biogenCat) list.Add(d);
+            Rect view = new Rect(b.x, b.y + 88, b.width, b.height - 88);
+            machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, list.Count * 30));
+            float y = 0;
+            foreach (BiogenDesign d in list)
+            {
+                GUI.Label(new Rect(4, y + 4, view.width - 200, 22), d.name + UITheme.Colored("   " + Sim.BiogenCost(m, d) + " биомассы", UITheme.Dim), theme.Small);
+                if (GUI.Button(new Rect(view.width - 190, y + 2, 76, 24), "×1", theme.Button)) Toast(Sim.BiogenCreate(Sim.Player, m, d, 1));
+                if (GUI.Button(new Rect(view.width - 108, y + 2, 76, 24), "×5", theme.Button)) Toast(Sim.BiogenCreate(Sim.Player, m, d, 5));
+                y += 30;
+            }
+            GUI.EndScrollView();
+            GUI.enabled = true;
+        }
+
         /// <summary>BM SatelliteControl: every satellite with its mode and switch, and the shield coverage.</summary>
         void DrawSatControl(Machine m, Rect b)
         {

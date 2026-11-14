@@ -1,0 +1,427 @@
+{
+ "designs": [
+  {
+   "id": "ammonia_biogen",
+   "name": "10u Ammonia",
+   "cost": 25.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/ammonia",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "ash",
+   "name": "10u Ash",
+   "cost": 15.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/ash",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "bbq_sauce",
+   "name": "5u Barbecue sauce",
+   "cost": 100.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/bbqsauce",
+     "amount": 5.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "black_pepper",
+   "name": "10u Black Pepper",
+   "cost": 25.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/blackpepper",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "cardboard",
+   "name": "Sheet of Cardboard",
+   "cost": 25.0,
+   "reagents": [],
+   "path": "/obj/item/stack/sheet/cardboard",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "cloth",
+   "name": "Roll of Cloth",
+   "cost": 50.0,
+   "reagents": [],
+   "path": "/obj/item/stack/sheet/cloth",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "cream",
+   "name": "10u Cream",
+   "cost": 30.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/cream",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "diethylamine",
+   "name": "10u Diethylamine",
+   "cost": 100.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/diethylamine",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "egg_snack",
+   "name": "Synthesized Egg",
+   "cost": 250.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/snacks/egg",
+   "category": "Food"
+  },
+  {
+   "id": "empty_carton",
+   "name": "Small Empty Carton Box",
+   "cost": 15.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/drinks/bottle/bio_carton",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "end_gro",
+   "name": "10u Enduro Grow",
+   "cost": 10.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plantnutriment/endurogrow",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "enzyme",
+   "name": "10u Universal Enzyme",
+   "cost": 30.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/enzyme",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "ez_nut",
+   "name": "10u E-Z Nutrient",
+   "cost": 2.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plantnutriment/eznutriment",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "soy_sauce",
+   "name": "5u Soy Sauce",
+   "cost": 100.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/soysauce",
+     "amount": 5.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "flour_sack",
+   "name": "Flour Sack",
+   "cost": 1000.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/condiment/flour",
+   "category": "Food"
+  },
+  {
+   "id": "janibelt",
+   "name": "Janitorial Belt",
+   "cost": 300.0,
+   "reagents": [],
+   "path": "/obj/item/storage/belt/janitor",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "l4z_nut",
+   "name": "10u Left 4 Zed",
+   "cost": 4.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plantnutriment/left4zednutriment",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "leather",
+   "name": "Sheet of Leather",
+   "cost": 150.0,
+   "reagents": [],
+   "path": "/obj/item/stack/sheet/leather",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "liq_earth",
+   "name": "10u Liquid Earthquake",
+   "cost": 10.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plantnutriment/liquidearthquake",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "medbel",
+   "name": "Medical Belt",
+   "cost": 300.0,
+   "reagents": [],
+   "path": "/obj/item/storage/belt/medical",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "milk",
+   "name": "10u Milk",
+   "cost": 20.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/milk",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "mcube",
+   "name": "Monkey Cube",
+   "cost": 250.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/snacks/cube/monkey",
+   "category": "Food"
+  },
+  {
+   "id": "mutagen_bottle",
+   "name": "10u Unstable Mutagen",
+   "cost": 200.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/mutagen",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "pest_spray",
+   "name": "10u Pest Killer",
+   "cost": 10.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/pestkiller",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "plantbelt",
+   "name": "Botanical Belt",
+   "cost": 300.0,
+   "reagents": [],
+   "path": "/obj/item/storage/belt/plant",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "r_sling",
+   "name": "Rifle Sling",
+   "cost": 600.0,
+   "reagents": [],
+   "path": "/obj/item/clothing/suit/sling",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "rh_nut",
+   "name": "10u Robust Harvest",
+   "cost": 5.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/plantnutriment/robustharvestnutriment",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "rice_hat",
+   "name": "Rice Hat",
+   "cost": 300.0,
+   "reagents": [],
+   "path": "/obj/item/clothing/head/rice_hat",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "Ricebox",
+   "name": "Biomass Rice Box",
+   "cost": 1000.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/condiment/rice",
+   "category": "Food"
+  },
+  {
+   "id": "rolling_paper",
+   "name": "Rolling Paper",
+   "cost": 250.0,
+   "reagents": [],
+   "path": "/obj/item/rollingpaper",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "rubber_ducky",
+   "name": "Rubber Ducky",
+   "cost": 750.0,
+   "reagents": [],
+   "path": "/obj/item/bikehorn/rubberducky",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "s_holster",
+   "name": "Shoulder Holster",
+   "cost": 400.0,
+   "reagents": [],
+   "path": "/obj/item/storage/belt/holster",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "saltpetre_biogen",
+   "name": "10u Saltpetre",
+   "cost": 75.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/saltpetre",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  },
+  {
+   "id": "sea_weed",
+   "name": "Biomass Sea Weed",
+   "cost": 1000.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/snacks/sea_weed",
+   "category": "Food"
+  },
+  {
+   "id": "secbelt",
+   "name": "Security Belt",
+   "cost": 300.0,
+   "reagents": [],
+   "path": "/obj/item/storage/belt/security",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "sfish",
+   "name": "Biomass Fish Slab",
+   "cost": 1000.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/snacks/carpmeat/imitation",
+   "category": "Food"
+  },
+  {
+   "id": "smeat",
+   "name": "Biomass Meat Slab",
+   "cost": 175.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/snacks/meat/slab/synthmeat",
+   "category": "Food"
+  },
+  {
+   "id": "soy_milk",
+   "name": "10u Soy Milk",
+   "cost": 40.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/soymilk",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Food"
+  },
+  {
+   "id": "strange_seed",
+   "name": "Pack of strange seeds",
+   "cost": 800.0,
+   "reagents": [],
+   "path": "/obj/item/seeds/random",
+   "category": "Organic Materials"
+  },
+  {
+   "id": "Sugarbox",
+   "name": "Biomass Sugar Box",
+   "cost": 1000.0,
+   "reagents": [],
+   "path": "/obj/item/reagent_containers/food/condiment/sugar",
+   "category": "Food"
+  },
+  {
+   "id": "weed_killer",
+   "name": "10u Weed Killer",
+   "cost": 10.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/toxin/plantbgone/weedkiller",
+     "amount": 10.0
+    }
+   ],
+   "path": "",
+   "category": "Botany Chemicals"
+  }
+ ]
+}
