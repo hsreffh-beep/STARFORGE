@@ -95,6 +95,7 @@ namespace Starforge
                 case "operating": DrawOperatingComputer(m, b); break;
                 case "apc_control": DrawApcControl(m, b); break;
                 case "slot_machine": DrawSlotMachine(m, b); break;
+                case "arcade": DrawArcade(m, b); break;
                 default:
                     GUI.Label(new Rect(b.x, b.y, b.width, 44), MachineDescription(m), theme.Label);
                     string bm = Sim.TypeDesc(m.Info.type);

@@ -1004,7 +1004,7 @@ MACHINES = [
     ("keycard", "/obj/machinery/keycard_auth"),
     ("station_alert", "/obj/machinery/computer/station_alert"), ("atmos_alert", "/obj/machinery/computer/atmos_alert"),
     ("slot_machine", "/obj/machinery/computer/slot_machine"), ("operating", "/obj/machinery/computer/operating"),
-    ("apc_control", "/obj/machinery/computer/apc_control"),
+    ("apc_control", "/obj/machinery/computer/apc_control"), ("arcade", "/obj/machinery/computer/arcade/battle"),
 ]
 
 
@@ -1063,6 +1063,8 @@ def second_sprite(cls, p, ov, direction):
 
 
 def machine_class(p):
+    if p == "/obj/machinery/computer/arcade":     # BM random arcade cabinet: the battle arcade here
+        return "arcade"
     for cls, prefix in MACHINES:
         if p == prefix or p.startswith(prefix + "/"):
             return cls

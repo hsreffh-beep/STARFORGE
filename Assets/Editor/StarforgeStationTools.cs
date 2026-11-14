@@ -563,6 +563,27 @@ public static class StarforgeStationTools
         int back = sf.SlotCashOut(p, sm);
         Check(jackpot && four && free && ins == null && spin == null && s.SpinLeft <= 0f && p.Credits == 80 + back,
               "slot machine: jackpot " + jackpot + ", 4 in a row pays 100 " + four + ", 3 in a row gives free spins " + free + ", a real spin ends: " + s.ResultType + " '" + s.Result + "', " + plays + " plays");
+        // battle arcade (arcade/battle.dm): a fight, the enemy's move a second later, a win with gold and a prize
+        List<Machine> arcs = sf.MachinesOf("arcade");
+        Machine am = arcs.Count > 0 ? arcs[0] : null;
+        bool fought = false, enemyMoved = false, won = false, prized = false;
+        int itemsBefore = sf.Items.Count;
+        if (am != null)
+        {
+            ArcadeState g = sf.Arcade(am);
+            sf.ArcadeAct(p, am, "fight", "0");
+            fought = g.Panel == "battle" && g.EnemyHp >= 90 && g.EnemyHp <= 125 && g.Enemy.StartsWith("The ");
+            sf.ArcadeAct(p, am, "defend", null);
+            bool waiting = !g.PlayerTurn;
+            for (int t = 0; t < 15; t++) sf.Tick(0.1f);
+            enemyMoved = waiting && g.PlayerTurn && g.Feedback.Length > 0;
+            int gold = g.Gold;
+            g.EnemyHp = 1;
+            sf.ArcadeAct(p, am, "attack", null);
+            won = g.Panel == "between" && g.Gold > gold && g.Wins == 1;
+            prized = sf.Items.Count > itemsBefore;
+        }
+        Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)

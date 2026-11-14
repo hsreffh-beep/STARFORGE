@@ -17697,6 +17697,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_screen_computer_invaders_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_vending_sustenance_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -17985,6 +17993,14 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_screen_computer_invaders_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_vending_pwr_game_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18121,6 +18137,14 @@
    "source": "BlueMoon icons/obj/vending.dmi"
   },
   {
+   "name": "anim_screen_computer_invaders_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_vending_snack_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18143,6 +18167,14 @@
    "frames": 4,
    "fps": 0.7,
    "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_idle_telecomms_relay_2",
@@ -18289,14 +18321,6 @@
    "source": "BlueMoon icons/obj/library.dmi"
   },
   {
-   "name": "anim_screen_computer_invaders_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_idle_particle_accelerator_control_boxp1_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18425,14 +18449,6 @@
    "source": "BlueMoon icons/obj/stationobjs.dmi"
   },
   {
-   "name": "anim_screen_computer_invaders_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_idle_telecomms_processor_2",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18545,14 +18561,6 @@
    "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
   },
   {
-   "name": "anim_screen_computer_invaders_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
    "name": "anim_screen_computer_teleport_8",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18590,14 +18598,6 @@
    "frameHeight": 32,
    "frames": 22,
    "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {

@@ -1843,6 +1843,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 8,
+   "sprite": "anim_screen_computer_invaders_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/sustenance",
    "dir": 2,
    "sprite": "anim_idle_vending_sustenance_2",
@@ -2219,6 +2227,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 4,
+   "sprite": "anim_screen_computer_invaders_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/cola/pwr_game",
    "dir": 2,
    "sprite": "anim_idle_vending_pwr_game_2",
@@ -2371,6 +2387,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/arcade/battle",
+   "dir": 1,
+   "sprite": "anim_screen_computer_invaders_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/snack",
    "dir": 2,
    "sprite": "anim_idle_vending_snack_2",
@@ -2411,10 +2435,26 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/arcade",
+   "dir": 2,
+   "sprite": "anim_screen_computer_invaders_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/boozeomat/pubby_maint",
    "dir": 2,
    "sprite": "anim_idle_vending_boozeomat_2",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade",
+   "dir": 8,
+   "sprite": "anim_screen_computer_invaders_8",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -2907,14 +2947,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/arcade/battle",
-   "dir": 8,
-   "sprite": "anim_screen_computer_invaders_8",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/arcade/orion_trail",
    "dir": 8,
    "sprite": "anim_screen_computer_invaders_8",
@@ -3179,14 +3211,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/arcade/battle",
-   "dir": 4,
-   "sprite": "anim_screen_computer_invaders_4",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/scan_consolenew",
    "dir": 4,
    "sprite": "anim_screen_computer_dna_4",
@@ -3371,14 +3395,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/arcade/battle",
-   "dir": 1,
-   "sprite": "anim_screen_computer_invaders_1",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/arcade/orion_trail",
    "dir": 1,
    "sprite": "anim_screen_computer_invaders_1",
@@ -3411,26 +3427,10 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/arcade",
-   "dir": 2,
-   "sprite": "anim_screen_computer_invaders_2",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/dish_drive",
    "dir": 2,
    "sprite": "anim_idle_kitchen_synthesizer_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/arcade",
-   "dir": 8,
-   "sprite": "anim_screen_computer_invaders_8",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },

@@ -64,6 +64,7 @@ STEPS = [
     ("canister", "import_canister.py", []),   # BM canister overlays: can-connector, pressure lights
     ("projectiles", "import_projectiles.py", []),   # BM bullet / laser / kinetic sprites, muzzle flashes, impacts
     ("ssu", "import_ssu.py", ["content"]),
+    ("arcade", "import_arcade.py", ["content"]),   # BM battle arcade: worlds, gear, enemy names, prize pool
     ("vehicles", "import_vehicles.py", ["content"]),
     ("fx", "import_fx.py", []),
     ("sounds", "import_sounds.py", []),

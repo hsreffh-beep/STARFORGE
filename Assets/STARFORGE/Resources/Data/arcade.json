@@ -1,0 +1,515 @@
+{
+ "worlds": [
+  {
+   "id": "The Plains",
+   "mult": 1.0
+  },
+  {
+   "id": "The Forest",
+   "mult": 1.25
+  },
+  {
+   "id": "The Mountains",
+   "mult": 1.5
+  },
+  {
+   "id": "The Desert",
+   "mult": 1.75
+  },
+  {
+   "id": "The Swamp",
+   "mult": 2.0
+  },
+  {
+   "id": "The Ocean",
+   "mult": 2.25
+  },
+  {
+   "id": "The Sky",
+   "mult": 2.5
+  },
+  {
+   "id": "The Moon",
+   "mult": 2.75
+  },
+  {
+   "id": "The Void",
+   "mult": 3.0
+  }
+ ],
+ "gear": [
+  {
+   "name": "Sword",
+   "slot": "weapon",
+   "world": "The Plains",
+   "bonus": 1.5
+  },
+  {
+   "name": "Leather Armor",
+   "slot": "armor",
+   "world": "The Plains",
+   "bonus": 1.5
+  },
+  {
+   "name": "Axe",
+   "slot": "weapon",
+   "world": "The Forest",
+   "bonus": 1.75
+  },
+  {
+   "name": "Chainmail",
+   "slot": "armor",
+   "world": "The Forest",
+   "bonus": 1.75
+  },
+  {
+   "name": "Mace",
+   "slot": "weapon",
+   "world": "The Mountains",
+   "bonus": 2.0
+  },
+  {
+   "name": "Plate Armor",
+   "slot": "armor",
+   "world": "The Mountains",
+   "bonus": 2.0
+  },
+  {
+   "name": "Greatsword",
+   "slot": "weapon",
+   "world": "The Desert",
+   "bonus": 2.5
+  },
+  {
+   "name": "Full Plate Armor",
+   "slot": "armor",
+   "world": "The Desert",
+   "bonus": 2.5
+  },
+  {
+   "name": "Halberd",
+   "slot": "weapon",
+   "world": "The Swamp",
+   "bonus": 3.0
+  },
+  {
+   "name": "Dragon Scale Armor",
+   "slot": "armor",
+   "world": "The Swamp",
+   "bonus": 3.0
+  },
+  {
+   "name": "Warhammer",
+   "slot": "weapon",
+   "world": "The Ocean",
+   "bonus": 3.5
+  },
+  {
+   "name": "Adamantine Armor",
+   "slot": "armor",
+   "world": "The Ocean",
+   "bonus": 3.5
+  },
+  {
+   "name": "Excalibur",
+   "slot": "weapon",
+   "world": "The Sky",
+   "bonus": 4.0
+  },
+  {
+   "name": "Ethereal Armor",
+   "slot": "armor",
+   "world": "The Sky",
+   "bonus": 4.0
+  },
+  {
+   "name": "Gungnir",
+   "slot": "weapon",
+   "world": "The Moon",
+   "bonus": 4.5
+  },
+  {
+   "name": "Celestial Armor",
+   "slot": "armor",
+   "world": "The Moon",
+   "bonus": 4.5
+  },
+  {
+   "name": "Mjolnir",
+   "slot": "weapon",
+   "world": "The Void",
+   "bonus": 5.0
+  },
+  {
+   "name": "Void Armor",
+   "slot": "armor",
+   "world": "The Void",
+   "bonus": 5.0
+  }
+ ],
+ "adjectives": [
+  "Anguished",
+  "Automatic",
+  "Cuban",
+  "Duke",
+  "Dread King",
+  "Evil",
+  "Farmer",
+  "General",
+  "Great",
+  "Griffing",
+  "Lord",
+  "Professor",
+  "Space",
+  "Unrobust"
+ ],
+ "enemies": [
+  "Administrator",
+  "Bloopers",
+  "Coder",
+  "Crushulon",
+  "Ectoplasm",
+  "Felinid",
+  "Griefer",
+  "Kobold",
+  "Lizard Man",
+  "Mecha-Gondola",
+  "Peteoid",
+  "Powergamer",
+  "Slime",
+  "Syndie",
+  "Tider",
+  "Uhangoid",
+  "Unicorn",
+  "Tunnel Clown",
+  "Vhakoid"
+ ],
+ "actions": [
+  "Annihilate",
+  "Ban",
+  "Defeat",
+  "Destroy",
+  "Mutilate",
+  "Nuke",
+  "Own",
+  "Perma",
+  "Pwn",
+  "Pulverize",
+  "Robust",
+  "Save",
+  "Stop",
+  "Strike",
+  "Valid",
+  "Yeet"
+ ],
+ "prizes": [
+  {
+   "type": "/obj/item/toy/balloon",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/beach_ball",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/cattoy",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/clockwork_watch",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/dummy",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/eightball",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/eightball/haunted",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/box/actionfigure",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/foamblade",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/gun",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/gun/justicar",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/gun/m41",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/katana",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/minimeteor",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/nuke",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/redbutton",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/spinningtoy",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/sword",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/sword/cx",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/talking/AI",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/talking/codex_gigas",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/talking/griffin",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/talking/owl",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/toy/toy_dagger",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/toy_xeno",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/windupToolbox",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/handmirror/split_personality",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/figure/assistant/imaginary_friend",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/prizeball/figure",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/toy/prizeball/therapy",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/clothing/mask/facehugger/toy",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/gun/ballistic/automatic/toy/pistol/unrestricted",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/hot_potato/harmless/toy",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/dualsaber/toy",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/dualsaber/hypereutactic/toy",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/dualsaber/hypereutactic/toy/rainbow",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/box/snappops",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/tacticool",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/gun/ballistic/shotgun/toy/crossbow",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/storage/box/fakesyndiesuit",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/storage/crayons",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/coin/antagtoken",
+   "weight": 2
+  },
+  {
+   "type": "/obj/item/stack/tile/fakespace/loaded",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/stack/tile/fakepit/loaded",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/restraints/handcuffs/fake",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/clothing/gloves/fingerless/pugilist/hug",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/grenade/chem_grenade/glitter/pink",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/grenade/chem_grenade/glitter/blue",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/grenade/chem_grenade/glitter/white",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/grenade/confetti",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/extendohand/acme",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/card/emagfake",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/clothing/shoes/wheelys",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/shoes/kindleKicks",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/storage/belt/military/snack",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/ripley",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/ripleymkii",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/hauler",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/clarke",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/odysseus",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/gygax",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/durand",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/savannahivanov",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/phazon",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/honk",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/darkgygax",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/mauler",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/darkhonk",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/deathripley",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/reticence",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/marauder",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/seraph",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/toy/mecha/firefighter",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/mask/fakemoustache/italian",
+   "weight": 1
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/wintercoat/ratvar/fake",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/wintercoat/narsie/fake",
+   "weight": 4
+  },
+  {
+   "type": "/obj/item/choice_beacon/pet",
+   "weight": 1
+  }
+ ]
+}
