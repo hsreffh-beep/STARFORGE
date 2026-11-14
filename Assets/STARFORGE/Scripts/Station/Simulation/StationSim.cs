@@ -304,6 +304,7 @@ namespace Starforge
             TickExports(dt);
             TickDisposalHolders(dt);
             TickLibrary();
+            TickGoals(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

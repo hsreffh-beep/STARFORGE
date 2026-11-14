@@ -105,6 +105,7 @@ namespace Starforge
         // BM supply_pack (StationSim.Supply): catalogue group, description, the crate it comes in and the crate's access
         public string Group = "Материалы", Desc = "", Crate, CrateName;
         public int[] Access = new int[0], AccessAny = new int[0];
+        public string[] Structures = new string[0];   // machines and structures in the crate (satellites, tanks): set down beside it
     }
 
     /// <summary>Machines, power, research, fabrication, robotics, cargo.</summary>
@@ -614,7 +615,7 @@ namespace Starforge
                 Silo.TryGetValue(p.Material, out have);
                 Silo[p.Material] = have + p.MaterialAmount;
             }
-            Int2 bayCell = p.Items != null ? FreeBayCell() : new Int2(-1, -1);
+            Int2 bayCell = p.Items != null || p.Structures.Length > 0 ? FreeBayCell() : new Int2(-1, -1);
             Machine crate = bayCell.x >= 0 ? SpawnSupplyCrate(p, bayCell) : null;
             if (crate == null && p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
             Announce("Карго: груз «" + p.Name + "» доставлен на склад снабжения.");

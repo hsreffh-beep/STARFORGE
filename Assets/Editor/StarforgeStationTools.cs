@@ -1037,6 +1037,40 @@ public static class StarforgeStationTools
             Check(cases >= 5 && shelved >= 5 && manual != null && StationSim.PaperText(manual).Length > 200 && penOnManual.StartsWith("Чернила") && bound != null && bound.Label.StartsWith("Print Job #"),
                   "library: " + cases + " bookcases hold " + shelved + " books; the chef's manual reads " + (manual != null ? StationSim.PaperText(manual).Length : 0) + " chars and refuses a pen; binder made '" + (bound != null ? bound.Label : "?") + "'");
         }
+        // station goal (station_goals/shield.dm): the directive, satellites from cargo, space only, coverage, a meteor shot down
+        {
+            StationSim sg = new StationSim(file, cat, 1818);
+            sg.AddMember(new CharacterProfile { name = "Инженер щита" }, engineer, true);
+            sg.Threats = false;
+            for (int k = 0; k < 40; k++) sg.Tick(1f);
+            CargoPack satPack = sg.CargoPacks.Find(pk => pk.Structures.Length == 3 && pk.Structures[0].StartsWith("/obj/machinery/satellite"));
+            int satsBefore = sg.MachinesOf("satellite").Count;
+            if (satPack != null) sg.SpawnSupplyCrate(satPack, sg.Player.Cell);
+            List<Machine> satList = sg.MachinesOf("satellite");
+            string satIndoors = satList.Count > 0 ? sg.ToggleSatellite(sg.Player, satList[0]) : "";
+            // carry three out into open space far from the hull and switch them on
+            List<Int2> satSpots = new List<Int2>();
+            for (int y = 0; y < sg.Map.Height && satSpots.Count < 3; y += 7)
+                for (int x = 0; x < sg.Map.Width && satSpots.Count < 3; x += 7)
+                {
+                    bool allSpace = true;
+                    for (int dy = -21; dy <= 21 && allSpace; dy += 3) for (int dx = -21; dx <= 21 && allSpace; dx += 3)
+                        if (!sg.Map.InBounds(x + dx, y + dy) || sg.Map.File.turfKind[sg.Map.Index(x + dx, y + dy)] != StationFile.TurfSpace) allSpace = false;
+                    if (allSpace && !satSpots.Exists(s2 => Mathf.Abs(s2.x - x) < 45 && Mathf.Abs(s2.y - y) < 45)) satSpots.Add(new Int2(x, y));
+                }
+            int satsOn = 0;
+            for (int k = 0; k < satList.Count && k < satSpots.Count; k++) { satList[k].X = satSpots[k].x; satList[k].Y = satSpots[k].y; if (sg.ToggleSatellite(sg.Player, satList[k]).StartsWith("Вы включаете")) satsOn++; }
+            Meteor satRock = null;
+            if (satsOn > 0)
+            {
+                satRock = new Meteor { Kind = "dust", Pos = new Vector2(satList[0].X + 5.5f, satList[0].Y + 0.5f), Dir = Vector2.left, Dest = new Int2(satList[0].X - 30, satList[0].Y) };
+                sg.Meteors.Add(satRock);
+            }
+            for (int k = 0; k < 8; k++) sg.Tick(1f);
+            Check(sg.StationGoal == "Щит станции" && satPack != null && satList.Count - satsBefore == 3 && satIndoors.StartsWith("Спутник включается только") && satsOn == 3
+                  && satRock != null && satRock.Gone && sg.SatelliteKills(satList[0]) >= 1 && sg.ShieldCoverage >= StationSim.ShieldCoverageGoal && sg.StationGoalDone,
+                  "station goal: '" + sg.StationGoal + "', " + (satList.Count - satsBefore) + " satellites from cargo, satIndoors: " + satIndoors + " " + satsOn + " satsOn in space, coverage " + sg.ShieldCoverage + ", meteor shot " + (satRock != null && satRock.Gone));
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

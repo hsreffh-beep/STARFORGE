@@ -1232,6 +1232,7 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "satellite") { UI.Toast(Sim.ToggleSatellite(p, m) + " Покрытие щита: " + Sim.Coverage(Sim.MachinesOf("satellite")) + " / " + StationSim.ShieldCoverageGoal + ", сбито метеоров: " + Sim.SatelliteKills(m) + "."); return; }   // BM satellite/interact
             if (m.Cls == "bookbinder") { UI.Toast(p.HeldItem != null ? Sim.BindPaper(p, m, p.HeldItem) : "Переплётчик: вставьте лист бумаги — получится книга."); return; }
             if (StationSim.IsFixture(m.Cls))
             {

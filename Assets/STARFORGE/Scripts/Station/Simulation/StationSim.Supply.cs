@@ -30,12 +30,19 @@ namespace Starforge
         /// <summary>The BM packs after the bulk material orders (they go straight to the ore silo).</summary>
         void AddSupplyPacks()
         {
+            HashSet<string> placeable = new HashSet<string>();
+            foreach (StructureTemplate t in Map.File.templates) placeable.Add(t.type);
+            foreach (StationObject o in Map.File.objects) if (o.s >= 0 && (o.type.StartsWith("/obj/machinery") || o.type.StartsWith("/obj/structure"))) placeable.Add(o.type);
             foreach (SupplyPackDef d in SupplyData.packs)
             {
-                List<string> items = new List<string>();
-                foreach (string c in d.contains) if (Content.ItemLike(c) != null) items.Add(c);
-                if (items.Count == 0) continue;
-                CargoPacks.Add(new CargoPack { Name = d.name, Cost = d.cost, Items = items.ToArray(), Group = d.group, Desc = d.desc, Crate = d.crate, CrateName = d.crateName, Access = d.access, AccessAny = d.accessAny });
+                List<string> items = new List<string>(), structures = new List<string>();
+                foreach (string c in d.contains)
+                {
+                    if (placeable.Contains(c)) structures.Add(c);   // machines first: ItemLike would match a look-alike item
+                    else if (!c.StartsWith("/obj/machinery") && !c.StartsWith("/obj/structure") && Content.ItemLike(c) != null) items.Add(c);
+                }
+                if (items.Count == 0 && structures.Count == 0) continue;
+                CargoPacks.Add(new CargoPack { Name = d.name, Cost = d.cost, Items = items.ToArray(), Structures = structures.ToArray(), Group = d.group, Desc = d.desc, Crate = d.crate, CrateName = d.crateName, Access = d.access, AccessAny = d.accessAny });
             }
         }
 
@@ -63,6 +70,24 @@ namespace Starforge
             {
                 ItemEntity e = SpawnItem(it, at);
                 if (e != null) StoreIn(crate, e);
+            }
+            // what does not fit in a crate here (machines, tanks) is set down on the free tiles around it
+            foreach (string st in p.Structures)
+            {
+                StructureTemplate tp = TemplateFor(st);
+                if (tp == null) continue;
+                for (int r = 1; r <= 3; r++)
+                {
+                    bool put = false;
+                    for (int dy = -r; dy <= r && !put; dy++)
+                        for (int dx = -r; dx <= r && !put; dx++)
+                        {
+                            Int2 spot = new Int2(cell.x + dx, cell.y + dy);
+                            if (Crew.Exists(o => o.Cell == spot)) continue;
+                            if (PlaceStructure(tp, spot, 2) == null) put = true;
+                        }
+                    if (put) break;
+                }
             }
             if (ObjectsChanged != null) ObjectsChanged(cell);
             if (ItemsChanged != null) ItemsChanged(cell);

@@ -1011,6 +1011,7 @@ MACHINES = [
     ("prisoner", "/obj/machinery/computer/prisoner/management"), ("toilet", "/obj/structure/toilet"),
     ("linen_bin", "/obj/structure/bedsheetbin"), ("bounty", "/obj/machinery/computer/bounty"),
     ("bookcase", "/obj/structure/bookcase"), ("bookbinder", "/obj/machinery/bookbinder"),
+    ("satellite", "/obj/machinery/satellite"),
 ]
 
 
