@@ -1220,6 +1220,28 @@ public static class StarforgeStationTools
             Check(wm != null && closedMsg.StartsWith("Сначала откройте") && suitW.Def.type == "/obj/item/clothing/under/color/red" && !bloodRag.Bloody && !wz.Items.Contains(crayonW),
                   "washing machine: shut door refuses, " + (suitW != null ? suitW.Def.type : "?") + " after a wash with a red crayon, blood gone " + (bloodRag != null && !bloodRag.Bloody));
         }
+        // recycler (recycler.dm): wrenches into metal at 62.5 %, the remainder kept, a body on it trips the safety
+        {
+            StationSim rz = new StationSim(file, cat, 2828);
+            rz.AddMember(new CharacterProfile { name = "Утилизатор" }, engineer, true);
+            rz.Threats = false;
+            Machine recy = rz.MachinesOf("recycler").Count > 0 ? rz.MachinesOf("recycler")[0] : null;
+            int metalOut = 0; float kept = 0f; bool safety = false;
+            if (recy != null)
+            {
+                rz.Player.Position = recy.Center + new Vector2(3f, 3f);
+                for (int k = 0; k < 40; k++) rz.SpawnItem("/obj/item/wrench", recy.Center);   // 40 × 150 × 0.625 = 3750: one sheet, 1750 kept
+                for (int k = 0; k < 4; k++) rz.Tick(0.25f);
+                foreach (ItemEntity it in rz.Items) if (it.Def.type == "/obj/item/stack/sheet/metal" && Mathf.FloorToInt(it.Pos.x) == recy.X && Mathf.FloorToInt(it.Pos.y) == recy.Y) metalOut += it.Amount;
+                kept = rz.RecyclerHolds(recy, "iron");
+                rz.Player.Position = recy.Center;
+                rz.SpawnItem("/obj/item/wrench", recy.Center);
+                for (int k = 0; k < 2; k++) rz.Tick(0.25f);
+                safety = rz.RecyclerSafetyOn(recy);
+            }
+            Check(recy != null && metalOut == 1 && Mathf.Abs(kept - 1750f) < 1f && safety,
+                  "recycler: 40 wrenches -> " + metalOut + " metal sheet(s), " + kept + " iron kept; someone on it trips the safety " + safety);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
