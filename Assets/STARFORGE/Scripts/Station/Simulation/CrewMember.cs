@@ -180,6 +180,8 @@ namespace Starforge
         public readonly bool[] OrganMissing = new bool[8];
         public float Deaf;                // BM ears.deaf: ticks of deafness left (StationSim.EarsAppendix)
         public int Appendicitis;          // 0 none, 1–3 the disease's stage
+        public readonly List<DiseaseState> Diseases = new List<DiseaseState>();   // BM viruses and conditions (StationSim.Diseases)
+        public readonly List<string> DiseaseResist = new List<string>();          // disease_resistances: cured ones do not come back
         public readonly float[] Limb = new float[6];
         public readonly bool[] LimbMissing = new bool[6];
         public bool Disfigured;

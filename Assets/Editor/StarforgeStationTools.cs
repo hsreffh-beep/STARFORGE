@@ -851,6 +851,26 @@ public static class StarforgeStationTools
             bool cured = sick.Appendicitis == 0;
             Check(deafNow && recovers && poisons && cured, "ears and appendix: a flashbang deafens (no radio either) " + deafNow + ", hearing comes back " + recovers + ", a failing appendix poisons " + poisons + ", taking it out cures appendicitis " + cured);
         }
+        // diseases (datums/diseases, _disease.dm stage_act / spread)
+        {
+            StationSim ds = new StationSim(file, cat, 3131);
+            CrewMember pz = ds.AddMember(new CharacterProfile { name = "Пациент Зеро" }, engineer, true);
+            ds.Threats = false;
+            CrewMember near = ds.AddMember(new CharacterProfile { name = "Сосед" }, engineer, false);
+            near.Position = pz.Position;
+            ItemEntity mask;
+            if (near.Worn.TryGetValue("mask", out mask)) near.Worn.Remove("mask");
+            DiseaseDef flu = StationSim.DiseaseByType("/datum/disease/flu");
+            bool loaded = flu != null && flu.cures.Length > 0 && flu.airborne && flu.effects.Length > 0;
+            ds.Infect(pz, flu);
+            for (int t = 0; t < 600 && !ds.HasDisease(near, "/datum/disease/flu"); t++) { near.Position = pz.Position; near.Path.Clear(); near.Worn.Remove("mask"); ds.Tick(0.1f); }   // the neighbour stays put, bare-faced
+            bool spread = ds.HasDisease(near, "/datum/disease/flu");
+            StationSim.Blood(pz).Add("/datum/reagent/medicine/spaceacillin", 15f, 310f);
+            for (int t = 0; t < 3000 && ds.HasDisease(pz, "/datum/disease/flu"); t++) { ds.Tick(0.1f); if (StationSim.Blood(pz).Amount("/datum/reagent/medicine/spaceacillin") < 5f) StationSim.Blood(pz).Add("/datum/reagent/medicine/spaceacillin", 10f, 310f); }
+            bool cured = !ds.HasDisease(pz, "/datum/disease/flu") && pz.DiseaseResist.Contains("/datum/disease/flu");
+            bool immune = !ds.Infect(pz, flu);
+            Check(loaded && spread && cured && immune, "diseases: " + StationSim.DiseaseData.diseases.Length + " from BM, the flu spreads through the air " + spread + ", spaceacillin cures it " + cured + ", resistance after " + immune);
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

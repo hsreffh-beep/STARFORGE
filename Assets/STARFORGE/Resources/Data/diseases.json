@@ -1,0 +1,1556 @@
+{
+ "diseases": [
+  {
+   "type": "/datum/disease/adrenal_crisis",
+   "name": "Adrenal Crisis",
+   "desc": "If left untreated the subject will suffer from lethargy, dizziness and periodic loss of consciousness.",
+   "agent": "Shitty Adrenal Glands",
+   "cureText": "Trauma",
+   "maxStages": 2,
+   "stageProb": 4,
+   "cureChance": 10.0,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [
+    "/datum/reagent/determination"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": false,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel lightheaded.\", \"You feel lethargic."
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "stun",
+     "value": 40.0
+    },
+    {
+     "stage": 2,
+     "prob": 7.0,
+     "kind": "dizzy",
+     "value": 200.0
+    },
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel pain shoot down your legs!\", \"You feel like you are going to pass out at any moment.\", \"You feel really dizzy."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/anaphylaxis",
+   "name": "Anaphylaxis",
+   "desc": "Patient is undergoing a life-threatening allergic reaction and will die if not treated.",
+   "agent": "Allergy",
+   "cureText": "Epinephrine",
+   "maxStages": 3,
+   "stageProb": 5.0,
+   "cureChance": 20.0,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/epinephrine"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": false,
+   "severity": "dangerous",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel your hand start to shake."
+    },
+    {
+     "stage": 1,
+     "prob": 5.0,
+     "kind": "jitter",
+     "value": 40.0
+    },
+    {
+     "stage": 1,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel your leg start to shake."
+    },
+    {
+     "stage": 1,
+     "prob": 5.0,
+     "kind": "jitter",
+     "value": 40.0
+    },
+    {
+     "stage": 1,
+     "prob": 2.0,
+     "kind": "dizzy",
+     "value": 50.0
+    },
+    {
+     "stage": 1,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat itches."
+    },
+    {
+     "stage": 2,
+     "prob": 100.0,
+     "kind": "tox",
+     "value": 0.33
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel your hand shake violently."
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "jitter",
+     "value": 80.0
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel your leg shake violently."
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "jitter",
+     "value": 80.0
+    },
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "stamina",
+     "value": 15.0
+    },
+    {
+     "stage": 2,
+     "prob": 4.0,
+     "kind": "message",
+     "text": "It's getting harder to see clearly."
+    },
+    {
+     "stage": 2,
+     "prob": 4.0,
+     "kind": "oxy",
+     "value": 2.0
+    },
+    {
+     "stage": 2,
+     "prob": 4.0,
+     "kind": "message",
+     "text": "It's getting harder to breathe."
+    },
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "dizzy",
+     "value": 50.0
+    },
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "vomit"
+    },
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "stun",
+     "value": 20.0
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat feels sore."
+    },
+    {
+     "stage": 3,
+     "prob": 100.0,
+     "kind": "tox",
+     "value": 3.0
+    },
+    {
+     "stage": 3,
+     "prob": 100.0,
+     "kind": "oxy",
+     "value": 1.0
+    },
+    {
+     "stage": 3,
+     "prob": 100.0,
+     "kind": "stun",
+     "value": 30.0
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/anxiety",
+   "name": "Severe Anxiety",
+   "desc": "If left untreated subject will regurgitate butterflies.",
+   "agent": "Excess Lepidopticides",
+   "cureText": "Ethanol",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/consumable/ethanol"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "minor",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel anxious."
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "Your stomach flutters."
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel panicky."
+    },
+    {
+     "stage": 3,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You're overtaken with panic!"
+    },
+    {
+     "stage": 4,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You feel butterflies in your stomach."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/appendicitis",
+   "name": "Appendicitis",
+   "desc": "If left untreated the subject will become very weak, and may vomit often.",
+   "agent": "Shitty Appendix",
+   "cureText": "Surgery",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [],
+   "curable": false,
+   "airborne": false,
+   "contagious": false,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel a stabbing pain in your abdomen!"
+    },
+    {
+     "stage": 2,
+     "prob": 3.0,
+     "kind": "organ:appendix",
+     "value": 5.0
+    },
+    {
+     "stage": 2,
+     "prob": 3.0,
+     "kind": "stun",
+     "value": 40.0
+    },
+    {
+     "stage": 2,
+     "prob": 3.0,
+     "kind": "tox",
+     "value": 1.0
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "vomit"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "organ:appendix",
+     "value": 15.0
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/beesease",
+   "name": "Beesease",
+   "desc": "If left untreated subject will regurgitate bees.",
+   "agent": "Apidae Infection",
+   "cureText": "Sugar",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/consumable/sugar"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You taste honey in your mouth."
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "Your stomach rumbles."
+    },
+    {
+     "stage": 3,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "Your stomach stings painfully."
+    },
+    {
+     "stage": 3,
+     "prob": 0.4,
+     "kind": "tox",
+     "value": 2.0
+    },
+    {
+     "stage": 4,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel something moving in your throat."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/brainrot",
+   "name": "Brainrot",
+   "desc": "This disease destroys the braincells, causing brain fever, brain necrosis and general intoxication.",
+   "agent": "Cryptococcus Cosmosis",
+   "cureText": "Mannitol",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 15.0,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/mannitol"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "harmful",
+   "effects": []
+  },
+  {
+   "type": "/datum/disease/chronic_illness",
+   "name": "Hereditary Manifold Sickness",
+   "desc": "A disease discovered in an Interdyne laboratory caused by subjection to timestream correction technology.",
+   "agent": "Quantum Entanglement",
+   "cureText": "Sansufentanyl",
+   "maxStages": 5,
+   "stageProb": 0.25,
+   "cureChance": 8,
+   "infectivity": 0.0,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/sansufentanyl"
+   ],
+   "curable": false,
+   "airborne": false,
+   "contagious": false,
+   "severity": "uncurable",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You feel dizzy."
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "dizzy",
+     "value": 60.0
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You look at your hand. Your vision blurs."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You feel a very sharp pain in your chest!"
+    },
+    {
+     "stage": 3,
+     "prob": 0.45,
+     "kind": "vomit"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "stamina",
+     "value": 70.0
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You feel a buzzing in your brain."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "brute",
+     "value": 1.0
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You feel a gruesome pain in your chest!"
+    },
+    {
+     "stage": 4,
+     "prob": 0.75,
+     "kind": "vomit"
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "stamina",
+     "value": 100.0
+    },
+    {
+     "stage": 4,
+     "prob": 0.3,
+     "kind": "message",
+     "text": "Your vision blurs as you faint!"
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "scream"
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "brute",
+     "value": 10.0
+    },
+    {
+     "stage": 1,
+     "prob": 100.0,
+     "kind": "message",
+     "text": "You feel your atoms begin to realign. You're safe. For now."
+    },
+    {
+     "stage": 2,
+     "prob": 100.0,
+     "kind": "message",
+     "text": "There is no place for you in this timeline."
+    },
+    {
+     "stage": 2,
+     "prob": 100.0,
+     "kind": "stamina",
+     "value": 100.0
+    },
+    {
+     "stage": 2,
+     "prob": 100.0,
+     "kind": "emote",
+     "text": "scream"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/cold",
+   "name": "The Cold",
+   "desc": "If left untreated the subject will contract the flu.",
+   "agent": "XY-rhinovirus",
+   "cureText": "Rest & Spaceacillin",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 0.5,
+   "cures": [
+    "/datum/reagent/medicine/spaceacillin"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "nonthreat",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 40.0,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 2,
+     "prob": 40.0,
+     "kind": "cure_lying"
+    },
+    {
+     "stage": 2,
+     "prob": 0.05,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 2,
+     "prob": 0.05,
+     "kind": "cure"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat feels sore."
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Mucous runs down the back of your throat."
+    },
+    {
+     "stage": 3,
+     "prob": 25.0,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 3,
+     "prob": 25.0,
+     "kind": "cure_lying"
+    },
+    {
+     "stage": 3,
+     "prob": 0.01,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 3,
+     "prob": 0.01,
+     "kind": "cure"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat feels sore."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Mucous runs down the back of your throat."
+    },
+    {
+     "stage": 3,
+     "prob": 0.5,
+     "kind": "cure"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/cold9",
+   "name": "The Cold",
+   "desc": "If left untreated the subject will slow, as if partly frozen.",
+   "agent": "ICE9-rhinovirus",
+   "cureText": "Common Cold Anti-bodies & Spaceacillin",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/spaceacillin"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "harmful",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 0.1,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 2,
+     "prob": 0.1,
+     "kind": "cure"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat feels sore."
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel stiff."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your throat feels sore."
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You feel stiff."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/crabcancer",
+   "name": "Crab Cancer",
+   "desc": "If left untreated, the patient will rapidly and painfully grow flesh that will fall off the subject. This can result in death if unmaintained.",
+   "agent": "Carcinisoprojection Jelly",
+   "cureText": "Mutadone",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [
+    "/datum/reagent/medicine/mutadone"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": false,
+   "severity": "dangerous",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "\" + pick(\"You feel uncomfortable."
+    },
+    {
+     "stage": 2,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "\" + pick(\"Your flesh is starting to look deformed."
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "\" + pick(\"Your skin forms black, rough patches!"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "scream"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "jitter",
+     "value": 3.0
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/decloning",
+   "name": "Cellular Degeneration",
+   "desc": "@\"If left untreated the subject will [REDACTED]!",
+   "agent": "Severe Genetic Damage",
+   "cureText": "Rezadone, Mutadone for prolonging, or death.",
+   "maxStages": 5,
+   "stageProb": 0.5,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/rezadone"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": false,
+   "severity": "\"dangerous!\"",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "itch"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "yawn"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "itch"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "drool"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your skin feels strange."
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "itch"
+    },
+    {
+     "stage": 4,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "drool"
+    },
+    {
+     "stage": 4,
+     "prob": 2.0,
+     "kind": "organ:brain",
+     "value": 1.0
+    },
+    {
+     "stage": 5,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "itch"
+    },
+    {
+     "stage": 5,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "drool"
+    },
+    {
+     "stage": 5,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "Your skin starts degrading!"
+    },
+    {
+     "stage": 5,
+     "prob": 5.0,
+     "kind": "organ:brain",
+     "value": 2.0
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/fake_gbs",
+   "name": "GBS",
+   "desc": "If left untreated death will occur.",
+   "agent": "Gravitokinetic Bipotential SADS-",
+   "cureText": "Synaptizine & Sulfur",
+   "maxStages": 5,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/synaptizine",
+    "/datum/reagent/sulfur"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "biohazard",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "gasp"
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You're starting to feel very weak..."
+    },
+    {
+     "stage": 4,
+     "prob": 10.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 5,
+     "prob": 10.0,
+     "kind": "emote",
+     "text": "cough"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/flu",
+   "name": "The Flu",
+   "desc": "If left untreated the subject will feel quite unwell.",
+   "agent": "H13N1 flu virion",
+   "cureText": "Spaceacillin",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 10.0,
+   "infectivity": 65,
+   "permeability": 0.75,
+   "cures": [
+    "/datum/reagent/medicine/spaceacillin"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "minor",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 20.0,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your muscles ache."
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your stomach hurts."
+    },
+    {
+     "stage": 2,
+     "prob": 0.2,
+     "kind": "tox",
+     "value": 1.0
+    },
+    {
+     "stage": 3,
+     "prob": 15.0,
+     "kind": "message",
+     "text": "You feel better."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your muscles ache."
+    },
+    {
+     "stage": 3,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "Your stomach hurts."
+    },
+    {
+     "stage": 3,
+     "prob": 0.2,
+     "kind": "tox",
+     "value": 1.0
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/fluspanish",
+   "name": "Spanish inquisition Flu",
+   "desc": "If left untreated the subject will burn to death for being a heretic.",
+   "agent": "1nqu1s1t10n flu virion",
+   "cureText": "Spaceacillin & Anti-bodies to the common flu",
+   "maxStages": 3,
+   "stageProb": 4,
+   "cureChance": 10.0,
+   "infectivity": 65,
+   "permeability": 0.75,
+   "cures": [
+    "/datum/reagent/medicine/spaceacillin"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "dangerous",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You're burning in your own skin!"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "sneeze"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You're burning in your own skin!"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/gastrolosis",
+   "name": "Invasive Gastrolosis",
+   "desc": "",
+   "agent": "Agent S and DNA restructuring",
+   "cureText": "Salt and mutadone",
+   "maxStages": 4,
+   "stageProb": 0.5,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/consumable/salt",
+    "/datum/reagent/medicine/mutadone"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": false,
+   "severity": "nonthreat",
+   "effects": []
+  },
+  {
+   "type": "/datum/disease/gbs",
+   "name": "GBS",
+   "desc": "",
+   "agent": "Gravitokinetic Bipotential SADS+",
+   "cureText": "Synaptizine & Sulfur",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 15.0,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [
+    "/datum/reagent/medicine/synaptizine",
+    "/datum/reagent/sulfur"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "biohazard",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "gasp"
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "Your body hurts all over!"
+    },
+    {
+     "stage": 4,
+     "prob": 100.0,
+     "kind": "message",
+     "text": "Your body feels as if it's trying to rip itself apart!"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/heart_failure",
+   "name": "Myocardial Infarction",
+   "desc": "If left untreated the subject will die!",
+   "agent": "Shitty Heart",
+   "cureText": "Heart replacement surgery to cure. Defibrillation (or as a last resort, uncontrolled electric shocking) may also be effective after the onset of cardiac arrest. Corazone can also mitigate cardiac arrest.",
+   "maxStages": 5,
+   "stageProb": 2.0,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [],
+   "curable": false,
+   "airborne": false,
+   "contagious": false,
+   "severity": "\"dangerous!\"",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel  in your chest."
+    },
+    {
+     "stage": 1,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel dizzy."
+    },
+    {
+     "stage": 1,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel ."
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel a sharp pain in your chest!"
+    },
+    {
+     "stage": 3,
+     "prob": 0.75,
+     "kind": "vomit"
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "knockdown",
+     "value": 40.0
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel very weak and dizzy..."
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "stamina",
+     "value": 80.0
+    },
+    {
+     "stage": 3,
+     "prob": 3.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 5,
+     "prob": 100.0,
+     "kind": "stamina",
+     "value": 120.0
+    },
+    {
+     "stage": 5,
+     "prob": 100.0,
+     "kind": "cure"
+    },
+    {
+     "stage": 5,
+     "prob": 100.0,
+     "kind": "cure"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/magnitis",
+   "name": "Magnitis",
+   "desc": "This disease disrupts the magnetic field of your body, making it act as if a powerful magnet. Injections of iron help stabilize the field.",
+   "agent": "Fukkos Miracos",
+   "cureText": "Iron",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 0.75,
+   "cures": [
+    "/datum/reagent/iron"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel a slight shock course through your body."
+    },
+    {
+     "stage": 3,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel a strong shock course through your body."
+    },
+    {
+     "stage": 3,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel like clowning around."
+    },
+    {
+     "stage": 4,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You feel a powerful shock course through your body."
+    },
+    {
+     "stage": 4,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You query upon the nature of miracles."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/parasite",
+   "name": "Parasitic Infection",
+   "desc": "If left untreated the subject will passively lose nutrients, and eventually lose their liver.",
+   "agent": "Consuming Live Parasites",
+   "cureText": "Surgical removal of the liver.",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [],
+   "curable": false,
+   "airborne": false,
+   "contagious": false,
+   "severity": "harmful",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 2.0,
+     "kind": "emote",
+     "text": "cough"
+    },
+    {
+     "stage": 2,
+     "prob": 2.5,
+     "kind": "message",
+     "text": "You feel the weight loss already!"
+    },
+    {
+     "stage": 3,
+     "prob": 2.0,
+     "kind": "message",
+     "text": "You're... REALLY starting to feel the weight loss."
+    },
+    {
+     "stage": 4,
+     "prob": 1.6,
+     "kind": "message",
+     "text": "You feel like your body's shedding weight rapidly!"
+    },
+    {
+     "stage": 4,
+     "prob": 16.0,
+     "kind": "message",
+     "text": "You feel much, MUCH lighter!"
+    },
+    {
+     "stage": 4,
+     "prob": 16.0,
+     "kind": "vomit"
+    },
+    {
+     "stage": 4,
+     "prob": 16.0,
+     "kind": "cure"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/pierrot_throat",
+   "name": "Pierrot's Throat",
+   "desc": "If left untreated the subject will probably drive others to insanity.",
+   "agent": "H0NI<42 Virus",
+   "cureText": "Banana products, especially banana bread.",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 75.0,
+   "infectivity": 65,
+   "permeability": 0.75,
+   "cures": [
+    "/datum/reagent/consumable/banana"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You feel a little silly."
+    },
+    {
+     "stage": 2,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You start seeing rainbows."
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "Your thoughts are interrupted by a loud HONK!"
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/rhumba_beat",
+   "name": "The Rhumba Beat",
+   "desc": "",
+   "agent": "Unknown",
+   "cureText": "Chick Chicky Boom!",
+   "maxStages": 5,
+   "stageProb": 4,
+   "cureChance": 8,
+   "infectivity": 65,
+   "permeability": 1.0,
+   "cures": [
+    "/datum/reagent/toxin/plasma"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "biohazard",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 45.0,
+     "kind": "burn",
+     "value": 5.0
+    },
+    {
+     "stage": 2,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You feel strange..."
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "message",
+     "text": "You feel the urge to dance..."
+    },
+    {
+     "stage": 3,
+     "prob": 5.0,
+     "kind": "emote",
+     "text": "gasp"
+    },
+    {
+     "stage": 3,
+     "prob": 10.0,
+     "kind": "message",
+     "text": "You feel the need to chick chicky boom..."
+    },
+    {
+     "stage": 4,
+     "prob": 20.0,
+     "kind": "emote",
+     "text": "gasp"
+    },
+    {
+     "stage": 4,
+     "prob": 20.0,
+     "kind": "message",
+     "text": "You feel a burning beat inside..."
+    },
+    {
+     "stage": 5,
+     "prob": 100.0,
+     "kind": "message",
+     "text": "Your body is unable to contain the Rhumba Beat..."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/tuberculosis",
+   "name": "Fungal tuberculosis",
+   "desc": "A rare highly transmissible virulent virus. Few samples exist, rumoured to be carefully grown and cultured by clandestine bio-weapon specialists. Causes fever, blood vomiting, lung damage, weight loss, and fatigue.",
+   "agent": "Fungal Tubercle bacillus Cosmosis",
+   "cureText": "Spaceacillin & salbutamol",
+   "maxStages": 5,
+   "stageProb": 4,
+   "cureChance": 5.0,
+   "infectivity": 65,
+   "permeability": 1,
+   "cures": [
+    "/datum/reagent/medicine/spaceacillin",
+    "/datum/reagent/medicine/salbutamol"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "biohazard",
+   "effects": []
+  },
+  {
+   "type": "/datum/disease/weightlessness",
+   "name": "Localized Weightloss Malfunction",
+   "desc": "This disease results in a low level rewrite of the patient's bioelectric signature, causing them to reject the phenomena of \\\"weight\\\". Ingestion of liquid dark matter tends to stabilize the field.",
+   "agent": "Sub-quantum DNA Repulsion",
+   "cureText": "Liquid dark matter",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 4.0,
+   "infectivity": 65,
+   "permeability": 0.5,
+   "cures": [
+    "/datum/reagent/liquid_dark_matter"
+   ],
+   "curable": true,
+   "airborne": false,
+   "contagious": true,
+   "severity": "medium",
+   "effects": [
+    {
+     "stage": 1,
+     "prob": 1.0,
+     "kind": "message",
+     "text": "You almost lose your balance for a second."
+    },
+    {
+     "stage": 2,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel yourself lift off the ground."
+    },
+    {
+     "stage": 4,
+     "prob": 3.0,
+     "kind": "message",
+     "text": "You feel sick as the world starts moving around you."
+    },
+    {
+     "stage": 4,
+     "prob": 3.0,
+     "kind": "dizzy",
+     "value": 30.0
+    },
+    {
+     "stage": 4,
+     "prob": 8.0,
+     "kind": "message",
+     "text": "You suddenly lift off the ground."
+    }
+   ]
+  },
+  {
+   "type": "/datum/disease/wizarditis",
+   "name": "Wizarditis",
+   "desc": "Some speculate that this virus is the cause of the Space Wizard Federation's existence. Subjects affected show the signs of mental hysteria, yelling obscure sentences or total gibberish. On late stages subjects sometime express the feelings of inner power, and, cite, 'the ability to control the forces of cosmos themselves!' A gulp of strong, manly spirits usually reverts them to normal, humanlike, condition.",
+   "agent": "Rincewindus Vulgaris",
+   "cureText": "The Manly Dorf",
+   "maxStages": 4,
+   "stageProb": 4,
+   "cureChance": 100.0,
+   "infectivity": 65,
+   "permeability": 0.75,
+   "cures": [
+    "/datum/reagent/consumable/ethanol/manly_dorf"
+   ],
+   "curable": true,
+   "airborne": true,
+   "contagious": true,
+   "severity": "harmful",
+   "effects": [
+    {
+     "stage": 2,
+     "prob": 0.5,
+     "kind": "message",
+     "text": "You feel ."
+    },
+    {
+     "stage": 3,
+     "prob": 0.5,
+     "kind": "message",
+     "text": "You feel ."
+    },
+    {
+     "stage": 4,
+     "prob": 0.5,
+     "kind": "message",
+     "text": "You feel ."
+    }
+   ]
+  }
+ ]
+}
