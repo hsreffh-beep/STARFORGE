@@ -417,14 +417,15 @@ namespace Starforge
                     if (tool != null && tool.Def.kind == "organ" && OrganIndexOf(tool.Def) >= 0)
                     {
                         int o = OrganIndexOf(tool.Def);
-                        if ((s.Zone == "head") != (o == Brain || o == Eyes)) return "!Этот орган не отсюда.";
+                        if ((s.Zone == "head") != (o == Brain || o == Eyes || o == Ears)) return "!Этот орган не отсюда.";
                         if (!p.OrganMissing[o]) return "!Место " + OrganNames[o] + " занято.";
                         p.OrganMissing[o] = false; p.Organ[o] = Mathf.Clamp(tool.Charge, 0f, 60f);
                         Destroy(tool);
                         return "Орган на месте: " + OrganNames[o] + ".";
                     }
                     int worst = -1;
-                    int[] pool = s.Zone == "head" ? new[] { Brain, Eyes } : new[] { Heart, Lungs, Liver, Stomach };
+                    int[] pool = s.Zone == "head" ? new[] { Brain, Eyes, Ears } : new[] { Heart, Lungs, Liver, Stomach, Appendix };
+                    if (s.Zone != "head" && p.Appendicitis > 0 && !p.OrganMissing[Appendix]) pool = new[] { Appendix };   // the inflamed appendix comes out first (appendectomy)
                     foreach (int o in pool) if (!p.OrganMissing[o] && (worst < 0 || p.Organ[o] > p.Organ[worst])) worst = o;
                     if (worst < 0) return "Извлекать нечего.";
                     RemoveOrgan(p, worst, p.Position + new Vector2(0.4f, -0.2f));

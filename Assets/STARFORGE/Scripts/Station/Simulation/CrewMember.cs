@@ -176,8 +176,10 @@ namespace Starforge
         public float DeathTime = -1f;
 
         // Organs (StationSim.Brain..Eyes) and limbs (Zones order): damage 0..100, missing parts, a smashed face.
-        public readonly float[] Organ = new float[6];
-        public readonly bool[] OrganMissing = new bool[6];
+        public readonly float[] Organ = new float[8];          // brain, heart, lungs, liver, stomach, eyes, ears, appendix
+        public readonly bool[] OrganMissing = new bool[8];
+        public float Deaf;                // BM ears.deaf: ticks of deafness left (StationSim.EarsAppendix)
+        public int Appendicitis;          // 0 none, 1–3 the disease's stage
         public readonly float[] Limb = new float[6];
         public readonly bool[] LimbMissing = new bool[6];
         public bool Disfigured;

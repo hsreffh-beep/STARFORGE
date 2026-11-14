@@ -79,6 +79,8 @@ namespace Starforge
                 if (t.LimbMissing[z]) s.Append("\n" + UITheme.Colored(LimbNames[z] + ": отсутствует.", UITheme.Red));
                 else if (t.Limb[z] >= 1f) s.Append("\n" + LimbNames[z] + ": " + Mathf.RoundToInt(t.Limb[z]) + (t.Bleed[z] > 0f ? ", кровотечение (" + BleedLevel(t.Bleed[z]) + ")" : "") + ".");
             }
+            if (t.Appendicitis > 0) s.Append("\n" + UITheme.Colored("Обнаружен аппендицит, стадия " + t.Appendicitis + " из 3: нужна операция.", UITheme.Amber));
+            if (t.Deaf > 0f) s.Append("\nСубъект временно оглох.");
             for (int o = 0; o < OrganNames.Length; o++)
             {
                 if (t.OrganMissing[o]) { s.Append("\n" + UITheme.Colored("У субъекта отсутствует орган: " + OrganNames[o] + "!", UITheme.Red)); continue; }

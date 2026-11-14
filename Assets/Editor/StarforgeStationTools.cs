@@ -829,6 +829,28 @@ public static class StarforgeStationTools
             Check(husked && d != null && d.Contains("хаск") && notYet && !beaten.Dead && beaten.Brute < 150f,
                   "husk and Strange Reagent: 350 burn makes a husk " + husked + ", defib refused (" + d + "), 20 u revive a 150-brute body after 7 s " + (!beaten.Dead) + " (brute " + Mathf.RoundToInt(beaten.Brute) + ")");
         }
+        // ears (ears.dm) and appendicitis (appendicitis.dm, appendix.dm)
+        {
+            StationSim ea = new StationSim(file, cat, 4141);
+            CrewMember me2 = ea.AddMember(new CharacterProfile { name = "Слушатель" }, engineer, true);
+            ea.Threats = false;
+            ItemEntity earsWorn;
+            if (me2.Worn.TryGetValue("ears", out earsWorn)) me2.Worn.Remove("ears");
+            ea.Detonate("/obj/item/grenade/flashbang", me2.Position + new Vector2(2f, 0f), null);
+            bool deafNow = ea.IsDeaf(me2) && !ea.HearsRadio(me2, "Общий");
+            for (int t = 0; t < 400 && me2.Deaf > 0f; t++) ea.Tick(0.1f);
+            bool recovers = !ea.IsDeaf(me2);
+            CrewMember sick = ea.AddMember(new CharacterProfile { name = "Аппендицит" }, engineer, false);
+            ea.StartAppendicitis(sick);
+            sick.Appendicitis = 3; sick.Organ[StationSim.Appendix] = 100f;
+            float tox = sick.Tox;
+            for (int t = 0; t < 41; t++) ea.Tick(0.1f);
+            bool poisons = sick.Tox >= tox + 4f;
+            ea.RemoveOrgan(sick, StationSim.Appendix, sick.Position);
+            for (int t = 0; t < 21; t++) ea.Tick(0.1f);
+            bool cured = sick.Appendicitis == 0;
+            Check(deafNow && recovers && poisons && cured, "ears and appendix: a flashbang deafens (no radio either) " + deafNow + ", hearing comes back " + recovers + ", a failing appendix poisons " + poisons + ", taking it out cures appendicitis " + cured);
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

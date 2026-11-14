@@ -21,8 +21,8 @@ namespace Starforge
     public partial class StationSim
     {
         public const int Brain = 0, Heart = 1, Lungs = 2, Liver = 3, Stomach = 4, Eyes = 5;
-        public static readonly string[] OrganNames = { "мозг", "сердце", "лёгкие", "печень", "желудок", "глаза" };
-        public static readonly string[] OrganTypes = { "/obj/item/organ/brain", "/obj/item/organ/heart", "/obj/item/organ/lungs", "/obj/item/organ/liver", "/obj/item/organ/stomach", "/obj/item/organ/eyes" };
+        public static readonly string[] OrganNames = { "мозг", "сердце", "лёгкие", "печень", "желудок", "глаза", "уши", "аппендикс" };
+        public static readonly string[] OrganTypes = { "/obj/item/organ/brain", "/obj/item/organ/heart", "/obj/item/organ/lungs", "/obj/item/organ/liver", "/obj/item/organ/stomach", "/obj/item/organ/eyes", "/obj/item/organ/ears", "/obj/item/organ/appendix" };
         public static readonly string[] LimbNames = { "голова", "торс", "левая рука", "правая рука", "левая нога", "правая нога" };
 
         // ------------------------------------------------------------ names
@@ -311,7 +311,7 @@ namespace Starforge
             Notice("Из распоротого живота " + t.FirstName + " вываливается " + OrganNames[org] + "!", t);
         }
 
-        ItemEntity RemoveOrgan(CrewMember t, int org, Vector2 at)
+        public ItemEntity RemoveOrgan(CrewMember t, int org, Vector2 at)
         {
             if (t.OrganMissing[org]) return null;
             t.OrganMissing[org] = true;

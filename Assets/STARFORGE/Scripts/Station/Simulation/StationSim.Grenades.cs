@@ -195,6 +195,7 @@ namespace Starforge
                 float d = Mathf.Max(Mathf.Abs(t.Cell.x - Cell(at).x), Mathf.Abs(t.Cell.y - Cell(at).y));
                 if (d > range) continue;
                 // bang: heard through walls, but it only floors the one on the tile
+                Soundbang(t, EventRng.Next(0, 6), 15f);   // soundbang_act(1, stun, rand(0, 5)): the ears ring
                 if (d < 0.5f) { t.Knockdown = Mathf.Max(t.Knockdown, 20f); t.Confused = Mathf.Max(t.Confused, 40f); }
                 else t.Confused = Mathf.Max(t.Confused, Mathf.Max(20f / d, 6f));
                 // flash: only those who see it and have no eye protection

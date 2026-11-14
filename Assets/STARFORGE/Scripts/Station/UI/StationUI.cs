@@ -462,6 +462,7 @@ namespace Starforge
                     if (localDistance > Mathf.Max(0f, m.HearingRange) || !FogOfWar.Visible(m.Origin)) continue;
                 }
                 if (!m.Local && !m.System && !RadioHeard(sim, m)) continue;   // no headset: only radios and intercoms nearby (BM receive)
+                if (m.Local && !m.System && m.Verb != "" && sim.Player != null && m.SpeakerId != sim.Player.Id && sim.IsDeaf(sim.Player)) continue;   // deaf: no speech
                 if (chatTab == 1 && (m.Local || m.System)) continue;
                 if (chatTab == 2 && !m.Local) continue;
                 if (chatTab == 3 && !m.System) continue;

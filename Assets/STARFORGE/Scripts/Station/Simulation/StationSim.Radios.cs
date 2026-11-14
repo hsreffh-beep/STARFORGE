@@ -97,6 +97,7 @@ namespace Starforge
         public bool HearsRadio(CrewMember p, string channel)
         {
             if (p == null || p.IsSilicon || GodMode) return true;
+            if (IsDeaf(p)) return false;
             ItemEntity ears;
             if (p.Worn.TryGetValue("ears", out ears) && ears != null && IsHeadset(ears.Def)) return true;
             int f = FrequencyOfChannel(channel);
