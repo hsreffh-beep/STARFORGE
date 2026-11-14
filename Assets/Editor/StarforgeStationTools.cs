@@ -748,6 +748,37 @@ public static class StarforgeStationTools
         if (ears != null) p.Worn["ears"] = ears;
         bool headset = ears == null || sf.HearsRadio(p, "Общий");
         Check(deaf && nearRadio && muted && headset, "radio listening: no headset deaf " + deaf + ", a radio next to you on 145.9 " + nearRadio + ", its speaker off " + muted + ", with the headset back " + headset);
+        // gas tanks and the tank transfer valve (tanks.dm check_status, transfer_valve.dm)
+        ItemEntity o2t = sf.SpawnItem("/obj/item/tank/internals/oxygen", p.Position), plt = sf.SpawnItem("/obj/item/tank/internals/plasma", p.Position);
+        bool populated = false, merged = false, boomed = false, safeCold = false;
+        if (o2t != null && plt != null)
+        {
+            populated = Mathf.Abs(sf.TankAir(o2t).Pressure - 6f * StationSim.OneAtmosphere) < 5f && Mathf.Abs(sf.TankAir(plt).Pressure - 3f * StationSim.OneAtmosphere) < 5f;
+            // a cold mix just sits there
+            ItemEntity ttv0 = sf.SpawnItem("/obj/item/transfer_valve", p.Position + new Vector2(0f, 3f));
+            ItemEntity c1 = sf.SpawnItem("/obj/item/tank/internals/oxygen", p.Position), c2 = sf.SpawnItem("/obj/item/tank/internals/plasma", p.Position);
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            sf.PickUpActive(p, ttv0); p.ActiveHand = 1; sf.PickUpActive(p, c1); sf.AttachToValve(p, ttv0, c1); sf.PickUpActive(p, c2); sf.AttachToValve(p, ttv0, c2); p.ActiveHand = 0;
+            sf.ToggleTransferValve(ttv0);
+            for (int t = 0; t < 30; t++) sf.Tick(0.1f);
+            safeCold = sf.Items.Contains(ttv0) && sf.ValveTank(ttv0, 1).Air.Volume >= 139f;
+            // a hot plasma tank and oxygen: the valve opens on a signal and the tank fragments
+            sf.TankAir(plt).Temp = 1000f;
+            ItemEntity ttv = sf.SpawnItem("/obj/item/transfer_valve", p.Position);
+            ItemEntity sig = sf.SpawnItem("/obj/item/assembly/signaler", p.Position);
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            sf.PickUpActive(p, ttv); p.ActiveHand = 1;
+            sf.PickUpActive(p, o2t); sf.AttachToValve(p, ttv, o2t);
+            sf.PickUpActive(p, plt); sf.AttachToValve(p, ttv, plt);
+            sf.PickUpActive(p, sig); sf.AttachToValve(p, ttv, sig);
+            p.ActiveHand = 0;
+            sf.Drop(p, ttv);
+            sf.SendSignal(p, sig.SigFreq, sig.SigCode);
+            merged = ttv.On && sf.ValveTank(ttv, 1).Air.Volume >= 139f;
+            for (int t = 0; t < 40 && sf.Items.Contains(ttv); t++) sf.Tick(0.1f);
+            boomed = !sf.Items.Contains(ttv);
+        }
+        Check(populated && safeCold && merged && boomed, "gas tanks: populate_gas 6 atm O2 / 3 atm plasma " + populated + ", a cold mix holds " + safeCold + ", a signal opens the valve " + merged + ", a hot mix fragments the tank " + boomed);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

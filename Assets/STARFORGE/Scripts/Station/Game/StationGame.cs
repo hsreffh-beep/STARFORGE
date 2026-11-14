@@ -1204,6 +1204,7 @@ namespace Starforge
                 Sound.Click();
                 return;
             }
+            if (m.Cls == "canister" && p.HeldItem != null && StationSim.IsGasTank(p.HeldItem.Def)) { UI.Toast(Sim.FillTankFromCanister(p, m, p.HeldItem)); return; }   // the canister's holding valve
             if (m.Cls == "toilet" && p.HeldItem != null && p.HeldItem.Def.tool == "crowbar")
             { Sim.Sfx("stonedoor", m.Center); StartAction(m.Flip ? "Ставите крышку бачка" : "Снимаете крышку бачка", 3f, () => UI.Toast(Sim.ToiletCistern(p, m))); return; }
             if (m.Cls == "toilet" && p.PullPerson != null && p.Intent == StationSim.IntentGrab)
@@ -1416,6 +1417,9 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsTransferValve(h.Def) && other != null) { string ar = Sim.AttachToValve(p, h, other); if (ar != null) { UI.Toast(ar); return; } }
+            if (other != null && StationSim.IsTransferValve(other.Def)) { string ar = Sim.AttachToValve(p, other, h); if (ar != null) { UI.Toast(ar); return; } }
+            if (StationSim.IsTransferValve(h.Def)) { ItemEntity dev = Sim.ValveDevice(h); UI.Toast(dev != null ? (Sim.ActivateAssembly(p, dev) ?? "") : Sim.ToggleTransferValve(h)); return; }
             if (other != null && (StationSim.IsStickyTape(h.Def) || StationSim.IsStickyTape(other.Def)) && !(StationSim.IsStickyTape(h.Def) && StationSim.IsStickyTape(other.Def)))
             { ItemEntity tape = StationSim.IsStickyTape(h.Def) ? h : other, item = tape == h ? other : h; StartAction("Обматываете лентой", StationSim.TapeSeconds(tape), () => { string r = Sim.WrapWithTape(p, tape, item); if (r != null) UI.Toast(r); }); return; }
             if (StationSim.IsRecorder(h.Def) && other != null && StationSim.IsTape(other.Def)) { UI.Toast(Sim.RecorderInsert(p, h, other)); return; }

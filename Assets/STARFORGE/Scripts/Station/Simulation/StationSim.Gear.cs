@@ -7,7 +7,7 @@ namespace Starforge
 {
     [Serializable] public class DoorRemoteDef { public string type, department; public bool all; public int[] access = new int[0]; public string[] domain = new string[0]; }
     [Serializable] public class GpsDef { public string type, tag; }
-    [Serializable] public class GearFile { public DoorRemoteDef[] remotes = new DoorRemoteDef[0]; public string[] restricted = new string[0]; public GpsDef[] gps = new GpsDef[0]; public ImplantHolderDef[] implants = new ImplantHolderDef[0]; }
+    [Serializable] public class GearFile { public DoorRemoteDef[] remotes = new DoorRemoteDef[0]; public string[] restricted = new string[0]; public GpsDef[] gps = new GpsDef[0]; public ImplantHolderDef[] implants = new ImplantHolderDef[0]; public TankDef[] tanks = new TankDef[0]; }
     [Serializable] public class ImplantHolderDef { public string type, implant; }
 
     /// <summary>

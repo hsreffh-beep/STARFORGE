@@ -69,8 +69,29 @@ def main():
         if adult.search(t) or adult.search(imp):
             continue
         implants.append({"type": t, "implant": imp if imp.startswith("/obj/item/implant") else ""})
+    # gas tanks (tanks.dm, tank_types.dm): volume and the gas populate_gas() puts in, as atmospheres per gas
+    src_tanks = read("code/game/objects/items/tanks/tank_types.dm")
+    pops = {}
+    for m in re.finditer(r"^(/obj/item/tank[\w/]*)/populate_gas\(\)\n((?:\t.*\n)*)", src_tanks, re.M):
+        gases = {}
+        for g, atm, frac in re.findall(r"set_moles\(GAS_(\w+),\s*\((\d+(?:\.\d+)?)\*ONE_ATMOSPHERE\)\*volume/\(R_IDEAL_GAS_EQUATION\*T20C\)\s*(?:\*\s*(\w+))?", m.group(2)):
+            k = {"O2": "o2", "N2": "n2", "PLASMA": "pl", "NITROUS": "n2o", "CO2": "co2"}.get(g)
+            if not k:
+                continue
+            share = {"O2STANDARD": 0.21, "N2STANDARD": 0.79}.get(frac, 1.0) if frac else 1.0
+            gases[k] = gases.get(k, 0.0) + float(atm) * share
+        pops[m.group(1)] = gases
+    tanks = []
+    for t in sorted(x for x in items if x.startswith("/obj/item/tank/")):
+        p, gases = t, None
+        while p and p.startswith("/obj/item/tank"):
+            if p in pops:
+                gases = pops[p]
+                break
+            p = p.rsplit("/", 1)[0]
+        tanks.append({"type": t, "volume": float(db.number(db.var(t, "volume"), 70) or 70), "gas": gases or {}})
     with open(os.path.join(RES, "Data", "gear.json"), "w", encoding="utf-8") as f:
-        json.dump({"remotes": remotes, "restricted": restricted, "gps": gps, "implants": implants}, f, ensure_ascii=False, indent=1)
+        json.dump({"remotes": remotes, "restricted": restricted, "gps": gps, "implants": implants, "tanks": tanks}, f, ensure_ascii=False, indent=1)
     print("gear: %d door remotes, restricted %s, %d GPS types, %d implanters/cases" % (len(remotes), restricted, len(gps), len(implants)))
 
 

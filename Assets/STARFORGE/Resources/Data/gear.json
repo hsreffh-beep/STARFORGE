@@ -449,5 +449,234 @@
    "type": "/obj/item/implanter/warp",
    "implant": "/obj/item/implant/warp"
   }
+ ],
+ "tanks": [
+  {
+   "type": "/obj/item/tank/internals/air",
+   "volume": 70.0,
+   "gas": {
+    "o2": 1.26,
+    "n2": 4.74
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/anesthetic",
+   "volume": 70.0,
+   "gas": {
+    "o2": 0.63,
+    "n2o": 2.37
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/doublenitrogen",
+   "volume": 140.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/doubleoxygen",
+   "volume": 140.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_nitrogen",
+   "volume": 6.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_nitrogen/double",
+   "volume": 7.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_nitrogen_ext",
+   "volume": 12.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen",
+   "volume": 3.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/double",
+   "volume": 12.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/empty",
+   "volume": 3.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/engi",
+   "volume": 6.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/engi/empty",
+   "volume": 6.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/engi/sec",
+   "volume": 6.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/engi/syndi",
+   "volume": 12.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/emergency_oxygen/recharge",
+   "volume": 3.0,
+   "gas": {
+    "o2": 10.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/generic",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/nitrogen",
+   "volume": 6.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/oxygen",
+   "volume": 70.0,
+   "gas": {
+    "o2": 6.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/oxygen/black",
+   "volume": 70.0,
+   "gas": {
+    "o2": 6.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/oxygen/empty",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/oxygen/red",
+   "volume": 70.0,
+   "gas": {
+    "o2": 6.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/oxygen/yellow",
+   "volume": 70.0,
+   "gas": {
+    "o2": 6.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/plasma",
+   "volume": 70.0,
+   "gas": {
+    "pl": 3.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/plasma/empty",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/plasmaman",
+   "volume": 70.0,
+   "gas": {
+    "pl": 3.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/plasmaman/belt",
+   "volume": 6.0,
+   "gas": {
+    "pl": 3.0
+   }
+  },
+  {
+   "type": "/obj/item/tank/internals/plasmaman/belt/empty",
+   "volume": 6.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/internals/plasmamandouble",
+   "volume": 140.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/carbondioxide",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/carbondioxide/eva",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/improvised",
+   "volume": 30.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/oxygen",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/oxygen/captain",
+   "volume": 90.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/oxygen/harness",
+   "volume": 50.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/oxygen/security",
+   "volume": 70.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/suit",
+   "volume": 1.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/suit/fast",
+   "volume": 1.0,
+   "gas": {}
+  },
+  {
+   "type": "/obj/item/tank/jetpack/void",
+   "volume": 60.0,
+   "gas": {}
+  }
  ]
 }

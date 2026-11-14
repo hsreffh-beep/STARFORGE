@@ -64,6 +64,7 @@ namespace Starforge
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
         public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
+        public GasMix Air;          // gas tanks: air_contents (StationSim.Tanks)
         public bool Muted;          // radios and intercoms: the speaker switched off (BM listening = FALSE)
         public int Sticky;          // wrapped in sticky tape: 1 sticky, 2 super sticky, 3 pointy, 4 super pointy (StationSim.Tape)
         public CrewMember EmbeddedIn;  // stuck in someone

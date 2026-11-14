@@ -465,6 +465,18 @@ namespace Starforge
             return Mathf.Min(totalFuel, oxPower) * 2f;
         }
 
+        /// <summary>air_contents.react() on a gas mix outside the grid (a tank): one round of the same combustion.</summary>
+        public static float CombustMix(GasMix m)
+        {
+            float[] g = { m.O2, m.N2, m.CO2, m.Pl, m.N2O, m.H2O, m.Trit };
+            float t = m.Temp;
+            float fire = Combust(g, ref t);
+            if (fire <= 0f) return 0f;
+            m.O2 = g[GO2]; m.N2 = g[GN2]; m.CO2 = g[GCO2]; m.Pl = g[GPlasma]; m.N2O = g[GN2O]; m.H2O = g[GH2O]; m.Trit = g[GTrit];
+            m.Temp = t;
+            return fire;
+        }
+
         /// <summary>The whole tile reacts (process_cell → air.react): fires need it hot enough already.</summary>
         bool React(int i)
         {
