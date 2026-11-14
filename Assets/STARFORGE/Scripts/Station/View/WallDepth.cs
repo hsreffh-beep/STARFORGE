@@ -19,12 +19,7 @@ namespace Starforge
         readonly StationMap map;
         readonly StationAtlas atlas;
         readonly Transform root;
-        GameObject faceGo, reliefGo, glintGo, spriteFaceGo;
-        /// <summary>How far a wall's or a window's front reaches down into the floor below it (tiles): its own sprite's
-        /// bottom rows, pixel for pixel, so walls stand taller than the people next to them without any stretching.</summary>
-        public const float SpriteFace = 0.5f;
-        static Material spriteFaceMat;
-        readonly Dictionary<int, Material> sheetMats = new Dictionary<int, Material>();
+        GameObject faceGo, reliefGo, glintGo;
         static Material faceMat, reliefMat, glintMat;
         static Texture2D facePattern;
         readonly Dictionary<int, Color> tint = new Dictionary<int, Color>();
@@ -54,10 +49,7 @@ namespace Starforge
             if (faceGo != null) Object.Destroy(faceGo);
             if (reliefGo != null) Object.Destroy(reliefGo);
             if (glintGo != null) Object.Destroy(glintGo);
-            if (spriteFaceGo != null) Object.Destroy(spriteFaceGo);
-            foreach (Material m in sheetMats.Values) if (m != null) Object.Destroy(m);
-            sheetMats.Clear();
-            faceGo = reliefGo = glintGo = spriteFaceGo = null;
+            faceGo = reliefGo = glintGo = null;
             if (faceMat != null) Object.Destroy(faceMat);
             if (reliefMat != null) Object.Destroy(reliefMat);
             if (glintMat != null) Object.Destroy(glintMat);
@@ -132,13 +124,6 @@ namespace Starforge
             if (faceGo != null) Object.Destroy(faceGo);
             if (reliefGo != null) Object.Destroy(reliefGo);
             if (glintGo != null) Object.Destroy(glintGo);
-            if (spriteFaceGo != null) Object.Destroy(spriteFaceGo);
-            spriteFaceGo = new GameObject("WallSpriteFaces");
-            spriteFaceGo.transform.SetParent(root, false);
-            // per atlas sheet: the fronts cut from the walls' and windows' own sprites
-            Dictionary<int, List<Vector3>> sv = new Dictionary<int, List<Vector3>>();
-            Dictionary<int, List<Vector2>> suv = new Dictionary<int, List<Vector2>>();
-            Dictionary<int, List<Color>> scol = new Dictionary<int, List<Color>>();
             List<Vector3> fv = new List<Vector3>(), rv = new List<Vector3>(), gv = new List<Vector3>();
             List<Vector2> fuv = new List<Vector2>(), fuv2 = new List<Vector2>(), ruv = new List<Vector2>(), ruv2 = new List<Vector2>(), guv = new List<Vector2>();
             List<Color> fcol = new List<Color>();
@@ -150,34 +135,8 @@ namespace Starforge
                     if (k == 0) continue;
                     int i = map.Index(x, y);
                     bool openS = OpenFloor(x, y - 1), openN = OpenFloor(x, y + 1), openE = OpenFloor(x + 1, y), openW = OpenFloor(x - 1, y);
-                    // the front of a wall or a full window, from its own sprite, hanging into the floor tile south of it
-                    bool spriteFace = false;
-                    if (openS && (k == 1 || k == 2))
-                    {
-                        int sid = k == 1 ? map.File.turfSprite[i] : WindowSprite(x, y);
-                        if (atlas.Valid(sid))
-                        {
-                            StationSprite r = atlas.Rect(sid);
-                            Texture2D tex = atlas.Sheet(r.sheet);
-                            if (tex != null)
-                            {
-                                int rows = Mathf.Min(r.h, Mathf.RoundToInt(SpriteFace * 32f));
-                                List<Vector3> v; List<Vector2> uvs; List<Color> cs;
-                                if (!sv.TryGetValue(r.sheet, out v)) { v = new List<Vector3>(); sv[r.sheet] = v; uvs = new List<Vector2>(); suv[r.sheet] = uvs; cs = new List<Color>(); scol[r.sheet] = cs; }
-                                uvs = suv[r.sheet]; cs = scol[r.sheet];
-                                float fh = rows / 32f, w0 = r.w / 32f;
-                                v.Add(new Vector3(x, y - fh, 0.01f)); v.Add(new Vector3(x, y, 0.01f)); v.Add(new Vector3(x + w0, y, 0.01f)); v.Add(new Vector3(x + w0, y - fh, 0.01f));
-                                float u0 = r.x / (float)tex.width, u1 = (r.x + r.w) / (float)tex.width, v0 = r.y / (float)tex.height, v1 = (r.y + rows) / (float)tex.height;
-                                uvs.Add(new Vector2(u0, v0)); uvs.Add(new Vector2(u0, v1)); uvs.Add(new Vector2(u1, v1)); uvs.Add(new Vector2(u1, v0));
-                                // a vertical face is lit less than the top: darker at its foot, a lit edge where it meets the top
-                                Color top = new Color(0.86f, 0.88f, 0.92f, 1f), foot = new Color(0.52f, 0.55f, 0.64f, 1f);
-                                cs.Add(foot); cs.Add(top); cs.Add(top); cs.Add(foot);
-                                spriteFace = true;
-                            }
-                        }
-                    }
                     // the face hanging down into the floor tile south of it
-                    if (openS && k == 1 && !spriteFace)   // a soft shade under walls only (windows and doors draw none)
+                    if (openS && k == 1)   // a soft shade under walls only (windows and doors draw none)
                     {
                         Color c = k == 2 ? new Color(0.55f, 0.75f, 0.85f) : WallTint(i);
                         if (k == 3) c = Color.Lerp(WallTint(i), new Color(0.3f, 0.32f, 0.36f), 0.5f);
@@ -197,35 +156,6 @@ namespace Starforge
             faceGo = MakeMesh("WallFaces", fv, fuv, fuv2, fcol, faceMat, StationRenderer.OrderObjects - 1);
             reliefGo = MakeMesh("WallRelief", rv, ruv, ruv2, null, reliefMat, StationRenderer.OrderDecals + 1);
             glintGo = MakeMesh("WindowGlint", gv, guv, null, null, glintMat, StationRenderer.OrderObjects + 2);
-            foreach (KeyValuePair<int, List<Vector3>> kv in sv)
-            {
-                GameObject part = MakeMesh("Sheet" + kv.Key, kv.Value, suv[kv.Key], null, scol[kv.Key], SheetMaterial(kv.Key), StationRenderer.OrderObjects - 1);
-                if (part != null) part.transform.SetParent(spriteFaceGo.transform, false);
-            }
-        }
-
-        /// <summary>The sprite of the full window standing on a tile (-1: none).</summary>
-        int WindowSprite(int x, int y)
-        {
-            foreach (int k in map.ObjectsAt(x, y))
-            {
-                if (map.Removed[k]) continue;
-                StationObject o = map.File.objects[k];
-                if (o.kind == "window" && o.dense && o.s >= 0) return o.s;
-            }
-            return -1;
-        }
-
-        Material SheetMaterial(int sheet)
-        {
-            Material m;
-            if (sheetMats.TryGetValue(sheet, out m) && m != null) return m;
-            if (spriteFaceMat == null) spriteFaceMat = new Material(Shader.Find("Sprites/Default"));
-            m = new Material(spriteFaceMat);
-            Texture2D tex = atlas.Sheet(sheet);
-            if (tex != null) { tex.filterMode = FilterMode.Point; m.mainTexture = tex; }
-            sheetMats[sheet] = m;
-            return m;
         }
 
         static void Quad(List<Vector3> v, List<Vector2> uv, float x, float y, float w, float h, float z)
