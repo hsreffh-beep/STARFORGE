@@ -1071,6 +1071,9 @@ public static class StarforgeStationTools
                   && satRock != null && satRock.Gone && sg.SatelliteKills(satList[0]) >= 1 && sg.ShieldCoverage >= StationSim.ShieldCoverageGoal && sg.StationGoalDone,
                   "station goal: '" + sg.StationGoal + "', " + (satList.Count - satsBefore) + " satellites from cargo, satIndoors: " + satIndoors + " " + satsOn + " satsOn in space, coverage " + sg.ShieldCoverage + ", meteor shot " + (satRock != null && satRock.Gone));
         }
+        // satellite control (shield.dm sat_control): its board is buildable into a console frame
+        Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
+              "satellite control: the board from cargo builds into a console frame");
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

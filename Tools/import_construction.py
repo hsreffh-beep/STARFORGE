@@ -59,6 +59,7 @@ print("sprites", len(made))
 station = json.load(open(os.path.join(RES, "Stations", "BoxStation", "station.json"), encoding="utf-8"))
 items = {i["type"] for i in json.load(open(os.path.join(RES, "Data", "items.json"), encoding="utf-8"))["items"]}
 on_map = {m["type"] for m in station["machines"]} | {o["type"] for o in station["objects"] if o["kind"] in ("machine", "computer")}
+on_map |= {t["type"] for t in station.get("templates", []) if t.get("kind") in ("machine", "computer") and t.get("cls")}   # placeable ones with a class (sat_control...)
 
 
 def parts_of(t):

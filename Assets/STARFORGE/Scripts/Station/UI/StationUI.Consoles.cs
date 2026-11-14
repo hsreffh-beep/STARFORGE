@@ -118,6 +118,27 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM SatelliteControl: every satellite with its mode and switch, and the shield coverage.</summary>
+        void DrawSatControl(Machine m, Rect b)
+        {
+            List<Machine> sats = Sim.MachinesOf("satellite");
+            int cov = Sim.Coverage(sats);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Покрытие щита: <b>" + cov + " / " + StationSim.ShieldCoverageGoal + "</b>" +
+                      (Sim.StationGoal.Length > 0 ? "   Директива: " + Sim.StationGoal + (Sim.StationGoalDone ? UITheme.Colored(" — выполнена", UITheme.Green) : "") : ""), theme.Label);
+            if (sats.Count == 0) { GUI.Label(new Rect(b.x, b.y + 30, b.width, 22), UITheme.Colored("Спутников нет. Закажите их в карго (Shield Generator Satellite).", UITheme.Dim), theme.Small); return; }
+            Rect view = new Rect(b.x, b.y + 28, b.width, b.height - 28);
+            machineScroll = GUI.BeginScrollView(view, machineScroll, new Rect(0, 0, view.width - 20, sats.Count * 32));
+            float y = 0;
+            foreach (Machine s in sats)
+            {
+                GUI.Label(new Rect(4, y + 4, view.width - 160, 22), "#" + Sim.SatelliteNumber(s) + "  " + s.Name + "  M-SHIELD  " +
+                          (s.Opened ? UITheme.Colored("PRIMARY", UITheme.Green) : UITheme.Colored("STANDBY", UITheme.Dim)) + "  сбито: " + Sim.SatelliteKills(s), theme.Small);
+                if (GUI.Button(new Rect(view.width - 150, y + 2, 126, 26), s.Opened ? "Выключить" : "Включить", theme.Button)) Toast(Sim.SatControlToggle(Sim.Player, m, s));
+                y += 32;
+            }
+            GUI.EndScrollView();
+        }
+
         /// <summary>BM bounty console: CentCom's bounties, their progress, Claim.</summary>
         void DrawBountyConsole(Rect b)
         {

@@ -48,6 +48,13 @@ namespace Starforge
 
         public int SatelliteKills(Machine m) { int k; return satelliteKills.TryGetValue(m, out k) ? k : 0; }
 
+        /// <summary>sat_control/toggle(id): the satellite network console switches a satellite by its number.</summary>
+        public string SatControlToggle(CrewMember c, Machine console, Machine sat)
+        {
+            if (!AreaPowered(console.Area)) return console.Name + " без питания.";
+            return ToggleSatellite(c, sat);
+        }
+
         void TickGoals(float dt)
         {
             if (StationGoal.Length == 0 && Elapsed >= goalReportAt)
