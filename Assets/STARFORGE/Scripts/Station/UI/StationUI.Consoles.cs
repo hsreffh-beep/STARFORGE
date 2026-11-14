@@ -1,0 +1,150 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>Windows of the BM monitoring consoles: station / atmos alerts, operating computer, APC control, slot machine.</summary>
+    public partial class StationUI
+    {
+        static readonly Dictionary<string, string> AlarmKindRu = new Dictionary<string, string> { { "atmos", "Атмосфера" }, { "fire", "Пожар" }, { "power", "Питание" } };
+
+        void DrawAlertConsole(Machine m, Rect b, bool atmosOnly)
+        {
+            List<StationAlarm> alarms = Sim.ActiveAlarms(atmosOnly);
+            string[] kinds = atmosOnly ? new[] { "atmos" } : new[] { "fire", "atmos", "power" };
+            float colW = b.width / kinds.Length;
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                Rect col = new Rect(b.x + k * colW, b.y, colW - 8, b.height);
+                theme.BoxLight(col);
+                List<StationAlarm> mine = alarms.FindAll(a => a.Kind == kinds[k]);
+                GUI.Label(new Rect(col.x + 10, col.y + 6, col.width - 20, 22), "<b>" + AlarmKindRu[kinds[k]] + "</b>  " +
+                          (mine.Count == 0 ? UITheme.Colored("тревог нет", UITheme.Green) : UITheme.Colored(mine.Count + " трев.", UITheme.Red)), theme.Label);
+                float y = col.y + 34;
+                foreach (StationAlarm a in mine)
+                {
+                    if (y > col.yMax - 22) break;
+                    GUI.Label(new Rect(col.x + 14, y, col.width - 24, 20), UITheme.Colored("● ", UITheme.Red) + a.AreaName, theme.Small);
+                    y += 22;
+                }
+            }
+        }
+
+        void DrawOperatingComputer(Machine m, Rect b)
+        {
+            Int2? table = Sim.OperatingTableOf(m);
+            if (table == null) { GUI.Label(new Rect(b.x, b.y, b.width, 24), UITheme.Colored("Операционный стол не найден рядом с консолью.", UITheme.Amber), theme.Label); return; }
+            CrewMember p = Sim.PatientOn(table.Value);
+            if (p == null) { GUI.Label(new Rect(b.x, b.y, b.width, 24), "Стол свободен. Уложите пациента на операционный стол.", theme.Label); return; }
+            string stat = p.Dead ? UITheme.Colored(p.Name + " — мёртв", UITheme.Red) : p.Critical ? UITheme.Colored("Без сознания", UITheme.Amber) : UITheme.Colored("В сознании", UITheme.Green);
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "<b>" + p.Name + "</b>   " + stat + "   группа крови " + p.BloodType, theme.Label); y += 28;
+            float hp = Mathf.Clamp(p.Health, -100f, 100f);
+            Rect bar = new Rect(b.x, y, b.width, 16);
+            theme.BoxLight(bar);
+            GUI.color = hp > 50 ? UITheme.Green : hp > 0 ? UITheme.Amber : UITheme.Red;
+            GUI.DrawTexture(new Rect(bar.x + 2, bar.y + 2, (bar.width - 4) * (hp + 100f) / 200f, bar.height - 4), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            GUI.Label(new Rect(bar.x, bar.y - 2, bar.width, 20), "Здоровье " + Mathf.RoundToInt(p.Health) + " / 100", theme.Small);
+            y += 24;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Травмы <b>" + Mathf.RoundToInt(p.Brute) + "</b>   Ожоги <b>" + Mathf.RoundToInt(p.Burn) +
+                      "</b>   Токсины <b>" + Mathf.RoundToInt(p.Tox) + "</b>   Удушье <b>" + Mathf.RoundToInt(p.Oxy) + "</b>", theme.Label);
+            y += 30;
+            if (p.Surgery == null || p.Surgery.Def == null)
+            {
+                GUI.Label(new Rect(b.x, y, b.width, 22), UITheme.Colored("Операций не идёт.", UITheme.Dim), theme.Label);
+                return;
+            }
+            SurgeryDef d = p.Surgery.Def;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "<b>Операция:</b> " + d.Name + UITheme.Colored("   (" + p.Surgery.Zone + ")", UITheme.Dim), theme.Label); y += 26;
+            for (int i = 0; i < d.Steps.Length; i++)
+            {
+                SurgeryStepDef st = Surgeries.Step(d.Steps[i]);
+                string name = Surgeries.StepName(d.Steps[i]);
+                string mark = i < p.Surgery.Step ? UITheme.Colored("✓ ", UITheme.Green) : i == p.Surgery.Step ? UITheme.Colored("▶ ", UITheme.NeonCyan) : "   ";
+                string tools = "";
+                if (i == p.Surgery.Step && st != null && st.tools.Length > 0)
+                {
+                    List<string> t = new List<string>();
+                    foreach (SurgeryTool tool in st.tools) t.Add(tool.key + " " + Mathf.RoundToInt(tool.pct) + "%");
+                    tools = UITheme.Colored("   инструменты: " + string.Join(", ", t.ToArray()), UITheme.Dim);
+                }
+                GUI.Label(new Rect(b.x + 6, y, b.width - 6, 20), mark + name + tools, theme.Small);
+                y += 20;
+                if (y > b.yMax - 20) break;
+            }
+        }
+
+        void DrawApcControl(Machine m, Rect b)
+        {
+            if (!Sim.CanUseApcControl(Sim.Player)) { GUI.Label(new Rect(b.x, b.y, b.width, 24), UITheme.Colored("Требуется ID старшего инженера.", UITheme.Amber), theme.Label); return; }
+            List<Machine> apcs = Sim.MachinesOf("apc");
+            string[] chn = { "Обор.", "Свет", "Среда" };
+            string[] modes = { "выкл", "вкл", "авто" };
+            machineScroll = GUI.BeginScrollView(b, machineScroll, new Rect(0, 0, b.width - 20, apcs.Count * 30));
+            float y = 0;
+            foreach (Machine apc in apcs)
+            {
+                StationArea a = Sim.Map.AreaAt(apc.X, apc.Y);
+                float pct = apc.Capacity > 0f ? apc.Charge / apc.Capacity * 100f : 0f;
+                string state = apc.Broken ? UITheme.Colored("сломан", UITheme.Red) : !apc.On ? UITheme.Colored("выкл", UITheme.Amber) : UITheme.Colored(Mathf.RoundToInt(pct) + "%", pct > 30 ? UITheme.Green : UITheme.Amber);
+                GUI.Label(new Rect(4, y + 4, 240, 22), (a != null ? a.name : "?") + "  " + state, theme.Small);
+                if (GUI.Button(new Rect(250, y + 2, 64, 24), apc.On ? "Рубильник" : "Включить", theme.Button)) Toast(Sim.ApcControlBreaker(Sim.Player, apc) ?? "Готово.");
+                for (int ch = 0; ch < 3; ch++)
+                {
+                    int cur = apc.Channel[ch];
+                    if (GUI.Button(new Rect(320 + ch * 110, y + 2, 106, 24), chn[ch] + ": " + modes[cur], theme.Button))
+                        Toast(Sim.ApcControlChannel(Sim.Player, apc, ch, (cur + 1) % 3) ?? chn[ch] + " → " + modes[(cur + 1) % 3]);
+                }
+                y += 30;
+            }
+            GUI.EndScrollView();
+        }
+
+        static readonly Dictionary<string, string> SlotIcons = new Dictionary<string, string>
+        {
+            { "seven", "<color=#ff4a4a><b>7</b></color>" }, { "cherry", "<color=#ff5d8a>♥</color>" }, { "banana", "<color=#ffe14a>)</color>" },
+            { "strawberry", "<color=#ff3b5c>♦</color>" }, { "grape", "<color=#b06cff>●</color>" }, { "diamond", "<color=#7fe9ff>◆</color>" },
+            { "star", "<color=#ffd84a>★</color>" }, { "watermelon", "<color=#5cff7a>◐</color>" }, { "wild", "<color=#ff9cf5><b>W</b></color>" },
+            { "scatter", "<color=#7ef0c6><b>S</b></color>" },
+        };
+
+        void DrawSlotMachine(Machine m, Rect b)
+        {
+            SlotState s = Sim.Slot(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Джекпот: <b>" + s.Money + " кр.</b>   Игр: " + s.Plays + "   Джекпотов: " + s.Jackpots +
+                      "   Бесплатных вращений: " + s.FreeSpins, theme.Label);
+            float cw = 72, ch = 52, x0 = b.x + (b.width - cw * 5) * 0.5f, y0 = b.y + 32;
+            int lines = StationSim.SlotActiveLines(s.Bet);
+            for (int col = 0; col < 5; col++)
+                for (int row = 0; row < 3; row++)
+                {
+                    Rect cell = new Rect(x0 + col * cw, y0 + row * ch, cw - 4, ch - 4);
+                    theme.BoxLight(cell);
+                    bool lit = s.SpinLeft <= 0f && s.WinningLine > 0 && new[] { 1, 0, 2, -1, -1 }[s.WinningLine - 1] == row;
+                    string sym;
+                    SlotIcons.TryGetValue(s.Reels[col, row] ?? "", out sym);
+                    GUI.Label(cell, "<size=30>" + (lit ? "<b>" + sym + "</b>" : sym) + "</size>", theme.Center);
+                }
+            float y = y0 + ch * 3 + 8;
+            GUI.Label(new Rect(b.x, y, b.width, 22), s.SpinLeft > 0f ? UITheme.Colored("Барабаны крутятся…", UITheme.NeonCyan) :
+                      (s.ResultType == "lose" ? s.Result : UITheme.Colored(s.Result, UITheme.Green)) + (s.NearMiss.Length > 0 ? UITheme.Colored("   " + s.NearMiss, UITheme.Amber) : ""), theme.Label);
+            y += 30;
+            GUI.Label(new Rect(b.x, y + 4, 300, 22), "Баланс в автомате: <b>" + s.Balance + " кр.</b>   На счету: " + Sim.Player.Credits, theme.Label);
+            GUI.Label(new Rect(b.x + 330, y + 4, 200, 22), "Ставка: <b>" + s.Bet + "</b> (линий: " + lines + ")", theme.Label);
+            int[] bets = { 5, 10, 25, 50, 100 };
+            for (int i = 0; i < bets.Length; i++)
+                if (GUI.Button(new Rect(b.x + 530 + i * 44, y, 40, 26), bets[i].ToString(), theme.Button)) Sim.SlotSetBet(m, bets[i]);
+            y += 34;
+            if (GUI.Button(new Rect(b.x, y, 110, 30), "+20 кр.", theme.Button)) Toast(Sim.SlotInsert(Sim.Player, m, 20) ?? "Внесено 20 кр.");
+            if (GUI.Button(new Rect(b.x + 116, y, 110, 30), "+100 кр.", theme.Button)) Toast(Sim.SlotInsert(Sim.Player, m, 100) ?? "Внесено 100 кр.");
+            if (GUI.Button(new Rect(b.x + 232, y, 130, 30), "Забрать", theme.Button)) Toast("Выдано " + Sim.SlotCashOut(Sim.Player, m) + " кр.");
+            GUI.enabled = s.SpinLeft <= 0f;
+            if (GUI.Button(new Rect(b.xMax - 200, y, 200, 30), "<b>ДЁРНУТЬ РЫЧАГ</b>", theme.Button)) { string e = Sim.SlotSpin(Sim.Player, m); if (e != null) Toast(e); }
+            GUI.enabled = true;
+            y += 40;
+            for (int i = s.History.Count - 1; i >= 0 && y < b.yMax - 18; i--, y += 18)
+                GUI.Label(new Rect(b.x, y, b.width, 18), UITheme.Colored(s.History[i], UITheme.Dim), theme.Small);
+        }
+    }
+}

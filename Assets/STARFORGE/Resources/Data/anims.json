@@ -1707,6 +1707,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/operating",
+   "dir": 2,
+   "sprite": "anim_screen_computer_crew_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/camera/autoname",
    "dir": 1,
    "sprite": "anim_idle_camera_camera_1",
@@ -1799,6 +1807,14 @@
    "dir": 4,
    "sprite": "anim_idle_camera_camera_4",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/operating",
+   "dir": 1,
+   "sprite": "anim_screen_computer_crew_1",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -1921,6 +1937,14 @@
    "kind": "idle",
    "w": 32,
    "h": 48
+  },
+  {
+   "type": "/obj/machinery/computer/apc_control",
+   "dir": 4,
+   "sprite": "anim_screen_computer_solar_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
   },
   {
    "type": "/obj/machinery/computer/security/labor",
@@ -2294,6 +2318,14 @@
    "type": "/obj/machinery/computer/monitor",
    "dir": 1,
    "sprite": "anim_screen_computer_power_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/operating",
+   "dir": 8,
+   "sprite": "anim_screen_computer_crew_8",
    "kind": "screen",
    "w": 32,
    "h": 32
@@ -2715,14 +2747,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/operating",
-   "dir": 2,
-   "sprite": "anim_screen_computer_crew_2",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/camera_advanced/syndie",
    "dir": 8,
    "sprite": "anim_screen_computer_cameras_8",
@@ -2783,14 +2807,6 @@
    "dir": 2,
    "sprite": "anim_idle_telecomms_comm_server_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/operating",
-   "dir": 1,
-   "sprite": "anim_screen_computer_crew_1",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -3067,14 +3083,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/apc_control",
-   "dir": 4,
-   "sprite": "anim_screen_computer_solar_4",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/brig_assistant_console",
    "dir": 2,
    "sprite": "anim_screen_computer_security_2",
@@ -3279,14 +3287,6 @@
    "dir": 2,
    "sprite": "anim_idle_vending_robotics_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/operating",
-   "dir": 8,
-   "sprite": "anim_screen_computer_crew_8",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },

@@ -90,6 +90,11 @@ namespace Starforge
                 case "id_console": DrawIdConsole(m, b); break;
                 case "solar_control": DrawSolarControl(m, b); break;
                 case "robotics": case "mech_console": DrawRoboticsConsole(b); break;
+                case "station_alert": DrawAlertConsole(m, b, false); break;
+                case "atmos_alert": DrawAlertConsole(m, b, true); break;
+                case "operating": DrawOperatingComputer(m, b); break;
+                case "apc_control": DrawApcControl(m, b); break;
+                case "slot_machine": DrawSlotMachine(m, b); break;
                 default:
                     GUI.Label(new Rect(b.x, b.y, b.width, 44), MachineDescription(m), theme.Label);
                     string bm = Sim.TypeDesc(m.Info.type);

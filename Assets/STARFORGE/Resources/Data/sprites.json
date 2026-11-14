@@ -17609,6 +17609,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_screen_computer_crew_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_6",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -17670,6 +17678,14 @@
    "frameHeight": 32,
    "frames": 9,
    "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
@@ -17769,10 +17785,10 @@
    "source": "BlueMoon icons/obj/supermatter.dmi"
   },
   {
-   "name": "anim_screen_computer_crew_2",
+   "name": "anim_screen_computer_solar_4",
    "frameWidth": 32,
    "frameHeight": 32,
-   "frames": 20,
+   "frames": 4,
    "fps": 10.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
@@ -17918,14 +17934,6 @@
    "frameHeight": 32,
    "frames": 15,
    "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
@@ -18535,14 +18543,6 @@
    "frames": 8,
    "fps": 3.08,
    "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_solar_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
    "name": "anim_screen_computer_invaders_2",

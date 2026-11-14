@@ -838,6 +838,8 @@ def role(area):
     return ""
 
 
+# 18+ objects of the BM map never reach the station
+MAP_ADULT = re.compile(r"(lewd|arous|aphro|crocin|dildo|buttplug|bdsm|vibrator|fleshlight|chastity|condom|kink|bondage|fetish|semen|lusty|genital)", re.I)
 SKIP_PREFIXES = ("/obj/machinery/vending/kink", "/obj/structure/cable", "/obj/structure/disposalpipe",
                  "/obj/effect/spawner", "/obj/effect/mapping_helpers", "/obj/effect/landmark",
                  "/obj/machinery/door/firedoor/border_only", "/obj/machinery/door/firedoor/window",
@@ -1000,6 +1002,9 @@ MACHINES = [
     ("pscrubber", "/obj/machinery/portable_atmospherics/scrubber"), ("ppump", "/obj/machinery/portable_atmospherics/pump"),
     ("curtain", "/obj/structure/curtain"), ("filing", "/obj/structure/filingcabinet"),
     ("keycard", "/obj/machinery/keycard_auth"),
+    ("station_alert", "/obj/machinery/computer/station_alert"), ("atmos_alert", "/obj/machinery/computer/atmos_alert"),
+    ("slot_machine", "/obj/machinery/computer/slot_machine"), ("operating", "/obj/machinery/computer/operating"),
+    ("apc_control", "/obj/machinery/computer/apc_control"),
 ]
 
 
@@ -1374,7 +1379,7 @@ for x in range(X0, X1 + 1):
             if p.startswith("/obj/machinery/power/terminal"):
                 terminals.append({"x": x - X0, "y": y - Y0, "dir": int(num(p, "dir", ov, 2))})
                 continue
-            if p.startswith(SKIP_PREFIXES):
+            if p.startswith(SKIP_PREFIXES) or MAP_ADULT.search(p):
                 continue
             if p.startswith("/obj/effect") and not p.startswith(DECAL_PREFIXES):
                 continue

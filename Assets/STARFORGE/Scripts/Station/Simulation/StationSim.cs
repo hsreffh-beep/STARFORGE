@@ -290,6 +290,7 @@ namespace Starforge
             TickEffects(dt);
             TickFixtures(dt);
             TickFireAlarms(dt);
+            TickSlots(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

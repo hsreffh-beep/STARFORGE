@@ -376,6 +376,7 @@ public static class StarforgeStationTools
         RunMedical(file, cat, cat.Job("doctor"));
         RunGear(file, cat, engineer);
         RunArrival(file, cat, engineer);
+        RunConsoles(file, cat, engineer);
         foreach (string l in log) Debug.Log("STARFORGE STATION TEST " + l);
         Debug.Log("STARFORGE STATION TEST RESULT: " + (failures.Count == 0 ? "PASS" : "FAIL (" + failures.Count + ")"));
         return failures.Count == 0;
@@ -504,6 +505,66 @@ public static class StarforgeStationTools
         Check(transfused, "a medic transfuses O+ from the blood freezer on an IV drip: " + note);
     }
     /// <summary>Shift start: the whole crew rides the arrivals shuttle in with the player and walks off to work.</summary>
+    /// <summary>BM consoles: station / atmos alert (station_alert.dm), operating computer (Operating.dm), APC control
+    /// (apc_control.dm, CE access) and the slot machine's payouts (slotmachine.dm give_prizes).</summary>
+    static void RunConsoles(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        StationSim sf = new StationSim(file, cat, 7171);
+        CharacterProfile me = new CharacterProfile();
+        me.name = "Тест Консолей";
+        CrewMember p = sf.AddMember(me, engineer, true);
+        sf.Threats = false;
+        int nSA = sf.MachinesOf("station_alert").Count, nAA = sf.MachinesOf("atmos_alert").Count, nSlot = sf.MachinesOf("slot_machine").Count,
+            nOp = sf.MachinesOf("operating").Count, nApc = sf.MachinesOf("apc_control").Count;
+        Check(nSA > 0 && nAA > 0 && nSlot > 0 && nOp > 0 && nApc > 0, "consoles on Box: station alert " + nSA + ", atmos alert " + nAA + ", slot machines " + nSlot + ", operating " + nOp + ", APC control " + nApc);
+        // alerts: a fire alert shows on the station console, not on the atmos one
+        Machine fa = sf.MachinesOf("fire_alarm").Count > 0 ? sf.MachinesOf("fire_alarm")[0] : null;
+        if (fa != null) sf.FireAlert(fa.Area, fa);
+        bool onStation = sf.ActiveAlarms(false).Exists(a => a.Kind == "fire" && fa != null && a.Area == fa.Area);
+        bool onAtmos = sf.ActiveAlarms(true).Exists(a => a.Kind == "fire");
+        Check(fa != null && onStation && !onAtmos, "alert consoles: fire alarm listed on the station alert console " + onStation + ", not on the atmos one " + !onAtmos);
+        // operating computer finds its table
+        int withTable = 0;
+        foreach (Machine op in sf.MachinesOf("operating")) if (sf.OperatingTableOf(op) != null) withTable++;
+        Check(withTable > 0, "operating computers next to an operating table: " + withTable + "/" + nOp);
+        // APC control: an engineer is refused, the CE's access passes
+        Machine apc = sf.MachinesOf("apc")[0];
+        string denied = sf.ApcControlChannel(p, apc, 1, 0);
+        sf.GodMode = true;
+        string ok = sf.ApcControlChannel(p, apc, 1, 0);
+        sf.GodMode = false;
+        Check(denied != null && ok == null && apc.Channel[1] == 0, "APC control: engineer refused (" + denied + "), CE access sets lighting off");
+        apc.Channel[1] = 2;
+        // slot machine: BM payouts
+        Machine sm = sf.MachinesOf("slot_machine")[0];
+        SlotState s = sf.Slot(sm);
+        for (int c = 0; c < 5; c++) { s.Reels[c, 0] = "grape"; s.Reels[c, 1] = "seven"; s.Reels[c, 2] = "banana"; }
+        s.Reels[2, 1] = "wild";
+        int pot = s.Money;
+        sf.SlotPrizes(s, null);
+        bool jackpot = s.ResultType == "jackpot" && s.Balance == pot && s.Money == 0;
+        s.Balance = 0; s.Money = 3000; s.Bet = 10;
+        string[] mid = { "cherry", "cherry", "wild", "cherry", "grape" };
+        string[] top = { "star", "grape", "banana", "diamond", "watermelon" };
+        for (int c = 0; c < 5; c++) { s.Reels[c, 0] = top[c]; s.Reels[c, 1] = mid[c]; s.Reels[c, 2] = top[4 - c]; }
+        sf.SlotPrizes(s, null);
+        bool four = s.ResultType == "win" && s.Balance == 100;   // SMALL_PRIZE_BASE 50 x bet 10 / 5
+        s.Balance = 0; s.FreeSpins = 0;
+        string[] three = { "diamond", "diamond", "diamond", "star", "grape" };
+        for (int c = 0; c < 5; c++) { s.Reels[c, 0] = top[c]; s.Reels[c, 1] = three[c]; s.Reels[c, 2] = top[4 - c]; }
+        sf.SlotPrizes(s, null);
+        bool free = s.ResultType == "small" && s.FreeSpins >= 1 && s.FreeSpins <= 15;
+        s.FreeSpins = 0;
+        p.Credits = 100;
+        string ins = sf.SlotInsert(p, sm, 20);
+        string spin = sf.SlotSpin(p, sm);
+        int plays = s.Plays;
+        for (int t = 0; t < 400 && s.SpinLeft > 0f; t++) sf.Tick(0.1f);
+        int back = sf.SlotCashOut(p, sm);
+        Check(jackpot && four && free && ins == null && spin == null && s.SpinLeft <= 0f && p.Credits == 80 + back,
+              "slot machine: jackpot " + jackpot + ", 4 in a row pays 100 " + four + ", 3 in a row gives free spins " + free + ", a real spin ends: " + s.ResultType + " '" + s.Result + "', " + plays + " plays");
+    }
+
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)
     {
         StationSim sf = new StationSim(file, cat, 9191);
