@@ -141,6 +141,86 @@ namespace Starforge
             return c.FirstName + " впечатывает " + victim.FirstName + " в унитаз!";
         }
 
+        // ------------------------------------------------------------ linen (structures/bedsheet_bin.dm)
+
+        public const int LinenBinFull = 10, BedsheetCloth = 3;
+
+        public static bool IsBedsheet(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/bedsheet"); }
+        static bool IsLinen(ItemDef d) { return IsBedsheet(d) || (d != null && d.type.StartsWith("/obj/item/reagent_containers/rag/towel")); }
+
+        /// <summary>The bin's sheets (m.Sheets), set on first use: 10, none in an /empty bin. m.Beaker is the thing hidden
+        /// among the sheets; m.Contents the sheets put back in.</summary>
+        public int LinenLeft(Machine m)
+        {
+            if (!m.FilingFilled) { m.FilingFilled = true; m.Sheets = m.Type != null && m.Type.EndsWith("/empty") ? 0 : LinenBinFull; }
+            m.Opened = m.Sheets == 0;                  // the empty bin's look
+            return m.Sheets;
+        }
+
+        public string UseLinenBin(CrewMember c, Machine m)
+        {
+            LinenLeft(m);
+            ItemEntity held = c.HeldItem;
+            if (held != null && IsLinen(held.Def))
+            {
+                c.Hands[c.ActiveHand] = null; held.Holder = null;
+                StoreIn(m, held);
+                m.Sheets++; m.Opened = false;
+                return "Вы кладёте " + held.Def.name + " в корзину.";
+            }
+            if (held != null)
+            {
+                if (m.Sheets <= 0 || m.Beaker != null || held.Def.wclass >= 4) return null;
+                c.Hands[c.ActiveHand] = null; held.Holder = null;
+                StoreIn(m, held);
+                m.Contents.Remove(held);
+                m.Beaker = held;
+                return "Вы прячете " + held.Def.name + " между простынями.";
+            }
+            if (m.Sheets <= 0) return "В корзине нет белья.";
+            m.Sheets--;
+            ItemEntity sheet = null;
+            for (int i = m.Contents.Count - 1; i >= 0; i--) if (IsLinen(m.Contents[i].Def)) { sheet = m.Contents[i]; m.Contents.RemoveAt(i); sheet.Container = null; break; }
+            if (sheet == null)
+            {
+                string type = m.Type != null && m.Type.Contains("/towel") ? "/obj/item/reagent_containers/rag/towel" : "/obj/item/bedsheet";
+                sheet = SpawnItem(type, m.Center);
+                if (sheet == null) return null;
+                RemoveFromCell(sheet);
+            }
+            sheet.Holder = c; c.Hands[c.ActiveHand] = sheet;
+            string msg = "Вы достаёте " + sheet.Def.name + " из корзины.";
+            if (m.Beaker != null)
+            {
+                ItemEntity h = m.Beaker; m.Beaker = null;
+                h.Container = null; h.Pos = m.Center; AddToCell(h);
+                if (ItemsChanged != null) ItemsChanged(m.Cell);
+                msg += " Из простыни выпадает " + h.Def.name + "!";
+            }
+            m.Opened = m.Sheets == 0;
+            return msg;
+        }
+
+        /// <summary>attack_self: down on the floor, covering whoever lies there, or smoothed out beneath.</summary>
+        public string CoverWithBedsheet(CrewMember c, ItemEntity sheet)
+        {
+            Drop(c, sheet);
+            sheet.On = !sheet.On;
+            return sheet.On ? "Вы укрываетесь простынёй." : "Вы расстилаете простыню под собой.";
+        }
+
+        /// <summary>attackby wirecutters or anything sharp: 3 pieces of cloth (6 from a double sheet).</summary>
+        public string TearBedsheet(CrewMember c, ItemEntity sheet, ItemEntity tool)
+        {
+            if (!(tool.Def.tool == "wirecutter" || tool.Def.sharp)) return null;
+            int n = BedsheetCloth * (sheet.Def.type.Contains("/double") ? 2 : 1);
+            Vector2 at = c.Position;
+            Destroy(sheet);
+            ItemEntity cloth = SpawnItem("/obj/item/stack/sheet/cloth", at);
+            if (cloth != null) cloth.Amount = n;
+            return "Вы разрываете простыню на ткань (" + n + ").";
+        }
+
         // ------------------------------------------------------------ broom
 
         readonly Dictionary<CrewMember, Int2> broomCells = new Dictionary<CrewMember, Int2>();

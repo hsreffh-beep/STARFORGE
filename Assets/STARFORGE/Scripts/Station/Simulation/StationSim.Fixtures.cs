@@ -198,6 +198,8 @@ namespace Starforge
                     return "Вы моете руки.";
                 case "toilet":
                     return UseToilet(c, m);
+                case "linen_bin":
+                    return UseLinenBin(c, m);
                 case "heater":
                     return UseSpaceHeater(c, m, out window);
                 case "recharger": case "cell_charger":
@@ -246,7 +248,7 @@ namespace Starforge
         {
             switch (cls)
             {
-                case "lever": case "ext_cabinet": case "disposal": case "watertank": case "fueltank": case "shower": case "sink": case "toilet":
+                case "lever": case "ext_cabinet": case "disposal": case "watertank": case "fueltank": case "shower": case "sink": case "toilet": case "linen_bin":
                 case "heater": case "meter": case "requests": case "newscaster": case "status_display": case "recharger": case "cell_charger": return true;
                 default: return false;
             }

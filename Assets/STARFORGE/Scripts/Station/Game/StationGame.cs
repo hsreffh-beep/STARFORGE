@@ -1412,6 +1412,9 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsBedsheet(h.Def) && other != null) { string tr = Sim.TearBedsheet(p, h, other); if (tr != null) { UI.Toast(tr); return; } }
+            if (other != null && StationSim.IsBedsheet(other.Def)) { string tr = Sim.TearBedsheet(p, other, h); if (tr != null) { UI.Toast(tr); return; } }
+            if (StationSim.IsBedsheet(h.Def)) { UI.Toast(Sim.CoverWithBedsheet(p, h)); return; }
             if (StationSim.IsImplanter(h.Def) && Sim.ImplantIn(h).Length > 0) { UI.Toast(Sim.Implant(p, p, h)); return; }   // into yourself, at once
             if (h.Def.kind == "ammo" && other != null)
             {

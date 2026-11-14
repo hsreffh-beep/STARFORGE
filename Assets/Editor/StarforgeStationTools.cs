@@ -675,6 +675,26 @@ public static class StarforgeStationTools
             water = bowl != null && cup.Units > 0f;
         }
         Check(toilets.Count > 0 && lid && stash && water, "toilet: " + toilets.Count + " on Box, lid " + lid + ", cistern stash " + stash + ", water from the bowl " + water);
+        // linen bin and bedsheets (bedsheet_bin.dm)
+        List<Machine> bins = sf.MachinesOf("linen_bin");
+        bool tookSheet = false, hid = false, torn = false;
+        if (bins.Count > 0)
+        {
+            Machine lb = bins.Find(x => x.Type == "/obj/structure/bedsheetbin") ?? bins[0];
+            p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
+            int left = sf.LinenLeft(lb);
+            ItemEntity hiddenPen = sf.SpawnItem("/obj/item/pen", p.Position);
+            sf.PickUpActive(p, hiddenPen);
+            string hide = sf.UseLinenBin(p, lb);
+            string take = sf.UseLinenBin(p, lb);
+            tookSheet = p.HeldItem != null && StationSim.IsBedsheet(p.HeldItem.Def) && sf.LinenLeft(lb) == left - 1;
+            hid = hide != null && hide.StartsWith("Вы прячете") && take.Contains("выпадает");
+            ItemEntity cutters = sf.SpawnItem("/obj/item/wirecutters", p.Position);
+            p.ActiveHand = 1; sf.PickUpActive(p, cutters); p.ActiveHand = 0;
+            string tear = p.HeldItem != null && cutters != null ? sf.TearBedsheet(p, p.HeldItem, cutters) : null;
+            torn = tear != null && tear.Contains("(3)");
+        }
+        Check(bins.Count > 0 && tookSheet && hid && torn, "linen: " + bins.Count + " bins on Box, a sheet out of a bin " + tookSheet + ", a pen hidden among the sheets falls out " + hid + ", wirecutters tear a sheet into 3 cloth " + torn);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 
