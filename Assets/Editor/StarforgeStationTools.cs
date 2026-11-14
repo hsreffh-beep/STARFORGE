@@ -938,6 +938,43 @@ public static class StarforgeStationTools
             Check(sp.CargoPacks.Count > 300 && armor != null && box != null && box.Contents.Count == 0 && shut.StartsWith("Заперто") && opened == "открыл" && box.Opened,
                   "supply packs: " + sp.CargoPacks.Count + " in the catalogue; '" + (armor != null ? armor.Name : "?") + "' comes locked (" + shut + "), access opens it and the contents fall out");
         }
+        // disposal pipes (pipe.dm, pipe_sorting.dm): a parcel tagged for a sorter goes to its outlet, not the dump
+        {
+            StationSim ds = new StationSim(file, cat, 1414);
+            ds.AddMember(new CharacterProfile { name = "Почтальон" }, engineer, true);
+            ds.Threats = false;
+            ds.Player.Hands[0] = null; ds.Player.Hands[1] = null;
+            // a bin with a trunk, and a sorter downstream of it on Box
+            Machine dbin = null;
+            StationSim.DisposalPipe sorter = null;
+            foreach (Machine bm2 in ds.MachinesOf("disposal"))
+            {
+                if (dbin != null) break;
+                if (ds.DisposalPipesAt(bm2.Cell) == null) continue;
+                dbin = bm2;
+            }
+            int pipesTotal = ds.Map.File.disposals.Length;
+            ItemEntity wrapRoll = ds.SpawnItem("/obj/item/stack/packageWrap", ds.Player.Position), tagr = ds.SpawnItem("/obj/item/dest_tagger", ds.Player.Position);
+            ItemEntity cargoBox = ds.SpawnItem("/obj/item/toy/crayon/red", ds.Player.Position);
+            string wrapMsg = "", landed = "";
+            ItemEntity parcel = null;
+            int travelled = 0;
+            if (dbin != null && wrapRoll != null && tagr != null && cargoBox != null)
+            {
+                ds.Give(ds.Player, wrapRoll);
+                wrapMsg = ds.WrapItem(ds.Player, wrapRoll, cargoBox);
+                parcel = ds.Player.Hands[0] != null && StationSim.IsParcel(ds.Player.Hands[0].Def) ? ds.Player.Hands[0] : ds.Player.Hands[1];
+                tagr.Mode = 1;   // Disposals
+                if (parcel != null) ds.TagParcel(tagr, parcel);
+                if (parcel != null) { ds.Player.Hands[0] = null; ds.Player.Hands[1] = null; parcel.Holder = null; parcel.Container = dbin; dbin.Contents.Add(parcel); }
+                ds.Flush(dbin);
+                for (int k = 0; k < 600 && ds.DisposalHolders.Count > 0; k++) { ds.Tick(0.05f); travelled++; }
+                if (parcel != null && parcel.Container == null && parcel.Holder == null) landed = "(" + Mathf.FloorToInt(parcel.Pos.x) + "," + Mathf.FloorToInt(parcel.Pos.y) + ")";
+            }
+            Check(pipesTotal > 900 && dbin != null && parcel != null && parcel.Mode == 1 && parcel.Contents.Contains(cargoBox) && ds.DisposalHolders.Count == 0 && landed.Length > 0
+                  && (Mathf.FloorToInt(parcel.Pos.x) != dbin.X || Mathf.FloorToInt(parcel.Pos.y) != dbin.Y),
+                  "disposal pipes: " + pipesTotal + " BM pipes; " + wrapMsg + " Tagged Disposals, flushed, after " + travelled + " ticks it came out at " + landed);
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

@@ -257,6 +257,7 @@ namespace Starforge
         /// <summary>Disposal: what is in the bin comes out at the disposal outlet (BM disposal pipes end there).</summary>
         public void Flush(Machine bin)
         {
+            if (FlushIntoPipes(bin)) { Sfx("hiss", bin.Center); return; }   // BM: through the pipe network (StationSim.Disposals)
             Machine outlet = null;
             float best = float.MaxValue;
             foreach (Machine o in machinesByClass("disposal_out"))

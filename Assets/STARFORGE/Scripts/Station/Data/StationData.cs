@@ -13,6 +13,8 @@ namespace Starforge
     [Serializable] public class TypeDesc { public string type; public string desc; }
     [Serializable] public class StationCable { public int x; public int y; public int d1; public int d2; public string color; }
     [Serializable] public class StationTerminal { public int x; public int y; public int dir; }
+    /// <summary>A BM disposal pipe (import_station.py): its kind, dir, connection mask and, for a mail sorter, its tags.</summary>
+    [Serializable] public class StationDisposal { public int x, y, dir, dirs; public string kind; public int[] tags = new int[0]; }
     [Serializable] public class StationPipe { public int x; public int y; public int dirs; public int layer; public string kind; public string color; public bool visible; }
     [Serializable] public class StationRect { public int x; public int y; public int w; public int h; }
 
@@ -183,6 +185,7 @@ namespace Starforge
         public StationTerminal[] terminals = new StationTerminal[0];
         public int[] plating = new int[0];        // tiles of bare plating: cables under them are visible
         public StationPipe[] pipes = new StationPipe[0];
+        public StationDisposal[] disposals = new StationDisposal[0];
         public StationRect thunderhome = new StationRect { x = -1, y = -1 };
         public StationAsteroid asteroid = new StationAsteroid();
         public StationSector[] sectors = new StationSector[0];

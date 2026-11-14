@@ -1271,7 +1271,7 @@ area_index = [0] * (OW * OH)
 areas, area_ids = [], {}
 objects, doors, spawns, latejoin = [], [], [], []
 cables, terminals, plating = [], [], []
-pipes, tank_turfs = [], []                   # atmospherics: pipes with their node directions and layer, tank chambers' gas
+pipes, tank_turfs, disposals = [], [], []                   # atmospherics: pipes with their node directions and layer, tank chambers' gas
 CARD = (1, 2, 4, 8)
 
 
@@ -1293,6 +1293,48 @@ def pipe_dirs(p, d):
     if d in (5, 6, 9, 10):
         return d
     return 3 if d in (1, 2) else 12
+
+
+CCW = {1: 8, 8: 2, 2: 4, 4: 1}   # DM turn(dir, 90)
+CW = {1: 4, 4: 2, 2: 8, 8: 1}    # DM turn(dir, -90)
+
+
+def disposal_entry(p, ov, x, y):
+    """BM disposalpipe/Initialize: dpdir from dir and initialize_dirs (LEFT = turn 90, RIGHT = turn -90, FLIP = 180),
+    a bent (diagonal) pipe keeps its dir as the mask. Kind: segment, junction, trunk, sort (mail tags) or wrap."""
+    d = int(num(p, "dir", ov, 2))
+    if d not in (1, 2, 4, 8, 5, 6, 9, 10):
+        d = 2
+    if "/broken" in p:
+        return None
+    if "/trunk" in p:
+        kind, flags = "trunk", 0
+    elif "/sorting/wrap" in p:
+        kind, flags = "wrap", (1 | 4) if p.endswith("/flip") else (2 | 4)
+    elif "/sorting" in p:
+        kind, flags = "sort", (1 | 4) if p.endswith("/flip") else (2 | 4)
+    elif "/yjunction" in p:
+        kind, flags = "junction", 1 | 2
+    elif "/junction" in p:
+        kind, flags = "junction", (1 | 4) if p.endswith("/flip") else (2 | 4)
+    else:
+        kind, flags = "segment", 4
+    if d in (5, 6, 9, 10):
+        dp = d
+    else:
+        dp = d
+        if flags & 1:
+            dp |= CCW[d]
+        if flags & 2:
+            dp |= CW[d]
+        if flags & 4:
+            dp |= {1: 2, 2: 1, 4: 8, 8: 4}[d]
+    tags = []
+    raw = var(p, "sortTypes", ov) or ""
+    tags += [int(n) for n in re.findall(r"\d+", raw)]
+    st = var(p, "sortType", ov) or ""
+    tags += [int(n) for n in re.findall(r"\d+", str(st)) if int(n) not in tags]
+    return {"x": x, "y": y, "kind": kind, "dir": d, "dirs": dp, "tags": tags if kind == "sort" else []}
 
 
 def gas_mix(raw):
@@ -1384,6 +1426,11 @@ for x in range(X0, X1 + 1):
                 color = "supply" if "/supply" in p else "scrubbers" if "/scrubbers" in p else (p.split("/")[6] if len(p.split("/")) > 6 and kind == "pipe" else "")
                 pipes.append({"x": x - X0, "y": y - Y0, "dirs": pipe_dirs(p, d), "layer": pipe_layer(p, ov), "kind": kind,
                               "color": color, "visible": "/visible" in p})
+                continue
+            if p.startswith("/obj/structure/disposalpipe"):
+                dp = disposal_entry(p, ov, x - X0, y - Y0)
+                if dp:
+                    disposals.append(dp)
                 continue
             if p.startswith("/obj/machinery/power/terminal"):
                 terminals.append({"x": x - X0, "y": y - Y0, "dir": int(num(p, "dir", ov, 2))})
@@ -1857,7 +1904,7 @@ data = {
     "ladders": [{"ax": a - X0, "ay": b - Y0, "bx": c - X0, "by": d - Y0} for a, b, c, d in LADDERS],
     "lava": sorted(i for i in (local(x, y) for x, y in LAVA) if i is not None),
     "planetary": sorted(i for i in (local(x, y) for x, y in PLANETARY) if i is not None and turf_kind[i] == TURF_FLOOR),
-    "cables": cables, "terminals": terminals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
+    "cables": cables, "terminals": terminals, "disposals": disposals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # cells in template order: the two ends of a run match tile for tile (passengers keep their seats)
     "shuttles": [{"id": sh["id"], "kind": sh["kind"], "name": sh["name"], "away": sh["away"], "dir": sh["dir"], "outDir": sh["out"],
                   "portX": sh["port"][0] - X0, "portY": sh["port"][1] - Y0, "template": sh["template"],

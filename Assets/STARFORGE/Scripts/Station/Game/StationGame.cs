@@ -696,6 +696,13 @@ namespace Starforge
                 string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
+            // package wrapper and destination tagger (BM sortingmachinery.dm): wrap an item, tag a parcel, set a sorter's filter
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsPackageWrap(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.WrapItem(p, p.HeldItem, items[0]) ?? ""); return; }
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsDestTagger(p.HeldItem.Def) && StationSim.IsParcel(items[0].Def) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.TagParcel(p.HeldItem, items[0])); return; }
+            if (items.Count == 0 && p.HeldItem != null && StationSim.IsDestTagger(p.HeldItem.Def) && Sim.Adjacent(p, new Vector2(cell.x + 0.5f, cell.y + 0.5f)))
+            { string ts = Sim.TagSorter(p.HeldItem, cell); if (ts != null) { UI.Toast(ts); return; } }
             // hand labeler on an item (BM afterattack), broom sweeping a tile
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsPriceTagger(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.TagPrice(p, p.HeldItem, items[0])); return; }
@@ -1420,6 +1427,9 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsDestTagger(h.Def)) { UI.Toast(other != null && StationSim.IsParcel(other.Def) ? Sim.TagParcel(h, other) : Sim.CycleDestTag(h)); return; }
+            if (StationSim.IsParcel(h.Def)) { UI.Toast(Sim.Unwrap(p, h)); return; }
+            if (StationSim.IsPackageWrap(h.Def) && other != null) { UI.Toast(Sim.WrapItem(p, h, other) ?? ""); return; }
             if (StationSim.IsCamera(h.Def) && other != null && other.Def.type.StartsWith("/obj/item/camera_film")) { UI.Toast(Sim.LoadCameraFilm(p, h, other)); return; }
             if (StationSim.IsPriceTagger(h.Def)) { int[] steps = { 1, 5, 10, 25, 50, 100, 250, 500, 1000 }; int cur = Sim.TaggerPrice(h), next = steps[0]; foreach (int s in steps) if (s > cur) { next = s; break; } UI.Toast(Sim.SetTaggerPrice(h, next)); return; }
             if (other != null && StationSim.IsBuildableCasing(h.Def)) { string cr = Sim.CasingUse(p, h, other); if (cr != null) { UI.Toast(cr); return; } }
