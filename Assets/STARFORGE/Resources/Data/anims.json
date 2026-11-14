@@ -1667,6 +1667,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/bank_machine",
+   "dir": 2,
+   "sprite": "anim_screen_computer_vault_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/camera/autoname",
    "dir": 8,
    "sprite": "anim_idle_camera_camera_8",
@@ -2774,14 +2782,6 @@
    "type": "/obj/machinery/computer/bounty",
    "dir": 8,
    "sprite": "anim_screen_computer_bounty_8",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/bank_machine",
-   "dir": 2,
-   "sprite": "anim_screen_computer_vault_2",
    "kind": "screen",
    "w": 32,
    "h": 32

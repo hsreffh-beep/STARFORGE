@@ -17585,6 +17585,14 @@
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {
+   "name": "anim_screen_computer_vault_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
    "name": "anim_idle_camera_camera_9",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -18422,14 +18430,6 @@
    "frameHeight": 32,
    "frames": 8,
    "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_vault_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
    "source": "BlueMoon icons/obj/computer.dmi"
   },
   {

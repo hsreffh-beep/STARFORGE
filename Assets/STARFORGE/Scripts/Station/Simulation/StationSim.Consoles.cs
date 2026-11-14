@@ -321,6 +321,63 @@ namespace Starforge
             s.Balance += amount;
         }
 
+        // ------------------------------------------------------------ vault bank machine (bank_machine.dm)
+
+        public const int BankSiphonStep = 200;
+        public const float BankProcess = 2f, BankWarningGap = 40f;
+        public class BankState { public bool Siphoning; public int Credits; public float Tick, NextWarning; public CrewMember Thief; }
+        readonly Dictionary<int, BankState> banks = new Dictionary<int, BankState>();
+
+        public BankState Bank(Machine m)
+        {
+            BankState s;
+            if (!banks.TryGetValue(m.Id, out s)) { s = new BankState(); banks[m.Id] = s; }
+            return s;
+        }
+
+        /// <summary>"siphon": station credits start flowing out of the cargo budget, 200 every machine tick (2 s).</summary>
+        public string BankSiphon(CrewMember c, Machine m)
+        {
+            if (!Powered(m)) return "Нет питания.";
+            BankState s = Bank(m);
+            s.Siphoning = true; s.Thief = c;
+            return "Выкачка кредитов станции началась!";
+        }
+
+        /// <summary>"halt" / end_syphon(): the loot comes out as a holochip — into the account of whoever stops it.</summary>
+        public int BankHalt(CrewMember c, Machine m)
+        {
+            BankState s = Bank(m);
+            int n = s.Credits;
+            s.Siphoning = false; s.Credits = 0;
+            if (c != null) c.Credits += n;
+            return n;
+        }
+
+        void TickBanks(float dt)
+        {
+            foreach (KeyValuePair<int, BankState> kv in banks)
+            {
+                BankState s = kv.Value;
+                if (!s.Siphoning) continue;
+                s.Tick -= dt;
+                if (s.Tick > 0f) continue;
+                s.Tick += BankProcess;
+                Machine m = MachineById(kv.Key);
+                if (m == null || !Powered(m)) { Notice("Банковская машина: недостаточно питания, выкачка остановлена."); BankHalt(s.Thief, m); continue; }
+                if (CargoBudget < BankSiphonStep) { Notice("Банковская машина: бюджет карго исчерпан, выкачка остановлена."); BankHalt(s.Thief, m); continue; }
+                CargoBudget -= BankSiphonStep;
+                s.Credits += BankSiphonStep;
+                if (Elapsed >= s.NextWarning && rng.Next(100) < 15)
+                {
+                    StationArea a = Map.AreaAt(m.X, m.Y);
+                    Radio.Post(new ChatMessage { Time = TimeText, Channel = "Общий", Color = RadioSystem.GeneralColor, Speaker = m.Name,
+                                                 Text = "Несанкционированное снятие кредитов в " + (a != null ? a.name : "хранилище") + "!!", System = true });
+                    s.NextWarning = Elapsed + BankWarningGap;
+                }
+            }
+        }
+
         Machine MachineById(int id)
         {
             foreach (Machine m in Machines) if (m.Id == id) return m;

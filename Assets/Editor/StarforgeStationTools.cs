@@ -599,6 +599,18 @@ public static class StarforgeStationTools
             jumped = sf.TeleportThroughHub(rig, p) && (p.Position - sf.ItemWorldPos(beacon)).magnitude < 1f && p.Tox == tox && !rig.Calibrated;
         }
         Check(rig != null && noTarget == "Цель не задана." && calibrated && jumped, "teleporter: " + sf.Teleporters.Count + " rigs, engage without a target refused, calibration in 10 s " + calibrated + ", jump to the beacon " + jumped);
+        // vault bank machine (bank_machine.dm): 200 a tick from the cargo budget, the loot on halting
+        List<Machine> banksM = sf.MachinesOf("bank_machine");
+        bool siphoned = false;
+        if (banksM.Count > 0)
+        {
+            int budget = sf.CargoBudget, cr = p.Credits;
+            sf.BankSiphon(p, banksM[0]);
+            for (int t = 0; t < 41; t++) sf.Tick(0.1f);
+            int got = sf.BankHalt(p, banksM[0]);
+            siphoned = got >= 400 && got <= 600 && sf.CargoBudget == budget - got && p.Credits == cr + got;
+        }
+        Check(banksM.Count > 0 && siphoned, "bank machine: " + banksM.Count + " in the vault, siphons 200 per 2 s from the cargo budget " + siphoned);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
     }
 

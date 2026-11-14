@@ -75,6 +75,15 @@ namespace Starforge
             }
         }
 
+        void DrawBankMachine(Machine m, Rect b)
+        {
+            StationSim.BankState s = Sim.Bank(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Баланс станции (бюджет карго): <b>" + Sim.CargoBudget + " кр.</b>", theme.Label);
+            GUI.Label(new Rect(b.x, b.y + 28, b.width, 22), s.Siphoning ? UITheme.Colored("ВЫКАЧКА ИДЁТ: снято " + s.Credits + " кр.", UITheme.Red) : UITheme.Colored("Простой.", UITheme.Dim), theme.Label);
+            if (!s.Siphoning) { if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Начать выкачку", theme.Button)) Toast(Sim.BankSiphon(Sim.Player, m)); }
+            else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
+        }
+
         void DrawApcControl(Machine m, Rect b)
         {
             if (!Sim.CanUseApcControl(Sim.Player)) { GUI.Label(new Rect(b.x, b.y, b.width, 24), UITheme.Colored("Требуется ID старшего инженера.", UITheme.Amber), theme.Label); return; }
