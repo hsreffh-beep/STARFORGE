@@ -151,6 +151,7 @@ namespace Starforge
         public float MechIntegrity;      // APLU Ripley armour while piloting
         public readonly List<ItemEntity> MechCargo = new List<ItemEntity>();   // hydraulic clamp hold
         public readonly List<ImplantState> Implants = new List<ImplantState>();   // BM implants (StationSim.Implants)
+        public bool Husk;                // BM TRAIT_HUSK: burnt past saving by defib or Strange Reagent (StationSim.Revival)
         public readonly List<ItemEntity> Embedded = new List<ItemEntity>();   // things stuck in the body (StationSim.Tape)
         public readonly bool[] BrokenArm = new bool[2];   // per hand (0 right, 1 left): weak punches, dropped items until set
 

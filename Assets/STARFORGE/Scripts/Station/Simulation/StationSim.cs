@@ -298,6 +298,7 @@ namespace Starforge
             TickRecorders(dt);
             TickEmbeds(dt);
             TickTanks(dt);
+            CheckHusks(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

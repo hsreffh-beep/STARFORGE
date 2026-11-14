@@ -99,7 +99,11 @@ namespace Starforge
             string t = e.Def.type;
             float amount = IsPill(e) || t.Contains("medipen") ? h.Total : Mathf.Max(1f, e.Def.transfer);
             float blood0 = blood.Amount(Chem.Blood);
+            string revive = null;
+            if (patient.Dead && IsPill(e) && h.Amount(StrangeReagent) > 0f) revive = StrangeReagentDose(patient, h.Amount(StrangeReagent));   // BM: a carbon takes it by INGEST
             float moved = h.TransferTo(blood, amount);
+            SynthfleshUnhusk(patient);
+            if (revive != null) Notice(revive, patient);
             if (IsInjector(e) && blood.Amount(Chem.Blood) > blood0) BloodInjected(patient, blood.Amount(Chem.Blood) - blood0);   // BM blood reaction_mob, INJECT
             string who = patient == user ? "" : " " + patient.FirstName;
             string verb = t.Contains("/patch") ? "наклеивает пластырь" + who : IsPill(e) ? (patient == user ? "глотает таблетку" : "даёт таблетку" + who)

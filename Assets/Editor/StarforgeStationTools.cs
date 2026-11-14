@@ -805,6 +805,30 @@ public static class StarforgeStationTools
             went = !sf.Items.Contains(casing) && sf.ChemEffects > fx;
         }
         Check(earlyArm != null && earlyArm.Contains("механизм") && built && went, "chem grenade: needs a trigger first, wired + 2 beakers + screwdriver = ready " + built + ", 5 s later potassium meets water and reacts " + went);
+        // husks and Strange Reagent (become_husk, strange_reagent reaction_mob / do_strange_reagent_revival)
+        {
+            StationSim sr = new StationSim(file, cat, 5151);
+            CrewMember doc = sr.AddMember(new CharacterProfile { name = "Врач Хаска" }, engineer, true);
+            sr.Threats = false;
+            CrewMember burnt = sr.AddMember(new CharacterProfile { name = "Обгоревший" }, engineer, false);
+            CrewMember beaten = sr.AddMember(new CharacterProfile { name = "Избитый" }, engineer, false);
+            burnt.Position = doc.Position; beaten.Position = doc.Position;
+            burnt.Burn = 350f; sr.Die(burnt);
+            beaten.Brute = 150f; sr.Die(beaten);
+            for (int t = 0; t < 25; t++) sr.Tick(0.1f);
+            bool husked = burnt.Husk && !beaten.Husk;
+            sr.SpawnItem("/obj/item/defibrillator", doc.Position);
+            ItemEntity defib = sr.SpawnItem("/obj/item/defibrillator", doc.Position);
+            doc.Hands[0] = null; doc.ActiveHand = 0; sr.PickUpActive(doc, defib);
+            string d = sr.Defibrillate(doc, burnt);
+            ItemEntity pill = sr.SpawnItem("/obj/item/reagent_containers/pill", doc.Position);
+            pill.Chem = new ReagentHolder(50f); pill.Chem.Add(StationSim.StrangeReagent, 20f, AtmosGrid.T20C);
+            sr.Medicate(doc, beaten, pill);
+            bool notYet = beaten.Dead;
+            for (int t = 0; t < 80; t++) sr.Tick(0.1f);
+            Check(husked && d != null && d.Contains("хаск") && notYet && !beaten.Dead && beaten.Brute < 150f,
+                  "husk and Strange Reagent: 350 burn makes a husk " + husked + ", defib refused (" + d + "), 20 u revive a 150-brute body after 7 s " + (!beaten.Dead) + " (brute " + Mathf.RoundToInt(beaten.Brute) + ")");
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

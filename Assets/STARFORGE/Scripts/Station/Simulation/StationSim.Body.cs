@@ -212,6 +212,7 @@ namespace Starforge
             if (patient.OrganMissing[Brain]) return "В теле нет мозга. Дефибриллятор бессилен.";
             if (patient.Organ[Brain] >= 100f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
             if (HeartStopped(patient)) return "Сердце отсутствует или разрушено — нужна пересадка.";
+            if (patient.Husk) return "Тело обуглено до хаска — дефибриллятор бессилен.";
             if (patient.Damage >= 180f) return "Слишком тяжёлые повреждения: сначала обработайте раны.";
             if (patient.BloodVolume < BloodBad) return "Слишком мало крови: сначала переливание.";
             patient.Dead = false;
@@ -232,6 +233,7 @@ namespace Starforge
             bool self = t == viewer;
             string he = self ? "Вы" : (t.Profile != null && t.Profile.female ? "Она" : "Он");
             System.Text.StringBuilder s = new System.Text.StringBuilder();
+            if (t.Husk) s.Append(UITheme.Colored("Обугленное до неузнаваемости тело (хаск).\n", UITheme.Red));
             s.Append("Это — <b>" + (self ? t.Name : VisibleName(t)) + "</b>" + (t.IsSilicon ? ", киборг." : t.Disfigured && !self ? "." : ", " + t.JobName.ToLower() + "."));
             if (!t.IsSilicon)
             {
