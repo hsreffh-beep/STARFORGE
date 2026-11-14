@@ -1013,7 +1013,7 @@ MACHINES = [
     ("bookcase", "/obj/structure/bookcase"), ("bookbinder", "/obj/machinery/bookbinder"),
     ("satellite", "/obj/machinery/satellite"), ("biogen", "/obj/machinery/biogenerator"),
     ("stacker", "/obj/machinery/mineral/stacking_machine"), ("smartfridge", "/obj/machinery/smartfridge"),
-    ("deepfryer", "/obj/machinery/deepfryer"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("deepfryer", "/obj/machinery/deepfryer"), ("washer", "/obj/machinery/washing_machine"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 

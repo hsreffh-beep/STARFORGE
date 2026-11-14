@@ -1,0 +1,2380 @@
+{
+ "registry": [
+  {
+   "key": "under",
+   "color": "red",
+   "type": "/obj/item/clothing/under/color/red"
+  },
+  {
+   "key": "under",
+   "color": "orange",
+   "type": "/obj/item/clothing/under/color/orange"
+  },
+  {
+   "key": "under",
+   "color": "yellow",
+   "type": "/obj/item/clothing/under/color/yellow"
+  },
+  {
+   "key": "under",
+   "color": "green",
+   "type": "/obj/item/clothing/under/color/green"
+  },
+  {
+   "key": "under",
+   "color": "blue",
+   "type": "/obj/item/clothing/under/color/blue"
+  },
+  {
+   "key": "under",
+   "color": "purple",
+   "type": "/obj/item/clothing/under/color/lightpurple"
+  },
+  {
+   "key": "under",
+   "color": "black",
+   "type": "/obj/item/clothing/under/color/black"
+  },
+  {
+   "key": "under",
+   "color": "white",
+   "type": "/obj/item/clothing/under/color/white"
+  },
+  {
+   "key": "under",
+   "color": "rainbow",
+   "type": "/obj/item/clothing/under/color/rainbow"
+  },
+  {
+   "key": "under",
+   "color": "mime",
+   "type": "/obj/item/clothing/under/rank/civilian/mime"
+  },
+  {
+   "key": "under",
+   "color": "clown",
+   "type": "/obj/item/clothing/under/rank/civilian/clown"
+  },
+  {
+   "key": "under",
+   "color": "qm",
+   "type": "/obj/item/clothing/under/rank/cargo/qm"
+  },
+  {
+   "key": "under",
+   "color": "law",
+   "type": "/obj/item/clothing/under/suit/black"
+  },
+  {
+   "key": "under",
+   "color": "captain",
+   "type": "/obj/item/clothing/under/rank/captain"
+  },
+  {
+   "key": "under",
+   "color": "hop",
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel"
+  },
+  {
+   "key": "under",
+   "color": "hos",
+   "type": "/obj/item/clothing/under/rank/security/head_of_security"
+  },
+  {
+   "key": "under",
+   "color": "ce",
+   "type": "/obj/item/clothing/under/rank/engineering/chief_engineer"
+  },
+  {
+   "key": "under",
+   "color": "rd",
+   "type": "/obj/item/clothing/under/rank/rnd/research_director"
+  },
+  {
+   "key": "under",
+   "color": "cmo",
+   "type": "/obj/item/clothing/under/rank/medical/chief_medical_officer"
+  },
+  {
+   "key": "under",
+   "color": "redcoat",
+   "type": "/obj/item/clothing/under/costume/redcoat"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "red",
+   "type": "/obj/item/clothing/under/color/jumpskirt/red"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "orange",
+   "type": "/obj/item/clothing/under/color/jumpskirt/orange"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "yellow",
+   "type": "/obj/item/clothing/under/color/jumpskirt/yellow"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "green",
+   "type": "/obj/item/clothing/under/color/jumpskirt/green"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "blue",
+   "type": "/obj/item/clothing/under/color/jumpskirt/blue"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "purple",
+   "type": "/obj/item/clothing/under/color/jumpskirt/lightpurple"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "black",
+   "type": "/obj/item/clothing/under/color/jumpskirt/black"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "white",
+   "type": "/obj/item/clothing/under/color/jumpskirt/white"
+  },
+  {
+   "key": "jumpskirt",
+   "color": "rainbow",
+   "type": "/obj/item/clothing/under/color/jumpskirt/rainbow"
+  },
+  {
+   "key": "gloves",
+   "color": "red",
+   "type": "/obj/item/clothing/gloves/color/red"
+  },
+  {
+   "key": "gloves",
+   "color": "orange",
+   "type": "/obj/item/clothing/gloves/color/orange"
+  },
+  {
+   "key": "gloves",
+   "color": "yellow",
+   "type": "/obj/item/clothing/gloves/color/yellow"
+  },
+  {
+   "key": "gloves",
+   "color": "green",
+   "type": "/obj/item/clothing/gloves/color/green"
+  },
+  {
+   "key": "gloves",
+   "color": "blue",
+   "type": "/obj/item/clothing/gloves/color/blue"
+  },
+  {
+   "key": "gloves",
+   "color": "purple",
+   "type": "/obj/item/clothing/gloves/color/purple"
+  },
+  {
+   "key": "gloves",
+   "color": "black",
+   "type": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "key": "gloves",
+   "color": "white",
+   "type": "/obj/item/clothing/gloves/color/white"
+  },
+  {
+   "key": "gloves",
+   "color": "rainbow",
+   "type": "/obj/item/clothing/gloves/color/rainbow"
+  },
+  {
+   "key": "gloves",
+   "color": "mime",
+   "type": "/obj/item/clothing/gloves/color/white"
+  },
+  {
+   "key": "gloves",
+   "color": "clown",
+   "type": "/obj/item/clothing/gloves/color/rainbow"
+  },
+  {
+   "key": "gloves",
+   "color": "qm",
+   "type": "/obj/item/clothing/gloves/color/brown"
+  },
+  {
+   "key": "gloves",
+   "color": "captain",
+   "type": "/obj/item/clothing/gloves/color/captain"
+  },
+  {
+   "key": "gloves",
+   "color": "hop",
+   "type": "/obj/item/clothing/gloves/color/grey"
+  },
+  {
+   "key": "gloves",
+   "color": "hos",
+   "type": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "key": "gloves",
+   "color": "ce",
+   "type": "/obj/item/clothing/gloves/color/black"
+  },
+  {
+   "key": "gloves",
+   "color": "rd",
+   "type": "/obj/item/clothing/gloves/color/grey"
+  },
+  {
+   "key": "gloves",
+   "color": "cmo",
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile"
+  },
+  {
+   "key": "gloves",
+   "color": "redcoat",
+   "type": "/obj/item/clothing/gloves/color/white"
+  },
+  {
+   "key": "sneakers",
+   "color": "red",
+   "type": "/obj/item/clothing/shoes/sneakers/red"
+  },
+  {
+   "key": "sneakers",
+   "color": "orange",
+   "type": "/obj/item/clothing/shoes/sneakers/orange"
+  },
+  {
+   "key": "sneakers",
+   "color": "yellow",
+   "type": "/obj/item/clothing/shoes/sneakers/yellow"
+  },
+  {
+   "key": "sneakers",
+   "color": "green",
+   "type": "/obj/item/clothing/shoes/sneakers/green"
+  },
+  {
+   "key": "sneakers",
+   "color": "blue",
+   "type": "/obj/item/clothing/shoes/sneakers/blue"
+  },
+  {
+   "key": "sneakers",
+   "color": "purple",
+   "type": "/obj/item/clothing/shoes/sneakers/purple"
+  },
+  {
+   "key": "sneakers",
+   "color": "black",
+   "type": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "key": "sneakers",
+   "color": "white",
+   "type": "/obj/item/clothing/shoes/sneakers/white"
+  },
+  {
+   "key": "sneakers",
+   "color": "rainbow",
+   "type": "/obj/item/clothing/shoes/sneakers/rainbow"
+  },
+  {
+   "key": "sneakers",
+   "color": "mime",
+   "type": "/obj/item/clothing/shoes/sneakers/black"
+  },
+  {
+   "key": "sneakers",
+   "color": "qm",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "sneakers",
+   "color": "captain",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "sneakers",
+   "color": "hop",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "sneakers",
+   "color": "ce",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "sneakers",
+   "color": "rd",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "sneakers",
+   "color": "cmo",
+   "type": "/obj/item/clothing/shoes/sneakers/brown"
+  },
+  {
+   "key": "fannypack",
+   "color": "red",
+   "type": "/obj/item/storage/belt/fannypack/red"
+  },
+  {
+   "key": "fannypack",
+   "color": "orange",
+   "type": "/obj/item/storage/belt/fannypack/orange"
+  },
+  {
+   "key": "fannypack",
+   "color": "yellow",
+   "type": "/obj/item/storage/belt/fannypack/yellow"
+  },
+  {
+   "key": "fannypack",
+   "color": "green",
+   "type": "/obj/item/storage/belt/fannypack/green"
+  },
+  {
+   "key": "fannypack",
+   "color": "blue",
+   "type": "/obj/item/storage/belt/fannypack/blue"
+  },
+  {
+   "key": "fannypack",
+   "color": "purple",
+   "type": "/obj/item/storage/belt/fannypack/purple"
+  },
+  {
+   "key": "fannypack",
+   "color": "black",
+   "type": "/obj/item/storage/belt/fannypack/black"
+  },
+  {
+   "key": "fannypack",
+   "color": "white",
+   "type": "/obj/item/storage/belt/fannypack/white"
+  },
+  {
+   "key": "bedsheet",
+   "color": "red",
+   "type": "/obj/item/bedsheet/red"
+  },
+  {
+   "key": "bedsheet",
+   "color": "orange",
+   "type": "/obj/item/bedsheet/orange"
+  },
+  {
+   "key": "bedsheet",
+   "color": "yellow",
+   "type": "/obj/item/bedsheet/yellow"
+  },
+  {
+   "key": "bedsheet",
+   "color": "green",
+   "type": "/obj/item/bedsheet/green"
+  },
+  {
+   "key": "bedsheet",
+   "color": "blue",
+   "type": "/obj/item/bedsheet/blue"
+  },
+  {
+   "key": "bedsheet",
+   "color": "purple",
+   "type": "/obj/item/bedsheet/purple"
+  },
+  {
+   "key": "bedsheet",
+   "color": "black",
+   "type": "/obj/item/bedsheet/black"
+  },
+  {
+   "key": "bedsheet",
+   "color": "white",
+   "type": "/obj/item/bedsheet"
+  },
+  {
+   "key": "bedsheet",
+   "color": "rainbow",
+   "type": "/obj/item/bedsheet/rainbow"
+  },
+  {
+   "key": "bedsheet",
+   "color": "mime",
+   "type": "/obj/item/bedsheet/mime"
+  },
+  {
+   "key": "bedsheet",
+   "color": "clown",
+   "type": "/obj/item/bedsheet/clown"
+  },
+  {
+   "key": "bedsheet",
+   "color": "qm",
+   "type": "/obj/item/bedsheet/qm"
+  },
+  {
+   "key": "bedsheet",
+   "color": "law",
+   "type": "/obj/item/bedsheet/black"
+  },
+  {
+   "key": "bedsheet",
+   "color": "captain",
+   "type": "/obj/item/bedsheet/captain"
+  },
+  {
+   "key": "bedsheet",
+   "color": "hop",
+   "type": "/obj/item/bedsheet/hop"
+  },
+  {
+   "key": "bedsheet",
+   "color": "hos",
+   "type": "/obj/item/bedsheet/hos"
+  },
+  {
+   "key": "bedsheet",
+   "color": "ce",
+   "type": "/obj/item/bedsheet/ce"
+  },
+  {
+   "key": "bedsheet",
+   "color": "rd",
+   "type": "/obj/item/bedsheet/rd"
+  },
+  {
+   "key": "bedsheet",
+   "color": "cmo",
+   "type": "/obj/item/bedsheet/cmo"
+  },
+  {
+   "key": "bedsheet",
+   "color": "cosmic",
+   "type": "/obj/item/bedsheet/cosmos"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "red",
+   "type": "/obj/item/bedsheet/red/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "orange",
+   "type": "/obj/item/bedsheet/orange/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "yellow",
+   "type": "/obj/item/bedsheet/yellow/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "green",
+   "type": "/obj/item/bedsheet/green/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "blue",
+   "type": "/obj/item/bedsheet/blue/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "purple",
+   "type": "/obj/item/bedsheet/purple/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "black",
+   "type": "/obj/item/bedsheet/black/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "white",
+   "type": "/obj/item/bedsheet/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "rainbow",
+   "type": "/obj/item/bedsheet/rainbow/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "mime",
+   "type": "/obj/item/bedsheet/mime/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "clown",
+   "type": "/obj/item/bedsheet/clown/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "chap",
+   "type": "/obj/item/bedsheet/chaplain/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "qm",
+   "type": "/obj/item/bedsheet/qm/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "law",
+   "type": "/obj/item/bedsheet/black/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "captain",
+   "type": "/obj/item/bedsheet/captain/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "hop",
+   "type": "/obj/item/bedsheet/hop/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "hos",
+   "type": "/obj/item/bedsheet/hos/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "ce",
+   "type": "/obj/item/bedsheet/ce/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "rd",
+   "type": "/obj/item/bedsheet/rd/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "cmo",
+   "type": "/obj/item/bedsheet/cmo/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "cosmic",
+   "type": "/obj/item/bedsheet/cosmos/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "syndicate",
+   "type": "/obj/item/bedsheet/syndie/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "centcom",
+   "type": "/obj/item/bedsheet/centcom/double"
+  },
+  {
+   "key": "double_bedsheet",
+   "color": "DYE_VULPS",
+   "type": "/obj/item/bedsheet/vulps/double"
+  }
+ ],
+ "keys": [
+  {
+   "type": "/obj/item/bedsheet",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/black",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/black/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/blue",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/blue/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/brown",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/brown/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/captain",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/captain/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/ce",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/ce/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/centcom",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/centcom/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/chameleon",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/chaplain/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/clown",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/clown/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cmo",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cmo/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cosmos",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cosmos/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cult",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/cult/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/gondola",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/green",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/green/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/grey",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/grey/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/hop",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/hop/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/hos",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/hos/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/ian",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/ian/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/inteq",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/medical",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/medical/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/mime",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/mime/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/nanotrasen",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/nanotrasen/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/orange",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/orange/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/patriot",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/patriot/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/pirate",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/purple",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/purple/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/qm",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/qm/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/rainbow",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/rainbow/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/random",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/random/double",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/rd",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/rd/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/rd/royal_cape",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/red",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/red/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/runtime",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/syndie",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/syndie/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/unlockable",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/unlockable/cook",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/unlockable/janitor",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/unlockable/miner",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/vulp",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/vulp/vulp2",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/vulp/vulp3",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/vulp/vulp4",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/vulps/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/wiz",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/wiz/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/yellow",
+   "key": "bedsheet"
+  },
+  {
+   "type": "/obj/item/bedsheet/yellow/double",
+   "key": "double_bedsheet"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/dragoncora",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/forensic",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/soviet_gloves",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/transparent",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/blue",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/brown",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/captain",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/fyellow",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/fyellow/old",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/green",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/grey",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/engineering",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile/hahun_eidolon",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile/hsc",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile/infiltrator",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/latex/nitrile/plaguedoc_new",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/light_brown",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/orange",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/purple",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/rainbow",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/red",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/red/insulated",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/white",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/yellow",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/yellow/hahun_eidolon",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/yellow/nuclear_sanitation",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/yellow/sprayon",
+   "key": "gloves"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/black",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/blue",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/brown",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/crimson",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/green",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/mikuleggings",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/mime",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/noslip",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/orange",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/pink",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/poly/polychromic",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/purple",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/rainbow",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/red",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/white",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/yellow",
+   "key": "sneakers"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/black",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/black/ghost",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/black/trackless",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/brown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/darkblue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/darkgreen",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/grey/glorf",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/black",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/brown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/darkblue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/darkgreen",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/lightbrown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/lightpurple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/maroon",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/orange",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/pink",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/rainbow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/random",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/red",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/teal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/white",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/yellow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/lightbrown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/lightpurple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/lightpurple/trackless",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/maroon",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/orange",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/pink",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/rainbow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/random",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/red",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/teal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/white",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/color/yellow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/blueshield",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/blueshield/formal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/blueshield/formal/pmc_leader_jumpsuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/blueshield/formal/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/blueshield/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/bridgeofficer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/bridgeofficer/formal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/bridgeofficer/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/brigdoc",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/brigdoc/catcrin_combat_medic_uniform_blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/brigdoc/catcrin_combat_medic_uniform_green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/brigdoc/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/black",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/femformal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/parade",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/sol",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/suit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/suit/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/captain/utility/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/miner",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/miner/lavaland",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/miner/lavaland/stripper",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/qm",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/qm/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/tech",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/tech/long",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/tech/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/cargo/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/commander",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/consultant",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/consultant/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/highranking",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/highrankingfem",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/intern",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/officer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/officer/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/officer/turtleneck",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/officer_alt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/sweater",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/sweater/replica",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/sweaterfem",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/sweaterfem/replica",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/tactical",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/centcom/tacticalengi",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/bartender",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/bartender/purple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/bartender/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/chaplain",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/chaplain/nun",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/chaplain/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/chef",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/chef/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/clussy_outfit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/jester",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/jester/harley",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/orange",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/purple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/rainbow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/yellow",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/curator",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/curator/nasa",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/curator/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/curator/treasure_hunter",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/dutch",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/parade",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/parade/female",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/suit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/suit/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/head_of_personnel/whimsy",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/hydroponics",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/hydroponics/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/janitor",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/janitor/maid",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/janitor/maid/polychromic",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/janitor/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/black",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/black/alt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/black/alt/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/black/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/blue/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/boobblouse",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/boobsuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/female",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/female/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/galaxy_blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/galaxy_red",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/purpsuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/purpsuit/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/really_black",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/really_black/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/red",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/red/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/mime",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/mime/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/polychromic_clown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/util/greyshirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorian_purple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorian_redsleeves",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorian_redvest",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorian_vest",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorianblackdress",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/victorianreddress",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/atmospheric_technician",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/atmospheric_technician/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/chief_engineer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/chief_engineer/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/hazard",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/hazard/green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/hazard/white",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/mechanic",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/engineering/engineer/util/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/chemist",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/chemist/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/chief_medical_officer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/chief_medical_officer/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/chief_medical_officer/turtleneck",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/blue",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/green",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/nurse",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/purple",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/doctor/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/geneticist",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/geneticist/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/paramedic",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/paramedic/light",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/paramedic/red",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/paramedic/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/paramedic/skirt/light",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/virologist",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/medical/virologist/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/alt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/alt/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/turtleneck",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/turtleneck/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/roboticist",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/roboticist/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/roboticist/sleek",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/scientist",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/scientist/halflife",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/scientist/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/scientist/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/scientist/utility/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/brown",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/brown/brown2",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/grey/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/grey/skirt/no_armor",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/detective/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/alt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/alt/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/formal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/parade",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/parade/female",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/peacekeeper",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/head_of_security/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/ac",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/ac/ac_casski",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/ac/ac_cassuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/ac/ac_combatski",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/ac/ac_combatuni",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/acradorsuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/beatcop",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/blueshirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/blueshirt/seccorp",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/blueshirt/seccorp/detcorp",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/blueshirt/seccorp/hoscorp",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/blueshirt/seccorp/wardencorp",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/formal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/formal/sol",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/formal/sol/armorless",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/metrocop",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/nri_military",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/officer_jumpsuit",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/peacekeeper",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/sec_spo",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/skirt/no_armor",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/solfed_military",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/spacepol",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/tacticool",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/urban_camo",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/util",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/officer/util/syndicate",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/skirt/slut",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/skirt/slut/pink",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/spacepol",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/stripper",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/warden",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/warden/formal",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/warden/grey",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/warden/peacekeeper",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/security/warden/skirt",
+   "key": "under"
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/maid",
+   "key": "jumpskirt"
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/maid/civil",
+   "key": "jumpskirt"
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/maid_revealing",
+   "key": "jumpskirt"
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/overalls/skirt",
+   "key": "jumpskirt"
+  },
+  {
+   "type": "/obj/item/clothing/under/syndicate/overalls/skirt/civil",
+   "key": "jumpskirt"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/black",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/blue",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/cyan",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/green",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/orange",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/pink",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/purple",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/red",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/white",
+   "key": "fannypack"
+  },
+  {
+   "type": "/obj/item/storage/belt/fannypack/yellow",
+   "key": "fannypack"
+  }
+ ],
+ "colors": [
+  {
+   "type": "/obj/item/stack/ore/bluespace_crystal",
+   "color": "cosmic"
+  },
+  {
+   "type": "/obj/item/stack/ore/bluespace_crystal/artificial",
+   "color": "cosmic"
+  },
+  {
+   "type": "/obj/item/stack/ore/bluespace_crystal/refined",
+   "color": "cosmic"
+  },
+  {
+   "type": "/obj/item/stamp/captain",
+   "color": "captain"
+  },
+  {
+   "type": "/obj/item/stamp/cat",
+   "color": "purple"
+  },
+  {
+   "type": "/obj/item/stamp/ce",
+   "color": "ce"
+  },
+  {
+   "type": "/obj/item/stamp/centcom",
+   "color": "centcom"
+  },
+  {
+   "type": "/obj/item/stamp/chap",
+   "color": "chap"
+  },
+  {
+   "type": "/obj/item/stamp/clown",
+   "color": "clown"
+  },
+  {
+   "type": "/obj/item/stamp/cmo",
+   "color": "cmo"
+  },
+  {
+   "type": "/obj/item/stamp/command",
+   "color": "command"
+  },
+  {
+   "type": "/obj/item/stamp/denied",
+   "color": "redcoat"
+  },
+  {
+   "type": "/obj/item/stamp/hop",
+   "color": "hop"
+  },
+  {
+   "type": "/obj/item/stamp/hos",
+   "color": "hos"
+  },
+  {
+   "type": "/obj/item/stamp/law",
+   "color": "law"
+  },
+  {
+   "type": "/obj/item/stamp/machine",
+   "color": "blue"
+  },
+  {
+   "type": "/obj/item/stamp/mime",
+   "color": "mime"
+  },
+  {
+   "type": "/obj/item/stamp/ntr",
+   "color": "centcom"
+  },
+  {
+   "type": "/obj/item/stamp/pepe",
+   "color": "green"
+  },
+  {
+   "type": "/obj/item/stamp/qm",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/rd",
+   "color": "rd"
+  },
+  {
+   "type": "/obj/item/stamp/replica/captain",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/ce",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/clown",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/cmo",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/command",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/hop",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/law",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/ntr",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/qm",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/rd",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/security",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/syndicate",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/replica/warden",
+   "color": "qm"
+  },
+  {
+   "type": "/obj/item/stamp/security",
+   "color": "red"
+  },
+  {
+   "type": "/obj/item/stamp/solgov",
+   "color": "captain"
+  },
+  {
+   "type": "/obj/item/stamp/syndicate",
+   "color": "syndicate"
+  },
+  {
+   "type": "/obj/item/stamp/warden",
+   "color": "red"
+  },
+  {
+   "type": "/obj/item/toy/crayon/black",
+   "color": "black"
+  },
+  {
+   "type": "/obj/item/toy/crayon/blue",
+   "color": "blue"
+  },
+  {
+   "type": "/obj/item/toy/crayon/green",
+   "color": "green"
+  },
+  {
+   "type": "/obj/item/toy/crayon/mime",
+   "color": "mime"
+  },
+  {
+   "type": "/obj/item/toy/crayon/orange",
+   "color": "orange"
+  },
+  {
+   "type": "/obj/item/toy/crayon/purple",
+   "color": "purple"
+  },
+  {
+   "type": "/obj/item/toy/crayon/rainbow",
+   "color": "rainbow"
+  },
+  {
+   "type": "/obj/item/toy/crayon/red",
+   "color": "red"
+  },
+  {
+   "type": "/obj/item/toy/crayon/white",
+   "color": "white"
+  },
+  {
+   "type": "/obj/item/toy/crayon/yellow",
+   "color": "yellow"
+  }
+ ]
+}

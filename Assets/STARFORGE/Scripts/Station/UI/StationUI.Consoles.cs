@@ -118,6 +118,21 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM washing machine: the door, the drum, the wash.</summary>
+        void DrawWasher(Machine m, Rect b)
+        {
+            bool busy = Sim.Washing(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), (busy ? UITheme.Colored("Идёт стирка…", UITheme.Teal) : m.Opened ? "Люк открыт." : "Люк закрыт.") + "   В барабане: " + m.Contents.Count + " / " + StationSim.WasherCapacity +
+                      UITheme.Colored("   · положить — кликните с вещью в руке (мелок или печать красят)", UITheme.Dim), theme.Label);
+            GUI.enabled = !busy;
+            if (GUI.Button(new Rect(b.x, b.y + 28, 160, 28), m.Opened ? "Закрыть люк" : "Открыть люк", theme.Button)) Toast(Sim.WasherDoor(Sim.Player, m));
+            if (GUI.Button(new Rect(b.x + 168, b.y + 28, 160, 28), "Стирать", theme.Button)) Toast(Sim.WasherStart(Sim.Player, m));
+            if (GUI.Button(new Rect(b.x + 336, b.y + 28, 160, 28), "Вынуть всё", theme.Button)) Toast(Sim.WasherUnload(Sim.Player, m));
+            GUI.enabled = true;
+            float y = b.y + 66;
+            foreach (ItemEntity e in m.Contents) { GUI.Label(new Rect(b.x + 4, y, b.width, 20), StationSim.ItemName(e) + (e.Bloody ? UITheme.Colored("  (в крови)", UITheme.Red) : ""), theme.Small); y += 20; }
+        }
+
         /// <summary>BM smartfridge: its contents by name, take one or five.</summary>
         void DrawFridge(Machine m, Rect b)
         {

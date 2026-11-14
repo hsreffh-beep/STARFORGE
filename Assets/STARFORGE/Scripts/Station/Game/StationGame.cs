@@ -1232,6 +1232,7 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "washer") { if (p.HeldItem != null) UI.Toast(Sim.WasherLoad(p, m, p.HeldItem)); else UI.OpenMachine(m); return; }   // BM washing machine
             if (m.Cls == "deepfryer")   // BM deep fryer: something in, a grabbed face dunked, or the fried thing out
             {
                 if (p.HeldItem != null) { string fi = Sim.FryerInsert(p, m, p.HeldItem); if (fi != null) UI.Toast(fi); return; }

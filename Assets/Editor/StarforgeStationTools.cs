@@ -1192,6 +1192,34 @@ public static class StarforgeStationTools
                   && sock.Fried > 0 && sock.Label.StartsWith("слегка обжаренный") && eatJunk.Length > 0,
                   "deep fryer: tools refused; " + outDonut + " (power " + donk.Fried + ", oil soaked " + oilDonut.ToString("0.00") + "); " + outJunk + " -> eaten: " + eatJunk);
         }
+        // washing machine (washing_machine.dm): blood comes off, a red crayon dyes a jumpsuit red, the crayon is used up
+        {
+            StationSim wz = new StationSim(file, cat, 2727);
+            wz.AddMember(new CharacterProfile { name = "Прачка" }, engineer, true);
+            wz.Threats = false;
+            Machine wm = wz.MachinesOf("washer").Count > 0 ? wz.MachinesOf("washer")[0] : null;
+            ItemEntity suitW = wz.SpawnItem("/obj/item/clothing/under/color/grey", wz.Player.Position);
+            ItemEntity crayonW = wz.SpawnItem("/obj/item/toy/crayon/red", wz.Player.Position);
+            ItemEntity bloodRag = wz.SpawnItem("/obj/item/clothing/gloves/color/black", wz.Player.Position);
+            string closedMsg = "";
+            if (wm != null && suitW != null && crayonW != null && bloodRag != null)
+            {
+                wz.Player.Position = wm.Center + new Vector2(0f, -1f);
+                wm.Opened = false;
+                wz.Player.Hands[0] = null; wz.Player.Hands[1] = null;
+                wz.Give(wz.Player, suitW); closedMsg = wz.WasherLoad(wz.Player, wm, suitW);
+                wz.WasherDoor(wz.Player, wm);
+                wz.WasherLoad(wz.Player, wm, suitW);
+                wz.Give(wz.Player, crayonW); wz.WasherLoad(wz.Player, wm, crayonW);
+                bloodRag.Bloody = true;
+                wz.Give(wz.Player, bloodRag); wz.WasherLoad(wz.Player, wm, bloodRag);
+                wz.WasherDoor(wz.Player, wm);
+                wz.WasherStart(wz.Player, wm);
+                for (int k = 0; k < 44; k++) wz.Tick(0.5f);
+            }
+            Check(wm != null && closedMsg.StartsWith("Сначала откройте") && suitW.Def.type == "/obj/item/clothing/under/color/red" && !bloodRag.Bloody && !wz.Items.Contains(crayonW),
+                  "washing machine: shut door refuses, " + (suitW != null ? suitW.Def.type : "?") + " after a wash with a red crayon, blood gone " + (bloodRag != null && !bloodRag.Bloody));
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
