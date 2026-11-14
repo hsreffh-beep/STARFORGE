@@ -1100,6 +1100,42 @@ public static class StarforgeStationTools
             Check(StationSim.BiogenData.designs.Length >= 30 && gen != null && Mathf.Abs(pts - (nut < 0.1f ? 1f : nut * 10f)) < 0.01f && Mathf.Abs(milkU - 10f) < 0.01f && clothR.Contains("×2"),
                   "biogenerator: " + StationSim.BiogenData.designs.Length + " BM designs; a watermelon with " + nut + "u nutriment gives " + pts + " biomass (" + act + "); " + milkR + " / " + clothR);
         }
+        // mining satchel and stacking machine (bags.dm Pickup_ores, machine_stacking.dm)
+        {
+            StationSim mn = new StationSim(file, cat, 2323);
+            mn.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+            mn.Threats = false;
+            ItemEntity satchel = mn.SpawnItem("/obj/item/storage/bag/ore", mn.Player.Position);
+            int picked = 0, silo0 = 0, silo1 = 0, woodOut = 0;
+            string stackerMsg = "no stacker";
+            if (satchel != null)
+            {
+                mn.Player.Hands[0] = null; mn.Player.Hands[1] = null; mn.Give(mn.Player, satchel);
+                ItemEntity ore = mn.SpawnItem("/obj/item/stack/ore/iron", mn.Player.Position);
+                if (ore != null) ore.Amount = 70;
+                mn.Tick(0.1f);
+                picked = StationSim.SatchelLoad(satchel);
+            }
+            Machine stk = mn.MachinesOf("stacker").Count > 0 ? mn.MachinesOf("stacker")[0] : null;
+            if (stk != null)
+            {
+                string[] dirs = stk.Info.id.Split(',');
+                Int2 dv = StationSim.DirVec(int.Parse(dirs[0]));
+                Vector2 inPos = new Vector2(stk.X + dv.x + 0.5f, stk.Y + dv.y + 0.5f);
+                mn.Silo.TryGetValue("iron", out silo0);
+                ItemEntity metal = mn.SpawnItem("/obj/item/stack/sheet/metal", inPos);
+                if (metal != null) metal.Amount = 10;
+                ItemEntity wood = mn.SpawnItem("/obj/item/stack/sheet/mineral/wood", inPos);
+                if (wood != null) wood.Amount = 50;
+                for (int k = 0; k < 4; k++) mn.Tick(0.25f);
+                mn.Silo.TryGetValue("iron", out silo1);
+                Int2 ov = StationSim.DirVec(int.Parse(dirs[1]));
+                foreach (ItemEntity it in mn.Items) if (it.Def.type == "/obj/item/stack/sheet/mineral/wood" && Mathf.FloorToInt(it.Pos.x) == stk.X + ov.x && Mathf.FloorToInt(it.Pos.y) == stk.Y + ov.y) woodOut += it.Amount;
+                stackerMsg = "in " + dirs[0] + " out " + dirs[1];
+            }
+            Check(picked == StationSim.SatchelCapacity && stk != null && silo1 - silo0 == 10 * StationSim.SheetMaterial && woodOut == 50,
+                  "mining: the satchel scoops " + picked + " of 70 ore off the tile; stacker (" + stackerMsg + ") sends 10 metal to the silo (+" + (silo1 - silo0) + "), 50 wood out as a stack (" + woodOut + ")");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

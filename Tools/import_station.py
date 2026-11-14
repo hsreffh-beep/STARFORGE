@@ -1011,7 +1011,8 @@ MACHINES = [
     ("prisoner", "/obj/machinery/computer/prisoner/management"), ("toilet", "/obj/structure/toilet"),
     ("linen_bin", "/obj/structure/bedsheetbin"), ("bounty", "/obj/machinery/computer/bounty"),
     ("bookcase", "/obj/structure/bookcase"), ("bookbinder", "/obj/machinery/bookbinder"),
-    ("satellite", "/obj/machinery/satellite"), ("biogen", "/obj/machinery/biogenerator"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("satellite", "/obj/machinery/satellite"), ("biogen", "/obj/machinery/biogenerator"),
+    ("stacker", "/obj/machinery/mineral/stacking_machine"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
@@ -1195,6 +1196,8 @@ def products_of(p, ov):
 
 
 def id_of(p, ov):
+    if p.startswith("/obj/machinery/mineral/"):   # mining machines: "input_dir,output_dir" (BM defaults EAST, WEST)
+        return "%d,%d" % (int(num(p, "input_dir", ov, 4) or 4), int(num(p, "output_dir", ov, 8) or 8))
     raw = var(p, "id", ov)
     if raw is None:
         return ""
