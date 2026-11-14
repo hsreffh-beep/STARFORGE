@@ -975,6 +975,43 @@ public static class StarforgeStationTools
                   && (Mathf.FloorToInt(parcel.Pos.x) != dbin.X || Mathf.FloorToInt(parcel.Pos.y) != dbin.Y),
                   "disposal pipes: " + pipesTotal + " BM pipes; " + wrapMsg + " Tagged Disposals, flushed, after " + travelled + " ticks it came out at " + landed);
         }
+        // detective work (detectivework): prints on what is handled, gloves hide them, blood on a weapon, the scanner's report
+        {
+            StationSim fo = new StationSim(file, cat, 1515);
+            fo.AddMember(new CharacterProfile { name = "Детектив" }, engineer, true);
+            CrewMember suspect = fo.AddMember(new CharacterProfile { name = "Подозреваемый" }, engineer, false);
+            CrewMember victimF = fo.AddMember(new CharacterProfile { name = "Потерпевший" }, engineer, false);
+            fo.Threats = false;
+            ItemEntity knife = fo.SpawnItem("/obj/item/kitchen/knife", suspect.Position);
+            ItemEntity glovesF = fo.SpawnItem("/obj/item/clothing/gloves/color/black", suspect.Position);
+            ItemEntity cup = fo.SpawnItem("/obj/item/reagent_containers/food/drinks/drinkingglass", suspect.Position);
+            ItemEntity scannerF = fo.SpawnItem("/obj/item/detective_scanner", fo.Player.Position);
+            string scanKnife = "", scanCup = "", report = "";
+            bool printOnKnife = false, noPrintOnCup = false, bloodOnKnife = false;
+            if (knife != null && glovesF != null && cup != null && scannerF != null)
+            {
+                suspect.Hands[0] = null; suspect.Hands[1] = null; suspect.Worn.Remove("gloves");
+                fo.Give(suspect, knife);
+                fo.AddBlood(knife, victimF);
+                printOnKnife = fo.TracesOf(knife).Prints.Contains(fo.FingerprintOf(suspect));
+                bloodOnKnife = fo.TracesOf(knife).Blood.ContainsValue(victimF.BloodType);
+                suspect.Worn["gloves"] = glovesF; glovesF.Holder = suspect;
+                suspect.Hands[0] = null; suspect.Hands[1] = null;
+                fo.Give(suspect, cup);
+                noPrintOnCup = !fo.TracesOf(cup).Prints.Contains(fo.FingerprintOf(suspect)) && fo.TracesOf(glovesF).Prints.Contains(fo.FingerprintOf(suspect));
+                knife.Pos = fo.Player.Position; cup.Pos = fo.Player.Position;
+                fo.Player.Hands[0] = null; fo.Player.Hands[1] = null;
+                fo.Give(fo.Player, scannerF);
+                scanKnife = fo.ForensicScan(fo.Player, scannerF, knife, null);
+                scannerF.ReadyAt = 0f;
+                scanCup = fo.ForensicScan(fo.Player, scannerF, cup, null);
+                scannerF.ReadyAt = 0f;
+                report = fo.PrintForensicReport(fo.Player, scannerF);
+            }
+            Check(printOnKnife && bloodOnKnife && noPrintOnCup && scanKnife.Contains("отпечатков 1") && scanKnife.Contains("кровь 1") && report.StartsWith("Сканер печатает отчёт FR-1")
+                  && fo.ScannerLog(scannerF).Count == 0,
+                  "detective work: bare hands leave a print on the knife, gloves keep it off the glass; scanner: '" + scanKnife + "' / '" + scanCup + "'; " + report);
+        }
         // camera (camera.dm) and price tagger, on a fresh station (the grenades above may have hurt the tester)
         sf = new StationSim(file, cat, 6161);
         p = sf.AddMember(new CharacterProfile { name = "Фотограф" }, engineer, true);

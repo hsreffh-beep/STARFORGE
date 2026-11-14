@@ -696,6 +696,11 @@ namespace Starforge
                 string mr = Sim.ModUse(p, p.HeldItem, items[0]);   // MOD shell / control unit, cyborg endoskeleton, robot parts, MMI
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }
+            // forensic scanner at range 8 and evidence bags (BM detectivework)
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsForensicScanner(p.HeldItem.Def) && (items[0].Pos - p.Position).magnitude <= 8.5f)
+            { UI.Toast(Sim.ForensicScan(p, p.HeldItem, items[0], null)); return; }
+            if (items.Count > 0 && p.HeldItem != null && StationSim.IsEvidenceBag(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
+            { UI.Toast(Sim.BagEvidence(p, p.HeldItem, items[0])); return; }
             // package wrapper and destination tagger (BM sortingmachinery.dm): wrap an item, tag a parcel, set a sorter's filter
             if (items.Count > 0 && p.HeldItem != null && StationSim.IsPackageWrap(p.HeldItem.Def) && Sim.Adjacent(p, items[0].Pos))
             { UI.Toast(Sim.WrapItem(p, p.HeldItem, items[0]) ?? ""); return; }
@@ -1103,6 +1108,7 @@ namespace Starforge
             {
                 case StationSim.IntentHelp:
                     if (!left) { UI.Toast(Sim.Examine(t)); return; }
+                    if (held != null && StationSim.IsForensicScanner(held.Def) && dist <= 8.5f) { UI.Toast(Sim.ForensicScan(p, held, null, t)); return; }   // BM detective_scanner, range 8
                     if (dist > 1.7f) { UI.OpenWheel(t); return; }
                     if (held != null && held.Def.kind == "cuffs" && !t.Cuffed)
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
@@ -1427,6 +1433,8 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsForensicScanner(h.Def)) { UI.Toast(Sim.PrintForensicReport(p, h)); return; }
+            if (StationSim.IsEvidenceBag(h.Def)) { UI.Toast(other != null && h.Contents.Count == 0 ? Sim.BagEvidence(p, h, other) : Sim.UnbagEvidence(p, h)); return; }
             if (StationSim.IsDestTagger(h.Def)) { UI.Toast(other != null && StationSim.IsParcel(other.Def) ? Sim.TagParcel(h, other) : Sim.CycleDestTag(h)); return; }
             if (StationSim.IsParcel(h.Def)) { UI.Toast(Sim.Unwrap(p, h)); return; }
             if (StationSim.IsPackageWrap(h.Def) && other != null) { UI.Toast(Sim.WrapItem(p, h, other) ?? ""); return; }

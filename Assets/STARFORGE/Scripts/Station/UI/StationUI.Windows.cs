@@ -320,7 +320,7 @@ namespace Starforge
             theme.Sprite(new Rect(d.x + 10, d.y + 10, 64, 64), (t.BodySprite != null ? CharacterSprites.Body(t.BodySprite) : CharacterSprites.Get(t.Profile, t.Job))[0]);
             GUI.Label(new Rect(d.x + 84, d.y + 12, d.width - 100, 20), "<b>" + t.Name + "</b>", theme.H2);
             GUI.Label(new Rect(d.x + 84, d.y + 34, d.width - 100, 18), t.JobName + " · предупреждений: " + rec.Warnings + (rec.Warrant ? UITheme.Colored(" · ОРДЕР", UITheme.Red) : ""), theme.Small);
-            GUI.Label(new Rect(d.x + 84, d.y + 52, d.width - 100, 18), "Статус: " + StationSim.StatusName(rec.Status), theme.Small);
+            GUI.Label(new Rect(d.x + 84, d.y + 52, d.width - 100, 18), "Статус: " + StationSim.StatusName(rec.Status) + "   " + UITheme.Colored("отпечатки " + Sim.FingerprintOf(t) + " · кровь " + t.BloodType, UITheme.Dim), theme.Small);
             float y2 = d.y + 84;
             WantedStatus[] statuses = { WantedStatus.None, WantedStatus.Watch, WantedStatus.Wanted, WantedStatus.Released };
             foreach (WantedStatus s in statuses)

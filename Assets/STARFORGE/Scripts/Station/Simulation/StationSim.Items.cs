@@ -149,6 +149,7 @@ namespace Starforge
             else if (c.Backpack.Count < 12) c.Backpack.Add(e);
             else { e.Pos = c.Position; AddToCell(e); if (ItemsChanged != null) ItemsChanged(c.Cell); return false; }
             e.Holder = c;
+            AddFingerprint(c, e);   // BM add_fingerprint (StationSim.Forensics)
             return true;
         }
 

@@ -158,7 +158,8 @@ namespace Starforge
                 if (target.Lying || sharp || target.BleedTotal > 0f) Splatter(target, dir, target.Lying ? 4 : 2);
                 string verb = weapon != null && !string.IsNullOrEmpty(weapon.Def.verb) ? weapon.Def.verb : "бьёт";
                 text = attacker.FirstName + " " + verb + " " + target.FirstName + (weapon != null ? " (" + weapon.Def.name + ")" : "") + " в " + ZoneName(zone);
-                if (weapon == null && target.BleedTotal > 0f) Bloody(attacker, true);
+                if (weapon == null && target.BleedTotal > 0f) { Bloody(attacker, true); NoteHandBlood(attacker, target); }
+                if (weapon != null && (sharp || target.BleedTotal > 0f)) AddBlood(weapon, target);   // the weapon carries the blood (StationSim.Forensics)
                 if (brokenHand) { text += " сломанной рукой — сам вскрикивает от боли"; Pain(attacker, 15f); }
                 // Ribs: a hard hit to a battered chest can break them (3–5 %, more with heavy weapons).
                 if (zone == "chest" && !target.Fractured && target.Brute > 50f && Random01 < 0.03f + (weapon != null ? ForceOf(weapon) / 500f : 0.01f))
