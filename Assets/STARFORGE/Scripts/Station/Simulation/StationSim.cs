@@ -310,6 +310,7 @@ namespace Starforge
             TickFryers(dt);
             TickWashers(dt);
             TickRecyclers(dt);
+            TickMassDrivers();
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

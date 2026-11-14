@@ -1242,6 +1242,27 @@ public static class StarforgeStationTools
             Check(recy != null && metalOut == 1 && Mathf.Abs(kept - 1750f) < 1f && safety,
                   "recycler: 40 wrenches -> " + metalOut + " metal sheet(s), " + kept + " iron kept; someone on it trips the safety " + safety);
         }
+        // igniters and mass drivers (igniter.dm, mass_driver.dm, doorcontrol.dm)
+        {
+            StationSim iz = new StationSim(file, cat, 2929);
+            iz.AddMember(new CharacterProfile { name = "Токсиколог" }, engineer, true);
+            iz.Threats = false;
+            Machine ign = iz.MachinesOf("ignition_button").Find(btnM => iz.MachinesOf("sparker").Exists(spk => spk.Info.id == btnM.Info.id));
+            string sparkMsg = "", again = "";
+            if (ign != null) { iz.Player.Access = new AccessSet(new int[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 19, 24, 47, 55, 56, 57, 58, 63 }); sparkMsg = iz.PressIgnitionButton(iz.Player, ign) ?? ""; again = iz.PressIgnitionButton(iz.Player, ign) ?? "resting"; }
+            Machine drv = iz.MachinesOf("massdriver").Find(drvM => iz.MachinesOf("massdriver_button").Exists(btnM => btnM.Info.id == drvM.Info.id));
+            Machine drvBtn = drv != null ? iz.MachinesOf("massdriver_button").Find(btnM => btnM.Info.id == drv.Info.id) : null;
+            ItemEntity crateItem = drv != null ? iz.SpawnItem("/obj/item/storage/toolbox/mechanical", drv.Center) : null;
+            Vector2 tbStart = crateItem != null ? crateItem.Pos : Vector2.zero;
+            if (drvBtn != null)
+            {
+                iz.PressMassDriverButton(null, drvBtn);
+                for (int k = 0; k < 8; k++) iz.Tick(0.25f);
+            }
+            float flew = crateItem != null ? (crateItem.Pos - tbStart).magnitude : 0f;
+            Check(ign != null && sparkMsg.StartsWith("Воспламенители дают искру") && again == "resting" && drv != null && flew >= 2f,
+                  "igniters: " + sparkMsg + " (again at once: " + again + "); mass driver '" + (drv != null ? drv.Info.id : "?") + "' threw a toolbox " + flew.ToString("0.0") + " tiles");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

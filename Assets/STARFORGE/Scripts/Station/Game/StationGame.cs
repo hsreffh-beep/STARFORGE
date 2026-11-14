@@ -1232,6 +1232,10 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "ignition_button") { UI.Toast(Sim.PressIgnitionButton(p, m) ?? "Кнопка ещё не готова."); return; }   // BM ignition switch
+            if (m.Cls == "massdriver_button") { UI.Toast(Sim.PressMassDriverButton(p, m) ?? "Кнопка ещё не готова."); return; }   // BM mass driver switch
+            if (m.Cls == "sparker") { UI.Toast(p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver" ? Sim.ToggleSparker(m) : "Настенный воспламенитель: управляется кнопкой поджига."); return; }
+            if (m.Cls == "massdriver") { UI.Toast("Массовый метатель: управляется кнопкой."); return; }
             if (m.Cls == "washer") { if (p.HeldItem != null) UI.Toast(Sim.WasherLoad(p, m, p.HeldItem)); else UI.OpenMachine(m); return; }   // BM washing machine
             if (m.Cls == "deepfryer")   // BM deep fryer: something in, a grabbed face dunked, or the fried thing out
             {

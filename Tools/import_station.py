@@ -1014,7 +1014,8 @@ MACHINES = [
     ("satellite", "/obj/machinery/satellite"), ("biogen", "/obj/machinery/biogenerator"),
     ("stacker", "/obj/machinery/mineral/stacking_machine"), ("smartfridge", "/obj/machinery/smartfridge"),
     ("deepfryer", "/obj/machinery/deepfryer"), ("washer", "/obj/machinery/washing_machine"),
-    ("recycler", "/obj/machinery/recycler"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("recycler", "/obj/machinery/recycler"), ("sparker", "/obj/machinery/sparker"), ("ignition_button", "/obj/machinery/button/ignition"),
+    ("massdriver", "/obj/machinery/mass_driver"), ("massdriver_button", "/obj/machinery/button/massdriver"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
