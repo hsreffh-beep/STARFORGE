@@ -1841,6 +1841,8 @@ public static class StarforgeStationTools
             DnaState mtD = mtz.Dna(mtB);
             mtD.Active.Add("/datum/mutation/human/space_adaptation");
             bool mtCold = StationSim.HasTrait(mtB, "RESISTCOLD") && StationSim.HasTrait(mtB, "RESISTLOWPRESSURE");
+            mtD.Active.Add("/datum/mutation/human/deaf");
+            mtCold = mtCold && mtz.IsDeaf(mtB);
             mtD.Active.Add("/datum/mutation/human/mute");
             string mtBefore = mtz.LastSpeech;
             mtz.Say(mtB, "Проверка связи.");
@@ -1851,7 +1853,7 @@ public static class StarforgeStationTools
             mtz.Tick(2.1f);
             bool mtRad = mtC.Radiation > 1f && mtB.Radiation > 1f;
             Check(mtSick && mtCold && mtMute && mtRad,
-                  "radiation and mutations: 900 rads gave tox " + (mtA.Tox - mtTox0).ToString("0.0") + " in 10 s, rads now " + mtA.Radiation.ToString("0") + "; space adaptation traits " + mtCold + "; mute silent " + mtMute + "; radioactive neighbour " + mtC.Radiation.ToString("0.0") + " rads");
+                  "radiation and mutations: 900 rads gave tox " + (mtA.Tox - mtTox0).ToString("0.0") + " in 10 s, rads now " + mtA.Radiation.ToString("0") + "; space adaptation traits and deafness " + mtCold + "; mute silent " + mtMute + "; radioactive neighbour " + mtC.Radiation.ToString("0.0") + " rads");
         }
         // mutadone clears mutations and breaks the blocks again; potassium iodide takes rads away
         {

@@ -2206,3 +2206,7 @@
 - `Tools/import_radarmor.py` (in import_all after content): RAD as the fourth armour value of 508 clothing items (radiation suit and hood 100, space suit 50, engineer jumpsuit 10).
 - The Radioactivity mutation now pulses through the waves. The supermatter does not irradiate the crew yet: the bots first need to wear radiation suits near it.
 - Test: 2000 at 3 tiles gives 37.6 rads bare, 0 in a radiation suit and hood, 0 at 40 tiles. Tests PASS, audit PASS.
+
+## Deafness mutation
+- `IsDeaf` also asks TRAIT_DEAF (the Deafness mutation), so a deaf mutant hears neither speech nor radio, like broken ears. The test of part 2 checks it. Tests PASS (no new audit: only the deaf check changed, and no bot gets the mutation without genetics or > 1250 rads).
+- The supermatter's radiation on crew stays off: with only plain walls insulating (no reinforced walls, plasma glass or shutters yet) a crystal at ~4000 power would give ~27 rads/s to anyone in Engineering.

@@ -22,7 +22,7 @@ namespace Starforge
         System.Random eventRng;
         System.Random EventRng { get { if (eventRng == null) eventRng = new System.Random(7349); return eventRng; } }
 
-        public bool IsDeaf(CrewMember c) { return c != null && !c.IsSilicon && (c.Deaf > 0f || c.OrganMissing[Ears] || c.Organ[Ears] >= OrganFailing); }
+        public bool IsDeaf(CrewMember c) { return c != null && !c.IsSilicon && (c.Deaf > 0f || c.OrganMissing[Ears] || c.Organ[Ears] >= OrganFailing || HasTrait(c, "DEAF")); }   // + the Deafness mutation (TRAIT_DEAF)
 
         public static bool EarsProtected(CrewMember c)
         {
