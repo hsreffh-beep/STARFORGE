@@ -1232,6 +1232,19 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "tank_dispenser")   // BM tank dispenser: a tank back in, or one out (help: oxygen, grab/disarm: plasma)
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.TankDispPut(p, m, p.HeldItem)); return; }
+                UI.Toast(Sim.TankDispTake(p, m, p.Intent == StationSim.IntentGrab || p.Intent == StationSim.IntentDisarm) ?? "");
+                return;
+            }
+            if (m.Cls == "reagent_tank")   // BM reagent dispensers: pepper refiller, liquid cooler, beer keg...
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.ReagentTankFill(p, m, p.HeldItem) ?? "Нужна ёмкость."); return; }
+                if (m.Type != null && m.Type.StartsWith("/obj/structure/reagent_dispensers/water_cooler")) { UI.Toast(Sim.CoolerCup(p, m) ?? ""); return; }
+                UI.Toast(m.Name + ": " + Mathf.RoundToInt(Sim.ReagentTankLeft(m)) + " ед. внутри.");
+                return;
+            }
             if (m.Cls == "plate_press")   // BM license plate press: a plate in, 4 s of pressing out
             {
                 if (p.HeldItem != null) { UI.Toast(Sim.PressLoad(p, m, p.HeldItem) ?? "В пресс кладут только пустые пластины."); return; }

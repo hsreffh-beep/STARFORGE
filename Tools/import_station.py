@@ -1019,7 +1019,8 @@ MACHINES = [
     ("turret", "/obj/machinery/porta_turret"), ("turret_control", "/obj/machinery/turretid"),
     ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"),
     ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"),
-    ("plate_press", "/obj/machinery/plate_press"), ("protolathe", "/obj/machinery/rnd/production/techfab"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("plate_press", "/obj/machinery/plate_press"), ("protolathe", "/obj/machinery/rnd/production/techfab"),
+    ("tank_dispenser", "/obj/structure/tank_dispenser"), ("reagent_tank", "/obj/structure/reagent_dispensers"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
@@ -1211,6 +1212,9 @@ def products_of(p, ov):
 
 
 def id_of(p, ov):
+    if p.startswith("/obj/structure/reagent_dispensers"):   # "reagent_id;tank_volume" for StationSim.Dispensers
+        rid = (var(p, "reagent_id", ov) or "").strip()
+        return "%s;%g" % (rid if rid.startswith("/datum/reagent") else "none", num(p, "tank_volume", ov, 1000) or 1000)
     if p.startswith("/obj/machinery/mineral/"):   # mining machines: "input_dir,output_dir" (BM defaults EAST, WEST)
         return "%d,%d" % (int(num(p, "input_dir", ov, 4) or 4), int(num(p, "output_dir", ov, 8) or 8))
     raw = var(p, "id", ov)

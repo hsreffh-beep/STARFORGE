@@ -1427,6 +1427,32 @@ public static class StarforgeStationTools
             Check(tfSec != null && tfEng != null && tfSecN > 0 && tfEngN > 0 && tfSecMed == 0,
                   "department lathes: security techfab " + tfSecN + " designs (" + tfSecBoards + " boards), engineering protolathe " + tfEngN + ", no medical-only designs on the security one");
         }
+        // tank dispenser and reagent dispensers (tank_dispenser.dm, reagent_dispenser.dm)
+        {
+            StationSim dz = new StationSim(file, cat, 3737);
+            dz.AddMember(new CharacterProfile { name = "Атмосферник" }, engineer, true);
+            dz.Threats = false;
+            Machine dzTd = dz.MachinesOf("tank_dispenser").Find(dzM => !dzM.Type.EndsWith("/oxygen"));
+            Machine dzPep = dz.MachinesOf("reagent_tank").Find(dzM => dzM.Type.StartsWith("/obj/structure/reagent_dispensers/peppertank"));
+            Machine dzCool = dz.MachinesOf("reagent_tank").Find(dzM => dzM.Type.StartsWith("/obj/structure/reagent_dispensers/water_cooler"));
+            string dzTake = "", dzBack = "", dzFill = "", dzCup = "";
+            int dzO2 = -1; float dzCap = 0f;
+            if (dzTd != null && dzPep != null && dzCool != null)
+            {
+                dz.Player.Hands[0] = null; dz.Player.Hands[1] = null;
+                dzTake = dz.TankDispTake(dz.Player, dzTd, false) ?? "";
+                dzO2 = dz.TankDispOxygen(dzTd);
+                dzBack = dz.TankDispPut(dz.Player, dzTd, dz.Player.HeldItem);
+                dz.Player.Hands[0] = null; dz.Player.Hands[1] = null;
+                dzCup = dz.CoolerCup(dz.Player, dzCool) ?? "";
+                ItemEntity dzBeaker = dz.SpawnItem("/obj/item/reagent_containers/glass/beaker", dz.Player.Position);
+                dz.Player.Hands[0] = null; dz.Player.Hands[1] = null; dz.Give(dz.Player, dzBeaker);
+                dzFill = dz.ReagentTankFill(dz.Player, dzPep, dzBeaker) ?? "";
+                dzCap = dzBeaker.Chem != null ? dzBeaker.Chem.Amount("/datum/reagent/consumable/condensedcapsaicin") : 0f;
+            }
+            Check(dzTd != null && dzO2 == 9 && dzBack.StartsWith("Вы ставите") && dz.TankDispOxygen(dzTd) == 10 && dzCup.StartsWith("Вы берёте") && dzCap >= 5f,
+                  "dispensers: " + dzTake + " / " + dzBack + " / " + dzCup + " / " + dzFill);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
