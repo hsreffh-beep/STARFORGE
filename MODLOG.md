@@ -2130,3 +2130,7 @@
   мужчин, растительности на лице (женщине — бритьё). Персонаж перерисовывается сразу. Разбитое не работает, синтетикам
   ничего не меняет. Код — StationSim.Grooming.cs (StationSim.Mirror.cs — сетевой клиент).
 - Тест: издалека не работает, у зеркала — новая причёска и борода.
+
+## Notice boards and desk bells (BM noticeboard.dm, krashly other.dm)
+- `StationSim.NoticeBoards.cs`: classes `noticeboard` (22 on Box) and `desk_bell` (6). A board takes the papers on its tile at round start, holds up to 5 papers/photos; its window reads or takes them down. The bell rings at most every 0.3 s; each ring may snap the clapper (prob(times_rang/20) %), a punch (harm intent) counts 50 rings and breaks it 1 in 10; a screwdriver fixes it.
+- Test: 5 pinned then "no room", bell dings, punched until broken, fixed.

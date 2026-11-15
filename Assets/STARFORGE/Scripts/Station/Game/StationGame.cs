@@ -1232,6 +1232,14 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "noticeboard") { if (p.HeldItem != null) UI.Toast(Sim.PinNotice(p, m, p.HeldItem) ?? "К доске прикалывают бумаги и фото."); else { Sim.LoadNoticeBoard(m); UI.OpenMachine(m); } return; }   // BM notice board
+            if (m.Cls == "desk_bell")   // BM desk bell
+            {
+                if (p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver") { UI.Toast(Sim.FixBell(m)); return; }
+                string rb = Sim.RingBell(p, m, p.Intent == StationSim.IntentHarm);
+                if (rb != null) UI.Toast(rb);
+                return;
+            }
             if (m.Cls == "mirror") { UI.OpenMachine(m); return; }   // BM mirror: grooming
             if (m.Cls == "loot_pile")   // BM trash pile: scavenge it (12 s, a shovel 7.2 s)
             {

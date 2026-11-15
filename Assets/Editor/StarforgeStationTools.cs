@@ -1492,6 +1492,31 @@ public static class StarforgeStationTools
             Check(mrM != null && mrFar.StartsWith("Подойдите") && mrz.Player.Profile.hair == mrz.HairStyles[1].id && mrz.Player.Profile.facial == StationSim.FacialStyles[0].id,
                   "mirror: " + mrz.MachinesOf("mirror").Count + " on the map; " + mrHairMsg + " " + mrBeardMsg);
         }
+        // notice board and desk bell (noticeboard.dm, krashly other.dm)
+        {
+            StationSim nbz = new StationSim(file, cat, 4040);
+            nbz.AddMember(new CharacterProfile { name = "Секретарь" }, engineer, true);
+            nbz.Threats = false;
+            Machine nbBoard = nbz.MachinesOf("noticeboard").Count > 0 ? nbz.MachinesOf("noticeboard")[0] : null;
+            Machine nbBell = nbz.MachinesOf("desk_bell").Count > 0 ? nbz.MachinesOf("desk_bell")[0] : null;
+            int nbPinned = 0; string nbFull = "", nbRing = "", nbFix = "";
+            if (nbBoard != null && nbBell != null)
+            {
+                nbz.LoadNoticeBoard(nbBoard);
+                for (int nbK = 0; nbK < 7; nbK++)
+                {
+                    ItemEntity nbPaper = nbz.SpawnItem("/obj/item/paper", nbz.Player.Position);
+                    nbz.Player.Hands[0] = null; nbz.Player.Hands[1] = null; nbz.Give(nbz.Player, nbPaper);
+                    string nbR = nbz.PinNotice(nbz.Player, nbBoard, nbPaper) ?? "";
+                    if (nbR.StartsWith("Вы прикалываете")) nbPinned++; else nbFull = nbR;
+                }
+                nbRing = nbz.RingBell(nbz.Player, nbBell, false) ?? "";
+                for (int nbK = 0; nbK < 40 && !nbz.BellBroken(nbBell); nbK++) { nbz.Elapsed += 1f; nbz.RingBell(nbz.Player, nbBell, true); }
+                nbFix = nbz.FixBell(nbBell);
+            }
+            Check(nbBoard != null && nbBell != null && nbBoard.Contents.Count == StationSim.MaxNotices && nbFull.StartsWith("На ") && nbRing == "Дзынь!" && nbFix.StartsWith("Вы ставите"),
+                  "notice board: " + nbPinned + " pinned, then: " + nbFull + "; desk bell: " + nbRing + ", punched until it broke, " + nbFix);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

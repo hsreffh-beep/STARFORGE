@@ -118,6 +118,20 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM NoticeBoard: the pinned notices, read or take down.</summary>
+        void DrawNoticeBoard(Machine m, Rect b)
+        {
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Объявлений: " + m.Contents.Count + " / " + StationSim.MaxNotices + UITheme.Colored("   · приколоть — кликните по доске бумагой или фото", UITheme.Dim), theme.Label);
+            float y = b.y + 30;
+            foreach (ItemEntity e in new List<ItemEntity>(m.Contents))
+            {
+                GUI.Label(new Rect(b.x + 4, y + 4, b.width - 260, 22), StationSim.ItemName(e), theme.Small);
+                if (StationSim.IsPaper(e.Def) && GUI.Button(new Rect(b.x + b.width - 250, y + 2, 116, 24), "Читать", theme.Button)) OpenPaper(e);
+                if (GUI.Button(new Rect(b.x + b.width - 128, y + 2, 116, 24), "Снять", theme.Button)) { Toast(Sim.TakeNotice(Sim.Player, m, e) ?? ""); break; }
+                y += 30;
+            }
+        }
+
         Vector2 mirrorHairScroll, mirrorFacialScroll;
 
         /// <summary>BM mirror: hair styles, and facial hair for men.</summary>
