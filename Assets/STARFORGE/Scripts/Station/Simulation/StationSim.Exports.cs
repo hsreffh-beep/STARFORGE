@@ -101,6 +101,14 @@ namespace Starforge
             all.Reverse();   // innermost first
             foreach (ItemEntity e in all)
             {
+                int? cube = SellBountyCube(e);   // a civilian bounty cube: its value (+20 % fresh), 15 % to its maker (StationSim.CivBounties)
+                if (cube != null)
+                {
+                    total += cube.Value; sold++;
+                    int hc; byName.TryGetValue("куб награды", out hc); byName["куб награды"] = hc + cube.Value;
+                    Items.Remove(e);
+                    continue;
+                }
                 int i = ExportFor(e);
                 if (i >= 0)
                 {

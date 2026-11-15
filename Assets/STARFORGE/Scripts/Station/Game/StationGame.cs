@@ -1232,6 +1232,8 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "civ_bounty") { if (p.HeldItem != null && p.HeldItem.Def.kind == "id") UI.Toast(Sim.CivInsertId(p, m)); else { if (Sim.CivCardHolder(m) == null && p.IdCard != null) Sim.CivInsertId(p, m); UI.OpenMachine(m); } return; }   // BM civilian bounty terminal
+            if (m.Cls == "civ_pad") { UI.Toast("Телепад гражданских заданий: положите на него вещи и отправьте с терминала рядом."); return; }
             if (m.Cls == "shieldwallgen")   // BM shield wall generator: wrench, ID, on/off
             {
                 if (p.HeldItem != null) { UI.Toast(Sim.ShieldGenUse(p, m, p.HeldItem) ?? Sim.ShieldGenToggle(p, m)); return; }

@@ -84,6 +84,7 @@ namespace Starforge
                 case "smartfridge": DrawFridge(m, b); break;
                 case "washer": DrawWasher(m, b); break;
                 case "turret_control": DrawTurretPanel(m, b); break;
+                case "civ_bounty": DrawCivBounty(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;

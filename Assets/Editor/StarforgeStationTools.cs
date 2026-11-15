@@ -1354,6 +1354,40 @@ public static class StarforgeStationTools
             Check(sg2.Count >= 2 && looseS.EndsWith("прикрутить к полу!") && lockedS == "Управление заблокировано!" && wallsOn == 4 && wallsOff == 0,
                   "shield walls: " + sw.MachinesOf("shieldwallgen").Count + " generators; loose: " + looseS + " locked: " + lockedS + "; walls between two 5 apart: " + wallsOn + ", after one turned off: " + wallsOff);
         }
+        // civilian bounties (civilian_bountys.dm): offers by job, the pad, the cube, its sale with the holder's cut
+        {
+            StationSim cb = new StationSim(file, cat, 3434);
+            cb.AddMember(new CharacterProfile { name = "Ассистент" }, engineer, true);
+            cb.Threats = false;
+            Machine term = cb.MachinesOf("civ_bounty").Count > 0 ? cb.MachinesOf("civ_bounty")[0] : null;
+            string offersMsg = "", pickMsg = "", sendMsg = "", again = "";
+            int credits0 = cb.Player.Credits, sale = 0, soldN = 0;
+            ItemEntity cubeIt = null;
+            if (term != null)
+            {
+                cb.CivInsertId(cb.Player, term);
+                offersMsg = cb.CivNewOffers(term);
+                again = cb.CivNewOffers(term);
+                List<BountyDef> offs = cb.CivOffers(cb.Player);
+                int pick = offs.FindIndex(o => o.count <= 3 && !o.wanted[0].StartsWith("/obj/item/stack") && cb.Content.Item(o.wanted[0]) != null);
+                if (pick >= 0)
+                {
+                    BountyDef want = offs[pick];
+                    pickMsg = cb.CivPick(term, pick);
+                    Machine padC = cb.MachinesOf("civ_pad").Find(pp => Mathf.Abs(pp.X - term.X) <= 4 && Mathf.Abs(pp.Y - term.Y) <= 4);
+                    if (padC != null)
+                    {
+                        for (int k = 0; k < want.count; k++) cb.SpawnItem(want.wanted[0], padC.Center);
+                        sendMsg = cb.CivSend(term);
+                        foreach (ItemEntity it in cb.Items) if (it.Def.type == "/obj/item/bounty_cube") cubeIt = it;
+                        if (cubeIt != null) sale = cb.SellExports(new List<ItemEntity> { cubeIt }, out soldN);
+                    }
+                }
+            }
+            Check(term != null && offersMsg.StartsWith("Предложено заданий") && again.StartsWith("Сеть ID") && pickMsg.StartsWith("Задание принято") && sendMsg.Contains("выполнено") && cubeIt != null
+                  && sale > 0 && cb.Player.Credits > credits0,
+                  "civilian bounties: " + offersMsg + " " + pickMsg + " " + sendMsg + " cube sold for " + sale + " cr to cargo, holder +" + (cb.Player.Credits - credits0));
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

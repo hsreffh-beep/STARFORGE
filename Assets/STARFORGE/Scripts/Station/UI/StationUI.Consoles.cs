@@ -118,6 +118,31 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM CivCargoHoldTerminal: the ID's bounty, the offers to pick, send the pad.</summary>
+        void DrawCivBounty(Machine m, Rect b)
+        {
+            CrewMember who = Sim.CivCardHolder(m);
+            if (who == null) { GUI.Label(new Rect(b.x, b.y, b.width, 22), UITheme.Colored("Вставьте ID-карту (кликните по терминалу с картой).", UITheme.Amber), theme.Label); return; }
+            StationSim.Bounty cur = Sim.CivCurrent(who);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Карта: <b>" + who.Name + "</b> (" + who.JobName + ")   Счёт: " + who.Credits + " кр.", theme.Label);
+            float y = b.y + 28;
+            if (cur != null)
+            {
+                GUI.Label(new Rect(b.x, y, b.width, 22), "Задание: <b>" + cur.Def.name + "</b> " + cur.Shipped + "/" + cur.Def.count + UITheme.Colored("   награда " + cur.Reward + " кр. (ваша доля 15 % при продаже куба)", UITheme.Dim), theme.Small);
+                GUI.Label(new Rect(b.x, y + 20, b.width, 40), UITheme.Colored("<i>" + cur.Def.desc + "</i>", UITheme.Dim), theme.Small);
+                if (GUI.Button(new Rect(b.x, y + 64, 200, 28), "Отправить с телепада", theme.Button)) Toast(Sim.CivSend(m));
+                return;
+            }
+            List<BountyDef> offers = Sim.CivOffers(who);
+            if (offers.Count == 0) { if (GUI.Button(new Rect(b.x, y, 220, 28), "Получить задания", theme.Button)) Toast(Sim.CivNewOffers(m)); return; }
+            for (int i = 0; i < offers.Count; i++)
+            {
+                GUI.Label(new Rect(b.x + 4, y + 4, b.width - 160, 22), offers[i].name + UITheme.Colored("  ×" + offers[i].count + "  " + offers[i].reward + " кр.", UITheme.Dim), theme.Small);
+                if (GUI.Button(new Rect(b.x + b.width - 140, y + 2, 120, 24), "Принять", theme.Button)) { Toast(Sim.CivPick(m, i) ?? ""); break; }
+                y += 30;
+            }
+        }
+
         /// <summary>BM turret control panel: lock (ID with AI upload access), on/off, stun/lethal for the area's turrets.</summary>
         void DrawTurretPanel(Machine m, Rect b)
         {

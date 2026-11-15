@@ -1017,7 +1017,8 @@ MACHINES = [
     ("recycler", "/obj/machinery/recycler"), ("sparker", "/obj/machinery/sparker"), ("ignition_button", "/obj/machinery/button/ignition"),
     ("massdriver", "/obj/machinery/mass_driver"), ("massdriver_button", "/obj/machinery/button/massdriver"),
     ("turret", "/obj/machinery/porta_turret"), ("turret_control", "/obj/machinery/turretid"),
-    ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"),
+    ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
