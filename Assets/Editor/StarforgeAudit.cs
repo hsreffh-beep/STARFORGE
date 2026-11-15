@@ -437,8 +437,9 @@ public static class StarforgeAudit
         md.AppendLine("| | Проверка |");
         md.AppendLine("|---|---|");
         Line(worstLight > 0.9f, "свет держится весь час: минимум " + Mathf.RoundToInt(worstLight * 100f) + "% освещённых зон");
-        // a meteor or a blast may hole the hull during the hour: the distro must not run dry, and the crew must seal it
-        Line(worstDistro > 40f && lastDistro >= 90f, "магистраль подачи воздуха не пустеет и восстанавливается: начало " + startDistro.ToString("0") + " кПа, минимум " + worstDistro.ToString("0") + ", в конце " + lastDistro.ToString("0") + " кПа");
+        // a meteor, a blast or a BM vortex anomaly (it tears the floor from its first second) may hole the hull during the
+        // hour: the distro must not run dry, and once the crew seals it the distro must be back to working pressure
+        Line(worstDistro > 30f && lastDistro >= 90f, "магистраль подачи воздуха не пустеет и восстанавливается: начало " + startDistro.ToString("0") + " кПа, минимум " + worstDistro.ToString("0") + ", в конце " + lastDistro.ToString("0") + " кПа");
         // an area whose air went bad after minute 35 and whose mean pressure rose over the last ten minutes is refilling
         int refilling = 0;
         string refillNote = "";

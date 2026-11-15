@@ -1545,6 +1545,27 @@ public static class StarforgeStationTools
                   && dcz.Radio.Log.Count > dcMsgs && dcTake.StartsWith("Вы отключаете") && dcz.Player.HeldItem != null && !dcCap.Broken,
                   "display case: " + dcz.MachinesOf("displaycase").Count + " on the map; " + dcShow + "; " + dcDenied + " " + dcHits + " kicks: " + dcSmash + " " + dcTake + " " + dcGlass);
         }
+        // a drifting anomaly: the scientist who finds the spot empty puts the job back on the board where it went
+        {
+            StationSim adz = new StationSim(file, cat, 4242);
+            adz.AddMember(new CharacterProfile { name = "Учёная" }, engineer, true);
+            adz.Threats = false;
+            Anomaly adA = adz.AnomalyEvent();
+            StationTask adT = adz.Tasks.Find(x => x.Kind == TaskKind.Anomaly && !x.Done);
+            Int2 adFrom = adA != null ? adA.Cell : new Int2(0, 0);
+            bool adReopened = false, adNeutral = false;
+            if (adA != null && adT != null)
+            {
+                adA.Cell = new Int2(adFrom.x + 12, adFrom.y);   // drifted far off
+                adz.Player.Position = new Vector2(adFrom.x + 0.5f, adFrom.y + 0.5f);
+                adz.CompleteTask(adz.Player, adT);
+                adReopened = !adT.Done && adT.Cell.x == adA.Cell.x && adT.Cell.y == adA.Cell.y;
+                adz.Player.Position = new Vector2(adA.Cell.x + 0.5f, adA.Cell.y + 0.5f);
+                adz.CompleteTask(adz.Player, adT);
+                adNeutral = !adz.Anomalies.Contains(adA);
+            }
+            Check(adA != null && adReopened && adNeutral, "drifting anomaly: " + (adA != null ? adA.Title : "none") + ", job reopened " + adReopened + ", then neutralised " + adNeutral);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

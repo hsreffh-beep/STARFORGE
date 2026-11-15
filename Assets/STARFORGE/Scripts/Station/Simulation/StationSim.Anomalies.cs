@@ -117,6 +117,8 @@ namespace Starforge
                 if (a.Timer > 0f) continue;
                 a.Timer += AnomalyProcess;
                 AnomalyEffect(a);
+                StationTask at = AnomalyTask(a);
+                if (at != null && at.Assignee == null) at.Cell = a.Cell;   // the board shows where the anomaly drifted (scanners track it)
                 if (Elapsed >= a.DeathTime) { Anomalies.RemoveAt(n); AnomalyDetonate(a); }
             }
         }
@@ -301,12 +303,24 @@ namespace Starforge
         }
 
         /// <summary>A scientist at the anomaly: the analyzer reads it, the signaler sends its code.</summary>
+        StationTask AnomalyTask(Anomaly a)
+        {
+            foreach (StationTask t in Tasks) if (!t.Done && t.Kind == TaskKind.Anomaly && t.Text != null && t.Text.Contains(a.Title) && t.Text.Contains(a.AreaName)) return t;
+            return null;
+        }
+
         void CompleteAnomalyTask(CrewMember c, StationTask t)
         {
             Anomaly best = null;
             float bd = 6f;
             foreach (Anomaly a in Anomalies) { float d = (a.Center - c.Position).magnitude; if (d < bd) { bd = d; best = a; } }
-            if (best == null) return;
+            if (best == null)
+            {
+                // it drifted off while the scientist walked: the job goes back on the board at its new place
+                Anomaly gone = Anomalies.Find(a => t.Text != null && t.Text.Contains(a.Title) && t.Text.Contains(a.AreaName));
+                if (gone != null) { t.Done = false; t.Assignee = null; t.Cell = gone.Cell; }
+                return;
+            }
             Say(c, "Частота " + FormatFreq(best.Freq) + ", код " + best.Code + "… сигнал!");
             NeutralizeAnomaly(best);
         }
