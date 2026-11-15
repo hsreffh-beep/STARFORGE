@@ -1232,6 +1232,13 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "loot_pile")   // BM trash pile: scavenge it (12 s, a shovel 7.2 s)
+            {
+                ItemEntity tool = p.HeldItem != null && p.HeldItem.Def.tool == "shovel" ? p.HeldItem : null;
+                if (p.HeldItem != null && tool == null) { UI.Toast("Рыться в куче можно руками или лопатой."); return; }
+                StartAction("Роетесь в " + m.Name, StationSim.ScavengeSeconds(tool), () => UI.Toast(Sim.ScavengePile(p, m)));
+                return;
+            }
             if (m.Cls == "tank_dispenser")   // BM tank dispenser: a tank back in, or one out (help: oxygen, grab/disarm: plasma)
             {
                 if (p.HeldItem != null) { UI.Toast(Sim.TankDispPut(p, m, p.HeldItem)); return; }

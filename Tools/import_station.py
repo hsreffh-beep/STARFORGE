@@ -1020,7 +1020,8 @@ MACHINES = [
     ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"),
     ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"),
     ("plate_press", "/obj/machinery/plate_press"), ("protolathe", "/obj/machinery/rnd/production/techfab"),
-    ("tank_dispenser", "/obj/structure/tank_dispenser"), ("reagent_tank", "/obj/structure/reagent_dispensers"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("tank_dispenser", "/obj/structure/tank_dispenser"), ("reagent_tank", "/obj/structure/reagent_dispensers"),
+    ("loot_pile", "/obj/structure/loot_pile"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 

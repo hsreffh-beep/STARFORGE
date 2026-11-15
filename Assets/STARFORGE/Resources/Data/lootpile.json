@@ -1,0 +1,479 @@
+{
+"loot": [
+{
+"id": "nothing",
+"weight": 50.0,
+"unique": 0
+},
+{
+"id": "mouse",
+"weight": 10.0,
+"unique": 0
+},
+{
+"id": "mice",
+"weight": 5.0,
+"unique": 0
+},
+{
+"id": "tom",
+"weight": 1.0,
+"unique": 1
+},
+{
+"id": "tentacles",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/gloves/color/yellow",
+"weight": 0.5,
+"unique": 5
+},
+{
+"id": "/obj/item/book/granter/crafting_recipe/trash_cannon",
+"weight": 0.1,
+"unique": 1
+},
+{
+"id": "/obj/item/bodybag",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/glasses/meson",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/glasses/sunglasses",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/gloves/color/fyellow",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/hardhat",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/hardhat/red",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/that",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/ushanka",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/welding",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/suit/hazardvest",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/under/misc/vice_officer",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/suit/hooded/flashsuit",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/accessory/medal/greytide",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/prox_sensor",
+"weight": 4.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/timer",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/flashlight",
+"weight": 4.0,
+"unique": 0
+},
+{
+"id": "/obj/item/flashlight/pen",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/multitool",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/radio/off",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/t_scanner",
+"weight": 5.0,
+"unique": 0
+},
+{
+"id": "/obj/item/airlock_painter",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/airlock_painter/decal",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/airlock_painter/decal/tile",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/cable_coil/random",
+"weight": 4.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/cable_coil/random/five",
+"weight": 6.0,
+"unique": 0
+},
+{
+"id": "/obj/item/mod/construction/broken_core",
+"weight": 5.0,
+"unique": 0
+},
+{
+"id": "/obj/item/mod/module/springlock",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/medical/suture",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/rods/ten",
+"weight": 9.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/rods/twentyfive",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/rods/fifty",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/sheet/cardboard",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/sheet/metal/twenty",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/sheet/mineral/plasma",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/sheet/rglass",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/book/manual/wiki/engineering_construction",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/book/manual/wiki/engineering_hacking",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/head/cone",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/coin/silver",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/coin/twoheaded",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/poster/random_contraband",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/poster/random_official",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/crowbar",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/crowbar/red",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/extinguisher",
+"weight": 11.0,
+"unique": 0
+},
+{
+"id": "/obj/item/hand_labeler",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/paper/crumpled",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/pen",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/spray/pestspray",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/rag",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stock_parts/cell",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/belt/utility",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/box",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/box/cups",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/box/donkpockets",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/box/lights/mixed",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/fancy/cigarettes/dromedaryco",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/toolbox/mechanical",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/screwdriver",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/tank/internals/emergency_oxygen",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/vending_refill/cola",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/relic",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/weaponcrafting/receiver",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/grenade/smokebomb",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/geiger_counter",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/food/snacks/grown/citrus/orange",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/radio/headset",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/infra",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/igniter",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/signaler",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/assembly/mousetrap",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/syringe",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/shoes/laceup",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/secure/briefcase",
+"weight": 3.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/toolbox/artistic",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/toy/eightball",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/pill/floorpill",
+"weight": 5.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/food/snacks/cannedpeaches/maint",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/shoes/wheelys",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/shoes/kindleKicks",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/storage/box/marshmallow",
+"weight": 2.0,
+"unique": 0
+},
+{
+"id": "/obj/item/clothing/gloves/tackler/offbrand",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/stack/sticky_tape",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/food/snacks/cube/tentacles",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/food/snacks/egg/loaded",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/reagent_containers/pill/labebium",
+"weight": 15.0,
+"unique": 0
+},
+{
+"id": "/obj/item/organ/tongue/bone/chatter",
+"weight": 1.0,
+"unique": 0
+},
+{
+"id": "/obj/item/toy/cards/deck/tarot/haunted",
+"weight": 1.0,
+"unique": 0
+}
+]
+}

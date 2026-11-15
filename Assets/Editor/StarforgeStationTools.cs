@@ -1453,6 +1453,27 @@ public static class StarforgeStationTools
             Check(dzTd != null && dzO2 == 9 && dzBack.StartsWith("Вы ставите") && dz.TankDispOxygen(dzTd) == 10 && dzCup.StartsWith("Вы берёте") && dzCap >= 5f,
                   "dispensers: " + dzTake + " / " + dzBack + " / " + dzCup + " / " + dzFill);
         }
+        // maintenance trash piles (loot_pile.dm, scavenging.dm): searches find things or mice, a pile runs out
+        {
+            StationSim ltz = new StationSim(file, cat, 3838);
+            ltz.AddMember(new CharacterProfile { name = "Мусорщик" }, engineer, true);
+            ltz.Threats = false;
+            Machine ltPile = ltz.MachinesOf("loot_pile").Count > 0 ? ltz.MachinesOf("loot_pile")[0] : null;
+            int ltFinds = 0, ltNothing = 0, ltSearches = 0; string ltLast = "";
+            if (ltPile != null)
+            {
+                while (ltz.LootLeft(ltPile) > 0 && ltSearches < 200)
+                {
+                    ltz.Player.Hands[0] = null; ltz.Player.Hands[1] = null;
+                    ltLast = ltz.ScavengePile(ltz.Player, ltPile);
+                    ltSearches++;
+                    if (ltLast.StartsWith("Вы ничего")) ltNothing++; else ltFinds++;
+                }
+                ltLast = ltz.ScavengePile(ltz.Player, ltPile);
+            }
+            Check(ltPile != null && ltFinds == 5 && ltNothing > 0 && ltLast.StartsWith("Похоже"),
+                  "trash piles: " + ltz.MachinesOf("loot_pile").Count + " on the map; " + ltSearches + " searches: " + ltFinds + " finds, " + ltNothing + " nothing; then: " + ltLast);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
