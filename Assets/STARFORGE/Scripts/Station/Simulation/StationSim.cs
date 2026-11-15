@@ -316,7 +316,9 @@ namespace Starforge
             TickShieldGens(dt);
             TickSongs(dt);
             TickCryopods(dt);
-            TickFoamAndSlips(dt);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
+            TickFoamAndSlips(dt);
+            TickMutationsAndRadiation(dt);   // BM radiation and mutation on_life (StationSim.Mutations)
+            foreach (CrewMember sc in Crew) if (sc.Stutter > 0f) sc.Stutter = Mathf.Max(0f, sc.Stutter - dt / 2f);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);
@@ -668,8 +670,10 @@ namespace Starforge
         public void Say(CrewMember c, string text, string lang)
         {
             if (string.IsNullOrEmpty(text) || c.Dead || c.Torpor || VampMuted(c) || c.Mesmerized > 0f) return;
+            if (HasTrait(c, "MUTE")) { if (c.IsPlayer) Notice("Вы не можете произнести ни звука."); return; }   // BM TRAIT_MUTE (the Mute mutation)
             if (lang == null) lang = c.IsPlayer ? SpokenLanguage(c) : BotLanguage(c);
             text = SlurSpeech(c, text);
+            text = MutationSpeech(c, text);
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);

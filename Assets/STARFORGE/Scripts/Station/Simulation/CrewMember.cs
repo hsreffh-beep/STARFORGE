@@ -122,7 +122,9 @@ namespace Starforge
         /// <summary>Left the station on the emergency shuttle or a pod (BM: escaped to CentCom). Out of the shift.</summary>
         public bool Evacuated;
         public bool Cryo;
-        public float Radiation;          // BM mob radiation (rads): DNA console pulses add to it                // gone into cryogenic storage (StationSim.CryoStorage): out of the round
+        public float Radiation;          // BM mob radiation (rads): DNA console pulses add to it
+        public DnaState Dna;             // genetics (StationSim.Genetics), made the first time it is looked at
+        public float Stutter;            // BM stuttering, Life ticks left                // gone into cryogenic storage (StationSim.CryoStorage): out of the round
         public string EvacuatedOn;
         /// <summary>Aboard a shuttle still in bluespace transit (the arrival at shift start): not on the station yet.</summary>
         public bool InTransit;

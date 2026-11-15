@@ -19,6 +19,7 @@ namespace Starforge
         public static bool HasTrait(CrewMember c, string trait)
         {
             if (BloodsuckerTrait(c, trait)) return true;
+            if (MutationTrait(c, trait)) return true;   // genetic mutations (StationSim.Mutations)
             SpeciesDef s = SpeciesOf(c);
             return s != null && s.traits != null && System.Array.IndexOf(s.traits, trait) >= 0;
         }

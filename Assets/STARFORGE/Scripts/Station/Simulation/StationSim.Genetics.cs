@@ -10,6 +10,7 @@ namespace Starforge
         public bool locked;
         public int difficulty = 8, instability, blocks = 4;
         public string[] conflicts = new string[0];
+        public string[] traits = new string[0];   // TRAIT_X its on_acquiring adds
     }
 
     [System.Serializable]
@@ -37,7 +38,7 @@ namespace Starforge
     ///    A, T, G, C or X and irradiates the occupant by 1; the joker fills in the true gene (ready 20 min after the
     ///    console starts and 20 min after each use); scrambling makes all-new blocks (+50 radiation, once a minute);
     ///    an active, unscrambled mutation is discovered, and the console then shows its name.
-    /// Not yet: the mutations' effects (next part), chromosomes, injectors and the genetic makeup buffers.
+    /// The mutations' effects: StationSim.Mutations. Not yet: chromosomes, injectors and the genetic makeup buffers.
     /// </summary>
     public partial class StationSim
     {
@@ -108,6 +109,7 @@ namespace Starforge
             d = new DnaState();
             GenerateDnaBlocks(d);
             dna[c] = d;
+            c.Dna = d;
             return d;
         }
 

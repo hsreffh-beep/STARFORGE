@@ -13,12 +13,24 @@ BASE = "/datum/mutation/human"
 
 defs = {}
 order = []
+traits = {}   # mutation type -> the TRAIT_ names its on_acquiring adds (ADD_TRAIT(owner, TRAIT_X, ...))
 for fn in sorted(os.listdir(SRC)):
     if not fn.endswith(".dm"):
         continue
     cur = None
+    acq = None
     for line in open(os.path.join(SRC, fn), encoding="utf-8", errors="replace"):
         line = line.rstrip("\r\n")
+        pm = re.match(r"^(/datum/mutation/human[\w/]*)/on_acquiring\(", line)
+        if pm:
+            cur = None
+            acq = pm.group(1)
+            continue
+        if line.startswith("	") and acq:
+            for tr in re.findall(r"ADD_TRAIT\(owner,\s*(TRAIT_\w+)", line):
+                traits.setdefault(acq, []).append(tr)
+        elif line.strip() and not line.startswith("	"):
+            acq = None
         m = re.match(r"^(/datum/mutation/human[\w/]*)\s*$", line)
         if m:
             cur = m.group(1)
@@ -79,7 +91,7 @@ for t in order:
         "locked": (resolved(t, "locked") or "").strip() in ("TRUE", "1"),
         "difficulty": int(num(t, "difficulty", 8)), "instability": int(num(t, "instability", 0)), "blocks": int(num(t, "blocks", 4)),
         "gain": text(resolved(t, "text_gain_indication")), "lose": text(resolved(t, "text_lose_indication")),
-        "conflicts": conflicts,
+        "conflicts": conflicts, "traits": sorted(set(traits.get(t, []))),
     })
 
 path = os.path.join(RES, "Data", "mutations.json")

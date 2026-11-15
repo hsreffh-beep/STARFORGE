@@ -11,7 +11,8 @@
    "blocks": 4,
    "gain": "You can hear your own voice echoing in your mind!",
    "lose": "You don't hear your mind echo anymore.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/firebreath",
@@ -24,7 +25,8 @@
    "blocks": 4,
    "gain": "Your throat is burning!",
    "lose": "Your throat is cooling down.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/void",
@@ -37,7 +39,8 @@
    "blocks": 4,
    "gain": "You feel a heavy, dull force just beyond the walls watching you.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/shock",
@@ -50,7 +53,8 @@
    "blocks": 4,
    "gain": "You feel power flow through your hands.",
    "lose": "The energy in your hands subsides.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/olfaction",
@@ -63,7 +67,10 @@
    "blocks": 4,
    "gain": "Smells begin to make more sense...",
    "lose": "Your sense of smell goes back to normal.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_GOODSMELL"
+   ]
   },
   {
    "type": "/datum/mutation/human/self_amputation",
@@ -76,7 +83,8 @@
    "blocks": 4,
    "gain": "Your joints feel loose.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/webbing",
@@ -89,7 +97,8 @@
    "blocks": 4,
    "gain": "Your skin feels webby.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/tongue_spike",
@@ -102,7 +111,8 @@
    "blocks": 4,
    "gain": "Your feel like you can throw your voice.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/tongue_spike/chem",
@@ -115,7 +125,8 @@
    "blocks": 4,
    "gain": "Your feel like you can really connect with people by throwing your voice.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/antenna",
@@ -128,7 +139,8 @@
    "blocks": 4,
    "gain": "You feel an antenna sprout from your forehead.",
    "lose": "Your antenna shrinks back down.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/mindreader",
@@ -141,7 +153,8 @@
    "blocks": 4,
    "gain": "You hear distant voices at the corners of your mind.",
    "lose": "The distant voices fade.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/epilepsy",
@@ -154,7 +167,8 @@
    "blocks": 4,
    "gain": "You get a headache.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/bad_dna",
@@ -167,7 +181,8 @@
    "blocks": 4,
    "gain": "You feel strange.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/cough",
@@ -180,7 +195,8 @@
    "blocks": 4,
    "gain": "You start coughing.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/dwarfism",
@@ -195,6 +211,9 @@
    "lose": "",
    "conflicts": [
     "GIGANTISM"
+   ],
+   "traits": [
+    "TRAIT_DWARF"
    ]
   },
   {
@@ -208,7 +227,10 @@
    "blocks": 4,
    "gain": "You feel lightheaded.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_CLUMSY"
+   ]
   },
   {
    "type": "/datum/mutation/human/tourettes",
@@ -221,7 +243,8 @@
    "blocks": 4,
    "gain": "You twitch.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/deaf",
@@ -234,7 +257,10 @@
    "blocks": 4,
    "gain": "You can't seem to hear anything.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_DEAF"
+   ]
   },
   {
    "type": "/datum/mutation/human/race",
@@ -247,7 +273,8 @@
    "blocks": 4,
    "gain": "",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/glow",
@@ -260,7 +287,8 @@
    "blocks": 4,
    "gain": "Your skin begins to glow softly.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/strong",
@@ -273,7 +301,8 @@
    "blocks": 4,
    "gain": "You feel strong.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/fire",
@@ -286,7 +315,8 @@
    "blocks": 4,
    "gain": "You feel hot.",
    "lose": "You feel a lot cooler.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/insulated",
@@ -299,7 +329,10 @@
    "blocks": 4,
    "gain": "Your fingertips go numb.",
    "lose": "Your fingertips regain feeling.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_SHOCKIMMUNE"
+   ]
   },
   {
    "type": "/datum/mutation/human/glow/anti",
@@ -312,7 +345,8 @@
    "blocks": 4,
    "gain": "Your light around you seems to disappear.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/stimmed",
@@ -325,7 +359,8 @@
    "blocks": 4,
    "gain": "You feel stimmed.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/paranoia",
@@ -338,7 +373,8 @@
    "blocks": 4,
    "gain": "You feel screams echo through your mind...",
    "lose": "The screaming in your mind fades.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/badblink",
@@ -351,7 +387,8 @@
    "blocks": 4,
    "gain": "The space around you twists sickeningly.",
    "lose": "The space around you settles back to normal.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/acidflesh",
@@ -364,7 +401,8 @@
    "blocks": 4,
    "gain": "A horrible burning sensation envelops you as your flesh turns to acid!",
    "lose": "A feeling of relief fills you as your flesh goes back to normal.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/gigantism",
@@ -379,6 +417,9 @@
    "lose": "",
    "conflicts": [
     "DWARFISM"
+   ],
+   "traits": [
+    "TRAIT_GIANT"
    ]
   },
   {
@@ -392,7 +433,8 @@
    "blocks": 4,
    "gain": "You flinch.",
    "lose": "Your flinching subsides.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/no_breathing",
@@ -405,7 +447,10 @@
    "blocks": 4,
    "gain": "You feel no need to breathe.",
    "lose": "You need to breathe again...",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_NOBREATH"
+   ]
   },
   {
    "type": "/datum/mutation/human/chameleon",
@@ -418,7 +463,10 @@
    "blocks": 4,
    "gain": "You feel one with your surroundings.",
    "lose": "You feel oddly exposed.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_WEAK_INVISIBILITY"
+   ]
   },
   {
    "type": "/datum/mutation/human/cluwne",
@@ -431,7 +479,8 @@
    "blocks": 4,
    "gain": "You feel like your brain is tearing itself apart.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/geladikinesis",
@@ -444,7 +493,8 @@
    "blocks": 4,
    "gain": "Your hand feels cold.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/cryokinesis",
@@ -457,7 +507,8 @@
    "blocks": 4,
    "gain": "Your hand feels cold.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/hulk",
@@ -470,7 +521,12 @@
    "blocks": 4,
    "gain": "Your muscles hurt!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_CHUNKYFINGERS",
+    "TRAIT_PUSHIMMUNE",
+    "TRAIT_STUNIMMUNE"
+   ]
   },
   {
    "type": "/datum/mutation/human/hulk/superhuman",
@@ -483,7 +539,8 @@
    "blocks": 4,
    "gain": "Your muscles swell with incredible power!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/radioactive",
@@ -496,7 +553,8 @@
    "blocks": 4,
    "gain": "You can feel it in your bones!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/nearsight",
@@ -509,7 +567,8 @@
    "blocks": 4,
    "gain": "You can't see very well.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/blind",
@@ -522,7 +581,8 @@
    "blocks": 4,
    "gain": "You can't seem to see anything.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/thermal",
@@ -535,7 +595,8 @@
    "blocks": 4,
    "gain": "You can see the heat rising off of your skin...",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/thermal/x_ray",
@@ -548,7 +609,8 @@
    "blocks": 4,
    "gain": "The walls suddenly disappear!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/laser_eyes",
@@ -561,7 +623,8 @@
    "blocks": 4,
    "gain": "You feel pressure building up behind your eyes.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/flash_protection",
@@ -574,7 +637,10 @@
    "blocks": 4,
    "gain": "You stop noticing the glare from bright lights...",
    "lose": "Bright lights sting your eyes again.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_NOFLASH"
+   ]
   },
   {
    "type": "/datum/mutation/human/space_adaptation",
@@ -587,7 +653,12 @@
    "blocks": 4,
    "gain": "Your body feels warm!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_LOWPRESSURECOOLING",
+    "TRAIT_RESISTCOLD",
+    "TRAIT_RESISTLOWPRESSURE"
+   ]
   },
   {
    "type": "/datum/mutation/human/nervousness",
@@ -600,7 +671,8 @@
    "blocks": 4,
    "gain": "You feel nervous.",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/wacky",
@@ -613,7 +685,8 @@
    "blocks": 4,
    "gain": "You feel an off sensation in your voicebox.",
    "lose": "The off sensation passes.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/mute",
@@ -626,7 +699,10 @@
    "blocks": 4,
    "gain": "You feel unable to express yourself at all.",
    "lose": "You feel able to speak freely again.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_MUTE"
+   ]
   },
   {
    "type": "/datum/mutation/human/smile",
@@ -639,7 +715,8 @@
    "blocks": 4,
    "gain": "You feel so happy. Nothing can be wrong with anything. :)",
    "lose": "Everything is terrible again. :(",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/unintelligible",
@@ -652,7 +729,10 @@
    "blocks": 4,
    "gain": "You can't seem to form any coherent thoughts!",
    "lose": "Your mind feels more clear.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": [
+    "TRAIT_UNINTELLIGIBLE_SPEECH"
+   ]
   },
   {
    "type": "/datum/mutation/human/swedish",
@@ -665,7 +745,8 @@
    "blocks": 4,
    "gain": "You feel Swedish, however that works.",
    "lose": "The feeling of Swedishness passes.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/chav",
@@ -678,7 +759,8 @@
    "blocks": 4,
    "gain": "Ye feel like a reet prat like, innit?",
    "lose": "You no longer feel like being rude and sassy.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/elvis",
@@ -691,7 +773,8 @@
    "blocks": 4,
    "gain": "You feel pretty good, honeydoll.",
    "lose": "You feel a little less conversation would be great.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/stoner",
@@ -704,7 +787,8 @@
    "blocks": 4,
    "gain": "You feel...totally chill, man!",
    "lose": "You feel like you have a better sense of time.",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   },
   {
    "type": "/datum/mutation/human/telekinesis",
@@ -717,7 +801,8 @@
    "blocks": 4,
    "gain": "You feel smarter!",
    "lose": "",
-   "conflicts": []
+   "conflicts": [],
+   "traits": []
   }
  ]
 }

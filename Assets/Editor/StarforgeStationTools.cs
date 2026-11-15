@@ -1821,9 +1821,37 @@ public static class StarforgeStationTools
                 gnScr = gnz.ScrambleDna(gnCon) ?? "";
                 gnScr2 = gnz.ScrambleDna(gnCon) ?? "";
             }
-            Check(gnCon != null && gnD != null && gnD.Index.Count == StationSim.DnaBlocks && gnRaceFirst && gnX > 20 && gnNoPatient && gnActive && gnFound && gnP.Radiation >= 51f
+            Check(gnCon != null && gnD != null && gnD.Index.Count == StationSim.DnaBlocks && gnRaceFirst && gnX > 20 && gnNoPatient && gnActive && gnFound && gnP.Radiation >= 45f   /* it decays 0.5 a 2 s tick */
                   && gnScr.StartsWith("ДНК-цепи") && gnScr2.StartsWith("Перемешивание будет"),
                   "genetics: " + gnz.MachinesOf("dna_console").Count + " consoles; 8 blocks, " + gnX + " unknown genes; " + (gnPick != null ? gnz.BlockName(gnPick) : "-") + " active " + gnActive + ", discovered " + gnFound + ", radiation " + gnP.Radiation.ToString("0") + "; " + gnScr + " / " + gnScr2);
+        }
+        // genetics part 2: radiation sickness (life.dm, species.dm), Space Adaptation resists cold, Mute is silent,
+        // Radioactivity irradiates those around
+        {
+            StationSim mtz = new StationSim(file, cat, 5151);
+            mtz.AddMember(new CharacterProfile { name = "Лаборант" }, engineer, true);
+            mtz.Threats = false;
+            for (int mtK = 0; mtK < 3; mtK++) mtz.Tick(1f);
+            CrewMember mtA = mtz.AddMember(new CharacterProfile { name = "Облучённый" }, engineer, false);
+            mtA.Radiation = 900f;
+            float mtTox0 = mtA.Tox;
+            for (int mtK = 0; mtK < 10; mtK++) mtz.Tick(1f);
+            bool mtSick = mtA.Tox > mtTox0 + 0.5f && mtA.Radiation < 900f;
+            CrewMember mtB = mtz.AddMember(new CharacterProfile { name = "Космонавт" }, engineer, false);
+            DnaState mtD = mtz.Dna(mtB);
+            mtD.Active.Add("/datum/mutation/human/space_adaptation");
+            bool mtCold = StationSim.HasTrait(mtB, "RESISTCOLD") && StationSim.HasTrait(mtB, "RESISTLOWPRESSURE");
+            mtD.Active.Add("/datum/mutation/human/mute");
+            string mtBefore = mtz.LastSpeech;
+            mtz.Say(mtB, "Проверка связи.");
+            bool mtMute = mtz.LastSpeech == mtBefore;
+            CrewMember mtC = mtz.AddMember(new CharacterProfile { name = "Сосед" }, engineer, false);
+            mtD.Active.Add("/datum/mutation/human/radioactive");
+            mtC.Position = mtB.Position + new Vector2(0.5f, 0f);
+            mtz.Tick(2.1f);
+            bool mtRad = mtC.Radiation > 1f && mtB.Radiation > 1f;
+            Check(mtSick && mtCold && mtMute && mtRad,
+                  "radiation and mutations: 900 rads gave tox " + (mtA.Tox - mtTox0).ToString("0.0") + " in 10 s, rads now " + mtA.Radiation.ToString("0") + "; space adaptation traits " + mtCold + "; mute silent " + mtMute + "; radioactive neighbour " + mtC.Radiation.ToString("0.0") + " rads");
         }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
