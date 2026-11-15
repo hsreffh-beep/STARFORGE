@@ -2195,3 +2195,8 @@
 - on_life: Cough (5 %: drops what it holds, coughs), Epilepsy (1 %: 20 s seizure), Tourette's (10 %: stunned 20 s, twitches or blurts — mild curses instead of BM's obscenities), Radioactivity (radiation_pulse 20 on itself and the people around, 1/d²), Nervousness (10 %: stutters; speech repeats first letters).
 - Not ported: the English-dictionary speech filters (Swedish, Chav, Elvis, Smile, Stoner), the power mutations (fire breath, telepathy, telekinesis...), monkification, the supermatter's radiation on crew, mutadone.
 - Test: 900 rads gave tox 1.2 in 10 s and decay, Space Adaptation's traits, Mute silent, a radioactive person irradiates a neighbour. Tests PASS, audit PASS.
+
+## Genetics, part 3: mutadone and the anti-radiation medicines (BM medicine_reagents.dm)
+- In the metabolism (every 2 s Life tick): mutadone (remove_all_mutations: every mutation goes, its block back to a broken sequence via create_sequence), potassium iodide (−min(rads, 8)), pentetic acid (−(rads − 500)/50, purges 2 u of every other reagent; its −1 tox comes from the data).
+- Deferred: the supermatter's radiation on crew needs BM's wall insulation (RAD_MEDIUM_INSULATION 0.4 a wall) and rad suits first, or engineers get sick at the engine.
+- Test: an active mutation goes and its block breaks again on mutadone; potassium iodide 300 → 266 rads in four ticks. Tests PASS, audit PASS.

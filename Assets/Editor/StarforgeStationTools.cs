@@ -1853,6 +1853,26 @@ public static class StarforgeStationTools
             Check(mtSick && mtCold && mtMute && mtRad,
                   "radiation and mutations: 900 rads gave tox " + (mtA.Tox - mtTox0).ToString("0.0") + " in 10 s, rads now " + mtA.Radiation.ToString("0") + "; space adaptation traits " + mtCold + "; mute silent " + mtMute + "; radioactive neighbour " + mtC.Radiation.ToString("0.0") + " rads");
         }
+        // mutadone clears mutations and breaks the blocks again; potassium iodide takes rads away
+        {
+            StationSim mdz = new StationSim(file, cat, 5252);
+            mdz.AddMember(new CharacterProfile { name = "Врач" }, engineer, true);
+            mdz.Threats = false;
+            CrewMember mdP = mdz.AddMember(new CharacterProfile { name = "Мутант" }, engineer, false);
+            DnaState mdD = mdz.Dna(mdP);
+            string mdT = mdD.Index.Find(x => x != StationSim.RaceMut);
+            mdD.Genes[mdT] = mdz.TrueSequence(mdT);
+            mdz.DomutCheck(mdP);
+            bool mdOn = mdz.HasMutation(mdP, mdT);
+            if (mdP.Chem == null) mdP.Chem = new ReagentHolder(1000f);
+            mdP.Chem.Add("/datum/reagent/medicine/mutadone", 5f, AtmosGrid.T20C);
+            mdP.Chem.Add("/datum/reagent/medicine/potass_iodide", 10f, AtmosGrid.T20C);
+            mdP.Radiation = 300f;
+            for (int mdK = 0; mdK < 9; mdK++) mdz.Tick(1f);   // four 2 s Life ticks
+            bool mdOff = !mdz.HasMutation(mdP, mdT) && mdD.Genes[mdT] != mdz.TrueSequence(mdT);
+            Check(mdOn && mdOff && mdP.Radiation < 280f,
+                  "mutadone: " + mdz.BlockName(mdT) + " on " + mdOn + ", off after mutadone " + mdOff + "; potassium iodide: 300 → " + mdP.Radiation.ToString("0") + " rads");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

@@ -135,6 +135,7 @@ namespace Starforge
                 if (c.Dead) continue;
                 foreach (ReagentEffect fx in d.effects) Apply(c, fx, toxinLover);
                 if (d.id == Chem.Blood) BloodOnMobLife(c);
+                GeneticReagentLife(c, d.id);   // mutadone, potassium iodide, pentetic acid (StationSim.Mutations)
                 if (d.od > 0f && a.amount >= d.od) foreach (ReagentEffect fx in d.odEffects) Apply(c, fx, toxinLover);
                 if (d.booze > 0f) c.Alcohol += Mathf.Sqrt(a.amount) * d.booze * 0.005f * 0.5f * LifeTick;   // BM: sqrt(volume) * boozepwr * ALCOHOL_RATE * REM * delta_time
                 if (d.nutri > 0f) c.Hunger = Mathf.Max(0f, c.Hunger - d.nutri * 0.5f * 0.25f);

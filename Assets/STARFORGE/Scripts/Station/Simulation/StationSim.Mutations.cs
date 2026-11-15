@@ -14,7 +14,7 @@ namespace Starforge
     ///    (10 %: stunned 20 s, twitching or blurting out), Radioactivity (radiation_pulse 20 on itself and around),
     ///    Nervousness (10 %: stutters).
     /// The tourette outbursts are mild curses here; the speech filters written for English words (Swedish, Chav, Elvis,
-    /// Smile, Stoner) do nothing to Russian text and are left out.
+    /// Smile, Stoner) do nothing to Russian text and are left out. Medicines: mutadone, potassium iodide, pentetic acid.
     /// </summary>
     public partial class StationSim
     {
@@ -132,6 +132,35 @@ namespace Starforge
                     break;
                 case "nervousness":
                     if (mutRng.NextDouble() < 0.1) c.Stutter = Mathf.Max(c.Stutter, 10f);
+                    break;
+            }
+        }
+
+        /// <summary>on_mob_life of the genetic and anti-radiation medicines: mutadone (remove_all_mutations: every
+        /// mutation goes, its block back to a broken sequence), potassium iodide (−8 rads), pentetic acid
+        /// (−(rads − 500)/50 rads, purges 2 u of every other reagent).</summary>
+        void GeneticReagentLife(CrewMember c, string id)
+        {
+            switch (id)
+            {
+                case "/datum/reagent/medicine/mutadone":
+                    if (c.Dna != null && c.Dna.Active.Count > 0)
+                    {
+                        foreach (string t in new List<string>(c.Dna.Active))
+                        {
+                            MutationDef m = Mutation(t);
+                            if (c.Dna.Genes.ContainsKey(t) && m != null) c.Dna.Genes[t] = ChippedSequence(m);
+                            if (m != null && !string.IsNullOrEmpty(m.lose)) Notice(m.lose, c);
+                        }
+                        c.Dna.Active.Clear();
+                    }
+                    break;
+                case "/datum/reagent/medicine/potass_iodide":
+                    c.Radiation -= Mathf.Min(c.Radiation, 8f);
+                    break;
+                case "/datum/reagent/medicine/pen_acid":
+                    c.Radiation -= Mathf.Max(c.Radiation - RadMobSafe, 0f) / 50f;
+                    foreach (ReagentAmount a in c.Chem.List.ToArray()) if (a.id != id) c.Chem.Remove(a.id, 2f);
                     break;
             }
         }
