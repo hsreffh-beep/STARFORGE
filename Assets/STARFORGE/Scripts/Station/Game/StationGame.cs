@@ -1233,6 +1233,8 @@ namespace Starforge
                 return;
             }
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
+            if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
+            if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
             if (m.Cls == "color_mate")   // BM Color Mate
             {
                 if (p.HeldItem != null) { string cm = Sim.InsertIntoColorMate(p, m, p.HeldItem); UI.Toast(cm ?? "Сюда кладут одежду, рюкзаки, пояса и кошельки."); if (cm != null && cm.StartsWith("Вы кладёте")) UI.OpenMachine(m); }

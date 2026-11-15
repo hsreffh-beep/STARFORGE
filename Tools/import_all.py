@@ -72,6 +72,7 @@ STEPS = [
     ("books", "import_books.py", ["content"]),
     ("biogen", "import_biogen.py", []),
     ("dye", "import_dye.py", ["content"]),
+    ("mutations", "import_mutations.py", []),
     ("materials", "import_materials.py", ["content"]),
     ("loot", "import_loot.py", ["content"]),   # BM maintenance trash pile loot   # BM custom_materials of items (the recycler)   # BM washing machine dye registry   # BM biogenerator designs: biomass prices, reagents and things   # BM book and manual texts into items.json   # BM supply packs: the cargo catalogue, crates and their access   # BM cargo bounties: what CentCom asks for and pays   # BM cargo exports: prices and elasticity of everything CentCom buys   # BM diseases: stages, cures, spread, the stage_act symptoms   # BM battle arcade: worlds, gear, enemy names, prize pool
     ("vehicles", "import_vehicles.py", ["content"]),

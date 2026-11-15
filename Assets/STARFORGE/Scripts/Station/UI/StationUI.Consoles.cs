@@ -118,6 +118,49 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        string dnaBlock;
+        const string DnaCycle = "ATGCX";
+
+        /// <summary>BM DNA console (genetic sequencer): the occupant's 8 blocks; a block's genes, each clicked to cycle
+        /// A → T → G → C → X; the joker fills the first unknown gene; scramble.</summary>
+        void DrawDnaConsole(Machine m, Rect b)
+        {
+            CrewMember o = Sim.GeneticsOccupant(m);
+            if (o == null) { GUI.Label(new Rect(b.x, b.y, b.width, 22), UITheme.Colored(Sim.ConsoleScanner(m) == null ? "Сканер не подключён." : "В сканере нет живого пациента.", UITheme.Dim), theme.Label); return; }
+            DnaState d = Sim.Dna(o);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Пациент: " + o.Name + "   · облучение " + Mathf.RoundToInt(o.Radiation) + UITheme.Colored("   · джокер " + (Sim.JokerIn(m) > 0f ? Mathf.CeilToInt(Sim.JokerIn(m)) + " с" : "готов"), UITheme.Dim), theme.Label);
+            float bw = (b.width - 7 * 6) / 8f;
+            for (int i = 0; i < d.Index.Count; i++)
+            {
+                string t = d.Index[i];
+                bool on = d.Active.Contains(t);
+                if (GUI.Button(new Rect(b.x + i * (bw + 6), b.y + 28, bw, 40), Sim.BlockName(t) + (on ? "\n<b>активна</b>" : ""), dnaBlock == t ? theme.TabActive : theme.Tab)) dnaBlock = t;
+            }
+            if (dnaBlock == null || !d.Genes.ContainsKey(dnaBlock)) dnaBlock = d.Index.Count > 0 ? d.Index[0] : null;
+            if (dnaBlock == null) return;
+            string genes = d.Genes[dnaBlock], def = d.Default[dnaBlock];
+            MutationDef md = StationSim.Mutation(dnaBlock);
+            GUI.Label(new Rect(b.x, b.y + 76, b.width, 22), Sim.BlockName(dnaBlock) + (Sim.MutationDiscovered(dnaBlock) && md != null ? UITheme.Colored("  — " + md.desc, UITheme.Dim) : ""), theme.Label);
+            int pairs = genes.Length / 2;
+            float cw = Mathf.Min(34f, (b.width - 8) / Mathf.Max(1, pairs));
+            for (int k = 0; k < genes.Length; k++)
+            {
+                int col = k / 2, row = k % 2;
+                Rect r = new Rect(b.x + col * cw, b.y + 104 + row * 34, cw - 4, 30);
+                char g = genes[k];
+                string label = g == 'X' ? UITheme.Colored("X", UITheme.Red) : (def[k] == 'X' ? UITheme.Colored(g.ToString(), UITheme.Amber) : g.ToString());
+                if (GUI.Button(r, label, theme.Button))
+                {
+                    int ci = DnaCycle.IndexOf(g);
+                    char ng = DnaCycle[(ci + 1) % 4 == 4 ? 0 : (ci < 0 || ci >= 3 ? 0 : ci + 1)];
+                    Toast(Sim.PulseGene(m, dnaBlock, k, ng) ?? "");
+                }
+            }
+            float y = b.y + 180;
+            if (GUI.Button(new Rect(b.x, y, 180, 28), "Джокер (первый X)", theme.Button)) { int xi = genes.IndexOf('X'); Toast(xi < 0 ? "Неизвестных генов нет." : Sim.PulseGene(m, dnaBlock, xi, 'J') ?? "Ген восстановлен."); }
+            if (GUI.Button(new Rect(b.x + 188, y, 180, 28), "Перемешать ДНК", theme.Button)) Toast(Sim.ScrambleDna(m) ?? "");
+        }
+
         static readonly Color[] ColorMateSwatches =
         {
             Color.white, new Color(0.9f, 0.2f, 0.2f), new Color(1f, 0.55f, 0.1f), new Color(1f, 0.9f, 0.2f), new Color(0.3f, 0.85f, 0.3f),

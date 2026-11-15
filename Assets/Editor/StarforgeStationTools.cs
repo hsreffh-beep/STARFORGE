@@ -1789,6 +1789,42 @@ public static class StarforgeStationTools
             Check(cmM != null && cmWrench == "refused" && cmDark.Contains("слишком тёмный") && cmPaint.Contains("перекрашен") && cmTake.StartsWith("Вы достаёте") && cmWorn,
                   "Color Mate: " + cmz.MachinesOf("color_mate").Count + " on the map; wrench " + cmWrench + "; " + cmDark + " " + cmPaint + " " + cmTake);
         }
+        // genetics (dna.dm, dna_scanner.dm, dna_console.dm): 8 blocks, X genes, pulses to the true sequence turn the
+        // mutation on, it gets discovered, radiation accrues, scramble cooldown
+        {
+            StationSim gnz = new StationSim(file, cat, 5050);
+            gnz.AddMember(new CharacterProfile { name = "Генетик" }, engineer, true);
+            gnz.Threats = false;
+            for (int gnK = 0; gnK < 3; gnK++) gnz.Tick(1f);
+            Machine gnCon = gnz.MachinesOf("dna_console").Find(x => gnz.ConsoleScanner(x) != null);
+            Machine gnScan = gnCon != null ? gnz.ConsoleScanner(gnCon) : null;
+            CrewMember gnP = gnz.AddMember(new CharacterProfile { name = "Подопытный" }, engineer, false);
+            DnaState gnD = gnz.Dna(gnP);
+            int gnX = 0; bool gnRaceFirst = false, gnActive = false, gnFound = false, gnNoPatient = false;
+            string gnScr = "", gnScr2 = "", gnPick = "";
+            if (gnCon != null && gnScan != null && gnD != null)
+            {
+                gnNoPatient = gnz.PulseGene(gnCon, gnD.Index[0], 0, 'A') == "Нет пациента в сканере.";
+                foreach (string gnT in gnD.Index) foreach (char gnCh in gnD.Genes[gnT]) if (gnCh == 'X') gnX++;
+                gnRaceFirst = gnD.Index.Contains(StationSim.RaceMut);
+                gnP.Position = gnScan.Center;
+                gnz.Player.Position = gnScan.Center + new Vector2(0f, 1f);
+                gnP.Knockdown = 5f;   // lying, so they can be put in
+                gnz.PutPersonIn(gnz.Player, gnP, gnScan);
+                gnPick = gnD.Index.Find(gnT => gnT != StationSim.RaceMut);
+                string gnTrue = gnz.TrueSequence(gnPick);
+                for (int gnK = 0; gnK < gnTrue.Length; gnK++) if (gnD.Genes[gnPick][gnK] != gnTrue[gnK]) gnz.PulseGene(gnCon, gnPick, gnK, gnTrue[gnK]);
+                gnActive = gnz.HasMutation(gnP, gnPick);
+                gnFound = gnz.MutationDiscovered(gnPick);
+                gnScr = gnz.ScrambleDna(gnCon) ?? "";
+                for (int gnK = 0; gnK < 61; gnK++) gnz.Tick(1f);
+                gnScr = gnz.ScrambleDna(gnCon) ?? "";
+                gnScr2 = gnz.ScrambleDna(gnCon) ?? "";
+            }
+            Check(gnCon != null && gnD != null && gnD.Index.Count == StationSim.DnaBlocks && gnRaceFirst && gnX > 20 && gnNoPatient && gnActive && gnFound && gnP.Radiation >= 51f
+                  && gnScr.StartsWith("ДНК-цепи") && gnScr2.StartsWith("Перемешивание будет"),
+                  "genetics: " + gnz.MachinesOf("dna_console").Count + " consoles; 8 blocks, " + gnX + " unknown genes; " + (gnPick != null ? gnz.BlockName(gnPick) : "-") + " active " + gnActive + ", discovered " + gnFound + ", radiation " + gnP.Radiation.ToString("0") + "; " + gnScr + " / " + gnScr2);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
