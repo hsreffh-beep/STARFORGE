@@ -1232,6 +1232,12 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "piano")   // BM stationary instrument: the song editor
+            {
+                if (p.HeldItem != null && p.HeldItem.Def.tool == "wrench") { UI.Toast(Sim.WrenchInstrument(m)); return; }
+                UI.OpenMachine(m);
+                return;
+            }
             if (m.Cls == "janicart")   // BM janitorial cart
             {
                 if (p.HeldItem != null) UI.Toast(Sim.UseOnJaniCart(p, m, p.HeldItem) ?? "Это сюда не положить.");

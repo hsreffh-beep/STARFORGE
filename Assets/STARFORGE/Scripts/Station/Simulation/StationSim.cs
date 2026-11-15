@@ -314,6 +314,7 @@ namespace Starforge
             TickTurrets(dt);
             TickDefibMounts();
             TickShieldGens(dt);
+            TickSongs(dt);   // BM pianos (StationSim.Music)
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

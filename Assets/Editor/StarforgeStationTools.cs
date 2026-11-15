@@ -1598,6 +1598,39 @@ public static class StarforgeStationTools
                   && jcz.CartSigns(jcCart) == StationSim.JaniCartSigns && jcTip.StartsWith("Вы выливаете") && jcz.CartBucket(jcCart).Total == 0f && jcTake.StartsWith("Вы берёте") && jcz.MachineMovable(jcCart),
                   "janitorial cart: " + jcz.MachinesOf("janicart").Count + " on the map; " + jcPour + " " + jcWet + " (" + jcMop.ToString("0") + " u) " + jcSlot + " " + jcTwice + " " + jcSign5 + " " + jcTip + " " + jcTake);
         }
+        // piano (instruments: _song.dm, play_synthesized.dm): notes to keys, BPM to tempo, chord timing, repeats, stopping
+        {
+            StationSim pnz = new StationSim(file, cat, 4444);
+            pnz.AddMember(new CharacterProfile { name = "Пианистка" }, engineer, true);
+            pnz.Threats = false;
+            Machine pnM = pnz.MachinesOf("piano").Count > 0 ? pnz.MachinesOf("piano")[0] : null;
+            List<string> pnNotes = new List<string>();
+            pnz.SoundAt += (pnId, pnPos) => { if (pnId.StartsWith("note:")) pnNotes.Add(pnId.Substring(5)); };
+            StationSim.Song pnS = pnM != null ? pnz.SongOf(pnM) : null;
+            string pnStart = "", pnLoose = "";
+            float pnDelay = 0f; bool pnStopped = false, pnWalked = false;
+            if (pnM != null)
+            {
+                pnz.SetSong(pnM, "BPM: 60\nC4-E-G,A#3/2,Bb2,,D9");
+                StationSim.CompileSong(pnS);
+                pnDelay = StationSim.ChordDelay(pnS, 2f);
+                pnz.SetSongRepeat(pnM, 1);
+                pnz.Player.Position = pnM.Center;
+                pnStart = pnz.StartSong(pnz.Player, pnM) ?? "";
+                for (int pnK = 0; pnK < 600; pnK++) pnz.Tick(1f / 60f);
+                pnStopped = !pnS.Playing;
+                pnz.StartSong(pnz.Player, pnM);
+                pnz.Player.Position = pnM.Center + new Vector2(6f, 0f);
+                pnz.Tick(0.1f);
+                pnWalked = !pnS.Playing;
+                pnLoose = pnz.WrenchInstrument(pnM) + " " + (pnz.StartSong(pnz.Player, pnM) ?? "");
+            }
+            // offset + 12 x octave: C4 48, E3 40, G3 43 | A#3 46 | Bb2 34 | rest | D9 110; BPM 60 = tempo 10 ds; "/2" = 5 ds
+            string pnFirst = pnS != null && pnS.Chords.Count == 5 ? string.Join(" ", pnS.Chords.ConvertAll(x => string.Join("-", System.Array.ConvertAll(x, y => y.ToString()))).ToArray()) : "";
+            Check(pnM != null && pnFirst == "48-40-43 46 34  110" && Mathf.Abs(pnS.Tempo - 10f) < 0.01f && Mathf.Abs(pnDelay - 0.5f) < 0.01f && pnStart.StartsWith("Вы начинаете")
+                  && pnS.NotesPlayed >= 12 && pnStopped && pnWalked && pnLoose.Contains("Сначала прикрутите"),
+                  "piano: " + pnz.MachinesOf("piano").Count + " on the map; chords " + pnFirst + ", tempo " + (pnS != null ? pnS.Tempo.ToString("0.00") : "-") + " ds, /2 waits " + pnDelay.ToString("0.00") + " s; notes " + string.Join(" ", pnNotes.GetRange(0, Mathf.Min(8, pnNotes.Count)).ToArray()) + "; " + pnLoose);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

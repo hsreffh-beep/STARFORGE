@@ -77,6 +77,13 @@ SOUNDS = {
     "bulletinsert": "weapons/bulletinsert.ogg", "flyby1": "weapons/bulletflyby.ogg", "flyby2": "weapons/bulletflyby2.ogg", "flyby3": "weapons/bulletflyby3.ogg",
     "armbomb": "weapons/armbomb.ogg", "flashbang": "weapons/flashbang.ogg", "empulse": "effects/EMPulse.ogg", "smoke": "effects/smoke.ogg",
     "glassdrop": "items/handling/drinkglass_drop.ogg", "glasspickup": "items/handling/drinkglass_pickup.ogg",
+    # display cases (displaycase.dm): obj_break "shatter", trigger_alarm alert.ogg
+    "shatter1": "effects/Glassbr1.ogg", "shatter2": "effects/Glassbr2.ogg", "shatter3": "effects/Glassbr3.ogg", "alert": "misc/alerts/alert.ogg",
+    # pianos (instrument_data/piano.dm r3grand): the C samples BM pitch-shifts for the other keys
+    "r3grand_36": "instruments/synthesis_samples/piano/fluid_piano/c2.ogg", "r3grand_48": "instruments/synthesis_samples/piano/fluid_piano/c3.ogg",
+    "r3grand_60": "instruments/synthesis_samples/piano/fluid_piano/c4.ogg", "r3grand_72": "instruments/synthesis_samples/piano/fluid_piano/c5.ogg",
+    "r3grand_84": "instruments/synthesis_samples/piano/fluid_piano/c6.ogg", "r3grand_96": "instruments/synthesis_samples/piano/fluid_piano/c7.ogg",
+    "r3grand_108": "instruments/synthesis_samples/piano/fluid_piano/c8.ogg",
     "hyperspace_begin": "effects/hyperspace_begin.ogg", "hyperspace_progress": "effects/hyperspace_progress.ogg", "hyperspace_end": "effects/hyperspace_end.ogg",
 }
 

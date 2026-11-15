@@ -2147,3 +2147,9 @@
 ## Janitorial cart (BM janicart.dm)
 - `StationSim.JaniCart.cs`, class `janicart` (4 on Box, movable): 100 u open bucket (a beaker/bucket pours in); a mop below its capacity takes 5 u, otherwise goes into its slot; one slot each for mop, broom, trash bag, cleaner spray, light replacer; up to 4 wet floor signs; with a trash bag in the cart other items go into the bag; a crowbar tips the bucket onto the floor. The window shows the bucket and takes each tool out.
 - Test: pour 20 u, wet a mop (5 u), slot it, a second mop wets then is refused, sign cap 4, tip the bucket, take the mop back. Tests PASS, audit PASS.
+
+## Pianos (BM instruments: stationary.dm, songs/_song.dm, play_synthesized.dm)
+- `StationSim.Music.cs`, class `piano` (/obj/structure/musician, 7 on Box): a song of lines; chords split by ",", notes by "-", "/n" divides a chord; a note's accidental and octave stick to its letter (default octave 3). Key = offset[A..G](9,11,0,2,4,5,7) + 12 × octave + accidental, 0-127. "BPM: x" → tempo 600/x ds, rounded to the 60 fps tick, ≤ 5 s; a chord waits max(1, round(tempo/div/tick)) ticks. 1000 lines × 300 chars, ≤ 10 repeats. Stops when the player walks off, falls, or the piano is unwrenched (a wrench toggles it).
+- Sound: "note:KEY" events (networked like any sound); `SoundFx.PlayNote` plays the FluidR3 grand C samples (r3grand, keys 36..108) pitch-shifted by 2^(Δ/12), no falloff within 3 tiles then × 0.2 (INSTRUMENT_DISTANCE_*). The song editor window: text, repeats, save, play/stop.
+- Also imported the display case sounds that were missing (shatter1-3 = Glassbr1-3, alert).
+- Test: chords "48-40-43 46 34 _ 110", tempo 10 ds at BPM 60, "/2" = 0.5 s, 12 notes with one repeat, stops when the player walks away, an unwrenched piano refuses. Tests PASS, audit PASS.

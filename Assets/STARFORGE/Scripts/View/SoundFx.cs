@@ -180,6 +180,7 @@ namespace Starforge
         public void PlayAt(string id, Vector2 pos, Vector2 listener)
         {
             if (source == null) return;
+            if (id.StartsWith("note:")) { PlayNote(id, pos, listener); return; }
             AudioClip[] g = Group(id);
             if (g.Length == 0) return;
             float d = (pos - listener).magnitude;
@@ -189,7 +190,34 @@ namespace Starforge
             AudioSource s = pool[next];
             next = (next + 1) % pool.Length;
             s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);
+            s.pitch = 1f;
             s.PlayOneShot(g[Random.Range(0, g.Length)], v);
+        }
+
+        readonly AudioSource[] notePool = new AudioSource[16];
+        int nextNote;
+
+        /// <summary>BM synthesized instruments: the nearest C sample (36..108), its frequency x 2^(dkey / 12). Instruments
+        /// have no falloff within 3 tiles and a gentler one beyond (INSTRUMENT_DISTANCE_NO_FALLOFF, FALLOFF_BUFF).</summary>
+        void PlayNote(string id, Vector2 pos, Vector2 listener)
+        {
+            int key;
+            if (!int.TryParse(id.Substring(5), out key)) return;
+            int sk = Mathf.Clamp(Mathf.RoundToInt(key / 12f) * 12, 36, 108);
+            AudioClip[] g = Group("r3grand_" + sk);
+            if (g.Length == 0) return;
+            float d = Mathf.Max(0f, (pos - listener).magnitude - 3f) * 0.2f;
+            if (d > HearingRange) return;
+            if (notePool[0] == null)
+                for (int i = 0; i < notePool.Length; i++) { notePool[i] = gameObject.AddComponent<AudioSource>(); notePool[i].playOnAwake = false; notePool[i].spatialBlend = 0f; }
+            AudioSource s = notePool[nextNote];
+            nextNote = (nextNote + 1) % notePool.Length;
+            s.Stop();
+            s.clip = g[0];
+            s.pitch = Mathf.Pow(2f, (key - sk) / 12f);
+            s.volume = Volume * 0.7f * Mathf.Clamp01(1f - d / HearingRange);
+            s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);
+            s.Play();
         }
     }
 }

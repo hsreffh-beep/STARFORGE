@@ -118,6 +118,25 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        string pianoDraft;
+        Machine pianoDraftFor;
+
+        /// <summary>BM song editor: the song text (BPM: line first), repeats, play and stop.</summary>
+        void DrawPiano(Machine m, Rect b)
+        {
+            StationSim.Song s = Sim.SongOf(m);
+            if (pianoDraftFor != m) { pianoDraftFor = m; pianoDraft = s.Text.Length > 0 ? s.Text : "BPM: 120\nC,E,G,C4/2,G3/2,E,C"; }
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Темп " + StationSim.Bpm(s) + " BPM · повторов " + s.Repeat + (s.Playing ? UITheme.Colored("   · играет", UITheme.Green) : "") + (s.Loose ? UITheme.Colored("   · не прикручено", UITheme.Red) : ""), theme.Label);
+            GUI.Label(new Rect(b.x, b.y + 22, b.width, 20), UITheme.Colored("Аккорды через «,», ноты аккорда через «-», «/2» — вдвое короче. Нота: A-G, b/#/n, октава 1-9.", UITheme.Dim), theme.Small);
+            pianoDraft = GUI.TextArea(new Rect(b.x, b.y + 46, b.width, b.height - 86), pianoDraft ?? "", 20000, theme.Area);
+            float y = b.y + b.height - 32;
+            if (GUI.Button(new Rect(b.x, y, 140, 28), "Сохранить", theme.Button)) Toast(Sim.SetSong(m, pianoDraft) ?? "Песня записана.");
+            if (GUI.Button(new Rect(b.x + 148, y, 40, 28), "−", theme.Button)) Sim.SetSongRepeat(m, s.Repeat - 1);
+            if (GUI.Button(new Rect(b.x + 192, y, 40, 28), "+", theme.Button)) Sim.SetSongRepeat(m, s.Repeat + 1);
+            if (!s.Playing && GUI.Button(new Rect(b.x + b.width - 140, y, 140, 28), "Играть", theme.Button)) { Sim.SetSong(m, pianoDraft); Toast(Sim.StartSong(Sim.Player, m) ?? ""); }
+            if (s.Playing && GUI.Button(new Rect(b.x + b.width - 140, y, 140, 28), "Стоп", theme.Button)) Sim.StopSong(m);
+        }
+
         static readonly string[] JaniCartSlots = { "bag", "mop", "broom", "spray", "replacer", "sign" };
 
         /// <summary>BM janitorialcart radial menu: the bucket, and a button for each tool in the cart.</summary>
