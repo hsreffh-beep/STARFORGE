@@ -1388,6 +1388,29 @@ public static class StarforgeStationTools
                   && sale > 0 && cb.Player.Credits > credits0,
                   "civilian bounties: " + offersMsg + " " + pickMsg + " " + sendMsg + " cube sold for " + sale + " cr to cargo, holder +" + (cb.Player.Credits - credits0));
         }
+        // license plate press (prisonlabor.dm): an empty plate in, a stamped plate out, cargo buys it
+        {
+            StationSim lp = new StationSim(file, cat, 3535);
+            lp.AddMember(new CharacterProfile { name = "Заключённый" }, engineer, true);
+            lp.Threats = false;
+            Machine lpPress = lp.MachinesOf("plate_press").Count > 0 ? lp.MachinesOf("plate_press")[0] : null;
+            string lpLoad = "", lpTwice = "", lpDone = ""; int lpPrice = 0, lpNSold, lpLeft = -1, lpWas = 0;
+            ItemEntity lpBlanks = lpPress != null ? lp.SpawnItem("/obj/item/stack/license_plates/empty/fifty", lpPress.Center) : null;
+            if (lpPress != null && lpBlanks != null)
+            {
+                lp.Player.Position = lpPress.Center + new Vector2(0f, -1f);
+                lp.Player.Hands[0] = null; lp.Player.Hands[1] = null;
+                int lpStart = lpBlanks.Amount; lp.Give(lp.Player, lpBlanks);
+                lpLoad = lp.PressLoad(lp.Player, lpPress, lpBlanks);
+                lpTwice = lp.PressLoad(lp.Player, lpPress, lpBlanks) ?? "";
+                lpDone = lp.PressFinish(lp.Player, lpPress) ?? ""; lpLeft = lpBlanks.Amount; lpWas = lpStart;
+                ItemEntity lpPlateOut = null;
+                foreach (ItemEntity lpIt in lp.Items) if (lpIt.Def.type == "/obj/item/stack/license_plates/filled") lpPlateOut = lpIt;
+                if (lpPlateOut != null) lpPrice = lp.SellExports(new List<ItemEntity> { lpPlateOut }, out lpNSold);
+            }
+            Check(lpPress != null && lpBlanks != null && lpLeft == lpWas - 1 && lpLoad.StartsWith("Вы вставляете") && lpTwice.StartsWith("В прессе уже") && lpDone.StartsWith("Вы заканчиваете") && lpPrice >= 45,
+                  "plate press: " + lpLoad + " / " + lpTwice + " / " + lpDone + " — the plate sells for " + lpPrice + " cr");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

@@ -1018,7 +1018,8 @@ MACHINES = [
     ("massdriver", "/obj/machinery/mass_driver"), ("massdriver_button", "/obj/machinery/button/massdriver"),
     ("turret", "/obj/machinery/porta_turret"), ("turret_control", "/obj/machinery/turretid"),
     ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"),
-    ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"),
+    ("plate_press", "/obj/machinery/plate_press"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 
