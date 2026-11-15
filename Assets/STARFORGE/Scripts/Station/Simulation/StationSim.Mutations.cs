@@ -121,14 +121,7 @@ namespace Starforge
                     }
                     break;
                 case "radioactive":
-                    // radiation_pulse(owner, 20): the owner's tile and, weaker by the square of the distance, around it
-                    foreach (CrewMember o in Crew)
-                    {
-                        if (o.Dead || o.IsSilicon || o.Cryo) continue;
-                        float d = (o.Position - c.Position).magnitude;
-                        if (d > 6f) continue;
-                        Irradiate(o, d < 1f ? 20f : 20f / (d * d));
-                    }
+                    RadiationPulseAt(c.Position, 20f);   // radiation_pulse(owner, 20) (StationSim.Radiation)
                     break;
                 case "nervousness":
                     if (mutRng.NextDouble() < 0.1) c.Stutter = Mathf.Max(c.Stutter, 10f);

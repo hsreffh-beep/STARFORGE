@@ -2200,3 +2200,9 @@
 - In the metabolism (every 2 s Life tick): mutadone (remove_all_mutations: every mutation goes, its block back to a broken sequence via create_sequence), potassium iodide (−min(rads, 8)), pentetic acid (−(rads − 500)/50, purges 2 u of every other reagent; its −1 tox comes from the data).
 - Deferred: the supermatter's radiation on crew needs BM's wall insulation (RAD_MEDIUM_INSULATION 0.4 a wall) and rad suits first, or engineers get sick at the engine.
 - Test: an active mutation goes and its block breaks again on mutadone; potassium iodide 300 → 266 rads in four ticks. Tests PASS, audit PASS.
+
+## Radiation waves and radiation armour (BM __HELPERS/radiation.dm, datums/radiation_wave.dm, living rad_act)
+- `StationSim.Radiation.cs`: `RadiationPulseAt` hits its own tile at full intensity and spreads by the waves' inverse square (from the second step), stopping below the background 9; every wall on the way thins it by (1 − 0.6/(1 + 2·steps)). `RadAct`: nothing below the skin's 14; then amount − 9; above 1000 it burns (amount − 1000)/1000; the body takes amount × 0.2 / max(1, rads² × 10⁻⁶) rads; both reduced by the RAD armour averaged over head, chest and limbs.
+- `Tools/import_radarmor.py` (in import_all after content): RAD as the fourth armour value of 508 clothing items (radiation suit and hood 100, space suit 50, engineer jumpsuit 10).
+- The Radioactivity mutation now pulses through the waves. The supermatter does not irradiate the crew yet: the bots first need to wear radiation suits near it.
+- Test: 2000 at 3 tiles gives 37.6 rads bare, 0 in a radiation suit and hood, 0 at 40 tiles. Tests PASS, audit PASS.

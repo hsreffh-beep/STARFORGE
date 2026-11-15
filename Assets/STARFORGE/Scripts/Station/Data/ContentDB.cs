@@ -33,7 +33,7 @@ namespace Starforge
         public string wornAlt = "";   // jumpsuits rolled down
         public int throwforce;
         public bool sharp;            // cuts: wounds bleed
-        public int[] armor = new int[3];   // melee, bullet, laser (percent)
+        public int[] armor = new int[3];   // melee, bullet, laser, rad (percent; rad from Tools/import_radarmor.py)
         public float volume, transfer, reagentAmount;   // BM reagent containers: capacity, units per sip or pour, what is inside at start
         public string reagent = "";
         public string bloodType = "";   // blood packs: BM blood_type ("random": picked at spawn; Tools/import_medical.py)

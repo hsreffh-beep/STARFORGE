@@ -1873,6 +1873,29 @@ public static class StarforgeStationTools
             Check(mdOn && mdOff && mdP.Radiation < 280f,
                   "mutadone: " + mdz.BlockName(mdT) + " on " + mdOn + ", off after mutadone " + mdOff + "; potassium iodide: 300 → " + mdP.Radiation.ToString("0") + " rads");
         }
+        // radiation waves (radiation_wave.dm, rad_act): inverse square, the skin's 14, a radiation suit and hood stop it
+        {
+            StationSim rwz = new StationSim(file, cat, 5353);
+            rwz.AddMember(new CharacterProfile { name = "Дозиметрист" }, engineer, true);
+            rwz.Threats = false;
+            Int2 rwC = rwz.Map.Hallway[rwz.Map.Hallway.Count / 2];
+            CrewMember rwBare = rwz.AddMember(new CharacterProfile { name = "Без костюма" }, engineer, false);
+            CrewMember rwSuit = rwz.AddMember(new CharacterProfile { name = "В костюме" }, engineer, false);
+            CrewMember rwFar = rwz.AddMember(new CharacterProfile { name = "Далеко" }, engineer, false);
+            rwBare.Position = new Vector2(rwC.x + 0.5f, rwC.y + 0.5f);
+            rwSuit.Position = rwBare.Position;
+            rwFar.Position = rwBare.Position + new Vector2(40f, 0f);
+            foreach (string rwT in new[] { "/obj/item/clothing/suit/radiation", "/obj/item/clothing/head/radiation" })
+            {
+                ItemEntity rwE = rwz.SpawnItem(rwT, rwSuit.Position);
+                rwSuit.Worn[rwT.Contains("/suit/") ? "suit" : "head"] = rwE; rwE.Holder = rwSuit;
+            }
+            float rwArmor = StationSim.RadArmor(rwSuit);
+            rwz.RadiationPulseAt(rwBare.Position + new Vector2(3f, 0f), 2000f);
+            rwz.RadiationPulseAt(rwBare.Position, 10f);   // below the skin's protection
+            Check(rwBare.Radiation > 20f && rwSuit.Radiation < rwBare.Radiation * 0.5f && rwFar.Radiation == 0f,
+                  "radiation wave: 2000 at 3 tiles → bare " + rwBare.Radiation.ToString("0.0") + " rads, radiation suit and hood (RAD " + rwArmor.ToString("0") + ") " + rwSuit.Radiation.ToString("0.0") + ", 40 tiles away " + rwFar.Radiation.ToString("0.0"));
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
