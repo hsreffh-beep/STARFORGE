@@ -1288,6 +1288,34 @@ public static class StarforgeStationTools
                   "AI turrets: " + tu.MachinesOf("turret").Count + " on the map; an intruder drew " + shots + " shot(s), raised " + raised + "; locked: " + lockedMsg + "; " + offMsg
                   + (tur != null ? " [turret " + tur.X + "," + tur.Y + " area " + tur.Area + " powered " + tu.AreaPowered(tur.Area) + " broken " + tur.Broken + " player " + tu.Player.Position + " sees " + tu.CanSee(tur.Center, tu.Player.Position, 7f) + " dead " + tu.Player.Dead + " inmachine " + (tu.Player.InMachine != null) + "]" : ""));
         }
+        // defibrillator mount (defibrillator_mount.dm): paddles off the wall revive, snap back at a distance, clamps
+        {
+            StationSim dm = new StationSim(file, cat, 3232);
+            dm.AddMember(new CharacterProfile { name = "Парамедик" }, engineer, true);
+            CrewMember corpse = dm.AddMember(new CharacterProfile { name = "Пациент" }, engineer, false);
+            dm.Threats = false;
+            Machine mnt = dm.MachinesOf("defib_mount").Find(mm => mm.Type != null && mm.Type.EndsWith("/loaded"));
+            string paddlesMsg = "", revive = "?", clampMsg = "", lockedOut = "";
+            bool snapped = false;
+            if (mnt != null && corpse != null)
+            {
+                dm.Player.Position = mnt.Center + new Vector2(0f, -1f);
+                dm.Player.Hands[0] = null; dm.Player.Hands[1] = null;
+                paddlesMsg = dm.MountTakePaddles(dm.Player, mnt);
+                corpse.Position = dm.Player.Position; corpse.Dead = true; corpse.DeathTime = dm.Elapsed;
+                revive = dm.Defibrillate(dm.Player, corpse) ?? "revived";
+                dm.Player.Position = mnt.Center + new Vector2(0f, -4f);
+                dm.Tick(0.1f);
+                snapped = dm.Player.Hands[0] == null && dm.Player.Hands[1] == null;
+                dm.Player.Position = mnt.Center + new Vector2(0f, -1f);
+                ItemEntity idc = dm.Player.IdCard;
+                dm.Player.Access = new AccessSet(new[] { 5 });
+                if (idc != null) { dm.Player.Hands[0] = idc; clampMsg = dm.MountUse(dm.Player, mnt, idc) ?? ""; dm.Player.Hands[0] = null; }
+                lockedOut = dm.MountTakeDefib(dm.Player, mnt);
+            }
+            Check(mnt != null && paddlesMsg.StartsWith("Вы снимаете") && revive == "revived" && snapped && clampMsg == "Зажимы закреплены." && lockedOut.StartsWith("Зажимы"),
+                  "defib mount: " + dm.MachinesOf("defib_mount").Count + " on the map; " + paddlesMsg + " revive: " + revive + "; snapped back " + snapped + "; " + clampMsg + " / " + lockedOut);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

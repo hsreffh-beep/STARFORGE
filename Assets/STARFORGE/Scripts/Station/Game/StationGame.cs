@@ -1232,6 +1232,12 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "defib_mount")   // BM defibrillator mount: paddles, a defib in or out, the clamps
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.MountUse(p, m, p.HeldItem) ?? "Это не повесить на стойку."); return; }
+                UI.Toast(p.Intent == StationSim.IntentGrab || p.Intent == StationSim.IntentDisarm ? Sim.MountTakeDefib(p, m) : Sim.MountTakePaddles(p, m));
+                return;
+            }
             if (m.Cls == "turret_control") { if (p.HeldItem != null && p.HeldItem.Def.kind == "id") UI.Toast(Sim.TurretPanelSwipe(p, m)); else UI.OpenMachine(m); return; }   // BM turretid
             if (m.Cls == "turret") { UI.Toast(m.Name + ": " + (Sim.TurretOn(m) ? (Sim.TurretLethal(m) ? "огонь на поражение" : "оглушение") : "отключена") + (Sim.TurretRaised(m) ? ", поднята" : ", под кожухом") + "."); return; }
             if (m.Cls == "ignition_button") { UI.Toast(Sim.PressIgnitionButton(p, m) ?? "Кнопка ещё не готова."); return; }   // BM ignition switch
