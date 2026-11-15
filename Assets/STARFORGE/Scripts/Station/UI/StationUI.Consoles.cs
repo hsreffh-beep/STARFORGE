@@ -118,6 +118,34 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        Vector2 mirrorHairScroll, mirrorFacialScroll;
+
+        /// <summary>BM mirror: hair styles, and facial hair for men.</summary>
+        void DrawMirror(Machine m, Rect b)
+        {
+            CrewMember me = Sim.Player;
+            if (me.Profile == null) return;
+            bool beard = !me.Profile.female;
+            float colW = beard ? (b.width - 12) / 2f : b.width;
+            GUI.Label(new Rect(b.x, b.y, colW, 22), "Причёска (сейчас: " + me.Profile.hair + ")", theme.Label);
+            List<HairDef> hair = Sim.HairStyles;
+            Rect hv = new Rect(b.x, b.y + 26, colW, b.height - 26);
+            mirrorHairScroll = GUI.BeginScrollView(hv, mirrorHairScroll, new Rect(0, 0, colW - 20, (hair.Count + 1) * 26));
+            if (GUI.Button(new Rect(0, 0, colW - 24, 24), "Налысо", me.Profile.hair == "bald" ? theme.TabActive : theme.Tab)) Toast(Sim.MirrorHair(me, m, "bald") ?? "");
+            for (int i = 0; i < hair.Count; i++)
+                if (GUI.Button(new Rect(0, (i + 1) * 26, colW - 24, 24), hair[i].name, me.Profile.hair == hair[i].id ? theme.TabActive : theme.Tab)) Toast(Sim.MirrorHair(me, m, hair[i].id) ?? "");
+            GUI.EndScrollView();
+            if (!beard) return;
+            List<AppearanceDef> fac = StationSim.FacialStyles;
+            GUI.Label(new Rect(b.x + colW + 12, b.y, colW, 22), "Лицо", theme.Label);
+            Rect fv = new Rect(b.x + colW + 12, b.y + 26, colW, b.height - 26);
+            mirrorFacialScroll = GUI.BeginScrollView(fv, mirrorFacialScroll, new Rect(0, 0, colW - 20, (fac.Count + 1) * 26));
+            if (GUI.Button(new Rect(0, 0, colW - 24, 24), "Побриться", string.IsNullOrEmpty(me.Profile.facial) ? theme.TabActive : theme.Tab)) Toast(Sim.MirrorFacial(me, m, "") ?? "");
+            for (int i = 0; i < fac.Count; i++)
+                if (GUI.Button(new Rect(0, (i + 1) * 26, colW - 24, 24), fac[i].name, me.Profile.facial == fac[i].id ? theme.TabActive : theme.Tab)) Toast(Sim.MirrorFacial(me, m, fac[i].id) ?? "");
+            GUI.EndScrollView();
+        }
+
         /// <summary>BM CivCargoHoldTerminal: the ID's bounty, the offers to pick, send the pad.</summary>
         void DrawCivBounty(Machine m, Rect b)
         {

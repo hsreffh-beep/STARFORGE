@@ -1474,6 +1474,24 @@ public static class StarforgeStationTools
             Check(ltPile != null && ltFinds == 5 && ltNothing > 0 && ltLast.StartsWith("Похоже"),
                   "trash piles: " + ltz.MachinesOf("loot_pile").Count + " on the map; " + ltSearches + " searches: " + ltFinds + " finds, " + ltNothing + " nothing; then: " + ltLast);
         }
+        // mirror (mirror.dm): a new hair style, a beard for a man, a shave for a woman
+        {
+            StationSim mrz = new StationSim(file, cat, 3939);
+            mrz.AddMember(new CharacterProfile { name = "Модник", female = false }, engineer, true);
+            mrz.Threats = false;
+            Machine mrM = mrz.MachinesOf("mirror").Count > 0 ? mrz.MachinesOf("mirror")[0] : null;
+            string mrHairMsg = "", mrBeardMsg = "", mrFar = "";
+            if (mrM != null && mrz.HairStyles.Count > 1 && StationSim.FacialStyles.Count > 0)
+            {
+                mrz.Player.Position = mrM.Center + new Vector2(5f, 5f);
+                mrFar = mrz.MirrorHair(mrz.Player, mrM, mrz.HairStyles[1].id) ?? "";
+                mrz.Player.Position = mrM.Center;
+                mrHairMsg = mrz.MirrorHair(mrz.Player, mrM, mrz.HairStyles[1].id) ?? "";
+                mrBeardMsg = mrz.MirrorFacial(mrz.Player, mrM, StationSim.FacialStyles[0].id) ?? "";
+            }
+            Check(mrM != null && mrFar.StartsWith("Подойдите") && mrz.Player.Profile.hair == mrz.HairStyles[1].id && mrz.Player.Profile.facial == StationSim.FacialStyles[0].id,
+                  "mirror: " + mrz.MachinesOf("mirror").Count + " on the map; " + mrHairMsg + " " + mrBeardMsg);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
