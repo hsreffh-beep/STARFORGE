@@ -48,10 +48,26 @@ namespace Starforge
             foreach (Machine m in machinesByClass("air_alarm")) { m.AlarmMode = AlarmScrubbing; m.Danger = 0; }
         }
 
+        /// <summary>The tile an alarm samples: its own, or for one mapped onto the wall it hangs on, the open tile of its
+        /// room beside it (BM wall mounts read the room in front of them, never the wall).</summary>
+        public int AlarmTile(Machine m)
+        {
+            int i = Map.Index(m.X, m.Y);
+            if (!Atmos.IsBlocked(i)) return i;
+            foreach (Int2 d in new[] { new Int2(0, -1), new Int2(0, 1), new Int2(1, 0), new Int2(-1, 0) })
+            {
+                int x = m.X + d.x, y = m.Y + d.y;
+                if (!Map.InBounds(x, y)) continue;
+                int j = Map.Index(x, y);
+                if (!Atmos.IsBlocked(j) && !Atmos.IsSpace(j) && Map.File.area[j] == m.Area) return j;
+            }
+            return i;
+        }
+
         /// <summary>The readings of an alarm's tile with their danger levels (pressure, temperature, then gases).</summary>
         public int AlarmDanger(Machine m, out float pressure, out float temp, float[] partial, int[] gasDanger, out int pDanger, out int tDanger)
         {
-            int i = Map.Index(m.X, m.Y);
+            int i = AlarmTile(m);
             pressure = Atmos.IsSpace(i) ? 0f : Atmos.Pressure(i);
             temp = Atmos.Temp[i];
             bool none = NoChecks(m);
@@ -105,7 +121,7 @@ namespace Starforge
                 Machine m = worst[a];
                 if (m == null || !OnStation(m.X, m.Y)) continue;   // a ruin, CentCom or the outpost: not the station's engineers' job
                 StationArea ar = Map.File.areas[a];
-                int i = Map.Index(m.X, m.Y);
+                int i = AlarmTile(m);
                 string what = Atmos.Fire[i] > 0f ? "пожар" : AlarmProblem(m);
                 if (changed)
                 {

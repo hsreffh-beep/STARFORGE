@@ -1672,6 +1672,18 @@ public static class StarforgeStationTools
                   && (cyDeadRef == "" || cyDeadRef.StartsWith("Мёртвых")) && (cyPkgs == 0 || (cyDenied == "Доступ запрещён." && cyGot.StartsWith("Консоль"))),
                   "cryo: " + cyz.MachinesOf("cryopod").Count + " pods, " + cyz.MachinesOf("cryo_console").Count + " consoles; " + (cyNpc != null ? cyNpc.Name : "-") + " with " + cyItems + " items → storage " + cyGone + ", packages " + cyPkgs + "; " + cyDeadRef + " " + cyDenied + " " + cyGot);
         }
+        // an air alarm mapped onto its wall (EVA Storage, 102,130) reads the room beside it, not 0 kPa of the wall
+        {
+            StationSim waz = new StationSim(file, cat, 4646);
+            waz.AddMember(new CharacterProfile { name = "Атмосферник" }, engineer, true);
+            waz.Threats = false;
+            Machine waM = waz.MachinesOf("air_alarm").Find(x => waz.Atmos.IsBlocked(waz.Map.Index(x.X, x.Y)) && waz.Map.File.areas[x.Area].name == "EVA Storage");
+            for (int waK = 0; waK < 30; waK++) waz.Tick(1f);
+            float waP = 0f, waT = 0f; int waPd = 0, waTd = 0;
+            int waDanger = waM != null ? waz.AlarmDanger(waM, out waP, out waT, new float[7], new int[7], out waPd, out waTd) : -1;
+            bool waTask = waz.Tasks.Exists(x => !x.Done && x.Kind == TaskKind.FixAtmos && x.Text != null && x.Text.Contains("EVA Storage"));
+            Check(waM != null && waP > 90f && waDanger == 0 && !waTask, "wall-mounted air alarm in EVA Storage reads " + waP.ToString("0") + " kPa, danger " + waDanger + ", FixAtmos job " + waTask);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

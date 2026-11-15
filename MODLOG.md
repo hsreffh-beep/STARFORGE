@@ -2160,3 +2160,6 @@
 - Engine start-up (AI and the guide): no longer opens "Atmos to Loop" and the bypass pumps (off in BM engine_sm.dmm), and only nitrogen canisters are wrenched onto the loop's ports (the base canister by them is an empty one in BM).
 - Test: a crewmate with 17 items put in a pod is stored after 30 s, one package on the console; a corpse is refused; no access → denied; a head gets the package. Tests PASS, audit PASS (engine alive all hour).
 - Open: an engineer re-closes "pressure drop (0 kPa) in EVA Storage" every 30 s all shift without fixing it.
+
+## Air alarms mounted on their wall
+- The "pressure drop (0 kPa) in EVA Storage" job came back every 30 s all shift and kept an engineer busy: the room is sealed (101 kPa), but one of its alarms (102,130) is mapped onto the wall tile and read the wall's 0 kPa. An alarm on a blocked tile now samples the open tile of its own area beside it (`AlarmTile`, also for its fire check). Test: that alarm reads 101 kPa, no danger, no FixAtmos job. Tests PASS, audit PASS.
