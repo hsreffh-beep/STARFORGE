@@ -1758,6 +1758,37 @@ public static class StarforgeStationTools
             Check(Mathf.Abs(wfLeft - 10f) < 0.6f && wfWalkSafe && wfRunFell && wfDry && wfPeel,
                   "wet floor: the mop wets the tile for " + wfLeft.ToString("0.0") + " s; a walker keeps up " + wfWalkSafe + ", a runner slips " + wfRunFell + " (" + wfWhy + "), dry after 20 s " + wfDry + "; banana peel trips " + wfPeel);
         }
+        // Color Mate (colormate.dm): apparel only, too dark refused, paint shows on the worn sprite, clear, take back
+        {
+            StationSim cmz = new StationSim(file, cat, 4949);
+            cmz.AddMember(new CharacterProfile { name = "Модница" }, engineer, true);
+            cmz.Threats = false;
+            for (int cmK = 0; cmK < 3; cmK++) cmz.Tick(1f);
+            Machine cmM = cmz.MachinesOf("color_mate").Count > 0 ? cmz.MachinesOf("color_mate")[0] : null;
+            string cmWrench = "", cmDark = "", cmPaint = "", cmTake = "";
+            bool cmWorn = false;
+            if (cmM != null)
+            {
+                cmz.Player.Position = cmM.Center;
+                ItemEntity cmW = cmz.SpawnItem("/obj/item/wrench", cmz.Player.Position);
+                cmz.Player.Hands[0] = null; cmz.Player.Hands[1] = null; cmz.Give(cmz.Player, cmW);
+                cmWrench = cmz.InsertIntoColorMate(cmz.Player, cmM, cmW) ?? "refused";
+                ItemEntity cmHat = cmz.SpawnItem("/obj/item/clothing/head/beret", cmz.Player.Position);
+                cmz.Player.Hands[0] = null; cmz.Player.Hands[1] = null; cmz.Give(cmz.Player, cmHat);
+                cmz.InsertIntoColorMate(cmz.Player, cmM, cmHat);
+                cmz.SetColorMateColor(cmM, new Color(0.1f, 0.05f, 0.1f));
+                cmDark = cmz.ColorMatePaint(cmz.Player, cmM) ?? "";
+                cmz.SetColorMateColor(cmM, new Color(0.2f, 0.8f, 0.3f));
+                cmPaint = cmz.ColorMatePaint(cmz.Player, cmM) ?? "";
+                cmz.Player.Hands[0] = null; cmz.Player.Hands[1] = null;
+                cmTake = cmz.ColorMateTake(cmz.Player, cmM) ?? "";
+                cmz.Player.Worn["head"] = cmHat; cmHat.Holder = cmz.Player;
+                cmz.Player.Hands[0] = null; cmz.Player.Hands[1] = null;
+                cmWorn = cmHat.Tinted && Mathf.Abs(cmHat.Tint.g - 0.8f) < 0.01f;
+            }
+            Check(cmM != null && cmWrench == "refused" && cmDark.Contains("слишком тёмный") && cmPaint.Contains("перекрашен") && cmTake.StartsWith("Вы достаёте") && cmWorn,
+                  "Color Mate: " + cmz.MachinesOf("color_mate").Count + " on the map; wrench " + cmWrench + "; " + cmDark + " " + cmPaint + " " + cmTake);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

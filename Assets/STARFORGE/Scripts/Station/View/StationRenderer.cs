@@ -956,7 +956,8 @@ namespace Starforge
                         if (!e.On && ContentDB.Animated(e.Def)) continue;            // animated: RefreshAnimatedItems, frame by frame
                         StationSprite r = db.ItemRect(e);
                         if (r == null || db.ItemSheet(r.sheet) == null) continue;
-                        Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
+                        if (e.Tinted) Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f, e.Tint);   // painted (Color Mate)
+                        else Quad(batch, r, db.ItemSheet(r.sheet), e.Pos.x - r.w / 64f, e.Pos.y - r.h / 64f, 0f, 0f);
                     }
                 }
             if (batch.Count == 0) return;

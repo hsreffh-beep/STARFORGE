@@ -961,7 +961,7 @@ def groups_at(x, y):
 
 
 MACHINES = [
-    ("cryo_console", "/obj/machinery/computer/cryopod"), ("cryopod", "/obj/machinery/cryopod"), ("ai_slipper", "/obj/machinery/ai_slipper"),
+    ("cryo_console", "/obj/machinery/computer/cryopod"), ("cryopod", "/obj/machinery/cryopod"), ("ai_slipper", "/obj/machinery/ai_slipper"), ("color_mate", "/obj/machinery/gear_painter"),
     ("rnd_console", "/obj/machinery/computer/rdconsole"), ("rd_server", "/obj/machinery/rnd/server"),
     ("protolathe", "/obj/machinery/rnd/production/protolathe"), ("imprinter", "/obj/machinery/rnd/production/circuit_imprinter"),
     ("analyzer", "/obj/machinery/rnd/destructive_analyzer"), ("autolathe", "/obj/machinery/autolathe"),

@@ -90,6 +90,7 @@ namespace Starforge
                 case "janicart": DrawJaniCart(m, b); break;
                 case "piano": DrawPiano(m, b); break;
                 case "cryo_console": DrawCryoConsole(m, b); break;
+                case "color_mate": DrawColorMate(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;

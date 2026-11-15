@@ -40,6 +40,15 @@ namespace Starforge
             }
         }
 
+        /// <summary>A worn layer, "sprite" or "sprite#RRGGBB" for painted clothes (BM atom colour multiplies the icon).</summary>
+        static void BlendWorn(Color32[] dst, string w)
+        {
+            int k = w.IndexOf('#');
+            Color tint = Color.white;
+            if (k >= 0 && !ColorUtility.TryParseHtmlString(w.Substring(k), out tint)) tint = Color.white;
+            Blend(dst, Part(k >= 0 ? w.Substring(0, k) : w), tint);
+        }
+
         /// <summary>Matrix colouring: pixel = r·c1 + g·c2 + b·c3.</summary>
         static void BlendMatrix(Color32[] dst, Color32[] src, Color c1, Color c2, Color c3)
         {
@@ -127,7 +136,7 @@ namespace Starforge
                 ItemEntity e = kv.Value;
                 if (e == null || string.IsNullOrEmpty(e.Def.worn)) continue;
                 if (kv.Key == "mask" && e.On) continue;   // pushed down off the face
-                worn[kv.Key] = e.Rolled && !string.IsNullOrEmpty(e.Def.wornAlt) ? e.Def.wornAlt : e.Def.worn;
+                worn[kv.Key] = (e.Rolled && !string.IsNullOrEmpty(e.Def.wornAlt) ? e.Def.wornAlt : e.Def.worn) + (e.Tinted ? "#" + ColorUtility.ToHtmlStringRGB(e.Tint) : "");
                 // Blood on clothes (BM blood overlays).
                 if (e.Bloody)
                 {
@@ -206,7 +215,7 @@ namespace Starforge
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
-            foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
+            foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) BlendWorn(px, w); }
             foreach (string a in new[] { p.wings, p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             AppearanceDef fh = AppearanceDB.Find(AppearanceDB.Facial, p.facial);
             if (fh != null && (missing & 1) == 0 && !worn.ContainsKey("mask")) Blend(px, Part(fh.sprite), p.facialMatchHair ? p.hairColor : p.facialColor);
@@ -217,7 +226,7 @@ namespace Starforge
                 if (h != null) BlendHair(px, Part(h.sprite), p.hairColor, gr != null ? Part(gr.sprite) : null, p.gradientColor);
             }
             Accessory(px, p, p.horns, true);
-            foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) Blend(px, Part(w), Color.white); }
+            foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) BlendWorn(px, w); }
             if (missing != 0) CutLimbs(px, sp, g, missing);
             s = Make(px);
             cache[key] = s;

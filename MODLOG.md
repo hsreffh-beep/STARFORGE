@@ -2175,3 +2175,9 @@
 - The mop wets what it cleans with its volume × 10 (reaction(A, TOUCH, 10)); a splashed open container wets its tile. Soap (80) and banana peels (40) lying on a tile trip whoever steps there. Sprites fx_wet_floor / fx_wet_lube from icons/effects/water.dmi.
 - Not ported: ice (water below 0 °C) and the SLIDE of lube.
 - Test: the mop wets for 10.0 s, a walker keeps up, a runner slips, dry after 20 s, a banana peel trips. Tests PASS, audit PASS.
+
+## Color Mate (BM colormate.dm, tint mode) and painted items
+- `StationSim.ColorMate.cs`, class `color_mate` (/obj/machinery/gear_painter, 3 on Box): takes one piece of apparel (clothing, backpack, belt, wallet) while powered; paints it the chosen colour (add_atom_colour FIXED); a colour below 50/255 HSV value is refused as too dark; clear paint; take it back. Window: 10 swatches, RGB sliders, preview, Paint / Clear / Take. Sound spray3.ogg.
+- Items have their own paint now (`ItemEntity.Tinted/Tint`): floor items are drawn tinted; worn layers carry it as "sprite#RRGGBB" into the character composer (multiplied like BM atom colour), and `WornHash` includes it.
+- Not ported: the HSV and colour-matrix modes, the saved presets; the paint is not yet sent to network clients.
+- Test: a wrench is refused, a too-dark colour refused, a beret painted #33CC4C, taken back, painted when worn. Tests PASS, audit PASS.

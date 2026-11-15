@@ -118,6 +118,49 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        static readonly Color[] ColorMateSwatches =
+        {
+            Color.white, new Color(0.9f, 0.2f, 0.2f), new Color(1f, 0.55f, 0.1f), new Color(1f, 0.9f, 0.2f), new Color(0.3f, 0.85f, 0.3f),
+            new Color(0.2f, 0.8f, 0.9f), new Color(0.25f, 0.4f, 1f), new Color(0.65f, 0.3f, 0.95f), new Color(1f, 0.45f, 0.8f), new Color(0.55f, 0.55f, 0.55f),
+        };
+
+        /// <summary>BM Colormate (tint mode): the item, the colour (swatches and RGB), paint, clear, take out.</summary>
+        void DrawColorMate(Machine m, Rect b)
+        {
+            ItemEntity e = Sim.ColorMateItem(m);
+            Color col = Sim.ColorMateColor(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), e != null ? "Внутри: " + StationSim.ItemName(e) + (e.Tinted ? UITheme.Colored("  · окрашен #" + ColorUtility.ToHtmlStringRGB(e.Tint), UITheme.Dim) : "") : UITheme.Colored("Пусто — положите одежду, рюкзак, пояс или кошелёк.", UITheme.Dim), theme.Label);
+            float y = b.y + 30;
+            for (int i = 0; i < ColorMateSwatches.Length; i++)
+            {
+                Color prev = GUI.color;
+                GUI.color = ColorMateSwatches[i];
+                if (GUI.Button(new Rect(b.x + i * 40, y, 34, 34), "", theme.Button)) Sim.SetColorMateColor(m, ColorMateSwatches[i]);
+                GUI.color = prev;
+            }
+            y += 44;
+            string[] ch = { "R", "G", "B" };
+            float[] v = { col.r, col.g, col.b };
+            for (int k = 0; k < 3; k++)
+            {
+                GUI.Label(new Rect(b.x, y, 24, 22), ch[k], theme.Label);
+                v[k] = GUI.HorizontalSlider(new Rect(b.x + 28, y + 6, b.width - 120, 16), v[k], 0f, 1f);
+                GUI.Label(new Rect(b.x + b.width - 84, y, 84, 22), Mathf.RoundToInt(v[k] * 255f).ToString(), theme.Small);
+                y += 26;
+            }
+            Color nc = new Color(v[0], v[1], v[2], 1f);
+            if (nc != col) Sim.SetColorMateColor(m, nc);
+            Color pc = GUI.color;
+            GUI.color = nc;
+            GUI.Box(new Rect(b.x, y + 4, 60, 28), "", theme.Button);
+            GUI.color = pc;
+            GUI.Label(new Rect(b.x + 70, y + 8, 200, 22), "#" + ColorUtility.ToHtmlStringRGB(nc) + (StationSim.ColorMateValid(nc) ? "" : UITheme.Colored("  слишком тёмный", UITheme.Red)), theme.Small);
+            y += 44;
+            if (GUI.Button(new Rect(b.x, y, 140, 28), "Покрасить", theme.Button)) Toast(Sim.ColorMatePaint(Sim.Player, m));
+            if (GUI.Button(new Rect(b.x + 148, y, 140, 28), "Сбросить цвет", theme.Button)) Toast(Sim.ColorMateClear(m));
+            if (e != null && GUI.Button(new Rect(b.x + 296, y, 140, 28), "Достать", theme.Button)) Toast(Sim.ColorMateTake(Sim.Player, m) ?? "");
+        }
+
         Vector2 cryoScroll;
 
         /// <summary>BM CryopodConsole: the frozen crew, and the retrieval packages to hand out.</summary>

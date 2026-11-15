@@ -58,6 +58,8 @@ namespace Starforge
         public ModSuitState Mod;    // MOD control units (BM /obj/item/mod/control)
         public MailState Mail;      // envelopes and packages (BM /obj/item/mail)
         public string Label;        // a name given at making it (ChemMaster pills, patches, bottles)
+        public bool Tinted;         // painted (BM add_atom_colour: the Color Mate)
+        public Color Tint = Color.white;
         public int SigFreq = 1457, SigCode = 30;   // remote signalers: FREQ_SIGNALER 145.7, code 30 (BM defaults)
         public ReagentHolder Chem;  // reagent containers, pills, injectors (BM /datum/reagents)
         public int Uses = 1;        // slime extracts
@@ -347,7 +349,7 @@ namespace Starforge
                 int h = 17;
                 foreach (KeyValuePair<string, ItemEntity> kv in Worn)
                     if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn))
-                        h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0);
+                        h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0) + (kv.Value.Tinted ? kv.Value.Tint.GetHashCode() : 0);
                 for (int z = 0; z < 6; z++) h += (LimbMissing[z] ? 3001 : Limb[z] > 40f ? 701 : 0) * (z + 1);
                 return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0);
             }
