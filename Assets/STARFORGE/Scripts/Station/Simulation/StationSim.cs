@@ -313,6 +313,7 @@ namespace Starforge
             TickMassDrivers();
             TickTurrets(dt);
             TickDefibMounts();
+            TickShieldGens(dt);
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

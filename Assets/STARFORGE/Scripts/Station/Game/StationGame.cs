@@ -1232,6 +1232,12 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "shieldwallgen")   // BM shield wall generator: wrench, ID, on/off
+            {
+                if (p.HeldItem != null) { UI.Toast(Sim.ShieldGenUse(p, m, p.HeldItem) ?? Sim.ShieldGenToggle(p, m)); return; }
+                UI.Toast(Sim.ShieldGenToggle(p, m) + " Запас: " + Mathf.RoundToInt(Sim.ShieldGenPower(m)) + " / " + Mathf.RoundToInt(StationSim.ShieldMaxPower) + ".");
+                return;
+            }
             if (m.Cls == "defib_mount")   // BM defibrillator mount: paddles, a defib in or out, the clamps
             {
                 if (p.HeldItem != null) { UI.Toast(Sim.MountUse(p, m, p.HeldItem) ?? "Это не повесить на стойку."); return; }

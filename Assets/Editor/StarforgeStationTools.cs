@@ -1316,6 +1316,44 @@ public static class StarforgeStationTools
             Check(mnt != null && paddlesMsg.StartsWith("Вы снимаете") && revive == "revived" && snapped && clampMsg == "Зажимы закреплены." && lockedOut.StartsWith("Зажимы"),
                   "defib mount: " + dm.MachinesOf("defib_mount").Count + " on the map; " + paddlesMsg + " revive: " + revive + "; snapped back " + snapped + "; " + clampMsg + " / " + lockedOut);
         }
+        // shield wall generators (shieldgen.dm): two on, walls between, nobody through; one off, the walls go
+        {
+            StationSim sw = new StationSim(file, cat, 3333);
+            sw.AddMember(new CharacterProfile { name = "Инженер" }, engineer, true);
+            sw.Threats = false;
+            List<Machine> sg2 = sw.MachinesOf("shieldwallgen").FindAll(swG => !swG.Type.Contains("xenobiology"));
+            int wallsOn = 0, wallsOff = -1; string lockedS = "", looseS = "";
+            Int2 swLeft = new Int2(-1, -1);
+            if (sg2.Count >= 2)
+            {
+                // a free straight row of 6 floor tiles
+                for (int swY = 20; swY < sw.Map.Height - 20 && swLeft.x < 0; swY++)
+                    for (int swX = 20; swX < sw.Map.Width - 20 && swLeft.x < 0; swX++)
+                    {
+                        bool swOk = true;
+                        for (int swI = 0; swI < 6 && swOk; swI++) { int swXx = swX + swI; swOk = sw.Map.File.turfKind[sw.Map.Index(swXx, swY)] == StationFile.TurfFloor && !sw.Map.IsSolid(swXx, swY) && sw.MachineAt(new Int2(swXx, swY)) == null && sw.Map.DoorAt(swXx, swY) == null; }
+                        if (swOk) swLeft = new Int2(swX, swY);
+                    }
+                Machine swGa = sg2[0], swGb = sg2[1];
+                sw.PutMachineAt(swGa, swLeft); sw.PutMachineAt(swGb, new Int2(swLeft.x + 5, swLeft.y));
+                sw.Player.Position = new Vector2(swLeft.x + 0.5f, swLeft.y + 2.5f);
+                ItemEntity swWr = sw.SpawnItem("/obj/item/wrench", sw.Player.Position);
+                looseS = sw.ShieldGenToggle(sw.Player, swGa);
+                sw.ShieldGenUse(sw.Player, swGa, swWr); sw.ShieldGenUse(sw.Player, swGb, swWr);
+                lockedS = sw.ShieldGenToggle(sw.Player, swGa);
+                sw.Player.Access = new AccessSet(new[] { 17 });
+                ItemEntity swIds = sw.Player.IdCard;
+                if (swIds != null) { sw.ShieldGenUse(sw.Player, swGa, swIds); sw.ShieldGenUse(sw.Player, swGb, swIds); }
+                sw.ChargeShieldGen(swGa, 500f); sw.ChargeShieldGen(swGb, 500f);
+                sw.ShieldGenToggle(sw.Player, swGa); sw.ShieldGenToggle(sw.Player, swGb);
+                for (int swK = 0; swK < 6; swK++) { sw.ChargeShieldGen(swGa, 200f); sw.ChargeShieldGen(swGb, 200f); sw.Tick(0.5f); }
+                wallsOn = sw.ShieldWallTiles;
+                sw.ShieldGenToggle(sw.Player, swGa);
+                wallsOff = sw.ShieldWallTiles;
+            }
+            Check(sg2.Count >= 2 && looseS.EndsWith("прикрутить к полу!") && lockedS == "Управление заблокировано!" && wallsOn == 4 && wallsOff == 0,
+                  "shield walls: " + sw.MachinesOf("shieldwallgen").Count + " generators; loose: " + looseS + " locked: " + lockedS + "; walls between two 5 apart: " + wallsOn + ", after one turned off: " + wallsOff);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
