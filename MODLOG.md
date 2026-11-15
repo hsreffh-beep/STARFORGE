@@ -2163,3 +2163,9 @@
 
 ## Air alarms mounted on their wall
 - The "pressure drop (0 kPa) in EVA Storage" job came back every 30 s all shift and kept an engineer busy: the room is sealed (101 kPa), but one of its alarms (102,130) is mapped onto the wall tile and read the wall's 0 kPa. An alarm on a blocked tile now samples the open tile of its own area beside it (`AlarmTile`, also for its fire check). Test: that alarm reads 101 kPa, no danger, no FixAtmos job. Tests PASS, audit PASS.
+
+## Slipping, foam and the foam dispenser (BM slippery.dm, turf handle_slip, effects_foam.dm, ai_slipper.dm)
+- `StationSim.Slipping.cs`. The sim had no slipping at all. Now stepping onto a slippery tile knocks you down for its intensity (ds), drops what you hold and lets go of the pull; nobody slips without gravity, lying, buckled, inside a machine, or in no-slip shoes (galoshes, magboots on); NO_SLIP_WHEN_WALKING slips (water) spare walkers (not wired yet: wet floors come next).
+- Foam (slippery 100, no walking exception): spreads to the atmos-adjacent open tiles one ring per 0.2 s fast-process tick for `amount` (10) rings, never onto foam, melts after `lifetime` 40 ticks (8 s) or above 475 K.
+- Foam dispenser, class `ai_slipper` (7 on Box): the AI or ACCESS_AI_UPLOAD (16) makes foam on its tile; 20 uses, 10 s cooldown (BM compares the wrong var so its cooldown never holds; the intended 10 s is used). Sounds slip.ogg and bubbles2.ogg imported.
+- Test: no access → denied, fires, cooldown, foam over 17 tiles, a passer-by slips (10 s), galoshes keep you up, foam melts, 19 uses left. Tests PASS, audit PASS.

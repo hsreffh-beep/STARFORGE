@@ -1232,7 +1232,8 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
-            if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }   // BM cryopod oversight console
+            if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
+            if (m.Cls == "ai_slipper") { UI.Toast(Sim.UseFoamDispenser(p, m)); return; }   // BM foam dispenser   // BM cryopod oversight console
             if (m.Cls == "cryopod" && m.Occupant == null)   // BM cryopod: climb in (drag someone onto it to put them in)
             {
                 string cp = Sim.PutPersonIn(p, p, m);

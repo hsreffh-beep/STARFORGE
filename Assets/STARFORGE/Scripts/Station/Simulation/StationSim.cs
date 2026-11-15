@@ -315,7 +315,8 @@ namespace Starforge
             TickDefibMounts();
             TickShieldGens(dt);
             TickSongs(dt);
-            TickCryopods(dt);   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
+            TickCryopods(dt);
+            TickFoamAndSlips(dt);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
             TickAnomalies(dt);
             TickTelecomms(dt);
             TickMeteors(dt);

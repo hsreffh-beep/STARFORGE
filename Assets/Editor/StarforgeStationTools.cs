@@ -1684,6 +1684,43 @@ public static class StarforgeStationTools
             bool waTask = waz.Tasks.Exists(x => !x.Done && x.Kind == TaskKind.FixAtmos && x.Text != null && x.Text.Contains("EVA Storage"));
             Check(waM != null && waP > 90f && waDanger == 0 && !waTask, "wall-mounted air alarm in EVA Storage reads " + waP.ToString("0") + " kPa, danger " + waDanger + ", FixAtmos job " + waTask);
         }
+        // foam dispenser (ai_slipper.dm) and slipping (effects_foam.dm, handle_slip): access, spread, a slip, galoshes, melt
+        {
+            StationSim fmz = new StationSim(file, cat, 4747);
+            fmz.AddMember(new CharacterProfile { name = "Инженер ИИ" }, engineer, true);
+            fmz.Threats = false;
+            Machine fmM = fmz.MachinesOf("ai_slipper").Count > 0 ? fmz.MachinesOf("ai_slipper")[0] : null;
+            string fmDenied = "", fmOk = "", fmCool = "";
+            int fmTiles = 0, fmLeft = -1;
+            bool fmFell = false, fmGaloshes = false, fmMelted = false;
+            if (fmM != null)
+            {
+                fmz.Player.Position = fmM.Center;
+                fmz.Player.Access = new AccessSet(new int[0]);
+                fmDenied = fmz.UseFoamDispenser(fmz.Player, fmM) ?? "";
+                fmz.Player.Access = new AccessSet(new[] { 16 });
+                fmz.Player.Position = fmM.Center + new Vector2(8f, 8f);
+                fmOk = fmz.UseFoamDispenser(fmz.Player, fmM) ?? "";
+                fmCool = fmz.UseFoamDispenser(fmz.Player, fmM) ?? "";
+                for (int fmK = 0; fmK < 15; fmK++) fmz.Tick(0.2f);   // ten rings spread
+                fmTiles = fmz.FoamCount;
+                CrewMember fmW = fmz.AddMember(new CharacterProfile { name = "Прохожий" }, engineer, false);
+                fmW.Position = fmM.Center + new Vector2(1f, 0f); fmz.Tick(0.05f);
+                fmW.Position = fmM.Center; fmz.Tick(0.05f);
+                fmFell = fmW.Knockdown > 5f;
+                CrewMember fmG = fmz.AddMember(new CharacterProfile { name = "В галошах" }, engineer, false);
+                ItemEntity fmShoes = fmz.SpawnItem("/obj/item/clothing/shoes/galoshes", fmG.Position);
+                fmG.Worn["feet"] = fmShoes; fmShoes.Holder = fmG;
+                fmG.Position = fmM.Center + new Vector2(0f, 1f); fmz.Tick(0.05f);
+                fmG.Position = fmM.Center; fmz.Tick(0.05f);
+                fmGaloshes = fmG.Knockdown <= 0f;
+                for (int fmK = 0; fmK < 60; fmK++) fmz.Tick(0.2f);
+                fmMelted = fmz.FoamCount == 0;
+                fmLeft = fmz.SlipperUses(fmM);
+            }
+            Check(fmM != null && fmDenied == "Доступ запрещён." && fmOk.StartsWith("Вы включаете") && fmCool.Contains("перезаряжается") && fmTiles > 9 && fmFell && fmGaloshes && fmMelted && fmLeft == 19,
+                  "foam dispenser: " + fmz.MachinesOf("ai_slipper").Count + " on the map; " + fmDenied + " " + fmOk + " " + fmCool + " foam over " + fmTiles + " tiles, slipped " + fmFell + ", galoshes kept up " + fmGaloshes + ", melted " + fmMelted);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

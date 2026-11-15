@@ -84,6 +84,8 @@ SOUNDS = {
     "r3grand_60": "instruments/synthesis_samples/piano/fluid_piano/c4.ogg", "r3grand_72": "instruments/synthesis_samples/piano/fluid_piano/c5.ogg",
     "r3grand_84": "instruments/synthesis_samples/piano/fluid_piano/c6.ogg", "r3grand_96": "instruments/synthesis_samples/piano/fluid_piano/c7.ogg",
     "r3grand_108": "instruments/synthesis_samples/piano/fluid_piano/c8.ogg",
+    # slipping and foam (turf handle_slip, effects_foam.dm)
+    "slip": "misc/slip.ogg", "bubbles": "effects/bubbles2.ogg",
     "hyperspace_begin": "effects/hyperspace_begin.ogg", "hyperspace_progress": "effects/hyperspace_progress.ogg", "hyperspace_end": "effects/hyperspace_end.ogg",
 }
 
