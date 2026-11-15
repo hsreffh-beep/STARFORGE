@@ -294,7 +294,7 @@ namespace Starforge
         {
             switch (m.Cls)
             {
-                case "sleeper": case "cryo": case "morgue": case "disposal": case "closet": return true;
+                case "sleeper": case "cryo": case "morgue": case "disposal": case "closet": case "cryopod": return true;
                 default: return false;
             }
         }
@@ -305,6 +305,7 @@ namespace Starforge
             {
                 case "sleeper": return "в слипер";
                 case "cryo": return "в криокапсулу";
+                case "cryopod": return IsCryoTele(m) ? "в телепорт ЦК" : "в криохранилище";
                 case "morgue": return "в морг";
                 case "disposal": return "в мусоропровод";
                 default: return "в " + m.Name.ToLower();
@@ -328,6 +329,7 @@ namespace Starforge
             if ((m.Center - a.Position).magnitude > 1.9f) return "Слишком далеко.";
             if (t != a && !CanHandle(a, t)) return "Сначала схватите " + t.FirstName + " (или тащите Ctrl+клик).";
             if (m.Cls == "closet" && !m.Opened) return "Шкаф закрыт.";
+            if (m.Cls == "cryopod") { string cr = CryoRefusal(a, t, m); if (cr != null) return cr; }
             if (m.Cls == "morgue" && !t.Dead && t != a) Notice(a.FirstName + " запихивает живого человека в морг!", a);
             if (a.Carrying == t) { a.Carrying = null; t.CarriedBy = null; }
             if (t.CarriedBy != null) { t.CarriedBy.Carrying = null; t.CarriedBy = null; }
@@ -349,7 +351,8 @@ namespace Starforge
                 if (ContainerChanged != null) ContainerChanged(m);
             }
             else Sfx(m.Cls == "disposal" ? "tap" : "hiss", m.Center);
-            if (t == a && IsCoffin(m)) OnCoffinClosed(a, m);   // coffin/close(): claim, torpor, ranks
+            if (t == a && IsCoffin(m)) OnCoffinClosed(a, m);
+            if (m.Cls == "cryopod") OnCryoClosed(m, t);   // coffin/close(): claim, torpor, ranks
             if (m.Cls == "disposal") m.Timer = Mathf.Max(m.Timer, 3f);   // the bin flushes with whoever is inside
             Notice(t == a ? a.FirstName + " забирается " + MachineVerb(m) + "." : a.FirstName + " помещает " + t.FirstName + " " + MachineVerb(m) + ".", a);
             return null;
@@ -424,7 +427,7 @@ namespace Starforge
                     break;
             }
             // Bots climb out when they are able to (players resist out with R or move).
-            if (!c.IsPlayer && !c.Dead && c.CanAct && m.Cls != "morgue" && !(m.Cls == "sleeper" && c.Damage > 20f) && !(m.Cls == "cryo" && c.Damage > 10f))
+            if (!c.IsPlayer && !c.Dead && c.CanAct && m.Cls != "morgue" && m.Cls != "cryopod" && !(m.Cls == "sleeper" && c.Damage > 20f) && !(m.Cls == "cryo" && c.Damage > 10f))
                 EjectOccupant(m, true);
         }
     }

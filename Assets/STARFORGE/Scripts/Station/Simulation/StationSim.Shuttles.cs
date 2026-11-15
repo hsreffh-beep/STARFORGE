@@ -418,7 +418,7 @@ namespace Starforge
             s.Timer = 0f;
             s.Trips++;
             s.warmupSounded = false;
-            foreach (CrewMember c in Crew) if (c.InTransit && c.Riding < 0 && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y))) c.InTransit = false;
+            foreach (CrewMember c in Crew) if (c.InTransit && !c.Cryo && c.Riding < 0 && s.CellSet.Contains(Map.Index(c.Cell.x, c.Cell.y))) c.InTransit = false;
             // passengers from the other end step off in the same seats
             foreach (KeyValuePair<CrewMember, Vector3> kv in s.incoming)
             {

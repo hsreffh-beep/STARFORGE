@@ -119,6 +119,8 @@ namespace Starforge
             foreach (Machine m in Machines)
             {
                 if (m.Cls == "apc" || m.Cls == "smes" || m.Cls == "closet" || m.Cls == "rack" || m.Cls == "solar" || m.Cls == "collector") continue;
+                if (m.Type != null && m.Type.StartsWith("/obj/structure")) continue;   // BM structures draw no power (notice boards, display cases, pianos, carts...)
+                if (m.Cls == "cryopod") continue;   // BM cryopod: the default idle draw of a few watts
                 if (m.Cls == "ext_cabinet" || m.Cls == "sink" || m.Cls == "watertank" || m.Cls == "fueltank" || m.Cls == "disposal_out" || m.Cls == "lever" || m.Cls == "morgue") continue;
                 if (m.Cls == "meter" || m.Cls == "status_display" || m.Cls == "conveyor") { areaLoad[m.Area] += 0.03f; continue; }
                 areaLoad[m.Area] += m.Cls == "vent" || m.Cls == "scrubber" ? 0.1f : m.Cls == "camera" || m.Cls == "light_switch" || m.Cls == "door_button" ? 0.02f : 0.25f;

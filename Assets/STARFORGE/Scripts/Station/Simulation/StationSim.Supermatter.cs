@@ -338,17 +338,25 @@ namespace Starforge
                 if (!InEngine(sm, m)) continue;
                 switch (m.Cls)
                 {
-                    case "pump": m.On = true; m.Target = MaxPipePressure; break;
+                    // the loop's pumps; the bypasses and "Atmos to Loop" (the atmospherics feed) stay as mapped, off in engine_sm.dmm
+                    case "pump": if (!IsSmSidePump(m)) { m.On = true; m.Target = MaxPipePressure; } break;
                     case "filter": m.On = true; if (string.IsNullOrEmpty(m.Info.gas)) m.Info.gas = "n2"; break;
                     case "thermo": m.On = true; m.Target = m.TMin; break;
                     case "valve": m.On = true; break;
                     case "vent": case "scrubber": m.On = true; break;
                     case "collector": if (m.Gas == null) LoadCollector(who, m, null); m.On = true; break;
                     // the start-up guide: the nitrogen canisters are wrenched onto the loop's ports (BM portable connect())
-                    case "canister": case "ppump": case "pscrubber": if (MachineAtClass(m.Cell, "connector") != null) m.PortConnected = true; break;
+                    case "canister": if (MachineAtClass(m.Cell, "connector") != null && m.Gas != null && m.Gas.N2 > 0f && m.Gas.N2 >= m.Gas.Moles * 0.9f) m.PortConnected = true; break;   // the nitrogen ones
+                    case "ppump": case "pscrubber": if (MachineAtClass(m.Cell, "connector") != null) m.PortConnected = true; break;
                 }
             }
             SetEmitters(true, who);
+        }
+
+        static bool IsSmSidePump(Machine m)
+        {
+            string n = m.Name ?? "";
+            return n.Contains("Bypass") || n == "Atmos to Loop";
         }
 
         public void MaintainEngine(CrewMember who, float amount)

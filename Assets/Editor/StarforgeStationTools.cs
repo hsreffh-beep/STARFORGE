@@ -1631,6 +1631,47 @@ public static class StarforgeStationTools
                   && pnS.NotesPlayed >= 12 && pnStopped && pnWalked && pnLoose.Contains("Сначала прикрутите"),
                   "piano: " + pnz.MachinesOf("piano").Count + " on the map; chords " + pnFirst + ", tempo " + (pnS != null ? pnS.Tempo.ToString("0.00") : "-") + " ds, /2 waits " + pnDelay.ToString("0.00") + " s; notes " + string.Join(" ", pnNotes.GetRange(0, Mathf.Min(8, pnNotes.Count)).ToArray()) + "; " + pnLoose);
         }
+        // cryogenic storage (cryopod.dm): a crewmate without a player put in a pod leaves after 30 s; gear to the console
+        {
+            StationSim cyz = new StationSim(file, cat, 4545);
+            cyz.AddMember(new CharacterProfile { name = "Смотритель" }, engineer, true);
+            cyz.Threats = false;
+            Machine cyPod = cyz.MachinesOf("cryopod").Find(x => !x.Type.Contains("/tele"));
+            Machine cyCon = cyPod != null ? cyz.MachinesOf("cryo_console").Count > 0 ? cyz.MachinesOf("cryo_console")[0] : null : null;
+            CrewMember cyNpc = cyz.AddMember(new CharacterProfile { name = "Соня Дрёмова" }, engineer, false);
+            cyz.Give(cyNpc, cyz.SpawnItem("/obj/item/crowbar", cyNpc.Position));
+            CrewMember cyNpc2 = cyz.AddMember(new CharacterProfile { name = "Тихон Покоев" }, engineer, false);
+            string cyPut = "", cyDeadRef = "", cyDenied = "", cyGot = "";
+            bool cyGone = false, cyListed = false, cyHidden = false;
+            int cyItems = 0, cyPkgs = 0;
+            if (cyPod != null && cyCon != null && cyNpc != null)
+            {
+                cyItems = new List<ItemEntity>(cyNpc.AllItems()).Count;
+                cyz.Player.Position = cyPod.Center;
+                cyNpc.Position = cyPod.Center + new Vector2(0f, -1f);
+                cyz.Player.PullPerson = cyNpc;
+                cyPut = cyz.PutPersonIn(cyz.Player, cyNpc, cyPod) ?? "ok";
+                for (int cyK = 0; cyK < 31; cyK++) cyz.Tick(1f);
+                cyGone = cyNpc.Cryo && cyPod.Occupant == null;
+                cyListed = cyz.FrozenCrewList.Exists(x => x.Name == cyNpc.Name);
+                cyHidden = cyNpc.InTransit;
+                cyPkgs = cyCon.Contents.Count;
+                CrewMember cyCorpse = cyNpc2;
+                if (cyCorpse != null) { cyCorpse.Dead = true; cyCorpse.Position = cyPod.Center; cyDeadRef = cyz.PutPersonIn(cyz.Player, cyCorpse, cyPod) ?? ""; }
+                if (cyPkgs > 0)
+                {
+                    cyz.Player.Access = new AccessSet(new int[0]);
+                    cyDenied = cyz.CryoRetrieve(cyz.Player, cyCon, cyCon.Contents[0]);
+                    cyz.Player.Access = new AccessSet(new[] { 19 });
+                    cyz.Player.Hands[0] = null; cyz.Player.Hands[1] = null;
+                    cyz.Player.Position = cyCon.Center;
+                    cyGot = cyz.CryoRetrieve(cyz.Player, cyCon, cyCon.Contents[0]);
+                }
+            }
+            Check(cyPod != null && cyCon != null && cyNpc != null && cyPut == "ok" && cyGone && cyListed && cyHidden && (cyItems == 0 || cyPkgs == 1)
+                  && (cyDeadRef == "" || cyDeadRef.StartsWith("Мёртвых")) && (cyPkgs == 0 || (cyDenied == "Доступ запрещён." && cyGot.StartsWith("Консоль"))),
+                  "cryo: " + cyz.MachinesOf("cryopod").Count + " pods, " + cyz.MachinesOf("cryo_console").Count + " consoles; " + (cyNpc != null ? cyNpc.Name : "-") + " with " + cyItems + " items → storage " + cyGone + ", packages " + cyPkgs + "; " + cyDeadRef + " " + cyDenied + " " + cyGot);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

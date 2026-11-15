@@ -1232,6 +1232,13 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }   // BM cryopod oversight console
+            if (m.Cls == "cryopod" && m.Occupant == null)   // BM cryopod: climb in (drag someone onto it to put them in)
+            {
+                string cp = Sim.PutPersonIn(p, p, m);
+                UI.Toast(cp ?? "Вы ложитесь в " + m.Name + ". Кликните ещё раз, чтобы выйти.");
+                return;
+            }
             if (m.Cls == "piano")   // BM stationary instrument: the song editor
             {
                 if (p.HeldItem != null && p.HeldItem.Def.tool == "wrench") { UI.Toast(Sim.WrenchInstrument(m)); return; }

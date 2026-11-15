@@ -118,6 +118,30 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        Vector2 cryoScroll;
+
+        /// <summary>BM CryopodConsole: the frozen crew, and the retrieval packages to hand out.</summary>
+        void DrawCryoConsole(Machine m, Rect b)
+        {
+            float half = (b.width - 12) / 2f;
+            GUI.Label(new Rect(b.x, b.y, half, 22), "Ушли в криосон: " + Sim.FrozenCrewList.Count, theme.Label);
+            Rect fv = new Rect(b.x, b.y + 26, half, b.height - 26);
+            cryoScroll = GUI.BeginScrollView(fv, cryoScroll, new Rect(0, 0, half - 20, Sim.FrozenCrewList.Count * 24));
+            for (int i = 0; i < Sim.FrozenCrewList.Count; i++)
+                GUI.Label(new Rect(0, i * 24, half - 24, 22), Sim.FrozenCrewList[i].Name + UITheme.Colored(" — " + Sim.FrozenCrewList[i].Job, UITheme.Dim), theme.Small);
+            GUI.EndScrollView();
+            float x = b.x + half + 12, y = b.y;
+            GUI.Label(new Rect(x, y, half, 22), "Хранилище вещей" + UITheme.Colored("   · главы и смотритель", UITheme.Dim), theme.Label);
+            y += 26;
+            foreach (ItemEntity e in new List<ItemEntity>(m.Contents))
+            {
+                GUI.Label(new Rect(x, y + 4, half - 130, 22), StationSim.ItemName(e), theme.Small);
+                if (GUI.Button(new Rect(x + half - 124, y + 2, 116, 24), "Выдать", theme.Button)) { Toast(Sim.CryoRetrieve(Sim.Player, m, e)); break; }
+                y += 30;
+            }
+            if (m.Contents.Count == 0) GUI.Label(new Rect(x, y, half, 22), UITheme.Colored("Пусто.", UITheme.Dim), theme.Small);
+        }
+
         string pianoDraft;
         Machine pianoDraftFor;
 
