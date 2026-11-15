@@ -1019,7 +1019,7 @@ MACHINES = [
     ("turret", "/obj/machinery/porta_turret"), ("turret_control", "/obj/machinery/turretid"),
     ("defib_mount", "/obj/machinery/defibrillator_mount"), ("shieldwallgen", "/obj/machinery/shieldwallgen"),
     ("civ_bounty", "/obj/machinery/computer/piratepad_control/civilian"), ("civ_pad", "/obj/machinery/piratepad/civilian"),
-    ("plate_press", "/obj/machinery/plate_press"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("plate_press", "/obj/machinery/plate_press"), ("protolathe", "/obj/machinery/rnd/production/techfab"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 

@@ -73,8 +73,10 @@ namespace Starforge
         public bool BuiltBy(string machine) { return Array.IndexOf(build, machine) >= 0; }
         public bool ForDepartment(string dept)
         {
-            if (departments.Length == 0 || string.IsNullOrEmpty(dept)) return true;
-            foreach (string d in departments) if (d == "all" || d == dept) return true;
+            if (departments.Length == 0 || string.IsNullOrEmpty(dept) || dept == "Unidentified") return true;
+            string want = dept.ToLowerInvariant();
+            if (want == "cargo") want = "supply";   // BM DEPARTMENTAL_FLAG_CARGO
+            foreach (string d in departments) if (d == "all" || d == want) return true;
             return false;
         }
         public int TotalMaterial { get { int n = 0; foreach (MaterialAmount m in materials) n += m.amount; return n; } }

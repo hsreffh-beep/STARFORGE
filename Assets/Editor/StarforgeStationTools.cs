@@ -1411,6 +1411,22 @@ public static class StarforgeStationTools
             Check(lpPress != null && lpBlanks != null && lpLeft == lpWas - 1 && lpLoad.StartsWith("Вы вставляете") && lpTwice.StartsWith("В прессе уже") && lpDone.StartsWith("Вы заканчиваете") && lpPrice >= 45,
                   "plate press: " + lpLoad + " / " + lpTwice + " / " + lpDone + " — the plate sells for " + lpPrice + " cr");
         }
+        // departmental techfabs and lathes (departmental_techfab.dm): each shows its department's designs, techfabs boards too
+        {
+            StationSim tf = new StationSim(file, cat, 3636);
+            tf.AddMember(new CharacterProfile { name = "Техник" }, engineer, true);
+            tf.Threats = false;
+            Machine tfSec = tf.MachinesOf("protolathe").Find(tfM => tfM.Type.EndsWith("/techfab/department/security"));
+            Machine tfEng = tf.MachinesOf("protolathe").Find(tfM => tfM.Type.EndsWith("/protolathe/department/engineering"));
+            int tfSecN = 0, tfEngN = 0, tfSecBoards = 0, tfSecMed = 0;
+            if (tfSec != null && tfEng != null)
+            {
+                foreach (DesignDef tfD in tf.DesignsFor(tfSec)) { tfSecN++; if (tfD.BuiltBy("imprinter") && !tfD.BuiltBy("protolathe")) tfSecBoards++; if (System.Array.IndexOf(tfD.departments, "medical") >= 0 && System.Array.IndexOf(tfD.departments, "security") < 0 && System.Array.IndexOf(tfD.departments, "all") < 0) tfSecMed++; }
+                tfEngN = tf.DesignsFor(tfEng).Count;
+            }
+            Check(tfSec != null && tfEng != null && tfSecN > 0 && tfEngN > 0 && tfSecMed == 0,
+                  "department lathes: security techfab " + tfSecN + " designs (" + tfSecBoards + " boards), engineering protolathe " + tfEngN + ", no medical-only designs on the security one");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

@@ -394,8 +394,10 @@ namespace Starforge
             List<DesignDef> list = new List<DesignDef>();
             foreach (DesignDef d in Content.Designs)
             {
-                if (!d.BuiltBy(m.Cls) || !KnownDesigns.Contains(d.id)) continue;
-                if (m.Cls == "protolathe" && !string.IsNullOrEmpty(m.Dept) && !d.ForDepartment(m.Dept)) continue;
+                // a departmental techfab (BM rnd/production/techfab) builds protolathe and imprinter designs alike
+                bool techfab = m.Type != null && m.Type.StartsWith("/obj/machinery/rnd/production/techfab");
+                if (!(d.BuiltBy(m.Cls) || (techfab && d.BuiltBy("imprinter"))) || !KnownDesigns.Contains(d.id)) continue;
+                if ((m.Cls == "protolathe" || m.Cls == "imprinter") && !string.IsNullOrEmpty(m.Dept) && !d.ForDepartment(m.Dept)) continue;
                 list.Add(d);
             }
             return list;
