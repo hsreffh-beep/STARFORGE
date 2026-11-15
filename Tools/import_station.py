@@ -1022,7 +1022,8 @@ MACHINES = [
     ("plate_press", "/obj/machinery/plate_press"), ("protolathe", "/obj/machinery/rnd/production/techfab"),
     ("tank_dispenser", "/obj/structure/tank_dispenser"), ("reagent_tank", "/obj/structure/reagent_dispensers"),
     ("loot_pile", "/obj/structure/loot_pile"), ("mirror", "/obj/structure/mirror"),
-    ("noticeboard", "/obj/structure/noticeboard"), ("desk_bell", "/obj/structure/desk_bell"), ("sat_control", "/obj/machinery/computer/sat_control"),
+    ("noticeboard", "/obj/structure/noticeboard"), ("desk_bell", "/obj/structure/desk_bell"),
+    ("displaycase", "/obj/structure/displaycase/"), ("displaycase", "/obj/structure/displaycase"), ("sat_control", "/obj/machinery/computer/sat_control"),
 ]
 
 

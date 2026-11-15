@@ -1232,6 +1232,12 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "displaycase")   // BM display case
+            {
+                string dc = p.HeldItem != null ? Sim.UseOnDisplayCase(p, m, p.HeldItem) : Sim.HandOnDisplayCase(p, m);
+                if (dc != null) UI.Toast(dc);
+                return;
+            }
             if (m.Cls == "noticeboard") { if (p.HeldItem != null) UI.Toast(Sim.PinNotice(p, m, p.HeldItem) ?? "К доске прикалывают бумаги и фото."); else { Sim.LoadNoticeBoard(m); UI.OpenMachine(m); } return; }   // BM notice board
             if (m.Cls == "desk_bell")   // BM desk bell
             {

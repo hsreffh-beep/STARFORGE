@@ -1517,6 +1517,34 @@ public static class StarforgeStationTools
             Check(nbBoard != null && nbBell != null && nbBoard.Contents.Count == StationSim.MaxNotices && nbFull.StartsWith("На ") && nbRing == "Дзынь!" && nbFix.StartsWith("Вы ставите"),
                   "notice board: " + nbPinned + " pinned, then: " + nbFull + "; desk bell: " + nbRing + ", punched until it broke, " + nbFix);
         }
+        // display cases (displaycase.dm): the captain's case opens to the captain's ID only; smashed, it alarms security
+        {
+            StationSim dcz = new StationSim(file, cat, 4141);
+            dcz.AddMember(new CharacterProfile { name = "Вор" }, engineer, true);
+            dcz.Threats = false;
+            Machine dcCap = dcz.MachinesOf("displaycase").Find(x => x.Type == "/obj/structure/displaycase/captain");
+            string dcShow = "", dcDenied = "", dcSmash = "", dcTake = "", dcGlass = "";
+            int dcHits = 0, dcMsgs = dcz.Radio.Log.Count;
+            if (dcCap != null)
+            {
+                dcz.Player.Position = dcCap.Center;
+                dcShow = dcz.Showpiece(dcCap) != null ? dcz.Showpiece(dcCap).Def.type : "";
+                ItemEntity dcId = dcz.SpawnItem("/obj/item/card/id", dcz.Player.Position);
+                dcz.Player.Hands[0] = null; dcz.Player.Hands[1] = null; dcz.Give(dcz.Player, dcId);
+                dcDenied = dcz.UseOnDisplayCase(dcz.Player, dcCap, dcId) ?? "";
+                dcz.Player.Hands[0] = null; dcz.Player.Hands[1] = null;
+                dcz.Player.Intent = StationSim.IntentHarm;
+                while (!dcCap.Broken && dcHits < 200) { dcSmash = dcz.HandOnDisplayCase(dcz.Player, dcCap) ?? ""; dcHits++; }
+                dcz.Player.Intent = StationSim.IntentHelp;
+                dcTake = dcz.HandOnDisplayCase(dcz.Player, dcCap) ?? "";
+                ItemEntity dcG = dcz.SpawnItem("/obj/item/stack/sheet/glass", dcz.Player.Position);
+                dcG.Amount = 5; dcz.Player.Hands[1] = null; dcz.Give(dcz.Player, dcG);
+                dcGlass = dcz.UseOnDisplayCase(dcz.Player, dcCap, dcG) ?? "";
+            }
+            Check(dcCap != null && dcShow == "/obj/item/gun/energy/laser/captain" && dcDenied == "Доступ запрещён." && dcHits == 75 && dcSmash.Contains("вдребезги")
+                  && dcz.Radio.Log.Count > dcMsgs && dcTake.StartsWith("Вы отключаете") && dcz.Player.HeldItem != null && !dcCap.Broken,
+                  "display case: " + dcz.MachinesOf("displaycase").Count + " on the map; " + dcShow + "; " + dcDenied + " " + dcHits + " kicks: " + dcSmash + " " + dcTake + " " + dcGlass);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

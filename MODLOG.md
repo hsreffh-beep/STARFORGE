@@ -2134,3 +2134,8 @@
 ## Notice boards and desk bells (BM noticeboard.dm, krashly other.dm)
 - `StationSim.NoticeBoards.cs`: classes `noticeboard` (22 on Box) and `desk_bell` (6). A board takes the papers on its tile at round start, holds up to 5 papers/photos; its window reads or takes them down. The bell rings at most every 0.3 s; each ring may snap the clapper (prob(times_rang/20) %), a punch (harm intent) counts 50 rings and breaks it 1 in 10; a screwdriver fixes it.
 - Test: 5 pinned then "no room", bell dings, punched until broken, fixed.
+
+## Display cases (BM displaycase.dm)
+- `StationSim.DisplayCases.cs`, class `displaycase` (19 on Box): one showpiece (captain: antique laser, labcage: Lamarr); an ID with the case's access opens/closes it; open or broken, a hand takes the showpiece, an empty open case takes an item. 200 integrity, melee armour 30 (weapon force × 0.7, a kick 2); under 25 % it shatters, drops a shard and posts a burglar alarm on the security channel. A lit welder mends dents, 2 glass sheets reglaze it. Trophy cases: only the curator's key opens them.
+- Test: foreign ID denied, broken on the 75th kick, alarm posted, laser taken, reglazed.
+- **Audit FAIL on seed (not a regression, open item):** with 19 more machines the RNG order shifted; a vortex anomaly detonated un-neutralised at the arrivals hallway (minute 25, 14 breaches), the distro dipped to 40 kPa (threshold > 40) and recovered to 295 kPa after the crew sealed every breach. BM vents also pump into vacuum (no external lockout), so behaviour matches BM. Next: why science did not neutralise the anomaly.
