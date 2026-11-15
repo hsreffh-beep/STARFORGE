@@ -1721,6 +1721,43 @@ public static class StarforgeStationTools
             Check(fmM != null && fmDenied == "Доступ запрещён." && fmOk.StartsWith("Вы включаете") && fmCool.Contains("перезаряжается") && fmTiles > 9 && fmFell && fmGaloshes && fmMelted && fmLeft == 19,
                   "foam dispenser: " + fmz.MachinesOf("ai_slipper").Count + " on the map; " + fmDenied + " " + fmOk + " " + fmCool + " foam over " + fmTiles + " tiles, slipped " + fmFell + ", galoshes kept up " + fmGaloshes + ", melted " + fmMelted);
         }
+        // wet floors (wet_floor.dm, mop.dm, water reaction_turf) and slippery items (soap 80, banana peel 40)
+        {
+            StationSim wfz = new StationSim(file, cat, 4848);
+            CrewMember wfJ = wfz.AddMember(new CharacterProfile { name = "Уборщица" }, engineer, true);
+            wfz.Threats = false;
+            for (int wfK = 0; wfK < 3; wfK++) wfz.Tick(1f);   // the gravity generator comes up with the power
+            Int2 wfC = wfz.Map.Hallway[wfz.Map.Hallway.Count / 2];
+            wfJ.Position = new Vector2(wfC.x + 0.5f, wfC.y + 1.5f);
+            ItemEntity wfMop = wfz.SpawnItem("/obj/item/mop", wfJ.Position);
+            wfJ.Hands[0] = null; wfJ.Hands[1] = null; wfz.Give(wfJ, wfMop);
+            if (wfMop.Chem == null) wfMop.Chem = new ReagentHolder(5f);
+            wfMop.Chem.Add(Chem.Water, 5f, AtmosGrid.T20C);
+            wfz.CleanTile(wfJ, wfC, wfMop);
+            float wfLeft = wfz.WetLeft(wfC);
+            CrewMember wfW = wfz.AddMember(new CharacterProfile { name = "Шагом" }, engineer, false);
+            wfW.Walking = true;
+            wfW.Position = new Vector2(wfC.x - 0.5f, wfC.y + 0.5f); wfz.Tick(0.05f);
+            wfW.Position = new Vector2(wfC.x + 0.5f, wfC.y + 0.5f); wfz.Tick(0.05f);
+            bool wfWalkSafe = wfW.Knockdown <= 0f;
+            CrewMember wfR = wfz.AddMember(new CharacterProfile { name = "Бегом" }, engineer, false);
+            wfR.Walking = false;
+            wfW.Position = wfJ.Position;   // the walker steps aside
+            wfR.Position = new Vector2(wfC.x - 0.5f, wfC.y + 0.5f); wfz.Tick(0.05f);
+            wfR.Position = new Vector2(wfC.x + 0.5f, wfC.y + 0.5f); wfz.Tick(0.05f);
+            bool wfRunFell = wfR.Knockdown > 4f;
+            string wfWhy = "gravity " + wfz.Gravity + ", lying " + wfR.Lying + ", wet " + wfz.WetAt(wfC);
+            for (int wfK = 0; wfK < 20; wfK++) wfz.Tick(1f);   // 10 s of water at 20 °C: dries in 15 s
+            bool wfDry = !wfz.WetAt(wfC);
+            Int2 wfP = wfz.Map.Hallway[wfz.Map.Hallway.Count / 3];
+            wfz.SpawnItem("/obj/item/grown/bananapeel", new Vector2(wfP.x + 0.5f, wfP.y + 0.5f));
+            CrewMember wfB = wfz.AddMember(new CharacterProfile { name = "Шутник" }, engineer, false);
+            wfB.Position = new Vector2(wfP.x + 1.5f, wfP.y + 0.5f); wfz.Tick(0.05f);
+            wfB.Position = new Vector2(wfP.x + 0.5f, wfP.y + 0.5f); wfz.Tick(0.05f);
+            bool wfPeel = wfB.Knockdown > 2f;
+            Check(Mathf.Abs(wfLeft - 10f) < 0.6f && wfWalkSafe && wfRunFell && wfDry && wfPeel,
+                  "wet floor: the mop wets the tile for " + wfLeft.ToString("0.0") + " s; a walker keeps up " + wfWalkSafe + ", a runner slips " + wfRunFell + " (" + wfWhy + "), dry after 20 s " + wfDry + "; banana peel trips " + wfPeel);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

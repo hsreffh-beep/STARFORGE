@@ -11,6 +11,11 @@ namespace Starforge
     ///  • Foam (slippery 100, no walking exception) spreads from where it is made to the open tiles next to it, one ring
     ///    each 0.2 s fast-process tick for "amount" rings (10), never where foam already is, and melts after "lifetime"
     ///    ticks (40 = 8 s); it dissolves above 475 K.
+    ///  • Wet floors (wet_floor.dm): water (intensity 60, walkers safe) or lube (80, galoshes don't help) for a time;
+    ///    a new wetting lasts its minimum, more wetting adds to it (at most 5 min). At 0–100 °C it dries by
+    ///    (T − 0 °C) / 2 ds each 1.5 s, hotter it is gone at once. Water from a mop (its volume × 10) or a splash wets a
+    ///    tile when it is ≥ 5: 10 s, plus 1.5 s a unit up to 60 s; lube: 15 s, plus 2 s a unit up to 12 s.
+    ///  • Soap (slippery 80) and banana peels (40) lying on a tile trip whoever steps there.
     ///  • The foam dispenser makes such foam on its tile for the AI or anyone with AI upload access: 20 uses, 10 s apart.
     /// </summary>
     public partial class StationSim
@@ -21,6 +26,81 @@ namespace Starforge
         readonly Dictionary<CrewMember, Int2> slipLastCell = new Dictionary<CrewMember, Int2>();
         float foamTimer;
         public int FoamCount { get { return foam.Count; } }
+        class WetTile { public float Water, Lube; }   // deciseconds left
+        readonly Dictionary<int, WetTile> wet = new Dictionary<int, WetTile>();
+        float wetTimer;
+        public const float MaxWetDs = 3000f;   // MAXIMUM_WET_TIME 5 MINUTES
+
+        public bool WetAt(Int2 c) { WetTile w; return Map.InBounds(c.x, c.y) && wet.TryGetValue(Map.Index(c.x, c.y), out w) && (w.Water > 0f || w.Lube > 0f); }
+        public float WetLeft(Int2 c) { WetTile w; return Map.InBounds(c.x, c.y) && wet.TryGetValue(Map.Index(c.x, c.y), out w) ? Mathf.Max(w.Water, w.Lube) / 10f : 0f; }
+
+        /// <summary>MakeSlippery / add_wet: a new wetting lasts its minimum, a repeated one adds (clamped min..max).</summary>
+        public void MakeWet(Int2 cell, bool lube, float minDs, float addDs)
+        {
+            if (!Map.InBounds(cell.x, cell.y) || minDs <= 0f) return;
+            int i = Map.Index(cell.x, cell.y);
+            if (Atmos.IsBlocked(i) || Atmos.IsSpace(i)) return;
+            WetTile w;
+            bool fresh = !wet.TryGetValue(i, out w);
+            if (fresh) wet[i] = w = new WetTile();
+            float now = lube ? w.Lube : w.Water;
+            float t = now > 0f ? Mathf.Clamp(now + addDs, minDs, MaxWetDs) : Mathf.Min(minDs, MaxWetDs);
+            if (lube) w.Lube = t; else w.Water = t;
+            string spr = w.Lube > 0f ? "fx_wet_lube" : "fx_wet_floor";
+            Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && m.Cell == cell);
+            AddMess(cell, spr);
+        }
+
+        /// <summary>Water reaction_turf (≥ 5 u) and lube reaction_turf (≥ 1 u) for a volume that lands on a tile.</summary>
+        public void WetFromReagents(Int2 cell, float water, float lube)
+        {
+            if (water >= 5f) MakeWet(cell, false, 100f, Mathf.Min(water * 15f, 600f));
+            if (lube >= 1f) MakeWet(cell, true, 150f, Mathf.Min(lube * 20f, 120f));
+        }
+
+        void TickWet(float dt)
+        {
+            if (wet.Count == 0) return;
+            wetTimer += dt;
+            if (wetTimer < 1f) return;   // SSwet_floors wait 10
+            float diff = wetTimer * 10f;
+            wetTimer = 0f;
+            foreach (KeyValuePair<int, WetTile> kv in new List<KeyValuePair<int, WetTile>>(wet))
+            {
+                float T = Atmos.Temp[kv.Key];
+                float dec = T > 373.15f ? float.MaxValue : T < 273.15f ? 0f : (T - 273.15f) / 2f * (diff / 15f);
+                kv.Value.Water = Mathf.Max(0f, kv.Value.Water - dec);
+                kv.Value.Lube = Mathf.Max(0f, kv.Value.Lube - dec);
+                if (kv.Value.Water <= 0f && kv.Value.Lube <= 0f)
+                {
+                    wet.Remove(kv.Key);
+                    Int2 c = Map.FromIndex(kv.Key);
+                    if (Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && m.Cell == c) > 0 && MessesChanged != null) MessesChanged();
+                }
+            }
+        }
+
+        /// <summary>What lies or is spilt on a tile that trips (slippery component on soap, peels; wet floor).</summary>
+        bool SlipOnTile(CrewMember c, Int2 cell)
+        {
+            int i = Map.Index(cell.x, cell.y);
+            if (foam.ContainsKey(i)) return Slip(c, 100f, false, "пене");
+            WetTile w;
+            if (wet.TryGetValue(i, out w))
+            {
+                if (w.Lube > 0f) return Slip(c, 80f, false, "смазке", true);
+                if (w.Water > 0f) return Slip(c, 60f, true, "мокром полу");
+            }
+            List<ItemEntity> here = ItemsAt(cell);
+            if (here != null)
+                foreach (ItemEntity e in here)
+                {
+                    string t = e.Def.type;
+                    if (t.StartsWith("/obj/item/soap")) return Slip(c, 80f, false, ItemName(e));
+                    if (t.StartsWith("/obj/item/grown/bananapeel")) return Slip(c, 40f, false, ItemName(e));
+                }
+            return false;
+        }
         public bool FoamAt(Int2 c) { return Map.InBounds(c.x, c.y) && foam.ContainsKey(Map.Index(c.x, c.y)); }
 
         static bool NoSlipShoes(CrewMember c)
@@ -32,11 +112,11 @@ namespace Starforge
         }
 
         /// <summary>handle_slip: true when c went down.</summary>
-        public bool Slip(CrewMember c, float knockdownDs, bool noSlipWhenWalking, string what)
+        public bool Slip(CrewMember c, float knockdownDs, bool noSlipWhenWalking, string what, bool galoshesDontHelp = false)
         {
             if (c.Dead || c.Lying || !Gravity || c.InMachine != null || c.BuckledTo >= 0) return false;
             if (noSlipWhenWalking && c.Walking) return false;
-            if (NoSlipShoes(c)) return false;
+            if (!galoshesDontHelp && NoSlipShoes(c)) return false;
             Notice(c.IsPlayer ? "Вы поскальзываетесь" + (what != null ? " на " + what : "") + "!" : c.FirstName + " поскальзывается" + (what != null ? " на " + what : "") + "!", c);
             Sfx("slip", c.Position);
             for (int h = 0; h < c.Hands.Length; h++) if (c.Hands[h] != null) Drop(c, c.Hands[h]);   // accident()
@@ -61,6 +141,7 @@ namespace Starforge
 
         void TickFoamAndSlips(float dt)
         {
+            TickWet(dt);
             if (foam.Count > 0)
             {
                 foamTimer += dt;
@@ -98,7 +179,7 @@ namespace Starforge
                 Int2 last;
                 bool moved = slipLastCell.TryGetValue(c, out last) && last != c.Cell;
                 slipLastCell[c] = c.Cell;
-                if (moved && foam.ContainsKey(Map.Index(c.Cell.x, c.Cell.y))) Slip(c, 100f, false, "пене");
+                if (moved && Map.InBounds(c.Cell.x, c.Cell.y)) SlipOnTile(c, c.Cell);
             }
         }
 

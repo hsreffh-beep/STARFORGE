@@ -2169,3 +2169,9 @@
 - Foam (slippery 100, no walking exception): spreads to the atmos-adjacent open tiles one ring per 0.2 s fast-process tick for `amount` (10) rings, never onto foam, melts after `lifetime` 40 ticks (8 s) or above 475 K.
 - Foam dispenser, class `ai_slipper` (7 on Box): the AI or ACCESS_AI_UPLOAD (16) makes foam on its tile; 20 uses, 10 s cooldown (BM compares the wrong var so its cooldown never holds; the intended 10 s is used). Sounds slip.ogg and bubbles2.ogg imported.
 - Test: no access → denied, fires, cooldown, foam over 17 tiles, a passer-by slips (10 s), galoshes keep you up, foam melts, 19 uses left. Tests PASS, audit PASS.
+
+## Wet floors, soap and banana peels (BM wet_floor.dm, mop.dm, water/lube reaction_turf, clown_items.dm, banana.dm)
+- Wet tiles in `StationSim.Slipping.cs`: water (intensity 60, NO_SLIP_WHEN_WALKING) or lube (80, galoshes don't help). A new wetting lasts its minimum; more wetting adds (clamped, at most 5 min). Drying each 1 s (SSwet_floors): (T − 0 °C)/2 × diff/1.5 s deciseconds at 0–100 °C, at once above 100 °C (10 s of water lasts 15 s at 20 °C). Water reaction_turf ≥ 5 u: min 10 s, + min(1.5 s/u, 60 s); lube ≥ 1 u: min 15 s, + min(2 s/u, 12 s).
+- The mop wets what it cleans with its volume × 10 (reaction(A, TOUCH, 10)); a splashed open container wets its tile. Soap (80) and banana peels (40) lying on a tile trip whoever steps there. Sprites fx_wet_floor / fx_wet_lube from icons/effects/water.dmi.
+- Not ported: ice (water below 0 °C) and the SLIDE of lube.
+- Test: the mop wets for 10.0 s, a walker keeps up, a runner slips, dry after 20 s, a banana peel trips. Tests PASS, audit PASS.

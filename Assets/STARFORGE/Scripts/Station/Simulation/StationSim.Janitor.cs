@@ -55,6 +55,7 @@ namespace Starforge
                 if (h.Total < 1f) return "Швабра сухая!";
                 bool wet = false;
                 foreach (string id in MopReagents) if (h.Amount(id) >= 1f) wet = true;
+                WetFromReagents(cell, h.Amount(Chem.Water) * 10f, h.Amount("/datum/reagent/lube") * 10f);
                 h.RemoveAny(1f);
                 c.StaminaLoss = Mathf.Min(120f, c.StaminaLoss + 2f);   // stamusage
                 Sfx("slosh", new Vector2(cell.x + 0.5f, cell.y + 0.5f));

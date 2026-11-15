@@ -160,6 +160,14 @@ for st in ("dust", "small", "large", "flaming", "glowing"):
 
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
+# Wet floors (datums/components/wet_floor.dm): water_overlay "wet_floor_static", the lube one "wet_static"
+im, W, H, states = dmi_reader.read_meta(os.path.join(ROOT, "icons/effects/water.dmi"))
+im = im.convert("RGBA")
+by = {s["name"]: s for s in states}
+for st, name in (("wet_floor_static", "fx_wet_floor"), ("wet_static", "fx_wet_lube")):
+    if st in by:
+        save(name, [frame(st)])
+
 names = {e["name"] for e in entries}
 man["sprites"] = [e for e in man["sprites"] if e["name"] not in names] + entries
 with open(path, "w", encoding="utf-8") as f:
