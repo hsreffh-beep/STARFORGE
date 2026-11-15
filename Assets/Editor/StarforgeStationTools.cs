@@ -1263,6 +1263,31 @@ public static class StarforgeStationTools
             Check(ign != null && sparkMsg.StartsWith("Воспламенители дают искру") && again == "resting" && drv != null && flew >= 2f,
                   "igniters: " + sparkMsg + " (again at once: " + again + "); mass driver '" + (drv != null ? drv.Info.id : "?") + "' threw a toolbox " + flew.ToString("0.0") + " tiles");
         }
+        // AI turrets and their panel (portable_turret.dm): an intruder in the AI core is shot, a locked panel refuses, off stops it
+        {
+            StationSim tu = new StationSim(file, cat, 3131);
+            tu.AddMember(new CharacterProfile { name = "Взломщик" }, engineer, true);
+            tu.Threats = false;
+            Machine tur = tu.MachinesOf("turret").Find(tt => tt.Type == "/obj/machinery/porta_turret/ai");
+            Machine panel = tur != null ? tu.MachinesOf("turret_control").Find(pp => pp.Area == tur.Area) : null;
+            int shots = 0; bool raised = false; string lockedMsg = "", offMsg = "";
+            if (tur != null && panel != null)
+            {
+                Vector2 spot = tur.Center;
+                foreach (Int2 dlt in new[] { new Int2(2, 0), new Int2(-2, 0), new Int2(0, 2), new Int2(0, -2), new Int2(1, 1), new Int2(-1, -1) })
+                    if (!tu.Map.IsSolid(tur.X + dlt.x, tur.Y + dlt.y)) { spot = new Vector2(tur.X + dlt.x + 0.5f, tur.Y + dlt.y + 0.5f); break; }
+                tu.Player.Position = spot; tu.Player.Resting = false; tu.Player.Knockdown = 0f; tu.Player.Stun = 0f; tu.Player.StamCrit = 0f; tu.Player.BuckledTo = -1; tu.Player.Access = new AccessSet(new int[0]);
+                int before0 = tu.Projectiles.Count;
+                for (int k = 0; k < 12; k++) { tu.LastShot = ""; tu.Tick(0.25f); if (tu.LastShot == "hit " + tu.Player.Name) { shots++; raised = true; } }
+                lockedMsg = tu.TurretPanelSet(tu.Player, panel, false, false);
+                tu.Player.Access = new AccessSet(panel.Info.access);
+                tu.TurretPanelSwipe(tu.Player, panel);
+                offMsg = tu.TurretPanelSet(tu.Player, panel, false, false);
+            }
+            Check(tur != null && panel != null && shots >= 1 && raised && lockedMsg == "Панель заблокирована." && offMsg.Contains("отключены") && !tu.TurretOn(tur),
+                  "AI turrets: " + tu.MachinesOf("turret").Count + " on the map; an intruder drew " + shots + " shot(s), raised " + raised + "; locked: " + lockedMsg + "; " + offMsg
+                  + (tur != null ? " [turret " + tur.X + "," + tur.Y + " area " + tur.Area + " powered " + tu.AreaPowered(tur.Area) + " broken " + tur.Broken + " player " + tu.Player.Position + " sees " + tu.CanSee(tur.Center, tu.Player.Position, 7f) + " dead " + tu.Player.Dead + " inmachine " + (tu.Player.InMachine != null) + "]" : ""));
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

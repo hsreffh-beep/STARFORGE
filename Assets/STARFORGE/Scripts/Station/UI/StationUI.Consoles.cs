@@ -118,6 +118,19 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        /// <summary>BM turret control panel: lock (ID with AI upload access), on/off, stun/lethal for the area's turrets.</summary>
+        void DrawTurretPanel(Machine m, Rect b)
+        {
+            bool locked = Sim.TurretPanelLocked(m) && !Sim.Player.IsSilicon;
+            bool on = Sim.TurretPanelEnabled(m), lethal = Sim.TurretPanelLethal(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), (locked ? UITheme.Colored("Панель заблокирована — проведите ID с доступом к загрузке ИИ.", UITheme.Amber) : "Панель разблокирована.") +
+                      "   Турели: " + (on ? (lethal ? UITheme.Colored("ПОРАЖЕНИЕ", UITheme.Red) : UITheme.Colored("оглушение", UITheme.Teal)) : UITheme.Colored("отключены", UITheme.Dim)), theme.Label);
+            GUI.enabled = !locked;
+            if (GUI.Button(new Rect(b.x, b.y + 30, 180, 28), on ? "Отключить" : "Включить", theme.Button)) Toast(Sim.TurretPanelSet(Sim.Player, m, !on, lethal));
+            if (GUI.Button(new Rect(b.x + 188, b.y + 30, 220, 28), lethal ? "Режим: оглушение" : "Режим: на поражение", theme.Button)) Toast(Sim.TurretPanelSet(Sim.Player, m, on, !lethal));
+            GUI.enabled = true;
+        }
+
         /// <summary>BM washing machine: the door, the drum, the wash.</summary>
         void DrawWasher(Machine m, Rect b)
         {

@@ -1232,6 +1232,8 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "turret_control") { if (p.HeldItem != null && p.HeldItem.Def.kind == "id") UI.Toast(Sim.TurretPanelSwipe(p, m)); else UI.OpenMachine(m); return; }   // BM turretid
+            if (m.Cls == "turret") { UI.Toast(m.Name + ": " + (Sim.TurretOn(m) ? (Sim.TurretLethal(m) ? "огонь на поражение" : "оглушение") : "отключена") + (Sim.TurretRaised(m) ? ", поднята" : ", под кожухом") + "."); return; }
             if (m.Cls == "ignition_button") { UI.Toast(Sim.PressIgnitionButton(p, m) ?? "Кнопка ещё не готова."); return; }   // BM ignition switch
             if (m.Cls == "massdriver_button") { UI.Toast(Sim.PressMassDriverButton(p, m) ?? "Кнопка ещё не готова."); return; }   // BM mass driver switch
             if (m.Cls == "sparker") { UI.Toast(p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver" ? Sim.ToggleSparker(m) : "Настенный воспламенитель: управляется кнопкой поджига."); return; }
