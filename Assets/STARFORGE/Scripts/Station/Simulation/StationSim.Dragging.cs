@@ -187,7 +187,8 @@ namespace Starforge
             if (m == null || (m.Occupant != null && m.Cls != "closet")) return false;
             string type = m.Info != null ? m.Info.type : m.Type;
             if (m.Cls == "closet") return Unanchored().Contains(type) || !IsKnownType(type);
-            if (m.Cls == "shieldwallgen") return ShieldGenLoose(m);   // BM shieldwallgen: anchored = FALSE until wrenched
+            if (m.Cls == "shieldwallgen") return ShieldGenLoose(m);
+            if (m.Cls == "janicart") return true;   // BM janitorialcart: anchored = FALSE   // BM shieldwallgen: anchored = FALSE until wrenched
             if (m.Cls == "heater" || m.Cls == "pscrubber" || m.Cls == "ppump" || m.Cls == "canister")
                 return !m.PortConnected;   // wrenched onto a port: it stays (BM connect() anchors it)
             return false;

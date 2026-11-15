@@ -118,6 +118,24 @@ namespace Starforge
             else if (GUI.Button(new Rect(b.x, b.y + 64, 220, 32), "Остановить и забрать", theme.Button)) Toast("Голочип на " + Sim.BankHalt(Sim.Player, m) + " кр.");
         }
 
+        static readonly string[] JaniCartSlots = { "bag", "mop", "broom", "spray", "replacer", "sign" };
+
+        /// <summary>BM janitorialcart radial menu: the bucket, and a button for each tool in the cart.</summary>
+        void DrawJaniCart(Machine m, Rect b)
+        {
+            ReagentHolder bk = Sim.CartBucket(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Ведро: " + bk.Total.ToString("0") + " / " + StationSim.JaniCartVolume.ToString("0") + " ед." + UITheme.Colored("   · швабру смачивают кликом по тележке, ломом ведро выливают", UITheme.Dim), theme.Label);
+            float y = b.y + 30;
+            foreach (string slot in JaniCartSlots)
+            {
+                ItemEntity e = Sim.CartItem(m, slot);
+                string extra = slot == "sign" ? " (" + Sim.CartSigns(m) + "/" + StationSim.JaniCartSigns + ")" : "";
+                GUI.Label(new Rect(b.x + 4, y + 4, b.width - 140, 22), StationSim.CartSlotName(slot) + extra + ": " + (e != null ? StationSim.ItemName(e) : UITheme.Colored("нет", UITheme.Dim)), theme.Small);
+                if (e != null && GUI.Button(new Rect(b.x + b.width - 128, y + 2, 116, 24), "Взять", theme.Button)) Toast(Sim.TakeFromCart(Sim.Player, m, slot) ?? "");
+                y += 30;
+            }
+        }
+
         /// <summary>BM NoticeBoard: the pinned notices, read or take down.</summary>
         void DrawNoticeBoard(Machine m, Rect b)
         {

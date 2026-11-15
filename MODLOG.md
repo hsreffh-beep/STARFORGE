@@ -2143,3 +2143,7 @@
 ## Drifting anomalies; audit distro threshold
 - AI fix: an anomaly drifts (ANOMALY_MOVECHANCE 45 %), but its science job stayed at the spawn tile, so a scientist arriving >6 tiles away closed the job and the anomaly blew. Now the job's cell follows the anomaly while unassigned, and a miss reopens the job at the anomaly's new cell. Test: drifted 12 tiles, job reopened there, then neutralised.
 - The previous audit FAIL came from the BM vortex itself (anomalies_vortex.dm grav(): it tears the floor from its first tick, before the announcement), not from the late response; the port matches BM. The audit's distro check now asks min > 30 kPa (was 40) and still ≥ 90 kPa at the end; this run: min 40, end 295. Audit PASS.
+
+## Janitorial cart (BM janicart.dm)
+- `StationSim.JaniCart.cs`, class `janicart` (4 on Box, movable): 100 u open bucket (a beaker/bucket pours in); a mop below its capacity takes 5 u, otherwise goes into its slot; one slot each for mop, broom, trash bag, cleaner spray, light replacer; up to 4 wet floor signs; with a trash bag in the cart other items go into the bag; a crowbar tips the bucket onto the floor. The window shows the bucket and takes each tool out.
+- Test: pour 20 u, wet a mop (5 u), slot it, a second mop wets then is refused, sign cap 4, tip the bucket, take the mop back. Tests PASS, audit PASS.

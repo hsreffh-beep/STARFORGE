@@ -1566,6 +1566,38 @@ public static class StarforgeStationTools
             }
             Check(adA != null && adReopened && adNeutral, "drifting anomaly: " + (adA != null ? adA.Title : "none") + ", job reopened " + adReopened + ", then neutralised " + adNeutral);
         }
+        // janitorial cart (janicart.dm): bucket filled, mop wetted, tools slotted, signs capped at 4, tipped with a crowbar
+        {
+            StationSim jcz = new StationSim(file, cat, 4343);
+            jcz.AddMember(new CharacterProfile { name = "Уборщик" }, engineer, true);
+            jcz.Threats = false;
+            Machine jcCart = jcz.MachinesOf("janicart").Count > 0 ? jcz.MachinesOf("janicart")[0] : null;
+            string jcPour = "", jcWet = "", jcSlot = "", jcTwice = "", jcSign5 = "", jcTip = "", jcTake = "";
+            float jcMop = 0f;
+            if (jcCart != null)
+            {
+                jcz.Player.Position = jcCart.Center;
+                System.Func<string, ItemEntity> jcHold = jcT => { ItemEntity jcE = jcz.SpawnItem(jcT, jcz.Player.Position); jcz.Player.Hands[0] = null; jcz.Player.Hands[1] = null; jcz.Give(jcz.Player, jcE); return jcE; };
+                ItemEntity jcBucket = jcHold("/obj/item/reagent_containers/glass/bucket");
+                if (jcBucket.Chem == null) jcBucket.Chem = new ReagentHolder(70f);
+                jcBucket.Chem.Add(Chem.Water, 50f, AtmosGrid.T20C);
+                jcPour = jcz.UseOnJaniCart(jcz.Player, jcCart, jcBucket) ?? "";
+                ItemEntity jcM = jcHold("/obj/item/mop");
+                jcWet = jcz.UseOnJaniCart(jcz.Player, jcCart, jcM) ?? "";
+                jcMop = jcM.Chem != null ? jcM.Chem.Total : 0f;
+                jcSlot = jcz.UseOnJaniCart(jcz.Player, jcCart, jcM) ?? "";   // full now: into the slot
+                ItemEntity jcM2 = jcHold("/obj/item/mop");
+                jcz.UseOnJaniCart(jcz.Player, jcCart, jcM2);   // a dry mop is wetted first (BM), then
+                jcTwice = jcz.UseOnJaniCart(jcz.Player, jcCart, jcM2) ?? "";   // the slot is taken
+                for (int jcK = 0; jcK < 5; jcK++) jcSign5 = jcz.UseOnJaniCart(jcz.Player, jcCart, jcHold("/obj/item/clothing/suit/caution")) ?? "";
+                jcTip = jcz.UseOnJaniCart(jcz.Player, jcCart, jcHold("/obj/item/crowbar")) ?? "";
+                jcz.Player.Hands[0] = null; jcz.Player.Hands[1] = null;
+                jcTake = jcz.TakeFromCart(jcz.Player, jcCart, "mop") ?? "";
+            }
+            Check(jcCart != null && jcPour.StartsWith("Вы переливаете") && jcMop >= 5f && jcSlot.StartsWith("Вы кладёте") && jcTwice.StartsWith("В ") && jcSign5.Contains("не вмещает")
+                  && jcz.CartSigns(jcCart) == StationSim.JaniCartSigns && jcTip.StartsWith("Вы выливаете") && jcz.CartBucket(jcCart).Total == 0f && jcTake.StartsWith("Вы берёте") && jcz.MachineMovable(jcCart),
+                  "janitorial cart: " + jcz.MachinesOf("janicart").Count + " on the map; " + jcPour + " " + jcWet + " (" + jcMop.ToString("0") + " u) " + jcSlot + " " + jcTwice + " " + jcSign5 + " " + jcTip + " " + jcTake);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

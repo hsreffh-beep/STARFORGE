@@ -87,6 +87,7 @@ namespace Starforge
                 case "civ_bounty": DrawCivBounty(m, b); break;
                 case "mirror": DrawMirror(m, b); break;
                 case "noticeboard": DrawNoticeBoard(m, b); break;
+                case "janicart": DrawJaniCart(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;
                 case "microwave": DrawMicrowave(m, b); break;

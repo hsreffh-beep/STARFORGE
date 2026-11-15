@@ -1232,6 +1232,12 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "janicart")   // BM janitorial cart
+            {
+                if (p.HeldItem != null) UI.Toast(Sim.UseOnJaniCart(p, m, p.HeldItem) ?? "Это сюда не положить.");
+                else UI.OpenMachine(m);
+                return;
+            }
             if (m.Cls == "displaycase")   // BM display case
             {
                 string dc = p.HeldItem != null ? Sim.UseOnDisplayCase(p, m, p.HeldItem) : Sim.HandOnDisplayCase(p, m);
