@@ -1898,6 +1898,31 @@ public static class StarforgeStationTools
             Check(rwBare.Radiation > 20f && rwSuit.Radiation < rwBare.Radiation * 0.5f && rwFar.Radiation == 0f,
                   "radiation wave: 2000 at 3 tiles → bare " + rwBare.Radiation.ToString("0.0") + " rads, radiation suit and hood (RAD " + rwArmor.ToString("0") + ") " + rwSuit.Radiation.ToString("0.0") + ", 40 tiles away " + rwFar.Radiation.ToString("0.0"));
         }
+        // the surgeries' last steps (cavity_implant.dm, embalming.dm, dental_implant.dm, emergency_cardioversion_recovery.dm)
+        {
+            StationSim svz = new StationSim(file, cat, 5454);
+            CrewMember svDoc = svz.AddMember(new CharacterProfile { name = "Хирург" }, engineer, true);
+            svz.Threats = false;
+            CrewMember svP = svz.AddMember(new CharacterProfile { name = "Пациент" }, engineer, false);
+            Surgery svS = new Surgery { Zone = "chest" };
+            ItemEntity svPen = svz.SpawnItem("/obj/item/pen", svDoc.Position);
+            svDoc.Hands[0] = null; svDoc.Hands[1] = null; svz.Give(svDoc, svPen);
+            string svIn = svz.SurgeryStepForTest(svDoc, svP, svS, "handle_cavity", svPen) ?? "";
+            bool svHidden = svP.CavityItem == svPen && svDoc.HeldItem == null;
+            string svOut = svz.SurgeryStepForTest(svDoc, svP, svS, "handle_cavity", null) ?? "";
+            ItemEntity svPill = svz.SpawnItem("/obj/item/reagent_containers/pill", svDoc.Position);
+            if (svPill.Chem == null) svPill.Chem = new ReagentHolder(50f);
+            svPill.Chem.Add("/datum/reagent/medicine/potass_iodide", 10f, AtmosGrid.T20C);
+            svDoc.Hands[0] = null; svDoc.Hands[1] = null; svz.Give(svDoc, svPill);
+            string svPillIn = svz.SurgeryStepForTest(svDoc, svP, svS, "insert_pill", svPill) ?? "";
+            string svBite = svz.BiteDentalPill(svP) ?? "";
+            bool svSwallowed = svP.Chem != null && svP.Chem.Amount("/datum/reagent/medicine/potass_iodide") > 9f;
+            svP.Dead = true; svP.DeathTime = svz.Elapsed; svP.Organ[1] = 40f;
+            string svShock = svz.SurgeryStepForTest(svDoc, svP, svS, "ventricular_electrotherapy", null) ?? "";
+            string svEmb = svz.SurgeryStepForTest(svDoc, svP, svS, "embalming", null) ?? "";
+            Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk,
+                  "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

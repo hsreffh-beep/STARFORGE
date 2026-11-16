@@ -2210,3 +2210,12 @@
 ## Deafness mutation
 - `IsDeaf` also asks TRAIT_DEAF (the Deafness mutation), so a deaf mutant hears neither speech nor radio, like broken ears. The test of part 2 checks it. Tests PASS (no new audit: only the deaf check changed, and no bot gets the mutation without genetics or > 1250 rads).
 - The supermatter's radiation on crew stays off: with only plain walls insulating (no reinforced walls, plasma glass or shutters yet) a crystal at ~4000 power would give ~27 rads/s to anyone in Engineering.
+
+## Surgery: cardioversion, cavity implant, embalming, dental implant (BM modules/surgery)
+- The steps' success() in `StationSim.Surgery.cs` (the operations and their tool steps were already imported):
+  - ventricular_electrotherapy (emergency_cardioversion_recovery.dm): heart −15, brain −5; a dead body is jolted (ghetto_defib): no coming back embalmed (husk), after 5 min, with 180+ brute or burn, or without a working brain.
+  - handle_cavity (cavity_implant.dm): an item up to normal size (not an organ) goes into the chest cavity (`CrewMember.CavityItem`), or what is there comes out into the surgeon's hands.
+  - embalming (embalming.dm): the body becomes a husk (no smell, no defib).
+  - insert_pill (dental_implant.dm): a pill wedged in a tooth (`CrewMember.DentalPill`); `BiteDentalPill` swallows it (INGEST). There is no button to bite it yet.
+- Not done: implant removal (there are no implants in the sim yet).
+- Test: a pen into the cavity and back, a pill into a tooth and bitten (its potassium iodide in the blood), a dead patient revived by cardioversion, then embalmed. Tests PASS, audit PASS.

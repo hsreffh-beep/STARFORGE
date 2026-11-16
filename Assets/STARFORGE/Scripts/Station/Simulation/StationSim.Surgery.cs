@@ -434,8 +434,60 @@ namespace Starforge
                     if (s.Zone == "chest") p.Fractured = false; else if (s.Zone == "r_arm") p.BrokenArm[0] = false; else if (s.Zone == "l_arm") p.BrokenArm[1] = false;
                     if (tool != null && tool.Def.stack > 0 && tool.Amount > 1) tool.Amount--; else if (tool != null && tool.Def.stack > 0) Destroy(tool);
                     return "Кость срослась.";
+                case "ventricular_electrotherapy":
+                    // emergency_cardioversion_recovery.dm: heart −15, brain −5; a stopped body is jolted (ghetto_defib)
+                    if (!p.OrganMissing[Heart]) p.Organ[Heart] = Mathf.Max(0f, p.Organ[Heart] - 15f);
+                    if (!p.OrganMissing[Brain]) p.Organ[Brain] = Mathf.Max(0f, p.Organ[Brain] - 5f);
+                    if (!p.Dead) return "Сердце простимулировано.";
+                    Sfx("bodyfall", p.Position);
+                    if (p.Husk) return "Разряд проходит через сердце, но ничего не происходит: жизнь окончательно покинула тело.";
+                    if (p.DeathTime >= 0f && Elapsed - p.DeathTime > 300f) return "Разряд проходит через сердце, но тело уже разложилось.";
+                    if (p.Brute >= 180f || p.Burn >= 180f) return "Сердце сокращается, но тело слишком изранено.";
+                    if (p.OrganMissing[Brain] || p.Organ[Brain] >= 100f) return "Сердце запускается, но без мозга сокращения быстро стихают.";
+                    p.Dead = false; p.DeathTime = -1f; p.Knockdown = 6f;
+                    Emote(p, "судорожно вдыхает!");
+                    return p.FirstName + " приходит в себя!";
+                case "handle_cavity":
+                    // cavity_implant.dm: something no bigger than normal goes in, or what is there comes out
+                    if (p.CavityItem != null)
+                    {
+                        ItemEntity got = p.CavityItem;
+                        p.CavityItem = null;
+                        got.Container = null; got.Pos = surgeon.Position;
+                        if (!Give(surgeon, got)) { got.Pos = p.Position; AddToCell(got); }
+                        return "Вы достаёте " + ItemName(got) + " из груди " + p.FirstName + ".";
+                    }
+                    if (tool == null) return "!Внутри ничего нет.";
+                    if (tool.Def.wclass > 3 || tool.Def.kind == "organ") return "!" + ItemName(tool) + " не помещается в грудную полость.";
+                    Unhold(surgeon, tool);
+                    tool.Pos = p.Position;
+                    p.CavityItem = tool;
+                    return "Вы прячете " + ItemName(tool) + " в грудную полость " + p.FirstName + ".";
+                case "embalming":
+                    p.Husk = true;   // ADD_TRAIT(target, TRAIT_HUSK): no smell, and no coming back by defib
+                    return "Тело забальзамировано.";
+                case "insert_pill":
+                    if (tool == null || !IsPill(tool)) return "!Нужна таблетка.";
+                    if (p.DentalPill != null) return "!Зуб уже занят.";
+                    Unhold(surgeon, tool);
+                    p.DentalPill = tool;
+                    return "Таблетка вставлена в зуб " + p.FirstName + ".";
             }
             return null;   // the plain steps: cut, clamp, retract, drill, the mechanic panel work
+        }
+
+        /// <summary>A step's success() run directly (the editor tests).</summary>
+        public string SurgeryStepForTest(CrewMember surgeon, CrewMember p, Surgery s, string id, ItemEntity tool) { return StepSuccess(surgeon, p, s, id, tool); }
+
+        /// <summary>activate_pill: bite down on the dental pill — it is swallowed (INGEST).</summary>
+        public string BiteDentalPill(CrewMember c)
+        {
+            if (c.DentalPill == null) return null;
+            ItemEntity pill = c.DentalPill;
+            c.DentalPill = null;
+            if (pill.Chem != null && pill.Chem.Total > 0f) pill.Chem.TransferTo(Blood(c), pill.Chem.Total);
+            Destroy(pill);
+            return "Вы раскусываете таблетку в зубе.";
         }
 
         // ------------------------------------------------------------ bots
