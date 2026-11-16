@@ -1856,7 +1856,9 @@ for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import
     templates.append({"type": p, "name": s_(db.var(p, "name")) or p.split("/")[-1], "s": sid, "dense": dense, "kind": kind,
                       "layer": layer_of(p, {}), "cls": machine_class(p) or "", "spriteOpen": open_s, "spriteBody": body_s})
 # the antimatter reactor's looks by its neighbours ("<type>|<icon_state>")
-for p, st in import_engine.VARIANTS:
+# fluid ducts by the sides they join (ducts.dm update_icon_state: "nduct" + _n _s _e _w in GLOB.cardinals order)
+DUCT_VARIANTS = [("/obj/machinery/duct", "nduct" + "".join(s for s, b in (("_n", 1), ("_s", 2), ("_e", 4), ("_w", 8)) if m & b)) for m in range(1, 16)]
+for p, st in import_engine.VARIANTS + DUCT_VARIANTS:
     if p not in db.types:
         continue
     sid = object_sprite(p, {"icon_state": '"%s"' % st}, 2)[0]

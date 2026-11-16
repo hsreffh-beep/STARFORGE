@@ -45,7 +45,7 @@ namespace Starforge
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openMachine = null; return; }
             Rect b = new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56);
             DrawConsoleStrip(m, ref b);
-            if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter" && m.Cls != "heater" && m.Cls != "generator" && m.Cls != "phone" && m.Cls != "pscrubber" && m.Cls != "ppump" && m.Cls != "filing" && m.Cls != "bookcase")
+            if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter" && m.Cls != "heater" && m.Cls != "generator" && m.Cls != "phone" && m.Cls != "pscrubber" && m.Cls != "ppump" && m.Cls != "filing" && m.Cls != "bookcase" && m.Cls != "plumbing")
             {
                 GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Нет питания. Проверьте APC этой зоны или двигатель станции.", UITheme.Amber), theme.Label);
                 return;
@@ -91,6 +91,7 @@ namespace Starforge
                 case "piano": DrawPiano(m, b); break;
                 case "cryo_console": DrawCryoConsole(m, b); break;
                 case "color_mate": DrawColorMate(m, b); break;
+                case "plumbing": DrawPlumbing(m, b); break;
                 case "dna_console": DrawDnaConsole(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;

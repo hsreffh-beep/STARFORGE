@@ -1941,6 +1941,46 @@ public static class StarforgeStationTools
             Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk && svCased && svMenu && svMuted && svCalm,
                   "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb + " / " + svExt + " / in the menu " + svMenu + ", sewn mouth silent " + svMuted + ", pacifist harmless " + svCalm);
         }
+        // plumbing (modules/plumbing): constructor → synthesizer, ducts, output gate; 10 u a second split among suppliers
+        {
+            StationSim plz = new StationSim(file, cat, 5555);
+            CrewMember plMe = plz.AddMember(new CharacterProfile { name = "Сантехник" }, engineer, true);
+            plz.Threats = false;
+            for (int plT = 0; plT < 50; plT++) plz.Tick(0.1f);
+            Int2 plAt = new Int2(-1, -1);
+            foreach (Int2 plH in plz.Map.Hallway)
+            {
+                bool plFree = true;
+                for (int plD = 0; plD < 4 && plFree; plD++) plFree = plz.PlumbCanPlace(new Int2(plH.x + plD, plH.y)) && plz.AreaPowered(plz.Map.File.area[plz.Map.Index(plH.x + plD, plH.y)]);
+                if (plFree) { plAt = plH; break; }
+            }
+            ItemEntity plRcd = plz.SpawnItem("/obj/item/construction/plumbing", plMe.Position);
+            plRcd.Mode = 3;   // the synthesizer blueprint
+            string plMsg;
+            Machine plSyn = plz.PlumbBuild(plMe, plAt, plRcd, out plMsg);
+            plRcd.Mode = 1;   // the output gate
+            Machine plOut = plz.PlumbBuild(plMe, new Int2(plAt.x + 3, plAt.y), plRcd, out plMsg);
+            bool plBuilt = plSyn != null && plOut != null && plRcd.Matter == StationSim.PlumbMaxMatter - 30 && !plz.Plumb(plSyn).Anchored;
+            plz.PlumbRotate(plSyn);                                              // facing west: the supply pipe east
+            plz.PlumbRotate(plOut); plz.PlumbRotate(plOut); plz.PlumbRotate(plOut);   // facing east: the demand pipe west
+            plz.PlumbWrench(plSyn); plz.PlumbWrench(plOut);
+            plz.LayDuct(new Int2(plAt.x + 1, plAt.y));
+            plz.LayDuct(new Int2(plAt.x + 2, plAt.y));
+            plz.SetSynth(plSyn, "/datum/reagent/water", 5);
+            bool plNet = plz.PlumbNetOn(plSyn, StationSim.DuctE) >= 0 && plz.PlumbNetOn(plSyn, StationSim.DuctE) == plz.PlumbNetOn(plOut, StationSim.DuctW);
+            for (int plT = 0; plT < 200; plT++) plz.Tick(0.1f);
+            float plGot = plOut.Chem.Amount("/datum/reagent/water");
+            // the output gate fills a beaker; an unbolted machine stops taking
+            ItemEntity plBeaker = plz.SpawnItem("/obj/item/reagent_containers/glass/beaker", plMe.Position);
+            string plFill = plz.UsePlumbing(plMe, plOut, plBeaker);
+            bool plFilled = StationSim.HolderOf(plBeaker).Amount("/datum/reagent/water") > 4f;
+            plz.PlumbWrench(plOut);
+            float plBefore = plOut.Chem.Total;
+            for (int plT = 0; plT < 50; plT++) plz.Tick(0.1f);
+            bool plStopped = plOut.Chem.Total <= plBefore + 0.01f;
+            Check(plBuilt && plNet && plGot > 20f && plFilled && plStopped,
+                  "plumbing: built " + plBuilt + " (" + plMsg + "), one net " + plNet + ", 20 s of a 5 u water synthesizer → output gate " + plGot.ToString("0.#") + " u; beaker: " + plFill + "; unbolted stops " + plStopped);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

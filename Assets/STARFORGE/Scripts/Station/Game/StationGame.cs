@@ -796,7 +796,7 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             float secs;
-            if (p.HeldItem != null && (StationSim.IsRcd(p.HeldItem.Def) || StationSim.IsRpd(p.HeldItem.Def)))
+            if (p.HeldItem != null && (StationSim.IsRcd(p.HeldItem.Def) || StationSim.IsRpd(p.HeldItem.Def) || StationSim.IsPlumbRcd(p.HeldItem.Def)))
             {
                 // BM RCD / RPD: a tile at arm's length, a progress bar as long as rcd_vals' delay
                 ItemEntity tool = p.HeldItem;
@@ -1240,6 +1240,12 @@ namespace Starforge
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
             if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
+            if (StationSim.IsPlumber(m))   // BM plumbing machines: tools, containers, else the window
+            {
+                string pl = Sim.UsePlumbing(p, m, p.HeldItem);
+                if (string.IsNullOrEmpty(pl)) UI.OpenMachine(m); else UI.Toast(pl);
+                return;
+            }
             if (m.Cls == "color_mate")   // BM Color Mate
             {
                 if (p.HeldItem != null) { string cm = Sim.InsertIntoColorMate(p, m, p.HeldItem); UI.Toast(cm ?? "Сюда кладут одежду, рюкзаки, пояса и кошельки."); if (cm != null && cm.StartsWith("Вы кладёте")) UI.OpenMachine(m); }

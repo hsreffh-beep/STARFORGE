@@ -2230,3 +2230,11 @@
 - Not ported: lipoplasty (needs TRAIT_FAT from overeating, which the sim has not got).
 - Test: the operations are in the menu, a sewn mouth says nothing, a pacifist's punch does nothing. Tests PASS, audit PASS.
 - The dental implant's pill is bitten with the resist key when there is nothing to break free from (BM: its activate_pill action button).
+
+## Plumbing, part 1 (BM modules/plumbing, datums/components/plumbing)
+- StationSim.Plumbing: fluid ducts joined side by side into ductnets; plumbing machines with supply and demand pipes (given for a south-facing machine, turned with it as update_dir does). Every SSfluids process (1 s) a machine whose buffer is not full asks the net on each demand pipe for MACHINE_REAGENT_TRANSFER (10 u), split equally among the suppliers that hold anything (process_request, trans_to). A supply pipe facing a demand pipe joins directly (direct_connect).
+- Machines: the input gate (supply, refilled by pouring containers in), the output gate (demand, containers fill from it), the chemical tank (400 u, demand west, supply east) and the chemical synthesizer (buffer 5; when powered it makes 0–5 u of one of its 26 dispensable reagents every 2 s, if its buffer is below the amount). A window shows the buffer and the pipes, and has rotate (the alt-click turn) and the synthesizer's reagent and amount.
+- The plumbing constructor (200 matter; reloads like an RCD) cycles its blueprint in hand. It builds the machine for its rcd_cost after its rcd_delay; input and output gates cost 5, the tank and the synthesizer 25. A new machine is unbolted: wrench it to join the nets. A plunger empties it onto the floor. A welder, or the constructor itself, takes an unbolted machine apart.
+- Ducts: the RPD's third mode lays them and its erase mode removes them; a stack of ducts lays one per click; a wrench takes one up as a stack. The sprite follows the sides a duct joins: the importer adds the 15 "nduct_n_s_e_w" looks as templates.
+- Not yet ported: duct layers and colours, and the filter, splitter, pill press, bottler, reaction chamber, acclimator, grinder, fermenter and pumps.
+- Test: a synthesizer and an output gate built with the constructor (matter 200→170), turned, bolted and joined by two ducts. 20 s of 5 u water fills the gate to 50 u, a beaker fills from it, and an unbolted gate stops taking. Tests PASS, audit PASS.

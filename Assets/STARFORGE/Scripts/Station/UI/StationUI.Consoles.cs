@@ -204,6 +204,38 @@ namespace Starforge
             if (e != null && GUI.Button(new Rect(b.x + 296, y, 140, 28), "Достать", theme.Button)) Toast(Sim.ColorMateTake(Sim.Player, m) ?? "");
         }
 
+        /// <summary>A plumbing machine: its buffer and pipes, bolting and turning; the synthesizer's reagent and amount
+        /// (BM ChemSynthesizer).</summary>
+        void DrawPlumbing(Machine m, Rect b)
+        {
+            StationSim.PlumbState s = Sim.Plumb(m);
+            if (s == null) return;
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Буфер: " + Mathf.RoundToInt(m.Chem.Total) + "/" + Mathf.RoundToInt(m.Chem.Volume) + " ед." + (m.Chem.Total > 0f ? "  " + UITheme.Colored(m.Chem.Describe(), UITheme.Dim) : ""), theme.Label);
+            y += 24;
+            GUI.Label(new Rect(b.x, y, b.width, 22), (s.Anchored ? "Прикручен" : UITheme.Colored("Не прикручен — гаечный ключ", UITheme.Amber)) + " · смотрит " + (s.Dir == 1 ? "на север" : s.Dir == 2 ? "на юг" : s.Dir == 4 ? "на восток" : "на запад") + " · " + Sim.PlumbPipesText(m), theme.Small);
+            y += 24;
+            if (GUI.Button(new Rect(b.x, y, 140, 26), "Повернуть", theme.Button)) Toast(Sim.PlumbRotate(m));
+            y += 36;
+            if (!s.Kind.type.EndsWith("/synthesizer")) return;
+            if (!Sim.Powered(m)) GUI.Label(new Rect(b.x, y - 6, b.width, 20), UITheme.Colored("Нет питания: синтезатор стоит.", UITheme.Amber), theme.Small);
+            y += 16;
+            GUI.Label(new Rect(b.x, y, 120, 22), "За цикл:", theme.Label);
+            for (int a = 0; a <= 5; a++)
+                if (GUI.Button(new Rect(b.x + 90 + a * 40, y, 34, 24), (s.Amount == a ? "> " : "") + a, theme.Button)) Sim.SetSynth(m, null, a);
+            y += 32;
+            int cols = Mathf.Max(1, Mathf.FloorToInt(b.width / 150f));
+            for (int k = 0; k < StationSim.SynthReagents.Length; k++)
+            {
+                string id = StationSim.SynthReagents[k];
+                ReagentDef d = Chem.Get(id);
+                if (d == null) continue;
+                Rect r = new Rect(b.x + (k % cols) * 150, y + (k / cols) * 28, 144, 24);
+                if (r.yMax > b.yMax) break;
+                if (GUI.Button(r, (s.Reagent == id ? "> " : "") + d.name, theme.Button)) Sim.SetSynth(m, id, -1);
+            }
+        }
+
         Vector2 cryoScroll;
 
         /// <summary>BM CryopodConsole: the frozen crew, and the retrieval packages to hand out.</summary>

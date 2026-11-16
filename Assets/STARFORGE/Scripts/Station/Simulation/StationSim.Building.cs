@@ -134,6 +134,8 @@ namespace Starforge
             if (h.Def.tool == "crowbar" && turf == StationFile.TurfFloor && !IsPlating(i) && !Breaches.Contains(i) && !Map.IsSolid(cell.x, cell.y) && DoorOrMachineFree(cell))
             { seconds = 0f; return "Поддеваете плитку"; }
             if (h.Def.tool == "wirecutter" && space && Map.Lattice.Contains(i)) { seconds = 1.5f; return "Разбираете решётку"; }
+            if (h.Def.type.StartsWith(DuctStack) && turf == StationFile.TurfFloor && !DuctAt(cell)) { seconds = 0.5f; return "Прокладываете канал"; }   // stack/ducts afterattack
+            if (h.Def.tool == "wrench" && DuctAt(cell) && MachineAt(cell) == null) { seconds = 0.5f; return "Откручиваете канал"; }
             return null;
         }
 
@@ -146,6 +148,8 @@ namespace Starforge
             string label = BuildLabel(c, cell, h, out t);
             if (label == null) return "Здесь это не сработает.";
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.9f) return "Слишком далеко.";
+            if (h.Def.type.StartsWith(DuctStack)) return DuctStackOn(c, cell, h) ?? "Здесь уже есть канал.";
+            if (h.Def.tool == "wrench" && DuctAt(cell)) return WrenchDuct(c, cell) ?? "Здесь нет канала.";
             if (Crew.Exists(o => o != c && o.Cell == cell && !IsRods(h.Def))) return "Мешает человек на клетке.";
             FindTurfSprites();
             int i = Map.Index(cell.x, cell.y);

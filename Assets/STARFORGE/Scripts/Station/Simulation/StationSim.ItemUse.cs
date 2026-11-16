@@ -172,6 +172,7 @@ namespace Starforge
             openStorage = false;
             string t = e.Def.type;
             if (IsRcd(e.Def) || IsRpd(e.Def)) return RapidInHand(c, e);   // BM attack_self: modes, loading matter
+            if (IsPlumbRcd(e.Def)) return PlumbRcdInHand(c, e);           // the plumbing constructor's blueprints
             if (e.Mail != null && !e.Mail.Opened) return OpenMail(c, e);   // attack_self: the fingerprint scanner
             if (e.Def.storage > 0)
             {

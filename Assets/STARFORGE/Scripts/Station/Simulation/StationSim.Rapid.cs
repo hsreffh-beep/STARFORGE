@@ -22,7 +22,7 @@ namespace Starforge
         /// <summary>Walls put up during the shift (RCD, girders): plain walls, never reinforced.</summary>
         readonly HashSet<int> builtWalls = new HashSet<int>();
         public static readonly string[] RcdModes = { "Пол и стены", "Разбор", "Шлюз" };
-        public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб" };
+        public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб", "Укладка каналов для жидкостей" };
         public static readonly string[] RpdColors = { "", "supply", "scrubbers" };
         public static readonly string[] RpdColorNames = { "серая (общая)", "синяя (подача)", "красная (отходы)" };
 
@@ -32,6 +32,7 @@ namespace Starforge
         /// <summary>The RCD's matter: a "loaded" RCD comes full, a plain one empty (BM /rcd/loaded matter = max_matter).</summary>
         public int Matter(ItemEntity e)
         {
+            if (e.Matter < 0 && IsPlumbRcd(e.Def)) e.Matter = PlumbMaxMatter;   // matter = 200
             if (e.Matter < 0) e.Matter = e.Def.type.Contains("/loaded") || e.Def.type.Contains("/combat") || e.Def.type.Contains("/eldritch") ? RcdMaxMatter : 0;
             return e.Matter;
         }
@@ -68,12 +69,14 @@ namespace Starforge
                 // mode, then layer 1..5 and colour: one press steps through all combinations
                 int layer = e.SigCode >= 1 && e.SigCode <= 5 ? e.SigCode : 3;
                 int color = Mathf.Clamp(e.Uses % 3, 0, 2);
-                if (e.Mode == 1) { e.Mode = 0; layer = 1; color = 0; }
+                if (e.Mode == 2) { e.Mode = 0; layer = 1; color = 0; }   // the plumbing category back to atmospherics
+                else if (e.Mode == 1) e.Mode = 2;
                 else if (++layer > 5) { layer = 1; if (++color > 2) { color = 0; e.Mode = 1; } }
                 e.SigCode = layer;
                 e.Uses = color;
                 Sfx("button", c.Position);
-                return e.Mode == 1 ? "RPD: удаление труб." : "RPD: укладка, слой " + layer + ", труба " + RpdColorNames[color] + ".";
+                if (e.Mode == 2) return "RPD: каналы для жидкостей (сантехника).";
+                return e.Mode == 1 ? "RPD: удаление труб и каналов." : "RPD: укладка, слой " + layer + ", труба " + RpdColorNames[color] + ".";
             }
             return null;
         }
@@ -91,10 +94,18 @@ namespace Starforge
                 string what = RcdStep(h, cell, out seconds, out cost);
                 return what;
             }
+            if (IsPlumbRcd(h.Def))
+            {
+                PlumbKind k = PlumbBlueprint(h);
+                if (!PlumbCanPlace(cell)) return null;
+                seconds = k.delay;   // rcd_delay
+                return "Строите: " + k.name;
+            }
             if (IsRpd(h.Def))
             {
                 if (turf == StationFile.TurfWall) return null;
-                if (h.Mode == 1) { seconds = 0.6f; return PipesAt(cell) != null && PipesAt(cell).Count > 0 ? "Снимаете трубу" : null; }
+                if (h.Mode == 2) { seconds = 0.5f; return DuctAt(cell) ? null : "Прокладываете канал"; }   // plumbing_build_speed 5 ds
+                if (h.Mode == 1) { seconds = 0.6f; return PipesAt(cell) != null && PipesAt(cell).Count > 0 ? "Снимаете трубу" : DuctAt(cell) ? "Снимаете канал" : null; }
                 seconds = 0.4f;   // BM RPD: atmos pipes in 4 ds
                 return "Укладываете трубу";
             }
@@ -175,11 +186,19 @@ namespace Starforge
                 else SetTurf(cell, StationFile.TurfSpace, false);                                    // the floor goes to space
                 return "RCD: готово (материи " + h.Matter + "/" + RcdMaxMatter + ").";
             }
+            if (IsPlumbRcd(h.Def))
+            {
+                string pm;
+                PlumbBuild(c, cell, h, out pm);
+                return pm;
+            }
             if (IsRpd(h.Def))
             {
+                if (h.Mode == 2) return LayDuct(cell);
                 if (h.Mode == 1)
                 {
                     List<PipeSeg> here = PipesAt(cell);
+                    if ((here == null || here.Count == 0) && RemoveDuct(cell)) return "Канал снят.";
                     if (here == null || here.Count == 0) return "Здесь нет трубы.";
                     PipeSeg top = here[here.Count - 1];
                     RemovePipe(top, true);

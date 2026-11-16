@@ -316,6 +316,7 @@ namespace Starforge
             TickShieldGens(dt);
             TickSongs(dt);
             TickCryopods(dt);
+            TickPlumbing(dt);   // BM plumbing: synthesizers, ductnets (StationSim.Plumbing)
             TickFoamAndSlips(dt);
             TickMutationsAndRadiation(dt);   // BM radiation and mutation on_life (StationSim.Mutations)
             foreach (CrewMember sc in Crew) if (sc.Stutter > 0f) sc.Stutter = Mathf.Max(0f, sc.Stutter - dt / 2f);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
