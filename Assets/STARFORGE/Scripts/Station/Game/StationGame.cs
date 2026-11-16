@@ -886,6 +886,7 @@ namespace Starforge
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
             if ((at - p.Position).magnitude > 1.8f) return false;
             if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
+            if (p.HeldItem != null && StationSim.IsEmag(p.HeldItem.Def)) { UI.Toast(Sim.EmagDoor(p, p.HeldItem, d) ?? ""); return true; }   // BM emag_act
             if (d.Bolted) { Sim.Sfx("denied", at); UI.Toast("Болты опущены."); return true; }
             if (d.Public || p.Access.Allows(d.Info) || Sim.GodMode) { d.Open = true; d.CloseTimer = 3f; return true; }
             Sim.Sfx("denied", at);
@@ -1217,6 +1218,11 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             if (StationSim.IsRoomAtmosDevice(m)) return;   // BM: no attack_hand UI on vents/scrubbers; tools still work through PlanBuild
+            if (p.HeldItem != null && StationSim.IsEmag(p.HeldItem.Def))
+            {
+                string em = Sim.EmagMachine(p, p.HeldItem, m);   // BM emag_act
+                if (em != null) { UI.Toast(em); return; }
+            }
             if (p.HeldItem != null && p.HeldItem.Def.tool == "wrench")
             {
                 string wr = Sim.WrenchPortable(p, m.Cell);   // a canister / portable pump / scrubber on or off its port

@@ -106,6 +106,7 @@ namespace Starforge
         {
             if (m.Opened) return "Сначала закройте шкаф.";
             if (m.Info.access.Length == 0 && m.Info.oneAccess.Length == 0) return "У этого шкафа нет замка.";
+            if (m.Emagged) return "Замок сломан.";
             if (!AccessAllows(c.Access, m.Info.access, m.Info.oneAccess)) return "Доступ запрещён.";
             m.Locked = !m.Locked;
             Sfx("button", m.Center);
@@ -140,7 +141,7 @@ namespace Starforge
             if (p == null || p.amount <= 0) return "Закончилось.";
             ItemDef d = Content.Item(p.type);
             if (d == null) return "Этот товар недоступен.";
-            if (!AccessAllows(c.Access, m.Info.access, m.Info.oneAccess)) return "Доступ к автомату запрещён.";
+            if (!m.Emagged && !AccessAllows(c.Access, m.Info.access, m.Info.oneAccess)) return "Доступ к автомату запрещён.";   // EMAGGED: the product lock is shorted
             int price = PriceOf(m);
             if (c.Credits < price) return "Недостаточно кредитов.";
             c.Credits -= price;

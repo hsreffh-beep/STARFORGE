@@ -76,6 +76,7 @@ namespace Starforge
         public bool AmeCore;                    // a section with the reactor on all eight sides
         public Machine AmeControl;              // the control unit a section is linked to
         public ReagentHolder Chem;              // ChemMaster: the buffer
+        public bool Emagged;                    // BM obj_flags EMAGGED (StationSim.Emag)
         public CrewMember IvPatient;            // IV drip: who the needle is in (BM attached)
         public bool IvInject = true;            // IV drip: BM mode, IV_INJECTING / IV_TAKING
         public float IvTimer;                   // IV drip: time to the next 2 s process

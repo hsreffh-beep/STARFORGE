@@ -2166,6 +2166,32 @@ public static class StarforgeStationTools
             Check(poP != null && poFell && poHeld && poOut && poWarm && poOsm,
                   "pool: " + (poP != null ? poP.Cells.Count + " tiles" : "none") + ", fell in " + poFell + ", held at the edge " + poHeld + ", climbed out " + poOut + ", warm " + poWarm + ", osmosis " + poOsm);
         }
+        // the cryptographic sequencer (cards_ids.dm emag, emag_act of airlocks, closets, vendors, pool controllers)
+        {
+            StationSim emz = new StationSim(file, cat, 6060);
+            CrewMember emMe = emz.AddMember(new CharacterProfile { name = "Агент" }, engineer, true);
+            emz.Threats = false;
+            for (int emT = 0; emT < 30; emT++) emz.Tick(0.1f);
+            ItemEntity emCard = emz.SpawnItem("/obj/item/card/emag", emMe.Position);
+            DoorState emD = null;
+            foreach (DoorState emX in emz.Map.Doors) if (!emX.Open && emX.Info.kind == "airlock" && !emX.Info.windoor && !emX.Firelock && !emX.ButtonOnly && emz.DoorPowered(emX)) { emD = emX; break; }
+            string emDr = emD != null ? emz.EmagDoor(emMe, emCard, emD) : "no door";
+            for (int emT = 0; emT < 20; emT++) emz.Tick(0.1f);
+            bool emOpen = emD != null && emD.Open && emD.Bolted;
+            for (int emT = 0; emT < 30; emT++) emz.Tick(0.1f);   // power comes back: an emagged door stays open
+            emOpen = emOpen && emD.Open;
+            Machine emLocker = emz.Machines.Find(x => x.Cls == "closet" && x.Locked);
+            string emL = emLocker != null ? emz.EmagMachine(emMe, emCard, emLocker) : "no locker";
+            bool emBroken = emLocker != null && !emLocker.Locked && emLocker.Emagged;
+            Machine emPool = emz.Machines.Find(x => x.Cls == "pool_controller" && emz.PoolOfController(x) != null);
+            if (emPool != null) emz.EmagMachine(emMe, emCard, emPool);
+            bool emUnsafe = emPool == null || emz.PoolOfController(emPool).Drainable;
+            bool emCounted = emz.EmagUses(emCard) == 30 - 2 - (emPool != null ? 1 : 0);
+            ItemEntity emDud = emz.SpawnItem("/obj/item/card/emag/empty", emMe.Position);
+            string emSp = emz.EmagMachine(emMe, emDud, emLocker) ?? "";
+            Check(emOpen && emBroken && emUnsafe && emCounted && emSp.Contains("сожжена"),
+                  "emag: airlock " + emDr + " → bolted open " + emOpen + "; locker " + emL + "; pool safeties " + emUnsafe + "; uses " + emz.EmagUses(emCard) + "; spent card: " + emSp);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

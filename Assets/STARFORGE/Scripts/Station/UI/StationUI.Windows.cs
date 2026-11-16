@@ -628,7 +628,7 @@ namespace Starforge
             y += 24;
             GUI.Label(new Rect(b.x, y, b.width, 20), "Нагрузка зоны: <b>" + m.Load.ToString("0.0") + " кВт</b>" + UITheme.Colored(cell < 1f && m.Supplied < 0.999f && m.Load > 0f ? "   батареи хватит на ~" + Mathf.RoundToInt(m.Charge / Mathf.Max(0.1f, m.Load * (1f - m.Supplied)) / 60f) + " мин" : "", UITheme.Dim), theme.Small);
             y += 30;
-            bool eng = EngineerAccess;
+            bool eng = EngineerAccess || m.Emagged;   // an emagged APC: the interface is unlocked
             for (int ch = 0; ch < 3; ch++)
             {
                 GUI.Label(new Rect(b.x, y + 4, 230, 20), ChannelNames[ch], theme.Label);

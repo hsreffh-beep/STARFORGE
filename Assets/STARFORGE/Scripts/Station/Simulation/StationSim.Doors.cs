@@ -46,7 +46,7 @@ namespace Starforge
                 bool on = EnvPowered(ai) && !d.WireCut[WirePower] && Elapsed >= d.PowerOffUntil;
                 bool was = !d.Unpowered;
                 d.Unpowered = !on;
-                if (on && !was && d.Forced)
+                if (on && !was && d.Forced && !d.Emagged)
                 {
                     // Power is back: the door's motor closes it again.
                     d.Forced = false;

@@ -50,6 +50,7 @@ namespace Starforge
         public float PowerOffUntil;
         public bool Unpowered;                             // no power: does not open by itself
         public bool Forced;                                // pried open: stays open until power returns
+        public bool Emagged;                               // BM obj_flags EMAGGED: bolted open for good
         public float DeniedFlash;
 
         public DoorState(StationDoor info)

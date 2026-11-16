@@ -2283,3 +2283,11 @@
 - Not yet: the diving board, the emagged shark filter, mist, the water's colour by reagent.
 - docs/BM_PORT.md: plumbing, instruments and station goals marked partial. bm_coverage.py had been run without its two root arguments, so the doc was stale.
 - Test: on a 52-tile Box pool someone falls in (knockdown, oxygen damage), is held at the edge, climbs out, then warms in warm water and absorbs bicaridine fed to the controller. Tests PASS, audit PASS.
+
+## Cryptographic sequencer, the emag (BM cards_ids.dm /obj/item/card/emag, emag_act)
+- 30 uses (/empty and /emagfake have none). A successful emag_act spends one; a spent card only sparks ("сожжена"). An emagged target (Machine.Emagged, DoorState.Emagged) takes no second swipe.
+- Airlock, closed and powered: 0.6 s later it opens, bolts open and loses main power (open_sesame). It stays open when power returns. A windoor opens and stays broken open.
+- Secure closets and crates: the lock breaks for good. Toggling the lock then only says it is broken.
+- APC: the interface unlocks, so anyone may set the channels. Vending machine: the product lock shorts and no access is checked.
+- Pool controller: the safeties go (frigid and scalding water, the drain).
+- Test: an airlock bolts open and stays open past the power check, a locked closet breaks open, a pool controller loses its safeties, the card has 27 uses left and an empty card sparks. Tests PASS, audit PASS.
