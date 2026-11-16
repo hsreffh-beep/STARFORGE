@@ -126,7 +126,9 @@ namespace Starforge
         public DnaState Dna;             // genetics (StationSim.Genetics), made the first time it is looked at
         public float Stutter;            // BM stuttering, Life ticks left
         public ItemEntity CavityItem;    // BM chest cavity_item (the cavity implant surgery)
-        public ItemEntity DentalPill;    // BM dental implant: a pill wedged in a tooth, bitten to swallow it                // gone into cryogenic storage (StationSim.CryoStorage): out of the round
+        public ItemEntity DentalPill;    // BM dental implant: a pill wedged in a tooth, bitten to swallow it
+        public bool Pacifist;            // BM pacifism brain trauma (the pacification surgery): no harming anyone
+        public bool MouthSewn;           // BM sew_up_the_mouth: TRAIT_MUTE from the stitches                // gone into cryogenic storage (StationSim.CryoStorage): out of the round
         public string EvacuatedOn;
         /// <summary>Aboard a shuttle still in bluespace transit (the arrival at shift start): not on the station yet.</summary>
         public bool InTransit;

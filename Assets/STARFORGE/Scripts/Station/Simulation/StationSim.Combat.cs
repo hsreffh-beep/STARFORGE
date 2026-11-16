@@ -65,6 +65,7 @@ namespace Starforge
             // the player may beat a corpse or hit themselves (BM attack on any mob); bots never do
             if (target == null || ((attacker == target || target.Dead) && !attacker.IsPlayer) || !HandsFree(attacker)) return;
             bool self = attacker == target;
+            if (attacker.Pacifist && attacker.Intent == IntentHarm) { if (attacker.IsPlayer) Notice("Вы не хотите никому навредить!", attacker); return; }   // BM TRAIT_PACIFISM
             if (!HasArm(attacker, attacker.ActiveHand)) { if (attacker.IsPlayer) Notice("Этой руки больше нет.", attacker); return; }
             ReadyWeapon(attacker, weapon);
             string kind = weapon != null ? weapon.Def.kind : "";

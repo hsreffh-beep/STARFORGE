@@ -62,7 +62,8 @@ namespace Starforge
             "cut_wires", "add_plating", "reset_compound_fracture", "repair_innards", "seal_veins" };
         static readonly string[] Effects = { "fix_brain", "fix_robot_brain", "fix_eyes", "lobotomize", "lobectomy", "hepatectomy", "gastrectomy",
             "coronary_bypass", "filter_blood", "toxichealing", "revive", "reshape_face", "sever_limb", "detach_limb", "add_prosthetic",
-            "replace_limb", "manipulate_organs", "repair_bone_hairline", "repair_bone_compound" };
+            "replace_limb", "manipulate_organs", "repair_bone_hairline", "repair_bone_compound",
+            "ventricular_electrotherapy", "handle_cavity", "embalming", "insert_pill", "extract_implant", "pacify", "sew_up_the_mouth", "unsew_up_the_mouth" };
 
         public static bool Implemented(string step)
         {
@@ -93,6 +94,9 @@ namespace Starforge
             { "organ_manipulation", "Операция на органах" }, { "organ_manipulation/soft", "Операция на органах (мягкие ткани)" },
             { "organ_manipulation/mechanic", "Замена узлов" }, { "organ_manipulation/mechanic/soft", "Замена узлов (мягкие части)" },
             { "repair_bone_hairline", "Сращивание трещины кости" }, { "repair_bone_compound", "Лечение открытого перелома" },
+            { "cardioversion", "Экстренная кардиоверсия" }, { "cavity_implant", "Имплантация в полость" }, { "embalming", "Бальзамирование" },
+            { "dental_implant", "Зубной имплант" }, { "implant_removal", "Извлечение импланта" }, { "implant_removal/mechanic", "Извлечение импланта (синтетик)" },
+            { "advanced/pacify", "Пацификация" }, { "sew_up_the_mouth", "Зашивание рта" }, { "unsew_up_the_mouth", "Расшивание рта" },
             { "repair_bone_hairline/biomech", "Ремонт трещины каркаса" }, { "repair_bone_compound/biomech", "Ремонт перелома каркаса" },
             { "repair_puncture", "Ушивание колотой раны" }, { "repair_puncture/biomech", "Заделка пробоины" },
             { "plastic_surgery", "Пластическая хирургия" }, { "lobectomy", "Лобэктомия (лёгкие)" }, { "hepatectomy", "Гепатэктомия (печень)" },
@@ -175,6 +179,15 @@ namespace Starforge
             if (better != null && better.tech && NodeOpen(better) && Surgeries.Ported.Contains(better)) return false;
             int zi = ZoneLimb(zone);
             if (s.bodypart == p.LimbMissing[zi]) return false;
+            switch (s.id)
+            {
+                case "embalming": if (!p.Dead || p.Husk) return false; break;                       // a corpse not yet embalmed
+                case "dental_implant": if (p.DentalPill != null) return false; break;
+                case "implant_removal": case "implant_removal/mechanic": if (p.Implants.Count == 0) return false; break;
+                case "advanced/pacify": if (p.Pacifist) return false; break;
+                case "sew_up_the_mouth": if (p.MouthSewn) return false; break;                      // !HAS_TRAIT_FROM(TRAIT_MUTE, ORGAN_TRAIT)
+                case "unsew_up_the_mouth": if (!p.MouthSewn) return false; break;
+            }
             foreach (string st in s.steps)
             {
                 if (st.StartsWith("repair_bone") && !FractureAt(p, zone)) return false;
@@ -478,6 +491,15 @@ namespace Starforge
                         SetImplantIn(box, imp.Type);
                         return got + " Он помещён в " + ItemName(box) + ".";
                     }
+                case "pacify":
+                    p.Pacifist = true;   // gain_trauma(/datum/brain_trauma/severe/pacifism, TRAUMA_RESILIENCE_LOBOTOMY)
+                    return p.FirstName + " больше не способен(на) причинить вред.";
+                case "sew_up_the_mouth":
+                    p.MouthSewn = true;   // ADD_TRAIT(TRAIT_MUTE, ORGAN_TRAIT)
+                    return "Рот " + p.FirstName + " зашит.";
+                case "unsew_up_the_mouth":
+                    p.MouthSewn = false;
+                    return "Швы с рта " + p.FirstName + " сняты.";
                 case "embalming":
                     p.Husk = true;   // ADD_TRAIT(target, TRAIT_HUSK): no smell, and no coming back by defib
                     return "Тело забальзамировано.";

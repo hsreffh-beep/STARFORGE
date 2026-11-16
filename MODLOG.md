@@ -2223,3 +2223,9 @@
 ## Implant removal surgery (BM implant_removal.dm)
 - extract_implant step: the first implant comes out; it goes into an empty implant case in the surgeon's hands or on the patient's tile, otherwise it is lost (qdel). Implants themselves were ported before (StationSim.Implants).
 - Test: a tracking implant extracted into an empty case. Tests PASS, audit PASS.
+
+## Surgery: the new operations reach the menu; pacification; sewing the mouth (BM pacification.dm, sew_up_the_mouth.dm)
+- Fix: cardioversion, cavity implant, embalming, dental implant and implant removal were not offered — only operations whose every step is in `Surgeries.Effects` count as ported; their steps are listed now, with Russian names and BM can_start conditions (embalming a corpse not yet embalmed, a dental implant while the tooth is free, implant removal when there is an implant).
+- pacify (advanced, techweb node): the pacifism trauma (`CrewMember.Pacifist`) — no harm-intent attacks. sew_up_the_mouth / unsew_up_the_mouth: TRAIT_MUTE from the stitches (`MouthSewn`, read by HasTrait).
+- Not ported: lipoplasty (needs TRAIT_FAT from overeating, which the sim has not got).
+- Test: the operations are in the menu, a sewn mouth says nothing, a pacifist's punch does nothing. Tests PASS, audit PASS.

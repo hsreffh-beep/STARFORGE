@@ -1926,8 +1926,20 @@ public static class StarforgeStationTools
             svz.ImplantIn(svCase);
             string svExt = svz.SurgeryStepForTest(svDoc, svP, svS, "extract_implant", null) ?? "";
             bool svCased = svP.Implants.Count == 0 && svz.ImplantIn(svCase) == "/obj/item/implant/tracking";
-            Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk && svCased,
-                  "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb + " / " + svExt);
+            // the new operations show in the menu (Surgeries.Ported) and act
+            bool svMenu = Surgeries.Ported.Exists(x => x.id == "cardioversion") && Surgeries.Ported.Exists(x => x.id == "cavity_implant") && Surgeries.Ported.Exists(x => x.id == "sew_up_the_mouth");
+            CrewMember svQ = svz.AddMember(new CharacterProfile { name = "Буян" }, engineer, false);
+            svz.SurgeryStepForTest(svDoc, svQ, svS, "pacify", null);
+            svz.SurgeryStepForTest(svDoc, svQ, svS, "sew_up_the_mouth", null);
+            string svBefore = svz.LastSpeech;
+            svz.Say(svQ, "Ммм!");
+            bool svMuted = svz.LastSpeech == svBefore;
+            svQ.Intent = StationSim.IntentHarm;
+            float svHp = svDoc.Brute;
+            svz.Attack(svQ, svDoc, null);
+            bool svCalm = svDoc.Brute == svHp && svQ.Pacifist;
+            Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk && svCased && svMenu && svMuted && svCalm,
+                  "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb + " / " + svExt + " / in the menu " + svMenu + ", sewn mouth silent " + svMuted + ", pacifist harmless " + svCalm);
         }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",

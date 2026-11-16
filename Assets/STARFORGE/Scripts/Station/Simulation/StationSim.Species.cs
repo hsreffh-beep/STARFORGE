@@ -20,6 +20,7 @@ namespace Starforge
         {
             if (BloodsuckerTrait(c, trait)) return true;
             if (MutationTrait(c, trait)) return true;   // genetic mutations (StationSim.Mutations)
+            if (trait == "MUTE" && c != null && c.MouthSewn) return true;   // the mouth sewn up (surgery)
             SpeciesDef s = SpeciesOf(c);
             return s != null && s.traits != null && System.Array.IndexOf(s.traits, trait) >= 0;
         }
