@@ -2304,3 +2304,10 @@
 - Sounds: carddraw, cardshuffle.
 - Not ported: choosing a card from a hand (BM radial menu; the first card is drawn), throwing cards, face sprites.
 - Test: 52 cards; the drawn ace reads «Туз червей» once flipped; two cards make a hand of two, the hand goes back into the deck (52) and the deck shuffles; a tarot deck holds 78. Tests PASS, audit PASS.
+
+## Holodeck (BM code/modules/holodeck)
+- Importer: the holodeck program areas of CentCom.dmm (/area/holodeck/rec_center/*, 25 programs of 9 × 10, in x 205–253 and y 200–253) are laid into a band of their own, with no machines, mobs or landmarks and in the void's area. station.json `holodeck` lists id, name, restricted and box. The holodeck control console gets the `holodeck` class.
+- StationSim.Holodeck: at round start every program is read into memory (turfs with their sprites and smoothing, structures, items) and its band becomes void wall. Teleports, events and wanderers had ended up there.
+- The console window lists the programs. Loading one derezzes what the last program made and copies the chosen program tile by tile from the lower left corner of the station's /area/holodeck/rec_center (copy_contents_to), 2.5 s apart (HOLODECK_CD). Restricted programs need an emagged console: burn test, wildlife, bunker, emergency medical, anthophila, refuel. Holo items carried out of the holodeck derez unless the console is emagged.
+- Not ported: holo mobs, program effects (fire, sparks, spawned animals), the programs' machines and closets, the shock damage of the safeties-off mode.
+- Test: 17 open programs; the beach loads over the 90 room tiles; the burn test is refused, then loads after the console is emagged. Tests PASS, audit PASS.

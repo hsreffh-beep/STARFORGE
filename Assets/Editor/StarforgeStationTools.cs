@@ -2224,6 +2224,27 @@ public static class StarforgeStationTools
             Check(caFull == 52 && caDrawn && caShown && caHanded && caBack && caSh.Contains("тасуете") && caz.Cards(caTarot).Cards.Count == 78,
                   "cards: " + caU + " / drawn " + caDrawn + ", 52 in a deck, drew " + caTop + " = " + StationSim.ItemName(caCard) + ", hand of 2 " + caHanded + ", back in the deck " + caBack + ", " + caSh + " tarot " + caz.Cards(caTarot).Cards.Count);
         }
+        // the holodeck (modules/holodeck): programs load into the room, the last one derezzes, restricted ones need an emag
+        {
+            StationSim hoz = new StationSim(file, cat, 6262);
+            CrewMember hoMe = hoz.AddMember(new CharacterProfile { name = "Отдыхающий" }, engineer, true);
+            hoz.Threats = false;
+            for (int hoT = 0; hoT < 30; hoT++) hoz.Tick(0.1f);
+            Machine hoC = hoz.Machines.Find(x => x.Cls == "holodeck");
+            List<HoloProgram> hoList = hoz.HoloPrograms(hoC);
+            string hoBeach = hoz.LoadHoloProgram(hoC, "beach");
+            HoloProgram hoB = hoz.HoloLoaded;
+            int hoSame = 0;
+            for (int hoI = 0; hoB != null && hoI < hoz.Map.File.area.Length; hoI++)
+                if (hoz.Map.File.area[hoI] == System.Array.FindIndex(hoz.Map.File.areas, x => x.path == "/area/holodeck/rec_center")) hoSame++;
+            string hoBurn = hoz.LoadHoloProgram(hoC, "burn");   // restricted: refused
+            for (int hoT = 0; hoT < 30; hoT++) hoz.Tick(0.1f);
+            ItemEntity hoCard = hoz.SpawnItem("/obj/item/card/emag", hoMe.Position);
+            hoz.EmagMachine(hoMe, hoCard, hoC);
+            string hoBurn2 = hoz.LoadHoloProgram(hoC, "burn");
+            Check(hoC != null && hoList.Count >= 15 && hoBeach.Contains("загружена") && !hoBurn.Contains("загружена") && hoBurn2.Contains("загружена"),
+                  "holodeck: " + hoList.Count + " programs; " + hoBeach + " (" + hoSame + " room tiles); burn before the emag: " + hoBurn + "; after: " + hoBurn2);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

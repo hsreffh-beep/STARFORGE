@@ -608,6 +608,47 @@ def stamp_hotel():
 
 stamp_hotel()
 
+# ---------------------------------------------------------------- the holodeck programs (BM code/modules/holodeck)
+# The program areas of CentCom.dmm (/area/holodeck/rec_center/<program>, 9 x 10 each, all within x 205-253, y 200-253)
+# are laid into a band of their own; the console copies one into the station's holodeck (StationSim.Holodeck).
+HOLO = []
+HOLO_CROP = (204, 199, 254, 254)
+
+
+def stamp_holodeck():
+    global H
+    x0, y0, x1, y1 = HOLO_CROP
+    top = H + 8
+    band = (y1 - y0 + 1) + 8
+    for x in range(W):
+        while len(TILES[x]) < top + band:
+            TILES[x].append([])
+        for y in range(H, top + band):
+            TILES[x][y] = [(VOID_TURF, {}), (VOID_AREA, {})]
+    H = top + band
+    at = (4, top)
+    stamp_level("_maps/map_files/generic/CentCom.dmm", HOLO_CROP, at)
+    boxes = {}
+    for x in range(at[0], at[0] + x1 - x0 + 1):
+        for y in range(at[1], at[1] + y1 - y0 + 1):
+            area = next((p for p, _ in TILES[x][y] if p.startswith("/area")), "")
+            if area.startswith("/area/holodeck/rec_center/"):
+                b = boxes.setdefault(area, [x, y, x, y])
+                b[0], b[1], b[2], b[3] = min(b[0], x), min(b[1], y), max(b[2], x), max(b[3], y)
+            elif not area.startswith("/area/holodeck"):
+                TILES[x][y] = [(VOID_TURF, {}), (VOID_AREA, {})]   # only the programs, nothing of CentCom around them
+    # the stash is not a place: no machines (igniters, mass drivers and consoles with ids of their own), no mobs, and the
+    # void's area, so nothing of the station treats the programs as rooms
+    for x in range(at[0], at[0] + x1 - x0 + 1):
+        for y in range(at[1], at[1] + y1 - y0 + 1):
+            TILES[x][y] = [o for o in TILES[x][y] if not o[0].startswith(("/obj/machinery", "/mob", "/area", "/obj/effect/landmark"))] + [(VOID_AREA, {})]
+    for area, b in sorted(boxes.items()):
+        HOLO.append({"id": area.split("/")[-1], "area": area, "x": b[0], "y": b[1], "w": b[2] - b[0] + 1, "h": b[3] - b[1] + 1})
+    print("holodeck programs:", len(HOLO))
+
+
+stamp_holodeck()
+
 
 def expand_spawners(objs):
     """Structure spawners (windows) create their spawn_list at round start in DM; do it here."""
@@ -962,7 +1003,7 @@ def groups_at(x, y):
 
 
 MACHINES = [
-    ("medipen_refiller", "/obj/machinery/medipen_refiller"),
+    ("medipen_refiller", "/obj/machinery/medipen_refiller"), ("holodeck", "/obj/machinery/computer/holodeck"),
     ("pool_controller", "/obj/machinery/pool/controller"), ("pool_drain", "/obj/machinery/pool/drain"), ("pool_filter", "/obj/machinery/pool/filter"),
     ("cryo_console", "/obj/machinery/computer/cryopod"), ("cryopod", "/obj/machinery/cryopod"), ("ai_slipper", "/obj/machinery/ai_slipper"), ("color_mate", "/obj/machinery/gear_painter"),
     ("dna_console", "/obj/machinery/computer/scan_consolenew"), ("dna_scanner", "/obj/machinery/dna_scannernew"),
@@ -1933,6 +1974,8 @@ data = {
     "width": OW, "height": OH,
     "turfKind": turf_kind, "turfSprite": turf_sprite, "area": area_index,
     "turfSmooth": turf_smooth, "smoothSets": smooth_sets, "templates": templates, "hotel": hotel_out,
+    "holodeck": [{"id": h["id"], "name": s_(db.var(h["area"], "name")) or h["id"], "restricted": num(h["area"], "restricted", {}, 0) > 0,
+                  "x": h["x"] - X0, "y": h["y"] - Y0, "w": h["w"], "h": h["h"]} for h in HOLO],
     "areas": areas,
     "sprites": [{"sheet": s, "x": x, "y": Atlas.SIZE - y - h, "w": w, "h": h} for s, x, y, w, h in ATLAS.sprites],
     "objects": objects, "doors": doors, "spawns": spawns, "latejoin": latejoin,

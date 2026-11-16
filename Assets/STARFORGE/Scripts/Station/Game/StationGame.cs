@@ -1254,6 +1254,7 @@ namespace Starforge
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
             if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
+            if (m.Cls == "holodeck") { UI.OpenMachine(m); return; }   // BM holodeck control console
             if (m.Cls == "pool_controller")   // BM pool controller: a container feeds it, otherwise its window
             {
                 string pf = p.HeldItem != null ? Sim.FeedPool(p, m, p.HeldItem) : null;

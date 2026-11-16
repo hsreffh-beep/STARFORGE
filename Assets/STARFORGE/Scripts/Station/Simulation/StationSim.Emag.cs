@@ -81,6 +81,13 @@ namespace Starforge
                     m.Emagged = true;
                     return "Вы закорачиваете замок товаров " + m.Name + ".";
                 });
+            if (m.Cls == "holodeck")
+                return SpendEmag(c, e, () =>
+                {
+                    if (m.Emagged) return "!Протоколы уже сломаны.";
+                    m.Emagged = true;
+                    return "Вы резко повышаете мощность проектора и отключаете протоколы безопасности.";
+                });
             if (m.Cls == "pool_controller")
                 return SpendEmag(c, e, () =>
                 {

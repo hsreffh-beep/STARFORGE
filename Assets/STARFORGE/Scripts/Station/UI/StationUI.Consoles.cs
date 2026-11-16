@@ -226,6 +226,22 @@ namespace Starforge
             GUI.Label(new Rect(b.x, y, b.width, 40), UITheme.Colored("Ёмкость в руке — залить реагенты (до 100 ед., меньше 10 ед. отвергается).", UITheme.Dim), theme.Small);
         }
 
+        /// <summary>BM holodeck control console: the program list (restricted ones when emagged).</summary>
+        void DrawHolodeck(Machine m, Rect b)
+        {
+            List<HoloProgram> progs = Sim.HoloPrograms(m);
+            if (progs.Count == 0) { GUI.Label(new Rect(b.x, b.y, b.width, 22), "Голодек не найден.", theme.Label); return; }
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), "Сейчас: " + (Sim.HoloLoaded != null ? Sim.HoloLoaded.name : "выключено") + (m.Emagged ? UITheme.Colored("  · протоколы безопасности отключены", UITheme.Red) : ""), theme.Label);
+            int cols = Mathf.Max(1, Mathf.FloorToInt(b.width / 230f));
+            for (int i = 0; i < progs.Count; i++)
+            {
+                Rect r = new Rect(b.x + (i % cols) * 230, b.y + 30 + (i / cols) * 30, 222, 26);
+                if (r.yMax > b.yMax) break;
+                string n = progs[i].name.StartsWith("Holodeck - ") ? progs[i].name.Substring(11) : progs[i].name;
+                if (GUI.Button(r, (progs[i].restricted ? "⚠ " : "") + n, Sim.HoloLoaded == progs[i] ? theme.TabActive : theme.Button)) Toast(Sim.LoadHoloProgram(m, progs[i].id));
+            }
+        }
+
         string plumbReagentText = "", plumbAmountText = "10";
 
         void DrawPlumbing(Machine m, Rect b)

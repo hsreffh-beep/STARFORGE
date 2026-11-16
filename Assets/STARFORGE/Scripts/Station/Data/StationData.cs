@@ -135,6 +135,14 @@ namespace Starforge
     /// <summary>One copy of a BM hotel room template on the map: where it lies, where you land, its doors (x, y pairs),
     /// its category and the preview picture (Resources/Stations/&lt;station&gt;/hotel_&lt;id&gt;).</summary>
     [Serializable]
+    public class HoloProgram
+    {
+        public string id, name;
+        public bool restricted;
+        public int x, y, w, h;
+    }
+
+    [Serializable]
     public class HotelRoom
     {
         public string id, name, category, preview;
@@ -168,6 +176,7 @@ namespace Starforge
         public StructureTemplate[] templates = new StructureTemplate[0];
         /// <summary>BM Hilbert's hotel rooms (import_station stamp_hotel): every template laid several times in a band of its own.</summary>
         public HotelRoom[] hotel = new HotelRoom[0];
+        public HoloProgram[] holodeck = new HoloProgram[0];   // BM holodeck programs laid out by import_station.py
         /// <summary>The Resources folder it was loaded from (Stations/&lt;id&gt;): the hotel previews lie beside it.</summary>
         [NonSerialized] public string StationId;
         public int[] area = new int[0];
