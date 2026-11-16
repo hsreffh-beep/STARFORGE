@@ -399,6 +399,7 @@ VOID_TURF, VOID_AREA = "/turf/closed/indestructible/starforge_void", "/area/star
 SPACE_TOP = None
 LEVELS, LEVEL_POINTS, LADDERS = [], [], []
 PLANETARY, LAVA, EXTRA_ROCK = set(), set(), set()
+POOL_CELLS = []   # /turf/open/pool tiles of the station (StationSim.Pool)
 LAVALAND_AIR = "LAVALAND"
 
 
@@ -962,6 +963,7 @@ def groups_at(x, y):
 
 MACHINES = [
     ("medipen_refiller", "/obj/machinery/medipen_refiller"),
+    ("pool_controller", "/obj/machinery/pool/controller"), ("pool_drain", "/obj/machinery/pool/drain"), ("pool_filter", "/obj/machinery/pool/filter"),
     ("cryo_console", "/obj/machinery/computer/cryopod"), ("cryopod", "/obj/machinery/cryopod"), ("ai_slipper", "/obj/machinery/ai_slipper"), ("color_mate", "/obj/machinery/gear_painter"),
     ("dna_console", "/obj/machinery/computer/scan_consolenew"), ("dna_scanner", "/obj/machinery/dna_scannernew"),
     ("rnd_console", "/obj/machinery/computer/rdconsole"), ("rd_server", "/obj/machinery/rnd/server"),
@@ -1406,6 +1408,8 @@ for x in range(X0, X1 + 1):
             turf_kind[i] = TURF_WALL   # the void between levels: a wall nothing can break, drawn as nothing
             turf_sprite[i] = -1
             continue
+        if t.startswith("/turf/open/pool"):
+            POOL_CELLS.append(i)
         if t.startswith("/turf/open/space"):
             turf_kind[i] = TURF_SPACE
         else:
@@ -1859,7 +1863,9 @@ for p in sorted(import_stacks.STRUCTURES(ROOT) | import_mail.STRUCTURES | import
 # the antimatter reactor's looks by its neighbours ("<type>|<icon_state>")
 # fluid ducts by the sides they join (ducts.dm update_icon_state: "nduct" + _n _s _e _w in GLOB.cardinals order)
 DUCT_VARIANTS = [("/obj/machinery/duct", "nduct" + "".join(s for s, b in (("_n", 1), ("_s", 2), ("_e", 4), ("_w", 8)) if m & b)) for m in range(1, 16)]
-for p, st in import_engine.VARIANTS + DUCT_VARIANTS:
+# the pool water overlays (pool_main.dm: /obj/effect/overlay/water "bottom", /top "top")
+POOL_VARIANTS = [("/obj/effect/overlay/water", "bottom"), ("/obj/effect/overlay/water/top", "top")]
+for p, st in import_engine.VARIANTS + DUCT_VARIANTS + POOL_VARIANTS:
     if p not in db.types:
         continue
     sid = object_sprite(p, {"icon_state": '"%s"' % st}, 2)[0]
@@ -1940,6 +1946,7 @@ data = {
     "levelPoints": [{"name": q["name"], "x": q["x"] - X0, "y": q["y"] - Y0} for q in LEVEL_POINTS],
     "ladders": [{"ax": a - X0, "ay": b - Y0, "bx": c - X0, "by": d - Y0} for a, b, c, d in LADDERS],
     "lava": sorted(i for i in (local(x, y) for x, y in LAVA) if i is not None),
+    "pool": sorted(POOL_CELLS),
     "planetary": sorted(i for i in (local(x, y) for x, y in PLANETARY) if i is not None and turf_kind[i] == TURF_FLOOR),
     "cables": cables, "terminals": terminals, "disposals": disposals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
     # cells in template order: the two ends of a run match tile for tile (passengers keep their seats)

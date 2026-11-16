@@ -2267,3 +2267,19 @@
 - Automated hydroponics system: after each tray cycle, a dead plant is cleared and a ripe one is harvested onto the floor (harvest_userless); without repeated_harvest, the plant goes with its harvest.
 - Machine frames: a board whose machine the map has none of now builds it from the importer's structure template, when that template has a working class (the medipen refiller, the automated tray). Frame-built trays get their plant holder.
 - Test: an input gate feeds Robust Harvest into a Box tray; a medipen refiller placed from its template refills an empty medipen from poured epinephrine. Tests PASS, audit PASS.
+
+## Pools (BM code/modules/pool)
+- Importer: /turf/open/pool tiles go to station.json `pool` (255 on Box). The pool controller, drain and filter get machine classes. The water overlays ("bottom", "top") become structure templates; their sounds are splash, watersplash, pooldrain and fillingwatter.
+- StationSim.Pool: pool tiles hold water objects and are hazards, so bots keep off them.
+  - Falling in (Entered): from a ladder tile it is safe. Into water: a mask means a 2 s knockdown; without one, 6 s, +5 oxygen damage and a cough. Into a drained pool: a helmet over 20 melee armour means 4 s; otherwise 75 % chance of 7 brute and 8 s, 25 % chance of 15 head brute and 20 s.
+  - Wading costs 1 stamina a tile. A swimmer gets out only via a ladder tile or by climbing the edge for 2 s. Pool ladders take people in and out.
+- Controllers: each one links the drain and filter within 25 tiles and flood-fills the joined pool tiles; the last controller to scan a tile owns it.
+  - Every 0.2 s while powered and filled: warm +20 K (to 323 K), cool −20 K (to 274 K), frigid −60 K, scalding +50 K. Frigid and scalding need the safeties off.
+  - Swimmers who rest drown at +4 oxygen a tick (+9 when unconscious).
+  - Every 0.5 s each swimmer gets 0.5 u of each pool reagent they hold less than 5 u of.
+  - A container feeds the pool: up to 100 u, the old contents cleared, reagents under 10 u rejected. Its window has temperature, contents, clear reagents and the drain.
+- The drain empties or refills the pool over 75 fast ticks (15 s). While draining it pulls swimmers in and hurts legs beside it. It only runs with the safeties off, and there is no emag yet.
+- Idle drains pull small items toward them and put tiny ones in the filter, which gives them back on a click.
+- Not yet: the diving board, the emagged shark filter, mist, the water's colour by reagent.
+- docs/BM_PORT.md: plumbing, instruments and station goals marked partial. bm_coverage.py had been run without its two root arguments, so the doc was stale.
+- Test: on a 52-tile Box pool someone falls in (knockdown, oxygen damage), is held at the edge, climbs out, then warms in warm water and absorbs bicaridine fed to the controller. Tests PASS, audit PASS.

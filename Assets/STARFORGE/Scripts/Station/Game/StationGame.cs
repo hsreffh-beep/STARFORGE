@@ -990,6 +990,12 @@ namespace Starforge
                 bool pod = t.StartsWith("/obj/machinery/computer/shuttle/pod");
                 bool lavaland = t == "/obj/machinery/computer/shuttle/mining/common";
                 bool ladder = t.StartsWith("/obj/structure/ladder") && Sim.IsLadder(cell);
+                if (t == "/obj/structure/pool/ladder")   // BM pool ladder: in, or out from its tile
+                {
+                    if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                    UI.Toast(Sim.UsePoolLadder(p, cell, Sim.Map.File.objects[k].dir));
+                    return true;
+                }
                 bool evac = t.StartsWith("/obj/machinery/computer/emergency_shuttle");
                 bool labor = t.StartsWith("/obj/machinery/computer/shuttle/labor");
                 if (!orm && !vendor && !shuttle && !pod && !lavaland && !ladder && !evac && !labor) continue;
@@ -1240,6 +1246,14 @@ namespace Starforge
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
             if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
+            if (m.Cls == "pool_controller")   // BM pool controller: a container feeds it, otherwise its window
+            {
+                string pf = p.HeldItem != null ? Sim.FeedPool(p, m, p.HeldItem) : null;
+                if (pf != null) UI.Toast(pf); else UI.OpenMachine(m);
+                return;
+            }
+            if (m.Cls == "pool_filter") { UI.Toast(Sim.SearchPoolFilter(p, m)); return; }
+            if (m.Cls == "pool_drain") { UI.Toast("Слив бассейна. Не суйте пальцы."); return; }
             if (m.Cls == "medipen_refiller") { string mr = Sim.UseMedipenRefiller(p, m, p.HeldItem); if (mr != null) UI.Toast(mr); return; }   // BM medipen refiller
             if (StationSim.IsPlumber(m))   // BM plumbing machines: tools, containers, else the window
             {

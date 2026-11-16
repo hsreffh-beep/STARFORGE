@@ -2115,6 +2115,57 @@ public static class StarforgeStationTools
             }
             Check(pmTray != null && pmFed && pmRef != null && pmRefilled, "plumbing into a tray: fed " + pmFed + "; medipen refiller: " + pmR + " → " + pmRefilled);
         }
+        // pools (modules/pool): falling in, the edge, warm water, osmosis
+        {
+            StationSim poz = new StationSim(file, cat, 5959);
+            CrewMember poMe = poz.AddMember(new CharacterProfile { name = "Пловец" }, engineer, true);
+            poz.Threats = false;
+            for (int poT = 0; poT < 30; poT++) poz.Tick(0.1f);
+            StationSim.PoolState poP = poz.Pools.Find(x => x.Cells.Count > 4 && x.Controller != null);
+            Int2 poIn = new Int2(-1, -1), poDry = new Int2(-1, -1);
+            if (poP != null)
+                foreach (int poI in poP.Cells)
+                {
+                    Int2 poC = poz.Map.FromIndex(poI);
+                    foreach (Int2 poD in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                    {
+                        Int2 poN = new Int2(poC.x + poD.x, poC.y + poD.y);
+                        if (!poz.IsPool(poN) && !poz.Map.IsSolid(poN.x, poN.y) && poz.MachineAt(poN) == null) { poIn = poC; poDry = poN; break; }
+                    }
+                    if (poIn.x >= 0) break;
+                }
+            bool poFell = false, poHeld = false, poOut = false, poWarm = false, poOsm = false;
+            if (poIn.x >= 0)
+            {
+                poP = poz.PoolAt(poIn);   // the controller that owns this water
+                poMe.Position = new Vector2(poDry.x + 0.5f, poDry.y + 0.5f);
+                poz.Tick(0.05f);
+                poMe.Position = new Vector2(poIn.x + 0.5f, poIn.y + 0.5f);
+                poz.Tick(0.05f);
+                poFell = poMe.Knockdown > 1f && poMe.Oxy >= 5f;
+                poMe.Knockdown = 0f;
+                // the edge holds a swimmer back, then they climb out
+                poMe.Position = new Vector2(poDry.x + 0.5f, poDry.y + 0.5f);
+                poz.Tick(0.1f);
+                poHeld = poMe.Cell == poIn;
+                for (int poT = 0; poT < 25 && poMe.Cell != poDry; poT++) { poMe.Position = new Vector2(poDry.x + 0.5f, poDry.y + 0.5f); poz.Tick(0.1f); }
+                poOut = poMe.Cell == poDry;
+                // warm water and a pool of bicaridine
+                poMe.Position = new Vector2(poIn.x + 0.5f, poIn.y + 0.5f);
+                poz.Tick(0.1f);
+                poMe.Knockdown = 0f;
+                poz.PoolTemp(poP.Controller, 1);
+                ItemEntity poBeaker = poz.SpawnItem("/obj/item/reagent_containers/glass/beaker", poMe.Position);
+                StationSim.HolderOf(poBeaker).Add("/datum/reagent/medicine/bicaridine", 20f, AtmosGrid.T20C);
+                poz.FeedPool(poMe, poP.Controller, poBeaker);
+                float poT0 = poMe.BodyTemp;
+                for (int poT = 0; poT < 20; poT++) { poMe.Position = new Vector2(poIn.x + 0.5f, poIn.y + 0.5f); poz.Tick(0.1f); }
+                poWarm = poMe.BodyTemp > poT0 || !poz.Powered(poP.Controller);
+                poOsm = StationSim.Blood(poMe).Amount("/datum/reagent/medicine/bicaridine") > 0f || !poz.Powered(poP.Controller);
+            }
+            Check(poP != null && poFell && poHeld && poOut && poWarm && poOsm,
+                  "pool: " + (poP != null ? poP.Cells.Count + " tiles" : "none") + ", fell in " + poFell + ", held at the edge " + poHeld + ", climbed out " + poOut + ", warm " + poWarm + ", osmosis " + poOsm);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

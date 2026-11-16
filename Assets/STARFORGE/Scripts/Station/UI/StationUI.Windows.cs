@@ -92,6 +92,7 @@ namespace Starforge
                 case "cryo_console": DrawCryoConsole(m, b); break;
                 case "color_mate": DrawColorMate(m, b); break;
                 case "plumbing": DrawPlumbing(m, b); break;
+                case "pool_controller": DrawPoolController(m, b); break;
                 case "dna_console": DrawDnaConsole(m, b); break;
                 case "keycard": DrawKeycard(m, b); break;
                 case "chem_heater": DrawChemHeater(m, b); break;

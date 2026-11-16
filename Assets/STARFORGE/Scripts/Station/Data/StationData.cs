@@ -194,6 +194,7 @@ namespace Starforge
         public int spaceHeight;                                    // rows of open space; the isolated levels lie above
         public StationNamedPoint[] levelPoints = new StationNamedPoint[0];
         public StationLadder[] ladders = new StationLadder[0];
+        public int[] pool = new int[0];                            // BM /turf/open/pool tiles (StationSim.Pool)
         public int[] lava = new int[0];                            // lava and chasms (Lavaland): deadly to step on
         public int[] planetary = new int[0];
         public StationMob[] mobs = new StationMob[0];                       // tiles with Lavaland's air (BM LAVALAND_DEFAULT_ATMOS)

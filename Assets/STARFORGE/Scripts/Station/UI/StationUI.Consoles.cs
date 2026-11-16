@@ -206,6 +206,26 @@ namespace Starforge
 
         /// <summary>A plumbing machine: its buffer and pipes, bolting and turning; the synthesizer's reagent and amount
         /// (BM ChemSynthesizer).</summary>
+        /// <summary>BM pool controller: the temperature, what is in the water, the drain.</summary>
+        void DrawPoolController(Machine m, Rect b)
+        {
+            StationSim.PoolState s = Sim.PoolOfController(m);
+            if (s == null) { GUI.Label(new Rect(b.x, b.y, b.width, 22), "Бассейн не найден.", theme.Label); return; }
+            float y = b.y;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "Бассейн: " + s.Cells.Count + " клеток" + (s.Drained ? UITheme.Colored(" · слит", UITheme.Amber) : ""), theme.Label);
+            y += 26;
+            GUI.Label(new Rect(b.x, y, 220, 22), "Температура: " + StationSim.PoolTempName(s.Temperature), theme.Label);
+            if (GUI.Button(new Rect(b.x + 230, y, 34, 24), "−", theme.Button)) Toast(Sim.PoolTemp(m, -1));
+            if (GUI.Button(new Rect(b.x + 268, y, 34, 24), "+", theme.Button)) Toast(Sim.PoolTemp(m, 1));
+            y += 30;
+            GUI.Label(new Rect(b.x, y, b.width, 22), "В воде: " + (s.Chem.Total > 0f ? s.Chem.Describe() + " (" + Mathf.RoundToInt(s.Chem.Total) + " ед.)" : UITheme.Colored("только вода", UITheme.Dim)), theme.Label);
+            y += 26;
+            if (GUI.Button(new Rect(b.x, y, 170, 26), "Слить реагенты", theme.Button)) Toast(Sim.ClearPool(m));
+            if (GUI.Button(new Rect(b.x + 178, y, 170, 26), s.Drained ? "Наполнить бассейн" : "Слить бассейн", theme.Button)) Toast(Sim.PoolDrain(m));
+            y += 34;
+            GUI.Label(new Rect(b.x, y, b.width, 40), UITheme.Colored("Ёмкость в руке — залить реагенты (до 100 ед., меньше 10 ед. отвергается).", UITheme.Dim), theme.Small);
+        }
+
         string plumbReagentText = "", plumbAmountText = "10";
 
         void DrawPlumbing(Machine m, Rect b)
