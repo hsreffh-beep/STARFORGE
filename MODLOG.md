@@ -2255,3 +2255,8 @@
 - Windows: press product, volume and name; bottler amount.
 - Not ported: the fermenter (plants carry no distill_reagent here yet), the liquid pump (needs geysers), the medipen refiller, autohydro.
 - Test: 30 u potassium iodide through an input gate → three 10 u pills on the press tile; a bottler fills a beaker from behind and moves it ahead. Tests PASS, audit PASS.
+
+## Plumbing: the fermenter (BM plumbers/fermenter.dm)
+- Tools/import_distill.py (in import_all after content) adds each grown product's distill_reagent to items.json as `distill`; 41 produce have one.
+- The chemical fermenter (400 u, supply N, rcd 30 / 3 s), while powered, turns grown produce lying on it into potency × 0.25 u of its distill reagent and uses the produce up.
+- Test: an apple on a fermenter becomes hard cider. Tests PASS, audit PASS.

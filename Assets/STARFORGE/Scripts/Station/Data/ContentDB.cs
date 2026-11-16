@@ -40,6 +40,7 @@ namespace Starforge
         public ReagentAmount[] reagents = new ReagentAmount[0];   // BM list_reagents
         public ReagentAmount[] grind = new ReagentAmount[0];      // BM grind_results (All-In-One Grinder)
         public ReagentAmount[] juice = new ReagentAmount[0];      // BM juice_results
+        public string distill = "";   // BM grown distill_reagent (the plumbing fermenter)
         public float bite;            // food: units per bite (BM bitesize)
         public string trash = "";     // food: what is left after the last bite (plate, wrapper, stick)
         public string text = "";      // pre-written paper (BM default_raw_text, plain lines)

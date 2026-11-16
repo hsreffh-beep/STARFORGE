@@ -2062,8 +2062,18 @@ public static class StarforgeStationTools
             ItemEntity p3Beaker = p3z.SpawnItem("/obj/item/reagent_containers/glass/beaker", new Vector2(p3B.x + 0.5f, p3B.y + 1.5f));
             for (int p3T = 0; p3T < 30; p3T++) p3z.Tick(0.1f);
             bool p3Bottled = p3Beaker.Chem != null && p3Beaker.Chem.Amount("/datum/reagent/water") > 9f && Mathf.FloorToInt(p3Beaker.Pos.y) == p3B.y - 1;
-            Check(p3Press != null && p3Pills >= 2 && p3Bot != null && p3Bottled,
-                  "plumbing press and bottler: " + p3Pills + " pills of 10 u from 30 u; beaker filled and moved ahead " + p3Bottled + " (" + p3Msg + ")");
+            // the fermenter: an apple on it turns into hard cider (apple.dm distill_reagent)
+            p3Rcd.Matter = StationSim.PlumbMaxMatter;
+            p3Rcd.Mode = 12;
+            Int2 p3Fc = new Int2(-1, -1);
+            foreach (Int2 p3H in p3z.Map.Hallway)
+                if (Mathf.Abs(p3H.x - p3At.x) + Mathf.Abs(p3H.y - p3At.y) > 6 && Mathf.Abs(p3H.x - p3B.x) + Mathf.Abs(p3H.y - p3B.y) > 4 && p3z.PlumbCanPlace(p3H) && p3z.AreaPowered(p3z.Map.File.area[p3z.Map.Index(p3H.x, p3H.y)])) { p3Fc = p3H; break; }
+            Machine p3Fer = p3z.PlumbBuild(p3Me, p3Fc, p3Rcd, out p3Msg);
+            p3z.SpawnItem("/obj/item/reagent_containers/food/snacks/grown/apple", new Vector2(p3Fc.x + 0.5f, p3Fc.y + 0.5f));
+            for (int p3T = 0; p3T < 15; p3T++) p3z.Tick(0.1f);
+            bool p3Cider = p3Fer != null && p3Fer.Chem.Amount("/datum/reagent/consumable/ethanol/hcider") > 0f;
+            Check(p3Press != null && p3Pills >= 2 && p3Bot != null && p3Bottled && p3Cider,
+                  "plumbing press and bottler: " + p3Pills + " pills of 10 u from 30 u; beaker filled and moved ahead " + p3Bottled + "; fermenter: " + (p3Fer != null ? p3Fer.Chem.Describe() : "-") + " (" + p3Msg + ")");
         }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",

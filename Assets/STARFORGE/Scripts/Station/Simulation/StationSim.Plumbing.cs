@@ -26,7 +26,8 @@ namespace Starforge
     /// once the buffer holds its volume, and they come out onto the tile one per process while fewer than 50 pills lie
     /// there), the bottler (fills a container from the tile behind it with its amount, 1–100 u, and moves it ahead, a
     /// container too full to the side; turning only while unbolted) and the chemical grinder (whatever lands on it is
-    /// juiced, or ground, into its 400 u buffer while powered). The fermenter needs plants' distill_reagent, not here yet.
+    /// juiced, or ground, into its 400 u buffer while powered); the fermenter (produce lying on it becomes
+    /// potency × 0.25 u of its distill_reagent, from Tools/import_distill.py).
     /// One duct layer and one colour: BM's five layers and colour-separated nets are not here yet.
     /// </summary>
     public partial class StationSim
@@ -53,6 +54,7 @@ namespace Starforge
             new PlumbKind { type = "/obj/machinery/plumbing/pill_press", name = "Химический пресс", buffer = 50f, demand = DuctN, cost = 15, delay = 1f },
             new PlumbKind { type = "/obj/machinery/plumbing/bottler", name = "Химический разливщик", buffer = 100f, demand = DuctN, cost = 50, delay = 5f },
             new PlumbKind { type = "/obj/machinery/plumbing/grinder_chemical", name = "Химическая мельница", buffer = 400f, supply = DuctN, cost = 30, delay = 3f },
+            new PlumbKind { type = "/obj/machinery/plumbing/fermenter", name = "Химический ферментер", buffer = 400f, supply = DuctN, cost = 30, delay = 3f },
         };
 
         /// <summary>synthesizer dispensable_reagents (copied from the chem dispenser).</summary>
@@ -694,6 +696,24 @@ namespace Starforge
             }
         }
 
+        /// <summary>fermenter/ferment: grown produce with a distill_reagent becomes potency × 0.25 u of it.</summary>
+        void FermenterProcess(Machine m)
+        {
+            if (!Powered(m) || m.Chem.Free <= 0f) return;
+            List<ItemEntity> l = ItemsAt(new Int2(m.X, m.Y));
+            if (l == null) return;
+            foreach (ItemEntity e in l.ToArray())
+            {
+                if (m.Chem.Free <= 0f) break;
+                if (!e.Def.type.StartsWith("/obj/item/reagent_containers/food/snacks/grown") || string.IsNullOrEmpty(e.Def.distill) || Chem.Get(e.Def.distill) == null) continue;
+                SeedDef sd = Botany.SeedOfProduct(e.Def.type);
+                PlantSeed seed = e.Seed ?? (sd != null ? PlantSeed.Of(sd) : null);
+                float amount = (seed != null ? seed.Potency : 10) * 0.25f;
+                m.Chem.Add(e.Def.distill, amount, AtmosGrid.T20C);
+                Destroy(e);
+            }
+        }
+
         // ------------------------------------------------------------ processing
 
         void TickPlumbing(float dt)
@@ -759,6 +779,7 @@ namespace Starforge
             {
                 if (IsPlumb(kv.Value, "reaction_chamber")) ChamberCheck(kv.Key, kv.Value);
                 if (IsPlumb(kv.Value, "grinder_chemical")) GrinderProcess(kv.Key);   // Crossed → grind, checked every second here
+                if (IsPlumb(kv.Value, "fermenter")) FermenterProcess(kv.Key);
             }
         }
     }
