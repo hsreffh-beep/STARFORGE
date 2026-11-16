@@ -85,6 +85,8 @@ SOUNDS = {
     "r3grand_84": "instruments/synthesis_samples/piano/fluid_piano/c6.ogg", "r3grand_96": "instruments/synthesis_samples/piano/fluid_piano/c7.ogg",
     "r3grand_108": "instruments/synthesis_samples/piano/fluid_piano/c8.ogg",
     # slipping and foam (turf handle_slip, effects_foam.dm)
+    # playing cards (modules/cards)
+    "carddraw": "items/carddraw.ogg", "cardshuffle": "items/cardshuffle.ogg",
     # pools (pool_main.dm, pool_drain.dm)
     "splash": "effects/splash.ogg", "watersplash": "effects/watersplash.ogg", "pooldrain": "effects/pooldrain.ogg", "fillingwatter": "effects/fillingwatter.ogg",
     "slip": "misc/slip.ogg", "bubbles": "effects/bubbles2.ogg", "spray3": "effects/spray3.ogg",

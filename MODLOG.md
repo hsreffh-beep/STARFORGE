@@ -2291,3 +2291,16 @@
 - APC: the interface unlocks, so anyone may set the channels. Vending machine: the product lock shorts and no access is checked.
 - Pool controller: the safeties go (frigid and scalding water, the drain).
 - Test: an airlock bolts open and stays open past the power check, a locked closet breaks open, a pool controller loses its safeties, the card has 27 uses left and an empty card sparks. Tests PASS, audit PASS.
+
+## Playing cards (BM code/modules/cards)
+- StationSim.Cards (ItemEntity.Cards). Decks:
+  - nanotrasen and syndicate: 52 cards, the four suits from ace to king;
+  - tarot: 78 cards (the suits of cups, wands, swords and coins, plus 22 trumps), each drawn upside down half the time;
+  - UNUM: 108 cards.
+  Card names are in Russian ("Дама червей").
+- Using a deck draws the top card into the other hand. Alt-click shuffles it, at most every 5 s.
+- Cards used on a deck go back into it, and a deck used on cards takes them back. A card used on a card makes a hand; a card used on a hand joins it. Cards from different decks don't mix.
+- A single card flips face up (showing its name) or down when used or Alt-clicked. Using a hand draws a card into the other hand, and the last card left becomes a single card. Alt-click shows or hides the hand's contents.
+- Sounds: carddraw, cardshuffle.
+- Not ported: choosing a card from a hand (BM radial menu; the first card is drawn), throwing cards, face sprites.
+- Test: 52 cards; the drawn ace reads «Туз червей» once flipped; two cards make a hand of two, the hand goes back into the deck (52) and the deck shuffles; a tarot deck holds 78. Tests PASS, audit PASS.

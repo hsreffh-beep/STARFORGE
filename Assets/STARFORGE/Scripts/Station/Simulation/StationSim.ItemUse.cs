@@ -83,6 +83,7 @@ namespace Starforge
             string t = e.Def.type;
             if (IsPda(e.Def) && CardIn(e) != null) return EjectId(c, e);   // BM PDA AltClick: remove_id
             if (IsRadio(e.Def)) return TuneRadio(c, e);
+            if (IsCards(e.Def) && (e.Holder == c || Adjacent(c, e.Pos))) return CardsAlt(c, e) ?? "";   // shuffle the deck, flip cards
             if (e.Def.storage > 0)
             {
                 if (!StorageReach(c, e)) return "Слишком далеко.";
@@ -173,6 +174,7 @@ namespace Starforge
             string t = e.Def.type;
             if (IsRcd(e.Def) || IsRpd(e.Def)) return RapidInHand(c, e);   // BM attack_self: modes, loading matter
             if (IsPlumbRcd(e.Def)) return PlumbRcdInHand(c, e);           // the plumbing constructor's blueprints
+            if (IsCards(e.Def)) return CardsInHand(c, e);                 // draw from a deck or hand, flip a card
             if (e.Mail != null && !e.Mail.Opened) return OpenMail(c, e);   // attack_self: the fingerprint scanner
             if (e.Def.storage > 0)
             {

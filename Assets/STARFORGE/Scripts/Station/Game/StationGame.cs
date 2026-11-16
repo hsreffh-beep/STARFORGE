@@ -1102,6 +1102,8 @@ namespace Starforge
             if (StationSim.IsPaper(e.Def) && e.Holder == null && (e.Pos - p.Position).magnitude <= 1.6f && GIn.GetKey(KeyCode.LeftAlt)) { UI.OpenPaper(e); return; }
             if (p.HeldItem != null && (e.Holder == p || (e.Pos - p.Position).magnitude <= 1.6f))
             {
+                string cu = Sim.CardsUse(p, p.HeldItem, e);   // BM cards: into a deck, into a hand, two cards make a hand
+                if (cu != null) { UI.Toast(cu); Sound.Click(); return; }
                 string mr = Sim.ModUse(p, p.HeldItem, e);   // MOD shell assembly, the control unit's panel, modules and cell
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
             }

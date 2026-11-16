@@ -66,6 +66,7 @@ namespace Starforge
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
         public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
+        public CardState Cards;     // playing cards: the deck's, the hand's or the card's (StationSim.Cards)
         public int Price;           // a price tag on it (BM custom_price, StationSim.Camera)
         public int Fried;           // deep-fried with this power (BM /datum/component/fried): edible whatever it was
         public GasMix Air;          // gas tanks: air_contents (StationSim.Tanks)

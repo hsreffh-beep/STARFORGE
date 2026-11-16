@@ -2192,6 +2192,38 @@ public static class StarforgeStationTools
             Check(emOpen && emBroken && emUnsafe && emCounted && emSp.Contains("сожжена"),
                   "emag: airlock " + emDr + " → bolted open " + emOpen + "; locker " + emL + "; pool safeties " + emUnsafe + "; uses " + emz.EmagUses(emCard) + "; spent card: " + emSp);
         }
+        // playing cards (modules/cards): draw, flip, make a hand, back into the deck, shuffle
+        {
+            StationSim caz = new StationSim(file, cat, 6161);
+            CrewMember caMe = caz.AddMember(new CharacterProfile { name = "Крупье" }, engineer, true);
+            caz.Threats = false;
+            caMe.Hands[0] = null; caMe.Hands[1] = null; caMe.ActiveHand = 0;
+            ItemEntity caDeck = caz.SpawnItem("/obj/item/toy/cards/deck", caMe.Position);
+            caz.Give(caMe, caDeck);
+            int caFull = caz.Cards(caDeck).Cards.Count;
+            string caTop = caz.Cards(caDeck).Cards[0];
+            caz.CardsInHand(caMe, caDeck);
+            ItemEntity caCard = caMe.Hands[1];
+            bool caDrawn = caCard != null && caCard.Def.type == StationSim.CardSingle && caz.Cards(caDeck).Cards.Count == 51;
+            caz.CardsInHand(caMe, caCard);   // flip it
+            bool caShown = StationSim.ItemName(caCard) == StationSim.CardTitle(caTop);
+            // a second card onto the first: a hand of two
+            caz.Drop(caMe, caCard);
+            caz.CardsInHand(caMe, caDeck);
+            ItemEntity caSecond = caMe.Hands[1];
+            caMe.ActiveHand = 1;
+            string caU = (caSecond == null ? "no second card" : caz.CardsUse(caMe, caSecond, caCard)) ?? "null";
+            ItemEntity caHand = caz.Items.FindLast(x => x.Def.type == StationSim.CardHand);   // the map has a hand of its own
+            bool caHanded = caHand != null && caz.Cards(caHand).Cards.Count == 2;
+            // the deck takes them back, then shuffles
+            caMe.ActiveHand = 0;
+            if (caHand != null) caz.CardsUse(caMe, caDeck, caHand);
+            bool caBack = caz.Cards(caDeck).Cards.Count == 52;
+            string caSh = caz.CardsAlt(caMe, caDeck) ?? "";
+            ItemEntity caTarot = caz.SpawnItem("/obj/item/toy/cards/deck/tarot", caMe.Position);
+            Check(caFull == 52 && caDrawn && caShown && caHanded && caBack && caSh.Contains("тасуете") && caz.Cards(caTarot).Cards.Count == 78,
+                  "cards: " + caU + " / drawn " + caDrawn + ", 52 in a deck, drew " + caTop + " = " + StationSim.ItemName(caCard) + ", hand of 2 " + caHanded + ", back in the deck " + caBack + ", " + caSh + " tarot " + caz.Cards(caTarot).Cards.Count);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
