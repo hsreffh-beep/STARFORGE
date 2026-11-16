@@ -463,6 +463,21 @@ namespace Starforge
                     tool.Pos = p.Position;
                     p.CavityItem = tool;
                     return "Вы прячете " + ItemName(tool) + " в грудную полость " + p.FirstName + ".";
+                case "extract_implant":
+                    // implant_removal.dm: the first implant comes out; into an empty implant case in hand or on the
+                    // patient's tile, otherwise it is lost
+                    if (p.Implants.Count == 0) return "!Имплантов не найдено.";
+                    {
+                        ImplantState imp = p.Implants[0];
+                        p.Implants.RemoveAt(0);
+                        ItemEntity box = null;
+                        foreach (ItemEntity h in surgeon.Hands) if (h != null && IsImplantCase(h.Def) && ImplantIn(h) == "") { box = h; break; }
+                        if (box == null) { List<ItemEntity> here = ItemsAt(p.Cell); if (here != null) box = here.Find(x => IsImplantCase(x.Def) && ImplantIn(x) == ""); }
+                        string got = "Вы извлекаете " + ImplantName(imp.Type) + " из " + p.FirstName + ".";
+                        if (box == null) return got;
+                        SetImplantIn(box, imp.Type);
+                        return got + " Он помещён в " + ItemName(box) + ".";
+                    }
                 case "embalming":
                     p.Husk = true;   // ADD_TRAIT(target, TRAIT_HUSK): no smell, and no coming back by defib
                     return "Тело забальзамировано.";

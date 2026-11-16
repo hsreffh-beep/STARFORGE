@@ -1920,8 +1920,14 @@ public static class StarforgeStationTools
             svP.Dead = true; svP.DeathTime = svz.Elapsed; svP.Organ[1] = 40f;
             string svShock = svz.SurgeryStepForTest(svDoc, svP, svS, "ventricular_electrotherapy", null) ?? "";
             string svEmb = svz.SurgeryStepForTest(svDoc, svP, svS, "embalming", null) ?? "";
-            Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk,
-                  "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb);
+            svP.Implants.Add(new ImplantState { Type = "/obj/item/implant/tracking" });
+            ItemEntity svCase = svz.SpawnItem("/obj/item/implantcase", svDoc.Position);
+            svDoc.Hands[0] = null; svDoc.Hands[1] = null; svz.Give(svDoc, svCase);
+            svz.ImplantIn(svCase);
+            string svExt = svz.SurgeryStepForTest(svDoc, svP, svS, "extract_implant", null) ?? "";
+            bool svCased = svP.Implants.Count == 0 && svz.ImplantIn(svCase) == "/obj/item/implant/tracking";
+            Check(svHidden && svOut.StartsWith("Вы достаёте") && svPillIn.StartsWith("Таблетка") && svSwallowed && !svP.Dead && svP.Organ[1] < 40f && svP.Husk && svCased,
+                  "surgery steps: " + svIn + " / " + svOut + " / " + svPillIn + " " + svBite + " / cardioversion: " + svShock + " / " + svEmb + " / " + svExt);
         }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",

@@ -2219,3 +2219,7 @@
   - insert_pill (dental_implant.dm): a pill wedged in a tooth (`CrewMember.DentalPill`); `BiteDentalPill` swallows it (INGEST). There is no button to bite it yet.
 - Not done: implant removal (there are no implants in the sim yet).
 - Test: a pen into the cavity and back, a pill into a tooth and bitten (its potassium iodide in the blood), a dead patient revived by cardioversion, then embalmed. Tests PASS, audit PASS.
+
+## Implant removal surgery (BM implant_removal.dm)
+- extract_implant step: the first implant comes out; it goes into an empty implant case in the surgeon's hands or on the patient's tile, otherwise it is lost (qdel). Implants themselves were ported before (StationSim.Implants).
+- Test: a tracking implant extracted into an empty case. Tests PASS, audit PASS.
