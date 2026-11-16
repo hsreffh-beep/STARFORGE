@@ -28,6 +28,8 @@ namespace Starforge
     /// container too full to the side; turning only while unbolted) and the chemical grinder (whatever lands on it is
     /// juiced, or ground, into its 400 u buffer while powered); the fermenter (produce lying on it becomes
     /// potency × 0.25 u of its distill_reagent, from Tools/import_distill.py).
+    /// Machines that plumb in without being plumbing machines: constructable hydroponics trays take reagents on all four
+    /// sides into their nutrient holder (modular_splurt plumbing/hydroponics), the medipen refiller on its north side.
     /// One duct layer and one colour: BM's five layers and colour-separated nets are not here yet.
     /// </summary>
     public partial class StationSim
@@ -714,10 +716,98 @@ namespace Starforge
             }
         }
 
+        // ------------------------------------------------------------ machines with a plumbing component
+
+        static readonly PlumbKind TrayPlumb = new PlumbKind { type = "/obj/machinery/hydroponics/constructable", name = "Гидропонный лоток", buffer = 20f, demand = DuctN | DuctS | DuctE | DuctW };
+        static readonly PlumbKind MedipenPlumb = new PlumbKind { type = "/obj/machinery/medipen_refiller", name = "Заправщик медипенов", buffer = 200f, demand = DuctN };
+        int plumbAdoptedAt = -1;
+
+        /// <summary>Trays and medipen refillers (on the map or built later) join the ductnets like plumbing machines.</summary>
+        void AdoptPlumbers()
+        {
+            if (plumbAdoptedAt == Machines.Count) return;
+            plumbAdoptedAt = Machines.Count;
+            foreach (Machine m in Machines)
+            {
+                if (plumbs.ContainsKey(m)) continue;
+                if (m.Cls == "hydro_tray" && m.Plant != null && m.Type.StartsWith("/obj/machinery/hydroponics/constructable"))
+                {
+                    m.Chem = m.Plant.Nutri;
+                    plumbs[m] = new PlumbState { Kind = TrayPlumb, Anchored = true };
+                    ductsDirty = true;
+                }
+                else if (m.Cls == "medipen_refiller")
+                {
+                    if (m.Chem == null) m.Chem = new ReagentHolder(MedipenPlumb.buffer);   // 100 + 100 × the matter bin's rating
+                    plumbs[m] = new PlumbState { Kind = MedipenPlumb, Anchored = true };
+                    ductsDirty = true;
+                }
+            }
+        }
+
+        /// <summary>medipen_refiller allowed: the medipen kinds it refills and the reagent each needs (10 u).</summary>
+        static readonly Dictionary<string, string> MedipenRefills = new Dictionary<string, string>
+        {
+            { "/obj/item/reagent_containers/hypospray/medipen", "/datum/reagent/medicine/epinephrine" },
+            { "/obj/item/reagent_containers/hypospray/medipen/ekit", "/datum/reagent/medicine/epinephrine" },
+            { "/obj/item/reagent_containers/hypospray/medipen/firelocker", "/datum/reagent/medicine/oxandrolone" },
+            { "/obj/item/reagent_containers/hypospray/medipen/stimpack", "/datum/reagent/medicine/ephedrine" },
+            { "/obj/item/reagent_containers/hypospray/medipen/blood_loss", "/datum/reagent/medicine/coagulant/weak" },
+        };
+        readonly Dictionary<Machine, string> medipenPending = new Dictionary<Machine, string>();
+
+        /// <summary>medipen_refiller/attackby: an open container pours in; an empty medipen of a known kind is taken and a
+        /// full one of that kind comes out 2 s later for 10 u of its reagent.</summary>
+        public string UseMedipenRefiller(CrewMember c, Machine m, ItemEntity held)
+        {
+            AdoptPlumbers();
+            if (m.Chem == null) m.Chem = new ReagentHolder(MedipenPlumb.buffer);
+            if (medipenPending.ContainsKey(m)) return "Машина занята.";
+            if (held == null) return "Заправщик медипенов: " + Mathf.RoundToInt(m.Chem.Total) + "/" + Mathf.RoundToInt(m.Chem.Volume) + " ед." + (m.Chem.Total > 0f ? " " + m.Chem.Describe() : "");
+            string t = held.Def.type;
+            if (t.StartsWith("/obj/item/plunger")) { m.Chem.Clear(); return "Вы прочищаете " + m.Name + " вантузом."; }
+            if (IsBeakerLike(held.Def))
+            {
+                ReagentHolder h = HolderOf(held);
+                float units = h.TransferTo(m.Chem, Mathf.Max(5f, held.Def.transfer));
+                return units > 0f ? "Вы переливаете " + units.ToString("0.#") + " ед. раствора в " + m.Name + "." : m.Name + " полон.";
+            }
+            if (t.StartsWith("/obj/item/reagent_containers/hypospray/medipen"))
+            {
+                string need;
+                if (!MedipenRefills.TryGetValue(t, out need)) return "Ошибка! Неизвестная схема.";
+                if (held.Chem != null && held.Chem.Total > 0.01f) return "Медипен уже заполнен.";
+                if (m.Chem.Amount(need) < 10f) return "Не хватает реагентов для заправки.";
+                medipenPending[m] = t;
+                m.Timer = 2f;   // addtimer(refill, 20)
+                Destroy(held);
+                Sfx("button", m.Center);
+                return "Заправщик принимает медипен…";
+            }
+            return null;
+        }
+
+        void TickMedipenRefillers(float dt)
+        {
+            if (medipenPending.Count == 0) return;
+            foreach (Machine m in new List<Machine>(medipenPending.Keys))
+            {
+                m.Timer -= dt;
+                if (m.Timer > 0f) continue;
+                string t = medipenPending[m];
+                medipenPending.Remove(m);
+                m.Chem.Remove(MedipenRefills[t], 10f);
+                SpawnItem(t, m.Center);   // new P.type(loc): a full pen
+                Sfx("ding", m.Center);
+            }
+        }
+
         // ------------------------------------------------------------ processing
 
         void TickPlumbing(float dt)
         {
+            AdoptPlumbers();
+            TickMedipenRefillers(dt);
             if (plumbs.Count == 0) return;
             if (ductsDirty) RebuildDuctNets();
             plumbMachineTimer += dt;

@@ -2075,6 +2075,46 @@ public static class StarforgeStationTools
             Check(p3Press != null && p3Pills >= 2 && p3Bot != null && p3Bottled && p3Cider,
                   "plumbing press and bottler: " + p3Pills + " pills of 10 u from 30 u; beaker filled and moved ahead " + p3Bottled + "; fermenter: " + (p3Fer != null ? p3Fer.Chem.Describe() : "-") + " (" + p3Msg + ")");
         }
+        // plumbing into a hydroponics tray; the medipen refiller (medipenrefill.dm)
+        {
+            StationSim pmz = new StationSim(file, cat, 5858);
+            CrewMember pmMe = pmz.AddMember(new CharacterProfile { name = "Ботаник" }, engineer, true);
+            pmz.Threats = false;
+            for (int pmT = 0; pmT < 30; pmT++) pmz.Tick(0.1f);
+            Machine pmTray = pmz.Machines.Find(x => x.Cls == "hydro_tray" && x.Type.StartsWith("/obj/machinery/hydroponics/constructable") && pmz.PlumbCanPlace(new Int2(x.X, x.Y + 1)));
+            bool pmFed = false;
+            if (pmTray != null)
+            {
+                ItemEntity pmRcd = pmz.SpawnItem("/obj/item/construction/plumbing", pmMe.Position);
+                string pmM;
+                pmRcd.Mode = 0; Machine pmIn = pmz.PlumbBuild(pmMe, new Int2(pmTray.X, pmTray.Y + 1), pmRcd, out pmM);
+                pmz.PlumbRotate(pmIn); pmz.PlumbRotate(pmIn);   // supply south, into the tray
+                pmz.PlumbWrench(pmIn);
+                pmTray.Plant.Nutri.Clear();
+                pmIn.Chem.Add("/datum/reagent/plantnutriment/robustharvestnutriment", 15f, AtmosGrid.T20C);
+                for (int pmT = 0; pmT < 30; pmT++) pmz.Tick(0.1f);
+                pmFed = pmTray.Plant.Nutri.Amount("/datum/reagent/plantnutriment/robustharvestnutriment") > 9f;
+            }
+            Int2 pmSpot = new Int2(-1, -1);
+            foreach (Int2 pmH in pmz.Map.Hallway) if (pmz.PlumbCanPlace(pmH)) { pmSpot = pmH; break; }
+            Machine pmRef = pmz.PlaceTemplateMachineForTest("/obj/machinery/medipen_refiller", pmSpot);   // as a frame with its board builds it
+            bool pmRefilled = false;
+            string pmR = "no refiller on the map";
+            if (pmRef != null)
+            {
+                pmRef.Chem = null;
+                ItemEntity pmBeaker = pmz.SpawnItem("/obj/item/reagent_containers/glass/beaker", pmMe.Position);
+                StationSim.HolderOf(pmBeaker).Add("/datum/reagent/medicine/epinephrine", 20f, AtmosGrid.T20C);
+                pmz.UseMedipenRefiller(pmMe, pmRef, pmBeaker);
+                ItemEntity pmPen = pmz.SpawnItem("/obj/item/reagent_containers/hypospray/medipen", pmMe.Position);
+                pmPen.Chem.Clear();
+                pmR = pmz.UseMedipenRefiller(pmMe, pmRef, pmPen);
+                for (int pmT = 0; pmT < 30; pmT++) pmz.Tick(0.1f);
+                List<ItemEntity> pmOut = pmz.ItemsAt(new Int2(pmRef.X, pmRef.Y));
+                pmRefilled = pmOut != null && pmOut.Exists(x => x.Def.type == "/obj/item/reagent_containers/hypospray/medipen" && x.Chem != null && x.Chem.Total > 10f);
+            }
+            Check(pmTray != null && pmFed && pmRef != null && pmRefilled, "plumbing into a tray: fed " + pmFed + "; medipen refiller: " + pmR + " → " + pmRefilled);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

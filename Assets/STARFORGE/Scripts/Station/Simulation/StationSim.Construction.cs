@@ -414,8 +414,35 @@ namespace Starforge
         {
             if (templates == null) { templates = new Dictionary<string, List<MachineTemplate>>(); foreach (Machine m in Machines) Remember(m); }
             List<MachineTemplate> l;
-            if (!templates.TryGetValue(type, out l) || l.Count == 0) return null;
+            if (!templates.TryGetValue(type, out l) || l.Count == 0)
+            {
+                // a machine the map has none of: the importer's structure template, when it has a working class here
+                foreach (StructureTemplate st in Map.File.templates)
+                    if (st.type == type && !string.IsNullOrEmpty(st.cls))
+                        return new MachineTemplate
+                        {
+                            Obj = new StationObject { type = st.type, kind = st.kind, name = st.name, s = st.s, layer = st.layer, dense = st.dense, dir = dir },
+                            Info = new StationMachine { cls = st.cls, type = st.type, name = st.name, dir = dir }, Cls = st.cls, Name = st.name, Type = st.type,
+                        };
+                return null;
+            }
             return l.Find(t => t.Obj.dir == dir) ?? l[0];
+        }
+
+        /// <summary>Tests: a machine stood up from its template the way FinishMachine does.</summary>
+        public Machine PlaceTemplateMachineForTest(string type, Int2 at)
+        {
+            MachineTemplate t = TemplateMachine(type, 2);
+            if (t == null || !Map.InBounds(at.x, at.y)) return null;
+            StationObject to = t.Obj;
+            int idx = Map.AddObject(new StationObject { type = to.type, kind = to.kind, name = to.name, s = to.s, layer = to.layer, dense = to.dense, dir = to.dir, x = at.x, y = at.y });
+            if (objIntegrity != null && objIntegrity.Length <= idx) Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            StationMachine info = JsonUtility.FromJson<StationMachine>(JsonUtility.ToJson(t.Info));
+            info.x = at.x; info.y = at.y; info.obj = idx;
+            Machine m = new Machine { Cls = t.Cls, Type = t.Type, X = at.x, Y = at.y, Name = t.Name, Info = info, ObjIndex = idx, On = true };
+            m.Area = Map.File.area[Map.Index(at.x, at.y)];
+            RegisterMachine(m);
+            return m;
         }
 
         public static bool Rebuildable(Machine m) { return m != null && Array.IndexOf(NoRebuild, m.Cls) < 0 && !IsAtmosDevice(m.Cls); }
@@ -435,6 +462,7 @@ namespace Starforge
             Machine m = new Machine { Cls = t.Cls, Type = t.Type, X = f.X, Y = f.Y, Name = t.Name, Info = info, ObjIndex = idx, On = true };
             m.Area = Map.File.area[Map.Index(f.X, f.Y)];
             RegisterMachine(m);
+            if (m.Cls == "hydro_tray" && m.Plant == null) m.Plant = new PlantTray { Soil = m.Type.Contains("/soil") };   // a rebuilt or new tray
             // the board and the parts go into the machine (BM component_parts)
             foreach (ItemEntity p in f.Parts) Destroy(p);
             Destroy(f.Board);

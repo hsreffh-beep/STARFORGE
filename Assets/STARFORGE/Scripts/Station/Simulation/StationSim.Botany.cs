@@ -120,7 +120,17 @@ namespace Starforge
                 if (t.Timer < TrayCycleSeconds) continue;
                 t.Timer -= TrayCycleSeconds;
                 TrayCycleTick(m, t);
+                if (m.Type.Contains("/automagic")) AutoHydro(m, t);
             }
+        }
+
+        /// <summary>hydroponics/constructable/automagic/process: dead plants are cleared, ripe ones harvested onto the floor
+        /// (harvest_userless), and a plant without repeated_harvest goes with its harvest.</summary>
+        void AutoHydro(Machine m, PlantTray t)
+        {
+            if (t.Seed == null) return;
+            if (t.Dead) { t.Dead = false; t.Seed = null; return; }
+            if (t.Harvest) HarvestTray(null, m);
         }
 
         void AdjHealth(PlantTray t, float a) { if (t.Seed != null && !t.Dead) t.Health = Mathf.Clamp(t.Health + a, 0f, t.Seed.Endurance); }

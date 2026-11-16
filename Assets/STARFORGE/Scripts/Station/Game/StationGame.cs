@@ -1240,6 +1240,7 @@ namespace Starforge
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
             if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
+            if (m.Cls == "medipen_refiller") { string mr = Sim.UseMedipenRefiller(p, m, p.HeldItem); if (mr != null) UI.Toast(mr); return; }   // BM medipen refiller
             if (StationSim.IsPlumber(m))   // BM plumbing machines: tools, containers, else the window
             {
                 string pl = Sim.UsePlumbing(p, m, p.HeldItem);

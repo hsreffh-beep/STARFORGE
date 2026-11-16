@@ -2260,3 +2260,10 @@
 - Tools/import_distill.py (in import_all after content) adds each grown product's distill_reagent to items.json as `distill`; 41 produce have one.
 - The chemical fermenter (400 u, supply N, rcd 30 / 3 s), while powered, turns grown produce lying on it into potency × 0.25 u of its distill reagent and uses the produce up.
 - Test: an apple on a fermenter becomes hard cider. Tests PASS, audit PASS.
+
+## Plumbing into trays; medipen refiller; automated hydroponics (BM medipenrefill.dm, autohydro.dm, modular_splurt plumbing/hydroponics)
+- Constructable hydroponics trays (46 on Box) join the ductnets with a demand pipe on every side, feeding their nutrient holder. Medipen refillers do too, from the north.
+- Medipen refiller (200 u: 100 + 100 × its matter bin): an open container pours in its transfer amount. An empty medipen of a known kind (medipen, ekit, firelocker, stimpack, blood_loss) is taken, and 2 s later a full one of that kind comes out for 10 u of its reagent (epinephrine, oxandrolone, ephedrine, weak coagulant). A plunger empties it.
+- Automated hydroponics system: after each tray cycle, a dead plant is cleared and a ripe one is harvested onto the floor (harvest_userless); without repeated_harvest, the plant goes with its harvest.
+- Machine frames: a board whose machine the map has none of now builds it from the importer's structure template, when that template has a working class (the medipen refiller, the automated tray). Frame-built trays get their plant holder.
+- Test: an input gate feeds Robust Harvest into a Box tray; a medipen refiller placed from its template refills an empty medipen from poured epinephrine. Tests PASS, audit PASS.
