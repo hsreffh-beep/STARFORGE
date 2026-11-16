@@ -206,6 +206,8 @@ namespace Starforge
 
         /// <summary>A plumbing machine: its buffer and pipes, bolting and turning; the synthesizer's reagent and amount
         /// (BM ChemSynthesizer).</summary>
+        string plumbReagentText = "", plumbAmountText = "10";
+
         void DrawPlumbing(Machine m, Rect b)
         {
             StationSim.PlumbState s = Sim.Plumb(m);
@@ -217,6 +219,76 @@ namespace Starforge
             y += 24;
             if (GUI.Button(new Rect(b.x, y, 140, 26), "Повернуть", theme.Button)) Toast(Sim.PlumbRotate(m));
             y += 36;
+            if (s.Kind.type.EndsWith("/filter") || s.Kind.type.EndsWith("/reaction_chamber"))
+            {
+                // the reagent typed by name (BM: GLOB.name2reagent)
+                GUI.Label(new Rect(b.x, y, 80, 22), "Реагент:", theme.Label);
+                plumbReagentText = GUI.TextField(new Rect(b.x + 80, y, 200, 24), plumbReagentText ?? "");
+                ReagentDef pick = string.IsNullOrEmpty(plumbReagentText) ? null : Chem.Find(plumbReagentText);
+                GUI.Label(new Rect(b.x + 290, y, b.width - 290, 22), pick != null ? UITheme.Colored(pick.name, UITheme.Dim) : "", theme.Small);
+                y += 30;
+                if (s.Kind.type.EndsWith("/filter"))
+                {
+                    if (pick != null && GUI.Button(new Rect(b.x, y, 140, 26), "Влево +", theme.Button)) Sim.SetFilter(m, pick.id, true, true);
+                    if (pick != null && GUI.Button(new Rect(b.x + 148, y, 140, 26), "Вправо +", theme.Button)) Sim.SetFilter(m, pick.id, false, true);
+                    y += 34;
+                    for (int side = 0; side < 2; side++)
+                    {
+                        List<string> l = side == 0 ? s.Left : s.Right;
+                        GUI.Label(new Rect(b.x, y, b.width, 22), side == 0 ? "Влево (восток):" : "Вправо (запад):", theme.Label);
+                        y += 22;
+                        foreach (string id in l.ToArray())
+                        {
+                            ReagentDef d = Chem.Get(id);
+                            if (GUI.Button(new Rect(b.x, y, 240, 22), "× " + (d != null ? d.name : id), theme.Button)) Sim.SetFilter(m, id, side == 0, false);
+                            y += 24;
+                        }
+                        y += 6;
+                    }
+                    GUI.Label(new Rect(b.x, y, b.width, 22), UITheme.Colored("Остальное идёт прямо (юг).", UITheme.Dim), theme.Small);
+                    return;
+                }
+                GUI.Label(new Rect(b.x, y, 80, 22), "Количество:", theme.Label);
+                plumbAmountText = GUI.TextField(new Rect(b.x + 90, y, 60, 24), plumbAmountText ?? "10");
+                float want;
+                if (pick != null && float.TryParse(plumbAmountText, out want) && want > 0f && GUI.Button(new Rect(b.x + 160, y, 120, 24), "Добавить", theme.Button)) Sim.SetChamberRecipe(m, pick.id, want);
+                y += 32;
+                GUI.Label(new Rect(b.x, y, b.width, 22), s.Emptying ? UITheme.Colored("Реакция прошла — опустошается.", UITheme.Amber) : "Ждёт все реагенты рецепта:", theme.Label);
+                y += 24;
+                foreach (KeyValuePair<string, float> rq in new List<KeyValuePair<string, float>>(s.Required))
+                {
+                    ReagentDef d = Chem.Get(rq.Key);
+                    if (GUI.Button(new Rect(b.x, y, 300, 22), "× " + (d != null ? d.name : rq.Key) + ": " + m.Chem.Amount(rq.Key).ToString("0.#") + "/" + rq.Value.ToString("0.#"), theme.Button)) Sim.SetChamberRecipe(m, rq.Key, 0f);
+                    y += 24;
+                }
+                return;
+            }
+            if (s.Kind.type.EndsWith("/splitter"))
+            {
+                GUI.Label(new Rect(b.x, y, 140, 22), "Прямо (юг): " + s.Straight, theme.Label);
+                if (GUI.Button(new Rect(b.x + 150, y, 30, 24), "−", theme.Button)) Sim.SetSplitter(m, s.Straight - 1, 0);
+                if (GUI.Button(new Rect(b.x + 184, y, 30, 24), "+", theme.Button)) Sim.SetSplitter(m, s.Straight + 1, 0);
+                y += 30;
+                GUI.Label(new Rect(b.x, y, 140, 22), "В сторону (восток): " + s.Side, theme.Label);
+                if (GUI.Button(new Rect(b.x + 150, y, 30, 24), "−", theme.Button)) Sim.SetSplitter(m, 0, s.Side - 1);
+                if (GUI.Button(new Rect(b.x + 184, y, 30, 24), "+", theme.Button)) Sim.SetSplitter(m, 0, s.Side + 1);
+                return;
+            }
+            if (s.Kind.type.EndsWith("/acclimator"))
+            {
+                GUI.Label(new Rect(b.x, y, b.width, 22), "Сейчас " + Mathf.RoundToInt(m.Chem.Temperature) + " K" + (s.Emptying ? UITheme.Colored("  · опустошается", UITheme.Amber) : ""), theme.Label);
+                y += 26;
+                GUI.Label(new Rect(b.x, y, 160, 22), "Цель: " + Mathf.RoundToInt(s.Target) + " K", theme.Label);
+                if (GUI.Button(new Rect(b.x + 160, y, 44, 24), "−10", theme.Button)) Sim.SetAcclimator(m, s.Target - 10f, -1f, false);
+                if (GUI.Button(new Rect(b.x + 208, y, 44, 24), "+10", theme.Button)) Sim.SetAcclimator(m, s.Target + 10f, -1f, false);
+                y += 30;
+                GUI.Label(new Rect(b.x, y, 160, 22), "Допуск: ±" + Mathf.RoundToInt(s.Allowed) + " K", theme.Label);
+                if (GUI.Button(new Rect(b.x + 160, y, 44, 24), "−1", theme.Button)) Sim.SetAcclimator(m, -1f, Mathf.Max(0f, s.Allowed - 1f), false);
+                if (GUI.Button(new Rect(b.x + 208, y, 44, 24), "+1", theme.Button)) Sim.SetAcclimator(m, -1f, s.Allowed + 1f, false);
+                y += 30;
+                if (GUI.Button(new Rect(b.x, y, 140, 26), s.Enabled ? "Выключить" : "Включить", theme.Button)) Sim.SetAcclimator(m, -1f, -1f, true);
+                return;
+            }
             if (!s.Kind.type.EndsWith("/synthesizer")) return;
             if (!Sim.Powered(m)) GUI.Label(new Rect(b.x, y - 6, b.width, 20), UITheme.Colored("Нет питания: синтезатор стоит.", UITheme.Amber), theme.Small);
             y += 16;

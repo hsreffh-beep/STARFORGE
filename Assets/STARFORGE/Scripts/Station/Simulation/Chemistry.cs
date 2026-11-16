@@ -113,6 +113,7 @@ namespace Starforge
         public readonly List<ReagentAmount> List = new List<ReagentAmount>();
         public float Volume, Temperature = AtmosGrid.T20C;
         [NonSerialized] public string LastReaction;
+        [NonSerialized] public bool NoReact;   // BM NO_REACT (the plumbing reaction chamber while it fills)
         public string BloodType;   // BM blood reagent data["blood_type"]: the donor's group (null: none recorded)
 
         public ReagentHolder(float volume) { Volume = volume; }
@@ -201,6 +202,7 @@ namespace Starforge
 
         public void HandleReactions()
         {
+            if (NoReact) return;
             for (int pass = 0; pass < 12; pass++)
             {
                 ReactionDef done = null;

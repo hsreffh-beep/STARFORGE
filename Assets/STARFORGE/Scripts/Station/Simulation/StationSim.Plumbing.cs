@@ -18,6 +18,10 @@ namespace Starforge
     ///  • the plumbing constructor (/obj/item/construction/plumbing, 200 matter) builds the chosen machine for its
     ///    rcd_cost after rcd_delay, unbolted (new blueprint(A, FALSE, FALSE)); a wrench bolts it (only bolted machines
     ///    join nets), a plunger empties it onto the floor, a welder or the constructor takes an unbolted one apart.
+    /// Part 2: the chemical filter (whitelists to the left and right outputs, the rest straight on), the splitter
+    /// (batches of 1–9 u alternating straight and to the side), the disposer (−10 u a process), the acclimator (heats or
+    /// cools 10 % of the gap each process, gives only once within the allowed difference, takes nothing while emptying)
+    /// and the reaction chamber (NO_REACT: it asks for the reagents of its recipe, reacts once all are in and empties).
     /// One duct layer and one colour: BM's five layers and colour-separated nets are not here yet.
     /// </summary>
     public partial class StationSim
@@ -36,6 +40,11 @@ namespace Starforge
             new PlumbKind { type = "/obj/machinery/plumbing/output", name = "Выходной шлюз", buffer = 50f, demand = DuctN, cost = 5, delay = 0.5f },
             new PlumbKind { type = "/obj/machinery/plumbing/tank", name = "Химический бак", buffer = 400f, demand = DuctW, supply = DuctE, cost = 25, delay = 2f },
             new PlumbKind { type = "/obj/machinery/plumbing/synthesizer", name = "Химический синтезатор", buffer = 5f, supply = DuctN, cost = 25, delay = 1.5f },
+            new PlumbKind { type = "/obj/machinery/plumbing/filter", name = "Химический фильтр", buffer = 50f, demand = DuctN, supply = DuctS | DuctE | DuctW, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/splitter", name = "Химический разделитель", buffer = 100f, demand = DuctN, supply = DuctS | DuctE, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/disposer", name = "Химический утилизатор", buffer = 50f, demand = DuctN, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/acclimator", name = "Химический акклиматор", buffer = 200f, demand = DuctW, supply = DuctE, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/reaction_chamber", name = "Реакционная камера", buffer = 200f, demand = DuctW, supply = DuctE, cost = 15, delay = 1f },
         };
 
         /// <summary>synthesizer dispensable_reagents (copied from the chem dispenser).</summary>
@@ -49,7 +58,16 @@ namespace Starforge
             "/datum/reagent/water", "/datum/reagent/fuel",
         };
 
-        public class PlumbState { public PlumbKind Kind; public bool Anchored; public int Dir = 2; public string Reagent; public int Amount = 1; }
+        public class PlumbState
+        {
+            public PlumbKind Kind; public bool Anchored; public int Dir = 2;
+            public string Reagent; public int Amount = 1;                                  // synthesizer
+            public readonly List<string> Left = new List<string>(), Right = new List<string>();   // filter whitelists
+            public bool TurnStraight = true; public int Straight = 5, Side = 5;            // splitter
+            public float Target = 300f, Allowed = 1f; public bool Enabled = true;         // acclimator
+            public bool Emptying;                                                         // acclimator, reaction chamber
+            public readonly Dictionary<string, float> Required = new Dictionary<string, float>();   // reaction chamber
+        }
 
         readonly Dictionary<Machine, PlumbState> plumbs = new Dictionary<Machine, PlumbState>();
         readonly Dictionary<int, int> ductObj = new Dictionary<int, int>();         // tile → the duct's map object
@@ -136,6 +154,7 @@ namespace Starforge
             Machine m = new Machine { Cls = "plumbing", Type = k.type, X = at.x, Y = at.y, Name = k.name, Info = sm, ObjIndex = idx };
             m.Area = Map.File.area[Map.Index(at.x, at.y)];
             m.Chem = new ReagentHolder(k.buffer);
+            if (k.type.EndsWith("/reaction_chamber")) m.Chem.NoReact = true;   // NO_REACT until the recipe is in
             RegisterMachine(m);
             plumbs[m] = new PlumbState { Kind = k, Anchored = false };
             Map.RecomputeCell(at.x, at.y);
@@ -406,6 +425,164 @@ namespace Starforge
             return plumbNets.TryGetValue(m, out l) && l.TryGetValue(dir, out n) ? n : -1;
         }
 
+        // ------------------------------------------------------------ part 2: filter, splitter, disposer, acclimator, reaction chamber
+
+        static bool IsPlumb(PlumbState s, string what) { return s != null && s.Kind.type.EndsWith("/" + what); }
+
+        /// <summary>get_original_direction: which pipe it was while the machine faced south.</summary>
+        int OriginalDir(Machine m, int dir)
+        {
+            PlumbState s = Plumb(m);
+            foreach (int d in new[] { DuctN, DuctS, DuctE, DuctW }) if (TurnConnects(d, s.Dir) == dir) return d;
+            return dir;
+        }
+
+        /// <summary>The supplier's pipe on a net, as it was facing south (ducts[A] == net).</summary>
+        int SupplierPipe(Machine m, int net)
+        {
+            Dictionary<int, int> l;
+            if (!plumbNets.TryGetValue(m, out l)) return 0;
+            int sup = Supplies(m);
+            foreach (KeyValuePair<int, int> kv in l) if (kv.Value == net && (sup & kv.Key) != 0) return OriginalDir(m, kv.Key);
+            return 0;
+        }
+
+        /// <summary>filter/can_give_in_direction: south (straight) what neither list takes, east (left) and west (right)
+        /// their own lists.</summary>
+        static bool FilterPasses(PlumbState s, int dir, string reagent)
+        {
+            if (dir == DuctS) return !s.Left.Contains(reagent) && !s.Right.Contains(reagent);
+            if (dir == DuctW) return s.Right.Contains(reagent);
+            if (dir == DuctE) return s.Left.Contains(reagent);
+            return false;
+        }
+
+        /// <summary>can_give, by the supplier's kind.</summary>
+        bool PlumbCanGive(Machine m, float amount, string reagent, int net)
+        {
+            if (amount <= 0f || m.Chem == null) return false;
+            bool has = reagent != null ? m.Chem.Amount(reagent) > 0f : m.Chem.Total > 0f;
+            if (!has) return false;
+            PlumbState s = Plumb(m);
+            if (IsPlumb(s, "filter"))
+            {
+                int dir = SupplierPipe(m, net);
+                if (dir == 0) return false;
+                return reagent == null || FilterPasses(s, dir, reagent);
+            }
+            if (IsPlumb(s, "splitter"))
+            {
+                // the batches alternate: straight while turn_straight, then the side
+                int dir = SupplierPipe(m, net);
+                if (dir == DuctS && s.TurnStraight && s.Straight <= amount) { s.TurnStraight = false; return true; }
+                if (dir == DuctE && !s.TurnStraight && s.Side <= amount) { s.TurnStraight = true; return true; }
+                return false;
+            }
+            if (IsPlumb(s, "acclimator") || IsPlumb(s, "reaction_chamber")) return s.Emptying;
+            return true;
+        }
+
+        /// <summary>trans_id_to: one reagent only.</summary>
+        static float TransferId(ReagentHolder from, ReagentHolder to, string id, float amount)
+        {
+            float take = Mathf.Min(amount, from.Amount(id), to.Free);
+            if (take <= 0f) return 0f;
+            float t = from.Temperature;
+            from.Remove(id, take);
+            return to.Add(id, take, t);
+        }
+
+        /// <summary>transfer_to, by the supplier's kind.</summary>
+        void PlumbGive(Machine m, Machine target, float amount, string reagent, int net)
+        {
+            PlumbState s = Plumb(m);
+            if (IsPlumb(s, "splitter"))
+            {
+                int dir = SupplierPipe(m, net);
+                if (dir == DuctS && amount >= s.Straight) amount = s.Straight;
+                if (dir == DuctE && amount >= s.Side) amount = s.Side;
+            }
+            if (IsPlumb(s, "filter") && reagent == null)
+            {
+                int dir = SupplierPipe(m, net);
+                foreach (ReagentAmount a in m.Chem.List.ToArray())
+                {
+                    if (!FilterPasses(s, dir, a.id)) continue;
+                    float next = a.amount < amount ? amount - a.amount : 0f;
+                    TransferId(m.Chem, target.Chem, a.id, amount);
+                    amount = next;
+                    if (amount <= 0f) break;
+                }
+                return;
+            }
+            if (reagent != null) TransferId(m.Chem, target.Chem, reagent, amount);
+            else m.Chem.TransferTo(target.Chem, amount);
+        }
+
+        /// <summary>process_request: who on the net can give, and an equal share from each.</summary>
+        void PlumbRequest(Machine m, int pipe, float amount, string reagent)
+        {
+            List<Machine> valid = new List<Machine>();
+            foreach (Machine x in netSuppliers[pipe]) if (x != m && PlumbCanGive(x, amount, reagent, pipe)) valid.Add(x);
+            foreach (Machine give in valid) PlumbGive(give, m, amount / valid.Count, reagent, pipe);
+        }
+
+        /// <summary>send_request on one demand pipe; the reaction chamber asks for what its recipe still lacks.</summary>
+        void PlumbSendRequest(Machine m, PlumbState s, int pipe)
+        {
+            if (!IsPlumb(s, "reaction_chamber")) { PlumbRequest(m, pipe, PlumbTransfer, null); return; }
+            if (s.Emptying || s.Required.Count == 0) return;
+            foreach (KeyValuePair<string, float> rq in s.Required)
+            {
+                float have = m.Chem.Amount(rq.Key);
+                if (have < rq.Value) { PlumbRequest(m, pipe, Mathf.Min(rq.Value - have, PlumbTransfer), rq.Key); return; }
+            }
+            // every reagent is in: it may react now, then it empties
+            m.Chem.NoReact = false;
+            m.Chem.HandleReactions();
+            s.Emptying = true;
+            ChamberCheck(m, s);
+        }
+
+        /// <summary>reaction_chamber/on_reagent_change: emptied → back to holding.</summary>
+        static void ChamberCheck(Machine m, PlumbState s)
+        {
+            if (m.Chem.Total <= 0.0001f && s.Emptying) { s.Emptying = false; m.Chem.NoReact = true; }
+        }
+
+        public void SetFilter(Machine m, string reagent, bool left, bool add)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null || reagent == null) return;
+            List<string> l = left ? s.Left : s.Right;
+            if (add) { if (!l.Contains(reagent)) l.Add(reagent); } else l.Remove(reagent);
+        }
+
+        public void SetSplitter(Machine m, int straight, int side)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null) return;
+            if (straight > 0) s.Straight = Mathf.Clamp(straight, 1, 9);   // max_transfer 9
+            if (side > 0) s.Side = Mathf.Clamp(side, 1, 9);
+        }
+
+        public void SetAcclimator(Machine m, float target, float diff, bool toggle)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null) return;
+            if (target >= 0f) s.Target = Mathf.Clamp(target, 0f, 1000f);
+            if (diff >= 0f) s.Allowed = Mathf.Clamp(diff, 0f, 1000f);
+            if (toggle) s.Enabled = !s.Enabled;
+        }
+
+        public void SetChamberRecipe(Machine m, string reagent, float amount)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null || reagent == null) return;
+            if (amount <= 0f) s.Required.Remove(reagent);
+            else if (!s.Required.ContainsKey(reagent)) s.Required[reagent] = amount;
+        }
+
         // ------------------------------------------------------------ processing
 
         void TickPlumbing(float dt)
@@ -415,15 +592,40 @@ namespace Starforge
             plumbMachineTimer += dt;
             if (plumbMachineTimer >= 2f)
             {
-                // SSmachines (2 s): synthesizer/process
+                // SSmachines (2 s): the machines' own process
                 plumbMachineTimer -= 2f;
                 foreach (KeyValuePair<Machine, PlumbState> kv in plumbs)
                 {
                     PlumbState s = kv.Value;
-                    if (!s.Kind.type.EndsWith("/synthesizer") || s.Reagent == null || s.Amount <= 0 || !Powered(kv.Key)) continue;
-                    if (kv.Key.Chem.Total >= s.Amount) continue;   // otherwise we get leftovers
-                    if (Chem.Get(s.Reagent) == null) continue;
-                    kv.Key.Chem.Add(s.Reagent, s.Amount, AtmosGrid.T20C);
+                    Machine m = kv.Key;
+                    if (IsPlumb(s, "synthesizer"))
+                    {
+                        if (s.Reagent == null || s.Amount <= 0 || !Powered(m)) continue;
+                        if (m.Chem.Total >= s.Amount) continue;   // otherwise we get leftovers
+                        if (Chem.Get(s.Reagent) == null) continue;
+                        m.Chem.Add(s.Reagent, s.Amount, AtmosGrid.T20C);
+                    }
+                    else if (IsPlumb(s, "disposer"))
+                    {
+                        if (Powered(m) && m.Chem.Total > 0f) m.Chem.RemoveAny(10f);   // disposal_rate
+                    }
+                    else if (IsPlumb(s, "acclimator"))
+                    {
+                        ReagentHolder h = m.Chem;
+                        if (!Powered(m) || !s.Enabled || h.Total <= 0f || Mathf.Approximately(h.Temperature, s.Target))
+                        {
+                            if (h.Total <= 0f) s.Emptying = false;
+                            continue;
+                        }
+                        if (!s.Emptying)
+                        {
+                            if (h.Temperature >= s.Target && s.Target + s.Allowed >= h.Temperature) s.Emptying = true;
+                            if (h.Temperature <= s.Target && s.Target - s.Allowed <= h.Temperature) s.Emptying = true;
+                        }
+                        // adjust_thermal_energy((target − T) × 0.1 × SPECIFIC_HEAT_DEFAULT × volume): ΔT = (target − T) × 0.1
+                        h.Temperature += (s.Target - h.Temperature) * 0.1f;
+                        h.HandleReactions();
+                    }
                 }
             }
             fluidTimer += dt;
@@ -433,15 +635,14 @@ namespace Starforge
             foreach (KeyValuePair<Machine, Dictionary<int, int>> kv in plumbNets)
             {
                 Machine m = kv.Key;
-                if (m.Chem == null || m.Chem.Total >= m.Chem.Volume) continue;
+                PlumbState s = Plumb(m);
+                if (m.Chem == null || s == null || m.Chem.Total >= m.Chem.Volume) continue;
+                if (IsPlumb(s, "acclimator") && s.Emptying) continue;   // acclimator/process: not while emptying
                 int dem = Demands(m);
                 foreach (KeyValuePair<int, int> pipe in kv.Value)
-                {
-                    if ((dem & pipe.Key) == 0) continue;
-                    List<Machine> valid = netSuppliers[pipe.Value].FindAll(x => x != m && x.Chem != null && x.Chem.Total > 0f);   // can_give
-                    foreach (Machine give in valid) give.Chem.TransferTo(m.Chem, PlumbTransfer / valid.Count);   // transfer_to → trans_to
-                }
+                    if ((dem & pipe.Key) != 0) PlumbSendRequest(m, s, pipe.Value);
             }
+            foreach (KeyValuePair<Machine, PlumbState> kv in plumbs) if (IsPlumb(kv.Value, "reaction_chamber")) ChamberCheck(kv.Key, kv.Value);
         }
     }
 }

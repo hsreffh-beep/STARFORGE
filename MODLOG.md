@@ -2238,3 +2238,12 @@
 - Ducts: the RPD's third mode lays them and its erase mode removes them; a stack of ducts lays one per click; a wrench takes one up as a stack. The sprite follows the sides a duct joins: the importer adds the 15 "nduct_n_s_e_w" looks as templates.
 - Not yet ported: duct layers and colours, and the filter, splitter, pill press, bottler, reaction chamber, acclimator, grinder, fermenter and pumps.
 - Test: a synthesizer and an output gate built with the constructor (matter 200→170), turned, bolted and joined by two ducts. 20 s of 5 u water fills the gate to 50 u, a beaker fills from it, and an unbolted gate stops taking. Tests PASS, audit PASS.
+
+## Plumbing, part 2 (BM plumbers/filter, splitters, destroyer, acclimator, reaction_chamber)
+- Suppliers now answer can_give / transfer_to by kind and by the pipe a net is on, taken as it was facing south (get_original_direction). Requests can be for a single reagent (process_request with a reagent → trans_id_to).
+- Chemical filter (demand N; supply S straight, E left, W right): reagents on the left and right whitelists go to their side, everything else goes straight. Splitter (buffer 100, demand N, supply S/E): batches alternate straight and to the side, 1–9 u each (turn_straight). Disposer: −10 u per machine process while powered.
+- Acclimator (200 u, demand W, supply E): while powered and on, every process it closes 10 % of the gap to the target temperature and handles reactions. It starts emptying once within the allowed difference, gives only while emptying and takes nothing until it is empty.
+- Reaction chamber (200 u, NO_REACT — `ReagentHolder.NoReact`): asks for each recipe reagent until it has the amount, then reacts, empties and holds again.
+- Windows: filter lists (reagent typed by name), splitter amounts, acclimator target, tolerance and power, chamber recipe.
+- Not ported yet: pill press, bottler, chemical grinder, fermenter, liquid pump, medipen refiller, autohydro.
+- Test: an input gate with 20 u water + 20 u fuel → filter (water left) → water in the east gate and fuel in the south gate; a reaction chamber holds unreacted below its recipe. Tests PASS, audit PASS.

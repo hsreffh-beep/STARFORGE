@@ -1981,6 +1981,47 @@ public static class StarforgeStationTools
             Check(plBuilt && plNet && plGot > 20f && plFilled && plStopped,
                   "plumbing: built " + plBuilt + " (" + plMsg + "), one net " + plNet + ", 20 s of a 5 u water synthesizer → output gate " + plGot.ToString("0.#") + " u; beaker: " + plFill + "; unbolted stops " + plStopped);
         }
+        // plumbing part 2: input gate → filter (water left) → two output gates; a reaction chamber mixes on its recipe
+        {
+            StationSim p2z = new StationSim(file, cat, 5656);
+            CrewMember p2Me = p2z.AddMember(new CharacterProfile { name = "Химик-сантехник" }, engineer, true);
+            p2z.Threats = false;
+            for (int p2T = 0; p2T < 50; p2T++) p2z.Tick(0.1f);
+            // a free 3×3 block of floor
+            Int2 p2At = new Int2(-1, -1);
+            foreach (Int2 p2H in p2z.Map.Hallway)
+            {
+                bool p2Free = true;
+                for (int p2X = -1; p2X <= 1 && p2Free; p2X++) for (int p2Y = -1; p2Y <= 1 && p2Free; p2Y++) p2Free = p2z.PlumbCanPlace(new Int2(p2H.x + p2X, p2H.y + p2Y));
+                if (p2Free) { p2At = p2H; break; }
+            }
+            ItemEntity p2Rcd = p2z.SpawnItem("/obj/item/construction/plumbing", p2Me.Position);
+            string p2Msg;
+            p2Rcd.Mode = 4; Machine p2F = p2z.PlumbBuild(p2Me, p2At, p2Rcd, out p2Msg);                                   // filter: in north, out S / E (left) / W (right)
+            p2Rcd.Mode = 0; Machine p2In = p2z.PlumbBuild(p2Me, new Int2(p2At.x, p2At.y + 1), p2Rcd, out p2Msg);           // input gate, supply turned south
+            p2Rcd.Mode = 1; Machine p2Left = p2z.PlumbBuild(p2Me, new Int2(p2At.x + 1, p2At.y), p2Rcd, out p2Msg);         // output gate east, demand turned west
+            Machine p2Down = p2z.PlumbBuild(p2Me, new Int2(p2At.x, p2At.y - 1), p2Rcd, out p2Msg);                          // output gate south, demand north
+            p2z.PlumbRotate(p2In); p2z.PlumbRotate(p2In);                                           // facing north: supply south
+            p2z.PlumbRotate(p2Left); p2z.PlumbRotate(p2Left); p2z.PlumbRotate(p2Left);            // facing east: demand west
+            foreach (Machine p2M in new[] { p2F, p2In, p2Left, p2Down }) p2z.PlumbWrench(p2M);
+            p2z.SetFilter(p2F, "/datum/reagent/water", true, true);
+            p2In.Chem.Add("/datum/reagent/water", 20f, AtmosGrid.T20C);
+            p2In.Chem.Add("/datum/reagent/fuel", 20f, AtmosGrid.T20C);
+            for (int p2T = 0; p2T < 150; p2T++) p2z.Tick(0.1f);
+            bool p2Sorted = p2Left.Chem.Amount("/datum/reagent/water") > 15f && p2Left.Chem.Amount("/datum/reagent/fuel") < 0.1f
+                            && p2Down.Chem.Amount("/datum/reagent/fuel") > 15f && p2Down.Chem.Amount("/datum/reagent/water") < 0.1f;
+            // a reaction chamber holds without reacting until its recipe is complete
+            p2Rcd.Matter = StationSim.PlumbMaxMatter;
+            p2Rcd.Mode = 8;
+            Int2 p2C = new Int2(-1, -1);
+            foreach (Int2 p2H in p2z.Map.Hallway) if (p2z.PlumbCanPlace(p2H) && Mathf.Abs(p2H.x - p2At.x) + Mathf.Abs(p2H.y - p2At.y) > 6) { p2C = p2H; break; }
+            Machine p2Ch = p2z.PlumbBuild(p2Me, p2C, p2Rcd, out p2Msg);
+            p2z.SetChamberRecipe(p2Ch, "/datum/reagent/water", 5f);
+            p2Ch.Chem.Add("/datum/reagent/water", 2f, AtmosGrid.T20C);
+            bool p2Held = p2Ch.Chem.NoReact && !p2z.Plumb(p2Ch).Emptying;
+            Check(p2F != null && p2Sorted && p2Ch != null && p2Held,
+                  "plumbing filter: left " + p2Left.Chem.Describe() + ", straight " + p2Down.Chem.Describe() + "; reaction chamber holds " + p2Held + " (" + p2Msg + ")");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
