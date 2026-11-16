@@ -490,7 +490,12 @@ namespace Starforge
         public void Resist()
         {
             CrewMember p = Sim.Player;
-            if (p.GrabbedBy == null && !p.Resting && !p.Cuffed && p.InMachine == null && p.BuckledTo < 0 && p.CarriedBy == null) { UI.Toast("Не от чего освобождаться."); return; }
+            if (p.GrabbedBy == null && !p.Resting && !p.Cuffed && p.InMachine == null && p.BuckledTo < 0 && p.CarriedBy == null)
+            {
+                if (p.DentalPill != null) { UI.Toast(Sim.BiteDentalPill(p)); return; }   // BM activate_pill: the dental implant's action
+                UI.Toast("Не от чего освобождаться.");
+                return;
+            }
             Sim.Resist(p);
         }
 

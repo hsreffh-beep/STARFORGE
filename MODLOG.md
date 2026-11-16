@@ -2229,3 +2229,4 @@
 - pacify (advanced, techweb node): the pacifism trauma (`CrewMember.Pacifist`) — no harm-intent attacks. sew_up_the_mouth / unsew_up_the_mouth: TRAIT_MUTE from the stitches (`MouthSewn`, read by HasTrait).
 - Not ported: lipoplasty (needs TRAIT_FAT from overeating, which the sim has not got).
 - Test: the operations are in the menu, a sewn mouth says nothing, a pacifist's punch does nothing. Tests PASS, audit PASS.
+- The dental implant's pill is bitten with the resist key when there is nothing to break free from (BM: its activate_pill action button).
