@@ -2247,3 +2247,11 @@
 - Windows: filter lists (reagent typed by name), splitter amounts, acclimator target, tolerance and power, chamber recipe.
 - Not ported yet: pill press, bottler, chemical grinder, fermenter, liquid pump, medipen refiller, autohydro.
 - Test: an input gate with 20 u water + 20 u fuel → filter (water left) → water in the east gate and fuel in the south gate; a reaction chamber holds unreacted below its recipe. Tests PASS, audit PASS.
+
+## Plumbing, part 3 (BM plumbers/pill_press, bottler, grinder_chemical)
+- Chemical press (demand N): makes pills (≤ 50 u), patches (≤ 40 u) or bottles (≤ 30 u) of the chosen volume (from 5 u) and name prefix, one per machine process once the buffer holds that much. Products are stored and come out onto its tile one per process while fewer than 50 pills lie there.
+- Bottler (100 u, rcd 50 / 5 s): when bolted and holding its amount (1–100 u; setting it clears the buffer), it picks an item from the tile behind it. A reagent container (not a medipen) that has room is filled and moved ahead; one without room goes to the side (setDir tiles). A slime extract is injected and moved ahead. It cannot be turned while bolted.
+- Chemical grinder (400 u, supply N, rcd 30 / 3 s): while powered, anything with juice results lying on it is juiced into the buffer, anything with grind results is ground, along with the item's own reagents.
+- Windows: press product, volume and name; bottler amount.
+- Not ported: the fermenter (plants carry no distill_reagent here yet), the liquid pump (needs geysers), the medipen refiller, autohydro.
+- Test: 30 u potassium iodide through an input gate → three 10 u pills on the press tile; a bottler fills a beaker from behind and moves it ahead. Tests PASS, audit PASS.

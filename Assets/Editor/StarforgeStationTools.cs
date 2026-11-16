@@ -2022,6 +2022,49 @@ public static class StarforgeStationTools
             Check(p2F != null && p2Sorted && p2Ch != null && p2Held,
                   "plumbing filter: left " + p2Left.Chem.Describe() + ", straight " + p2Down.Chem.Describe() + "; reaction chamber holds " + p2Held + " (" + p2Msg + ")");
         }
+        // plumbing part 3: input gate → chemical press (10 u pills); a bottler fills a beaker from behind and moves it ahead
+        {
+            StationSim p3z = new StationSim(file, cat, 5757);
+            CrewMember p3Me = p3z.AddMember(new CharacterProfile { name = "Фармацевт" }, engineer, true);
+            p3z.Threats = false;
+            for (int p3T = 0; p3T < 50; p3T++) p3z.Tick(0.1f);
+            Int2 p3At = new Int2(-1, -1);
+            foreach (Int2 p3H in p3z.Map.Hallway)
+            {
+                bool p3Free = true;
+                for (int p3X = -1; p3X <= 1 && p3Free; p3X++) for (int p3Y = -1; p3Y <= 1 && p3Free; p3Y++) p3Free = p3z.PlumbCanPlace(new Int2(p3H.x + p3X, p3H.y + p3Y)) && p3z.AreaPowered(p3z.Map.File.area[p3z.Map.Index(p3H.x + p3X, p3H.y + p3Y)]);
+                if (p3Free) { p3At = p3H; break; }
+            }
+            ItemEntity p3Rcd = p3z.SpawnItem("/obj/item/construction/plumbing", p3Me.Position);
+            string p3Msg;
+            p3Rcd.Mode = 9; Machine p3Press = p3z.PlumbBuild(p3Me, p3At, p3Rcd, out p3Msg);                              // demand north
+            p3Rcd.Mode = 0; Machine p3In = p3z.PlumbBuild(p3Me, new Int2(p3At.x, p3At.y + 1), p3Rcd, out p3Msg);
+            p3z.PlumbRotate(p3In); p3z.PlumbRotate(p3In);                                                                 // supply south
+            p3z.PlumbWrench(p3Press); p3z.PlumbWrench(p3In);
+            p3In.Chem.Add("/datum/reagent/medicine/potass_iodide", 30f, AtmosGrid.T20C);
+            for (int p3T = 0; p3T < 120; p3T++) p3z.Tick(0.1f);
+            int p3Pills = 0;
+            List<ItemEntity> p3Here = p3z.ItemsAt(p3At);
+            if (p3Here != null) foreach (ItemEntity p3E in p3Here) if (p3E.Def.type.StartsWith("/obj/item/reagent_containers/pill") && p3E.Chem != null && Mathf.Abs(p3E.Chem.Total - 10f) < 0.1f) p3Pills++;
+            // the bottler, facing south: in from the north tile, out to the south one
+            Int2 p3B = new Int2(-1, -1);
+            foreach (Int2 p3H in p3z.Map.Hallway)
+            {
+                if (Mathf.Abs(p3H.x - p3At.x) + Mathf.Abs(p3H.y - p3At.y) < 6) continue;
+                bool p3Free = true;
+                for (int p3Y = -1; p3Y <= 1 && p3Free; p3Y++) p3Free = p3z.PlumbCanPlace(new Int2(p3H.x, p3H.y + p3Y)) && p3z.AreaPowered(p3z.Map.File.area[p3z.Map.Index(p3H.x, p3H.y + p3Y)]);
+                if (p3Free) { p3B = p3H; break; }
+            }
+            p3Rcd.Matter = StationSim.PlumbMaxMatter;
+            p3Rcd.Mode = 10; Machine p3Bot = p3z.PlumbBuild(p3Me, p3B, p3Rcd, out p3Msg);
+            p3z.PlumbWrench(p3Bot);
+            p3Bot.Chem.Add("/datum/reagent/water", 20f, AtmosGrid.T20C);
+            ItemEntity p3Beaker = p3z.SpawnItem("/obj/item/reagent_containers/glass/beaker", new Vector2(p3B.x + 0.5f, p3B.y + 1.5f));
+            for (int p3T = 0; p3T < 30; p3T++) p3z.Tick(0.1f);
+            bool p3Bottled = p3Beaker.Chem != null && p3Beaker.Chem.Amount("/datum/reagent/water") > 9f && Mathf.FloorToInt(p3Beaker.Pos.y) == p3B.y - 1;
+            Check(p3Press != null && p3Pills >= 2 && p3Bot != null && p3Bottled,
+                  "plumbing press and bottler: " + p3Pills + " pills of 10 u from 30 u; beaker filled and moved ahead " + p3Bottled + " (" + p3Msg + ")");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

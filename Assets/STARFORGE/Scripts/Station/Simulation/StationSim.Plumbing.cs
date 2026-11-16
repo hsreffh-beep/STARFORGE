@@ -22,6 +22,11 @@ namespace Starforge
     /// (batches of 1–9 u alternating straight and to the side), the disposer (−10 u a process), the acclimator (heats or
     /// cools 10 % of the gap each process, gives only once within the allowed difference, takes nothing while emptying)
     /// and the reaction chamber (NO_REACT: it asks for the reagents of its recipe, reacts once all are in and empties).
+    /// Part 3: the chemical press (pills ≤ 50 u, patches ≤ 40 u, bottles ≤ 30 u, from 5 u; one is made each process
+    /// once the buffer holds its volume, and they come out onto the tile one per process while fewer than 50 pills lie
+    /// there), the bottler (fills a container from the tile behind it with its amount, 1–100 u, and moves it ahead, a
+    /// container too full to the side; turning only while unbolted) and the chemical grinder (whatever lands on it is
+    /// juiced, or ground, into its 400 u buffer while powered). The fermenter needs plants' distill_reagent, not here yet.
     /// One duct layer and one colour: BM's five layers and colour-separated nets are not here yet.
     /// </summary>
     public partial class StationSim
@@ -45,6 +50,9 @@ namespace Starforge
             new PlumbKind { type = "/obj/machinery/plumbing/disposer", name = "Химический утилизатор", buffer = 50f, demand = DuctN, cost = 15, delay = 1f },
             new PlumbKind { type = "/obj/machinery/plumbing/acclimator", name = "Химический акклиматор", buffer = 200f, demand = DuctW, supply = DuctE, cost = 15, delay = 1f },
             new PlumbKind { type = "/obj/machinery/plumbing/reaction_chamber", name = "Реакционная камера", buffer = 200f, demand = DuctW, supply = DuctE, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/pill_press", name = "Химический пресс", buffer = 50f, demand = DuctN, cost = 15, delay = 1f },
+            new PlumbKind { type = "/obj/machinery/plumbing/bottler", name = "Химический разливщик", buffer = 100f, demand = DuctN, cost = 50, delay = 5f },
+            new PlumbKind { type = "/obj/machinery/plumbing/grinder_chemical", name = "Химическая мельница", buffer = 400f, supply = DuctN, cost = 30, delay = 3f },
         };
 
         /// <summary>synthesizer dispensable_reagents (copied from the chem dispenser).</summary>
@@ -67,6 +75,9 @@ namespace Starforge
             public float Target = 300f, Allowed = 1f; public bool Enabled = true;         // acclimator
             public bool Emptying;                                                         // acclimator, reaction chamber
             public readonly Dictionary<string, float> Required = new Dictionary<string, float>();   // reaction chamber
+            public string Product = "pill", ProductName = "заводская"; public int Volume = 10;      // chemical press
+            public readonly List<ReagentHolder> Stored = new List<ReagentHolder>();
+            public int Wanted = 10;                                                         // bottler
         }
 
         readonly Dictionary<Machine, PlumbState> plumbs = new Dictionary<Machine, PlumbState>();
@@ -190,6 +201,7 @@ namespace Starforge
         {
             PlumbState s = Plumb(m);
             if (s == null) return null;
+            if (s.Anchored && IsPlumb(s, "bottler")) return "Он прикручен к полу!";   // bottler/can_be_rotated
             s.Dir = s.Dir == 2 ? 8 : s.Dir == 8 ? 1 : s.Dir == 1 ? 4 : 2;
             m.Info.dir = s.Dir;
             if (m.ObjIndex >= 0) Map.File.objects[m.ObjIndex].dir = s.Dir;
@@ -583,6 +595,105 @@ namespace Starforge
             else if (!s.Required.ContainsKey(reagent)) s.Required[reagent] = amount;
         }
 
+        // ------------------------------------------------------------ part 3: chemical press, bottler, grinder
+
+        public static int PressMax(string product) { return product == "patch" ? 40 : product == "bottle" ? 30 : 50; }
+
+        public void SetPress(Machine m, string product, int volume, string name)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null) return;
+            if (product == "pill" || product == "patch" || product == "bottle") s.Product = product;
+            if (volume > 0) s.Volume = volume;
+            s.Volume = Mathf.Clamp(s.Volume, 5, PressMax(s.Product));   // min_volume 5
+            if (name != null) s.ProductName = name;
+        }
+
+        public void SetBottler(Machine m, int amount)
+        {
+            PlumbState s = Plumb(m);
+            if (s == null) return;
+            s.Wanted = Mathf.Clamp(amount, 1, 100);
+            m.Chem.Clear();   // interact(): reagents.clear_reagents()
+        }
+
+        void PressProcess(Machine m, PlumbState s)
+        {
+            if (m.Chem.Total >= s.Volume)
+            {
+                ReagentHolder p = new ReagentHolder(s.Volume);
+                m.Chem.TransferTo(p, s.Volume);
+                s.Stored.Add(p);
+            }
+            if (s.Stored.Count == 0) return;
+            int pills = 0;
+            List<ItemEntity> here = ItemsAt(new Int2(m.X, m.Y));
+            if (here != null) foreach (ItemEntity e in here) if (e.Def.type.StartsWith("/obj/item/reagent_containers/pill")) pills++;
+            if (pills >= 50) return;   // max_floor_products
+            ReagentHolder next = s.Stored[0];
+            s.Stored.RemoveAt(0);
+            string t = ProductType(s.Product);
+            ItemDef d = Content.Item(t) ?? Content.ItemLike(t);
+            if (d == null) return;
+            ItemEntity it = SpawnItem(d, m.Center + new Vector2((Random01 - 0.5f) * 0.4f, (Random01 - 0.5f) * 0.3f), true);
+            it.Chem = new ReagentHolder(Mathf.Max(next.Total, d.volume));
+            next.TransferTo(it.Chem, next.Total);
+            it.Label = (s.ProductName ?? "").Trim() + " " + ProductWord[s.Product];
+        }
+
+        static Int2 Step(Int2 c, int dir) { Int2 v = DirVec(dir); return new Int2(c.x + v.x, c.y + v.y); }
+
+        void MoveItemTo(ItemEntity e, Int2 cell)
+        {
+            RemoveFromCell(e);
+            e.Pos = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            AddToCell(e);
+        }
+
+        /// <summary>bottler/process with its setDir tiles: in behind, out ahead, full ones to the side.</summary>
+        void BottlerProcess(Machine m, PlumbState s)
+        {
+            if (m.Chem.Total < s.Wanted || !s.Anchored) return;
+            Int2 at = new Int2(m.X, m.Y);
+            int d = s.Dir;
+            Int2 good = Step(at, d), input = Step(at, Turn180(d));
+            Int2 bad = Step(at, d == 1 ? DuctE : d == 2 ? DuctW : d == 8 ? DuctN : DuctS);
+            List<ItemEntity> l = ItemsAt(input);
+            if (l == null || l.Count == 0) return;
+            ItemEntity e = l[Mathf.Min(l.Count - 1, Mathf.FloorToInt(Random01 * l.Count))];   // pick(inputspot.contents)
+            string t = e.Def.type;
+            if (t.StartsWith("/obj/item/reagent_containers") && !t.StartsWith("/obj/item/reagent_containers/hypospray/medipen"))
+            {
+                ReagentHolder h = HolderOf(e);
+                if (h != null && h.Total + s.Wanted <= h.Volume)
+                {
+                    m.Chem.TransferTo(h, s.Wanted);
+                    MoveItemTo(e, good);
+                    return;
+                }
+                MoveItemTo(e, bad);   // the glass was full
+                return;
+            }
+            if (IsSlimeExtract(e.Def)) { MoveItemTo(e, good); m.Chem.TransferTo(HolderOf(e), s.Wanted); }
+        }
+
+        /// <summary>grinder_chemical/grind: an item on it is juiced if it has juice_results, otherwise ground.</summary>
+        void GrinderProcess(Machine m)
+        {
+            if (!Powered(m) || m.Chem.Free <= 0f) return;
+            List<ItemEntity> l = ItemsAt(new Int2(m.X, m.Y));
+            if (l == null) return;
+            foreach (ItemEntity e in l.ToArray())
+            {
+                if (m.Chem.Free <= 0f) break;
+                bool juice = e.Def.juice != null && e.Def.juice.Length > 0;
+                if (!juice && (e.Def.grind == null || e.Def.grind.Length == 0)) continue;
+                foreach (ReagentAmount a in GrindYield(e, juice)) m.Chem.Add(a.id, a.amount, AtmosGrid.T20C);
+                if (e.Chem != null && e.Chem.Total > 0f) e.Chem.TransferTo(m.Chem, e.Chem.Total);
+                Destroy(e);
+            }
+        }
+
         // ------------------------------------------------------------ processing
 
         void TickPlumbing(float dt)
@@ -605,6 +716,8 @@ namespace Starforge
                         if (Chem.Get(s.Reagent) == null) continue;
                         m.Chem.Add(s.Reagent, s.Amount, AtmosGrid.T20C);
                     }
+                    else if (IsPlumb(s, "pill_press")) { if (Powered(m)) PressProcess(m, s); }
+                    else if (IsPlumb(s, "bottler")) { if (Powered(m)) BottlerProcess(m, s); }
                     else if (IsPlumb(s, "disposer"))
                     {
                         if (Powered(m) && m.Chem.Total > 0f) m.Chem.RemoveAny(10f);   // disposal_rate
@@ -642,7 +755,11 @@ namespace Starforge
                 foreach (KeyValuePair<int, int> pipe in kv.Value)
                     if ((dem & pipe.Key) != 0) PlumbSendRequest(m, s, pipe.Value);
             }
-            foreach (KeyValuePair<Machine, PlumbState> kv in plumbs) if (IsPlumb(kv.Value, "reaction_chamber")) ChamberCheck(kv.Key, kv.Value);
+            foreach (KeyValuePair<Machine, PlumbState> kv in plumbs)
+            {
+                if (IsPlumb(kv.Value, "reaction_chamber")) ChamberCheck(kv.Key, kv.Value);
+                if (IsPlumb(kv.Value, "grinder_chemical")) GrinderProcess(kv.Key);   // Crossed → grind, checked every second here
+            }
         }
     }
 }

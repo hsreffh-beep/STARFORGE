@@ -263,6 +263,32 @@ namespace Starforge
                 }
                 return;
             }
+            if (s.Kind.type.EndsWith("/pill_press"))
+            {
+                string[] pk = { "pill", "patch", "bottle" }, pn = { "Таблетки", "Пластыри", "Бутылочки" };
+                for (int q = 0; q < 3; q++)
+                    if (GUI.Button(new Rect(b.x + q * 118, y, 112, 26), (s.Product == pk[q] ? "> " : "") + pn[q], theme.Button)) Sim.SetPress(m, pk[q], 0, null);
+                y += 34;
+                GUI.Label(new Rect(b.x, y, 200, 22), "Объём: " + s.Volume + " ед. (5–" + StationSim.PressMax(s.Product) + ")", theme.Label);
+                if (GUI.Button(new Rect(b.x + 210, y, 34, 24), "−5", theme.Button)) Sim.SetPress(m, null, s.Volume - 5, null);
+                if (GUI.Button(new Rect(b.x + 248, y, 34, 24), "+5", theme.Button)) Sim.SetPress(m, null, s.Volume + 5, null);
+                y += 30;
+                GUI.Label(new Rect(b.x, y, 80, 22), "Название:", theme.Label);
+                string nn = GUI.TextField(new Rect(b.x + 90, y, 220, 24), s.ProductName ?? "");
+                if (nn != s.ProductName) Sim.SetPress(m, null, 0, nn.Length > 40 ? nn.Substring(0, 40) : nn);
+                y += 30;
+                GUI.Label(new Rect(b.x, y, b.width, 22), UITheme.Colored("В очереди на выдачу: " + s.Stored.Count, UITheme.Dim), theme.Small);
+                return;
+            }
+            if (s.Kind.type.EndsWith("/bottler"))
+            {
+                GUI.Label(new Rect(b.x, y, 200, 22), "Наливать: " + s.Wanted + " ед.", theme.Label);
+                if (GUI.Button(new Rect(b.x + 210, y, 34, 24), "−5", theme.Button)) Sim.SetBottler(m, s.Wanted - 5);
+                if (GUI.Button(new Rect(b.x + 248, y, 34, 24), "+5", theme.Button)) Sim.SetBottler(m, s.Wanted + 5);
+                y += 30;
+                GUI.Label(new Rect(b.x, y, b.width, 40), UITheme.Colored("Берёт ёмкость с клетки позади, наполняет и ставит вперёд; переполненную — в сторону.", UITheme.Dim), theme.Small);
+                return;
+            }
             if (s.Kind.type.EndsWith("/splitter"))
             {
                 GUI.Label(new Rect(b.x, y, 140, 22), "Прямо (юг): " + s.Straight, theme.Label);
