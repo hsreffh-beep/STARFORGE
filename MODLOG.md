@@ -2423,3 +2423,11 @@
   - A crowbar pries the box apart in 5 s: 4 wooden planks, and the ore falls out.
 - What a box holds stays with it when it is dragged.
 - Test: 12 iron ore from the hand and 7 sand from a satchel make 19 inside; 19 come out onto the floor; refilled and pried apart, the box gives 4 planks and is gone. Tests PASS (the world simulation is untouched, so no audit).
+
+## Gibtonite (minerals.dm /turf/closed/mineral/gibtonite)
+- Rolled with the ore of the asteroid and Lavaland rock: weight 4 beside iron's 40, 42 deposits this shift. det_time is rand(8, 10).
+- Struck by a pick, the rock stays and the chain reaction starts: every 0.5 s det_time drops by one and sparks fly. At 0 it explodes, explosion(1, 3, 5). Struck again while active, it goes off at once, explosion(1, 2, 5).
+- A mining scanner clicked on the active deposit stops the reaction (defuse). The stable deposit digs out as a gibtonite ore of quality 3 (det_time 0), 2 (1–2 left) or 1. The quality is kept in ItemEntity.Mode.
+- Mining bots carry scanners and dig round gibtonite.
+- Not ported: the gibtonite ore as a bomb (struck in hand, the wires assembly).
+- Test: a struck deposit stays and is active; defused with 8 reactions left, it gives quality 1 ore and the rock is gone; a second one, struck and left, blows up. Tests PASS, audit PASS.

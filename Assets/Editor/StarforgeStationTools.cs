@@ -2467,6 +2467,39 @@ public static class StarforgeStationTools
             Check(obBox >= 0 && obAfterIn == 19 && obDumped == 19 && obPlanks == 4 && obGone,
                   "ore box: " + obIn1 + " / " + obIn2 + " → " + obAfterIn + " ore inside, " + obDumped + " out onto the floor; " + obPry + " (" + obPlanks + " planks, gone " + obGone + ")");
         }
+        // gibtonite (minerals.dm /turf/closed/mineral/gibtonite): struck it counts down, a scanner defuses it, then it digs out
+        {
+            StationSim gbz = new StationSim(file, cat, 6969);
+            CrewMember gbMe = gbz.AddMember(new CharacterProfile { name = "Сапёр" }, engineer, true);
+            gbz.Threats = false;
+            for (int gbT = 0; gbT < 10; gbT++) gbz.Tick(0.1f);
+            List<int> gbCells = new List<int>(gbz.Gibtonite.Keys);
+            string gbHit = "-", gbDefuse = "-", gbOut = "-";
+            bool gbStays = false, gbQual = false, gbBoom = false;
+            int gbQuality = 0;
+            if (gbCells.Count >= 2)
+            {
+                Int2 gbA = gbz.Map.FromIndex(gbCells[0]), gbB = gbz.Map.FromIndex(gbCells[1]);
+                gbz.Rejuvenate(gbMe);
+                gbHit = gbz.Dig(gbMe, gbA);
+                gbStays = gbz.IsMineralRock(gbA) && gbz.GibtoniteAt(gbA) != null && gbz.GibtoniteAt(gbA).Stage == StationSim.GibStage.Active;
+                for (int gbT = 0; gbT < 15; gbT++) gbz.Tick(0.1f);   // 1.5 s: three reactions gone
+                ItemEntity gbScan = gbz.SpawnItem("/obj/item/mining_scanner", gbMe.Position);
+                gbDefuse = gbz.DefuseGibtonite(gbMe, gbA, gbScan);
+                int gbLeft = gbz.GibtoniteAt(gbA) != null ? gbz.GibtoniteAt(gbA).DetTime : -1;
+                for (int gbT = 0; gbT < 80; gbT++) gbz.Tick(0.1f);   // stable: no blast however long
+                gbOut = gbz.Dig(gbMe, gbA);
+                ItemEntity gbOre = gbz.Items.Find(i => i.Def.type == "/obj/item/gibtonite");
+                gbQuality = gbOre != null ? gbOre.Mode : 0;
+                gbQual = gbOre != null && !gbz.IsMineralRock(gbA) && gbQuality == (gbLeft <= 0 ? 3 : gbLeft <= 2 ? 2 : 1);
+                // the second one struck and left alone: it blows within ten seconds
+                gbz.Dig(gbMe, gbB);
+                for (int gbT = 0; gbT < 60; gbT++) gbz.Tick(0.1f);
+                gbBoom = gbz.GibtoniteAt(gbB) == null;
+            }
+            Check(gbCells.Count >= 2 && gbStays && gbDefuse.Contains("остановлена") && gbQual && gbBoom,
+                  "gibtonite: " + gbCells.Count + " deposits rolled; struck: " + gbHit + " (rock stays, active " + gbStays + "); " + gbDefuse + "; dug out: " + gbOut + " (quality " + gbQuality + ", ok " + gbQual + "); the other one blew up " + gbBoom);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

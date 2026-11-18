@@ -74,6 +74,7 @@ namespace Starforge
         void InitMining()
         {
             Minerals.Clear();
+            Gibtonite.Clear();
             caveRock.Clear();
             caveEdge.Clear();
             if (!HasCave) return;
@@ -90,7 +91,8 @@ namespace Starforge
             {
                 bool level = i / Map.Width >= SpaceHeight;
                 if (Minerals.ContainsKey(i) || (level ? (float)lr.NextDouble() : Random01) * 100f >= Mining.Chance) continue;
-                int roll = level ? lr.Next(total) : rng.Next(total);
+                int roll = level ? lr.Next(total + GibtoniteWeight) : rng.Next(total + GibtoniteWeight);
+                if (roll >= total) { Gibtonite[i] = new GibDeposit { Stage = GibStage.Unstruck, DetTime = level ? lr.Next(8, 11) : rng.Next(8, 11) }; continue; }   // /turf/closed/mineral/gibtonite = 4
                 OreDef ore = null;
                 foreach (OreSpawn s in Mining.Spawn) { roll -= s.weight; if (roll < 0) { ore = Mining.Ore(s.ore); break; } }
                 if (ore == null) continue;
@@ -116,6 +118,9 @@ namespace Starforge
         public string Dig(CrewMember c, Int2 cell)
         {
             if (!IsMineralRock(cell)) return null;
+            bool gibDug;
+            string gib = DrillGibtonite(c, cell, out gibDug);
+            if (gib != null && !gibDug) return gib;   // the reaction started, or the deposit blew up
             int i = Map.Index(cell.x, cell.y);
             OreVein v;
             Minerals.TryGetValue(i, out v);
@@ -141,6 +146,7 @@ namespace Starforge
                 SpawnItem(Content.Item("/obj/item/strangerock"), at, true);
                 return "Из породы выпадает странный камень.";
             }
+            if (gib != null) return gib;
             if (v == null) return "Камень раскрошился.";
             ItemDef od = Content.Item(v.Ore.type);
             if (od == null) return null;
@@ -329,6 +335,7 @@ namespace Starforge
                     int ni = Map.Index(n.x, n.y);
                     if (IsMineralRock(n))
                     {
+                        if (Gibtonite.ContainsKey(ni)) continue;   // the bot's scanner shows gibtonite: dig round it
                         float score = dp + NearestOre(n) * 3f;
                         if (score < best) { best = score; stand = p; rock = n; }
                         continue;

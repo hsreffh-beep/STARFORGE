@@ -827,6 +827,7 @@ namespace Starforge
             ItemEntity h = p.HeldItem;
             int wi = Sim.Map.Index(cell.x, cell.y);
             if (Sim.IsCaveEdge(wi)) { UI.Toast("Эта порода слишком прочная: дальше только космос."); return true; }
+            if (h != null && StationSim.IsMiningScanner(h.Def) && Sim.GibtoniteAt(cell) != null) { UI.Toast(Sim.DefuseGibtonite(p, cell, h)); return true; }   // gibtonite/attackby: the scanner stops the chain
             if (Sim.IsMineralRock(cell))
             {
                 // BM mineral/attackby: a pick or drill digs in 40 ds × toolspeed

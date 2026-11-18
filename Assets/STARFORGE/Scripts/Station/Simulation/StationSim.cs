@@ -325,6 +325,7 @@ namespace Starforge
             TickHolodeck();     // holo items taken out derez
             TickSleep(dt);      // BM sleeping: healing, snoring, dreams (StationSim.Dreams)
             TickFoamAndSlips(dt);
+            TickGibtonite(dt);
             TickMutationsAndRadiation(dt);   // BM radiation and mutation on_life (StationSim.Mutations)
             foreach (CrewMember sc in Crew) if (sc.Stutter > 0f) sc.Stutter = Mathf.Max(0f, sc.Stutter - dt / 2f);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
             TickAnomalies(dt);
