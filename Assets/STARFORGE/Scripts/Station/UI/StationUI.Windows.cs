@@ -762,8 +762,9 @@ namespace Starforge
             }
             if (m.Cls == "pump" || m.Cls == "vent" || m.Cls == "canister")
             {
-                GUI.Label(new Rect(b.x + 216, y + 6, 220, 20), (m.Cls == "vent" ? "Давление в комнате: " : m.Cls == "canister" ? "Выпускать до: " : "Целевое давление: ") + m.Target.ToString("0") + " кПа", theme.Small);
-                m.Target = Mathf.Round(theme.Slider(new Rect(b.x + 216, y + 26, b.width - 230, 16), m.Target, 0f, m.Cls == "pump" ? 4500f : 1000f));
+                bool vol = StationSim.IsVolumePump(m);
+                GUI.Label(new Rect(b.x + 216, y + 6, 260, 20), vol ? "Перекачка: " + m.Target.ToString("0") + " л/с" : (m.Cls == "vent" ? "Давление в комнате: " : m.Cls == "canister" ? "Выпускать до: " : StationSim.IsPassiveGate(m) ? "Пропускать до: " : "Целевое давление: ") + m.Target.ToString("0") + " кПа", theme.Small);
+                m.Target = Mathf.Round(theme.Slider(new Rect(b.x + 216, y + 26, b.width - 230, 16), m.Target, 0f, vol ? StationSim.MaxTransferRate : m.Cls == "pump" ? 4500f : 1000f));
             }
             GUI.enabled = true;
             y += 56;

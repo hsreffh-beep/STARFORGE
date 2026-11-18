@@ -68,13 +68,15 @@ namespace Starforge
             {
                 // mode, then layer 1..5 and colour: one press steps through all combinations
                 int layer = e.SigCode >= 1 && e.SigCode <= 5 ? e.SigCode : 3;
-                int color = Mathf.Clamp(e.Uses % 3, 0, 2);
-                if (e.Mode == 2) { e.Mode = 0; layer = 1; color = 0; }   // the plumbing category back to atmospherics
+                int color = e.Mode == 3 ? e.Uses : Mathf.Clamp(e.Uses % 3, 0, 2);
+                if (e.Mode == 3) { if (++color >= RpdDevices.Length) { e.Mode = 0; layer = 1; color = 0; } }   // devices, one by one, then back to pipes
+                else if (e.Mode == 2) { e.Mode = 3; color = 0; }   // the plumbing category, then devices
                 else if (e.Mode == 1) e.Mode = 2;
                 else if (++layer > 5) { layer = 1; if (++color > 2) { color = 0; e.Mode = 1; } }
                 e.SigCode = layer;
                 e.Uses = color;
                 Sfx("button", c.Position);
+                if (e.Mode == 3) return "RPD: устройства — " + RpdDevices[Mathf.Clamp(color, 0, RpdDevices.Length - 1)].Name + " (ставится лицом туда, куда вы смотрите; слой 2).";
                 if (e.Mode == 2) return "RPD: каналы для жидкостей (сантехника).";
                 return e.Mode == 1 ? "RPD: удаление труб и каналов." : "RPD: укладка, слой " + layer + ", труба " + RpdColorNames[color] + ".";
             }
@@ -104,6 +106,7 @@ namespace Starforge
             if (IsRpd(h.Def))
             {
                 if (turf == StationFile.TurfWall) return null;
+                if (h.Mode == 3) { seconds = 1f; return MachineAt(cell) != null ? null : "Ставите: " + RpdDevices[Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)].Name; }   // atmos_build_speed 1 s for devices
                 if (h.Mode == 2) { seconds = 0.5f; return DuctAt(cell) ? null : "Прокладываете канал"; }   // plumbing_build_speed 5 ds
                 if (h.Mode == 1) { seconds = 0.6f; return PipesAt(cell) != null && PipesAt(cell).Count > 0 ? "Снимаете трубу" : DuctAt(cell) ? "Снимаете канал" : null; }
                 seconds = 0.4f;   // BM RPD: atmos pipes in 4 ds
@@ -194,6 +197,7 @@ namespace Starforge
             }
             if (IsRpd(h.Def))
             {
+                if (h.Mode == 3) { string dm = PlaceAtmosDevice(c, cell, Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)); return dm ?? "Установлено: " + RpdDevices[Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)].Name + " (выключено)."; }
                 if (h.Mode == 2) return LayDuct(cell);
                 if (h.Mode == 1)
                 {

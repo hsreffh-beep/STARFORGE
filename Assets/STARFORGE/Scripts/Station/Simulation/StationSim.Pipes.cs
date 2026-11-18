@@ -135,7 +135,7 @@ namespace Starforge
             {
                 if (!IsAtmosDevice(m.Cls) && m.Cls != "canister" && m.Cls != "miner") continue;
                 m.On = m.Info.on || m.Cls == "connector" || m.Cls == "gas_tank" || m.Cls == "canister" || m.Cls == "miner";
-                m.Target = m.Info.pressure > 0f ? m.Info.pressure : 101.325f;
+                m.Target = m.Info.pressure > 0f ? m.Info.pressure : IsVolumePump(m) ? MaxTransferRate : 101.325f;
                 if (m.Cls == "canister") m.Gas = CanisterGas(m.Info.gas, m.Info.type);
             }
             BuildPipeNets();
@@ -461,6 +461,7 @@ namespace Starforge
                     }
                     case "pump":
                     {
+                        if (TickBinaryVolume(m, a, b)) break;   // volumetric pump, passive gate (StationSim.RpdDevices)
                         // Pressure pump: fills its output to the target, as much as its 200 L can carry per cycle.
                         if (a == null || b == null || !AreaPowered(m.Area) || a.Moles <= 0.01f) break;
                         float pOut = b.Pressure;

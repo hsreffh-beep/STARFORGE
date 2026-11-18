@@ -2371,3 +2371,17 @@
 - A mixture above ~800 K (the Draper point) glows red, towards orange-white at 2000 K.
 - The mesh is rebuilt with the pipe sprites: once a second, or when the camera moves. Empty pipes show nothing.
 - The -sflight demo adds a frame of atmospherics (light_pipes).
+
+## RPD devices, volumetric pump, passive gate (RPD.dm, binary_devices/volume_pump.dm, passive_gate.dm)
+- The RPD has a fourth category, devices (Z steps through them after the plumbing):
+  - pressure pump, volumetric pump, manual valve, gas filter, gas mixer;
+  - vent, scrubber, connector port, injector.
+- How a device is placed:
+  - It faces the way you look, on piping layer 2 (PIPING_LAYER_DEFAULT), and takes 1 s.
+  - It uses the look of the same device on the map.
+  - The layer-2 pipes next to its nodes turn toward it, and the pipe nets rebuild, so it joins at once.
+  - It starts off.
+  - Not on a tile with a machine, a door, a wall or a layer-2 pipe.
+- Volumetric pump: transfer_rate L a cycle (MAX_TRANSFER_RATE 200), i.e. the ratio rate / input volume of the input net. It pushes regardless of the pressure ahead, stops below 0.01 kPa in or above 9000 kPa out, and needs power. Its window shows L/s. Before this, the map's 18 volumetric pumps ran as pressure pumps.
+- Passive gate: no power. Gas flows only from higher to lower pressure, up to the target (auxmos release_gas_to: min(target − P_out, (P_in − P_out)/2) × V_out / RT_in a cycle).
+- Test: an RPD volumetric pump between two pipes moves 20 mol against 60 mol ahead (all of it, 0 vs 2784 kPa). The same device as a passive gate fills an empty net to 101 kPa from 1987 kPa and lets nothing flow back. A second device on the same tile is refused. Tests PASS, audit PASS.

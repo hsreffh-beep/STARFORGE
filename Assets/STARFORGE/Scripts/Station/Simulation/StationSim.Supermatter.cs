@@ -339,7 +339,7 @@ namespace Starforge
                 switch (m.Cls)
                 {
                     // the loop's pumps; the bypasses and "Atmos to Loop" (the atmospherics feed) stay as mapped, off in engine_sm.dmm
-                    case "pump": if (!IsSmSidePump(m)) { m.On = true; m.Target = MaxPipePressure; } break;
+                    case "pump": if (!IsSmSidePump(m)) { m.On = true; m.Target = IsVolumePump(m) ? MaxTransferRate : MaxPipePressure; } break;
                     case "filter": m.On = true; if (string.IsNullOrEmpty(m.Info.gas)) m.Info.gas = "n2"; break;
                     case "thermo": m.On = true; m.Target = m.TMin; break;
                     case "valve": m.On = true; break;

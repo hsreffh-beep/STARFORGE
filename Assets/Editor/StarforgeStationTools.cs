@@ -2268,6 +2268,67 @@ public static class StarforgeStationTools
             Check(drDown && drDream != null && drMe.Sleeping <= 0f && drMe.CanAct && StationSim.Dreams.strings.Length > 100,
                   "sleep: chloral hydrate puts them down " + drDown + ", dream «" + drDream + "», awake again " + drMe.CanAct);
         }
+        // the RPD's devices (RPD.dm), the volumetric pump (volume_pump.dm) and the passive gate (passive_gate.dm)
+        {
+            StationSim vpz = new StationSim(file, cat, 6464);
+            CrewMember vpMe = vpz.AddMember(new CharacterProfile { name = "Атмос" }, engineer, true);
+            vpz.Threats = false;
+            for (int vpT = 0; vpT < 10; vpT++) vpz.Tick(0.1f);
+            // a powered floor run of three tiles with no machine and no layer-2 pipe
+            Int2 vpCell = new Int2(-1, -1);
+            System.Func<Int2, bool> vpFree = q => vpz.Map.InBounds(q.x, q.y) && vpz.Map.File.turfKind[vpz.Map.Index(q.x, q.y)] == StationFile.TurfFloor && !vpz.Map.IsSolid(q.x, q.y)
+                && vpz.Map.DoorAt(q.x, q.y) == null && vpz.MachineAt(q) == null && (vpz.PipesAt(q) == null || !vpz.PipesAt(q).Exists(pq => pq.Layer == 2 || pq.Kind == "layer"));
+            for (int vpY = 20; vpY < vpz.Map.Height - 20 && vpCell.x < 0; vpY += 3)
+                for (int vpX = 20; vpX < vpz.Map.Width - 20 && vpCell.x < 0; vpX += 3)
+                {
+                    Int2 q = new Int2(vpX, vpY);
+                    if (!vpz.OnStation(vpX, vpY) || !vpz.AreaPowered(vpz.Map.File.area[vpz.Map.Index(vpX, vpY)])) continue;
+                    if (vpFree(q) && vpFree(new Int2(vpX - 1, vpY)) && vpFree(new Int2(vpX + 1, vpY)) && vpFree(new Int2(vpX - 2, vpY)) && vpFree(new Int2(vpX + 2, vpY))) vpCell = q;
+                }
+            string vpPlace = "-", vpPlace2 = "-";
+            bool vpPushes = false, vpGate = false, vpNoBack = false, vpJoined = false;
+            string vpTrace = "";
+            if (vpCell.x >= 0)
+            {
+                vpz.Teleport(vpMe, new Vector2(vpCell.x + 0.5f, vpCell.y + 1.5f));
+                vpMe.SetFacing(Vector2.right);
+                vpz.LayPipe(vpMe, new Int2(vpCell.x - 1, vpCell.y), 2, "");   // the input pipe first: it turns toward the pump
+                vpPlace = vpz.PlaceAtmosDevice(vpMe, vpCell, 1) ?? "ok";       // volumetric pump, output east
+                vpz.LayPipe(vpMe, new Int2(vpCell.x + 1, vpCell.y), 2, "");
+                for (int vpT = 0; vpT < 30; vpT++) vpz.Tick(0.1f);
+                Machine vpM = vpz.MachineAt(vpCell);
+                GasMix vpA = vpM != null ? vpz.PipeNet(vpM.PipeA) : null, vpB = vpM != null ? vpz.PipeNet(vpM.PipeB) : null;
+                vpJoined = vpM != null && StationSim.IsVolumePump(vpM) && vpA != null && vpB != null && vpA != vpB;
+                if (vpJoined)
+                {
+                    // 20 mol of N2 behind, 60 mol ahead: the volumetric pump still pushes forward, against the pressure
+                    vpA.O2 = vpA.CO2 = vpA.Pl = vpA.N2O = vpA.H2O = vpA.Trit = 0f; vpA.N2 = 20f; vpA.Temp = AtmosGrid.T20C;
+                    vpB.O2 = vpB.CO2 = vpB.Pl = vpB.N2O = vpB.H2O = vpB.Trit = 0f; vpB.N2 = 60f; vpB.Temp = AtmosGrid.T20C;
+                    vpM.On = true; vpM.Target = 35f;
+                    for (int vpT = 0; vpT < 200; vpT++) vpz.Tick(0.1f);
+                    vpA = vpz.PipeNet(vpM.PipeA); vpB = vpz.PipeNet(vpM.PipeB);
+                    vpTrace += " pump: behind " + vpA.Moles.ToString("0.0") + " mol " + vpA.Pressure.ToString("0") + " kPa, ahead " + vpB.Moles.ToString("0.0") + " mol " + vpB.Pressure.ToString("0") + " kPa;";
+                    vpPushes = vpA.Moles < 2f && vpB.Moles > 77f && vpB.Pressure > vpA.Pressure;
+                    // the same device as a passive gate (no power needed), to 101 kPa: 20 mol behind, the output emptied
+                    vpM.Type = "/obj/machinery/atmospherics/components/binary/passive_gate";
+                    vpM.Target = 101.325f;
+                    vpA.N2 = 60f; vpB.N2 = 0f; vpA.Temp = vpB.Temp = AtmosGrid.T20C;
+                    for (int vpT = 0; vpT < 300; vpT++) vpz.Tick(0.1f);
+                    float vpOut = vpB.Pressure, vpIn = vpA.Pressure;
+                    vpTrace += " gate: in " + vpIn.ToString("0") + " kPa, out " + vpOut.ToString("0") + " kPa;";
+                    vpGate = vpOut > 85f && vpOut <= 102f && vpIn > vpOut;
+                    // the output above the input: nothing flows back
+                    vpB.N2 = 80f; vpA.N2 = 5f;
+                    float vpB0 = vpB.Moles;
+                    for (int vpT = 0; vpT < 100; vpT++) vpz.Tick(0.1f);
+                    vpNoBack = vpB.Moles >= vpB0 - 0.01f;
+                    vpTrace += " back: ahead " + vpB0.ToString("0.0") + " -> " + vpB.Moles.ToString("0.0") + " mol";
+                }
+                vpPlace2 = vpz.PlaceAtmosDevice(vpMe, vpCell, 0) ?? "ok";
+            }
+            Check(vpCell.x >= 0 && vpPlace == "ok" && vpJoined && vpPushes && vpGate && vpNoBack && vpPlace2 != "ok",
+                  "RPD devices: a volumetric pump placed at " + vpCell.x + "," + vpCell.y + " (" + vpPlace + "), its pipes joined " + vpJoined + "; pushes against pressure " + vpPushes + "; passive gate to 101 kPa " + vpGate + ", no backflow " + vpNoBack + "; a second device on the same tile: " + vpPlace2 + " ::" + vpTrace);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
