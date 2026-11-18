@@ -139,9 +139,39 @@ namespace Starforge
             return true;
         }
 
+        // ------------------------------------------------------------ water vapour (reactions.dm water_vapor)
+        public const float MolesGasVisible = 0.25f, WaterVaporFreeze = 200f;
+        float vaporTimer;
+
+        /// <summary>BM gas_reaction/water_vapor, on every tile with at least MOLES_GAS_VISIBLE of vapour at ≤ 40 °C:
+        /// at or below WATER_VAPOR_FREEZE (200 K) the floor frosts over (freon_gas_act: TURF_WET_PERMAFROST for 50 ds, here
+        /// a wet floor that does not dry below 0 °C); warmer the vapour settles on the floor: water_vapor_gas_act wets it
+        /// (100 ds, +50) and washes it (CLEAN_WEAK: blood and cleanables go), and the air loses MOLES_GAS_VISIBLE.</summary>
+        void TickVapor(float dt)
+        {
+            vaporTimer += dt;
+            if (vaporTimer < 1f) return;
+            vaporTimer = 0f;
+            float[] h2o = Atmos.H2O;
+            bool changed = false;
+            for (int i = 0; i < h2o.Length; i++)
+            {
+                if (h2o[i] < MolesGasVisible) continue;
+                float T = Atmos.Temp[i];
+                if (T > 273.15f + 40f || Atmos.IsBlocked(i) || Atmos.IsSpace(i)) continue;
+                Int2 cell = Map.FromIndex(i);
+                if (T <= WaterVaporFreeze) { MakeWet(cell, false, 50f, 0f); continue; }
+                MakeWet(cell, false, 100f, 50f);
+                if (Messes.RemoveAll(m => m.Cell == cell && m.Sprite != "fx_wet_floor" && m.Sprite != "fx_wet_lube") > 0) changed = true;
+                h2o[i] = Mathf.Max(0f, h2o[i] - MolesGasVisible);
+            }
+            if (changed && MessesChanged != null) MessesChanged();
+        }
+
         void TickFoamAndSlips(float dt)
         {
             TickWet(dt);
+            TickVapor(dt);
             if (foam.Count > 0)
             {
                 foamTimer += dt;

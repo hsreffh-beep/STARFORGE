@@ -2385,3 +2385,10 @@
 - Volumetric pump: transfer_rate L a cycle (MAX_TRANSFER_RATE 200), i.e. the ratio rate / input volume of the input net. It pushes regardless of the pressure ahead, stops below 0.01 kPa in or above 9000 kPa out, and needs power. Its window shows L/s. Before this, the map's 18 volumetric pumps ran as pressure pumps.
 - Passive gate: no power. Gas flows only from higher to lower pressure, up to the target (auxmos release_gas_to: min(target − P_out, (P_in − P_out)/2) × V_out / RT_in a cycle).
 - Test: an RPD volumetric pump between two pipes moves 20 mol against 60 mol ahead (all of it, 0 vs 2784 kPa). The same device as a passive gate fills an empty net to 101 kPa from 1987 kPa and lets nothing flow back. A second device on the same tile is refused. Tests PASS, audit PASS.
+
+## Water vapour (reactions.dm gas_reaction/water_vapor)
+- Once a second, every open tile with at least MOLES_GAS_VISIBLE (0.25 mol) of vapour at ≤ 40 °C reacts:
+  - At or below WATER_VAPOR_FREEZE (200 K) the floor frosts over (freon_gas_act, TURF_WET_PERMAFROST 50 ds). Here that is a wet floor, which does not dry below 0 °C.
+  - Warmer, the vapour settles: the floor gets wet (water_vapor_gas_act: MakeSlippery water, 100 ds, +50), blood and cleanables are washed off (CLEAN_WEAK), and the air loses 0.25 mol of H2O.
+- Steam from tritium fires and leaked canisters now leaves slick, clean floors behind.
+- Test: 3 mol at 20 °C wets the floor, washes the blood away and is used up. Tests PASS, audit PASS.

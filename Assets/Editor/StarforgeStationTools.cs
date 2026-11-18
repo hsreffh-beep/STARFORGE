@@ -2329,6 +2329,25 @@ public static class StarforgeStationTools
             Check(vpCell.x >= 0 && vpPlace == "ok" && vpJoined && vpPushes && vpGate && vpNoBack && vpPlace2 != "ok",
                   "RPD devices: a volumetric pump placed at " + vpCell.x + "," + vpCell.y + " (" + vpPlace + "), its pipes joined " + vpJoined + "; pushes against pressure " + vpPushes + "; passive gate to 101 kPa " + vpGate + ", no backflow " + vpNoBack + "; a second device on the same tile: " + vpPlace2 + " ::" + vpTrace);
         }
+        // water vapour (reactions.dm water_vapor): it settles on a cool floor, wets and washes it, and leaves the air
+        {
+            StationSim wvz = new StationSim(file, cat, 6565);
+            CrewMember wvMe = wvz.AddMember(new CharacterProfile { name = "Пар" }, engineer, true);
+            wvz.Threats = false;
+            for (int wvT = 0; wvT < 10; wvT++) wvz.Tick(0.1f);
+            Int2 wvCell = wvMe.Cell;
+            int wvI = wvz.Map.Index(wvCell.x, wvCell.y);
+            wvz.AddMess(wvCell, "blood");
+            wvz.Atmos.H2O[wvI] = 3f;
+            wvz.Atmos.Temp[wvI] = AtmosGrid.T20C;
+            for (int wvT = 0; wvT < 12; wvT++) wvz.Tick(0.1f);
+            bool wvWet = wvz.WetAt(wvCell);
+            bool wvClean = !wvz.Messes.Exists(m => m.Cell == wvCell && m.Sprite == "blood");
+            float wvLeft = 0f;
+            for (int wvK = -1; wvK <= 1; wvK++) for (int wvL = -1; wvL <= 1; wvL++) if (wvz.Map.InBounds(wvCell.x + wvK, wvCell.y + wvL)) wvLeft += wvz.Atmos.H2O[wvz.Map.Index(wvCell.x + wvK, wvCell.y + wvL)];
+            Check(wvWet && wvClean && wvLeft < 2.9f,
+                  "water vapour: 3 mol at 20 °C wet the floor " + wvWet + ", washed the blood " + wvClean + ", vapour left around " + wvLeft.ToString("0.00") + " mol");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
