@@ -370,6 +370,23 @@ namespace Starforge
                     yield return Wait(1.2f);
                     yield return Shot("light_monitor");
                 }
+                // atmospherics: the gas in the pipes (PipeGasView)
+                int atmosArea = System.Array.FindIndex(sim.Map.File.areas, aa => aa.path == "/area/engineering/atmos");
+                if (atmosArea >= 0)
+                {
+                    float sx = 0f, sy = 0f; int cnt = 0;
+                    for (int y = 0; y < sim.Map.Height; y++)
+                        for (int x = 0; x < sim.Map.Width; x++)
+                            if (sim.Map.File.area[x + y * sim.Map.Width] == atmosArea && !sim.Map.IsSolid(x, y)) { sx += x; sy += y; cnt++; }
+                    if (cnt > 0)
+                    {
+                        sim.Teleport(sim.Player, new Vector2(sx / cnt + 0.5f, sy / cnt + 0.5f));
+                        sim.Rejuvenate(sim.Player);
+                        yield return Wait(2.2f);
+                        yield return Shot("light_pipes");
+                        Log("pipe gas: " + PipeGasView.LastQuads + " quads");
+                    }
+                }
                 game.UI.MinimalHud = false;
                 UIKit.HudEdit = true;
                 yield return Wait(0.8f);

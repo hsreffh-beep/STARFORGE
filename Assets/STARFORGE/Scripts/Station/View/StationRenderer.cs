@@ -187,7 +187,8 @@ namespace Starforge
             power = new PowerView(sim, root);
             shuttleView = new ShuttleView(sim, root, atlas, additive);   // shuttles flying in and out
             areaOverlay = new AreaOverlay(sim, root);   // StrongDMM Show Area / Area Borders
-            liquids = new LiquidView(sim, root, OrderGlow, OrderDecals + 1);   // flowing lava (glows, above the light map), pool water (lit)
+            liquids = new LiquidView(sim, root, OrderGlow, OrderDecals + 1);
+            pipeGas = new PipeGasView(root, OrderTurf + 2);   // the gas inside visible pipes, coloured and moving by its net's mixture   // flowing lava (glows, above the light map), pool water (lit)
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -217,6 +218,7 @@ namespace Starforge
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
+            if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
             containers = null;
             power = null;
@@ -925,6 +927,9 @@ namespace Starforge
         ItemMotionView itemMotion;
         AmbientFxView ambient;
         LiquidView liquids;
+        PipeGasView pipeGas;
+        readonly Dictionary<int, Color> pipeGasColor = new Dictionary<int, Color>();
+        readonly Dictionary<int, float> pipeGasSpeed = new Dictionary<int, float>();
         List<int> monitorObjects;   // computer consoles: their screens give a weak light
         MeteorView meteors;
         ContainerView containers;
@@ -1800,6 +1805,8 @@ namespace Starforge
             int n = 0;
             IndexAtmosDevices();
             DeviceStubs(ref n, c, rx, ry, xray);
+            if (pipeGas != null) pipeGas.Begin();
+            pipeGasColor.Clear(); pipeGasSpeed.Clear();
             for (int y = Mathf.Max(0, (int)(c.y - ry)); y < Mathf.Min(map.Height, (int)(c.y + ry)); y++)
                 for (int x = Mathf.Max(0, (int)(c.x - rx)); x < Mathf.Min(map.Width, (int)(c.x + rx)); x++)
                 {
@@ -1816,6 +1823,15 @@ namespace Starforge
                         int count = 0;
                         foreach (int d in Cardinals) if ((p.Dirs & d) != 0) count++;
                         bool he = p.Kind == "he";
+                        if (pipeGas != null && (bare || p.Visible) && p.Net >= 0)
+                        {
+                            Color gc;
+                            float gs;
+                            if (!pipeGasColor.TryGetValue(p.Net, out gc)) { gc = PipeGasView.GasColor(sim.PipeNet(p.Net), out gs); pipeGasColor[p.Net] = gc; pipeGasSpeed[p.Net] = gs; }
+                            gs = pipeGasSpeed[p.Net];
+                            Vector2 gshift = p.Kind == "layer" ? Vector2.zero : new Vector2((layer - 2) * 5f / 32f, (layer - 2) * 5f / 32f);
+                            foreach (int d in Cardinals) if ((p.Dirs & d) != 0) pipeGas.Arm(x, y, d, gshift, gc, gs);
+                        }
                         if (p.Kind == "layer")
                         {
                             PipeSprite(ref n, "pipe_manifold_manifoldlayer_" + ((p.Dirs & 3) != 0 ? 1 : 4), x, y, Vector2.zero, col, order);
@@ -1840,6 +1856,7 @@ namespace Starforge
                     }
                 }
             for (int i = n; i < pipeViews.Count; i++) pipeViews[i].enabled = false;
+            if (pipeGas != null) pipeGas.End();
         }
 
         void PipeSprite(ref int n, string name, int x, int y, Vector2 shift, Color col, int order)

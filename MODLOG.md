@@ -2355,3 +2355,19 @@
   - flashlight power 0.7 → 1.05: a readable soft circle in the dark, no flash;
   - the lava shader is at half strength;
   - lava tiles get a floor of warm light instead of +0.55 on top, so the light map no longer doubles the lava sprite into glare.
+
+## Gas in the pipes (View/PipeGasView, Shaders/PipeGas)
+- Every drawn pipe shows its net's gas as a thin animated stream along the run.
+- Colour: the mole-fraction mix of the components:
+  - plasma violet;
+  - tritium green;
+  - N2O white;
+  - CO2 grey;
+  - water vapour pale;
+  - oxygen pale blue;
+  - nitrogen nearly clear.
+- Opacity grows with log10(1 + P/20 kPa): a 4500 kPa tank line is dense, a 100 kPa distro is faint. Colourless gases show less.
+- Brighter packets run along the stream at a speed ∝ √P (about 0.9 tiles/s at one atmosphere).
+- A mixture above ~800 K (the Draper point) glows red, towards orange-white at 2000 K.
+- The mesh is rebuilt with the pipe sprites: once a second, or when the camera moves. Empty pipes show nothing.
+- The -sflight demo adds a frame of atmospherics (light_pipes).
