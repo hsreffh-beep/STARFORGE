@@ -83,6 +83,7 @@ namespace Starforge
             string t = e.Def.type;
             if (IsPda(e.Def) && CardIn(e) != null) return EjectId(c, e);   // BM PDA AltClick: remove_id
             if (IsRadio(e.Def)) return TuneRadio(c, e);
+            if (CarbonAttached(e) && e.Holder == c) return "Сначала оторвите копию.";   // carbon AltClick: copied first
             if (IsPaper(e.Def) && e.Holder == c) return FoldPaperPlane(c, e);   // paperplane.dm make_plane
             if (IsCards(e.Def) && (e.Holder == c || Adjacent(c, e.Pos))) return CardsAlt(c, e) ?? "";   // shuffle the deck, flip cards
             if (e.Def.storage > 0)

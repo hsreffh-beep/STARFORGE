@@ -1577,6 +1577,9 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (StationSim.IsPaperCutter(h.Def)) { string pc = Sim.UsePaperCutter(p, h, other); if (pc != null) { UI.Toast(pc); return; } }
+            if (other != null && StationSim.IsPaperCutter(other.Def) && (StationSim.IsPaper(h.Def) || StationSim.IsCutterBlade(h.Def))) { string pc = Sim.UsePaperCutter(p, other, h); if (pc != null) { UI.Toast(pc); return; } }
+            if (StationSim.CarbonAttached(h) && other == null) { UI.Toast(Sim.TearCarbonCopy(p, h)); return; }   // carbon: the copy torn off with the free hand
             if (StationSim.IsForensicScanner(h.Def)) { UI.Toast(Sim.PrintForensicReport(p, h)); return; }
             if (StationSim.IsEvidenceBag(h.Def)) { UI.Toast(other != null && h.Contents.Count == 0 ? Sim.BagEvidence(p, h, other) : Sim.UnbagEvidence(p, h)); return; }
             if (StationSim.IsDestTagger(h.Def)) { UI.Toast(other != null && StationSim.IsParcel(other.Def) ? Sim.TagParcel(h, other) : Sim.CycleDestTag(h)); return; }

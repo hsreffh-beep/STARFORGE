@@ -2390,6 +2390,39 @@ public static class StarforgeStationTools
             Check(ppFolded && ppHitEye && ppBack && ppPaper.Text == "привет" && !ppz.Items.Contains(ppPlane),
                   "paper planes: folded " + ppFolded + " (" + ppFold + "), the syndicate plane in the eye " + ppHitEye + " (blur " + (ppTgt != null ? ppTgt.Blurry.ToString("0") : "-") + " s, eyes " + (ppTgt != null ? ppTgt.Organ[StationSim.Eyes].ToString("0") : "-") + "), unfolded with its text " + ppBack + " (" + ppUnfold + ")");
         }
+        // carbon paper and the paper cutter (carbonpaper.dm, paper_cutter.dm)
+        {
+            StationSim pcz = new StationSim(file, cat, 6767);
+            CrewMember pcMe = pcz.AddMember(new CharacterProfile { name = "Клерк" }, engineer, true);
+            pcz.Threats = false;
+            for (int pcT = 0; pcT < 10; pcT++) pcz.Tick(0.1f);
+            foreach (ItemEntity pcH in new[] { pcMe.Hands[0], pcMe.Hands[1] }) if (pcH != null) pcz.Destroy(pcH);
+            ItemEntity pcCarbon = pcz.SpawnItem("/obj/item/paper/carbon", pcMe.Position);
+            pcz.Give(pcMe, pcCarbon);
+            pcCarbon.Text = "<color=#2050ff>приказ</color>";
+            bool pcOpen;
+            string pcPlane = pcz.AltClickItem(pcMe, pcCarbon, out pcOpen);
+            string pcTear = pcz.TearCarbonCopy(pcMe, pcCarbon);
+            ItemEntity pcCopy = pcMe.Hands[0] == pcCarbon ? pcMe.Hands[1] : pcMe.Hands[0];
+            string pcAgain = pcz.TearCarbonCopy(pcMe, pcCarbon);
+            bool pcCopyOk = pcCopy != null && StationSim.IsCarbonPaper(pcCopy.Def) && pcCopy.Text == "приказ" && StationSim.ItemName(pcCopy).StartsWith("Копия") && pcCopy.Mode == 2;
+            // the cutter: the copy goes in, gets cut into two slips; the blade unscrewed and taken out
+            pcz.Destroy(pcCarbon);
+            ItemEntity pcCut = pcz.SpawnItem("/obj/item/papercutter", pcMe.Position);
+            pcz.Give(pcMe, pcCut);
+            string pcIn = pcz.UsePaperCutter(pcMe, pcCut, pcCopy);
+            int pcSlips0 = pcz.Items.FindAll(i => i.Def.type == "/obj/item/paper/paperslip").Count;
+            string pcCutR = pcz.UsePaperCutter(pcMe, pcCut, null);
+            int pcSlips = pcz.Items.FindAll(i => i.Def.type == "/obj/item/paper/paperslip").Count - pcSlips0;
+            ItemEntity pcScrew = pcz.SpawnItem("/obj/item/screwdriver", pcMe.Position);
+            string pcLoose = pcz.UsePaperCutter(pcMe, pcCut, pcScrew);
+            pcz.Destroy(pcScrew);
+            string pcOut = pcz.UsePaperCutter(pcMe, pcCut, null);
+            bool pcBlade = pcz.Items.Exists(i => StationSim.IsCutterBlade(i.Def) && i.Holder == pcMe);
+            string pcNoBlade = pcz.UsePaperCutter(pcMe, pcCut, null);
+            Check(pcPlane.Contains("копию") && pcTear != null && pcCopyOk && pcAgain.Contains("больше") && pcSlips == 2 && !pcz.Items.Contains(pcCopy) && pcBlade && pcNoBlade.Contains("Лезвия нет"),
+                  "carbon paper: plane refused (" + pcPlane + "), copy " + pcCopyOk + " «" + (pcCopy != null ? StationSim.ItemName(pcCopy) + ": " + pcCopy.Text : "-") + "», again: " + pcAgain + "; cutter: " + pcIn + " / " + pcCutR + " → " + pcSlips + " slips; " + pcLoose + " / " + pcOut + " (blade in hand " + pcBlade + "), then: " + pcNoBlade);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

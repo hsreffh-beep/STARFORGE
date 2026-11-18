@@ -2404,3 +2404,13 @@
   - eye damage 6–8;
   - paralysis 4 s (BlueMoon: Paralyze instead of the knockdown).
 - Test: fold, the syndicate plane into an uncovered eye (blur 12 s, eyes 6), unfold with the text kept. Tests PASS, audit PASS.
+
+## Carbon paper, paper cutter (paperwork/carbonpaper.dm, paper_cutter.dm)
+- Carbon paper:
+  - Z with it in hand and the other hand empty tears off the copy (removecopy) into the free hand. The copy is named "Копия — …", has the same text without the ink colours, and is marked as a copy.
+  - Only once; the original then counts as copied.
+  - Folding a plane is refused while the copy is still attached.
+- Paper cutter:
+  - Z with a sheet in the other hand puts the sheet in, and Z alone cuts it into two paper slips.
+  - A screwdriver unsecures the blade. Z then takes it out (cutterblade in hand); without it the cutter cannot cut, and Z with the blade puts it back.
+- Test: plane refused with the copy attached; the copy has the text and its name; a second tear is refused; a cut gives 2 slips; the blade comes out after unscrewing, and the cutter then refuses to cut. Tests PASS (the world simulation is untouched, so no audit).
