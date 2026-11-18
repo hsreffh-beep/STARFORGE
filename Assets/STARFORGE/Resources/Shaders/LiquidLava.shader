@@ -2,7 +2,7 @@
 // Drawn additively above the light map, so lava glows in the dark by itself (it is a light source, not lit).
 Shader "Starforge/LiquidLava"
 {
-    Properties { _Strength ("Strength", Float) = 0.6 }
+    Properties { _Strength ("Strength", Float) = 0.3 }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }

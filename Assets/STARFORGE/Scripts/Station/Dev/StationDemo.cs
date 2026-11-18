@@ -312,6 +312,72 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sflight") >= 0)
+            {
+                // -sflight: how light looks: a flashlight in a dark maintenance tunnel, lava, a computer screen, the HUD layout mode
+                Int2 dark = new Int2(-1, -1);
+                float best = 0f;
+                for (int y = 2; y < sim.Map.Height - 2; y += 2)
+                    for (int x = 2; x < sim.Map.Width - 2; x += 2)
+                    {
+                        StationArea ar = sim.Map.AreaAt(x, y);
+                        if (ar == null || ar.path == null || !ar.path.Contains("/maintenance/") || sim.Map.IsSolid(x, y) || sim.Map.DoorAt(x, y) != null) continue;
+                        // a roomy stretch of maintenance: the most walkable tiles around
+                        float lampDist = 0f;
+                        for (int dy = -3; dy <= 3; dy++)
+                            for (int dx = -3; dx <= 3; dx++)
+                                if (sim.Map.InBounds(x + dx, y + dy) && !sim.Map.IsSolid(x + dx, y + dy) && sim.AreaOf(new Int2(x + dx, y + dy)) == ar) lampDist++;
+                        if (lampDist > best) { best = lampDist; dark = new Int2(x, y); }
+                    }
+                game.UI.MinimalHud = true;
+                if (dark.x >= 0)
+                {
+                    sim.Teleport(sim.Player, new Vector2(dark.x + 0.5f, dark.y + 0.5f));
+                    // lights out around it: a blackout tunnel
+                    foreach (LightSource l in sim.Lights) if (Mathf.Abs(l.Info.x - dark.x) <= 16 && Mathf.Abs(l.Info.y - dark.y) <= 12) l.Empty = true;   // tubes out
+                    sim.PowerDirty = true;
+                    yield return Wait(1.2f);
+                    yield return Shot("light_dark");
+                    ItemEntity fl = sim.SpawnItem("/obj/item/flashlight", sim.Player.Position);
+                    if (fl != null)
+                    {
+                        sim.RemoveFromCellForTest(fl);
+                        if (sim.Player.Hands[0] != null) sim.Player.Hands[1] = sim.Player.Hands[0];
+                        sim.Player.Hands[0] = fl; fl.Holder = sim.Player; fl.On = true;
+                    }
+                    yield return Wait(1.2f);
+                    yield return Shot("light_flashlight");
+                    Log("light: dark spot " + dark.x + "," + dark.y + " (" + best + " tiles from a lamp), flashlight " + (fl != null));
+                }
+                // lava: the first lava tile with walkable ground beside it
+                Int2 lav = new Int2(-1, -1);
+                for (int y = 1; y < sim.Map.Height - 1 && lav.x < 0; y++)
+                    for (int x = 1; x < sim.Map.Width - 1 && lav.x < 0; x++)
+                        if (!sim.IsLava(new Int2(x, y)) && !sim.Map.IsSolid(x, y) && sim.IsLava(new Int2(x + 1, y)) && sim.IsLava(new Int2(x + 2, y)) && sim.IsLava(new Int2(x + 1, y + 1))) lav = new Int2(x, y);
+                if (lav.x >= 0)
+                {
+                    sim.Teleport(sim.Player, new Vector2(lav.x + 0.5f, lav.y + 0.5f));
+                    sim.Rejuvenate(sim.Player);
+                    yield return Wait(1.4f);
+                    yield return Shot("light_lava");
+                }
+                StationObject comp = null;
+                foreach (StationObject o in sim.Map.File.objects) if (o.kind == "computer") { comp = o; break; }
+                if (comp != null)
+                {
+                    sim.Teleport(sim.Player, new Vector2(comp.x + 0.5f, comp.y - 1.5f));
+                    sim.Rejuvenate(sim.Player);
+                    yield return Wait(1.2f);
+                    yield return Shot("light_monitor");
+                }
+                game.UI.MinimalHud = false;
+                UIKit.HudEdit = true;
+                yield return Wait(0.8f);
+                yield return Shot("hud_edit");
+                UIKit.HudEdit = false;
+                Application.Quit();
+                yield break;
+            }
             int spotArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-sfspot");
             if (spotArg >= 0)
             {

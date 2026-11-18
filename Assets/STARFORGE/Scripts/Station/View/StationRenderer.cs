@@ -1161,7 +1161,7 @@ namespace Starforge
                     Int2 lc = new Int2(x, y);
                     if (!sim.IsLava(lc)) continue;
                     int li = x + y * w;
-                    lr[li] += 0.55f; lg[li] += 0.2f; lb[li] += 0.05f;
+                    lr[li] = Mathf.Max(lr[li], 0.62f); lg[li] = Mathf.Max(lg[li], 0.5f); lb[li] = Mathf.Max(lb[li], 0.42f);   // the lava sprite at its own brightness, warm: not doubled by the light map
                     bool edge = !sim.IsLava(new Int2(x + 1, y)) || !sim.IsLava(new Int2(x - 1, y)) || !sim.IsLava(new Int2(x, y + 1)) || !sim.IsLava(new Int2(x, y - 1));
                     if (edge && lavaSpread++ < 2500 && (x + y) % 2 == 0) Spread(x, y, 3.2f, new Color(1f, 0.42f, 0.12f), 0.42f);
                 }
@@ -1644,7 +1644,7 @@ namespace Starforge
             if (flare) flick = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, at.y);   // LIGHT_COLOR_FLARE, flickering
             // the light itself goes into the light map (UpdateDynamicLights); the sprite is only the faint glow in the air
             Color lc = flare ? new Color(1f, 0.42f, 0.25f) : welder ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.88f, 0.7f);
-            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 0.85f : welder ? 0.5f : 0.7f) * flick });
+            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 1f : welder ? 0.6f : 1.05f) * flick });
             v.color = flare ? new Color(0.98f, 0.3f, 0.12f, 0.12f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.14f * flick) : new Color(1f, 0.9f, 0.75f, 0.06f);
             v.transform.position = new Vector3(at.x, at.y, 0f);
             v.transform.localScale = Vector3.one * radius * 1.1f;

@@ -2348,3 +2348,10 @@
 - Airlocks no longer close on living creatures: they count as door occupants like crew. Before, mobs walked through the shut door.
 - Dragging a closet, crate or roller bed: room atmos devices (vents, scrubbers) and non-dense objects no longer block the way. The dragged object's sprite follows it to its new chunk (ObjectMoved), so it no longer vanishes.
 - The "whole of BM" test removes the minions and spawn its 519 mobs leave behind, and heals the bots they hurt. One of them had killed the last engineer, so nobody sealed the vortex breaches. Tests PASS (430), audit PASS.
+
+## Light tuning from screenshots (-sflight demo)
+- New demo mode `STARFORGE.exe -sfstation -sflight -sfshotdir <dir> -sfquit` takes 5 frames: a maintenance room with its tubes out, the same room with a flashlight in hand, lava, a computer, the HUD layout mode.
+- From those frames:
+  - flashlight power 0.7 → 1.05: a readable soft circle in the dark, no flash;
+  - the lava shader is at half strength;
+  - lava tiles get a floor of warm light instead of +0.55 on top, so the light map no longer doubles the lava sprite into glare.
