@@ -58,6 +58,7 @@ namespace Starforge
         {
             if (Event.current.type != EventType.Repaint) return;
             Color keep = GUI.color;
+            if (me.Blurry > 0f) { GUI.color = new Color(0.05f, 0.05f, 0.07f, 0.45f * Mathf.Clamp01(me.Blurry / 4f)); GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture); }
             if (me.FlashBlind > 0f) { GUI.color = new Color(1f, 1f, 0.97f, Mathf.Clamp01(me.FlashBlind / 2.5f)); GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture); }
             if (sim.InSmoke(me.Position)) { GUI.color = new Color(0.5f, 0.5f, 0.53f, 0.55f); GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture); }
             GUI.color = keep;

@@ -249,6 +249,7 @@ namespace Starforge
                 AfterScuffle(c, hit, ForceOf(e) > 10 ? 2 : 1);
             }
             if (hit != null) TryEmbed(e, hit);   // taped things stick (StationSim.Tape)
+            if (hit != null && IsPaperPlane(e.Def)) PaperPlaneHit(e, hit, c);
             return null;
         }
 

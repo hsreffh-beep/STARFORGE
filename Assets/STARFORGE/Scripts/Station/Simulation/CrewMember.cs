@@ -296,6 +296,7 @@ namespace Starforge
         /// <summary>How long it has waited at a door that does not open (FollowPath gives up after a while).</summary>
         internal float DoorWait;   // K (BM bodytemperature)
         public float Confused;   // seconds: steps wander off course (BM confusion)
+        public float Blurry;     // seconds: eye_blurry (a paper plane in the eye), the view goes dim
         public float FlashBlind; // seconds of white glare after a flash
         public float Hunger;
         public float Fatigue;

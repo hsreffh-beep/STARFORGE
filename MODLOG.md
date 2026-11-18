@@ -2392,3 +2392,15 @@
   - Warmer, the vapour settles: the floor gets wet (water_vapor_gas_act: MakeSlippery water, 100 ds, +50), blood and cleanables are washed off (CLEAN_WEAK), and the air loses 0.25 mol of H2O.
 - Steam from tritium fires and leaked canisters now leaves slick, clean floors behind.
 - Test: 3 mol at 20 °C wets the floor, washes the blood away and is used up. Tests PASS, audit PASS.
+
+## Paper planes (paperwork/paperplane.dm, Skyrat and BlueMoon changes)
+- Folding and unfolding:
+  - Alt-click on a sheet in hand folds it into a paper plane (make_plane).
+  - The sheet is kept inside, with its text and stamps.
+  - Z on the plane unfolds it back into the same hand.
+- A plane flies 7 tiles.
+- A plane that hits a person strikes the eye unless the eyes are covered (glasses, flash protection, a sealed helmet). hit_probability is 2 %, or 100 % for the syndicate fold. The effect:
+  - blur 12 s: new eye_blurry status `Blurry`, the view dims;
+  - eye damage 6–8;
+  - paralysis 4 s (BlueMoon: Paralyze instead of the knockdown).
+- Test: fold, the syndicate plane into an uncovered eye (blur 12 s, eyes 6), unfold with the text kept. Tests PASS, audit PASS.

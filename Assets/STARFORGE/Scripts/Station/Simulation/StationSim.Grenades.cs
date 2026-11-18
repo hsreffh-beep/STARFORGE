@@ -85,6 +85,7 @@ namespace Starforge
             {
                 if (c.Confused > 0f) c.Confused = Mathf.Max(0f, c.Confused - dt);
                 if (c.FlashBlind > 0f) c.FlashBlind = Mathf.Max(0f, c.FlashBlind - dt);
+                if (c.Blurry > 0f) c.Blurry = Mathf.Max(0f, c.Blurry - dt);
             }
         }
 

@@ -2348,6 +2348,48 @@ public static class StarforgeStationTools
             Check(wvWet && wvClean && wvLeft < 2.9f,
                   "water vapour: 3 mol at 20 °C wet the floor " + wvWet + ", washed the blood " + wvClean + ", vapour left around " + wvLeft.ToString("0.00") + " mol");
         }
+        // paper planes (paperplane.dm): fold, throw into the eye (the syndicate fold always hits), unfold with the text kept
+        {
+            StationSim ppz = new StationSim(file, cat, 6666);
+            CrewMember ppMe = ppz.AddMember(new CharacterProfile { name = "Пилот" }, engineer, true);
+            ppz.GenerateCrew(3);
+            ppz.Threats = false;
+            for (int ppT = 0; ppT < 10; ppT++) ppz.Tick(0.1f);
+            ItemEntity ppPaper = ppz.SpawnItem("/obj/item/paper", ppMe.Position);
+            ppz.Give(ppMe, ppPaper);
+            ppPaper.Text = "привет";
+            bool ppOpen;
+            string ppFold = ppz.AltClickItem(ppMe, ppPaper, out ppOpen);
+            ItemEntity ppPlane = ppMe.HeldItem;
+            bool ppFolded = ppPlane != null && StationSim.IsPaperPlane(ppPlane.Def) && StationSim.PlanePaper(ppPlane) == ppPaper;
+            // the syndicate fold: a target four tiles ahead, open eyes
+            CrewMember ppTgt = ppz.Crew.Find(o => !o.IsPlayer && !o.IsSilicon && !o.Dead);
+            bool ppHitEye = false;
+            if (ppTgt != null && ppFolded)
+            {
+                ppTgt.Worn.Remove("eyes"); ppTgt.Worn.Remove("head"); ppTgt.Worn.Remove("mask");
+                Vector2 ppDir = Vector2.right;
+                foreach (Vector2 ppD in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+                {
+                    bool ppClear = true;
+                    for (int ppS = 1; ppS <= 3; ppS++) { Vector2 ppQ = ppMe.Position + ppD * ppS; if (ppz.Map.IsSolid((int)ppQ.x, (int)ppQ.y) || ppz.Map.DoorAt((int)ppQ.x, (int)ppQ.y) != null) ppClear = false; }
+                    if (ppClear) { ppDir = ppD; break; }
+                }
+                ppz.Teleport(ppTgt, ppMe.Position + ppDir * 3f);
+                ppz.Rejuvenate(ppTgt);
+                ItemEntity ppSyn = ppz.SpawnItem("/obj/item/paperplane/syndicate", ppMe.Position);
+                ppz.Give(ppMe, ppSyn);
+                ppMe.ActiveHand = ppMe.Hands[0] == ppSyn ? 0 : 1;
+                ppz.Throw(ppMe, ppTgt.Position);
+                ppHitEye = ppTgt.Blurry > 10f && ppTgt.Organ[StationSim.Eyes] >= 6f && ppTgt.Stun > 3f;
+                ppMe.ActiveHand = ppMe.Hands[0] == ppPlane ? 0 : 1;
+            }
+            bool ppZ;
+            string ppUnfold = ppz.UseInHand(ppMe, ppPlane, out ppZ);
+            bool ppBack = ppMe.Hands[0] == ppPaper || ppMe.Hands[1] == ppPaper;
+            Check(ppFolded && ppHitEye && ppBack && ppPaper.Text == "привет" && !ppz.Items.Contains(ppPlane),
+                  "paper planes: folded " + ppFolded + " (" + ppFold + "), the syndicate plane in the eye " + ppHitEye + " (blur " + (ppTgt != null ? ppTgt.Blurry.ToString("0") : "-") + " s, eyes " + (ppTgt != null ? ppTgt.Organ[StationSim.Eyes].ToString("0") : "-") + "), unfolded with its text " + ppBack + " (" + ppUnfold + ")");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
