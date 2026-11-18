@@ -1591,6 +1591,8 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (other != null && StationSim.IsGibtoniteOre(other.Def)) { string gr = Sim.StrikeGibtonite(p, other, h); if (gr != null) { UI.Toast(gr); return; } }
+            if (other != null && StationSim.IsGibtoniteOre(h.Def)) { string gr = Sim.StrikeGibtonite(p, h, other); if (gr != null) { UI.Toast(gr); return; } }
             if (StationSim.IsPaperCutter(h.Def)) { string pc = Sim.UsePaperCutter(p, h, other); if (pc != null) { UI.Toast(pc); return; } }
             if (other != null && StationSim.IsPaperCutter(other.Def) && (StationSim.IsPaper(h.Def) || StationSim.IsCutterBlade(h.Def))) { string pc = Sim.UsePaperCutter(p, other, h); if (pc != null) { UI.Toast(pc); return; } }
             if (StationSim.CarbonAttached(h) && other == null) { UI.Toast(Sim.TearCarbonCopy(p, h)); return; }   // carbon: the copy torn off with the free hand

@@ -218,6 +218,7 @@ namespace Starforge
         /// </summary>
         public void Explosion(Vector2 at, int radius, float power, bool fire, CrewMember by)
         {
+            PrimeGibtoniteNear(at, radius);   // ex_act on gibtonite ore: a chain reaction
             radius = Mathf.Clamp(radius, 1, 12);
             Sfx(radius >= 4 ? "explosion2" : "explosion1", at);
             Effect("shards", at, at, new Color(1f, 0.7f, 0.3f), 0.8f);

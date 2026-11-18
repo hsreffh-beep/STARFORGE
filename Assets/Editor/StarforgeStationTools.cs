@@ -2497,6 +2497,26 @@ public static class StarforgeStationTools
                 for (int gbT = 0; gbT < 60; gbT++) gbz.Tick(0.1f);
                 gbBoom = gbz.GibtoniteAt(gbB) == null;
             }
+            // the ore: struck with a pick it primes; a scanner stops it (low quality); primed again and left, it blows up,
+            // and a second ore beside it catches the blast and starts its own countdown
+            bool gbOreDefused = false, gbOreBoom = false, gbChain = false;
+            ItemEntity gbO1 = gbz.Items.Find(i => i.Def.type == "/obj/item/gibtonite");
+            if (gbO1 != null)
+            {
+                ItemEntity gbPick = gbz.SpawnItem("/obj/item/pickaxe", gbMe.Position);
+                ItemEntity gbScan2 = gbz.SpawnItem("/obj/item/mining_scanner", gbMe.Position);
+                gbz.StrikeGibtonite(gbMe, gbO1, gbPick);
+                bool gbPrimed = gbz.GibtonitePrimed(gbO1);
+                gbz.StrikeGibtonite(gbMe, gbO1, gbScan2);
+                gbOreDefused = gbPrimed && !gbz.GibtonitePrimed(gbO1) && gbO1.Mode == 1;
+                ItemEntity gbO2 = gbz.SpawnItem("/obj/item/gibtonite", gbO1.Pos + new Vector2(1f, 0f));
+                gbO2.Mode = 1;
+                gbz.StrikeGibtonite(gbMe, gbO1, gbPick);
+                for (int gbT = 0; gbT < 105; gbT++) gbz.Tick(0.1f);
+                gbOreBoom = !gbz.Items.Contains(gbO1);
+                gbChain = gbz.GibtonitePrimed(gbO2) || !gbz.Items.Contains(gbO2);
+            }
+            Check(gbO1 != null && gbOreDefused && gbOreBoom && gbChain, "gibtonite ore: primed by a pick and defused by a scanner (low quality) " + gbOreDefused + ", primed again it blew up in 10 s " + gbOreBoom + ", the ore beside it caught the blast " + gbChain);
             Check(gbCells.Count >= 2 && gbStays && gbDefuse.Contains("остановлена") && gbQual && gbBoom,
                   "gibtonite: " + gbCells.Count + " deposits rolled; struck: " + gbHit + " (rock stays, active " + gbStays + "); " + gbDefuse + "; dug out: " + gbOut + " (quality " + gbQuality + ", ok " + gbQual + "); the other one blew up " + gbBoom);
         }

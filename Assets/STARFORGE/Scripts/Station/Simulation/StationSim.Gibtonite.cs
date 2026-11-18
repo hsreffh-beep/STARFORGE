@@ -77,9 +77,78 @@ namespace Starforge
             return "Цепная реакция остановлена! До взрыва оставалось " + g.DetTime + " реакц. Теперь гибтонит можно добыть.";
         }
 
+        // ------------------------------------------------------------ the ore (ores_coins.dm /obj/item/gibtonite)
+        // Struck with a mining tool or anything of force 10 or more it primes (GibtoniteReaction): det_time 100 ds, then
+        // explosion by its quality: high (3) 2/4/9, medium (2) 1/2/5, low (1) 0/1/3. A mining scanner or a multitool on a
+        // primed ore stops it and leaves it low quality. An explosion within reach primes it too (ex_act): a chain.
+        public const float GibtoniteOreFuse = 10f;
+        readonly Dictionary<ItemEntity, float> primedGibtonite = new Dictionary<ItemEntity, float>();
+
+        public static bool IsGibtoniteOre(ItemDef d) { return d != null && d.type == "/obj/item/gibtonite"; }
+        public bool GibtonitePrimed(ItemEntity e) { return e != null && primedGibtonite.ContainsKey(e); }
+
+        /// <summary>attackby on the ore with what is in the other hand: a pick or a heavy blow primes it, a scanner or a
+        /// multitool defuses it. Null when the tool does nothing to it.</summary>
+        public string StrikeGibtonite(CrewMember c, ItemEntity ore, ItemEntity tool)
+        {
+            if (ore == null || !IsGibtoniteOre(ore.Def) || tool == null) return null;
+            if (GibtonitePrimed(ore) && (IsMiningScanner(tool.Def) || tool.Def.tool == "multitool"))
+            {
+                primedGibtonite.Remove(ore);
+                ore.Mode = 1;
+                return "Цепная реакция остановлена… но качество руды упало.";
+            }
+            if (tool.Def.tool == "mining" || tool.Def.force >= 10f)
+            {
+                if (PrimeGibtoniteOre(ore, c)) { Notice(c.FirstName + " бьёт по гибтониту — пошла цепная реакция!", c); return "Вы бьёте по гибтониту — пошла цепная реакция! Бегите."; }
+                return "Гибтонит уже вот-вот взорвётся!";
+            }
+            return null;
+        }
+
+        bool PrimeGibtoniteOre(ItemEntity ore, CrewMember by)
+        {
+            if (primedGibtonite.ContainsKey(ore)) return false;
+            primedGibtonite[ore] = GibtoniteOreFuse;
+            Sfx("glassbr", ItemWorldPos(ore));
+            return true;
+        }
+
+        /// <summary>ex_act: every gibtonite ore within an explosion's reach starts its own countdown.</summary>
+        void PrimeGibtoniteNear(Vector2 at, int radius)
+        {
+            foreach (ItemEntity e in Items)
+                if (IsGibtoniteOre(e.Def) && (ItemWorldPos(e) - at).magnitude <= radius + 0.5f) PrimeGibtoniteOre(e, null);
+        }
+
+        void TickGibtoniteOre(float dt)
+        {
+            if (primedGibtonite.Count == 0) return;
+            List<ItemEntity> boom = null;
+            foreach (ItemEntity e in new List<ItemEntity>(primedGibtonite.Keys))
+            {
+                if (!Items.Contains(e)) { primedGibtonite.Remove(e); continue; }
+                float left = primedGibtonite[e] - dt;
+                primedGibtonite[e] = left;
+                if (left <= 0f) { if (boom == null) boom = new List<ItemEntity>(); boom.Add(e); }
+            }
+            if (boom == null) return;
+            foreach (ItemEntity e in boom)
+            {
+                primedGibtonite.Remove(e);
+                Vector2 at = ItemWorldPos(e);
+                int q = e.Mode;
+                Destroy(e);
+                if (q >= 3) BmExplosion(at, 2, 4, 9, null);
+                else if (q == 2) BmExplosion(at, 1, 2, 5, null);
+                else BmExplosion(at, 0, 1, 3, null);
+            }
+        }
+
         /// <summary>countdown: a pulse every 5 ds, the blast at 0.</summary>
         void TickGibtonite(float dt)
         {
+            TickGibtoniteOre(dt);
             if (Gibtonite.Count == 0) return;
             List<int> boom = null;
             foreach (KeyValuePair<int, GibDeposit> kv in Gibtonite)

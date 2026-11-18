@@ -2431,3 +2431,10 @@
 - Mining bots carry scanners and dig round gibtonite.
 - Not ported: the gibtonite ore as a bomb (struck in hand, the wires assembly).
 - Test: a struck deposit stays and is active; defused with 8 reactions left, it gives quality 1 ore and the rock is gone; a second one, struck and left, blows up. Tests PASS, audit PASS.
+
+## Gibtonite ore as a charge (ores_coins.dm /obj/item/gibtonite)
+- The ore in one hand, a pick (or anything of force 10 or more) in the other, Z: it primes (GibtoniteReaction). 10 s later (det_time 100 ds) it explodes by its quality: high 2/4/9, medium 1/2/5, low 0/1/3.
+- A mining scanner or a multitool on primed ore stops it, and the ore drops to low quality.
+- Any explosion that reaches gibtonite ore primes it (ex_act), so charges laid side by side go off in a chain.
+- Not ported: the igniter with explosive wires (remote detonation by signal).
+- Test: primed and defused (quality 1), primed again it blows up in 10 s, and the ore beside it catches the blast. Tests PASS, audit PASS.
