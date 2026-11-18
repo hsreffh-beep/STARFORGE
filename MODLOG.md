@@ -2414,3 +2414,12 @@
   - Z with a sheet in the other hand puts the sheet in, and Z alone cuts it into two paper slips.
   - A screwdriver unsecures the blade. Z then takes it out (cutterblade in hand); without it the cutter cannot cut, and Z with the blade puts it back.
 - Test: plane refused with the copy attached; the copy has the text and its name; a second tear is refused; a cut gives 2 slips; the blade comes out after unscrewing, and the cutter then refuses to cut. Tests PASS (the world simulation is untouched, so no audit).
+
+## Ore box (mining/satchel_ore_boxdm.dm)
+- The map's ore boxes work now:
+  - Ore in hand goes in.
+  - A mining satchel (or any bag) empties its ore into the box.
+  - An empty hand shows what is inside and opens the release hatch (ui "removeall"): the ore pours out onto the tile in stacks.
+  - A crowbar pries the box apart in 5 s: 4 wooden planks, and the ore falls out.
+- What a box holds stays with it when it is dragged.
+- Test: 12 iron ore from the hand and 7 sand from a satchel make 19 inside; 19 come out onto the floor; refilled and pried apart, the box gives 4 planks and is gone. Tests PASS (the world simulation is untouched, so no audit).

@@ -985,6 +985,19 @@ namespace Starforge
                 if (!Sim.Map.Removed[k] && !here.Contains(k) && Sim.Map.File.objects[k].type.StartsWith("/obj/machinery/computer/")) here.Add(k);
             foreach (int k in here)
             {
+                if (Sim.IsOreBox(k))
+                {
+                    // BM ore box: ore and bags in, an empty hand empties it, a crowbar pries it apart
+                    if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                    ItemEntity oh = p.HeldItem;
+                    int box = k;
+                    if (oh != null && oh.Def.tool == "crowbar") { StartAction("Разламываете ящик", 5f, () => UI.Toast(Sim.PryOreBox(p, box) ?? "")); return true; }
+                    if (oh != null) { string ins = Sim.OreBoxInsert(p, k, oh); if (ins != null) { UI.Toast(ins); return true; } continue; }
+                    string what = Sim.OreBoxContents(k);
+                    int n = Sim.OreBoxDump(k);
+                    UI.Toast(n > 0 ? what + " Вы открываете люк — руда высыпается." : what);
+                    return true;
+                }
                 string t = Sim.Map.File.objects[k].type;
                 bool orm = t.StartsWith("/obj/machinery/mineral/ore_redemption"), vendor = t.StartsWith("/obj/machinery/mineral/equipment_vendor");
                 bool shuttle = t == "/obj/machinery/computer/shuttle/mining";

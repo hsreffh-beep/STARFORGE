@@ -2423,6 +2423,50 @@ public static class StarforgeStationTools
             Check(pcPlane.Contains("копию") && pcTear != null && pcCopyOk && pcAgain.Contains("больше") && pcSlips == 2 && !pcz.Items.Contains(pcCopy) && pcBlade && pcNoBlade.Contains("Лезвия нет"),
                   "carbon paper: plane refused (" + pcPlane + "), copy " + pcCopyOk + " «" + (pcCopy != null ? StationSim.ItemName(pcCopy) + ": " + pcCopy.Text : "-") + "», again: " + pcAgain + "; cutter: " + pcIn + " / " + pcCutR + " → " + pcSlips + " slips; " + pcLoose + " / " + pcOut + " (blade in hand " + pcBlade + "), then: " + pcNoBlade);
         }
+        // the ore box (satchel_ore_boxdm.dm): ore and a satchel's ore in, out onto the floor, pried apart into planks
+        {
+            StationSim obz = new StationSim(file, cat, 6868);
+            CrewMember obMe = obz.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+            obz.Threats = false;
+            for (int obT = 0; obT < 10; obT++) obz.Tick(0.1f);
+            int obBox = -1;
+            for (int obK = 0; obK < obz.Map.File.objects.Length && obBox < 0; obK++) if (obz.IsOreBox(obK)) obBox = obK;
+            string obIn1 = "-", obIn2 = "-", obPry = "-";
+            int obAfterIn = 0, obDumped = 0, obPlanks = 0;
+            bool obGone = false;
+            if (obBox >= 0)
+            {
+                StationObject obO = obz.Map.File.objects[obBox];
+                Vector2 obAt = new Vector2(obO.x + 0.5f, obO.y + 0.5f);
+                ItemEntity obIron = obz.SpawnItem("/obj/item/stack/ore/iron", obAt);
+                obIron.Amount = 12;
+                obz.Give(obMe, obIron);
+                obIn1 = obz.OreBoxInsert(obMe, obBox, obIron);
+                ItemEntity obBag = obz.SpawnItem("/obj/item/storage/bag/ore", obAt);
+                ItemEntity obSand = obz.SpawnItem("/obj/item/stack/ore/glass", obAt);
+                obSand.Amount = 7;
+                obz.Give(obMe, obBag);
+                obz.RemoveFromCellForTest(obSand);
+                obSand.InItem = obBag; obBag.Contents.Add(obSand);
+                obIn2 = obz.OreBoxInsert(obMe, obBox, obBag);
+                obAfterIn = obz.OreBoxCount(obBox);
+                int obIron0 = obz.Items.FindAll(i => i.Def.type == "/obj/item/stack/ore/iron" && i.Holder == null).Count;
+                obDumped = obz.OreBoxDump(obBox);
+                // a second fill, then the crowbar: the ore out and four planks
+                ItemEntity obIron2 = obz.SpawnItem("/obj/item/stack/ore/iron", obAt);
+                obIron2.Amount = 3;
+                obz.Give(obMe, obIron2);
+                obz.OreBoxInsert(obMe, obBox, obIron2);
+                int obWood0 = 0;
+                foreach (ItemEntity i in obz.Items) if (i.Def.type == "/obj/item/stack/sheet/mineral/wood") obWood0 += i.Amount;
+                obPry = obz.PryOreBox(obMe, obBox);
+                foreach (ItemEntity i in obz.Items) if (i.Def.type == "/obj/item/stack/sheet/mineral/wood") obPlanks += i.Amount;
+                obPlanks -= obWood0;
+                obGone = !obz.IsOreBox(obBox);
+            }
+            Check(obBox >= 0 && obAfterIn == 19 && obDumped == 19 && obPlanks == 4 && obGone,
+                  "ore box: " + obIn1 + " / " + obIn2 + " → " + obAfterIn + " ore inside, " + obDumped + " out onto the floor; " + obPry + " (" + obPlanks + " planks, gone " + obGone + ")");
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
