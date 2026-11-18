@@ -2311,3 +2311,16 @@
 - The console window lists the programs. Loading one derezzes what the last program made and copies the chosen program tile by tile from the lower left corner of the station's /area/holodeck/rec_center (copy_contents_to), 2.5 s apart (HOLODECK_CD). Restricted programs need an emagged console: burn test, wildlife, bunker, emergency medical, anthophila, refuel. Holo items carried out of the holodeck derez unless the console is emagged.
 - Not ported: holo mobs, program effects (fire, sparks, spawned animals), the programs' machines and closets, the shock damage of the safeties-off mode.
 - Test: 17 open programs; the beach loads over the 90 room tiles; the burn test is refused, then loads after the console is emagged. Tests PASS, audit PASS.
+
+## Sleep and dreams (BM status_effects sleeping, flufftext/Dreaming.dm)
+- New status `CrewMember.Sleeping`, in seconds; a sleeper lies down and can't act.
+  - The reagent "sleep" effect (AdjustSleeping, in ds) now sets it rather than the knockdown, so coffee and the like shorten sleep.
+  - Sleeping drugs by current_cycle (StationSim.Dreams keeps the cycles): chloral hydrate from cycle 10, fake beer always (toxin after cycle 50), a morphine overdose from cycle 96.
+- Every second asleep:
+  - healing of 0.005 brute and burn and half that toxin, above 75 % health; more on a bed, table or chair, or under a bedsheet;
+  - 2.2 % chance of a snore;
+  - 2 % chance of a dream.
+- Dreams are built from BM's (Russian) dreamstrings, adjectives, verbs, -ing verbs and adverbs (Tools/import_dreams.py → Data/dreams.json, adult words filtered). The fragments ("Вижу …") come 1–3 s apart while asleep.
+- Nightmares: 5 % of dreams, more when miserable. Bedsheets on the tile prevent them when sanity is above 40 / sheets.
+- Not ported: the bedsheets' own (English) dream nouns, hallucinations.
+- Test: chloral hydrate puts someone to sleep (lying, can't act), they dream, and they wake once it's gone. Tests PASS, audit PASS.

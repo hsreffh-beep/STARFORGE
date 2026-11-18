@@ -2245,6 +2245,29 @@ public static class StarforgeStationTools
             Check(hoC != null && hoList.Count >= 15 && hoBeach.Contains("загружена") && !hoBurn.Contains("загружена") && hoBurn2.Contains("загружена"),
                   "holodeck: " + hoList.Count + " programs; " + hoBeach + " (" + hoSame + " room tiles); burn before the emag: " + hoBurn + "; after: " + hoBurn2);
         }
+        // sleep and dreams (status_effects sleeping, flufftext/Dreaming.dm); chloral hydrate puts one to sleep
+        {
+            StationSim drz = new StationSim(file, cat, 6363);
+            CrewMember drMe = drz.AddMember(new CharacterProfile { name = "Соня" }, engineer, true);
+            drz.Threats = false;
+            for (int drT = 0; drT < 20; drT++) drz.Tick(0.1f);
+            StationSim.Blood(drMe).Add("/datum/reagent/toxin/chloralhydrate", 15f, AtmosGrid.T20C);
+            bool drAsleep = false;
+            for (int drT = 0; drT < 300 && !drAsleep; drT++) { drz.Tick(0.1f); drAsleep = drMe.Sleeping > 0f; }
+            bool drDown = drAsleep && !drMe.CanAct && drMe.Lying;
+            string drDream = null;
+            for (int drN = 0; drN < 40 && drDream == null; drN++)
+            {
+                drz.LastDream = null;
+                drz.Dream(drMe);
+                for (int drT = 0; drT < 30 && drMe.Sleeping > 0f; drT++) { drMe.Sleeping = Mathf.Max(drMe.Sleeping, 5f); drz.Tick(0.1f); }
+                if (drz.LastDream != null && drz.LastDream.Contains("...")) drDream = drz.LastDream;
+            }
+            StationSim.Blood(drMe).Clear();
+            for (int drT = 0; drT < 150; drT++) drz.Tick(0.1f);
+            Check(drDown && drDream != null && drMe.Sleeping <= 0f && drMe.CanAct && StationSim.Dreams.strings.Length > 100,
+                  "sleep: chloral hydrate puts them down " + drDown + ", dream «" + drDream + "», awake again " + drMe.CanAct);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");

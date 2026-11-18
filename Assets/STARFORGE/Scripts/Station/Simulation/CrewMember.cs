@@ -150,6 +150,7 @@ namespace Starforge
         public float StaminaRegenDelay;
         public float StamCrit;           // seconds on the floor, unable to act (talking is fine)
         public float Knockdown;
+        public float Sleeping;           // BM sleeping status, seconds left (StationSim.Dreams)
         public bool Resting;
         public bool Fractured;           // broken ribs: faster suffocation in crit
         public float Thirst;
@@ -332,9 +333,9 @@ namespace Starforge
         public Int2 Cell { get { return new Int2(Mathf.FloorToInt(Position.x), Mathf.FloorToInt(Position.y)); } }
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f && !NoCrit; } }
-        public bool CanAct { get { return !Dead && !Torpor && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
+        public bool CanAct { get { return !Dead && !Torpor && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && Sleeping <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
         public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
-        public bool Lying { get { return Dead || Torpor || Critical || StamCrit > 0f || Knockdown > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
+        public bool Lying { get { return Dead || Torpor || Critical || StamCrit > 0f || Knockdown > 0f || Sleeping > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
         {

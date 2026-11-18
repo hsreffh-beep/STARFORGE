@@ -136,6 +136,7 @@ namespace Starforge
                 foreach (ReagentEffect fx in d.effects) Apply(c, fx, toxinLover);
                 if (d.id == Chem.Blood) BloodOnMobLife(c);
                 GeneticReagentLife(c, d.id);   // mutadone, potassium iodide, pentetic acid (StationSim.Mutations)
+                SleepReagentLife(c, d.id, a.amount, d.od);   // chloral hydrate, fake beer, a morphine overdose (StationSim.Dreams)
                 if (d.od > 0f && a.amount >= d.od) foreach (ReagentEffect fx in d.odEffects) Apply(c, fx, toxinLover);
                 if (d.booze > 0f) c.Alcohol += Mathf.Sqrt(a.amount) * d.booze * 0.005f * 0.5f * LifeTick;   // BM: sqrt(volume) * boozepwr * ALCOHOL_RATE * REM * delta_time
                 if (d.nutri > 0f) c.Hunger = Mathf.Max(0f, c.Hunger - d.nutri * 0.5f * 0.25f);
@@ -161,7 +162,8 @@ namespace Starforge
                 case "organ_lungs": c.Organ[Lungs] = Mathf.Clamp(c.Organ[Lungs] + v, 0f, 100f); break;
                 case "organ_stomach": c.Organ[Stomach] = Mathf.Clamp(c.Organ[Stomach] + v, 0f, 100f); break;
                 case "organ_eyes": c.Organ[Eyes] = Mathf.Clamp(c.Organ[Eyes] + v, 0f, 100f); break;
-                case "sleep": case "stun": if (v > 0f) c.Knockdown = Mathf.Max(c.Knockdown, v / 10f); else c.Knockdown = Mathf.Max(0f, c.Knockdown + v / 10f); break;
+                case "sleep": if (v > 0f) c.Sleeping = Mathf.Max(c.Sleeping, v / 10f); else c.Sleeping = Mathf.Max(0f, c.Sleeping + v / 10f); break;   // AdjustSleeping (StationSim.Dreams)
+                case "stun": if (v > 0f) c.Knockdown = Mathf.Max(c.Knockdown, v / 10f); else c.Knockdown = Mathf.Max(0f, c.Knockdown + v / 10f); break;
                 case "losebreath": c.Oxy = Mathf.Max(0f, c.Oxy + v); break;
                 case "nutrition": c.Hunger = Mathf.Clamp(c.Hunger - v * 0.1f, 0f, 100f); break;
                 case "blood": c.BloodVolume = Mathf.Clamp(c.BloodVolume + v, 0f, 600f); break;
