@@ -187,6 +187,7 @@ namespace Starforge
             power = new PowerView(sim, root);
             shuttleView = new ShuttleView(sim, root, atlas, additive);   // shuttles flying in and out
             areaOverlay = new AreaOverlay(sim, root);   // StrongDMM Show Area / Area Borders
+            liquids = new LiquidView(sim, root, OrderGlow, OrderDecals + 1);   // flowing lava (glows, above the light map), pool water (lit)
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -215,6 +216,7 @@ namespace Starforge
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
+            if (liquids != null) { liquids.Clear(); liquids = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
             containers = null;
             power = null;
@@ -922,6 +924,8 @@ namespace Starforge
         readonly HashSet<ItemEntity> moving = new HashSet<ItemEntity>();
         ItemMotionView itemMotion;
         AmbientFxView ambient;
+        LiquidView liquids;
+        List<int> monitorObjects;   // computer consoles: their screens give a weak light
         MeteorView meteors;
         ContainerView containers;
         PowerView power;
@@ -1148,6 +1152,32 @@ namespace Starforge
                 if (!spaceTile && LightQuality >= 2) { lr[i] = 0.035f; lg[i] = 0.045f; lb[i] = 0.075f; }
             }
             int fireLights = 0;
+            // lava is a light source: each lava tile glows, and along its edge the glow reaches the ground around
+            // (molten rock near 1100 °C: a deep orange; soft, about half a lamp)
+            int lavaSpread = 0;
+            for (int y = 1; y < h - 1; y++)
+                for (int x = 1; x < w - 1; x++)
+                {
+                    Int2 lc = new Int2(x, y);
+                    if (!sim.IsLava(lc)) continue;
+                    int li = x + y * w;
+                    lr[li] += 0.55f; lg[li] += 0.2f; lb[li] += 0.05f;
+                    bool edge = !sim.IsLava(new Int2(x + 1, y)) || !sim.IsLava(new Int2(x - 1, y)) || !sim.IsLava(new Int2(x, y + 1)) || !sim.IsLava(new Int2(x, y - 1));
+                    if (edge && lavaSpread++ < 2500 && (x + y) % 2 == 0) Spread(x, y, 3.2f, new Color(1f, 0.42f, 0.12f), 0.42f);
+                }
+            // computer screens: a faint cold glow on the desk in front of them while their area has power
+            if (monitorObjects == null)
+            {
+                monitorObjects = new List<int>();
+                for (int k = 0; k < f.objects.Length; k++) if (f.objects[k].kind == "computer") monitorObjects.Add(k);
+            }
+            foreach (int k in monitorObjects)
+            {
+                if (map.Removed[k]) continue;
+                StationObject o = f.objects[k];
+                if (!map.InBounds(o.x, o.y) || !sim.AreaPowered(f.area[o.x + o.y * w])) continue;
+                Spread(o.x, o.y, 2.2f, new Color(0.45f, 0.8f, 1f), 0.2f);
+            }
             for (int k = 0; k < sim.Lights.Count; k++)
             {
                 LightSource l = sim.Lights[k];
@@ -1164,7 +1194,22 @@ namespace Starforge
                 if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.5f; lg[i] += 0.25f; lb[i] += 0.05f; if (fireLights++ < 160) Spread(i % w, i / w, 3.5f, new Color(1f, 0.55f, 0.2f), 0.7f); }
             }
             if (LightQuality >= 3) BounceLight(w, h);
-            for (int i = 0; i < n; i++)
+            if (sr == null || sr.Length != n) { sr = new float[n]; sg = new float[n]; sb = new float[n]; }
+            System.Array.Copy(lr, sr, n); System.Array.Copy(lg, sg, n); System.Array.Copy(lb, sb, n);
+            for (int i = 0; i < n; i++) lightPx[i] = ToneTile(i);
+            if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
+            lightTex.SetPixels32(lightPx);
+            lightTex.Apply(false);
+            dynRects.Clear();   // the whole map was rewritten: the carried lights go on again from scratch
+            dynDirty = true;
+            UpdateDynamicLights();
+        }
+
+        /// <summary>The light map pixel of one tile from the summed light: walls borrow their brightest open
+        /// neighbour, floors darken in the corners (ambient occlusion), then the tone curve.</summary>
+        Color32 ToneTile(int i)
+        {
+            int w = map.Width, h = map.Height;
             {
                 float r = lr[i], g = lg[i], b = lb[i];
                 if (opaque[i])
@@ -1193,11 +1238,92 @@ namespace Starforge
                     }
                     else { r *= ao; g *= ao; b *= ao; }
                 }
-                lightPx[i] = new Color32((byte)(ToneLight(r) * 127f), (byte)(ToneLight(g) * 127f), (byte)(ToneLight(b) * 127f), 255);
+                return new Color32((byte)(ToneLight(r) * 127f), (byte)(ToneLight(g) * 127f), (byte)(ToneLight(b) * 127f), 255);
             }
-            if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
-            lightTex.SetPixels32(lightPx);
-            lightTex.Apply(false);
+        }
+
+        // ------------------------------------------------------------ carried and loose lights (flashlights, lamps, flares)
+
+        struct DynLight { public Vector2 At; public float Radius, Power; public Color Color; }
+        struct DynRect { public int xMin, yMin, width, height; public int xMax { get { return xMin + width; } } public int yMax { get { return yMin + height; } } }
+        readonly List<DynLight> dynLights = new List<DynLight>();
+        readonly List<DynRect> dynRects = new List<DynRect>();
+        float[] sr, sg, sb;   // the lamps' light before tone (the base the carried lights are added to)
+        bool dynDirty;
+        string dynKey = "";
+
+        /// <summary>Carried lights light the tiles themselves (walls stop them, like the lamps' light), not only a
+        /// haze over the screen: the tiles around them are re-lit each time they move. Soft round falloff, a warm
+        /// white at about a lamp's strength in the middle, so the dark around stays dark and nothing burns out.</summary>
+        void UpdateDynamicLights()
+        {
+            if (sr == null || lightTex == null || !LightingEnabled || LightQuality == 0) return;
+            System.Text.StringBuilder key = new System.Text.StringBuilder();
+            foreach (DynLight d in dynLights) key.Append(Mathf.RoundToInt(d.At.x * 4f)).Append(',').Append(Mathf.RoundToInt(d.At.y * 4f)).Append(',').Append(d.Radius).Append(';');
+            string k = key.ToString();
+            if (!dynDirty && k == dynKey) return;
+            dynDirty = false;
+            dynKey = k;
+            int w = map.Width, h = map.Height;
+            List<DynRect> rects = new List<DynRect>(dynRects);
+            dynRects.Clear();
+            foreach (DynLight d in dynLights)
+            {
+                int pad = Mathf.CeilToInt(d.Radius) + 2;
+                int x0 = Mathf.Clamp(Mathf.FloorToInt(d.At.x) - pad, 0, w - 1), y0 = Mathf.Clamp(Mathf.FloorToInt(d.At.y) - pad, 0, h - 1);
+                int x1 = Mathf.Clamp(Mathf.FloorToInt(d.At.x) + pad, 0, w - 1), y1 = Mathf.Clamp(Mathf.FloorToInt(d.At.y) + pad, 0, h - 1);
+                DynRect r = new DynRect { xMin = x0, yMin = y0, width = x1 - x0 + 1, height = y1 - y0 + 1 };
+                dynRects.Add(r);
+                rects.Add(r);
+            }
+            // back to the lamps' light where carried light was or will be, then the carried lights on top
+            foreach (DynRect r in rects)
+                for (int y = r.yMin; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++) { int i = x + y * w; lr[i] = sr[i]; lg[i] = sg[i]; lb[i] = sb[i]; }
+            foreach (DynLight d in dynLights) SpreadSoft(d.At, d.Radius, d.Color, d.Power);
+            foreach (DynRect r in rects)
+            {
+                int cnt = r.width * r.height;
+                Color32[] block = new Color32[cnt];
+                for (int y = r.yMin, o = 0; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++, o++) { int i = x + y * w; lightPx[i] = ToneTile(i); block[o] = lightPx[i]; }
+                lightTex.SetPixels32(r.xMin, r.yMin, r.width, r.height, block);
+            }
+            if (rects.Count > 0) lightTex.Apply(false);
+        }
+
+        /// <summary>Like Spread, from a point anywhere in a tile: a soft round pool (smooth to the edge, no hard rim).</summary>
+        void SpreadSoft(Vector2 at, float radius, Color color, float power)
+        {
+            int w = map.Width;
+            int sx = Mathf.FloorToInt(at.x), sy = Mathf.FloorToInt(at.y);
+            if (!map.InBounds(sx, sy)) return;
+            stampGen++;
+            int head = 0, tail = 0, s = sx + sy * w;
+            queue[tail++] = s;
+            stamp[s] = stampGen;
+            float r2 = radius * radius;
+            while (head < tail)
+            {
+                int i = queue[head++];
+                int x = i % w, y = i / w;
+                float dx = x + 0.5f - at.x, dy = y + 0.5f - at.y;
+                float t = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / radius);
+                float f = (1f - t * t) * (1f - t * t) * power;   // a smooth bell: full in the middle, fading to nothing at the edge
+                lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
+                if (opaque[i] && i != s) continue;
+                for (int k = 0; k < 4; k++)
+                {
+                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= map.Height) continue;
+                    int j = nx + ny * w;
+                    if (stamp[j] == stampGen) continue;
+                    float ex = nx + 0.5f - at.x, ey = ny + 0.5f - at.y;
+                    if (ex * ex + ey * ey >= r2) continue;
+                    stamp[j] = stampGen;
+                    queue[tail++] = j;
+                }
+            }
         }
 
         /// <summary>Soft shoulder for the summed light: up to 0.8 as is (dark rooms stay dark, one lamp is neutral), above it
@@ -1459,6 +1585,12 @@ namespace Starforge
                     }
                     if (a.Plasma[i] > 0.4f)
                         Put(ref n, SpriteLibrary.Frame("fx_gas_plasma", tm + i * 0.21f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp(a.Plasma[i] / 25f, 0.2f, 0.85f)), OrderGas);
+                    else if (a.Trit[i] > 0.25f)   // tritium: green (moles_visible MOLES_GAS_VISIBLE)
+                        Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(0.35f, 1f, 0.45f, Mathf.Clamp(a.Trit[i] / 5f, 0.15f, 0.8f)), OrderGas);
+                    else if (a.N2O[i] > 1f)   // nitrous oxide: a white haze (moles_visible MOLES_GAS_VISIBLE * 2)
+                        Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(1f, 1f, 1f, Mathf.Clamp(a.N2O[i] / 20f, 0.15f, 0.75f)), OrderGas);
+                    else if (a.H2O[i] > 0.25f)   // water vapour: a grey-blue mist
+                        Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(0.75f, 0.85f, 0.95f, Mathf.Clamp(a.H2O[i] / 5f, 0.12f, 0.6f)), OrderGas);
                     else if (a.CO2[i] > 25f)
                         Put(ref n, SpriteLibrary.Frame("fx_gas_generic", tm + i * 0.21f), x, y, new Color(0.7f, 0.7f, 0.75f, Mathf.Clamp(a.CO2[i] / 120f, 0.15f, 0.6f)), OrderGas);
                     Vector2 wind;
@@ -1481,6 +1613,7 @@ namespace Starforge
         {
             Sprite glow = SpriteLibrary.Get("glow");
             int n = 0;
+            dynLights.Clear();
             foreach (CrewMember c in sim.Crew)
                 foreach (ItemEntity e in HeldAndWorn(c))
                 {
@@ -1490,6 +1623,7 @@ namespace Starforge
             foreach (ItemEntity e in sim.Items)
                 if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false, StationSim.IsFlare(e.Def)); }
             for (int i = n; i < handLights.Count; i++) handLights[i].enabled = false;
+            UpdateDynamicLights();
         }
 
         static IEnumerable<ItemEntity> HeldAndWorn(CrewMember c)
@@ -1508,9 +1642,12 @@ namespace Starforge
             v.sprite = glow;
             float flick = welder ? 0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 20f, at.x) : 1f;
             if (flare) flick = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, at.y);   // LIGHT_COLOR_FLARE, flickering
-            v.color = flare ? new Color(0.98f, 0.26f, 0.1f, 0.5f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.55f * flick) : new Color(1f, 0.95f, 0.8f, 0.38f);
+            // the light itself goes into the light map (UpdateDynamicLights); the sprite is only the faint glow in the air
+            Color lc = flare ? new Color(1f, 0.42f, 0.25f) : welder ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.88f, 0.7f);
+            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 0.85f : welder ? 0.5f : 0.7f) * flick });
+            v.color = flare ? new Color(0.98f, 0.3f, 0.12f, 0.12f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.14f * flick) : new Color(1f, 0.9f, 0.75f, 0.06f);
             v.transform.position = new Vector3(at.x, at.y, 0f);
-            v.transform.localScale = Vector3.one * radius * 1.6f;
+            v.transform.localScale = Vector3.one * radius * 1.1f;
         }
 
         void Put(ref int n, Sprite s, int x, int y, Color col, int order)

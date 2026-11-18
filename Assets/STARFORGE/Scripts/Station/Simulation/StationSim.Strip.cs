@@ -9,7 +9,7 @@ namespace Starforge
     /// </summary>
     public partial class StationSim
     {
-        public static readonly string[] StripSlots = { "head", "mask", "eyes", "ears", "suit", "uniform", "gloves", "feet", "belt", "id", "back", "suit_storage" };
+        public static readonly string[] StripSlots = { "head", "mask", "eyes", "ears", "suit", "uniform", "gloves", "feet", "belt", "id", "back", "suit_storage", "neck" };
         public static readonly string[] StripSlotNames = { "Голова", "Маска", "Глаза", "Уши", "Костюм", "Форма", "Перчатки", "Обувь", "Пояс", "ID-карта", "Спина", "Хранилище" };
 
         public static float StripDelay(string slot) { return slot.StartsWith("hand") ? 2f : 4f; }

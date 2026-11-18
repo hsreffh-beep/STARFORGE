@@ -175,7 +175,7 @@ namespace Starforge
             float total = s + g + bar.Length * (s + g) + 18f;
             float free = (W - ClusterWidth - 20f) - (ChatRight + 12f);
             float x0 = ChatRight + 12f + Mathf.Max(0f, (free - total) * 0.5f);
-            Rect box = new Rect(x0, H - s - 26f, total, s + 18f);
+            Rect box = UIKit.HudPanel("hotbar", new Rect(x0, H - s - 26f, total, s + 18f), W, H, "Руки и снаряжение");
             theme.Box(box);
             Block(box);
             float x = box.x + 9f, y = box.y + 9f;
@@ -287,7 +287,7 @@ namespace Starforge
 
         void DrawCluster(StationSim sim, CrewMember me)
         {
-            Rect r = new Rect(W - ClusterWidth - 10f, H - 296f, ClusterWidth, 286f);
+            Rect r = UIKit.HudPanel("cluster", new Rect(W - ClusterWidth - 10f, H - 296f, ClusterWidth, 286f), W, H, "Намерение, цель, тело");
             theme.Box(r);
             Block(r);
 

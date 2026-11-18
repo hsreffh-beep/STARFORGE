@@ -106,7 +106,7 @@ namespace Starforge
         }
 
         /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
-        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "back" };
+        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "neck", "back" };   // BM NECK_LAYER: over the belt, under the back
         static readonly string[] OverHair = { "mask", "head", "blood_head" };
 
         /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>

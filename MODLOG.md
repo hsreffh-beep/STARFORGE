@@ -2324,3 +2324,27 @@
 - Nightmares: 5 % of dreams, more when miserable. Bedsheets on the tile prevent them when sanity is above 40 / sheets.
 - Not ported: the bedsheets' own (English) dream nouns, hallucinations.
 - Test: chloral hydrate puts someone to sleep (lying, can't act), they dream, and they wake once it's gone. Tests PASS, audit PASS.
+
+## Lights, lava, water, monitors (the light rework)
+- Hand lights add to the per-tile light map now; before, they were additive sprites. Flashlight (warm, power 0.7), welder (0.5) and flare (0.85) light the floor with a soft bell falloff ((1−t²)²), and walls stop them.
+  - Each move re-lights only the small rect around the light (`UpdateDynamicLights`, `SpreadSoft`) and writes it to the light texture block by block.
+  - Their own sprite glow is faint (alpha 0.06–0.14). The light is volumetric without a bright flash, and dark rooms become readable.
+- Lava is a light source. Every lava tile glows deep orange, and its edges throw a soft glow 3 tiles out (power 0.42).
+- Computer screens give a weak cold light (radius 2.2, power 0.2) while their area has power.
+- View/LiquidView draws lava and pool water as tile meshes with animated shaders:
+  - Shaders/LiquidLava: a domain-warped flowing crust with glowing seams, additive above the light map.
+  - Shaders/LiquidWater: caustic lines and ripples, under the light map so lamps light it.
+- Visible gases (BM gas_overlay, MOLES_GAS_VISIBLE):
+  - tritium: green;
+  - nitrous oxide: white haze;
+  - water vapour: grey-blue mist.
+
+## Neck slot, HUD layout
+- BM ITEM_SLOT_NECK: import_content maps neck items to the "neck" slot with worn sprites from icons/mob/clothing/neck.dmi (311 items, 305 with worn art). It is in BodySlots, StripSlots and the wardrobe ("Шея"), and drawn under the hair.
+- The hotbar carries the storage slots (back, belt, suit storage, pockets) next to the hands and ID. The wardrobe column has ears, neck, gloves and shoes.
+- The HUD panels can be moved: Pause → "Настроить интерфейс". In this mode you drag any panel (hotbar, status, card, chat, intent cluster), and it snaps to a 4-unit grid. A right click puts a panel back home, "Сбросить всё" resets every panel, Esc or Enter finishes. Positions are kept in PlayerPrefs (hud.*).
+
+## Collision fixes
+- Airlocks no longer close on living creatures: they count as door occupants like crew. Before, mobs walked through the shut door.
+- Dragging a closet, crate or roller bed: room atmos devices (vents, scrubbers) and non-dense objects no longer block the way. The dragged object's sprite follows it to its new chunk (ObjectMoved), so it no longer vanishes.
+- The "whole of BM" test removes the minions and spawn its 519 mobs leave behind, and heals the bots they hurt. One of them had killed the last engineer, so nobody sealed the vortex breaches. Tests PASS (430), audit PASS.

@@ -210,7 +210,7 @@ namespace Starforge
             DoorState d = Map.DoorAt(to.x, to.y);
             if (d != null && !d.Open) return false;
             Machine mm = MachineAt(to);
-            if (mm != null && !WallMounted(mm)) return false;
+            if (mm != null && !WallMounted(mm) && MachineDense(mm)) return false;   // vents, scrubbers and other floor fittings are passed over
             foreach (int j in Map.ObjectsAt(to.x, to.y))
             {
                 if (Map.Removed[j]) continue;
@@ -219,6 +219,26 @@ namespace Starforge
             }
             if (dense && Crew.Exists(c => c.Cell == to && c.InMachine == null)) return false;
             return true;
+        }
+
+        /// <summary>Does a machine stand in the way: its map object is dense (vents, scrubbers, pipes' devices under the floor
+        /// are not; BM density).</summary>
+        bool MachineDense(Machine m)
+        {
+            if (IsRoomAtmosDevice(m)) return false;
+            if (m.ObjIndex >= 0 && m.ObjIndex < Map.File.objects.Length && !Map.Removed[m.ObjIndex]) return Map.File.objects[m.ObjIndex].dense;
+            return true;
+        }
+
+        /// <summary>The machine registered on a tile again after something moved on or off it (what still stands there).</summary>
+        void RelinkMachineAt(Int2 cell)
+        {
+            int key = cell.x + cell.y * Map.Width;
+            Machine best = null;
+            foreach (Machine m in Machines)
+                if (m.X == cell.x && m.Y == cell.y && (best == null || (MachineDense(m) && !MachineDense(best)))) best = m;
+            if (best != null) machineAt[key] = best; else machineAt.Remove(key);
+            machineByObject = null;
         }
 
         /// <summary>Slides a loose map object one tile; whoever is buckled into it rides along.</summary>

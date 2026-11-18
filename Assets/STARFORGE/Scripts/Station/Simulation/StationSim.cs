@@ -266,6 +266,7 @@ namespace Starforge
                 occupants.Clear();
                 // only someone standing keeps a door open: in BM lying and dead mobs are not dense, the door shuts over them
                 foreach (CrewMember c in Crew) if (!c.Lying && c.InMachine == null && c.CarriedBy == null && !c.InTransit) occupants.Add(c.Position);
+                foreach (Creature cr in Creatures) if (!cr.Dead) occupants.Add(cr.Position);   // a living creature in the doorway is dense too: the door does not shut on it
                 Map.TickDoors(dt, occupants);
             });
 

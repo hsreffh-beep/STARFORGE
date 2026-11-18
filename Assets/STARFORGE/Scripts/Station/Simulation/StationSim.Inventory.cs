@@ -7,7 +7,7 @@ namespace Starforge
     /// </summary>
     public partial class StationSim
     {
-        public static readonly string[] BodySlots = { "uniform", "suit", "feet", "gloves", "ears", "eyes", "mask", "head" };
+        public static readonly string[] BodySlots = { "uniform", "suit", "feet", "gloves", "ears", "eyes", "mask", "head", "neck" };
         public static readonly string[] BeltSlots = { "id", "belt", "back", "pocket_l", "pocket_r", "suit_storage" };
 
         public static string SlotName(string s)
@@ -28,6 +28,7 @@ namespace Starforge
                 case "pocket_l": return "Карман";
                 case "pocket_r": return "Карман";
                 case "suit_storage": return "Хранилище";
+                case "neck": return "Шея";
                 default: return s;
             }
         }

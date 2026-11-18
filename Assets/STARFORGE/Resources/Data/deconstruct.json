@@ -201,13 +201,6 @@
 "unanchor": false
 },
 {
-"type": "/obj/machinery/biogenerator",
-"tool": "",
-"seconds": 2.0,
-"drops": [],
-"unanchor": true
-},
-{
 "type": "/obj/machinery/bloodbankgen",
 "tool": "",
 "seconds": 2.0,
@@ -900,6 +893,78 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/bookcase/random",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bookcase/random/adult",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bookcase/random/fiction",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bookcase/random/nonfiction",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bookcase/random/reference",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bookcase/random/religion",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/mineral/wood",
+"amount": 4
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/chair",
 "tool": "wrench",
 "seconds": 2.0,
@@ -1344,6 +1409,30 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/chair/stool/bar/directional/south",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 1
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chair/stool/bar/directional/west",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 1
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/chair/wood",
 "tool": "wrench",
 "seconds": 2.0,
@@ -1377,6 +1466,118 @@
 "amount": 3
 }
 ],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackbishop",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackking",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackknight",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackpawn",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackqueen",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/blackrook",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/checker/blackking",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/checker/blackman",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/checker/whiteking",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/checker/whiteman",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whitebishop",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whiteking",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whiteknight",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whitepawn",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whitequeen",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/chess/whiterook",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
 "unanchor": false
 },
 {
@@ -3442,6 +3643,13 @@
 },
 {
 "type": "/obj/structure/statue/sandstone/venus",
+"tool": "welder",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/statue/snow/snowman",
 "tool": "welder",
 "seconds": 4.0,
 "drops": [],

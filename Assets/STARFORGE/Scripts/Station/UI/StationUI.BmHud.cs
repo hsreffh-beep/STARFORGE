@@ -69,7 +69,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ hotbar
 
-        static readonly string[] HotbarSlots = { "back", "belt", "pocket_l", "pocket_r", "hand0", "hand1", "id" };
+        static readonly string[] HotbarSlots = { "back", "belt", "suit_storage", "pocket_l", "pocket_r", "hand0", "hand1", "id" };   // the suit's storage sits with the belt and pockets
         const float HotSlot = 52f;
 
         void DrawSlotBarArt(StationSim sim, CrewMember me)
@@ -80,7 +80,7 @@ namespace Starforge
             float total = HotbarSlots.Length * (HotSlot + gap) - gap + 28f;
             float free = (W - ClusterWidth - 20f) - (ChatRight + 12f);
             float x0 = ChatRight + 12f + Mathf.Max(0f, (free - total) * 0.5f);
-            Rect box = new Rect(x0, H - HotSlot - 30f, total, HotSlot + 20f);
+            Rect box = UIKit.HudPanel("hotbar", new Rect(x0, H - HotSlot - 30f, total, HotSlot + 20f), W, H, "Руки и снаряжение");
             UIKit.Panel9(box);
             Block(box);
 
@@ -169,7 +169,7 @@ namespace Starforge
         // ------------------------------------------------------------ wardrobe
 
         static readonly string[] WardrobeLeft = { "head", "mask", "eyes", "uniform", "suit" };
-        static readonly string[] WardrobeRight = { "ears", "gloves", "suit_storage", "feet" };
+        static readonly string[] WardrobeRight = { "ears", "neck", "gloves", "feet" };   // BM neck slot: ties, scarves, cloaks, collars
         static readonly string[] ExtraSlots = { "underwear", "shirt", "socks" };
         static readonly string[] ExtraNames = { "Бельё", "Майка", "Носки" };
 
@@ -292,7 +292,7 @@ namespace Starforge
 
         void DrawStatusArt(StationSim sim, CrewMember me)
         {
-            Rect r = new Rect(10f, 10f, 326f, 92f);
+            Rect r = UIKit.HudPanel("status", new Rect(10f, 10f, 326f, 92f), W, H, "Станция и самочувствие");
             UIKit.Panel9(r);
             Block(r);
             Color alert = sim.Alert == AlertLevel.Green ? UITheme.Green : (sim.Alert == AlertLevel.Blue ? new Color(0.45f, 0.65f, 1f) : UITheme.Red);

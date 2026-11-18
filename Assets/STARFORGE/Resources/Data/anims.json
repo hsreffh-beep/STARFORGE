@@ -25,6 +25,14 @@
    "h": 48
   },
   {
+   "type": "/obj/structure/closet/wardrobe/white",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
    "type": "/obj/structure/closet/secure_closet/freezer/fridge",
    "dir": 0,
    "sprite": "anim_closet_closet_freezer",
@@ -172,14 +180,6 @@
    "type": "/obj/structure/closet/secure_closet/blueshield",
    "dir": 0,
    "sprite": "anim_closet_closet_bs",
-   "kind": "closet",
-   "w": 32,
-   "h": 48
-  },
-  {
-   "type": "/obj/structure/closet/wardrobe/white",
-   "dir": 0,
-   "sprite": "anim_closet_closet_generic",
    "kind": "closet",
    "w": 32,
    "h": 48
@@ -761,6 +761,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/rnd/production/techfab/department/cargo",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/autolathe",
    "dir": 0,
    "sprite": "anim_work_autolathe_n",
@@ -793,9 +801,33 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/rnd/production/techfab/department/security",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/autolathe/hacked",
    "dir": 0,
    "sprite": "anim_work_autolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/techfab/department/medical",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
+   "kind": "work",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/rnd/production/techfab/department/service",
+   "dir": 0,
+   "sprite": "anim_work_protolathe_n",
    "kind": "work",
    "w": 32,
    "h": 32
@@ -1243,6 +1275,22 @@
    "oy": 0
   },
   {
+   "type": "/obj/machinery/smartfridge/food",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/pool/controller",
+   "dir": 2,
+   "sprite": "anim_idle_pool_poolc_3_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/games",
    "dir": 2,
    "sprite": "anim_idle_vending_games_2",
@@ -1355,6 +1403,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/mass_driver",
+   "dir": 2,
+   "sprite": "anim_idle_stationobjs_mass_driver_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/coffee",
    "dir": 2,
    "sprite": "anim_idle_vending_coffee_2",
@@ -1371,10 +1427,26 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/mineral/stacking_machine",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_stacker_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/med_data/laptop",
    "dir": 4,
    "sprite": "anim_screen_computer_medlaptop_4",
    "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/extract/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -1499,9 +1571,25 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/biogenerator",
+   "dir": 2,
+   "sprite": "anim_idle_biogenerator_biogen_empty_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/camera",
    "dir": 10,
    "sprite": "anim_idle_camera_camera_10",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/gear_painter",
+   "dir": 2,
+   "sprite": "anim_idle_vending_colormate_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -1527,6 +1615,14 @@
    "dir": 2,
    "sprite": "anim_idle_vending_theater_2",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bounty",
+   "dir": 4,
+   "sprite": "anim_screen_computer_bounty_4",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -1574,6 +1670,14 @@
    "type": "/obj/machinery/flasher",
    "dir": 2,
    "sprite": "anim_idle_stationobjs_mflash1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/turretid",
+   "dir": 2,
+   "sprite": "anim_idle_turret_control_control_standby_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -1654,6 +1758,14 @@
    "type": "/obj/machinery/computer/secure_data/laptop",
    "dir": 1,
    "sprite": "anim_screen_computer_seclaptop_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bounty",
+   "dir": 8,
+   "sprite": "anim_screen_computer_bounty_8",
    "kind": "screen",
    "w": 32,
    "h": 32
@@ -1955,6 +2067,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/mineral/stacking_machine/laborstacker",
+   "dir": 8,
+   "sprite": "anim_idle_mining_machines_stacker_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/security",
    "dir": 8,
    "sprite": "anim_screen_computer_cameras_8",
@@ -2163,6 +2283,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/smartfridge/chemistry/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/atmospherics/components/trinary/filter/atmos/co2",
    "dir": 1,
    "sprite": "anim_idle_trinary_devices_filter_on_1",
@@ -2191,6 +2319,14 @@
    "dir": 1,
    "sprite": "anim_screen_computer_medcomp_1",
    "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/drinks",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -2235,6 +2371,22 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/dna_scannernew",
+   "dir": 2,
+   "sprite": "anim_idle_Cryogenic2_scanner_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/chemistry/virology/preloaded",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/wardrobe/viro_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_vending_virodrobe_2",
@@ -2267,6 +2419,22 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/scan_consolenew",
+   "dir": 4,
+   "sprite": "anim_screen_computer_dna_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/vending/cola/pwr_game",
    "dir": 2,
    "sprite": "anim_idle_vending_pwr_game_2",
@@ -2287,6 +2455,30 @@
    "dir": 2,
    "sprite": "anim_idle_vending_genedrobe_2",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/smartfridge/organ",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/holodeck",
+   "dir": 2,
+   "sprite": "anim_screen_computer_holocontrol_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/scan_consolenew",
+   "dir": 8,
+   "sprite": "anim_screen_computer_dna_8",
+   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -2363,6 +2555,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/mineral/stacking_machine/laborstacker",
+   "dir": 2,
+   "sprite": "anim_idle_mining_machines_stacker_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/monitor",
    "dir": 1,
    "sprite": "anim_screen_computer_power_1",
@@ -2398,6 +2598,14 @@
    "type": "/obj/machinery/vending/wardrobe/chap_wardrobe",
    "dir": 2,
    "sprite": "anim_idle_vending_chapdrobe_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mass_driver",
+   "dir": 4,
+   "sprite": "anim_idle_stationobjs_mass_driver_4",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -2499,6 +2707,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/smartfridge/chemistry",
+   "dir": 2,
+   "sprite": "anim_idle_vending_smartfridge_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/telecomms/relay/preset/auto",
    "dir": 2,
    "sprite": "anim_idle_telecomms_relay_2",
@@ -2513,22 +2729,6 @@
    "kind": "idle",
    "w": 32,
    "h": 74
-  },
-  {
-   "type": "/obj/machinery/smartfridge/food",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/pool/controller",
-   "dir": 2,
-   "sprite": "anim_idle_pool_poolc_3_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
   },
   {
    "type": "/obj/machinery/computer/shuttle/mining/common",
@@ -2595,26 +2795,10 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/mass_driver",
-   "dir": 2,
-   "sprite": "anim_idle_stationobjs_mass_driver_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/emergency_shuttle",
    "dir": 4,
    "sprite": "anim_screen_computer_shuttle_4",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/mineral/stacking_machine",
-   "dir": 2,
-   "sprite": "anim_idle_mining_machines_stacker_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -2647,14 +2831,6 @@
    "dir": 4,
    "sprite": "anim_screen_computer_generic_4",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge/extract/preloaded",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -2707,25 +2883,9 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/biogenerator",
-   "dir": 2,
-   "sprite": "anim_idle_biogenerator_biogen_empty_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/seed_extractor",
    "dir": 2,
    "sprite": "anim_idle_equipment_sextractor_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/gear_painter",
-   "dir": 2,
-   "sprite": "anim_idle_vending_colormate_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -2747,26 +2907,10 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/bounty",
-   "dir": 4,
-   "sprite": "anim_screen_computer_bounty_4",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/upload/ai",
    "dir": 2,
    "sprite": "anim_screen_computer_command_2",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/turretid",
-   "dir": 2,
-   "sprite": "anim_idle_turret_control_control_standby_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -2791,14 +2935,6 @@
    "dir": 2,
    "sprite": "anim_idle_mining_machines_ore_redemption_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/bounty",
-   "dir": 8,
-   "sprite": "anim_screen_computer_bounty_8",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -3107,14 +3243,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/mineral/stacking_machine/laborstacker",
-   "dir": 8,
-   "sprite": "anim_idle_mining_machines_stacker_8",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/mineral/stacking_unit_console",
    "dir": 8,
    "sprite": "anim_idle_mining_machines_console_8",
@@ -3171,42 +3299,10 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/smartfridge/chemistry/preloaded",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge/drinks",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/dna_scannernew",
-   "dir": 2,
-   "sprite": "anim_idle_Cryogenic2_scanner_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/computer/cloning",
    "dir": 4,
    "sprite": "anim_screen_computer_dna_4",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge/chemistry/virology/preloaded",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -3219,33 +3315,9 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/computer/scan_consolenew",
-   "dir": 4,
-   "sprite": "anim_screen_computer_dna_4",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/plantgenes",
    "dir": 2,
    "sprite": "anim_idle_equipment_dnamod_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge/organ",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -3255,22 +3327,6 @@
    "dir": 2,
    "sprite": "anim_idle_limbgrower_limbgrower_idleoff_2",
    "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/holodeck",
-   "dir": 2,
-   "sprite": "anim_screen_computer_holocontrol_2",
-   "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/computer/scan_consolenew",
-   "dir": 8,
-   "sprite": "anim_screen_computer_dna_8",
-   "kind": "screen",
    "w": 32,
    "h": 32
   },
@@ -3307,14 +3363,6 @@
    "h": 32
   },
   {
-   "type": "/obj/machinery/mineral/stacking_machine/laborstacker",
-   "dir": 2,
-   "sprite": "anim_idle_mining_machines_stacker_2",
-   "kind": "idle",
-   "w": 32,
-   "h": 32
-  },
-  {
    "type": "/obj/machinery/lapvend",
    "dir": 2,
    "sprite": "anim_idle_vending_robotics_2",
@@ -3343,14 +3391,6 @@
    "dir": 2,
    "sprite": "anim_screen_computer_library_2",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/mass_driver",
-   "dir": 4,
-   "sprite": "anim_idle_stationobjs_mass_driver_4",
-   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -3463,14 +3503,6 @@
    "dir": 8,
    "sprite": "anim_screen_computer_generic_8",
    "kind": "screen",
-   "w": 32,
-   "h": 32
-  },
-  {
-   "type": "/obj/machinery/smartfridge/chemistry",
-   "dir": 2,
-   "sprite": "anim_idle_vending_smartfridge_2",
-   "kind": "idle",
    "w": 32,
    "h": 32
   }

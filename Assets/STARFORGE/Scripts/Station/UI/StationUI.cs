@@ -268,7 +268,39 @@ namespace Starforge
                 theme.Fill(new Rect(tr.x + 6, tr.yMax - 2, (tr.width - 12) * Mathf.Clamp01(left / 3f), 2), new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, 0.8f));
                 GUI.color = keepC;
             }
+            if (UIKit.HudEdit) DrawHudEdit();
             if (PauseOpen) DrawPause();
+        }
+
+        /// <summary>Layout mode: each panel lit with its name, a bar on top to finish or put everything back.</summary>
+        void DrawHudEdit()
+        {
+            Color keep = GUI.color;
+            foreach (UIKit.HudPanelInfo p in UIKit.HudPanels)
+            {
+                bool drag = UIKit.Dragging(p.Id) || p.Rect.Contains(Event.current.mousePosition);
+                theme.Fill(p.Rect, new Color(0.25f, 0.75f, 1f, drag ? 0.16f : 0.08f));
+                Color line = new Color(0.4f, 0.85f, 1f, drag ? 0.95f : 0.55f);
+                theme.Fill(new Rect(p.Rect.x, p.Rect.y, p.Rect.width, 2f), line);
+                theme.Fill(new Rect(p.Rect.x, p.Rect.yMax - 2f, p.Rect.width, 2f), line);
+                theme.Fill(new Rect(p.Rect.x, p.Rect.y, 2f, p.Rect.height), line);
+                theme.Fill(new Rect(p.Rect.xMax - 2f, p.Rect.y, 2f, p.Rect.height), line);
+                GUIContent c = new GUIContent(p.Label);
+                Vector2 sz = theme.Small.CalcSize(c);
+                Rect tag = new Rect(p.Rect.x + 6f, p.Rect.y + 6f, sz.x + 14f, 20f);
+                theme.Fill(tag, new Color(0.02f, 0.08f, 0.14f, 0.92f));
+                GUI.Label(new Rect(tag.x + 7f, tag.y + 1f, sz.x + 4f, 18f), c, theme.Small);
+            }
+            if (Event.current.type == EventType.Repaint) UIKit.HudPanels.Clear();
+            Rect bar = new Rect((W - 560f) * 0.5f, 118f, 560f, 46f);
+            theme.Fill(bar, new Color(0.02f, 0.06f, 0.1f, 0.94f));
+            theme.Fill(new Rect(bar.x, bar.yMax - 2f, bar.width, 2f), new Color(0.4f, 0.85f, 1f, 0.8f));
+            GUI.Label(new Rect(bar.x + 14f, bar.y + 4f, 300f, 20f), "<b>Настройка интерфейса</b>", theme.Label);
+            GUI.Label(new Rect(bar.x + 14f, bar.y + 23f, 330f, 18f), UITheme.Colored("Перетащите панель. ПКМ по панели — вернуть на место.", UITheme.Dim), theme.Small);
+            if (GUI.Button(new Rect(bar.xMax - 214f, bar.y + 8f, 100f, 30f), "Сбросить всё", theme.Button)) UIKit.ResetHud();
+            if (GUI.Button(new Rect(bar.xMax - 108f, bar.y + 8f, 96f, 30f), "Готово", theme.ButtonPrimary)) UIKit.HudEdit = false;
+            if (Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Escape || Event.current.keyCode == KeyCode.Return)) { UIKit.HudEdit = false; Event.current.Use(); }
+            GUI.color = keep;
         }
 
         void DrawTopBar(StationSim sim)
@@ -281,7 +313,7 @@ namespace Starforge
 
         void DrawTopLeftBox(StationSim sim, CrewMember me)
         {
-            Rect left = new Rect(10, 10, 370, 70);
+            Rect left = UIKit.HudPanel("status", new Rect(10, 10, 370, 70), W, H, "Станция");
             theme.Box(left);
             Block(left);
             Color alert = sim.Alert == AlertLevel.Green ? UITheme.Green : (sim.Alert == AlertLevel.Blue ? new Color(0.45f, 0.65f, 1f) : UITheme.Red);
@@ -297,7 +329,7 @@ namespace Starforge
         void DrawTopRightCard(StationSim sim, CrewMember me)
         {
 
-            Rect card = new Rect(W - 300, 10, 290, 70);
+            Rect card = UIKit.HudPanel("card", new Rect(W - 300, 10, 290, 70), W, H, "Персонаж");
             theme.Box(card);
             Block(card);
             DepartmentInfo dep = CrewCatalog.Department(me.Department);
@@ -437,7 +469,7 @@ namespace Starforge
         void DrawChat(StationSim sim)
         {
             float w = ChatWidth, h = 250f;
-            Rect box = new Rect(10, H - h - 10, w, h);
+            Rect box = UIKit.HudPanel("chat", new Rect(10, H - h - 10, w, h), W, H, "Чат");
             Rect view, input, send = new Rect();
             bool art = HudArt;
             if (art) view = DrawChatFrameArt(box, out input, out send);
@@ -819,12 +851,14 @@ namespace Starforge
         void DrawPause()
         {
             theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.02f, 0.72f));
-            Rect r = new Rect((W - 360) * 0.5f, (H - 270) * 0.5f, 360, 270);
+            Rect r = new Rect((W - 360) * 0.5f, (H - 312) * 0.5f, 360, 312);
             theme.Panel(r, "Пауза", UITheme.Teal);
             float x = r.x + 16, y = r.y + 52, w = r.width - 32;
             if (GUI.Button(new Rect(x, y, w, 34), "Продолжить", theme.ButtonPrimary)) PauseOpen = false;
             y += 42;
             if (GUI.Button(new Rect(x, y, w, 34), "Настройки", theme.Button)) { settingsReturn = GamePhase.Playing; PauseOpen = false; game.Phase = GamePhase.Settings; }
+            y += 42;
+            if (GUI.Button(new Rect(x, y, w, 34), "Настроить интерфейс", theme.Button)) { PauseOpen = false; UIKit.HudEdit = true; }
             y += 42;
             if (GUI.Button(new Rect(x, y, w, 34), "Панель администратора (F6)", theme.Button)) { PauseOpen = false; showAdmin = true; }
             y += 42;

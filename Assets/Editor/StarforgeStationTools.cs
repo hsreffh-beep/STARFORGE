@@ -3282,6 +3282,10 @@ public static class StarforgeStationTools
             Int2 h0 = hallCells[hallCells.Count / 3];
             int mobsOk = 0;
             List<string> mobFails = new List<string>();
+            // what the 519 mobs leave behind (summoned minions, hive spawn) is cleared afterwards, and the crew they hurt healed:
+            // the later tests need the station as it was
+            HashSet<Creature> wbCreatures0 = new HashSet<Creature>(sf.Creatures);
+            HashSet<CrewMember> wbDead0 = new HashSet<CrewMember>(sf.Crew.FindAll(wc => wc.Dead));
             foreach (FaunaDef d in StationSim.FaunaData.defs)
             {
                 Creature c = null;
@@ -3347,6 +3351,8 @@ public static class StarforgeStationTools
                 catch (System.Exception ex) { tplFails.Add(t.type + ": " + ex.GetType().Name + " " + ex.Message); }
             }
             sf.Tick(0.5f);
+            sf.Creatures.RemoveAll(wc => !wbCreatures0.Contains(wc));
+            foreach (CrewMember wc in sf.Crew) if (!wc.IsPlayer && !wbDead0.Contains(wc)) { sf.Rejuvenate(wc); wc.Stun = 0f; wc.Knockdown = 0f; }
             int items = ContentDB.Instance.Items.Count;
             Check(items >= 12000 && mobFails.Count == 0 && mobsOk >= 400 && shot && tplFails.Count == 0 && placed >= 1500,
                   "the whole of BM in the station: " + items + " item types; " + mobsOk + " BM mobs spawned and ticked (" + mobFails.Count + " failed); a BM shooter (" + shooter + ") hits from 4 tiles (" + shot + "); "

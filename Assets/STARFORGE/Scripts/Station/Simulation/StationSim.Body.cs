@@ -537,9 +537,13 @@ namespace Starforge
             if (!DragFree(m.Cell, to, true)) return false;   // through open airlocks, not through walls, shut doors, things or people
             Int2 from = m.Cell;
             Map.MoveObject(m.ObjIndex, to.x, to.y);
-            machineAt.Remove(from.x + from.y * Map.Width);
             m.X = to.x; m.Y = to.y;
+            RelinkMachineAt(from);   // a vent or scrubber under it is found again
             machineAt[to.x + to.y * Map.Width] = m;
+            // the renderer draws the closet from its new chunk (it vanished when dragged out of its own)
+            RaiseObjectMoved(m.ObjIndex, from, to);
+            if (ObjectsChanged != null) { ObjectsChanged(from); ObjectsChanged(to); }
+            if (ContainerChanged != null) ContainerChanged(m);
             // the items lying in an open closet ride along
             if (m.Opened)
             {

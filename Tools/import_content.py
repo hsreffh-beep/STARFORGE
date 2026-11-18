@@ -359,7 +359,7 @@ SHEETS = {"/obj/item/stack/sheet/metal": "iron", "/obj/item/stack/sheet/iron": "
           "/obj/item/stack/sheet/plasteel": "plasteel"}
 SLOTS = [("ITEM_SLOT_OCLOTHING", "suit"), ("ITEM_SLOT_ICLOTHING", "uniform"), ("ITEM_SLOT_HEAD", "head"), ("ITEM_SLOT_FEET", "feet"),
          ("ITEM_SLOT_GLOVES", "gloves"), ("ITEM_SLOT_MASK", "mask"), ("ITEM_SLOT_EYES", "eyes"), ("ITEM_SLOT_BACK", "back"),
-         ("ITEM_SLOT_BELT", "belt"), ("ITEM_SLOT_ID", "id"), ("ITEM_SLOT_EARS", "ears")]
+         ("ITEM_SLOT_BELT", "belt"), ("ITEM_SLOT_ID", "id"), ("ITEM_SLOT_EARS", "ears"), ("ITEM_SLOT_NECK", "neck")]
 
 
 class Atlas:
@@ -390,7 +390,7 @@ class Atlas:
 WORN_FILE = {"uniform": "icons/mob/clothing/uniform.dmi", "suit": "icons/mob/clothing/suit.dmi", "feet": "icons/mob/clothing/feet.dmi",
              "gloves": "icons/mob/clothing/hands.dmi", "eyes": "icons/mob/clothing/eyes.dmi", "mask": "icons/mob/clothing/mask.dmi",
              "head": "icons/mob/clothing/head.dmi", "belt": "icons/mob/clothing/belt.dmi", "back": "icons/mob/clothing/back.dmi",
-             "ears": "icons/mob/clothing/ears.dmi"}
+             "ears": "icons/mob/clothing/ears.dmi", "neck": "icons/mob/clothing/neck.dmi"}
 ITEM_STATE_FIRST = {"belt", "back", "gloves", "ears"}
 os.makedirs(os.path.join(RES, "Characters", "worn"), exist_ok=True)
 worn_done = {}
@@ -399,7 +399,7 @@ worn_done = {}
 # Where BM's worn states also live: the old per-slot files (icons/mob/ears.dmi...) and the modular packs
 # (modular_sand/icons/mob/clothing/ears.dmi...) that BM's own code reaches through its slot's icon lookup.
 SLOT_HINT = {"uniform": ("uniform", "under"), "suit": ("suit",), "feet": ("feet", "shoe"), "gloves": ("hands", "glove"), "eyes": ("eyes", "glasses"),
-             "mask": ("mask",), "head": ("head",), "belt": ("belt",), "back": ("back",), "ears": ("ears",)}
+             "mask": ("mask",), "head": ("head",), "belt": ("belt",), "back": ("back",), "ears": ("ears",), "neck": ("neck",)}
 _worn_index = None
 
 

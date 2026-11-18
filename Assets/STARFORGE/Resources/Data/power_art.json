@@ -22,7 +22,7 @@
 2,
 3
 ],
-"delay": 0.1
+"delay": 1.0
 },
 {
 "name": "apco3-1",
@@ -42,7 +42,7 @@
 10,
 11
 ],
-"delay": 0.1
+"delay": 1.0
 },
 {
 "name": "apco0-0",
@@ -148,7 +148,7 @@
 26,
 27
 ],
-"delay": 0.1
+"delay": 0.5
 },
 {
 "name": "smes:charge1",
@@ -156,7 +156,7 @@
 28,
 29
 ],
-"delay": 0.1
+"delay": 0.6
 },
 {
 "name": "smes:charge2",
@@ -164,7 +164,7 @@
 30,
 31
 ],
-"delay": 0.1
+"delay": 0.6
 },
 {
 "name": "smes:charge3",
@@ -172,7 +172,7 @@
 32,
 33
 ],
-"delay": 0.1
+"delay": 0.6
 },
 {
 "name": "smes:charge4",
@@ -180,7 +180,7 @@
 34,
 35
 ],
-"delay": 0.1
+"delay": 0.6
 },
 {
 "name": "smes:charge5",
@@ -202,7 +202,7 @@
 38,
 39
 ],
-"delay": 0.1
+"delay": 1.2
 },
 {
 "name": "smes:input-1",

@@ -226,6 +226,55 @@ namespace Starforge
             try { PlayerPrefs.SetFloat("sf.win." + id + ".x", o.x); PlayerPrefs.SetFloat("sf.win." + id + ".y", o.y); } catch { }
         }
 
+        // ------------------------------------------------------------ the HUD's own layout (Pause → Настроить интерфейс)
+
+        /// <summary>Layout mode: every HUD panel can be dragged anywhere (a right click puts one back); nothing else reacts.</summary>
+        public static bool HudEdit;
+        public struct HudPanelInfo { public string Id, Label; public Rect Rect; }
+        public static readonly List<HudPanelInfo> HudPanels = new List<HudPanelInfo>();
+
+        /// <summary>A HUD panel at its home or where the player put it. In layout mode the whole panel is the handle.</summary>
+        public static Rect HudPanel(string id, Rect home, float screenW, float screenH, string label)
+        {
+            string key = "hud." + id;
+            Vector2 o = Offset(key);
+            Rect m = Clamp(new Rect(home.x + o.x, home.y + o.y, home.width, home.height), screenW, screenH);
+            if (!HudEdit) return m;
+            Event e = Event.current;
+            if (e.type == EventType.MouseDown && m.Contains(e.mousePosition))
+            {
+                if (e.button == 1) { offsets[key] = Vector2.zero; Save(key); m = Clamp(home, screenW, screenH); }
+                else { dragging = key; dragStart = e.mousePosition; dragFrom = o; }
+                e.Use();
+            }
+            else if (dragging == key && e.type == EventType.MouseDrag)
+            {
+                Vector2 n = dragFrom + (e.mousePosition - dragStart);
+                // snap to a 4-unit grid: panels line up with each other easily
+                n = new Vector2(Mathf.Round(n.x / 4f) * 4f, Mathf.Round(n.y / 4f) * 4f);
+                offsets[key] = n;
+                m = Clamp(new Rect(home.x + n.x, home.y + n.y, home.width, home.height), screenW, screenH);
+                e.Use();
+            }
+            else if (dragging == key && (e.type == EventType.MouseUp || e.rawType == EventType.MouseUp))
+            {
+                dragging = null;
+                offsets[key] = new Vector2(m.x - home.x, m.y - home.y);
+                Save(key);
+            }
+            if (e.type == EventType.Repaint) HudPanels.Add(new HudPanelInfo { Id = key, Label = label, Rect = m });
+            return m;
+        }
+
+        public static bool HudDragging(string id) { return dragging == "hud." + id; }
+
+        /// <summary>Every HUD panel back home.</summary>
+        public static void ResetHud()
+        {
+            List<string> keys = new List<string>(offsets.Keys);
+            foreach (string k in keys) if (k.StartsWith("hud.")) { offsets[k] = Vector2.zero; Save(k); }
+        }
+
         /// <summary>The grip of a movable title bar: six small dots.</summary>
         public static void Grip(Rect bar)
         {

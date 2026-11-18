@@ -1720,6 +1720,18 @@
 "name": "Exosuit Fabricator (Machine Board)"
 },
 {
+"type": "/obj/item/circuitboard/machine/medipen_refiller",
+"build": "/obj/machinery/medipen_refiller",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 1
+}
+],
+"name": "Medipen Refiller (Machine Board)"
+},
+{
 "type": "/obj/item/circuitboard/machine/microwave",
 "build": "/obj/machinery/microwave",
 "frame": "machine",
@@ -2519,6 +2531,46 @@
 "name": "Lifeform Stasis Unit (Machine Board)"
 },
 {
+"type": "/obj/item/circuitboard/machine/techfab",
+"build": "/obj/machinery/rnd/production/techfab",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Techfab (Machine Board)"
+},
+{
+"type": "/obj/item/circuitboard/machine/techfab/department",
+"build": "/obj/machinery/rnd/production/techfab/department",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Techfab (Machine Board)"
+},
+{
 "type": "/obj/item/circuitboard/machine/techfab/department/cargo",
 "build": "/obj/machinery/rnd/production/techfab/department/cargo",
 "frame": "machine",
@@ -2539,6 +2591,26 @@
 "name": "Departmental Techfab (Machine Board) - Cargo"
 },
 {
+"type": "/obj/item/circuitboard/machine/techfab/department/engineering",
+"build": "/obj/machinery/rnd/production/techfab/department/engineering",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Techfab (Machine Board) - Engineering"
+},
+{
 "type": "/obj/item/circuitboard/machine/techfab/department/medical",
 "build": "/obj/machinery/rnd/production/techfab/department/medical",
 "frame": "machine",
@@ -2557,6 +2629,26 @@
 }
 ],
 "name": "Departmental Techfab (Machine Board) - Medical"
+},
+{
+"type": "/obj/item/circuitboard/machine/techfab/department/science",
+"build": "/obj/machinery/rnd/production/techfab/department/science",
+"frame": "machine",
+"parts": [
+{
+"type": "/obj/item/stock_parts/matter_bin",
+"count": 2
+},
+{
+"type": "/obj/item/stock_parts/manipulator",
+"count": 2
+},
+{
+"type": "/obj/item/reagent_containers/glass/beaker",
+"count": 2
+}
+],
+"name": "Departmental Techfab (Machine Board) - Science"
 },
 {
 "type": "/obj/item/circuitboard/machine/techfab/department/security",
@@ -3053,6 +3145,18 @@
 "board": "/obj/item/circuitboard/cryopodcontrol"
 },
 {
+"type": "/obj/machinery/computer/cryopod/ds1",
+"board": "/obj/item/circuitboard/cryopodcontrol"
+},
+{
+"type": "/obj/machinery/computer/cryopod/ds2",
+"board": "/obj/item/circuitboard/cryopodcontrol"
+},
+{
+"type": "/obj/machinery/computer/cryopod/tarkoff",
+"board": "/obj/item/circuitboard/cryopodcontrol"
+},
+{
 "type": "/obj/machinery/computer/mech_bay_power_console",
 "board": "/obj/item/circuitboard/computer/mech_bay_power_console"
 },
@@ -3297,6 +3401,10 @@
 "board": "/obj/item/circuitboard/machine/mechfab"
 },
 {
+"type": "/obj/machinery/medipen_refiller",
+"board": "/obj/item/circuitboard/machine/medipen_refiller"
+},
+{
 "type": "/obj/machinery/microwave",
 "board": "/obj/item/circuitboard/machine/microwave"
 },
@@ -3453,6 +3561,14 @@
 "board": "/obj/item/circuitboard/machine/recycler"
 },
 {
+"type": "/obj/machinery/recycler/deathtrap",
+"board": "/obj/item/circuitboard/machine/recycler"
+},
+{
+"type": "/obj/machinery/recycler/lumbermill",
+"board": "/obj/item/circuitboard/machine/recycler"
+},
+{
 "type": "/obj/machinery/rnd/bepis",
 "board": "/obj/item/circuitboard/machine/bepis"
 },
@@ -3529,12 +3645,28 @@
 "board": "/obj/item/circuitboard/machine/protolathe/department/service"
 },
 {
+"type": "/obj/machinery/rnd/production/techfab",
+"board": "/obj/item/circuitboard/machine/techfab"
+},
+{
+"type": "/obj/machinery/rnd/production/techfab/department",
+"board": "/obj/item/circuitboard/machine/techfab/department"
+},
+{
 "type": "/obj/machinery/rnd/production/techfab/department/cargo",
 "board": "/obj/item/circuitboard/machine/techfab/department/cargo"
 },
 {
+"type": "/obj/machinery/rnd/production/techfab/department/engineering",
+"board": "/obj/item/circuitboard/machine/techfab/department/engineering"
+},
+{
 "type": "/obj/machinery/rnd/production/techfab/department/medical",
 "board": "/obj/item/circuitboard/machine/techfab/department/medical"
+},
+{
+"type": "/obj/machinery/rnd/production/techfab/department/science",
+"board": "/obj/item/circuitboard/machine/techfab/department/science"
 },
 {
 "type": "/obj/machinery/rnd/production/techfab/department/security",
@@ -3585,11 +3717,19 @@
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
+"type": "/obj/machinery/smartfridge/black_box",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
 "type": "/obj/machinery/smartfridge/chemistry",
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
 "type": "/obj/machinery/smartfridge/chemistry/preloaded",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/chemistry/virology",
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
@@ -3605,6 +3745,14 @@
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
+"type": "/obj/machinery/smartfridge/drying_rack",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/extract",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
 "type": "/obj/machinery/smartfridge/extract/preloaded",
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
@@ -3617,7 +3765,15 @@
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
+"type": "/obj/machinery/smartfridge/organ/preloaded",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
 "type": "/obj/machinery/smartfridge/survival_pod",
+"board": "/obj/item/circuitboard/machine/smartfridge"
+},
+{
+"type": "/obj/machinery/smartfridge/survival_pod/empty",
 "board": "/obj/item/circuitboard/machine/smartfridge"
 },
 {
