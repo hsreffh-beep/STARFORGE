@@ -2438,3 +2438,8 @@
 - Any explosion that reaches gibtonite ore primes it (ex_act), so charges laid side by side go off in a chain.
 - Not ported: the igniter with explosive wires (remote detonation by signal).
 - Test: primed and defused (quality 1), primed again it blows up in 10 s, and the ore beside it catches the blast. Tests PASS, audit PASS.
+
+## Coins (mining/ores_coins.dm /obj/item/coin)
+- Z flips a coin (attack_self): a 1.5 s cooldown, heads or tails at random, with BM's coinflip.ogg.
+- A length of cable ties a string to the coin, and a coin on a string won't flip. Wirecutters cut the string and give the cable back.
+- Test: 30 flips (18 heads, 12 tails, none within the cooldown); tie, refused flip, cut. Tests PASS.
