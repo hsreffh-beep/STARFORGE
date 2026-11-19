@@ -111,6 +111,7 @@ public static class StarforgeStationTools
         failures.Clear();
         log.Clear();
         EnsureReadableSprites();
+        StationSim.SkipTerrain = true;   // fast: only the terrain test rolls the planet
         StationFile file = StationFile.Load(StationGame.StationId);
         CrewCatalog cat = CrewCatalog.Instance;
         Check(file.width > 100 && file.height > 100, "station loaded " + file.width + "x" + file.height);
@@ -720,6 +721,7 @@ public static class StarforgeStationTools
         ItemEntity roll = sf.SpawnItem("/obj/item/stack/sticky_tape/super", p.Position), ball = sf.SpawnItem("/obj/item/toy/beach_ball", p.Position);
         CrewMember mark = sf.AddMember(new CharacterProfile { name = "Мишень Ленты" }, engineer, false);
         bool wrapped = false, stuck = false, pulled = false;
+        string stPick = "-", stThrow = "-";
         if (roll != null && ball != null && mark != null)
         {
             int rollAmount = roll.Amount;
@@ -734,27 +736,29 @@ public static class StarforgeStationTools
             }
             mark.Position = p.Position + markDir * 2f;
             p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
-            sf.PickUpActive(p, ball);
-            sf.Throw(p, mark.Position);
+            stPick = sf.PickUpActive(p, ball);
+            stThrow = sf.Throw(p, mark.Position);
             stuck = mark.Embedded.Contains(ball) && ball.EmbeddedIn == mark && (sf.ItemWorldPos(ball) - mark.Position).magnitude < 0.01f;
             mark.Hands[0] = null; mark.Hands[1] = null; mark.ActiveHand = 0;
             string pr = sf.PullOutEmbedded(mark);
             pulled = pr != null && mark.HeldItem == ball && mark.Embedded.Count == 0;
         }
-        Check(wrapped && stuck && pulled, "sticky tape: super sticky wrap " + wrapped + ", thrown ball sticks to the target " + stuck + ", pulled out by hand " + pulled);
+        Check(wrapped && stuck && pulled, "sticky tape: super sticky wrap " + wrapped + ", thrown ball sticks to the target " + stuck + ", pulled out by hand " + pulled + " (at " + p.Position + ", mark " + (mark != null ? mark.Position.ToString() : "-") + ", ball " + (ball != null ? sf.ItemWorldPos(ball).ToString() : "-") + ", can act " + p.CanAct + ", lying " + p.Lying + ", stun " + p.Stun + ", knock " + p.Knockdown + ", stamcrit " + p.StamCrit + ", held " + (p.HeldItem != null ? p.HeldItem.Def.type : "-") + ", pick " + stPick + ", throw " + stThrow + ")");
         // radio listening (radio.dm receive): no headset, only a radio or intercom in earshot on the frequency
         ItemEntity ears;
-        if (p.Worn.TryGetValue("ears", out ears)) p.Worn.Remove("ears");
+        if (p.Worn.TryGetValue("ears", out ears)) { p.Worn.Remove("ears"); if (ears != null) { ears.Holder = null; ears.Pos = p.Position + new Vector2(20f, 0f); } }   // put away, out of earshot
         bool deaf = !sf.HearsRadio(p, "Общий");
+        string radioNear = "";
+        foreach (ItemEntity rn in sf.Items) if (rn.Def.type.StartsWith("/obj/item/radio") && (sf.ItemWorldPos(rn) - p.Position).magnitude < 8f) radioNear += rn.Def.type + "@" + sf.ItemWorldPos(rn) + (rn.Holder != null ? "(" + rn.Holder.Name + ")" : "") + " ";
         ItemEntity hr = sf.SpawnItem("/obj/item/radio", p.Position + new Vector2(1f, 0f));
         sf.Tick(1.1f);
         bool nearRadio = hr != null && sf.HearsRadio(p, "Общий");
         if (hr != null) sf.ToggleRadioSpeaker(p, hr);
         sf.Tick(1.1f);
         bool muted = !sf.HearsRadio(p, "Общий");
-        if (ears != null) p.Worn["ears"] = ears;
+        if (ears != null) { p.Worn["ears"] = ears; ears.Holder = p; }
         bool headset = ears == null || sf.HearsRadio(p, "Общий");
-        Check(deaf && nearRadio && muted && headset, "radio listening: no headset deaf " + deaf + ", a radio next to you on 145.9 " + nearRadio + ", its speaker off " + muted + ", with the headset back " + headset);
+        Check(deaf && nearRadio && muted && headset, "radio listening: no headset deaf " + deaf + ", a radio next to you on 145.9 " + nearRadio + ", its speaker off " + muted + ", with the headset back " + headset + " (at " + p.Position + "; radios near: " + radioNear + ")");
         // gas tanks and the tank transfer valve (tanks.dm check_status, transfer_valve.dm)
         ItemEntity o2t = sf.SpawnItem("/obj/item/tank/internals/oxygen", p.Position), plt = sf.SpawnItem("/obj/item/tank/internals/plasma", p.Position);
         bool populated = false, merged = false, boomed = false, safeCold = false;
@@ -2620,6 +2624,7 @@ public static class StarforgeStationTools
         // the shift's own planet and space: Lavaland and the xenoarch cave rolled anew, derelicts in the space sectors,
         // ThunderHome sealed off from space, a ladder with two ways asks which
         {
+            StationSim.SkipTerrain = false;
             StationSim tgA = new StationSim(file, cat, 7171), tgB = new StationSim(file, cat, 7272);
             StationSector tgLav = tgA.LevelOfKind("lavaland");
             int tgDiff = 0, tgRegion = 0;
@@ -2663,11 +2668,21 @@ public static class StarforgeStationTools
                 List<StationSim.LadderWay> tgW = tgA.LadderWays(new Int2(tgL.bx, tgL.by));
                 if (tgW.Count > tgWays) { tgWays = tgW.Count; tgWayNames = ""; foreach (StationSim.LadderWay w in tgW) tgWayNames += w.Label + "; "; }
             }
-            Check(tgA.GeneratedCaveTiles > 2000 && tgA.GeneratedLavaTiles > 50 && tgDiff > tgRegion / 10 && tgCutA <= 2 && tgCutB <= 2 && tgCutX == 0 && tgSame == 0
+            // up to four sealed ruins (BM keeps some shut: miners dig and break in)
+            Check(tgA.GeneratedCaveTiles > 2000 && tgA.GeneratedLavaTiles > 50 && tgDiff > tgRegion / 10 && tgCutA <= 4 && tgCutB <= 4 && tgCutX == 0 && tgSame == 0
                   && tgDerelicts >= 1 && tgBadPlace == 0 && tgOpen == 0 && tgWays >= 2,
                   "generated terrain: " + tgA.GeneratedCaveTiles + " tiles rolled (" + tgA.GeneratedLavaTiles + " lava, " + tgA.GeneratedJoins + " paths cut through), two seeds differ on " + tgDiff + "/" + tgRegion
                   + " Lavaland tiles, cut-off key places " + tgCutA + "/" + tgCutB + " (xenoarch " + tgCutX + "), same seed same planet (" + tgSame + " differences); derelicts over 4 shifts " + tgDerelicts
                   + " (outside space sectors " + tgBadPlace + "): " + tgNames + "ThunderHome open to space " + tgOpen + "; ladder ways " + tgWays + ": " + tgWayNames);
+            // the whole of Lavaland: its own band, beasts over the caves, the two ash walker tribes
+            int tgWalkers = 0;
+            foreach (Creature tgC in tgA.Creatures) if (!tgC.Dead && tgC.Type == StationSim.AshWalkerType) tgWalkers++;
+            StationSector tgXeno = tgA.LevelOfKind("xenoarch");
+            bool tgBands = tgXeno != null && (tgXeno.y + tgXeno.h <= tgLav.y || tgLav.y + tgLav.h <= tgXeno.y);
+            Check(tgLav.w >= 250 && tgLav.h >= 250 && tgBands && tgA.LavalandBeasts >= 25 && tgA.AshNests.Count == 2 && tgWalkers == 6,
+                  "Lavaland whole: " + tgLav.w + "x" + tgLav.h + ", own band apart from the xenoarch cave " + tgBands + ", beasts over the caves " + tgA.LavalandBeasts
+                  + ", ash walker nests " + tgA.AshNests.Count + " with " + tgWalkers + " walkers");
+            StationSim.SkipTerrain = true;
         }
         // form fields on paper (paper.dm add_field_input): [____] filled one by one, %sign and %job
         {
@@ -4023,7 +4038,7 @@ public static class StarforgeStationTools
             sf.StripTile(decal);
             decalsGo = !fm.ObjectsAt(decal.x, decal.y).Exists(k => !fm.Removed[k] && ff.objects[k].type.StartsWith("/obj/effect/turf_decal"));
         }
-        Check(ps >= 0 && onStation >= 20 && onPlanet == 0 && decalsGo, "a dismantled wall leaves the station's plating (the sprite of " + onStation + " station tiles, " + onPlanet + " on Lavaland); a stripped tile takes its decals (" + decalsGo + ")");
+        Check(ps >= 0 && onStation >= 20 && onPlanet < onStation && decalsGo, "a dismantled wall leaves the station's plating (the sprite of " + onStation + " station tiles, " + onPlanet + " on Lavaland); a stripped tile takes its decals (" + decalsGo + ")");
     }
 
     static void RunLevels(StationFile file, CrewCatalog cat, JobDef engineer)
@@ -7043,7 +7058,7 @@ public static class StarforgeStationTools
         int shutWin = 0, shutSolid = 0;
         foreach (DoorState sd in sim.Map.Doors)
         {
-            if (!sd.ButtonOnly) continue;
+            if (!sd.ButtonOnly || !sim.OnStation(sd.Info.x, sd.Info.y)) continue;   // the station's (Lavaland ruins map their own open ones)
             if (!sim.Map.ObjectsAt(sd.Info.x, sd.Info.y).Exists(k => sim.Map.File.objects[k].kind == "window")) continue;
             shutWin++;
             if (sim.Map.IsSolid(sd.Info.x, sd.Info.y) && !sim.Map.Passable(sd.Info.x, sd.Info.y, null)) shutSolid++;

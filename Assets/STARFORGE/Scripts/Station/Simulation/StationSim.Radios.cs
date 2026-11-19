@@ -111,6 +111,7 @@ namespace Starforge
             {
                 if (e.Muted || RadioFreq(e) != f || !Items.Contains(e)) continue;
                 if (e.Holder == p) return true;
+                if (IsHeadset(e.Def) && e.Holder != null) continue;   // BM headsets: canhear_range 0, only the one wearing it hears
                 if ((ItemWorldPos(e) - p.Position).magnitude <= CanHearRange(e.Def) + 0.5f) return true;
             }
             return false;

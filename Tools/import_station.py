@@ -442,45 +442,122 @@ def area_center(x0, y0, x1, y1, prefix):
     return min(pts, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
 
 
+LAVA_RUINS_DIR = "_maps/RandomRuins/LavaRuins"
+# BM lava ruins that come along (the ash walkers twice, east and west; the rest picked by seed). Left out: the sin of
+# lust (adult), and the ones that are bare boss arenas with no ground around them.
+LAVA_RUIN_SKIP = {"lavaland_surface_lust.dmm", "kinggoatboss.dmm"}
+
+
+def stamp_template(path, at, ground_turf, ground_area):
+    """A ruin template laid over what is there: template_noop keeps the tile under it (rock)."""
+    tw, th, tt = parse_dmm(os.path.join(ROOT, path))
+    marks = []
+    for x in range(tw):
+        for y in range(th):
+            nx, ny = at[0] + x, at[1] + y
+            src = tt[x][y]
+            base = TILES[nx][ny]
+            turf = next((o for o in src if o[0].startswith("/turf")), None)
+            area = next((o for o in src if o[0].startswith("/area")), None)
+            if turf is None or turf[0] == "/turf/template_noop":
+                turf = next((o for o in base if o[0].startswith("/turf")), (ground_turf, {}))
+            if area is None or area[0] == "/area/template_noop":
+                area = next((o for o in base if o[0].startswith("/area")), (ground_area, {}))
+            for o in src:
+                if o[0].startswith("/obj/structure/ladder"):
+                    marks.append((o[0], nx, ny))
+            t = turf[0]
+            if t.startswith("/turf/open/lava") or t.startswith("/turf/open/chasm"):
+                LAVA.add((nx, ny))
+            raw = db.var(t, "initial_gas_mix") or ""
+            if "LAVALAND" in str(raw):
+                PLANETARY.add((nx, ny))
+            if t.startswith("/turf/closed/mineral"):
+                EXTRA_ROCK.add((nx, ny))
+            else:
+                EXTRA_ROCK.discard((nx, ny))
+            new = [o for o in src if not o[0].startswith("/turf") and not o[0].startswith("/area") and not o[0].startswith("/mob")
+                   and o[0] != "/obj/effect/mapping_helpers/no_lava"]
+            TILES[nx][ny] = new + [turf, area]
+    return tw, th, marks
+
+
+def all_rock(x0, y0, w, h):
+    for x in range(x0, x0 + w):
+        for y in range(y0, y0 + h):
+            if x >= W or y >= len(TILES[x]):
+                return False
+            t = next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "")
+            a = next((p for p, _ in TILES[x][y] if p.startswith("/area")), "")
+            if not t.startswith("/turf/closed/mineral") or not a.startswith("/area/lavaland/surface/outdoors"):
+                return False
+    return True
+
+
 def stamp_levels():
+    """Each BM z-level gets a band of its own above space, deeper the further up the map: the xenoarchaeology cave
+    under the outpost, then Lavaland whole (BM's Lavaland.dmm, 255 x 255, with BlueMoon's xenoarch outpost, the mining
+    station, ash walker nests east and west and BM lava ruins; caves and lava rivers are rolled each shift by
+    StationSim.CaveGen), then CentCom with the bluespace transit at the bottom (the admins' level)."""
     global H, SPACE_TOP
     top = max(y for x in range(W) for y in range(H)
               if not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space")
               or any(p.startswith("/obj/structure/lattice") for p, _ in TILES[x][y])) + 16
     SPACE_TOP = top
-    band = 156
+    left = min(x for x in range(W) if any(not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space") for y in range(0, top, 4)))
+    lw, lh = 255, 255
+    vw, vh = 56, 44
+    cw, ch = 109, 140
+    gap = 12
+    xy0 = top + 6                      # the xenoarch cave
+    ly0 = xy0 + vh + gap               # Lavaland
+    cy0 = ly0 + lh + gap               # CentCom and the transit
+    band = (cy0 + ch + 6) - top
     for x in range(W):
         while len(TILES[x]) < top + band:
             TILES[x].append([])
         for y in range(top, top + band):
             TILES[x][y] = [(VOID_TURF, {}), (VOID_AREA, {})]
     H = top + band
-    left = min(x for x in range(W) if any(not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space") for y in range(0, top, 4)))
-    # CentCom: the control centre, evacuation dock, supply and pod docks, the Thunderdome and the CentCom arena
-    cc = (left + 6, top + 6)
-    crop = (138, 37, 246, 176)
-    marks = stamp_level("_maps/map_files/generic/CentCom.dmm", crop, cc)
-    cw, ch = crop[2] - crop[0] + 1, crop[3] - crop[1] + 1
-    LEVELS.append({"name": "Центральное командование", "desc": "ЦентКом НаноТрейзен: сюда приходят эвакуационный шаттл и капсулы. Не на карте космоса.",
-                   "kind": "centcom", "x": cc[0], "y": cc[1], "w": cw, "h": ch})
-    for name, prefix in (("centcom", "/area/centcom/control"), ("arena", "/area/centcom/arena"), ("tdome", "/area/tdome/tdomeobserve")):
-        c = area_center(cc[0], cc[1], cc[0] + cw - 1, cc[1] + ch - 1, prefix)
-        if c:
-            LEVEL_POINTS.append({"name": name, "x": c[0], "y": c[1]})
-    for team in ("one", "two", "admin"):
-        m = next((m for m in marks if m[0] == "/obj/effect/landmark/thunderdome/" + team), None)
-        if m:
-            LEVEL_POINTS.append({"name": "tdome_" + team, "x": m[1], "y": m[2]})
-    # Lavaland: BlueMoon's xenoarchaeology outpost with its public docks, its dig sites and the lava around them
-    lv = (cc[0] + cw + 12, top + 6)
-    crop = (100, 0, 200, 90)
-    marks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", crop, lv)
-    lw, lh = crop[2] - crop[0] + 1, crop[3] - crop[1] + 1
-    # BM loads the mining station onto Lavaland from its own template (station ruin Mining_Station_Public_01): here it
-    # stands on the planet's surface just north of the xenoarch outpost
+    lx0 = left + 6
+    if lx0 + lw >= W:
+        lx0 = max(1, W - lw - 2)
+
+    # ---- Lavaland, whole
+    lv = (lx0, ly0)
+    marks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", (0, 0, lw - 1, lh - 1), lv)
+    taken = []   # rects already used on the planet
+    # the xenoarch outpost and Deep Space One are in the map: keep the generator and the ruins off them
+    for prefix in ("/area/mine", "/area/ruin/lavaland/unpowered/deepspaceone"):
+        pts = [(x, y) for x in range(lv[0], lv[0] + lw) for y in range(lv[1], lv[1] + lh) if any(p.startswith(prefix) for p, _ in TILES[x][y])]
+        if pts:
+            taken.append((min(p[0] for p in pts) - 4, min(p[1] for p in pts) - 4, max(p[0] for p in pts) + 4, max(p[1] for p in pts) + 4))
+
+    def free(x0, y0, w, h):
+        for (a0, b0, a1, b1) in taken:
+            if x0 <= a1 and x0 + w - 1 >= a0 and y0 <= b1 and y0 + h - 1 >= b0:
+                return False
+        return all_rock(x0, y0, w, h)
+
+    rnd = __import__("random").Random(23)
+    # the mining station (BM loads it onto Lavaland as a station ruin): in the middle of the planet
     mst = "_maps/RandomRuins/StationRuins/Lavaland/Mining_Station/Mining_Station_Public_01.dmm"
     mw, mh = 74, 55
-    ms = (lv[0] + (lw - mw) // 2, lv[1] + lh)
+    ms = None
+    for r in range(0, 90, 3):
+        for cand in ((lv[0] + (lw - mw) // 2 + dx, lv[1] + (lh - mh) // 2 + dy) for dx in range(-r, r + 1, 3) for dy in range(-r, r + 1, 3)):
+            if free(cand[0] - 3, cand[1] - 3, mw + 6, mh + 6):
+                ms = cand
+                break
+        if ms:
+            break
+    if ms is None:
+        ms = (lv[0] + (lw - mw) // 2, lv[1] + (lh - mh) // 2)
+    # a basalt clearing round the station, so it stands on open ground
+    for xx in range(ms[0] - 3, ms[0] + mw + 3):
+        for yy in range(ms[1] - 3, ms[1] + mh + 3):
+            TILES[xx][yy] = [("/turf/open/floor/plating/asteroid/basalt/lava_land_surface", {}), ("/area/lavaland/surface/outdoors", {})]
+            PLANETARY.add((xx, yy)); EXTRA_ROCK.discard((xx, yy))
     mmarks = stamp_level(mst, (0, 0, mw - 1, mh - 1), ms,
                          ("/turf/open/floor/plating/asteroid/basalt/lava_land_surface", "/area/lavaland/surface/outdoors"))
     for xx in range(ms[0], ms[0] + mw):
@@ -488,22 +565,57 @@ def stamp_levels():
             t = next((q for q, _ in TILES[xx][yy] if q.startswith("/turf")), "")
             if t.startswith("/turf/open/floor/plating/asteroid/basalt"):
                 PLANETARY.add((xx, yy))
+    taken.append((ms[0] - 6, ms[1] - 6, ms[0] + mw + 6, ms[1] + mh + 6))
     marks += mmarks
-    LEVELS.append({"name": "Лаваленд", "desc": "Поверхность планетоида: лава, базальт, шахтёрская станция и аванпост ксеноархеологов. Воздух не для дыхания.",
-                   "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh + mh})
+
+    # BM lava ruins: the ash walkers' nest in the west and in the east, then others by seed
+    names = sorted(n for n in os.listdir(os.path.join(ROOT, LAVA_RUINS_DIR)) if n.endswith(".dmm") and n not in LAVA_RUIN_SKIP)
+    picks = [("lavaland_surface_ash_walker1.dmm", "west"), ("lavaland_surface_ash_walker1.dmm", "east")]
+    others = [n for n in names if "ash_walker" not in n]
+    rnd.shuffle(others)
+    picks += [(n, None) for n in others[:14]]
+    ruins = []
+    for name, side in picks:
+        path = LAVA_RUINS_DIR + "/" + name
+        tw, th, _ = parse_dmm(os.path.join(ROOT, path))
+        if tw > 60 or th > 60:
+            continue
+        spot = None
+        for attempt in range(400):
+            if side == "west":
+                x0 = lv[0] + 6 + rnd.randint(0, 40)
+            elif side == "east":
+                x0 = lv[0] + lw - tw - 6 - rnd.randint(0, 40)
+            else:
+                x0 = lv[0] + 6 + rnd.randint(0, lw - tw - 12)
+            y0 = lv[1] + 6 + rnd.randint(0, lh - th - 12)
+            if free(x0 - 2, y0 - 2, tw + 4, th + 4):
+                spot = (x0, y0)
+                break
+        if spot is None:
+            continue
+        stamp_template(path, spot, "/turf/closed/mineral/random/volcanic", "/area/lavaland/surface/outdoors")
+        taken.append((spot[0] - 4, spot[1] - 4, spot[0] + tw + 4, spot[1] + th + 4))
+        label = ("Гнездо пеплоходцев (" + ("запад" if side == "west" else "восток") + ")") if side else name.replace("lavaland_surface_", "").replace(".dmm", "")
+        ruins.append((label, spot[0], spot[1], tw, th))
+        # a level point in the ruin, so the shift's caves always lead to it (StationSim.CaveGen joins level points)
+        c = (spot[0] + tw // 2, spot[1] + th // 2)
+        LEVEL_POINTS.append({"name": "lavaruin_%d" % len(ruins), "x": c[0], "y": c[1]})
+    LEVELS.append({"name": "Лаваленд", "desc": "Планетоид целиком: лава, базальт и пещеры, шахтёрская станция, аванпост ксеноархеологов, гнёзда пеплоходцев на западе и востоке, руины. Воздух не для дыхания.",
+                   "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh})
     c = area_center(ms[0], ms[1], ms[0] + mw - 1, ms[1] + mh - 1, "/area/mine")
     if c:
         LEVEL_POINTS.append({"name": "lavaland_mine", "x": c[0], "y": c[1]})
     c = area_center(lv[0], lv[1], lv[0] + lw - 1, lv[1] + lh - 1, "/area/mine/xenoarch")
     if c:
         LEVEL_POINTS.append({"name": "lavaland", "x": c[0], "y": c[1]})
+    print("lavaland: whole map at", lv, "mining station at", ms, "ruins:", ", ".join(r[0] for r in ruins))
 
-    # under the outpost: a cave dug by BM's cave generator, full of strange rock, the ladder's other end
+    # ---- the cave under the outpost: its own level, the ladder's other end
     import import_mining
-    vw, vh = 56, 44
-    vx, vy = lv[0] + lw + 12, top + 6
+    vx, vy = left + 6, xy0
     grid, (pdx, pdy) = import_mining.generate_cave(vw, vh)
-    rnd = __import__("random").Random(17)
+    rnd2 = __import__("random").Random(17)
     for xx in range(vw):
         for yy in range(vh):
             gx, gy = vx + xx, vy + yy
@@ -512,14 +624,32 @@ def stamp_levels():
                 EXTRA_ROCK.add((gx, gy))
             else:
                 objs = []
-                if rnd.random() < 0.035 and abs(xx - pdx) + abs(yy - pdy) > 4:
+                if rnd2.random() < 0.035 and abs(xx - pdx) + abs(yy - pdy) > 4:
                     objs.append(("/obj/item/strangerock", {}))
                 TILES[gx][gy] = objs + [("/turf/open/floor/plating/asteroid/basalt/lava_land_surface", {}), ("/area/mine/xenoarch_area_c", {})]
                 PLANETARY.add((gx, gy))
     ladder = (vx + pdx, vy + pdy)
     TILES[ladder[0]][ladder[1]] = [("/obj/structure/ladder", {})] + [o for o in TILES[ladder[0]][ladder[1]] if o[0].startswith(("/turf", "/area"))]
+    LEVELS.append({"name": "Ксеноархеология: нижний уровень", "desc": "Пещера под аванпостом: странные породы и древние артефакты. Воздух планетоида.",
+                   "kind": "xenoarch", "x": vx, "y": vy, "w": vw, "h": vh})
+    LEVEL_POINTS.append({"name": "xenoarch", "x": ladder[0], "y": ladder[1]})
+
+    # ---- CentCom: the control centre, evacuation dock, supply and pod docks, the Thunderdome and the CentCom arena
+    cc = (left + 6, cy0)
+    crop = (138, 37, 246, 176)
+    cmarks = stamp_level("_maps/map_files/generic/CentCom.dmm", crop, cc)
+    LEVELS.append({"name": "Центральное командование", "desc": "ЦентКом НаноТрейзен: сюда приходят эвакуационный шаттл и капсулы. Не на карте космоса.",
+                   "kind": "centcom", "x": cc[0], "y": cc[1], "w": cw, "h": ch})
+    for name, prefix in (("centcom", "/area/centcom/control"), ("arena", "/area/centcom/arena"), ("tdome", "/area/tdome/tdomeobserve")):
+        c = area_center(cc[0], cc[1], cc[0] + cw - 1, cc[1] + ch - 1, prefix)
+        if c:
+            LEVEL_POINTS.append({"name": name, "x": c[0], "y": c[1]})
+    for team in ("one", "two", "admin"):
+        m = next((m for m in cmarks if m[0] == "/obj/effect/landmark/thunderdome/" + team), None)
+        if m:
+            LEVEL_POINTS.append({"name": "tdome_" + team, "x": m[1], "y": m[2]})
     # bluespace transit (BM transit levels): space nobody walks in, the shuttles' copies hang in it during a run
-    tx0, ty0 = vx + vw + 14, top + 6
+    tx0, ty0 = cc[0] + cw + 14, cy0
     tw_, th_ = min(96, W - tx0 - 6), 60
     for xx in range(tx0, tx0 + tw_):
         for yy in range(ty0, ty0 + th_):
@@ -537,9 +667,6 @@ def stamp_levels():
         transit_port("transit_pod%d" % (k + 1), tx0 + 60 + k * 7, ty0 + 40, 1)
     LEVELS.append({"name": "Блюспейс-переход", "desc": "Шаттл летит сквозь блюспейс: снаружи — тоннель из света.",
                    "kind": "transit", "x": tx0, "y": ty0, "w": tw_, "h": th_})
-    LEVELS.append({"name": "Ксеноархеология: нижний уровень", "desc": "Пещера под аванпостом: странные породы и древние артефакты. Воздух планетоида.",
-                   "kind": "xenoarch", "x": vx, "y": vy, "w": vw, "h": vh})
-    LEVEL_POINTS.append({"name": "xenoarch", "x": ladder[0], "y": ladder[1]})
     for m in marks:
         if m[0].startswith("/obj/structure/ladder"):
             LADDERS.append((m[1], m[2], ladder[0], ladder[1]))

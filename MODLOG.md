@@ -2546,3 +2546,29 @@
   - No-name characters are "Неизвестный" until an ID card says otherwise. The own verb replaces "говорит" on plain lines.
   - The death emote comes from the profile; custom blood colours the blood drops; the runechat colour tints the speech bubble.
 - Test: prosthesis (no bleeding, arm down at 25, medicine does not mend it, a welder does, EMP); no name; own verb plus a drunk line effect; death emote; the chat design code round trip.
+
+## Chat hearing, landing sites, Lavaland whole, ash walkers (v0.74)
+- Speech bubbles that stayed over heads:
+  - Cause: the per-message birth times were wiped whenever the cache passed 256 entries, so with the log raised to 1000, old lines were "born" again.
+  - Each line now keeps its own arrival time, only the last 80 lines are looked at, and bubbles never overlap: older ones and other speakers' are pushed up.
+- Who heard what is decided once, when a local line reaches the client (StationUI.HearsLocal):
+  - Speech is heard when the speaker was within hearing range, in sight, and the player is not deaf. What was heard (garbled by distance or an unknown tongue) stays in the chat for good.
+  - A line not heard never shows, and walking up to the spot later brings nothing back.
+  - Emotes and noises (knocking on a window, a door) are seen within 14 tiles and never vanish either.
+- Landing sites on Lavaland and the xenoarch cave: when a shuttle leaves, its footprint takes one ground for the whole site: the planet's most common natural floor around it. Picking per tile left a patchwork of basalt, sand and outpost floors.
+- Z-levels, each on its own band of the map, deeper further up: the station and space, the xenoarch cave, Lavaland, then CentCom with the bluespace transit (the admins' level). None of them share map rows any more.
+- Lavaland whole (BM Lavaland.dmm, 255 × 255, Tools/import_station.py):
+  - BlueMoon's xenoarch outpost and the Deep Space One ruin where the map has them; the mining station on a basalt clearing in the middle.
+  - Ash walker nests in the west and in the east.
+  - BM lava ruins picked by seed, 14 this import: wrath, puzzle, rogue, pride, hot springs, sloth, animal hospital, Ripley, library, swarmer crash, chemistry, wizard, blood-drunk miner, greed. Lust is left out (adult).
+  - Each ruin has a level point, so the shift's caves always lead to it.
+- The shift's planet (StationSim.CaveGen) on the whole map:
+  - Caves by BM's cellular automaton and lava rivers. Paths are cut through the planet's own rock to every key place: ruins, docks, ladders, outposts.
+  - Faster: grown masks instead of a 9 × 9 look per tile, and arrays instead of dictionaries.
+- Beasts (BM cave_generator/lavaland mob_spawn_list): goliath 50, watcher 40, legion 30, shambling miner 40, imp 20, goldgrub 10 by weight, one at most every 12 tiles, up to 70 over the planet. A beast with nobody within 40 tiles rests (no AI cost).
+- Ash walkers (StationSim.AshWalkers):
+  - Three lizard walkers per nest, drawn as people: BM ash walker wraps, bone armour, skull helmet, bone spear. They keep to their nest and go for intruders.
+  - The nest takes in the dead lying at it and turns them into eggs, which hatch a walker after 30 s while the tribe is under six. With no food it lays an egg every 5 minutes while under three.
+  - Harm intent breaks the nest (400 integrity).
+- 19 sounds the code played but the project lacked, taken from BM: buzz, cable cuffs, camera, click, coin, fryer, glass break, page turn, phase in, printer, shield up/down, slot wheel, stone door, thud-swoosh, toilet flush, turret up/down, washer.
+- Tests run faster: only the terrain test rolls the planet (StationSim.SkipTerrain). Station-only checks (shutters over windows, plating) keep to the station now that Lavaland's ruins bring their own.

@@ -644,6 +644,7 @@ namespace Starforge
             if (left && ClickKitchenObject(cell)) return;
             if (left && ClickMiningObject(cell)) return;
             if (left && ClickPaperworkObject(cell)) return;
+            if (left && ClickAshNest(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -965,6 +966,24 @@ namespace Starforge
         }
 
         /// <summary>Fax machines and photocopiers (BM paperwork machinery on the map).</summary>
+        /// <summary>The ash walkers' nest: harm intent hits it (the held item's force, else a punch).</summary>
+        bool ClickAshNest(Int2 cell)
+        {
+            CrewMember p = Sim.Player;
+            foreach (StationSim.AshNest n in Sim.AshNests)
+            {
+                if (n.Broken || StationSim.CellOf(n.At).x != cell.x || StationSim.CellOf(n.At).y != cell.y) continue;
+                if ((n.At - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (p.Intent != StationSim.IntentHarm) { UI.Toast("Гнездо пеплоходцев: живая плоть некрополя. Бейте в режиме вреда, чтобы разрушить."); return true; }
+                if (attackCooldown > 0f) return true;
+                attackCooldown = 0.8f;
+                float dmg = p.HeldItem != null ? Mathf.Max(5f, p.HeldItem.Def.force) : 5f;
+                UI.Toast(Sim.HitAshNest(p, n, dmg));
+                return true;
+            }
+            return false;
+        }
+
         bool ClickPaperworkObject(Int2 cell)
         {
             CrewMember p = Sim.Player;

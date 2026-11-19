@@ -127,6 +127,7 @@ namespace Starforge
             foreach (ShuttleCraft s in Shuttles) if (s.Lands) safe.Add(s.Center);
             if (f.levelPoints != null) foreach (StationNamedPoint p in f.levelPoints) safe.Add(new Vector2(p.x, p.y));
             lavaland = lavaland.FindAll(i => safe.TrueForAll(p => (p - new Vector2(i % Map.Width, i / Map.Width)).sqrMagnitude > 16f * 16f));
+            SpawnCaveFauna(lavaland, fr);
             foreach (FaunaSpawn sp in FaunaData.spawns)
             {
                 List<int> where = sp.where == "space" ? space : sp.where == "maint" ? maint : sp.where == "lavaland" ? lavaland : null;
@@ -137,6 +138,59 @@ namespace Starforge
                     SpawnFauna(sp.type, new Vector2(i % Map.Width + 0.5f, i / Map.Width + 0.5f));
                 }
             }
+        }
+
+        /// <summary>BM cave_generator/lavaland mob_spawn_list: on the open ground of the planet, a beast at most every
+        /// 12 tiles, picked by BM's weights (goliath 50, watcher 40, legion 30, shambling miner 40, imp 20, goldgrub 10).
+        /// The whole planet holds up to 70 of them; ash walker nests and the outposts keep a ring of their own.</summary>
+        void SpawnCaveFauna(List<int> ground, System.Random fr)
+        {
+            string[] types = { "/mob/living/simple_animal/hostile/asteroid/goliath/beast", "/mob/living/simple_animal/hostile/asteroid/basilisk/watcher",
+                               "/mob/living/simple_animal/hostile/asteroid/hivelord/legion", "/mob/living/simple_animal/hostile/asteroid/miner",
+                               "/mob/living/simple_animal/hostile/asteroid/imp", "/mob/living/simple_animal/hostile/asteroid/goldgrub" };
+            int[] weights = { 50, 40, 30, 40, 20, 10 };
+            int total = 0;
+            for (int k = 0; k < types.Length; k++) if (FaunaOf(types[k]) != null) total += weights[k];
+            if (total == 0 || ground.Count == 0) return;
+            List<int> order = new List<int>(ground);
+            for (int k = order.Count - 1; k > 0; k--) { int j = fr.Next(k + 1); int t = order[k]; order[k] = order[j]; order[j] = t; }
+            List<Vector2> placed = new List<Vector2>();
+            foreach (int i in order)
+            {
+                if (placed.Count >= 70) break;
+                Vector2 p = new Vector2(i % Map.Width + 0.5f, i / Map.Width + 0.5f);
+                bool near = false;
+                foreach (Vector2 q in placed) if ((q - p).sqrMagnitude < 12f * 12f) { near = true; break; }
+                if (near) continue;
+                int roll = fr.Next(total);
+                for (int k = 0; k < types.Length; k++)
+                {
+                    if (FaunaOf(types[k]) == null) continue;
+                    roll -= weights[k];
+                    if (roll >= 0) continue;
+                    SpawnFauna(types[k], p);
+                    placed.Add(p);
+                    break;
+                }
+            }
+            LavalandBeasts = placed.Count;
+        }
+
+        public int LavalandBeasts;
+        readonly List<Vector2> faunaWatchers = new List<Vector2>();
+        float faunaWatchAt = -1f;
+
+        /// <summary>A beast with no one within 40 tiles does not think (a planet full of them would cost every tick).</summary>
+        bool FaunaAsleep(Creature c)
+        {
+            if (Elapsed - faunaWatchAt > 1f || faunaWatchAt < 0f)
+            {
+                faunaWatchAt = Elapsed;
+                faunaWatchers.Clear();
+                foreach (CrewMember m in Crew) if (!m.Dead) faunaWatchers.Add(m.Position);
+            }
+            foreach (Vector2 w in faunaWatchers) if ((w - c.Position).sqrMagnitude < 40f * 40f) return false;
+            return c.PreyCrew == null;
         }
 
         bool FarFromBuilt(int i, int r)

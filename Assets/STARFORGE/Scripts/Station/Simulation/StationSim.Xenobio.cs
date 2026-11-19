@@ -112,9 +112,11 @@ namespace Starforge
                 bool life = c.LifeTimer >= 2f;
                 if (life) c.LifeTimer -= 2f;
                 if (c.AttackAnim > 0f) c.AttackAnim -= dt;
+                if (c.Kind == "fauna" && FaunaAsleep(c)) continue;   // nobody within 40 tiles: it rests where it is
                 if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
+            TickAshWalkers(dt);
             TickTentacles(dt);
         }
 

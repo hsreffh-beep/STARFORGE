@@ -195,16 +195,12 @@ namespace Starforge
             for (int i = start; i < log.Count; i++)
             {
                 ChatMessage m = log[i];
+                bool heard = HearsLocal(sim, m);   // decided once, when the line arrived (StationUI.HearsLocal)
                 if (!admin)
                 {
                     if (m.ForCrew != 0 && sim.Player != null && m.ForCrew != sim.Player.Id) continue;
-                    if (m.Local && m.HasOrigin && sim.Player != null)
-                    {
-                        float dist = Vector2.Distance(sim.Player.Position, m.Origin);
-                        if (dist > Mathf.Max(0f, m.HearingRange) || !FogOfWar.Visible(m.Origin)) continue;
-                    }
+                    if (!heard) continue;
                     if (!m.Local && !m.System && !RadioHeard(sim, m)) continue;
-                    if (m.Local && !m.System && m.Verb != "" && sim.Player != null && m.SpeakerId != sim.Player.Id && sim.IsDeaf(sim.Player)) continue;
                 }
                 if (!ChatTabShows(m, tab)) continue;
                 l.Add(m);
@@ -368,7 +364,7 @@ namespace Starforge
         string ChatLineText(StationSim sim, ChatMessage m, float localDistance, out Vector2 shake, out float sway, out bool hit)
         {
             ChatPrefs p = CP;
-            string body = m.Local && m.HasOrigin && sim != null && sim.Player != null ? LocalChatText(sim, m, localDistance) : (m.Text ?? "");
+            string body = m.Local && m.HasOrigin && m.HeardText != null ? m.HeardText : (m.Text ?? "");   // as heard when it was said
             body = EffectText(m, body, out shake, out sway);
             body = HighlightWords(body, out hit);
             Color text = p.Text;

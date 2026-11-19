@@ -180,6 +180,46 @@ namespace Starforge
             return Compose(p, worn);
         }
 
+        /// <summary>A body dressed in these items (their worn sprites in their slots): NPC beasts drawn as people.</summary>
+        public static Sprite[] Dressed(CharacterProfile p, params string[] itemTypes)
+        {
+            Dictionary<string, string> worn = new Dictionary<string, string>();
+            foreach (string t in itemTypes)
+            {
+                ItemDef d = ContentDB.Instance.Item(t);
+                if (d == null || string.IsNullOrEmpty(d.worn)) continue;
+                string w = d.worn;
+                int slash = w.LastIndexOf('/'), us = w.LastIndexOf('_');
+                string slot = slash >= 0 && us > slash ? w.Substring(slash + 1, us - slash - 1) : "uniform";
+                worn[slot] = w;
+            }
+            return Compose(p, worn);
+        }
+
+        static Sprite[] ashWalker;
+
+        /// <summary>BM ash walker: a lizard in the tribe's gladiator wraps, bone armour and a skull helmet.</summary>
+        public static Sprite[] AshWalker
+        {
+            get
+            {
+                if (ashWalker != null) return ashWalker;
+                CharacterProfile p = CharacterProfile.Random(new System.Random(4242), CrewCatalog.Instance);
+                p.species = "lizard";
+                p.skin = new Color(0.42f, 0.5f, 0.28f);
+                p.mutant1 = p.skin; p.mutant2 = new Color(0.78f, 0.72f, 0.55f); p.mutant3 = new Color(0.3f, 0.25f, 0.2f);
+                p.hair = "bald"; p.underwear = ""; p.undershirt = ""; p.socks = "";
+                foreach (AccessoryDef a in ContentDB.Instance.Accessories)
+                {
+                    if (a.group == "tails" && string.IsNullOrEmpty(p.tail) && a.name.ToLower().Contains("smooth")) p.tail = a.id;
+                    if (a.group == "snouts" && string.IsNullOrEmpty(p.snout) && a.name.ToLower().Contains("round")) p.snout = a.id;
+                    if (a.group == "horns" && string.IsNullOrEmpty(p.horns)) p.horns = a.id;
+                }
+                ashWalker = Dressed(p, "/obj/item/clothing/under/costume/gladiator/ash_walker", "/obj/item/clothing/suit/armor/bone", "/obj/item/clothing/head/helmet/skull", "/obj/item/spear/bonespear");
+                return ashWalker;
+            }
+        }
+
         /// <summary>A crew member as they are dressed right now: take the jumpsuit off and the body shows.</summary>
         public static Sprite[] ForCrew(CrewMember c) { return ForCrew(c, null, null); }
 

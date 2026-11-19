@@ -97,6 +97,7 @@ namespace Starforge
             InitShuttles();
             InitSectors();
             InitFauna();
+            InitAshWalkers();   // the tribes at the Lavaland nests (StationSim.AshWalkers)
             HookChemistry();
         }
 

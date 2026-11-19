@@ -399,27 +399,47 @@ namespace Starforge
             return text;
         }
 
+        /// <summary>A local line as this player met it: decided once, when it reaches the client. Speech is heard if the
+        /// speaker was within hearing range and in sight (and the player is not deaf); what was heard, garbled by distance or
+        /// an unknown tongue, stays in the chat for good, and walking up to the spot later brings nothing back. Emotes and
+        /// noises (knocking, a door) are seen from further and never vanish either.</summary>
+        bool HearsLocal(StationSim sim, ChatMessage m)
+        {
+            if (!m.Local || !m.HasOrigin || m.System) return true;
+            if (m.HearDone) return m.Heard;
+            if (sim == null || sim.Player == null) return false;   // decided once there is a listener
+            m.HearDone = true;
+            m.SeenAt = Time.unscaledTime;
+            CrewMember me = sim.Player;
+            float dist = Vector2.Distance(me.Position, m.Origin);
+            if (m.SpeakerId == me.Id) { m.Heard = true; m.HeardText = m.Text; return true; }
+            if (m.Verb != "")
+            {
+                m.Heard = dist <= Mathf.Max(0f, m.HearingRange) && FogOfWar.Visible(m.Origin) && !sim.IsDeaf(me);
+                if (m.Heard) m.HeardText = sim.LocalTextFor(me, m, dist);
+            }
+            else { m.Heard = dist <= 14f; m.HeardText = m.Text; }
+            return m.Heard;
+        }
+
+        readonly List<Rect> bubbleRects = new List<Rect>();
+
         void DrawBubbles(StationSim sim)
         {
             Camera cam = game.CameraRig.Cam;
             List<ChatMessage> log = sim.Radio.Log;
-            if (bubbleBorn.Count > 256) bubbleBorn.Clear();
             Dictionary<string, int> shownBySpeaker = new Dictionary<string, int>();
-            Dictionary<string, float> stackY = new Dictionary<string, float>();
-            for (int i = log.Count - 1; i >= 0; i--)
+            bubbleRects.Clear();
+            // only the last lines can still be over anyone's head: the clock of each starts when it reached this client
+            int stop = Mathf.Max(0, log.Count - 80);
+            for (int i = log.Count - 1; i >= stop; i--)
             {
                 ChatMessage m = log[i];
-                if (!m.Local || !m.HasOrigin || m.System) continue;
-                // Start the bubble clock as soon as the network message reaches this client, even while it is
-                // outside the listener's current range; walking into the area later must not resurrect old speech.
-                float born;
-                if (!bubbleBorn.TryGetValue(m, out born)) { born = Time.unscaledTime; bubbleBorn[m] = born; }
+                if (!m.Local || !m.HasOrigin || m.System || sim.Player == null) continue;
+                if (!HearsLocal(sim, m)) continue;
                 float life = 4f + (m.Text != null ? m.Text.Length : 0) * 0.05f;
-                float age = Time.unscaledTime - born;
-                if (age > life || sim.Player == null) continue;
-                float range = Mathf.Max(0f, m.HearingRange);
-                Vector2 delta = sim.Player.Position - m.Origin;
-                if (delta.sqrMagnitude > range * range || !FogOfWar.Visible(m.Origin)) continue;
+                float age = Time.unscaledTime - m.SeenAt;
+                if (age > life) continue;
                 // the bubble rides over the speaker's head as they move (BM runechat follows its atom)
                 Vector2 at = m.Origin;
                 CrewMember speaker = m.SpeakerId >= 0 ? sim.Crew.Find(x => x.Id == m.SpeakerId) : null;
@@ -436,10 +456,7 @@ namespace Starforge
 
                 Vector3 sp = cam.WorldToScreenPoint(new Vector3(at.x, at.y + 0.95f, 0f));
                 if (sp.x < 0 || sp.x > Screen.width || sp.y < 0 || sp.y > Screen.height) continue;
-                float y;
-                if (!stackY.TryGetValue(who, out y)) y = (Screen.height - sp.y) / Scale;
-                float distance = delta.magnitude;
-                string body = LocalChatText(sim, m, distance);
+                string body = m.HeardText ?? m.Text ?? "";
                 string text = m.Verb == "" ? "<i>" + UITheme.Colored(who + " " + body, new Color(0.82f, 0.84f, 0.92f)) + "</i>"
                     : UITheme.Colored("<b>" + who + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»",
                         speaker != null && speaker.Profile != null && speaker.Profile.runechatCustom ? Color.Lerp(speaker.Profile.runechatColor, Color.white, 0.25f) : Color.white);   // the character's runechat colour
@@ -448,11 +465,19 @@ namespace Starforge
                 float h = theme.Tooltip.CalcHeight(content, w);
                 float rise = Mathf.Clamp01(age / 0.25f);
                 float alpha = Mathf.Clamp01((life - age) * 1.5f) * rise;
-                y -= h + 2f;
-                stackY[who] = y;
+                // newest lowest; older lines and anyone else's bubble nearby are pushed up so no two overlap
+                Rect br = new Rect(sp.x / Scale - w / 2, (Screen.height - sp.y) / Scale - h - 2f, w, h);
+                for (int guard = 0; guard < 12; guard++)
+                {
+                    bool moved = false;
+                    foreach (Rect o in bubbleRects)
+                        if (br.Overlaps(new Rect(o.x - 2f, o.y - 2f, o.width + 4f, o.height + 4f))) { br.y = o.y - br.height - 3f; moved = true; }
+                    if (!moved) break;
+                }
+                bubbleRects.Add(br);
                 Color oldc = GUI.color;
                 GUI.color = new Color(1f, 1f, 1f, alpha);
-                GUI.Label(new Rect(sp.x / Scale - w / 2, y + (1f - rise) * 8f, w, h), content, theme.Tooltip);
+                GUI.Label(new Rect(br.x, br.y + (1f - rise) * 8f, br.width, br.height), content, theme.Tooltip);
                 GUI.color = oldc;
             }
         }

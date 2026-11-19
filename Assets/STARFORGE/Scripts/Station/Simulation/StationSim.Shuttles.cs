@@ -316,19 +316,35 @@ namespace Starforge
             if (c.y < SpaceHeight) return -1;
             StationSector sec = SectorAt(new Vector2(c.x + 0.5f, c.y + 0.5f));
             if (sec == null || (sec.kind != "lavaland" && sec.kind != "xenoarch")) return -1;
+            // one ground for the whole landing site: the planet's most common natural floor in a ring round the shuttle's
+            // footprint. Picking per tile (the nearest floor) left a patchwork of basalt, sand and the outpost's floors.
+            int g;
+            if (!landingGround.TryGetValue(s, out g)) { g = LandingGround(s); landingGround[s] = g; }
+            return g;
+        }
+
+        readonly Dictionary<ShuttleCraft, int> landingGround = new Dictionary<ShuttleCraft, int>();
+
+        int LandingGround(ShuttleCraft s)
+        {
             StationFile f = Map.File;
-            for (int r = 1; r <= 8; r++)
-                for (int dy = -r; dy <= r; dy++)
-                    for (int dx = -r; dx <= r; dx++)
-                    {
-                        if (Mathf.Abs(dx) != r && Mathf.Abs(dy) != r) continue;
-                        int x = c.x + dx, y = c.y + dy;
-                        if (!Map.InBounds(x, y)) continue;
-                        int j = Map.Index(x, y);
-                        if (s.CellSet.Contains(j) || shuttleAt.ContainsKey(j) || f.turfKind[j] != StationFile.TurfFloor || f.turfSprite[j] < 0) continue;
-                        if (System.Array.IndexOf(f.planetary, j) < 0) continue;
-                        return f.turfSprite[j];
-                    }
+            HashSet<int> planet = new HashSet<int>(f.planetary ?? new int[0]);
+            Dictionary<int, int> counts = new Dictionary<int, int>();
+            int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+            foreach (int i in s.Cells) { Int2 c = Map.FromIndex(i); minX = Mathf.Min(minX, c.x); minY = Mathf.Min(minY, c.y); maxX = Mathf.Max(maxX, c.x); maxY = Mathf.Max(maxY, c.y); }
+            for (int y = minY - 10; y <= maxY + 10; y++)
+                for (int x = minX - 10; x <= maxX + 10; x++)
+                {
+                    if (!Map.InBounds(x, y)) continue;
+                    int j = Map.Index(x, y);
+                    if (s.CellSet.Contains(j) || shuttleAt.ContainsKey(j) || f.turfKind[j] != StationFile.TurfFloor || f.turfSprite[j] < 0 || !planet.Contains(j)) continue;
+                    int n;
+                    counts.TryGetValue(f.turfSprite[j], out n);
+                    counts[f.turfSprite[j]] = n + 1;
+                }
+            int best = -1, bestN = 0;
+            foreach (KeyValuePair<int, int> kv in counts) if (kv.Value > bestN) { bestN = kv.Value; best = kv.Key; }
+            if (best >= 0) return best;
             StationAsteroid a = f.asteroid;
             return a != null && a.floorSprites != null && a.floorSprites.Length > 0 ? a.floorSprites[0] : -1;
         }

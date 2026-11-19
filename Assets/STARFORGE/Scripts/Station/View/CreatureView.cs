@@ -61,7 +61,8 @@ namespace Starforge
                     else if (!c.Dead && d.frames > 1) v.sprite = SpriteLibrary.Frame(d.sprite + "_" + Mathf.Clamp(d.dirs >= 4 ? c.Facing : 0, 0, 3), phase);   // BM animation frames
                     else
                     {
-                        Sprite[] f = SpriteLibrary.Frames(d.sprite);
+                        // "char:" fauna are people drawn from body parts and worn items (ash walkers)
+                        Sprite[] f = d.sprite == "char:ashwalker" ? CharacterSprites.AshWalker : SpriteLibrary.Frames(d.sprite);
                         v.sprite = f[Mathf.Clamp(c.Dead ? 0 : c.Facing, 0, f.Length - 1)];
                     }
                     // the moment it died: a dead sprite fades in, one without falls over (BM: icon_dead or the body tipped over)

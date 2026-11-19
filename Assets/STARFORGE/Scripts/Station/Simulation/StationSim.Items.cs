@@ -45,6 +45,7 @@ namespace Starforge
             e.Def = def;
             e.Pos = pos;
             e.Amount = Mathf.Max(1, def.stack);
+            if (def.type != null && def.type.StartsWith("/obj/item/radio") && def.type.EndsWith("/off")) e.Muted = true;   // BM radio/off: listening = FALSE
             InitAmmo(e);
             if (def.volume > 0f || (def.reagents != null && def.reagents.Length > 0))
             {

@@ -25,6 +25,11 @@ namespace Starforge
         public bool Head;            // spoken by a head of staff (the chat can mark them)
         public string Department;    // the speaker's department (job colours, custom department colours)
         public string JobColor;      // the job colour (JobDef.color), for "colour by job"
+        // this client's view of a local line, decided once when it reaches the client (never sent over the network):
+        // heard or not, and the words as heard then (garbled by distance or an unknown language)
+        public bool HearDone, Heard;
+        public string HeardText;
+        public float SeenAt = -1f;
     }
 
     /// <summary>

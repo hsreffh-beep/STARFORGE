@@ -22,10 +22,14 @@ namespace Starforge
     {
         public int GeneratedCaveTiles, GeneratedLavaTiles, GeneratedJoins;
 
+        /// <summary>Tests that do not look at the planet skip rolling it (the whole of Lavaland takes a while).</summary>
+        public static bool SkipTerrain;
+
         void GenerateTerrain()
         {
             StationFile f = Map.File;
             if (f.asteroid == null || f.sectors == null) return;
+            if (SkipTerrain) { FillLevelEdges(); return; }
             // the shift's own copies of what is shared with other shifts
             if (f.turfSmooth.Length == f.turfKind.Length) f.turfSmooth = (int[])f.turfSmooth.Clone();
             f.lava = (int[])f.lava.Clone();
@@ -44,6 +48,27 @@ namespace Starforge
             f.asteroid.rock = new List<int>(rock).ToArray();
             f.lava = new List<int>(lava).ToArray();
             f.planetary = new List<int>(planet).ToArray();
+        }
+
+        /// <summary>A mask grown by r tiles in every direction (a square max filter, rows then columns).</summary>
+        static bool[] Grow(bool[] m, int w, int h, int r)
+        {
+            bool[] a = new bool[m.Length], b = new bool[m.Length];
+            for (int y = 0; y < h; y++)
+            {
+                int last = -100000;
+                for (int x = 0; x < w; x++) { if (m[x + y * w]) last = x; if (x - last <= r) a[x + y * w] = true; }
+                last = 100000;
+                for (int x = w - 1; x >= 0; x--) { if (m[x + y * w]) last = x; if (last - x <= r) a[x + y * w] = true; }
+            }
+            for (int x = 0; x < w; x++)
+            {
+                int last = -100000;
+                for (int y = 0; y < h; y++) { if (a[x + y * w]) last = y; if (y - last <= r) b[x + y * w] = true; }
+                last = 100000;
+                for (int y = h - 1; y >= 0; y--) { if (a[x + y * w]) last = y; if (last - y <= r) b[x + y * w] = true; }
+            }
+            return b;
         }
 
         void GenerateRegion(StationSector s, System.Random gr, bool rivers, string[] areas, HashSet<int> rockSet, HashSet<int> lavaSet, HashSet<int> planetSet)
@@ -80,54 +105,60 @@ namespace Starforge
                 }
             int rockSprite = Top(rockSpr, f.asteroid.rockSprite), floorSprite = Top(floorSpr, -1), lavaSprite = Top(lavaSpr, -1);
             if (rockSprite < 0 || floorSprite < 0) return;
-            // keep away from what the map built: buildings (3 tiles), placed things (2), ladders and level points (4)
+            // keep away from what the map built: buildings (3 tiles), placed things (2), ladders and level points (4).
+            // Masks over the region, grown by a square max filter (a 9 x 9 look per tile was millions of lookups on Lavaland).
+            int rw = x1 - x0, rh = y1 - y0;
+            bool[] building = new bool[rw * rh], thing = new bool[rw * rh], keyM = new bool[rw * rh];
             for (int y = y0; y < y1; y++)
                 for (int x = x0; x < x1; x++)
                 {
-                    int i = x + y * W;
-                    if (!open[i]) continue;
-                    bool keep = false;
-                    for (int dy = -4; dy <= 4 && !keep; dy++)
-                        for (int dx = -4; dx <= 4 && !keep; dx++)
-                        {
-                            int nx = x + dx, ny = y + dy;
-                            if (!Map.InBounds(nx, ny)) continue;
-                            int j = nx + ny * W;
-                            int d = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
-                            bool inSector = nx >= s.x && nx < s.x + s.w && ny >= s.y && ny < s.y + s.h;
-                            if (d <= 3 && inSector && !open[j] && f.area[j] != voidArea && !(nx < x0 || ny < y0 || nx >= x1 || ny >= y1)) keep = true;   // a building
-                            else if (d <= 2 && (hard.Contains(j) || Map.ObjectsAt(nx, ny).Count > 0 || Map.DoorAt(nx, ny) != null)) keep = true;
-                        }
-                    foreach (Int2 k in keys) if (Mathf.Abs(k.x - x) <= 4 && Mathf.Abs(k.y - y) <= 4) keep = true;
-                    if (!keep) cand.Add(i);
+                    int i = x + y * W, r = (x - x0) + (y - y0) * rw;
+                    building[r] = !open[i] && f.area[i] != voidArea;
+                    thing[r] = hard.Contains(i) || Map.ObjectsAt(x, y).Count > 0 || Map.DoorAt(x, y) != null;
+                }
+            foreach (Int2 k in keys) if (k.x >= x0 && k.x < x1 && k.y >= y0 && k.y < y1) keyM[(k.x - x0) + (k.y - y0) * rw] = true;
+            building = Grow(building, rw, rh, 3);
+            thing = Grow(thing, rw, rh, 2);
+            keyM = Grow(keyM, rw, rh, 4);
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    int i = x + y * W, r = (x - x0) + (y - y0) * rw;
+                    if (open[i] && !building[r] && !thing[r] && !keyM[r]) cand.Add(i);
                 }
             if (cand.Count < 50) return;
             HashSet<int> region = new HashSet<int>(cand);
             // cellular automaton
-            Dictionary<int, bool> closed = new Dictionary<int, bool>();
-            foreach (int i in cand) closed[i] = gr.NextDouble() < 0.45;
-            System.Func<int, int, bool> isClosed = (x, y) =>
-            {
-                if (!Map.InBounds(x, y)) return true;
-                int j = x + y * W;
-                bool c;
-                if (closed.TryGetValue(j, out c)) return c;
-                return f.turfKind[j] == StationFile.TurfWall;
-            };
+            // on arrays over a frame one tile wider than the region: the tiles outside the candidates keep their own state
+            int fw = rw + 2, fh = rh + 2;
+            bool[] st = new bool[fw * fh], isCand = new bool[fw * fh];
+            for (int y = 0; y < fh; y++)
+                for (int x = 0; x < fw; x++)
+                {
+                    int mx = x0 - 1 + x, my = y0 - 1 + y;
+                    st[x + y * fw] = !Map.InBounds(mx, my) || f.turfKind[mx + my * W] == StationFile.TurfWall;
+                }
+            foreach (int i in cand) { int fx = i % W - x0 + 1, fy = i / W - y0 + 1; isCand[fx + fy * fw] = true; st[fx + fy * fw] = gr.NextDouble() < 0.45; }
+            bool[] nx2 = new bool[st.Length];
             for (int it = 0; it < 12; it++)
             {
-                Dictionary<int, bool> next = new Dictionary<int, bool>(closed.Count);
-                foreach (int i in cand)
-                {
-                    int x = i % W, y = i / W, n = 0;
-                    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if ((dx != 0 || dy != 0) && isClosed(x + dx, y + dy)) n++;
-                    bool c = closed[i];
-                    if (c && n < 3) c = false;          // death_limit
-                    else if (!c && n > 4) c = true;     // birth_limit
-                    next[i] = c;
-                }
-                closed = next;
+                System.Array.Copy(st, nx2, st.Length);
+                for (int y = 1; y < fh - 1; y++)
+                    for (int x = 1; x < fw - 1; x++)
+                    {
+                        int k = x + y * fw;
+                        if (!isCand[k]) continue;
+                        int n = 0;
+                        for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if ((dx != 0 || dy != 0) && st[k + dx + dy * fw]) n++;
+                        bool c = st[k];
+                        if (c && n < 3) c = false;          // death_limit
+                        else if (!c && n > 4) c = true;     // birth_limit
+                        nx2[k] = c;
+                    }
+                bool[] sw = st; st = nx2; nx2 = sw;
             }
+            Dictionary<int, bool> closed = new Dictionary<int, bool>(cand.Count);
+            foreach (int i in cand) closed[i] = st[(i % W - x0 + 1) + (i / W - y0 + 1) * fw];
             // lava rivers
             HashSet<int> river = new HashSet<int>();
             if (rivers && lavaSprite >= 0)
@@ -192,14 +223,16 @@ namespace Starforge
                 for (int k = 1; k < anchors.Count; k++)
                 {
                     if (reach.Contains(anchors[k])) continue;
-                    List<int> path = CarvePath(anchors[k], reach, x0, y0, x1, y1, region);
+                    List<int> path = CarvePath(anchors[k], reach, x0, y0, x1, y1, region, rockSet);
                     if (path == null) continue;
                     foreach (int i in path)
-                        if (region.Contains(i) && (f.turfKind[i] == StationFile.TurfWall || lavaSet.Contains(i)))
+                        if ((region.Contains(i) || rockSet.Contains(i)) && (f.turfKind[i] == StationFile.TurfWall || lavaSet.Contains(i)))
                         {
                             f.turfKind[i] = StationFile.TurfFloor; f.turfSprite[i] = floorSprite;
                             rockSet.Remove(i); lavaSet.Remove(i);
                             if (rivers) planetSet.Add(i);
+                            if (smooth) f.turfSmooth[i] = -1;
+                            Int2 pc = Map.FromIndex(i); Map.RecomputeCell(pc.x, pc.y);
                         }
                     GeneratedJoins++;
                     reach = Flood(anchors[0], x0, y0, x1, y1, lavaSet);
@@ -350,7 +383,7 @@ namespace Starforge
         }
 
         /// <summary>Breadth-first from a cut-off spot to the reached ground; it may pass through the generated rock and lava.</summary>
-        List<int> CarvePath(int from, HashSet<int> reach, int x0, int y0, int x1, int y1, HashSet<int> region)
+        List<int> CarvePath(int from, HashSet<int> reach, int x0, int y0, int x1, int y1, HashSet<int> region, HashSet<int> rock)
         {
             int W = Map.Width;
             Dictionary<int, int> prev = new Dictionary<int, int> { { from, -1 } };
@@ -372,7 +405,8 @@ namespace Starforge
                     if (nx < x0 || ny < y0 || nx >= x1 || ny >= y1) continue;
                     int j = nx + ny * W;
                     if (prev.ContainsKey(j)) continue;
-                    bool through = region.Contains(j) || Map.File.turfKind[j] == StationFile.TurfFloor || Map.DoorAt(nx, ny) != null;
+                    // the new ground, any open floor, doors, and the planet's own rock (mineral, not the walls of buildings)
+                    bool through = region.Contains(j) || rock.Contains(j) || Map.File.turfKind[j] == StationFile.TurfFloor || Map.DoorAt(nx, ny) != null;
                     if (!through) continue;
                     prev[j] = i;
                     q.Enqueue(j);
