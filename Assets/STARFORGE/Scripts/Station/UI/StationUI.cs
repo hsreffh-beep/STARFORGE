@@ -43,7 +43,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || paperTyping || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chatSettingsOpen || chooserItems != null || tileMenu != null || openMachine != null || wheelTarget != null || (showAdmin && adminTyping) || paperTyping || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI
@@ -100,6 +100,7 @@ namespace Starforge
 
         void OpenChat(string prefix)
         {
+            ChatMarkSeen(Sim);
             Typing = true;
             focusChat = true;
             chatInput = prefix;
@@ -167,7 +168,7 @@ namespace Starforge
 
         void OnGUI()
         {
-            if (theme == null) theme = new UITheme();
+            EnsureTheme();   // built, or rebuilt after the interface look changed (StationUI.Looks)
             NetGuiHook();
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
@@ -214,6 +215,7 @@ namespace Starforge
             if (!MinimalHud) DrawRecipesButton(sim);
             DrawHotbar(sim);
             DrawChat(sim);
+            DrawChatSettings(sim);
             if (game.CurrentAction != null) DrawAction();
             if (showManifest) DrawManifest(sim);
             if (showTasks) DrawTasks(sim);
@@ -439,7 +441,8 @@ namespace Starforge
                 float distance = delta.magnitude;
                 string body = LocalChatText(sim, m, distance);
                 string text = m.Verb == "" ? "<i>" + UITheme.Colored(who + " " + body, new Color(0.82f, 0.84f, 0.92f)) + "</i>"
-                    : UITheme.Colored("<b>" + who + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»", Color.white);
+                    : UITheme.Colored("<b>" + who + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»",
+                        speaker != null && speaker.Profile != null && speaker.Profile.runechatCustom ? Color.Lerp(speaker.Profile.runechatColor, Color.white, 0.25f) : Color.white);   // the character's runechat colour
                 GUIContent content = new GUIContent(text);
                 float w = Mathf.Min(220f, theme.Tooltip.CalcSize(content).x);
                 float h = theme.Tooltip.CalcHeight(content, w);
@@ -475,53 +478,20 @@ namespace Starforge
             if (art) view = DrawChatFrameArt(box, out input, out send);
             else
             {
-                theme.Box(box);
+                DrawChatBackground(box);
                 Block(box);
-                for (int t = 0; t < ChatTabs.Length; t++)
-                    if (GUI.Button(new Rect(box.x + 8 + t * 76, box.y + 6, 72, 22), ChatTabs[t], chatTab == t ? theme.TabActive : theme.Tab)) chatTab = t;
+                float tx = box.x + 8;
+                foreach (int t in VisibleChatTabs())
+                {
+                    float tw = Mathf.Max(60f, theme.Small.CalcSize(new GUIContent(ChatPrefs.Tabs[t])).x + 18f);
+                    if (GUI.Button(new Rect(tx, box.y + 6, tw, 22), ChatPrefs.Tabs[t], chatTab == t ? theme.TabActive : theme.Tab)) chatTab = t;
+                    tx += tw + 4f;
+                }
+                if (GUI.Button(new Rect(box.xMax - 34, box.y + 6, 26, 22), "⚙", chatSettingsOpen ? theme.TabActive : theme.Tab)) { chatSettingsOpen = !chatSettingsOpen; if (!chatSettingsOpen) CP.Save(); }
                 view = new Rect(box.x + 6, box.y + 32, w - 12, h - 70);
                 input = new Rect(box.x + 8, box.yMax - 32, w - 16, 26);
             }
-            List<GUIContent> shown = new List<GUIContent>();
-            foreach (ChatMessage m in sim.Radio.Log)
-            {
-                if (m.ForCrew != 0 && sim.Player != null && m.ForCrew != sim.Player.Id) continue;   // another player's notice
-                float localDistance = 0f;
-                // Each client applies its own listening radius and wall-aware visibility to local messages.
-                if (m.Local && m.HasOrigin && sim.Player != null)
-                {
-                    localDistance = Vector2.Distance(sim.Player.Position, m.Origin);
-                    if (localDistance > Mathf.Max(0f, m.HearingRange) || !FogOfWar.Visible(m.Origin)) continue;
-                }
-                if (!m.Local && !m.System && !RadioHeard(sim, m)) continue;   // no headset: only radios and intercoms nearby (BM receive)
-                if (m.Local && !m.System && m.Verb != "" && sim.Player != null && m.SpeakerId != sim.Player.Id && sim.IsDeaf(sim.Player)) continue;   // deaf: no speech
-                if (chatTab == 1 && (m.Local || m.System)) continue;
-                if (chatTab == 2 && !m.Local) continue;
-                if (chatTab == 3 && !m.System) continue;
-                string body = m.Local && m.HasOrigin ? LocalChatText(sim, m, localDistance) : (m.Text ?? "");
-                string line;
-                if (m.System) line = UITheme.Colored((string.IsNullOrEmpty(m.Channel) ? "" : "[" + m.Channel + "] ") + body, m.Color);
-                else if (m.Local && m.Verb == "") line = UITheme.Colored("<b>" + m.Speaker + "</b> " + body, m.Color);
-                else if (m.Local) line = UITheme.Colored("<b>" + m.Speaker + "</b> " + (m.Verb ?? "говорит") + ": " + LanguageMark(m) + "«" + body + "»", m.Color);
-                else line = UITheme.Colored("[" + m.Channel + "] <b>" + m.Speaker + "</b> (" + m.Job + "): " + LanguageMark(m) + body, m.Color);
-                shown.Add(new GUIContent(UITheme.Colored(m.Time + " ", UITheme.Dim) + line));
-            }
-            float total = 0f;
-            float[] heights = new float[shown.Count];
-            GUIStyle lineStyle = ChatLineStyle();
-            for (int i = 0; i < shown.Count; i++) { heights[i] = lineStyle.CalcHeight(shown[i], view.width - 22) + 3; total += heights[i]; }
-            bool atBottom = chatScroll.y >= total - view.height - 30f;
-            chatScroll = GUI.BeginScrollView(view, chatScroll, new Rect(0, 0, view.width - 18, Mathf.Max(total, view.height)));
-            float y = Mathf.Max(0f, view.height - total);
-            for (int i = 0; i < shown.Count; i++)
-            {
-                // a dark shadow under every line: crisp on any background
-                GUI.Label(new Rect(3, y + 1, view.width - 22, heights[i]), ChatShadow(shown[i].text), lineStyle);
-                GUI.Label(new Rect(2, y, view.width - 22, heights[i]), shown[i], lineStyle);
-                y += heights[i];
-            }
-            GUI.EndScrollView();
-            if (atBottom) chatScroll.y = total;
+            DrawChatMessages(sim, view);
 
             if (art && GUI.Button(send, "", GUIStyle.none))
             {

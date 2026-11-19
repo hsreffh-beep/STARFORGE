@@ -21,6 +21,10 @@ namespace Starforge
         public Vector2 Origin;
         public float HearingRange = 9f;
         public int SpeakerId = -1;   // the speaker: their chat bubble follows them as they walk
+        public string Effect;        // the speaker's state the chat shows the line in (StationSim.SpeechEffects), or null
+        public bool Head;            // spoken by a head of staff (the chat can mark them)
+        public string Department;    // the speaker's department (job colours, custom department colours)
+        public string JobColor;      // the job colour (JobDef.color), for "colour by job"
     }
 
     /// <summary>
@@ -29,7 +33,7 @@ namespace Starforge
     /// </summary>
     public class RadioSystem
     {
-        public const int MaxLog = 200;
+        public const int MaxLog = 1000;   // the chat settings choose how many of them to show
         public readonly List<ChatMessage> Log = new List<ChatMessage>();
         public event Action<ChatMessage> Received;
 

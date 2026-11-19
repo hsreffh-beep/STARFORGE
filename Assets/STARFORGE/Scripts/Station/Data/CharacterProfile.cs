@@ -37,6 +37,71 @@ namespace Starforge
         public float height = 1f;           // 0.92 .. 1.08: a slightly shorter or taller person
         public float build = 1f;            // 0.92 .. 1.1: slimmer or broader (width)
 
+        // BM character setup, the rest of it (STARFORGE character tabs)
+        // identity
+        public bool noName;                 // shown as "Неизвестный" until an ID card says otherwise
+        public bool hideCkey;               // the player's account name stays hidden in the round-end and admin lists
+        public bool customBlood;
+        public Color bloodColor = new Color(0.55f, 0.02f, 0.02f);
+        public bool suitTail = true;        // space suits make room for a tail
+        // PDA
+        public Color pdaColor = new Color(0.36f, 0.75f, 0.65f);
+        public string pdaStyle = "Классический", pdaModel = "Стандартный", pdaRingtone = "Бип", pdaTheme = "Нанотрейзен";
+        // clothes and gear
+        public string backpack = "Рюкзак", uplink = "КПК", jumpsuit = "Комбинезон";
+        // background
+        public string flavor = "", flavorSilicon = "", smell = "", speciesLore = "", oocNotes = "", deathEmote = "", secRecord = "", medRecord = "";
+        // looks
+        public string customSpecies = "";   // the species' name as shown on examine
+        public bool advancedColors, allowGlow, alienParts;
+        public float bodySize = 1f;         // 0.5 .. 2: the sprite's size (BM body_size)
+        public float normalSize = 1f;       // the size clothes and hit boxes are fitted to
+        public int weight = 70;             // kg
+        // eyes
+        public string eyeShape = "Обычные";
+        public bool eyeGlow, heterochromia;
+        public Color eyesRight = new Color(0.25f, 0.45f, 0.75f);
+        // body parts and their colours (advanced colours)
+        public Color tailColor1 = new Color(0.3f, 0.3f, 0.3f), tailColor2 = new Color(0f, 1f, 1f);
+        public Color earsColor1 = new Color(0.3f, 0.3f, 0.3f), earsColor2 = new Color(0f, 1f, 1f);
+        public Color snoutColor1 = new Color(0.37f, 0.37f, 0.37f), snoutColor2 = new Color(0.3f, 0.3f, 0.3f);
+        public Color wingsColor = Color.white, spineColor = Color.white, hornsColor = new Color(0.49f, 0.29f, 0.25f);
+        public string legs = "Обычные", taur = "", meat = "Обычное", spine = "";
+        // markings and tattoos, per body part
+        public List<MarkingEntry> markings = new List<MarkingEntry>();
+        // modifications: limbs (l_arm, r_arm, l_leg, r_leg: "" own, else a prosthesis brand) and organs
+        public string[] limbs = { "", "", "", "" };
+        public string[] organs = { "", "", "", "", "", "" };   // eyes, ears, heart, lungs, liver, stomach
+        // speech and voice
+        public string sayVerb = "", accent = "", laugh = "", voice = "", deathSound = "";
+        public bool russianVerbs = true, runechatCustom;
+        public Color runechatColor = new Color(0f, 1f, 1f);
+        public int voiceSpeed = 8;
+        public float voicePitch = 0.9f, voiceVariance = 0.4f;
+
+        public static readonly string[] Prostheses = { "Стандартная", "Xion", "Bishop", "Cybersolutions", "Grayson", "Hephaestus", "Nanotrasen", "Talon", "Veymed", "Morpheus" };
+        public static readonly string[] OrganKinds = { "Органический", "Кибернетический", "Улучшенный кибернетический" };
+        public static readonly string[] OrganNames = { "Глаза", "Уши", "Сердце", "Лёгкие", "Печень", "Желудок" };
+        public static readonly string[] LimbNames = { "Левая рука", "Правая рука", "Левая нога", "Правая нога" };
+
+        /// <summary>The plating colour of a prosthesis brand (the limb is drawn in it).</summary>
+        public static Color ProsthesisColor(string brand)
+        {
+            switch (brand)
+            {
+                case "Xion": return new Color(0.42f, 0.44f, 0.4f);
+                case "Bishop": return new Color(0.88f, 0.9f, 0.94f);
+                case "Cybersolutions": return new Color(0.5f, 0.52f, 0.58f);
+                case "Grayson": return new Color(0.34f, 0.36f, 0.42f);
+                case "Hephaestus": return new Color(0.55f, 0.5f, 0.32f);
+                case "Nanotrasen": return new Color(0.62f, 0.68f, 0.78f);
+                case "Talon": return new Color(0.3f, 0.26f, 0.22f);
+                case "Veymed": return new Color(0.92f, 0.86f, 0.8f);
+                case "Morpheus": return new Color(0.48f, 0.5f, 0.52f);
+                default: return new Color(0.6f, 0.62f, 0.65f);
+            }
+        }
+
         public static readonly Color[] SkinTones =
         {
             new Color(1f, 0.88f, 0.78f), new Color(0.98f, 0.82f, 0.68f), new Color(0.90f, 0.72f, 0.56f),
@@ -71,6 +136,10 @@ namespace Starforge
             c.quirks = new List<string>(quirks);
             c.loadout = new List<string>(loadout);
             c.languages = new List<string>(languages ?? new List<string>());
+            c.markings = new List<MarkingEntry>();
+            if (markings != null) foreach (MarkingEntry m in markings) c.markings.Add(new MarkingEntry { zone = m.zone, id = m.id, color = m.color, color2 = m.color2, color3 = m.color3 });
+            c.limbs = (string[])(limbs ?? new string[4]).Clone();
+            c.organs = (string[])(organs ?? new string[6]).Clone();
             return c;
         }
 
@@ -127,6 +196,23 @@ namespace Starforge
             return first + " " + Surnames[rng.Next(Surnames.Length)];
         }
 
+        /// <summary>The new look fields in the sprite cache key.</summary>
+        string LooksKey
+        {
+            get
+            {
+                System.Text.StringBuilder b = new System.Text.StringBuilder("|L");
+                if (markings != null) foreach (MarkingEntry m in markings) b.Append(m.zone).Append(m.id).Append(ColorUtility.ToHtmlStringRGB(m.color)).Append(ColorUtility.ToHtmlStringRGB(m.color2)).Append(ColorUtility.ToHtmlStringRGB(m.color3)).Append(';');
+                if (limbs != null) foreach (string l in limbs) b.Append(l).Append(',');
+                if (heterochromia) b.Append("H").Append(ColorUtility.ToHtmlStringRGB(eyesRight));
+                if (advancedColors)
+                    b.Append("A").Append(ColorUtility.ToHtmlStringRGB(tailColor1)).Append(ColorUtility.ToHtmlStringRGB(tailColor2)).Append(ColorUtility.ToHtmlStringRGB(earsColor1))
+                     .Append(ColorUtility.ToHtmlStringRGB(earsColor2)).Append(ColorUtility.ToHtmlStringRGB(snoutColor1)).Append(ColorUtility.ToHtmlStringRGB(snoutColor2))
+                     .Append(ColorUtility.ToHtmlStringRGB(wingsColor)).Append(ColorUtility.ToHtmlStringRGB(hornsColor));
+                return b.ToString();
+            }
+        }
+
         public string AppearanceKey
         {
             get
@@ -136,9 +222,18 @@ namespace Starforge
                        + ColorUtility.ToHtmlStringRGB(mutant1) + ColorUtility.ToHtmlStringRGB(mutant2) + ColorUtility.ToHtmlStringRGB(mutant3)
                        + "|" + facial + (facialMatchHair ? "" : ColorUtility.ToHtmlStringRGB(facialColor)) + "|" + gradient + ColorUtility.ToHtmlStringRGB(gradientColor)
                        + "|" + underwear + ColorUtility.ToHtmlStringRGB(underwearColor) + "|" + undershirt + ColorUtility.ToHtmlStringRGB(undershirtColor)
-                       + "|" + socks + ColorUtility.ToHtmlStringRGB(socksColor) + "|" + marking;
+                       + "|" + socks + ColorUtility.ToHtmlStringRGB(socksColor) + "|" + marking + LooksKey;
             }
         }
+    }
+
+    /// <summary>One marking or tattoo on one body part (BM body markings, per zone), in up to three colours.</summary>
+    [Serializable]
+    public class MarkingEntry
+    {
+        public string zone = "chest";       // head, chest, l_arm, r_arm, l_leg, r_leg
+        public string id = "";
+        public Color color = Color.white, color2 = Color.white, color3 = Color.white;
     }
 
     /// <summary>Character traits that drive decisions (0..1).</summary>

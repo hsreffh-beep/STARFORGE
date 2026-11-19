@@ -97,7 +97,7 @@ namespace Starforge
                 Sfx("button", ItemWorldPos(e));
                 return "Датчик движения взведётся через " + ProxArm + " с.";
             }
-            if (IsIgniter(e.Def)) { Ignite(e); return "Воспламенитель щёлкает искрой."; }
+            if (IsIgniter(e.Def)) { Ignite(e); IgniteGibtonite(e); return "Воспламенитель щёлкает искрой."; }
             return null;
         }
 

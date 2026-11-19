@@ -2466,3 +2466,83 @@
   - Derelicts appear only in space sectors; ThunderHome is sealed; the cave ladder offers two ways.
   - The 'task in rock', 'sectors', 'sticky tape' and 'body temperature' tests were adjusted to the new map (the tester puppet is left out of the crew temperature check).
   - Tests PASS, audit PASS.
+
+## Z-levels kept apart, smoothed rock, the enamel interface (v0.72)
+- Z-levels: the stitched map shows only the level the camera is on (View/LevelMaskView).
+  - Outside that level's bounds four black slabs cover everything, so Lavaland, the xenoarch cave, CentCom and the space level never show side by side and no starfield shows past a level's edge.
+  - The void walls inside a level take that level's own rock (FillLevelEdges).
+  - The main menu looks at the station, not the middle of the stitched map.
+- Smoothed rock (BM smooth_icon icons/turf/smoothrocks.dmi): Tools/rock_smoothing.py adds two smoothing sets of 256 corner combinations on their own atlas sheet: the plain rock, and a darker volcanic tint for Lavaland.
+  - Towards another rock a tile ends at the 32 px middle (no seams); towards open ground it keeps BM's rough 4 px overhang, squeezed into the tile.
+  - StationSim assigns the sets to every rock at round start (ApplyRockSmoothing): the planet, the cave, the asteroid fields and the level edges.
+  - Digging re-smooths the neighbours.
+  - import_all runs the tool after every station import.
+- The interface is redrawn as NanoTrasen field-issue instrumentation (Scripts/UI/Enamel.cs):
+  - Shapes: matte enamel plates with cut corners, a one-pixel bevel and rivets; recessed sockets, displays and fields.
+  - Colour by meaning: amber for values and the main action, teal for on and normal, red for danger. Ivory legends in Bahnschrift (DIN) with Segoe UI for running text.
+  - What was replaced: the three looks the game had (navy glass windows, the neon HUD, the cyberpunk machine terminals) now share this one.
+  - HUD:
+    - recessed slots lit amber for the hand in use and teal where the held thing fits;
+    - the clock in amber digits in a display, with a blinking alert lamp;
+    - the body diagram on a recessed screen.
+  - Menu and settings: enamel plates, sentence case instead of letter-spaced capitals, no chromatic title or scanlines.
+  - Pictures: the neon concept-pack pictures (intents, body doll, health, zones, status icons) were redrawn by the scratchpad script gen_ui_art.py. The intents are enamel keys with ivory pictograms and a lamp strip in the intent colour; the doll an engraved diagram on the same zone frames. The originals are backed up in D:/STARFORGE_work/ui_neon_backup.
+- Also in this build: paper form fields ([____] filled one by one; %sign, %time, %date, %job).
+- Gibtonite remote charge (BM gibtonite/attackby with an igniter): an igniter, or a holder with an igniter in it, attaches to the ore. The holder's signaler, timer or sensor then sets it off; a screwdriver takes the detonator off an unprimed charge.
+
+## Fix: washed-out light after a new shift
+- The bug: the screen washed out after "back to the menu → new shift", and since the menu has a station behind it, already on the first shift. Only restarting the game helped.
+- Cause (found in the player's output_log, 1636 NullReferenceExceptions):
+  - StationRenderer.Clear left its pooled sprites in their lists (animated items, projectiles, belts, closets, mechs, graffiti); the sprites themselves were destroyed with the old station.
+  - RefreshAnimatedItems then threw every frame, so Refresh stopped before the light map was recomputed. The light texture kept Unity's blank light grey, which the 2x modulate light pass turns into a washed-out screen; only carried lights drew their correct dark patches.
+- Fix:
+  - Clear empties those lists, destroys the graffiti from the old shift, and resets the per-station light caches (computer screens, carried lights, timers).
+  - It also unsubscribes the light and graffiti events.
+- Test: the demo -sfrejoin (menushots.ps1 -Rejoin) plays a shift, goes to the menu and starts two more shifts. It counts errors after the first shift and takes a picture of each.
+
+## The body doll redrawn, the chat settings, the character setup tabs, prostheses (v0.73)
+- The HUD target doll (user feedback: the redrawn one was not detailed enough and hard to click):
+  - Back to the first, detailed holographic doll, retoned a little: a calmer steel-cyan, amber arm frames.
+  - Clicking: the whole display is split into six areas, everything below the hands being the two legs halved down the middle, so no part is a small target. The area under the pointer shows faintly with its frame.
+  - Animation: a scan line sweeps down the figure and the hologram now and then flickers. The chosen zone's frame glows amber, and lock-on brackets slide in when it changes.
+  - Damage on the doll: a hurt limb flashes red on the hit and stays tinted by its damage; a bleeding one pulses; a lost one is crossed out; a prosthesis shows a plating line.
+- The health plate is the first green one with its heart. Its ten cells are drawn by the HUD:
+  - A hit leaves a pale ghost of the lost cells that drains after a moment; healing fills up smoothly.
+  - A pulse runs up the lit cells at a heartbeat, faster as health drops, and the heart glows with each beat.
+  - The colour goes green → yellow → red, and near death the cells throb.
+- Interface looks (Settings → Interface, UiLook): nine ready looks and "Свой".
+  - Ready looks: retro (the enamel), classic, cyberpunk, neon, bridge, cosy, Syndicate, PDA, glass.
+  - "Свой": the font, the plate, text, muted, accent, "on" and danger colours, a tone (cooler ↔ warmer plates) and brightness. Changes show at once and are kept.
+  - How it works: Enamel's palette and UITheme's colours became settable, UIKit drops its cached plates, and the UI rebuilds its theme and cached styles when the look's version changes.
+- Chat settings (the gear on the chat, ChatPrefs, kept in PlayerPrefs):
+  - Text: the look, font (Windows fonts), size, line height, how many messages to keep (log raised to 1000), highlight words and their colour, a mark for new messages, timestamps.
+  - Speakers: jobs on the radio, a department icon, colour by department, by job or none; heads marked with a star, bold or the command colour.
+  - Looks: 19 chat looks — retro (the enamel), classic, cosy, glass, neon, compact, cyberpunk, vaporwave, NT fax, security console, PDA, Syndicate cipher, bridge, and six department ones.
+  - Look details: message animation and its speed, background animation, text glow, background/text/accent colours, message spacing, weight, letter spacing, corner radius; per-department colours.
+  - "Код оформления": the design as a shareable SFCHAT1 code (highlights and tabs left out); copy, apply, reset.
+  - Tabs: Все, Рация, Рядом, Объявления, Система, Эмоуты, and Админ (only for whoever runs the game, shows everything). Each can be hidden.
+  - Log: clear, save to persistentDataPath/chatlogs, open the folder. A live preview sits beside the settings.
+- Announcements are big cards: a tag, a large title, the sending service, the text. The kind is read from the text: CentCom, alarm (ВНИМАНИЕ:), threat level, supply, engine, shuttle, the station's own.
+- Speech effects in chat: every line carries the speaker's state (StationSim.SpeechEffect, sent over the network too). Each effect can be switched off and then shows as plain text.
+  - Tremor and chills: a stammer and a trembling line.
+  - Shout: a shake as it arrives.
+  - Drunk: sway. Suffocating: fading words.
+  - Muffled: "Ммф" and swallowed letters. Radio static: letters lost to static.
+  - Hallucinations: drifting colours. Drugs: a rainbow wave. Dizziness: a swaying line.
+- Character setup, BM's tabs (the genital tab and the lewd "content" preferences are left out: no 18+ content):
+  - Личность: no name, hide ckey, own blood colour, tails in space suits. PDA colour, style, model, ringtone and theme. Backpack, uplink place, jumpsuit style.
+  - Прошлое: examine text, silicon text, smell, species lore, OOC notes, death emote, security and medical records.
+  - Внешность: sex, species, custom species name, advanced colours, alien parts, glow, three body colours, body size 50–200 % (drawn), normalised size, weight. Eyes: shape, glow, heterochromia (two eye colours, drawn). Hair, beard, gradient.
+  - Части тела: tail, ears and snout each in their own two colours (drawn with advanced colours), legs, wings, frills, spine, taur body, meat type, horns.
+  - Маркинги: per body part, from BM's 269 body markings, three colours each, ordered, "add to the whole body", clear. Each is drawn on its part only (masked by the part's pixels).
+  - Модификации: four limbs, each own or a prosthesis from ten brands (drawn in the brand's plating colour), and six organs (organic, cybernetic, improved).
+  - Речь: own speech verb, Russian or BM English verbs, accent, laugh, runechat colour (the speech bubble takes it), voice sound/speed/pitch/variance, death sound, up to three extra languages with search and Russian descriptions.
+  - Экипировка: by category (head, glasses, mask, neck, suit, uniform, gloves, shoes, accessories, hands, backpack), drawn from all items. Armour, space suits, job and antagonist gear, and anything 18+ are left out. Search, a "chosen" view, 10 points.
+- In play:
+  - A prosthesis holds 20 damage, then the arm drops what it holds or the leg drags (counts as a lost leg for speed). It never bleeds, and medicine does not mend it: the body total keeps the plating's damage.
+  - A lit welder (brute) or cable coil (burn) mends 15, on someone or yourself.
+  - EMP burns each prosthesis by 8 and knocks the person down. Cyber eyes black out, cyber ears confuse, a cyber heart drains stamina. Improved cyber eyes shield from flashes.
+  - Examine shows the custom species, the prostheses and the examine text.
+  - No-name characters are "Неизвестный" until an ID card says otherwise. The own verb replaces "говорит" on plain lines.
+  - The death emote comes from the profile; custom blood colours the blood drops; the runechat colour tints the speech bubble.
+- Test: prosthesis (no bleeding, arm down at 25, medicine does not mend it, a welder does, EMP); no name; own verb plus a drunk line effect; death emote; the chat design code round trip.

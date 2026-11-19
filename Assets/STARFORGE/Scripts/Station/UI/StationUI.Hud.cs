@@ -79,6 +79,140 @@ namespace Starforge
             return -1;
         }
 
+        const float DollW = 227f, DollH = 344f;
+
+        /// <summary>The zone frames drawn in doll.png (the first holographic doll, 227 × 344 px), StationSim.Zones order.</summary>
+        static readonly Rect[] DollZones =
+        {
+            Rect.MinMaxRect(84, 18, 146, 82), Rect.MinMaxRect(86, 88, 144, 162),
+            Rect.MinMaxRect(17, 106, 71, 196), Rect.MinMaxRect(156, 106, 211, 196),
+            Rect.MinMaxRect(63, 258, 112, 332), Rect.MinMaxRect(118, 258, 168, 332),
+        };
+
+        /// <summary>Where a click lands for each zone: the whole picture split in six, so no part is a small target. Below
+        /// the hands it is all legs, halved down the middle (the legs' frames are the smallest in the picture).</summary>
+        static readonly Rect[] DollHits =
+        {
+            Rect.MinMaxRect(60, 0, 170, 85), Rect.MinMaxRect(74, 85, 156, 200),
+            Rect.MinMaxRect(0, 85, 74, 200), Rect.MinMaxRect(156, 85, 227, 200),
+            Rect.MinMaxRect(0, 200, 113.5f, 344), Rect.MinMaxRect(113.5f, 200, 227, 344),
+        };
+
+        /// <summary>The zone under a point of doll.png (its hit areas; off the picture, the nearest one), so a click
+        /// anywhere on the display picks something.</summary>
+        static int DollZoneAt(Vector2 p)
+        {
+            int best = 0;
+            float bd = float.MaxValue;
+            for (int i = 0; i < DollHits.Length; i++)
+            {
+                Rect z = DollHits[i];
+                float dx = Mathf.Max(0f, Mathf.Max(z.xMin - p.x, p.x - z.xMax)), dy = Mathf.Max(0f, Mathf.Max(z.yMin - p.y, p.y - z.yMax));
+                float d = dx * dx + dy * dy;
+                if (d < bd) { bd = d; best = i; }
+            }
+            return best;
+        }
+
+        // the doll's animation state: when the target changed, each limb's last damage and when it was last hurt
+        int dollShownZone = -1;
+        float dollPickedAt = -9f;
+        readonly float[] dollLimbSeen = new float[6];
+        readonly float[] dollHurtAt = { -9f, -9f, -9f, -9f, -9f, -9f };
+
+        void Outline2(Rect r, Color c, float t)
+        {
+            theme.Fill(new Rect(r.x, r.y, r.width, t), c); theme.Fill(new Rect(r.x, r.yMax - t, r.width, t), c);
+            theme.Fill(new Rect(r.x, r.y, t, r.height), c); theme.Fill(new Rect(r.xMax - t, r.y, t, r.height), c);
+        }
+
+        /// <summary>Lock-on corner brackets round a frame, sliding in from <paramref name="gap"/> px out.</summary>
+        void Brackets2(Rect r, Color c, float gap, float len)
+        {
+            r = new Rect(r.x - gap, r.y - gap, r.width + gap * 2f, r.height + gap * 2f);
+            float t = 2f;
+            theme.Fill(new Rect(r.x, r.y, len, t), c); theme.Fill(new Rect(r.x, r.y, t, len), c);
+            theme.Fill(new Rect(r.xMax - len, r.y, len, t), c); theme.Fill(new Rect(r.xMax - t, r.y, t, len), c);
+            theme.Fill(new Rect(r.x, r.yMax - t, len, t), c); theme.Fill(new Rect(r.x, r.yMax - len, t, len), c);
+            theme.Fill(new Rect(r.xMax - len, r.yMax - t, len, t), c); theme.Fill(new Rect(r.xMax - t, r.yMax - len, t, len), c);
+        }
+
+        // the health scale's animation: the shown value follows the real one, the lost part lingers as a ghost
+        float hpShown = -1f, hpGhost = -1f, hpGhostHold;
+
+        /// <summary>The health scale on the vital plate (health_*.png, 146 × 157): ten cells that go out one by one from the
+        /// top as health falls, the last one partly. A hit leaves a pale ghost of the lost cells that drains after a moment;
+        /// healing fills up smoothly; a pulse runs up the lit cells at a heartbeat, faster and redder as health drops;
+        /// near death the cells throb. The heart on the plate beats with it.</summary>
+        void DrawHealthCells(Rect plate, float health, int stage)
+        {
+            float dt = Mathf.Min(0.1f, Time.unscaledDeltaTime);
+            if (hpShown < 0f) { hpShown = health; hpGhost = health; }
+            if (health < hpShown) { if (hpGhost < hpShown) hpGhost = hpShown; hpShown = health; hpGhostHold = 0.45f; }   // hit: the ghost stays at the old level
+            else hpShown = Mathf.MoveTowards(hpShown, health, dt * 0.6f);                                               // heal: fills up
+            if (hpGhostHold > 0f) hpGhostHold -= dt; else hpGhost = Mathf.MoveTowards(hpGhost, hpShown, dt * 0.5f);
+            if (hpGhost < hpShown) hpGhost = hpShown;
+
+            float k = plate.width / 146f;
+            const int N = 10;
+            float x = plate.x + 100f * k, w = 26f * k, top = plate.y + 58f * k, step = 82f * k / N, ch = step - 1.6f * k;
+            Color col = health > 0.5f ? Color.Lerp(new Color(1f, 0.85f, 0.25f), new Color(0.35f, 1f, 0.45f), (health - 0.5f) / 0.5f)
+                                      : Color.Lerp(new Color(1f, 0.25f, 0.2f), new Color(1f, 0.85f, 0.25f), Mathf.Clamp01(health / 0.5f));
+            if (stage == 4) col = new Color(0.75f, 0.12f, 0.1f);
+            float t = Time.unscaledTime;
+            float bpm = Mathf.Lerp(150f, 70f, health);                       // the heart races as health drops
+            float beat = Mathf.Repeat(t * bpm / 60f, 1f);
+            float throb = stage >= 3 ? 0.65f + 0.35f * Mathf.Sin(t * 10f) : 1f;
+            float lit = hpShown * N, ghost = hpGhost * N;
+            for (int c = 0; c < N; c++)
+            {
+                Rect cell = new Rect(x, top + (N - 1 - c) * step, w, ch);   // cell 0 is the bottom one
+                theme.Fill(cell, new Color(0f, 0f, 0f, 0.55f));
+                Rect inner = new Rect(cell.x + 1f, cell.y + 1f, cell.width - 2f, cell.height - 2f);
+                theme.Fill(inner, new Color(col.r * 0.12f, col.g * 0.12f, col.b * 0.12f, 0.9f));
+                float g = Mathf.Clamp01(ghost - c);
+                if (g > 0f) theme.Fill(new Rect(inner.x, inner.y, inner.width * g, inner.height), new Color(1f, 0.95f, 0.9f, 0.55f));
+                float f = Mathf.Clamp01(lit - c);
+                if (f <= 0f) continue;
+                // the pulse: a bright band travelling up the lit cells once a beat
+                float wave = Mathf.Clamp01(1f - Mathf.Abs(beat * (lit + 2f) - c - 0.5f) / 1.5f);
+                Color cc = Color.Lerp(col, Color.white, wave * 0.45f);
+                cc.a = throb;
+                theme.Fill(new Rect(inner.x, inner.y, inner.width * f, inner.height), cc);
+                theme.Fill(new Rect(inner.x, inner.y, inner.width * f, 1f), new Color(1f, 1f, 1f, 0.25f * throb));
+            }
+            // the heart on the plate glows with each beat
+            float pulse = Mathf.Pow(1f - Mathf.Clamp01(beat * 4f), 2f) + 0.6f * Mathf.Pow(1f - Mathf.Clamp01(Mathf.Abs(beat - 0.28f) * 5f), 2f);
+            if (stage < 4 && Event.current.type == EventType.Repaint)
+            {
+                Rect heart = new Rect(plate.x + 96f * k, plate.y + 20f * k, 36f * k, 32f * k);
+                Texture2D glow = radialGlow ?? (radialGlow = RadialGlowTex());
+                Color gk = GUI.color;
+                GUI.color = new Color(col.r, col.g, col.b, 0.55f * Mathf.Clamp01(pulse));
+                GUI.DrawTexture(new Rect(heart.x - heart.width * 0.4f, heart.y - heart.height * 0.4f, heart.width * 1.8f, heart.height * 1.8f), glow);
+                GUI.color = gk;
+            }
+        }
+
+        static Texture2D radialGlow;
+        static Texture2D RadialGlowTex()
+        {
+            const int S = 64;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            t.wrapMode = TextureWrapMode.Clamp;
+            Color[] px = new Color[S * S];
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(S * 0.5f, S * 0.5f)) / (S * 0.5f);
+                    float a = Mathf.Clamp01(1f - d);
+                    px[x + y * S] = new Color(1f, 1f, 1f, a * a);
+                }
+            t.SetPixels(px);
+            t.Apply();
+            return t;
+        }
+
         /// <summary>Where ScaleMode.ScaleToFit puts a w × h picture inside r (centred, aspect kept).</summary>
         static Rect FitRect(Rect r, float w, float h)
         {
@@ -300,7 +434,7 @@ namespace Starforge
                 Texture2D tx = Tex(IntentIcons[i]);
                 if (tx != null) GUI.DrawTexture(c, tx, ScaleMode.ScaleToFit);
                 bool on = me.Intent == i;
-                if (!on) theme.Fill(c, new Color(0.02f, 0.03f, 0.05f, 0.55f));
+                if (!on) theme.Fill(new Rect(c.x + 3f, c.y + 3f, c.width - 6f, c.height - 6f), new Color(0.07f, 0.08f, 0.09f, 0.55f));
                 else { theme.Fill(new Rect(c.x - 2, c.yMax + 1, c.width + 4, 3), IntentColors[i]); }
                 if (c.Contains(Event.current.mousePosition)) tip = (i + 1) + " — " + StationSim.IntentNames[i];
                 if (GUI.Button(c, "", GUIStyle.none)) game.SetIntent(i);
@@ -313,34 +447,76 @@ namespace Starforge
                 GUI.Label(new Rect(r.x + 8f, r.y + 2 * it + 18f, 2 * it + 12f, 16f), UITheme.Colored("БОЕВОЙ РЕЖИМ", UITheme.Red), Mini(theme.Center));
             }
 
-            // Body-zone selector
-            Rect doll = new Rect(r.x + 150f, r.y + 10f, 90f, 136f);
+            // Body-zone selector: the first holographic doll (doll.png, retoned), alive. A scan line runs down the
+            // figure; the chosen zone's frame glows amber and lock-on brackets slide in when it changes; the zone under the
+            // pointer lights up; a hurt limb flashes red and stays tinted by its damage; a bleeding one pulses; a lost one is
+            // crossed out. A click anywhere on the display picks the nearest zone.
+            Rect doll = new Rect(r.x + 148f, r.y + 8f, 152f, 146f);
+            UIKit.Draw9(doll, UIKit.Field, 6f);
+            Rect pic = FitRect(new Rect(doll.x + 3f, doll.y + 3f, doll.width - 6f, doll.height - 6f), DollW, DollH);
             Texture2D dt = Tex("doll");
-            theme.Fill(doll, new Color(0.02f, 0.05f, 0.09f, 1f));
-            if (dt != null) GUI.DrawTexture(doll, dt, ScaleMode.ScaleToFit);
-            // the zones are the frames drawn in doll.png (227 × 344 px), scaled to wherever the picture lands
-            Rect pic = dt != null ? FitRect(doll, dt.width, dt.height) : doll;
-            float zx = pic.width / 227f, zy = pic.height / 344f;
-            System.Func<float, float, float, float, Rect> zone = (x0, y0, x1, y1) => new Rect(pic.x + x0 * zx, pic.y + y0 * zy, (x1 - x0) * zx, (y1 - y0) * zy);
-            Rect[] zr =
+            float now = Time.unscaledTime;
+            if (dt != null)
             {
-                zone(84, 18, 146, 82),     // head
-                zone(86, 88, 144, 162),    // chest
-                zone(17, 106, 71, 196),    // left arm (viewer's left, NUM4)
-                zone(156, 106, 211, 196),  // right arm
-                zone(63, 258, 112, 332),   // left leg
-                zone(118, 258, 168, 332),  // right leg
-            };
-            for (int i = 0; i < zr.Length; i++)
-            {
-                bool sel = me.Zone == StationSim.Zones[i];
-                if (sel) { theme.Fill(zr[i], new Color(1f, 0.32f, 0.28f, 0.35f)); Outline(zr[i], new Color(1f, 0.4f, 0.35f)); }
-                if (GUI.Button(zr[i], "", GUIStyle.none)) { me.Zone = StationSim.Zones[i]; game.Sound.Click(); }
+                Color dk = GUI.color;
+                float flicker = Mathf.PerlinNoise(now * 3f, 0.37f) > 0.92f ? 0.82f : 1f;   // the hologram now and then flickers
+                GUI.color = new Color(dk.r, dk.g, dk.b, dk.a * flicker);
+                GUI.DrawTexture(pic, dt, ScaleMode.StretchToFill);
+                GUI.color = dk;
             }
-            Texture2D zt = Tex("zone_" + me.Zone);
-            Rect zi = new Rect(doll.xMax + 8f, doll.y, 46f, 46f);
-            if (zt != null) GUI.DrawTexture(zi, zt, ScaleMode.ScaleToFit);
-            GUI.Label(new Rect(doll.xMax + 4f, zi.yMax + 2f, 64f, 30f), UITheme.Colored("цель: " + StationSim.ZoneName(me.Zone), UITheme.Dim), Mini(theme.Label));
+            Vector2 dm = Event.current.mousePosition;
+            int hover = doll.Contains(dm) ? DollZoneAt(new Vector2((dm.x - pic.x) / pic.width * DollW, (dm.y - pic.y) / pic.height * DollH)) : -1;
+            int chosen = System.Array.IndexOf(StationSim.Zones, me.Zone);
+            if (chosen != dollShownZone) { dollShownZone = chosen; dollPickedAt = now; }
+            System.Func<int, Rect> zoneRect = zi => new Rect(pic.x + DollZones[zi].x / DollW * pic.width, pic.y + DollZones[zi].y / DollH * pic.height,
+                                                             DollZones[zi].width / DollW * pic.width, DollZones[zi].height / DollH * pic.height);
+            for (int i = 0; i < StationSim.Zones.Length; i++)
+            {
+                Rect zr = zoneRect(i);
+                if (me.Limb[i] > dollLimbSeen[i] + 0.5f) dollHurtAt[i] = now;   // a fresh hit
+                dollLimbSeen[i] = me.Limb[i];
+                if (me.LimbMissing[i])
+                {
+                    theme.Fill(zr, new Color(0f, 0f, 0f, 0.6f));
+                    theme.Fill(new Rect(zr.x + 2f, zr.center.y - 1f, zr.width - 4f, 2f), new Color(Enamel.Red.r, Enamel.Red.g, Enamel.Red.b, 0.9f));
+                    continue;
+                }
+                float hurt = Mathf.Clamp01(me.Limb[i] / 50f);
+                float flash = Mathf.Clamp01(1f - (now - dollHurtAt[i]) / 0.5f);
+                float bleed = me.Bleed[i] > 0f ? 0.5f + 0.5f * Mathf.Sin(now * 6f) : 0f;
+                float red = Mathf.Max(hurt * 0.32f, Mathf.Max(flash * 0.6f, bleed * 0.4f));
+                if (red > 0.01f) theme.Fill(zr, new Color(1f, 0.15f, 0.1f, red));
+                if (StationSim.Prosthetic(me, i)) theme.Fill(new Rect(zr.x + 2f, zr.yMax - 4f, zr.width - 4f, 2f), new Color(0.7f, 0.75f, 0.82f, 0.8f));   // plating
+                if (i == chosen)
+                {
+                    float glow = 0.16f + 0.08f * Mathf.Sin(now * 3.2f);
+                    theme.Fill(zr, new Color(Enamel.Amber.r, Enamel.Amber.g, Enamel.Amber.b, glow));
+                    Outline2(zr, new Color(Enamel.Amber.r, Enamel.Amber.g, Enamel.Amber.b, 0.75f + 0.25f * Mathf.Sin(now * 3.2f)), 1.5f);
+                    float lockT = Mathf.Clamp01((now - dollPickedAt) / 0.22f);
+                    float ease = 1f - (1f - lockT) * (1f - lockT);
+                    Brackets2(zr, new Color(1f, 0.92f, 0.7f, 0.5f + 0.5f * ease), 2f + (1f - ease) * 10f, 5f);
+                }
+                else if (i == hover)
+                {
+                    // the whole area that takes the click, faintly, and the zone's frame
+                    Rect hz = new Rect(pic.x + DollHits[i].x / DollW * pic.width, pic.y + DollHits[i].y / DollH * pic.height, DollHits[i].width / DollW * pic.width, DollHits[i].height / DollH * pic.height);
+                    theme.Fill(hz, new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, 0.06f));
+                    Outline2(zr, new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, 0.7f), 1f);
+                }
+            }
+            // the scan line: a soft cyan band sweeping down the figure every few seconds
+            float scan = Mathf.Repeat(now / 3.2f, 1f);
+            if (scan < 0.75f)
+            {
+                float sy2 = pic.y + pic.height * (scan / 0.75f);
+                for (int sb = 0; sb < 6; sb++) theme.Fill(new Rect(pic.x + 2f, sy2 - sb * 1.5f, pic.width - 4f, 1.5f), new Color(0.55f, 0.95f, 1f, 0.16f * (1f - sb / 6f)));
+            }
+            GUI.Label(new Rect(doll.x + 6f, doll.yMax - 20f, doll.width - 12f, 16f), UITheme.Colored(StationSim.ZoneName(me.Zone), Enamel.Amber), Mini(theme.Label));
+            if (hover >= 0)
+            {
+                tip = "Цель: " + StationSim.ZoneName(StationSim.Zones[hover]) + (me.Bleed[hover] > 0f ? " — кровотечение" : "") + (me.Limb[hover] >= 1f ? " · урон " + Mathf.RoundToInt(me.Limb[hover]) : "");
+                if (GUI.Button(doll, "", GUIStyle.none)) { me.Zone = StationSim.Zones[hover]; game.Sound.Click(); }
+            }
 
             // Status column
             float sx = r.xMax - 92f, sy = r.y + 10f;
@@ -354,6 +530,7 @@ namespace Starforge
                 if (stage >= 3) GUI.color = new Color(1f, 1f, 1f, 0.7f + 0.3f * Mathf.Sin(Time.unscaledTime * (stage == 4 ? 9f : 5f)));
                 GUI.DrawTexture(hr, ht, ScaleMode.ScaleToFit);
                 GUI.color = old;
+                DrawHealthCells(FitRect(hr, ht.width, ht.height), me.Dead || me.Critical ? 0f : health, stage);
             }
             if (hr.Contains(Event.current.mousePosition)) tip = me.Dead ? "Мертвы" : me.Critical ? "Критическое состояние" : "Здоровье " + Mathf.RoundToInt(health * 100f) + "%";
             if (GUI.Button(hr, "", GUIStyle.none)) Toast(sim.HealthScan(me));

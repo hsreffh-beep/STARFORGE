@@ -308,7 +308,15 @@ namespace Starforge
 
         string SpeechVerb(CrewMember c, string text)
         {
+            // the character's own verb for plain lines (character setup); questions and shouts keep theirs
+            if (c.Profile != null && !string.IsNullOrEmpty(c.Profile.sayVerb) && !text.TrimEnd().EndsWith("?") && !text.TrimEnd().EndsWith("!")) return c.Profile.sayVerb.Trim();
             SpeciesDef s = c.Profile != null ? CrewCatalog.Instance.Species.Find(x => x.id == c.Profile.species) : null;
+            if (c.Profile != null && !c.Profile.russianVerbs)
+            {
+                // BM's own English verbs, untranslated
+                string t = text.TrimEnd();
+                return t.EndsWith("?") ? "asks" : t.EndsWith("!") ? "exclaims" : (s != null && !string.IsNullOrEmpty(s.say) ? s.say : "says");
+            }
             return Languages.Verb(s != null ? s.say : "says", text);
         }
 

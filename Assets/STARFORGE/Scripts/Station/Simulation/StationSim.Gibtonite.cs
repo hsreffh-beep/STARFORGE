@@ -92,6 +92,27 @@ namespace Starforge
         public string StrikeGibtonite(CrewMember c, ItemEntity ore, ItemEntity tool)
         {
             if (ore == null || !IsGibtoniteOre(ore.Def) || tool == null) return null;
+            // BM gibtonite/attackby with an igniter (set_wires: the explosive wires): the charge gets its detonator. A holder
+            // with an igniter in it goes on whole, so its signaler, timer or sensor sets the ore off (wires/explosive pulse).
+            bool igniter = IsIgniterOrHolder(tool);
+            if (igniter)
+            {
+                if (GibtoniteDetonator(ore) != null) return "К гибтониту уже прикреплён детонатор.";
+                Unhold(c, tool);
+                tool.InItem = ore;
+                ore.Contents.Add(tool);
+                Sfx("screwdriver", c.Position);
+                return "Вы прикрепляете " + (IsAssemblyHolder(tool.Def) ? ItemName(tool) : "воспламенитель") + " к гибтониту — теперь это заряд.";
+            }
+            if (tool.Def.tool == "screwdriver" && GibtoniteDetonator(ore) != null && !GibtonitePrimed(ore))
+            {
+                ItemEntity det = GibtoniteDetonator(ore);
+                ore.Contents.Remove(det);
+                det.InItem = null;
+                Give(c, det);
+                Sfx("screwdriver", c.Position);
+                return "Вы снимаете детонатор с гибтонита.";
+            }
             if (GibtonitePrimed(ore) && (IsMiningScanner(tool.Def) || tool.Def.tool == "multitool"))
             {
                 primedGibtonite.Remove(ore);
@@ -104,6 +125,32 @@ namespace Starforge
                 return "Гибтонит уже вот-вот взорвётся!";
             }
             return null;
+        }
+
+        static bool IsIgniterOrHolder(ItemEntity e)
+        {
+            if (e == null) return false;
+            if (IsIgniter(e.Def)) return true;
+            if (IsAssemblyHolder(e.Def)) foreach (ItemEntity p in e.Contents) if (IsIgniter(p.Def)) return true;
+            return false;
+        }
+
+        /// <summary>The igniter or holder attached to a gibtonite charge.</summary>
+        public static ItemEntity GibtoniteDetonator(ItemEntity ore)
+        {
+            if (ore == null) return null;
+            foreach (ItemEntity e in ore.Contents) if (IsIgniterOrHolder(e)) return e;
+            return null;
+        }
+
+        /// <summary>An igniter fired inside a gibtonite charge (alone, or in a holder on it) sets the ore off (triggered_by 2).</summary>
+        bool IgniteGibtonite(ItemEntity igniter)
+        {
+            ItemEntity host = igniter.InItem;
+            if (host != null && IsAssemblyHolder(host.Def)) host = host.InItem;
+            if (host == null || !IsGibtoniteOre(host.Def)) return false;
+            if (PrimeGibtoniteOre(host, null)) Notice("Гибтонит щёлкает и начинает цепную реакцию!");
+            return true;
         }
 
         bool PrimeGibtoniteOre(ItemEntity ore, CrewMember by)

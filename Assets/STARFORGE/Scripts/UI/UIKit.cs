@@ -11,21 +11,26 @@ namespace Starforge
     /// </summary>
     public static class UIKit
     {
-        public static readonly Color Cyan = new Color(0.30f, 0.82f, 1f);
-        public static readonly Color Violet = new Color(0.72f, 0.42f, 1f);
-        public static readonly Color Deep = new Color(0.025f, 0.05f, 0.10f, 0.975f);
-        public static readonly Color Deeper = new Color(0.015f, 0.03f, 0.065f, 0.985f);
+        // the HUD's accents follow the enamel palette (Enamel): amber where the old neon was cyan, bronze for the violet
+        public static Color Cyan { get { return Enamel.Amber; } }
+        public static Color Violet { get { return Enamel.AmberDeep; } }
+        public static Color Deep { get { Color c = Enamel.Body; c.a = 0.975f; return c; } }
+        public static Color Deeper { get { Color c = Enamel.BodyLow; c.a = 0.985f; return c; } }
+
+        /// <summary>Drops the cached plates (the look changed: UiLook).</summary>
+        public static void ClearCache() { panel = panelHot = slot = slotHot = slotGood = tab = tabOn = field = null; }
 
         static Texture2D panel, panelHot, slot, slotHot, slotGood, tab, tabOn, glow, field;
 
-        public static Texture2D Panel { get { return panel ?? (panel = Rounded(96, 14, 1.6f, Cyan, Violet, Deep, Deeper, 0.30f)); } }
-        public static Texture2D PanelHot { get { return panelHot ?? (panelHot = Rounded(96, 14, 2.2f, new Color(0.55f, 0.95f, 1f), Violet, Deep, Deeper, 0.55f)); } }
-        public static Texture2D Slot { get { return slot ?? (slot = Rounded(48, 9, 1.2f, new Color(0.30f, 0.55f, 0.85f, 0.75f), new Color(0.35f, 0.45f, 0.85f, 0.75f), new Color(0.05f, 0.09f, 0.17f, 0.92f), new Color(0.03f, 0.06f, 0.12f, 0.94f), 0f)); } }
-        public static Texture2D SlotHot { get { return slotHot ?? (slotHot = Rounded(48, 9, 2f, new Color(0.35f, 1f, 0.95f), new Color(0.35f, 0.85f, 1f), new Color(0.06f, 0.14f, 0.22f, 0.95f), new Color(0.03f, 0.08f, 0.14f, 0.96f), 0.5f)); } }
-        public static Texture2D SlotGood { get { return slotGood ?? (slotGood = Rounded(48, 9, 2f, new Color(0.4f, 1f, 0.55f), new Color(0.35f, 0.9f, 0.5f), new Color(0.05f, 0.14f, 0.10f, 0.95f), new Color(0.03f, 0.09f, 0.07f, 0.96f), 0.4f)); } }
-        public static Texture2D Tab { get { return tab ?? (tab = Rounded(40, 8, 1.2f, new Color(0.25f, 0.5f, 0.8f, 0.8f), new Color(0.3f, 0.4f, 0.8f, 0.8f), new Color(0.04f, 0.08f, 0.15f, 0.9f), new Color(0.03f, 0.06f, 0.12f, 0.9f), 0f)); } }
-        public static Texture2D TabOn { get { return tabOn ?? (tabOn = Rounded(40, 8, 1.8f, Cyan, new Color(0.45f, 0.75f, 1f), new Color(0.06f, 0.20f, 0.36f, 0.96f), new Color(0.04f, 0.12f, 0.24f, 0.96f), 0.35f)); } }
-        public static Texture2D Field { get { return field ?? (field = Rounded(40, 9, 1.2f, new Color(0.25f, 0.5f, 0.85f, 0.8f), new Color(0.35f, 0.4f, 0.85f, 0.8f), new Color(0.02f, 0.04f, 0.08f, 0.95f), new Color(0.02f, 0.04f, 0.08f, 0.95f), 0f)); } }
+        // enamel plates (Enamel): the panel with rivets, recessed sockets, a socket lit amber when chosen, teal when good
+        public static Texture2D Panel { get { return panel ?? (panel = Enamel.Raised(48, 7, true)); } }
+        public static Texture2D PanelHot { get { return panelHot ?? (panelHot = Enamel.Plate(48, 7, Color.Lerp(Enamel.Body, Color.white, 0.04f), Enamel.BodyLow, Enamel.Amber, Color.Lerp(Enamel.Body, Color.white, 0.25f), Enamel.Shade, false, true)); } }
+        public static Texture2D Slot { get { return slot ?? (slot = Enamel.Sunk(32, 4)); } }
+        public static Texture2D SlotHot { get { return slotHot ?? (slotHot = Enamel.SunkLit(32, 4, Enamel.Amber)); } }
+        public static Texture2D SlotGood { get { return slotGood ?? (slotGood = Enamel.SunkLit(32, 4, Enamel.Teal)); } }
+        public static Texture2D Tab { get { return tab ?? (tab = Enamel.Plate(24, 3, Color.Lerp(Enamel.Body, Color.white, 0.06f), Color.Lerp(Enamel.Body, Color.white, 0.01f), Enamel.Outline, Color.Lerp(Enamel.Body, Color.white, 0.2f), Enamel.Shade, false, false)); } }
+        public static Texture2D TabOn { get { return tabOn ?? (tabOn = Enamel.Tinted(24, 3, Enamel.Amber)); } }
+        public static Texture2D Field { get { return field ?? (field = Enamel.Sunk(24, 3)); } }
 
         /// <summary>A soft round glow, white: tint it with GUI.color.</summary>
         public static Texture2D Glow
@@ -117,7 +122,7 @@ namespace Starforge
                 }
         }
 
-        public static void Panel9(Rect r) { Draw9(r, Panel, 18f); }
+        public static void Panel9(Rect r) { Draw9(r, Panel, 14f); }
 
         /// <summary>A pixel-art picture drawn pixel-sharp (point filtered), fitted and centred in r.</summary>
         public static void Pixel(Rect r, Texture2D t, Color tint)

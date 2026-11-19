@@ -697,6 +697,7 @@ namespace Starforge
             // different listener position and LOS, so send the source line and let each client filter it locally.
             ChatMessage m = Message(c, null, RadioSystem.LocalColor, text);
             m.Verb = SpeechVerb(c, text);
+            if (m.Effect == null && m.Verb == "кричит") m.Effect = "shout";
             m.Language = lang;
             m.HearingRange = 9f;
             Radio.Post(m);
@@ -711,6 +712,7 @@ namespace Starforge
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);
+            bool radioCompressed = false;
             if (HasTelecomms && channel != null)
             {
                 // BM telecomms: receiver, hub, bus, processor, server, broadcaster — or the words go nowhere
@@ -725,10 +727,11 @@ namespace Starforge
                     }
                     return;
                 }
-                if (s.Compression > 0f) heard = Gibberish(heard, s.Compression + 40f);   // no processor on the way
+                if (s.Compression > 0f) { heard = Gibberish(heard, s.Compression + 40f); radioCompressed = true; }   // no processor on the way
             }
             ChatMessage m = Message(c, channel, color, heard);
             m.Language = LanguageTag(Player, lang);
+            if (radioCompressed) m.Effect = "static";
             Radio.Post(m);
         }
 
@@ -782,6 +785,10 @@ namespace Starforge
             m.Origin = c.Position;
             m.HearingRange = 9f;
             m.SpeakerId = c.Id;
+            m.Effect = SpeechEffect(c);
+            m.Department = c.Department;
+            m.Head = c.Job != null && c.Job.head;
+            m.JobColor = c.Job != null ? c.Job.color : null;
             return m;
         }
 

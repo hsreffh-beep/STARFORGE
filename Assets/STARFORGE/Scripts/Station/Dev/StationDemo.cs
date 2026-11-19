@@ -264,6 +264,13 @@ namespace Starforge
             game.Settings.LightQuality = 3;
             game.Phase = GamePhase.Settings;
             for (int ti = 0; ti < 6; ti++) { game.UI.DemoSettingsTab(ti); yield return Wait(0.9f); yield return Shot("00_settings_tab" + ti); }
+            // the interface looks on the Interface tab (not saved: the player's own look stays)
+            UiLook.NoSave = true;
+            UiLook lookKeep = UiLook.Current.Copy();
+            int[] lookIds = { 2, 5, 4 };
+            game.UI.DemoSettingsTab(3);
+            foreach (int li in lookIds) { UiLook.Set(UiLook.Presets[li], false); yield return Wait(0.9f); yield return Shot("00_look" + li); }
+            UiLook.Set(lookKeep, false);
             game.Settings.LightQuality = 1;
             game.UI.DemoSettingsTab(0);
             yield return Wait(0.6f);
@@ -278,12 +285,15 @@ namespace Starforge
             game.Phase = GamePhase.Creator;
             yield return Wait(0.8f);
             yield return Shot("02_creator");
-            game.UI.DemoCreator(1, "skin", false);
+            game.UI.DemoCreator(2, "skin", false);
             yield return Wait(0.5f);
             yield return Shot("02_creator_looks");
             game.UI.DemoCreator(2, null, false);
             yield return Wait(0.5f);
             yield return Shot("02_creator_body");
+            // the other character tabs: background, markings, modifications, speech, loadout
+            int[] ctabs = { 1, 3, 4, 5, 8 };
+            foreach (int ct in ctabs) { game.UI.DemoCreator(ct, null, false); yield return Wait(0.5f); yield return Shot("02_creator_tab" + ct); }
             game.UI.DemoCreator(0, null, true);
             yield return Wait(0.5f);
             yield return Shot("02_creator_picker");
@@ -312,6 +322,63 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfchat") >= 0)
+            {
+                // -sfchat: announcements as cards, speech in the speaker's state, the chat looks and the settings window
+                sim.Announce("ЦентКом: шахтёрскому отделу — дрон-разведчик MD-7 потерял связь и совершил жёсткую посадку на поверхности. Груз останется заперт, поторопитесь.");
+                sim.Announce("ВНИМАНИЕ: МЕТЕОРЫ. Метеоры обнаружены на пути столкновения со станцией. Экипажу укрыться во внутренних отсеках.");
+                sim.Announce("Код угрозы: СИНИЙ. На станции замечена подозрительная активность.");
+                string[] fx = StationSim.SpeechEffects;
+                for (int i = 0; i < fx.Length; i++)
+                {
+                    bool radio = fx[i] == "static";
+                    sim.Radio.Post(new ChatMessage { Time = sim.TimeText, Speaker = i % 2 == 0 ? "Лео Новак" : "Ирина Марс", Job = "Инженер", Department = "engineering", Head = i == 1,
+                        Text = StationSim.SpeechEffectWords[i], Verb = radio ? null : (fx[i] == "shout" ? "кричит" : "говорит"), Local = !radio,
+                        Channel = radio ? "Общий" : null, Color = radio ? RadioSystem.GeneralColor : RadioSystem.LocalColor, Effect = fx[i] });
+                }
+                yield return Wait(1.2f);
+                int[] looks = { 0, 6, 8, 4, 1 };
+                foreach (int lk in looks) { game.UI.DemoChat(lk, -1); yield return Wait(0.9f); yield return Shot("chat_style" + lk); }
+                game.UI.DemoChat(6, 0);
+                for (int st = 0; st < 6; st++) { game.UI.DemoChat(6, st); yield return Wait(0.8f); yield return Shot("chat_settings" + st); }
+                game.UI.DemoChat(0, -1);
+                // the doll: a hurt leg, a bleeding arm, the target on the head; then the HUD in two other looks
+                sim.Player.Limb[4] = 30f; sim.Player.Brute += 30f; sim.Player.Bleed[2] = 0.6f; sim.Player.Zone = "head";
+                yield return Wait(0.3f);
+                yield return Shot("chat_hud");
+                UiLook.NoSave = true;
+                UiLook dKeep = UiLook.Current.Copy();
+                UiLook.Set(UiLook.Presets[2], false); yield return Wait(0.6f); yield return Shot("hud_look2");
+                UiLook.Set(UiLook.Presets[4], false); yield return Wait(0.6f); yield return Shot("hud_look4");
+                UiLook.Set(dKeep, false);
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfrejoin") >= 0)
+            {
+                // -sfrejoin: the shift, back to the menu, a new shift; the light must look the same and Refresh must not throw
+                int rjErrors = 0;
+                Application.LogCallback rjCount = (msg, st, type) => { if (type == LogType.Exception || type == LogType.Error) rjErrors++; };
+                Application.logMessageReceived += rjCount;
+                yield return Shot("rejoin_1_first");
+                game.QuitToMenu();
+                yield return Wait(2.5f);
+                yield return Shot("rejoin_2_menu");
+                game.StartShift();
+                game.UI.SkipArrival();
+                yield return Wait(4f);
+                yield return Shot("rejoin_3_second");
+                game.QuitToMenu();
+                yield return Wait(1.5f);
+                game.StartShift();
+                game.UI.SkipArrival();
+                yield return Wait(4f);
+                yield return Shot("rejoin_4_third");
+                Application.logMessageReceived -= rjCount;
+                Log("rejoin: errors after the first shift " + rjErrors);
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sflight") >= 0)
             {
                 // -sflight: how light looks: a flashlight in a dark maintenance tunnel, lava, a computer screen, the HUD layout mode

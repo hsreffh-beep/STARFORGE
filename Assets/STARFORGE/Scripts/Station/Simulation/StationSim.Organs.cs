@@ -41,6 +41,12 @@ namespace Starforge
             if (c == null) return "";
             string veil = c != Player ? VeilName(c) : null;
             if (veil != null) return veil;   // Veil of Many Faces
+            if (c.Profile != null && c.Profile.noName && c != Player && !c.Disfigured)
+            {
+                // no name (character setup): known by the ID card worn, else nameless
+                ItemEntity card = c.IdCard;
+                return card != null && !string.IsNullOrEmpty(card.Registered) ? card.Registered : "Неизвестный";
+            }
             if (!c.Disfigured || c == Player) return c.Name;
             ItemEntity id = c.IdCard;
             return id != null && !string.IsNullOrEmpty(id.Registered) ? id.Registered + " (?)" : "Неизвестный";
@@ -74,7 +80,8 @@ namespace Starforge
             float sum = 0f;
             for (int z = 0; z < 6; z++) sum += c.Limb[z];
             float tot = c.Brute + c.Burn;
-            if (sum > tot + 0.01f && sum > 0f) { float k = tot / sum; for (int z = 0; z < 6; z++) c.Limb[z] *= k; }
+            if (HasProsthesis(c)) KeepProsthesisDamage(c);   // the plating keeps its damage: only welding mends it
+            else if (sum > tot + 0.01f && sum > 0f) { float k = tot / sum; for (int z = 0; z < 6; z++) c.Limb[z] *= k; }
 
             for (int h = 0; h < 2; h++)
                 if (c.Hands[h] != null && !HasArm(c, h)) Drop(c, c.Hands[h]);
@@ -131,8 +138,8 @@ namespace Starforge
         public static bool Blind(CrewMember c) { return !c.IsSilicon && (c.OrganMissing[Eyes] || c.Organ[Eyes] >= 80f); }
 
         /// <summary>Hand 0 is the right arm, hand 1 the left.</summary>
-        public static bool HasArm(CrewMember c, int hand) { return c.IsSilicon || !c.LimbMissing[hand == 0 ? 3 : 2]; }
-        public static int LegsMissing(CrewMember c) { return c.IsSilicon ? 0 : (c.LimbMissing[4] ? 1 : 0) + (c.LimbMissing[5] ? 1 : 0); }
+        public static bool HasArm(CrewMember c, int hand) { int z = hand == 0 ? 3 : 2; return c.IsSilicon || (!c.LimbMissing[z] && !ProsthesisDown(c, z)); }
+        public static int LegsMissing(CrewMember c) { return c.IsSilicon ? 0 : (c.LimbMissing[4] || ProsthesisDown(c, 4) ? 1 : 0) + (c.LimbMissing[5] || ProsthesisDown(c, 5) ? 1 : 0); }
 
         /// <summary>Organ damage, missing parts, broken bones, bleeding: things a doctor should see.</summary>
         public static bool NeedsSurgery(CrewMember c)

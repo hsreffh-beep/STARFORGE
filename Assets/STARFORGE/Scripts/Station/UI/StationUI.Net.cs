@@ -41,7 +41,7 @@ namespace Starforge
         /// <summary>Host: one event of a remote player, run through their HUD at their screen size and scale.</summary>
         public void RemoteEvent(GuiEvt e)
         {
-            if (theme == null) theme = new UITheme();
+            EnsureTheme();
             Event saved = Event.current;
             Matrix4x4 m = GUI.matrix;
             netScale = e.Scale > 0f ? e.Scale : 1f;

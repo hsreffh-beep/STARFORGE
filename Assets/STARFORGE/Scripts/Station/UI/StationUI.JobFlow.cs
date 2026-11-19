@@ -106,7 +106,7 @@ namespace Starforge
             theme.Fill(new Rect(0, 63, W, 1), new Color(0.3f, 0.6f, 1f, 0.5f));
             Tex(new Rect(18, 6, 52, 52), Emblem(), new Color(0.55f, 0.8f, 1f, 1f));
             GUI.Label(new Rect(80, 8, 600, 28), UITheme.Colored(Spaced("STARFORGE"), Color.white), holoHead);
-            GUI.Label(new Rect(80, 34, 600, 20), UITheme.Colored(Spaced("CREW SELECTION TERMINAL"), new Color(0.55f, 0.75f, 0.95f)), holoSmall);
+            GUI.Label(new Rect(80, 34, 600, 20), UITheme.Colored("Терминал распределения экипажа", new Color(0.55f, 0.75f, 0.95f)), holoSmall);
             GUI.Label(new Rect(W - 420, 12, 400, 20), UITheme.Colored("Добро пожаловать, " + game.Profile.name + ".", Color.white), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
             GUI.Label(new Rect(W - 420, 32, 400, 20), UITheme.Colored("Смена ещё не началась · шаттл прибытия у причала", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
             if (jobStage == 0) DrawClasses(a); else DrawPositions(a);
@@ -249,7 +249,7 @@ namespace Starforge
             GUI.Label(new Rect(x, y, w, 80), UITheme.Colored(ClassAbout(d), new Color(0.72f, 0.8f, 0.9f)), holoSmall);
             // the positions on the right
             Rect list = new Rect(left.xMax + 20, top + 56, W - left.xMax - 48, H - top - 56 - 84 - 120);
-            GUI.Label(new Rect(list.x, top + 8, list.width, 30), UITheme.Colored(Spaced("ВЫБОР ДОЛЖНОСТИ"), Color.white), new GUIStyle(holoHead) { fontSize = 20 });
+            GUI.Label(new Rect(list.x, top + 8, list.width, 30), UITheme.Colored(Spaced("Выбор должности"), Color.white), new GUIStyle(holoHead) { fontSize = 20 });
             theme.Fill(list, new Color(0.015f, 0.03f, 0.07f, 0.82f));
             float rowH = 58f;
             Rect view = new Rect(0, 0, list.width - 20, jobs.Count * (rowH + 6));

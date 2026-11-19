@@ -121,6 +121,11 @@ def station(bm, log, map_path=None):
     for name in os.listdir(out):
         if name == "station.json" or re.match(r"(atlas_\d+|hotel_\w+)\.png$", name):   # the map, its atlas, the hotel room previews
             shutil.copy2(os.path.join(out, name), os.path.join(STATION_DIR, name))
+    # BM smoothrocks for mineral rock: two smoothing sets on their own atlas sheet (Tools/rock_smoothing.py)
+    ok3, dt3, tail3 = run([os.path.join(HERE, "rock_smoothing.py"), bm, os.path.basename(STATION_DIR)], log)
+    dt += dt3
+    if not ok3:
+        return ok3, dt, tail3
     return True, dt, tail
 
 

@@ -2523,9 +2523,74 @@ public static class StarforgeStationTools
                 gbOreBoom = !gbz.Items.Contains(gbO1);
                 gbChain = gbz.GibtonitePrimed(gbO2) || !gbz.Items.Contains(gbO2);
             }
+            // a remote charge: a signaler-igniter holder on the ore, then the signal on its frequency and code
+            bool gbRemote = false;
+            string gbAttach = "-";
+            ItemEntity gbO3 = gbz.SpawnItem("/obj/item/gibtonite", gbMe.Position + new Vector2(6f, 0f));
+            ItemEntity gbSig = gbz.SpawnItem("/obj/item/assembly/signaler", gbMe.Position), gbIgn = gbz.SpawnItem("/obj/item/assembly/igniter", gbMe.Position);
+            if (gbO3 != null && gbSig != null && gbIgn != null)
+            {
+                gbO3.Mode = 1;
+                foreach (ItemEntity gbH in new[] { gbMe.Hands[0], gbMe.Hands[1] }) if (gbH != null) gbz.Destroy(gbH);
+                gbz.Give(gbMe, gbSig); gbz.Give(gbMe, gbIgn);
+                gbSig.AsmUnsecured = true; gbIgn.AsmUnsecured = true;
+                bool gbOpen;
+                gbz.UseInHand(gbMe, gbSig, out gbOpen);   // two unsecured parts in the hands: the holder
+                ItemEntity gbHolder = gbMe.Hands[0] != null && StationSim.IsAssemblyHolder(gbMe.Hands[0].Def) ? gbMe.Hands[0] : gbMe.Hands[1];
+                gbAttach = gbHolder != null ? gbz.StrikeGibtonite(gbMe, gbO3, gbHolder) : "no holder";
+                gbSig.SigFreq = 1457; gbSig.SigCode = 23;
+                gbz.SendSignal(gbMe, 1457, 23);
+                gbRemote = StationSim.GibtoniteDetonator(gbO3) != null && gbz.GibtonitePrimed(gbO3);
+            }
+            Check(gbRemote, "gibtonite remote charge: " + gbAttach + "; primed by the signal " + gbRemote);
             Check(gbO1 != null && gbOreDefused && gbOreBoom && gbChain, "gibtonite ore: primed by a pick and defused by a scanner (low quality) " + gbOreDefused + ", primed again it blew up in 10 s " + gbOreBoom + ", the ore beside it caught the blast " + gbChain);
             Check(gbCells.Count >= 2 && gbStays && gbDefuse.Contains("остановлена") && gbQual && gbBoom,
                   "gibtonite: " + gbCells.Count + " deposits rolled; struck: " + gbHit + " (rock stays, active " + gbStays + "); " + gbDefuse + "; dug out: " + gbOut + " (quality " + gbQuality + ", ok " + gbQual + "); the other one blew up " + gbBoom);
+        }
+        // character setup in play: a prosthesis (no bleeding, 20 to break, medicine does not mend it, a welder does, EMP),
+        // no name, the speaker's own verb and death emote, speech effects on chat lines, the chat design code
+        {
+            StationSim psz = new StationSim(file, cat, 7171);
+            CharacterProfile psProf = new CharacterProfile { name = "Киборгов", sayVerb = "шипит", deathEmote = "искрит и затихает." };
+            psProf.limbs[1] = "Bishop";   // the right arm (zone 3)
+            CrewMember psMe = psz.AddMember(psProf, engineer, true);
+            CrewMember psBot = psz.AddMember(new CharacterProfile { name = "Безымянный Бот", noName = true }, engineer, false);
+            psz.Threats = false;
+            for (int psT = 0; psT < 10; psT++) psz.Tick(0.1f);
+            psz.Wound(psMe, "r_arm", 2f);
+            psz.Wound(psMe, "l_arm", 2f);
+            bool psNoBleed = psMe.Bleed[3] == 0f && psMe.Bleed[2] > 0f;
+            for (int psZ = 0; psZ < 6; psZ++) psMe.Bleed[psZ] = 0f;
+            psMe.Limb[3] += 25f; psMe.Brute += 25f;
+            for (int psT = 0; psT < 3; psT++) psz.Tick(0.1f);
+            bool psArmDown = !StationSim.HasArm(psMe, 0);
+            psMe.Heal(100f);
+            for (int psT = 0; psT < 5; psT++) psz.Tick(0.1f);
+            bool psMedsNo = psMe.Limb[3] >= 20f && psMe.Brute >= 20f;
+            ItemEntity psWeld = psz.SpawnItem("/obj/item/weldingtool", psMe.Position);
+            string psFix = "-";
+            if (psWeld != null) { psWeld.On = true; psFix = psz.RepairProsthesis(psMe, psMe, psWeld); psz.RepairProsthesis(psMe, psMe, psWeld); }
+            for (int psT = 0; psT < 3; psT++) psz.Tick(0.1f);
+            bool psFixed = psMe.Limb[3] < 20f && StationSim.HasArm(psMe, 0);
+            float psLimb0 = psMe.Limb[3];
+            psz.Emp(psMe.Position, 3f);
+            bool psEmp = psMe.Limb[3] > psLimb0 + 1f && psMe.Knockdown > 0f;
+            psMe.Knockdown = 0f;
+            psBot.Worn.Remove("id");
+            string psName = psz.VisibleName(psBot);
+            psMe.Alcohol = 50f;
+            psz.Say(psMe, "Всё под контролем");
+            ChatMessage psLine = psz.Radio.Log.FindLast(m => m.SpeakerId == psMe.Id && m.Local);
+            bool psSay = psLine != null && psLine.Verb == "шипит" && psLine.Effect == "drunk";
+            bool psDeath = psz.DeathEmote(psMe).Contains("искрит");
+            ChatPrefs psCp = new ChatPrefs { style = 6, fontSize = 15, highlight = "моё" };
+            string psCode = psCp.ExportCode();
+            ChatPrefs psCq = new ChatPrefs();
+            bool psCodeOk = psCq.ImportCode(psCode) && psCq.style == 6 && psCq.fontSize == 15 && psCq.highlight == "" && !psCq.ImportCode("ерунда");
+            Check(psNoBleed && psArmDown && psMedsNo && psFixed && psEmp,
+                  "prosthesis: no bleeding " + psNoBleed + ", arm down at 25 " + psArmDown + ", medicine does not mend it " + psMedsNo + "; " + psFix + " → working " + psFixed + "; EMP burns and floors " + psEmp);
+            Check(psName == "Неизвестный" && psSay && psDeath && psCodeOk,
+                  "character setup: no-name bot seen as " + psName + "; own verb and drunk line " + psSay + " (" + (psLine != null ? psLine.Verb + "/" + psLine.Effect : "none") + "); death emote " + psDeath + "; chat design code round trip " + psCodeOk);
         }
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {
@@ -2603,6 +2668,25 @@ public static class StarforgeStationTools
                   "generated terrain: " + tgA.GeneratedCaveTiles + " tiles rolled (" + tgA.GeneratedLavaTiles + " lava, " + tgA.GeneratedJoins + " paths cut through), two seeds differ on " + tgDiff + "/" + tgRegion
                   + " Lavaland tiles, cut-off key places " + tgCutA + "/" + tgCutB + " (xenoarch " + tgCutX + "), same seed same planet (" + tgSame + " differences); derelicts over 4 shifts " + tgDerelicts
                   + " (outside space sectors " + tgBadPlace + "): " + tgNames + "ThunderHome open to space " + tgOpen + "; ladder ways " + tgWays + ": " + tgWayNames);
+        }
+        // form fields on paper (paper.dm add_field_input): [____] filled one by one, %sign and %job
+        {
+            StationSim pfz = new StationSim(file, cat, 7575);
+            CrewMember pfMe = pfz.AddMember(new CharacterProfile { name = "Секретарь Бланков" }, engineer, true);
+            pfz.Threats = false;
+            for (int pfT = 0; pfT < 10; pfT++) pfz.Tick(0.1f);
+            ItemEntity pfPaper = pfz.SpawnItem("/obj/item/paper", pfMe.Position), pfPen = pfz.SpawnItem("/obj/item/pen", pfMe.Position);
+            pfPaper.Text = "Имя: [__________]\nДолжность: [__________]\nПодпись: [__________]";
+            int pfFields0 = StationSim.PaperFieldCount(pfPaper);
+            string pf1 = pfz.FillPaperField(pfMe, pfPaper, pfPen, 0, "Иван");
+            string pf2 = pfz.FillPaperField(pfMe, pfPaper, pfPen, 0, "%job");   // the filled one is gone: the next blank is field 0 now
+            int pfLeft = StationSim.PaperFieldCount(pfPaper);
+            string pf3 = pfz.FillPaperField(pfMe, pfPaper, pfPen, 0, "%sign");
+            string pfText = StationSim.PaperText(pfPaper);
+            string pfLong = pfz.FillPaperField(pfMe, pfPaper, pfPen, 0, "x");   // nothing left to fill
+            bool pfJob = pfText.Contains("Должность: <color") && !pfText.Contains("Должность: [");
+            Check(pfFields0 == 3 && pfText.Contains("Иван") && pfJob && pfText.Contains("<i>Секретарь Бланков</i>") && StationSim.PaperFieldCount(pfPaper) == 0 && pfLeft == 1 && pfLong.Contains("нет такого"),
+                  "paper fields: " + pfFields0 + " blanks; " + pf1 + " / " + pf2 + " (" + pfLeft + " left) / " + pf3 + "; text: " + pfText.Replace("\n", " | ") + "; then: " + pfLong);
         }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",

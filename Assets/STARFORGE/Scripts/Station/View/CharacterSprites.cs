@@ -62,6 +62,50 @@ namespace Starforge
             }
         }
 
+        /// <summary>The pixels of one body zone (its part sprites' alpha); the chest is what no other zone covers.</summary>
+        static Color32[] ZoneMask(string sp, string g, int z)
+        {
+            Color32[] m = new Color32[W * H];
+            if (z == 1)
+            {
+                Color32[] chest = Part("body_" + sp + "_" + g + "_chest");
+                if (chest != null) System.Array.Copy(chest, m, m.Length);
+                return m;
+            }
+            foreach (string part in ZoneParts(sp, g, z))
+            {
+                Color32[] s = Part(part);
+                if (s == null) continue;
+                for (int i = 0; i < m.Length; i++) if (s[i].a > m[i].a) m[i] = s[i];
+            }
+            return m;
+        }
+
+        static void BlendMatrixMasked(Color32[] dst, Color32[] src, Color32[] mask, Color c1, Color c2, Color c3)
+        {
+            if (src == null || mask == null) return;
+            for (int i = 0; i < dst.Length; i++)
+            {
+                Color32 s = src[i];
+                if (s.a == 0 || mask[i].a == 0) continue;
+                float r = s.r / 255f, g = s.g / 255f, b = s.b / 255f;
+                Over(dst, i, (c1.r * r + c2.r * g + c3.r * b) * 255f, (c1.g * r + c2.g * g + c3.g * b) * 255f, (c1.b * r + c2.b * g + c3.b * b) * 255f, s.a / 255f * (mask[i].a / 255f));
+            }
+        }
+
+        /// <summary>Two eye colours: in each 32 px facing, the half on the viewer's left is the right eye.</summary>
+        static void BlendEyes(Color32[] dst, Color32[] src, Color left, Color right)
+        {
+            if (src == null) return;
+            for (int i = 0; i < dst.Length; i++)
+            {
+                Color32 s = src[i];
+                if (s.a == 0) continue;
+                Color c = (i % W) % 32 < 16 ? right : left;
+                Over(dst, i, s.r * c.r, s.g * c.g, s.b * c.b, s.a / 255f);
+            }
+        }
+
         static void Underlayer(Color32[] px, AppearanceDef d, Color c)
         {
             if (d == null) return;
@@ -101,8 +145,21 @@ namespace Starforge
             if (a == null) return;
             string part = front ? a.front : a.behind;
             if (string.IsNullOrEmpty(part)) return;
-            if (a.matrixed) BlendMatrix(px, Part(part), p.mutant1, p.mutant2, p.mutant3);
-            else Blend(px, Part(part), a.group == "horns" ? p.mutant3 : p.mutant1);
+            Color c1 = p.mutant1, c2 = p.mutant2, c3 = p.mutant3;
+            if (p.advancedColors)
+            {
+                // each part in its own colours (BM advanced colours)
+                switch (a.group)
+                {
+                    case "tails": c1 = p.tailColor1; c2 = p.tailColor2; break;
+                    case "ears": c1 = p.earsColor1; c2 = p.earsColor2; break;
+                    case "snouts": c1 = p.snoutColor1; c2 = p.snoutColor2; break;
+                    case "wings": c1 = c2 = p.wingsColor; break;
+                    case "horns": c3 = p.hornsColor; c1 = p.hornsColor; break;
+                }
+            }
+            if (a.matrixed) BlendMatrix(px, Part(part), c1, c2, c3);
+            else Blend(px, Part(part), a.group == "horns" ? c3 : c1);
         }
 
         /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
@@ -206,12 +263,30 @@ namespace Starforge
                 int z = ZoneOf(sp, g, b);
                 if ((missing & (1 << z)) != 0) continue;
                 bool bad = (battered & (1 << z)) != 0 || (z == 0 && disfigured);
+                string brand = z >= 2 && p.limbs != null && z - 2 < p.limbs.Length ? p.limbs[z - 2] : null;
+                if (!string.IsNullOrEmpty(brand)) { Blend(px, Part(b), CharacterProfile.ProsthesisColor(brand)); continue; }   // a prosthesis: plating, no bruises
                 Blend(px, Part(b), z == 0 && disfigured ? new Color(0.62f, 0.16f, 0.14f) : bad ? bruised : p.skin);
             }
             // BM body markings (colour-matrixed, on the skin), then underwear under the clothes (BODY_LAYER)
             AppearanceDef mk = AppearanceDB.Find(AppearanceDB.Markings, p.marking);
             if (mk != null) BlendMatrix(px, Part(p.female && !string.IsNullOrEmpty(mk.spriteF) ? mk.spriteF : mk.sprite), p.mutant1, p.mutant2, p.mutant3);
-            if (!disfigured && (missing & 1) == 0) Blend(px, Part("eyes"), p.eyes);
+            // per-part markings and tattoos: the marking's picture kept to that part's own pixels
+            if (p.markings != null)
+                foreach (MarkingEntry me in p.markings)
+                {
+                    AppearanceDef md = AppearanceDB.Find(AppearanceDB.Markings, me.id);
+                    if (md == null) continue;
+                    int mz = System.Array.IndexOf(StationSim.Zones, me.zone);
+                    if (mz < 0 || (missing & (1 << mz)) != 0) continue;
+                    if (mz >= 2 && p.limbs != null && mz - 2 < p.limbs.Length && !string.IsNullOrEmpty(p.limbs[mz - 2])) continue;   // not on plating
+                    Color32[] mask = ZoneMask(sp, g, mz);
+                    BlendMatrixMasked(px, Part(p.female && !string.IsNullOrEmpty(md.spriteF) ? md.spriteF : md.sprite), mask, me.color, me.color2, me.color3);
+                }
+            if (!disfigured && (missing & 1) == 0)
+            {
+                if (p.heterochromia) BlendEyes(px, Part("eyes"), p.eyes, p.eyesRight);
+                else Blend(px, Part("eyes"), p.eyes);
+            }
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
             Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
@@ -441,6 +516,9 @@ namespace Starforge
             body.sprite = frames[fall > 0.5f ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
             float bounce = down && fall >= 1f ? 0f : Mathf.Sin(fall * Mathf.PI) * 0.04f;
             body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
+            // BM body size: the person drawn larger or smaller, feet on the floor (the sprite's pivot is at the feet)
+            float bs = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) : 1f;
+            if (Mathf.Abs(body.transform.localScale.x - bs) > 0.001f) body.transform.localScale = new Vector3(bs, bs, 1f);
 
             // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.
             Vector2 offset = Vector2.zero;

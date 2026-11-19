@@ -59,6 +59,7 @@ namespace Starforge
                     glowTex2.SetPixel(x, y, new Color(1f, 1f, 1f, a));
                 }
             plateTex.Apply(); frameTex.Apply(); glowTex2.Apply();
+            plateTex = Enamel.Raised(48, 6, true);   // the menu's plates are the HUD's enamel (Enamel)
             plateStyle = new GUIStyle { border = new RectOffset(Cut + 2, Cut + 2, Cut + 2, Cut + 2) };
             plateStyle.normal.background = plateTex;
             frameStyle = new GUIStyle { border = new RectOffset(Cut + 2, Cut + 2, Cut + 2, Cut + 2) };
@@ -198,10 +199,27 @@ namespace Starforge
             holoCenter = new GUIStyle(holoHead) { alignment = TextAnchor.MiddleCenter };
         }
 
-        static string Spaced(string s)
+        /// <summary>Was: letters spaced out in capitals. Now the legend in sentence case (Sentence).</summary>
+        static string Spaced(string s) { return Sentence(s); }
+
+        /// <summary>A label written in capitals back in sentence case: the Cyrillic letters after the first go lower case,
+        /// Latin words (STARFORGE, IP, LAN, SMES) stay as they are. Mixed-case text is left alone.</summary>
+        public static string Sentence(string s)
         {
-            System.Text.StringBuilder b = new System.Text.StringBuilder();
-            foreach (char c in s) { b.Append(c); if (c != ' ') b.Append(' '); }
+            if (string.IsNullOrEmpty(s)) return s;
+            bool anyLower = false, anyCyr = false;
+            foreach (char c in s) { if (char.IsLower(c)) anyLower = true; if (c >= 'А' && c <= 'я' || c == 'Ё') anyCyr = true; }
+            if (anyLower || !anyCyr) return s;
+            System.Text.StringBuilder b = new System.Text.StringBuilder(s.Length);
+            bool first = true;
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                bool cyr = c >= 'А' && c <= 'Я' || c == 'Ё';
+                if (cyr && !first) c = char.ToLowerInvariant(c);
+                if (char.IsLetter(c)) first = false;
+                b.Append(c);
+            }
             return b.ToString();
         }
 
@@ -225,33 +243,17 @@ namespace Starforge
             if (p > 0f) { float k = p * 0.035f; pr = new Rect(pr.x + pr.width * k, pr.y + pr.height * k, pr.width * (1f - 2f * k), pr.height * (1f - 2f * k)); }
             float a = Mathf.Clamp01(appear);
 
-            DrawStyle(glowStyle2, new Rect(pr.x - 16, pr.y - 16, pr.width + 32, pr.height + 32), new Color(accent.r, accent.g, accent.b, 0.45f * h * a));
-            DrawStyle(plateStyle, pr, new Color(0.03f + accent.r * 0.12f * h, 0.05f + accent.g * 0.12f * h, 0.085f + accent.b * 0.12f * h, 0.82f * a));
-            if (Event.current.type == EventType.Repaint && h > 0.01f)
-            {
-                // the light band sweeping across
-                float t = Mathf.Repeat(Time.unscaledTime * 0.7f, 1.6f) - 0.3f;
-                Rect band = new Rect(pr.x + pr.width * t - 30f, pr.y + 3, 60f, pr.height - 6);
-                Rect clip = new Rect(pr.x + 4, pr.y + 3, pr.width - 8, pr.height - 6);
-                band.xMin = Mathf.Max(band.xMin, clip.xMin); band.xMax = Mathf.Min(band.xMax, clip.xMax);
-                if (band.width > 0f) Tex(band, gradTex, new Color(accent.r, accent.g, accent.b, 0.18f * h * a));
-            }
-            theme.Fill(new Rect(pr.x + 3, pr.y + Cut, 4, pr.height - 2 * Cut), new Color(accent.r, accent.g, accent.b, (0.55f + 0.45f * h) * a));
-            DrawStyle(frameStyle, pr, Color.Lerp(new Color(0.25f, 0.4f, 0.5f, 0.55f * a), new Color(accent.r, accent.g, accent.b, a), h));
-            Scanlines(new Rect(pr.x + 6, pr.y + 3, pr.width - 12, pr.height - 6), 0.05f * a);
+            // an enamel plate; hover slides it out and lights its edge in the accent
+            DrawStyle(plateStyle, pr, new Color(1f + 0.08f * h, 1f + 0.08f * h, 1f + 0.08f * h, a));
+            theme.Fill(new Rect(pr.x + 8, pr.y + 10, 4, pr.height - 20), new Color(accent.r, accent.g, accent.b, (0.65f + 0.35f * h) * a));
+            if (h > 0.01f) DrawStyle(frameStyle, pr, new Color(accent.r, accent.g, accent.b, 0.75f * h * a));
 
-            Rect ib = new Rect(pr.x + 16, pr.y + (pr.height - 36) * 0.5f, 36, 36);
-            DrawStyle(frameStyle, ib, new Color(accent.r, accent.g, accent.b, (0.35f + 0.65f * h) * a));
-            GUI.Label(ib, UITheme.Colored("<size=18>" + icon + "</size>", Color.Lerp(accent, Color.white, h * 0.6f)), holoCenter);
-            GUI.Label(new Rect(ib.xMax + 14, pr.y + 7, pr.xMax - ib.xMax - 40, 26), UITheme.Colored(Spaced(label), Color.Lerp(new Color(0.85f, 0.93f, 1f, a), Color.white, h)), holoHead);
-            GUI.Label(new Rect(ib.xMax + 14, pr.y + 31, pr.xMax - ib.xMax - 40, 18), UITheme.Colored(sub, new Color(0.5f + 0.3f * h, 0.62f + 0.3f * h, 0.72f + 0.2f * h, a)), holoSmall);
-            if (h > 0.05f)
-            {
-                int n = 3;
-                string chev = "";
-                for (int i = 0; i < n; i++) chev += UITheme.Colored("›", new Color(accent.r, accent.g, accent.b, h * Mathf.Clamp01(Mathf.Sin(Time.unscaledTime * 6f - i * 0.9f) * 0.5f + 0.5f)));
-                GUI.Label(new Rect(pr.xMax - 46, pr.y, 40, pr.height), "<size=22>" + chev + "</size>", holoHead);
-            }
+            Rect ib = new Rect(pr.x + 20, pr.y + (pr.height - 34) * 0.5f, 34, 34);
+            UIKit.Draw9(ib, UIKit.Field, 6f);
+            GUI.Label(ib, UITheme.Colored("<size=17>" + icon + "</size>", Color.Lerp(Enamel.Muted, accent, 0.4f + 0.6f * h)), holoCenter);
+            GUI.Label(new Rect(ib.xMax + 14, pr.y + 7, pr.xMax - ib.xMax - 40, 26), UITheme.Colored(label, Color.Lerp(new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, a), Color.white, h * 0.4f)), holoHead);
+            GUI.Label(new Rect(ib.xMax + 14, pr.y + 31, pr.xMax - ib.xMax - 40, 18), UITheme.Colored(sub, new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, a)), holoSmall);
+            if (h > 0.05f) GUI.Label(new Rect(pr.xMax - 34, pr.y, 24, pr.height), UITheme.Colored("<size=20>›</size>", new Color(accent.r, accent.g, accent.b, h)), holoHead);
             if (p > 0f)
             {
                 theme.Fill(new Rect(pr.x + 6, pr.y + 4, pr.width - 12, pr.height - 8), new Color(1f, 1f, 1f, 0.28f * p));
@@ -279,11 +281,12 @@ namespace Starforge
             if (!over) anims.Remove(id + ".was");
             Rect pr = r;
             if (p > 0f) { float k = p * 0.04f; pr = new Rect(r.x + r.width * k, r.y + r.height * k, r.width * (1f - 2f * k), r.height * (1f - 2f * k)); }
-            DrawStyle(glowStyle2, new Rect(pr.x - 12, pr.y - 12, pr.width + 24, pr.height + 24), new Color(accent.r, accent.g, accent.b, 0.35f * h));
-            DrawStyle(plateStyle, pr, new Color(accent.r * (0.18f + 0.25f * h), accent.g * (0.18f + 0.25f * h), accent.b * (0.18f + 0.25f * h), 0.9f));
-            DrawStyle(frameStyle, pr, Color.Lerp(new Color(accent.r, accent.g, accent.b, 0.6f), Color.white, h * 0.5f));
-            if (p > 0f) theme.Fill(new Rect(pr.x + 4, pr.y + 3, pr.width - 8, pr.height - 6), new Color(1f, 1f, 1f, 0.3f * p));
-            GUI.Label(pr, UITheme.Colored(Spaced(label), Color.Lerp(new Color(0.9f, 0.96f, 1f), Color.white, h)), holoCenter);
+            // a raised key; its accent is a lamp strip along the bottom and the edge when the pointer is on it
+            UIKit.Draw9(pr, UIKit.Tab, 6f);
+            theme.Fill(new Rect(pr.x + 10, pr.yMax - 6, pr.width - 20, 2), new Color(accent.r, accent.g, accent.b, 0.55f + 0.45f * h));
+            if (h > 0.01f) DrawStyle(frameStyle, pr, new Color(accent.r, accent.g, accent.b, 0.8f * h));
+            if (p > 0f) theme.Fill(new Rect(pr.x + 4, pr.y + 3, pr.width - 8, pr.height - 6), new Color(0f, 0f, 0f, 0.25f * p));
+            GUI.Label(pr, UITheme.Colored(Sentence(label), Color.Lerp(Enamel.Ivory, Color.white, h * 0.4f)), holoCenter);
             if (over && Event.current.type == EventType.MouseDown && Event.current.button == 0)
             {
                 Kick(id + ".p", 1f);
@@ -326,7 +329,7 @@ namespace Starforge
             }
             float alpha = transitionOut ? 1f - Ease(transitionT) : Ease(transitionT);
             theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0f, 0.005f, alpha));
-            if (!transitionOut) theme.Fill(new Rect(0, H * 0.5f - 1f, W * Ease(transitionT), 2f), new Color(0.3f, 0.95f, 1f, alpha));
+            if (!transitionOut) theme.Fill(new Rect(0, H * 0.5f - 1f, W * Ease(transitionT), 2f), new Color(Enamel.Amber.r, Enamel.Amber.g, Enamel.Amber.b, alpha));
         }
 
         float loadingStarted;
@@ -363,14 +366,12 @@ namespace Starforge
             float prog = Mathf.Clamp01(t / 1.6f);
             int step = Mathf.Min(LoadingSteps.Length - 1, Mathf.FloorToInt(prog * LoadingSteps.Length));
             Rect box = new Rect(W * 0.08f, H * 0.42f, 560, 120);
-            Brackets(box, new Color(0.3f, 0.95f, 1f, 0.8f), 16);
-            GUI.Label(new Rect(box.x + 20, box.y + 14, box.width - 40, 26), UITheme.Colored(Spaced(LoadingSteps[step].ToUpper()), Color.white) + UITheme.Colored(Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f ? " _" : "", UITheme.Teal), holoHead);
+            DrawStyle(plateStyle, box, Color.white);
+            GUI.Label(new Rect(box.x + 20, box.y + 14, box.width - 40, 26), UITheme.Colored(LoadingSteps[step], Enamel.Ivory), holoHead);
             Rect bar = new Rect(box.x + 20, box.y + 50, box.width - 40, 6);
-            theme.Fill(bar, new Color(0.1f, 0.2f, 0.26f, 1f));
-            theme.Fill(new Rect(bar.x, bar.y, bar.width * prog, bar.height), new Color(0.3f, 0.95f, 1f));
-            Tex(new Rect(bar.x + bar.width * prog - 20, bar.y - 10, 40, 26), radialTex, new Color(0.4f, 1f, 1f, 0.9f));
-            GUI.Label(new Rect(bar.x, bar.y + 12, bar.width, 18), UITheme.Colored(Mathf.RoundToInt(prog * 100f) + "%  ·  NTSS BOX  ·  СЕКТОР ЭРИДА", UITheme.Dim), holoSmall);
-            GUI.Label(new Rect(box.x + 20, box.y + 82, box.width - 40, 34), UITheme.Colored("СОВЕТ: ", UITheme.Amber) + Tips[(int)(loadingStarted * 7f) % Tips.Length], holoSmall);
+            theme.Bar(bar, prog, Enamel.Amber);
+            GUI.Label(new Rect(bar.x, bar.y + 12, bar.width, 18), UITheme.Colored(Mathf.RoundToInt(prog * 100f) + "%", Enamel.Amber) + UITheme.Colored("   станция NTSS Box, сектор Эрида", UITheme.Dim), holoSmall);
+            GUI.Label(new Rect(box.x + 20, box.y + 82, box.width - 40, 34), UITheme.Colored("Совет: ", UITheme.Amber) + Tips[(int)(loadingStarted * 7f) % Tips.Length], holoSmall);
         }
 
         System.Collections.IEnumerator DockAndStart()
@@ -457,9 +458,8 @@ namespace Starforge
                 }
             }
             GUI.EndGroup();
-            Scanlines(r, 0.04f);
-            DrawStyle(frameStyle, r, new Color(0.3f, 0.95f, 1f, 0.7f));
-            GUI.Label(new Rect(r.x + 14, r.y + 8, 300, 18), UITheme.Colored("● LIVE  ПРЕДПРОСМОТР · " + GameSettings.LightNames[q].ToUpper(), UITheme.Teal), holoSmall);
+            DrawStyle(frameStyle, r, Enamel.Outline);
+            GUI.Label(new Rect(r.x + 14, r.y + 8, 400, 18), UITheme.Colored("Предпросмотр освещения: " + GameSettings.LightNames[q].ToLower(), UITheme.Dim), holoSmall);
             GUI.Label(new Rect(r.x + 14, r.yMax - 24, r.width - 28, 18), UITheme.Colored("Ведите мышью — солнце и параллакс следуют за курсором", UITheme.Dim), holoSmall);
         }
 
@@ -527,13 +527,14 @@ namespace Starforge
 
         // ------------------------------------------------------------ main menu
 
-        static readonly string[] MenuLabels = { "НОВАЯ СМЕНА", "ПРОДОЛЖИТЬ", "ЗАГРУЗИТЬ", "РЕДАКТОР ПЕРСОНАЖА", "НАСТРОЙКИ", "СЕТЕВАЯ ИГРА", "ВЫХОД" };
+        static readonly string[] MenuLabels = { "Новая смена", "Продолжить", "Загрузить", "Редактор персонажа", "Настройки", "Сетевая игра", "Выход" };
         static readonly string[] MenuSubs = { "Брифинг, экипаж, длина смены", "Последняя роль — сразу на станцию", "Сохранённые персонажи", "Внешность, раса, прошлое", "Графика, звук, управление, экипаж", "Сервер или подключение по IP (LAN, Radmin VPN)", "Отключиться от станции" };
         static readonly string[] MenuIcons = { "▶", "»", "▤", "☺", "≡", "⇄", "✕" };
         static readonly Color[] MenuColors =
         {
-            new Color(0.25f, 1f, 0.75f), new Color(0.25f, 0.85f, 1f), new Color(0.35f, 0.6f, 1f), new Color(0.75f, 0.45f, 1f),
-            new Color(1f, 0.72f, 0.26f), new Color(0.35f, 1f, 0.45f), new Color(1f, 0.32f, 0.3f),
+            // the main action amber, the rest the plate's own steel, leaving red for leaving
+            Enamel.Amber, Enamel.Teal, Enamel.Hex(0x9AA2AB), Enamel.Hex(0x9AA2AB),
+            Enamel.Hex(0x9AA2AB), Enamel.Hex(0x9AA2AB), Enamel.Red,
         };
         const int ExitPanel = 6, NetPanel = 5;
         public const string Version = "v0.38";
@@ -556,7 +557,7 @@ namespace Starforge
         {
             if (Event.current.type != EventType.Repaint) return;
             float t = Time.unscaledTime;
-            Color[] cols = { new Color(0.15f, 0.95f, 1f), new Color(0.65f, 0.3f, 1f), new Color(1f, 0.3f, 0.6f), new Color(0.2f, 1f, 0.6f) };
+            Color[] cols = { Enamel.Amber, Enamel.Hex(0x7A5A3A), Enamel.Teal, Enamel.Hex(0x5A4A3A) };
             for (int i = 0; i < cols.Length; i++)
             {
                 float px = W * (0.12f + 0.16f * i) + Mathf.Sin(t * (0.11f + i * 0.03f) + i * 1.7f) * W * 0.08f;
@@ -595,7 +596,7 @@ namespace Starforge
             for (int i = 0; i < 12; i++) theme.Fill(new Rect(0, 0, W * (0.55f - i * 0.03f), H), new Color(0f, 0.01f, 0.03f, 0.05f));
             DrawAurora(Ease(menuIntro));
             MenuKeys();
-            Brackets(new Rect(18, 18, W - 36, H - 36), new Color(0.3f, 0.95f, 1f, 0.35f), 28);
+
             if (game.Settings.MenuParallax && game.CameraRig != null)
             {
                 Vector2 m = Event.current.mousePosition;
@@ -604,21 +605,20 @@ namespace Starforge
                 game.CameraRig.FreeFocus = menuFocus + rel * 3f;
             }
 
-            // Title with a chromatic split and an occasional glitch.
+            // The name stamped on the plate: ivory, an amber rule under it that draws out once
             float x = 72, y = H * 0.1f;
-            float glitch = Mathf.Repeat(Time.unscaledTime, 4.3f) < 0.12f ? (Mathf.PerlinNoise(Time.unscaledTime * 40f, 0f) - 0.5f) * 14f : 0f;
             float ta = Ease(menuIntro * 1.5f);
-            GUI.Label(new Rect(x - 3 + glitch, y, 900, 80), UITheme.Colored("STARFORGE", new Color(1f, 0.2f, 0.4f, 0.55f * ta)), holoTitle);
-            GUI.Label(new Rect(x + 3 - glitch, y + 1, 900, 80), UITheme.Colored("STARFORGE", new Color(0.2f, 0.95f, 1f, 0.55f * ta)), holoTitle);
-            GUI.Label(new Rect(x, y, 900, 80), UITheme.Colored("STARFORGE", new Color(1f, 1f, 1f, ta)), holoTitle);
-            string subFull = "// NTSS BOX STATION · СЕКТОР ЭРИДА · ЦИКЛ 2563";
+            GUI.Label(new Rect(x + 2, y + 3, 900, 80), UITheme.Colored("STARFORGE", new Color(0f, 0f, 0f, 0.5f * ta)), holoTitle);
+            GUI.Label(new Rect(x, y, 900, 80), UITheme.Colored("STARFORGE", new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, ta)), holoTitle);
+            theme.Fill(new Rect(x + 4, y + 74, 300f * Ease(menuIntro * 1.2f - 0.2f), 3), Enamel.Amber);
+            string subFull = "Станция NTSS Box, сектор Эрида, цикл 2563";
             int chars = Mathf.Clamp(Mathf.FloorToInt((menuIntro - 0.3f) * 40f), 0, subFull.Length);
-            GUI.Label(new Rect(x + 4, y + 72, 700, 22), UITheme.Colored(subFull.Substring(0, chars) + (Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f ? "▌" : ""), UITheme.Teal), holoSmall);
+            GUI.Label(new Rect(x + 4, y + 82, 700, 22), UITheme.Colored(subFull.Substring(0, chars), UITheme.Dim), holoSmall);
 
             // The column of plates with a spine and a node at the hovered one.
             float bw = Mathf.Min(410f, W * 0.34f), bh = 56f, gap = 10f;
             y = Mathf.Max(y + 120, H * 0.27f);
-            theme.Fill(new Rect(x - 16, y - 6, 2, MenuLabels.Length * (bh + gap)), new Color(0.3f, 0.95f, 1f, 0.25f));
+            theme.Fill(new Rect(x - 16, y - 6, 2, MenuLabels.Length * (bh + gap)), new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, 0.25f));
             for (int i = 0; i < MenuLabels.Length; i++)
             {
                 Rect r = new Rect(x, y + i * (bh + gap), bw, bh);
@@ -641,16 +641,18 @@ namespace Starforge
 
             // Ticker along the bottom.
             Rect tick = new Rect(0, H - 34, W, 34);
-            theme.Fill(tick, new Color(0.01f, 0.03f, 0.06f, 0.75f));
-            theme.Fill(new Rect(0, tick.y, W, 1), new Color(0.3f, 0.95f, 1f, 0.4f));
-            string ticker = "◉ СВЯЗЬ С ЦЕНТКОМОМ: УСТАНОВЛЕНА    ▲ КОД УГРОЗЫ: ЗЕЛЁНЫЙ    ☺ ЭКИПАЖ НА БОРТУ: " + (game.Sim != null ? game.Sim.Crew.Count : 0) + "    ⚡ ДВИГАТЕЛЬ: В НОРМЕ    ✉ ВНИМАНИЕ: ВЕДЁТСЯ НАБОР В МЕДОТСЕК И ИНЖЕНЕРИЮ    ";
+            theme.Fill(tick, Enamel.Hex(0x1A1E22, 0.92f));
+            theme.Fill(new Rect(0, tick.y, W, 1), Enamel.Outline);
+            theme.Fill(new Rect(0, tick.y + 1, W, 1), Enamel.Hex(0x3A4148));
+            string sep = "      " + UITheme.Colored("▪", Enamel.Amber) + "      ";
+            string ticker = "Связь с ЦентКомом установлена" + sep + "Код угрозы зелёный" + sep + "На борту " + (game.Sim != null ? game.Sim.Crew.Count : 0) + " человек" + sep + "Двигатель в норме" + sep + "Медотсек и инженерия набирают людей" + sep;
             float tw = holoSmall.CalcSize(new GUIContent(ticker)).x;
             float off = Mathf.Repeat(Time.unscaledTime * 60f, tw);
             GUI.BeginGroup(new Rect(0, tick.y, W - 360, tick.height));
-            for (float tx = -off; tx < W; tx += tw) GUI.Label(new Rect(tx + 20, 0, tw, tick.height), UITheme.Colored(ticker, new Color(0.55f, 0.85f, 0.95f)), holoSmall);
+            for (float tx = -off; tx < W; tx += tw) GUI.Label(new Rect(tx + 20, 0, tw, tick.height), UITheme.Colored(ticker, UITheme.Dim), holoSmall);
             GUI.EndGroup();
             GUI.Label(new Rect(W - 350, tick.y, 340, tick.height), UITheme.Colored(Version + "  ·  ↑↓ Enter Esc", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
-            GUI.Label(new Rect(W - 260, 30, 230, 20), UITheme.Colored(DateTime.Now.ToString("HH:mm:ss") + "  ·  СТАНЦИОННОЕ ВРЕМЯ", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
+            GUI.Label(new Rect(W - 260, 30, 230, 20), UITheme.Colored("Станционное время " + DateTime.Now.ToString("HH:mm:ss"), UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
         }
 
         Vector2 menuFocus;
@@ -693,18 +695,15 @@ namespace Starforge
                 a = e;
             }
             Block(r);
-            DrawStyle(glowStyle2, new Rect(r.x - 18, r.y - 18, r.width + 36, r.height + 36), new Color(acc.r, acc.g, acc.b, 0.25f * a));
-            DrawStyle(plateStyle, r, new Color(0.02f, 0.035f, 0.06f, 0.9f * Mathf.Max(a, 0.6f)));
-            DrawStyle(frameStyle, r, new Color(acc.r, acc.g, acc.b, Mathf.Max(a, 0.8f)));
+            DrawStyle(plateStyle, r, new Color(1f, 1f, 1f, Mathf.Max(a, 0.6f)));
             if (r.height < 40f || a < 0.3f) return;
-            Scanlines(new Rect(r.x + 4, r.y + 4, r.width - 8, r.height - 8), 0.04f);
-            Brackets(new Rect(r.x - 6, r.y - 6, r.width + 12, r.height + 12), new Color(acc.r, acc.g, acc.b, 0.6f * a), 14);
             Color oldc = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a);
             GUI.BeginGroup(r);
-            GUI.Label(new Rect(22, 14, r.width - 44, 26), UITheme.Colored("[0" + (i + 1) + "] ", acc) + Spaced(MenuLabels[i]), holoHead);
-            theme.Fill(new Rect(22, 44, r.width - 44, 1), new Color(acc.r, acc.g, acc.b, 0.5f));
-            theme.Fill(new Rect(22, 43, 60, 3), acc);
+            theme.Fill(new Rect(22, 20, 4, 16), acc);
+            GUI.Label(new Rect(32, 14, r.width - 54, 26), UITheme.Colored(MenuLabels[i], Enamel.Ivory), holoHead);
+            theme.Fill(new Rect(22, 44, r.width - 44, 1), Enamel.Outline);
+            theme.Fill(new Rect(22, 45, r.width - 44, 1), Enamel.Hex(0x3A4148));
             Rect c = new Rect(22, 58, r.width - 44, r.height - 76);
             switch (i)
             {
@@ -750,9 +749,9 @@ namespace Starforge
             GameSettings s = game.Settings;
             GUI.Label(new Rect(c.x, c.y, c.width, 40), "Шаттл прибытия ждёт у причала. Выберите, сколько людей будет на станции и как долго продлится смена — затем должность.", holoLabel);
             float y = c.y + 52;
-            game.BotCount = Mathf.RoundToInt(HoloSlider("ns.bots", new Rect(c.x, y, c.width, 40), "ЭКИПАЖ (БОТЫ)", game.BotCount, 0f, 80f, game.BotCount.ToString(), acc));
+            game.BotCount = Mathf.RoundToInt(HoloSlider("ns.bots", new Rect(c.x, y, c.width, 40), "Экипаж (боты)", game.BotCount, 0f, 80f, game.BotCount.ToString(), acc));
             y += 52;
-            GUI.Label(new Rect(c.x, y, c.width, 18), UITheme.Colored("ДЛИТЕЛЬНОСТЬ СМЕНЫ", UITheme.Dim), holoSmall);
+            GUI.Label(new Rect(c.x, y, c.width, 18), UITheme.Colored("Длительность смены", UITheme.Dim), holoSmall);
             string[] opts = new string[GameSettings.ShiftChoices.Length];
             for (int i = 0; i < opts.Length; i++) opts[i] = GameSettings.ShiftChoices[i] == 0 ? "∞" : GameSettings.ShiftChoices[i] + " мин";
             int cur = Mathf.Max(0, Array.IndexOf(GameSettings.ShiftChoices, s.ShiftMinutes));
@@ -776,7 +775,7 @@ namespace Starforge
             CharacterCard(new Rect(c.x, c.y, c.width, 96), p, acc, 0);
             JobDef j = game.Catalog.Job(p.jobId);
             GUI.Label(new Rect(c.x, c.y + 106, c.width, 40), UITheme.Colored("Быстрый старт: та же роль, тот же персонаж, " + game.BotCount + " человек экипажа. Полное сохранение посреди смены пока не поддерживается.", UITheme.Dim), holoSmall);
-            if (HoloButton("ct.go", new Rect(c.x, c.yMax - 46, c.width, 46), "НА СТАНЦИЮ: " + (j != null ? j.name.ToUpper() : "АССИСТЕНТ") + "  ▸", acc))
+            if (HoloButton("ct.go", new Rect(c.x, c.yMax - 46, c.width, 46), "На станцию: " + (j != null ? j.name.ToUpper() : "Ассистент") + "  ▸", acc))
             {
                 game.SelectedJob = j ?? game.Catalog.Job("assistant");
                 LaunchShift();
@@ -810,7 +809,7 @@ namespace Starforge
                     game.Sound.Click();
                     Event.current.Use();
                 }
-                if (HoloButton("ld.del" + i, new Rect(row.xMax + 10, row.y + 14, 110, 36), "УДАЛИТЬ", UITheme.Red) && all.Count > 1)
+                if (HoloButton("ld.del" + i, new Rect(row.xMax + 10, row.y + 14, 110, 36), "Удалить", UITheme.Red) && all.Count > 1)
                 {
                     CharacterSlots.Delete(i);
                     CharacterProfile loaded = CharacterSlots.LoadCurrent();
@@ -836,10 +835,10 @@ namespace Starforge
             GUI.Label(new Rect(ix, c.y, iw, 26), "<b>" + p.name + "</b>", holoHead);
             string[] lines =
             {
-                "РАСА: " + SpeciesName(p.species).ToUpper(),
-                "ВОЗРАСТ: " + p.age,
-                "ПОЛ: " + (p.female ? "ЖЕНСКИЙ" : "МУЖСКОЙ"),
-                "ДОЛЖНОСТЬ: " + (game.Catalog.Job(p.jobId) != null ? game.Catalog.Job(p.jobId).name.ToUpper() : "—"),
+                "Раса: " + SpeciesName(p.species).ToUpper(),
+                "Возраст: " + p.age,
+                "Пол: " + (p.female ? "Женский" : "Мужской"),
+                "Должность: " + (game.Catalog.Job(p.jobId) != null ? game.Catalog.Job(p.jobId).name.ToUpper() : "—"),
             };
             for (int i = 0; i < lines.Length; i++) GUI.Label(new Rect(ix, c.y + 36 + i * 24, iw, 20), UITheme.Colored(lines[i], i % 2 == 0 ? new Color(0.75f, 0.9f, 1f) : UITheme.Dim), holoSmall);
             GUI.Label(new Rect(ix, c.y + 140, iw, 60), UITheme.Colored("Голографический манекен обновляется вместе с персонажем: внешность, одежда отдела, особенности.", UITheme.Dim), holoSmall);
@@ -853,12 +852,12 @@ namespace Starforge
         void PanelQuickSettings(Rect c, Color acc)
         {
             GameSettings s = game.Settings;
-            s.MasterVolume = HoloSlider("qs.vol", new Rect(c.x, c.y, c.width, 40), "ОБЩАЯ ГРОМКОСТЬ", s.MasterVolume, 0f, 1f, Mathf.RoundToInt(s.MasterVolume * 100f) + "%", acc);
+            s.MasterVolume = HoloSlider("qs.vol", new Rect(c.x, c.y, c.width, 40), "Общая громкость", s.MasterVolume, 0f, 1f, Mathf.RoundToInt(s.MasterVolume * 100f) + "%", acc);
             AudioListener.volume = s.MasterVolume;
-            GUI.Label(new Rect(c.x, c.y + 52, c.width, 18), UITheme.Colored("ОСВЕЩЕНИЕ", UITheme.Dim), holoSmall);
+            GUI.Label(new Rect(c.x, c.y + 52, c.width, 18), UITheme.Colored("Освещение", UITheme.Dim), holoSmall);
             s.LightQuality = Segmented("qs.light", new Rect(c.x, c.y + 72, c.width, 30), GameSettings.LightNames, s.LightQuality, acc);
             ApplyLiveSettings();
-            GUI.Label(new Rect(c.x, c.y + 114, c.width, 18), UITheme.Colored("МАСШТАБ ИНТЕРФЕЙСА", UITheme.Dim), holoSmall);
+            GUI.Label(new Rect(c.x, c.y + 114, c.width, 18), UITheme.Colored("Масштаб интерфейса", UITheme.Dim), holoSmall);
             string[] sc = new string[GameSettings.UiScales.Length];
             int si = 0;
             for (int i = 0; i < sc.Length; i++) { sc[i] = (GameSettings.UiScales[i] * 100f).ToString("0") + "%"; if (Mathf.Approximately(s.UiScale, GameSettings.UiScales[i])) si = i; }
@@ -875,8 +874,8 @@ namespace Starforge
         {
             GUI.Label(new Rect(c.x, c.y, c.width, 50), "Отключиться от станции? Экипаж продолжит работу без вас.", holoLabel);
             float bw = (c.width - 14) * 0.5f;
-            if (HoloButton("ex.stay", new Rect(c.x, c.yMax - 50, bw, 46), "ОСТАТЬСЯ", UITheme.Teal)) OpenMenuPanel(ExitPanel);
-            if (HoloButton("ex.quit", new Rect(c.x + bw + 14, c.yMax - 50, bw, 46), "ВЫЙТИ", acc)) StartTransition(() => Application.Quit());
+            if (HoloButton("ex.stay", new Rect(c.x, c.yMax - 50, bw, 46), "Остаться", UITheme.Teal)) OpenMenuPanel(ExitPanel);
+            if (HoloButton("ex.quit", new Rect(c.x + bw + 14, c.yMax - 50, bw, 46), "Выйти", acc)) StartTransition(() => Application.Quit());
         }
 
         // ------------------------------------------------------------ controls
@@ -894,21 +893,18 @@ namespace Starforge
             if (GUIUtility.hotControl == cid && e.rawType == EventType.MouseUp) { GUIUtility.hotControl = 0; }
             float h = Anim(id + ".h", hit.Contains(e.mousePosition) || GUIUtility.hotControl == cid ? 1f : 0f, 8f);
             float k = Mathf.InverseLerp(min, max, value);
-            GUI.Label(new Rect(r.x, r.y, r.width, 18), UITheme.Colored(label, Color.Lerp(UITheme.Dim, Color.white, h)), holoSmall);
-            GUI.Label(new Rect(r.x, r.y, r.width, 18), UITheme.Colored(shown, acc), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
-            theme.Fill(track, new Color(0.12f, 0.2f, 0.27f, 1f));
-            for (int t = 1; t < 10; t++) theme.Fill(new Rect(track.x + track.width * t / 10f, track.y - 3, 1, 3), new Color(0.3f, 0.5f, 0.6f, 0.5f));
-            theme.Fill(new Rect(track.x, track.y, track.width * k, track.height), acc);
-            Tex(new Rect(track.x + track.width * k - 16, track.y - 14, 32, 32), radialTex, new Color(acc.r, acc.g, acc.b, 0.4f + 0.5f * h));
-            if (e.type == EventType.Repaint)
-            {
-                Matrix4x4 old = GUI.matrix;
-                Vector2 c = new Vector2(track.x + track.width * k, track.center.y);
-                GUIUtility.RotateAroundPivot(45f, c);
-                float s = 9f + 3f * h;
-                theme.Fill(new Rect(c.x - s * 0.5f, c.y - s * 0.5f, s, s), Color.white);
-                GUI.matrix = old;
-            }
+            GUI.Label(new Rect(r.x, r.y, r.width, 18), UITheme.Colored(Sentence(label), Color.Lerp(UITheme.Dim, Enamel.Ivory, h)), holoSmall);
+            GUI.Label(new Rect(r.x, r.y, r.width, 18), UITheme.Colored(shown, Enamel.Amber), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
+            // a recessed slot with engraved ticks, the filled part, and a steel knob with an amber index line
+            theme.Fill(new Rect(track.x - 1, track.y - 1, track.width + 2, track.height + 2), Enamel.Outline);
+            theme.Fill(track, Enamel.RecessLow);
+            for (int t = 1; t < 10; t++) theme.Fill(new Rect(track.x + track.width * t / 10f, track.y - 4, 1, 3), Enamel.Hex(0x4A525C));
+            theme.Fill(new Rect(track.x, track.y, track.width * k, track.height), new Color(acc.r, acc.g, acc.b, 0.85f));
+            Rect knob = new Rect(track.x + track.width * k - 6, track.center.y - 9, 12, 18);
+            theme.Fill(knob, Enamel.Outline);
+            theme.Fill(new Rect(knob.x + 1, knob.y + 1, knob.width - 2, knob.height - 2), Color.Lerp(Enamel.Hex(0x8C949D), Enamel.Hex(0xB3BAC2), h));
+            theme.Fill(new Rect(knob.x + 1, knob.y + 1, knob.width - 2, 1), Enamel.Hex(0xD6DBE0));
+            theme.Fill(new Rect(knob.center.x - 1, knob.y + 4, 2, knob.height - 8), Enamel.Amber);
             return value;
         }
 
@@ -917,19 +913,15 @@ namespace Starforge
             float w = r.width / options.Length;
             float sel = Anim(id + ".x", index, 10f);
             if (!anims.ContainsKey(id + ".init")) { anims[id + ".init"] = 1f; anims[id + ".x"] = index; sel = index; }
-            DrawStyle(plateStyle, r, new Color(0.03f, 0.06f, 0.09f, 0.85f));
+            // a recessed bed with the chosen key raised in amber, sliding to the new choice
+            UIKit.Draw9(r, UIKit.Field, 6f);
             Rect hl = new Rect(r.x + sel * w + 2, r.y + 2, w - 4, r.height - 4);
-            if (index >= 0)
-            {
-                DrawStyle(glowStyle2, new Rect(hl.x - 10, hl.y - 10, hl.width + 20, hl.height + 20), new Color(acc.r, acc.g, acc.b, 0.35f));
-                DrawStyle(plateStyle, hl, new Color(acc.r * 0.45f, acc.g * 0.45f, acc.b * 0.45f, 0.95f));
-            }
-            DrawStyle(frameStyle, r, new Color(0.3f, 0.5f, 0.6f, 0.5f));
+            if (index >= 0) UIKit.Draw9(hl, UIKit.TabOn, 6f);
             for (int i = 0; i < options.Length; i++)
             {
                 Rect b = new Rect(r.x + i * w, r.y, w, r.height);
                 bool over = b.Contains(Event.current.mousePosition);
-                GUI.Label(b, UITheme.Colored(options[i], i == index ? Color.white : over ? new Color(0.8f, 0.95f, 1f) : UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter, wordWrap = false });
+                GUI.Label(b, UITheme.Colored(Sentence(options[i]), i == index ? Enamel.Hex(0x1A1408) : over ? Enamel.Ivory : UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter, wordWrap = false });
                 if (over && Event.current.type == EventType.MouseDown && Event.current.button == 0) { index = i; game.Sound.Click(); Event.current.Use(); }
             }
             return index;
@@ -941,19 +933,20 @@ namespace Starforge
             if (!anims.ContainsKey(id + ".init")) { anims[id + ".init"] = 1f; anims[id + ".k"] = value ? 1f : 0f; k = value ? 1f : 0f; }
             Rect sw = new Rect(r.x, r.y + (r.height - 18) * 0.5f, 40, 18);
             bool over = r.Contains(Event.current.mousePosition);
-            DrawStyle(plateStyle, sw, Color.Lerp(new Color(0.1f, 0.15f, 0.2f, 1f), new Color(acc.r * 0.6f, acc.g * 0.6f, acc.b * 0.6f, 1f), k));
-            DrawStyle(frameStyle, sw, Color.Lerp(new Color(0.3f, 0.45f, 0.55f, 0.7f), acc, Mathf.Max(k, over ? 0.6f : 0f)));
-            Rect knob = new Rect(sw.x + 3 + k * 20f, sw.y + 3, 14, 12);
-            theme.Fill(knob, Color.Lerp(new Color(0.55f, 0.65f, 0.72f), Color.white, k));
-            if (k > 0.05f) Tex(new Rect(knob.center.x - 14, knob.center.y - 14, 28, 28), radialTex, new Color(acc.r, acc.g, acc.b, 0.5f * k));
-            GUI.Label(new Rect(sw.xMax + 12, r.y, r.width - 52, r.height), UITheme.Colored(label, over ? Color.white : new Color(0.8f, 0.88f, 0.95f)), holoLabel);
+            // a toggle switch: a recessed slot that lights teal when on, a steel lever
+            theme.Fill(sw, Enamel.Outline);
+            theme.Fill(new Rect(sw.x + 1, sw.y + 1, sw.width - 2, sw.height - 2), Color.Lerp(Enamel.RecessLow, Enamel.TealDeep, k));
+            Rect knob = new Rect(sw.x + 2 + k * 20f, sw.y + 2, 16, 14);
+            theme.Fill(knob, Enamel.Outline);
+            theme.Fill(new Rect(knob.x + 1, knob.y + 1, knob.width - 2, knob.height - 2), Color.Lerp(Enamel.Hex(0x6B737D), Enamel.Hex(0xC9CED3), k));
+            GUI.Label(new Rect(sw.xMax + 12, r.y, r.width - 52, r.height), UITheme.Colored(Sentence(label), over ? Color.white : Enamel.Ivory), holoLabel);
             if (over && Event.current.type == EventType.MouseDown && Event.current.button == 0) { value = !value; game.Sound.Click(); Event.current.Use(); }
             return value;
         }
 
         // ------------------------------------------------------------ settings console
 
-        static readonly string[] HoloTabs = { "ГРАФИКА", "ЗВУК", "УПРАВЛЕНИЕ", "ИНТЕРФЕЙС", "ЭКИПАЖ", "МИР" };
+        static readonly string[] HoloTabs = { "Графика", "ЗВУК", "Управление", "Интерфейс", "Экипаж", "МИР" };
         static readonly string[] HoloTabIcons = { "◈", "♫", "⌨", "▣", "◉", "✦" };
         float settingsTabSlide;
         int rebinding = -1;
@@ -999,28 +992,24 @@ namespace Starforge
             float open = Ease(1f - Mathf.Clamp01(Mathf.Abs(settingsTabSlide) - 0f));
             Rect r = new Rect(40, 34, W - 80, H - 68);
             Block(r);
-            Color acc = new Color(0.3f, 0.95f, 1f);
-            DrawStyle(glowStyle2, new Rect(r.x - 20, r.y - 20, r.width + 40, r.height + 40), new Color(acc.r, acc.g, acc.b, 0.18f));
-            DrawStyle(plateStyle, r, new Color(0.015f, 0.03f, 0.05f, 0.92f));
-            DrawStyle(frameStyle, r, new Color(acc.r, acc.g, acc.b, 0.75f));
-            Scanlines(r, 0.035f);
-            Brackets(new Rect(r.x - 8, r.y - 8, r.width + 16, r.height + 16), new Color(acc.r, acc.g, acc.b, 0.5f), 22);
-            GUI.Label(new Rect(r.x + 28, r.y + 16, 600, 30), "<size=24>" + Spaced("НАСТРОЙКИ") + "</size>" + UITheme.Colored("   // SYSTEM CONFIG", UITheme.Dim), holoHead);
+            Color acc = Enamel.Amber;
+            DrawStyle(plateStyle, r, Color.white);   // the enamel console plate
+            theme.Fill(new Rect(r.x + 28, r.y + 24, 4, 18), acc);
+            GUI.Label(new Rect(r.x + 40, r.y + 16, 600, 30), "<size=24>Настройки</size>", holoHead);
 
             // Tabs with a sliding highlight.
             float tw = Mathf.Min(170f, (r.width - 56) / HoloTabs.Length), tx = r.x + 28, ty = r.y + 60;
             float hx = Anim("st.tab", settingsTab, 9f);
             if (!anims.ContainsKey("st.init")) { anims["st.init"] = 1f; anims["st.tab"] = settingsTab; hx = settingsTab; }
-            theme.Fill(new Rect(tx, ty + 40, tw * HoloTabs.Length, 1), new Color(acc.r, acc.g, acc.b, 0.35f));
+            theme.Fill(new Rect(tx, ty + 40, tw * HoloTabs.Length, 1), Enamel.Outline);
+            theme.Fill(new Rect(tx, ty + 41, tw * HoloTabs.Length, 1), Enamel.Hex(0x3A4148));
             Rect hl = new Rect(tx + hx * tw, ty, tw, 40);
-            Tex(new Rect(hl.x, hl.y, hl.width, hl.height), gradTex, new Color(acc.r, acc.g, acc.b, 0.22f));
-            theme.Fill(new Rect(hl.x + 10, ty + 38, tw - 20, 3), acc);
-            Tex(new Rect(hl.center.x - 50, ty + 26, 100, 28), radialTex, new Color(acc.r, acc.g, acc.b, 0.5f));
+            theme.Fill(new Rect(hl.x + 10, ty + 37, tw - 20, 3), acc);
             for (int i = 0; i < HoloTabs.Length; i++)
             {
                 Rect b = new Rect(tx + i * tw, ty, tw, 40);
                 bool over = b.Contains(Event.current.mousePosition);
-                GUI.Label(b, UITheme.Colored(HoloTabIcons[i] + "  " + Spaced(HoloTabs[i]), i == settingsTab ? Color.white : over ? new Color(0.8f, 0.95f, 1f) : UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 13 });
+                GUI.Label(b, UITheme.Colored(Spaced(HoloTabs[i]), i == settingsTab ? Enamel.Ivory : over ? Enamel.Ivory : UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter, fontSize = 13 });
                 if (over && Event.current.type == EventType.MouseDown && Event.current.button == 0 && i != settingsTab)
                 {
                     settingsTabSlide = i > settingsTab ? 1f : -1f;
@@ -1055,8 +1044,8 @@ namespace Starforge
 
             float by = r.yMax - 66;
             theme.Fill(new Rect(r.x + 28, by - 12, r.width - 56, 1), new Color(acc.r, acc.g, acc.b, 0.3f));
-            if (HoloButton("st.reset", new Rect(r.x + 28, by, 200, 44), "ПО УМОЛЧАНИЮ", UITheme.Amber)) ResetTab(settingsTab, s);
-            if (HoloButton("st.back", new Rect(r.xMax - 470, by, 210, 44), "НАЗАД", new Color(0.5f, 0.65f, 0.8f)))
+            if (HoloButton("st.reset", new Rect(r.x + 28, by, 200, 44), "По умолчанию", UITheme.Amber)) ResetTab(settingsTab, s);
+            if (HoloButton("st.back", new Rect(r.xMax - 470, by, 210, 44), "Назад", new Color(0.5f, 0.65f, 0.8f)))
             {
                 GameSettings fresh = GameSettings.Load();
                 game.Settings.MasterVolume = fresh.MasterVolume;   // leave without saving: sound returns as it was
@@ -1086,13 +1075,13 @@ namespace Starforge
             game.Sound.Click();
         }
 
-        void Caption(Rect r, string text) { GUI.Label(r, UITheme.Colored(text, UITheme.Dim), holoSmall); }
+        void Caption(Rect r, string text) { GUI.Label(r, UITheme.Colored(Sentence(text), UITheme.Dim), holoSmall); }
 
         void TabGraphics(Rect c, GameSettings s)
         {
-            Color acc = new Color(0.3f, 0.95f, 1f);
+            Color acc = Enamel.Amber;
             float lw = Mathf.Min(460f, c.width * 0.44f), x = c.x, y = c.y;
-            Caption(new Rect(x, y, lw, 18), "РАЗРЕШЕНИЕ · сейчас " + Screen.width + "×" + Screen.height);
+            Caption(new Rect(x, y, lw, 18), "Разрешение, сейчас " + Screen.width + "×" + Screen.height);
             List<Vector2> sizes = ResolutionChoices();
             if (sizes.Count > 8) sizes = sizes.GetRange(sizes.Count - 8, 8);
             string[] rs = new string[sizes.Count];
@@ -1106,7 +1095,7 @@ namespace Starforge
             int pick = n1 >= 0 && n1 != (ri < half ? ri : -1) ? n1 : n2 >= 0 && n2 != (ri >= half ? ri - half : -1) ? half + n2 : -1;
             if (pick >= 0) { s.ResWidth = (int)sizes[pick].x; s.ResHeight = (int)sizes[pick].y; s.Apply(); }
             y += 92;
-            Caption(new Rect(x, y, lw, 18), "КАЧЕСТВО");
+            Caption(new Rect(x, y, lw, 18), "Качество");
             string[] qn = QualitySettings.names;
             if (qn.Length > 6) { string[] t = new string[6]; Array.Copy(qn, qn.Length - 6, t, 0, 6); qn = t; }
             int qoff = QualitySettings.names.Length - qn.Length;
@@ -1114,12 +1103,12 @@ namespace Starforge
             int nq = Segmented("g.q", new Rect(x, y + 20, lw, 28), qn, qi, acc);
             if (nq != qi) { s.Quality = nq + qoff; s.Apply(); }
             y += 62;
-            Caption(new Rect(x, y, lw, 18), "ОСВЕЩЕНИЕ");
+            Caption(new Rect(x, y, lw, 18), "Освещение");
             s.LightQuality = Segmented("g.light", new Rect(x, y + 20, lw, 30), GameSettings.LightNames, s.LightQuality, acc);
             string[] lightHint = { "Без освещения: всё равномерно серое.", "Свет ламп без теней и затенения углов.", "Мягкие тени стен, затенение углов (AO), подсветка ламп.", "Отражённый свет: цвет ламп растекается по полу и за углы, длиннее лучи, глубже тени." };
             GUI.Label(new Rect(x, y + 54, lw, 34), UITheme.Colored(lightHint[s.LightQuality], new Color(0.65f, 0.8f, 0.9f)), holoSmall);
             y += 94;
-            Caption(new Rect(x, y, lw, 18), "ЭФФЕКТЫ");
+            Caption(new Rect(x, y, lw, 18), "Эффекты");
             s.Bloom = HoloToggle("g.bloom", new Rect(x, y + 20, lw, 26), "Свечение ламп и бликов (bloom)", s.Bloom, acc);
             s.GasFx = HoloToggle("g.gas", new Rect(x, y + 50, lw, 26), "Газы, огонь, разгерметизация", s.GasFx, acc);
             s.MenuParallax = HoloToggle("g.par", new Rect(x, y + 80, lw, 26), "Параллакс в меню", s.MenuParallax, acc);
@@ -1136,12 +1125,12 @@ namespace Starforge
         {
             Color acc = new Color(1f, 0.72f, 0.26f);
             float w = Mathf.Min(620f, c.width * 0.6f), y = c.y;
-            s.MasterVolume = HoloSlider("s.master", new Rect(c.x, y, w, 40), "ОБЩАЯ ГРОМКОСТЬ", s.MasterVolume, 0f, 1f, Pct(s.MasterVolume), acc); y += 56;
-            s.MusicVolume = HoloSlider("s.music", new Rect(c.x, y, w, 40), "МУЗЫКА", s.MusicVolume, 0f, 1f, Pct(s.MusicVolume), acc); y += 56;
+            s.MasterVolume = HoloSlider("s.master", new Rect(c.x, y, w, 40), "Общая громкость", s.MasterVolume, 0f, 1f, Pct(s.MasterVolume), acc); y += 56;
+            s.MusicVolume = HoloSlider("s.music", new Rect(c.x, y, w, 40), "Музыка", s.MusicVolume, 0f, 1f, Pct(s.MusicVolume), acc); y += 56;
             s.SfxVolume = HoloSlider("s.sfx", new Rect(c.x, y, w, 40), "ЭФФЕКТЫ (бой, шлюзы, шаги)", s.SfxVolume, 0f, 1f, Pct(s.SfxVolume), acc); y += 56;
             s.AmbientVolume = HoloSlider("s.amb", new Rect(c.x, y, w, 40), "ОКРУЖЕНИЕ (гул станции, вентиляция)", s.AmbientVolume, 0f, 1f, Pct(s.AmbientVolume), acc); y += 56;
             s.RadioVolume = HoloSlider("s.radio", new Rect(c.x, y, w, 40), "РАЦИЯ (сигнал входящего сообщения)", s.RadioVolume, 0f, 1f, Pct(s.RadioVolume), acc); y += 64;
-            if (HoloButton("s.test", new Rect(c.x, y, 280, 40), "ПРОВЕРИТЬ РАЦИЮ", acc)) game.Sound.RadioBeep();
+            if (HoloButton("s.test", new Rect(c.x, y, 280, 40), "Проверить рацию", acc)) game.Sound.RadioBeep();
             // A live equaliser that reacts to the volumes.
             Rect eq = new Rect(c.x + w + 40, c.y, c.width - w - 40, 300);
             if (eq.width > 120f)
@@ -1156,7 +1145,7 @@ namespace Starforge
                     float hgt = (eq.height - 60) * v;
                     theme.Fill(new Rect(eq.x + 15 + i * bw, eq.yMax - 30 - hgt, bw - 3, hgt), Color.Lerp(acc, new Color(1f, 0.3f, 0.3f), v));
                 }
-                string[] names = { "МУЗЫКА", "ЭФФЕКТЫ", "ОКРУЖЕНИЕ", "РАЦИЯ" };
+                string[] names = { "Музыка", "Эффекты", "Окружение", "Рация" };
                 for (int i = 0; i < 4; i++) GUI.Label(new Rect(eq.x + 15 + i * (eq.width - 30) / 4f, eq.yMax - 26, (eq.width - 30) / 4f, 18), UITheme.Colored(names[i], UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter });
             }
         }
@@ -1214,7 +1203,7 @@ namespace Starforge
             }
             GUI.EndScrollView();
             float rx = c.x + listW + 24, rw = c.width - listW - 24;
-            s.WheelSensitivity = HoloSlider("c.wheel", new Rect(rx, c.y, rw, 40), "ЧУВСТВИТЕЛЬНОСТЬ КОЛЕСА", s.WheelSensitivity, 0.3f, 3f, s.WheelSensitivity.ToString("0.0") + "×", acc);
+            s.WheelSensitivity = HoloSlider("c.wheel", new Rect(rx, c.y, rw, 40), "Чувствительность колеса", s.WheelSensitivity, 0.3f, 3f, s.WheelSensitivity.ToString("0.0") + "×", acc);
             GUI.Label(new Rect(rx, c.y + 56, rw, c.height - 60), UITheme.Colored(
                 "Раскладка BlueMoon (бросок G, сопротивление R и лечь B — свои).\n\n" +
                 "<b>Мышь</b>\nShift+ЛКМ — осмотреть\nShift+СКМ — указать\nСКМ — сменить руку\nCtrl+ЛКМ — тащить\nCtrl+ПКМ — положить в точку курсора\nAlt+клик — особое действие / список клетки\nПКМ — что можно сделать\nКолесо — часть тела\n\n" +
@@ -1232,21 +1221,26 @@ namespace Starforge
             for (int i = 0; i < sc.Length; i++) { sc[i] = (GameSettings.UiScales[i] * 100f).ToString("0") + "%"; if (Mathf.Approximately(s.UiScale, GameSettings.UiScales[i])) si = i; }
             s.UiScale = GameSettings.UiScales[Segmented("i.ui", new Rect(c.x, y + 20, w, 30), sc, si, acc)];
             y += 66;
-            float ts = HoloSlider("i.text", new Rect(c.x, y, w, 40), "РАЗМЕР ТЕКСТА", s.TextScale, 0.85f, 1.3f, Pct(s.TextScale), acc);
+            float ts = HoloSlider("i.text", new Rect(c.x, y, w, 40), "Размер текста", s.TextScale, 0.85f, 1.3f, Pct(s.TextScale), acc);
             if (GUIUtility.hotControl == 0) s.TextScale = Mathf.Round(ts * 20f) / 20f; else s.TextScale = ts;
             y += 56;
-            s.WindowOpacity = HoloSlider("i.op", new Rect(c.x, y, w, 40), "ПРОЗРАЧНОСТЬ ОКОН", s.WindowOpacity, 0.5f, 1f, Pct(s.WindowOpacity), acc);
+            s.WindowOpacity = HoloSlider("i.op", new Rect(c.x, y, w, 40), "Прозрачность окон", s.WindowOpacity, 0.5f, 1f, Pct(s.WindowOpacity), acc);
             y += 64;
-            GUI.Label(new Rect(c.x, y, w, 20), UITheme.Colored("ЭМОУТ В КРИТИЧЕСКОМ СОСТОЯНИИ", UITheme.Dim), holoSmall);
+            GUI.Label(new Rect(c.x, y, w, 20), UITheme.Colored("Эмоут в критическом состоянии", UITheme.Dim), holoSmall);
             s.CritEmote = GUI.TextField(new Rect(c.x, y + 22, w, 28), s.CritEmote ?? "", 80, theme.Field);
             GUI.Label(new Rect(c.x, y + 58, w, 20), UITheme.Colored("ЭМОУТ СМЕРТИ (пусто — «Его тело застывает…»)", UITheme.Dim), holoSmall);
             s.DeathEmote = GUI.TextField(new Rect(c.x, y + 80, w, 28), s.DeathEmote ?? "", 120, theme.Field);
-            // Preview of a window with the chosen opacity and text size.
-            Rect pv = new Rect(c.x + w + 40, c.y, Mathf.Min(420f, c.width - w - 40), 220);
+            // A window in the chosen look, opacity and text size, and the look itself (ready ones and the player's own).
+            float rx = c.x + w + 40, rw = Mathf.Min(640f, c.width - w - 40);
+            Rect pv = new Rect(rx, c.y, rw, 130);
             if (pv.width > 160f)
             {
                 theme.Panel(pv, "Пример окна", UITheme.Teal);
-                GUI.Label(new Rect(pv.x + 16, pv.y + 46, pv.width - 32, 160), "Так будут выглядеть окна консолей, инвентаря и чата.\n" + UITheme.Colored("[Общий] Инженер Ли: APC в баре обесточен.", new Color(0.3f, 0.9f, 0.5f)), theme.Label);
+                GUI.Label(new Rect(pv.x + 16, pv.y + 46, pv.width - 32, 40), "Так будут выглядеть окна консолей, инвентаря и чата.\n" + UITheme.Colored("[Общий] Инженер Ли: APC в баре обесточен.", UITheme.Teal), theme.Label);
+                GUI.Button(new Rect(pv.x + 16, pv.yMax - 38, 150, 28), "Кнопка", theme.Button);
+                GUI.Button(new Rect(pv.x + 172, pv.yMax - 38, 150, 28), "Главное действие", theme.ButtonPrimary);
+                theme.Bar(new Rect(pv.x + 330, pv.yMax - 28, Mathf.Max(40f, pv.width - 346), 8), 0.62f, UITheme.Amber);
+                DrawLookEditor(new Rect(rx, pv.yMax + 14, rw, c.yMax - pv.yMax - 14));
             }
         }
 
@@ -1257,10 +1251,10 @@ namespace Starforge
             game.BotCount = Mathf.RoundToInt(HoloSlider("a.bots", new Rect(c.x, y, w, 40), "КОЛИЧЕСТВО NPC", game.BotCount, 0f, 80f, game.BotCount.ToString(), acc));
             GUI.Label(new Rect(c.x, y + 40, w, 18), UITheme.Colored("Боты занимают свободные должности. Больше 50 — заметная нагрузка.", UITheme.Dim), holoSmall);
             y += 70;
-            s.EventRate = HoloSlider("a.ev", new Rect(c.x, y, w, 40), "ЧАСТОТА СОБЫТИЙ", s.EventRate, 0.25f, 3f, s.EventRate.ToString("0.0#") + "×", acc);
+            s.EventRate = HoloSlider("a.ev", new Rect(c.x, y, w, 40), "Частота событий", s.EventRate, 0.25f, 3f, s.EventRate.ToString("0.0#") + "×", acc);
             GUI.Label(new Rect(c.x, y + 40, w, 18), UITheme.Colored("В среднем одно событие раз в " + Mathf.RoundToInt(82f / s.EventRate) + " с.", UITheme.Dim), holoSmall);
             y += 70;
-            Caption(new Rect(c.x, y, w, 18), "СЛОЖНОСТЬ ПОВЕДЕНИЯ");
+            Caption(new Rect(c.x, y, w, 18), "Сложность поведения");
             s.AiLevel = Segmented("a.lvl", new Rect(c.x, y + 20, w, 30), GameSettings.AiNames, s.AiLevel, acc);
             string[] hint = { "Работа и отдых: меньше разговоров, никаких выходок.", "Работа, отдых, общение, романы, мелкие нарушения — как на обычной смене.", "Экипаж болтлив и непредсказуем: чаще шалости, драки, свидания и вызовы СБ." };
             GUI.Label(new Rect(c.x, y + 54, w, 36), UITheme.Colored(hint[s.AiLevel], new Color(0.85f, 0.75f, 0.9f)), holoSmall);
@@ -1272,14 +1266,14 @@ namespace Starforge
             float w = Mathf.Min(620f, c.width * 0.6f), y = c.y;
             Caption(new Rect(c.x, y, w, 18), "ДЛИТЕЛЬНОСТЬ СМЕНЫ (после неё прилетает эвакуационный шаттл)");
             string[] opts = new string[GameSettings.ShiftChoices.Length];
-            for (int i = 0; i < opts.Length; i++) opts[i] = GameSettings.ShiftChoices[i] == 0 ? "БЕЗ КОНЦА" : GameSettings.ShiftChoices[i] + " МИН";
+            for (int i = 0; i < opts.Length; i++) opts[i] = GameSettings.ShiftChoices[i] == 0 ? "Без конца" : GameSettings.ShiftChoices[i] + " МИН";
             int cur = Mathf.Max(0, Array.IndexOf(GameSettings.ShiftChoices, s.ShiftMinutes));
             s.ShiftMinutes = GameSettings.ShiftChoices[Segmented("w.shift", new Rect(c.x, y + 20, w, 30), opts, cur, acc)];
             y += 70;
             s.Threats = HoloToggle("w.threats", new Rect(c.x, y, w, 28), "Угрозы: метеориты, пожары, поломки, утечки, агенты InteQ", s.Threats, acc);
             y += 40;
             Caption(new Rect(c.x, y, w, 18), "ВЫ — АГЕНТ InteQ (предатель BM)");
-            s.PlayerAntag = Segmented("w.antag", new Rect(c.x, y + 20, w, 30), new[] { "НИКОГДА", "ИНОГДА (20%)", "ВСЕГДА" }, s.PlayerAntag, acc);
+            s.PlayerAntag = Segmented("w.antag", new Rect(c.x, y + 20, w, 30), new[] { "Никогда", "ИНОГДА (20%)", "Всегда" }, s.PlayerAntag, acc);
             y += 64;
             GUI.Label(new Rect(c.x, y, w, 60), UITheme.Colored("Автосохранение появится вместе с сохранением смены целиком — сейчас между запусками сохраняются персонажи и настройки.", UITheme.Dim), holoSmall);
         }

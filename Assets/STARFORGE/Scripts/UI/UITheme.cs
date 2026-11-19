@@ -8,21 +8,22 @@ namespace Starforge
     /// </summary>
     public partial class UITheme
     {
-        public static readonly Color Card = new Color(0.07f, 0.10f, 0.15f, 0.96f);
-        public static readonly Color Line = new Color(0.16f, 0.25f, 0.33f, 1f);
-        public static readonly Color Teal = new Color(0.22f, 0.86f, 0.86f);
-        public static readonly Color Accent = new Color(0.12f, 0.62f, 0.66f);
-        public static readonly Color Amber = new Color(1f, 0.72f, 0.26f);
-        public static readonly Color Red = new Color(1f, 0.38f, 0.34f);
-        public static readonly Color Green = new Color(0.42f, 0.92f, 0.55f);
-        public static readonly Color Text = new Color(0.86f, 0.92f, 0.97f);
-        public static readonly Color Dim = new Color(0.52f, 0.62f, 0.72f);
-        public static readonly Color Gold = new Color(1f, 0.82f, 0.38f);
+        // NanoTrasen field-issue instrumentation (Enamel): ivory legends on enamel, amber values, teal for on, red for danger
+        public static Color Card = Enamel.Hex(0x262B31, 0.97f);
+        public static Color Line = Enamel.Hex(0x3A4148);
+        public static Color Teal = Enamel.Hex(0x5DBFA6);
+        public static Color Accent = Enamel.Hex(0xC98A2E);
+        public static Color Amber = Enamel.Hex(0xF0A63C);
+        public static Color Red = Enamel.Hex(0xE05440);
+        public static Color Green = Enamel.Hex(0x7CC47F);
+        public static Color Text = Enamel.Hex(0xE4DDCB);
+        public static Color Dim = Enamel.Hex(0x8E8A80);
+        public static Color Gold = Enamel.Hex(0xE8C27A);
 
         public GUIStyle Title, H1, H2, Label, Small, Dimmed, Right, Center, Button, ButtonPrimary, ButtonDanger, ButtonGhost,
                         Tab, TabActive, Toast, Tooltip, Field, Area;
         public Texture2D White;
-        public Font Font, FontBold, FontHead;
+        public Font Font, FontBold, FontHead, FontBody;
         Texture2D panelTex, cardTex, buttonTex, buttonHover, buttonActive, primaryTex, primaryHover, dangerTex, tooltipTex, fieldTex, glowTex, ghostHover;
         GUIStyle panelStyle, cardStyle, glowStyle;
 
@@ -71,34 +72,37 @@ namespace Starforge
 
         public UITheme()
         {
-            Font = SystemFont(new[] { "Segoe UI", "Arial" }, 13) ?? GUI.skin.font;
-            FontBold = SystemFont(new[] { "Segoe UI Semibold", "Segoe UI", "Arial" }, 13) ?? Font;
-            FontHead = SystemFont(new[] { "Bahnschrift", "Segoe UI Semibold", "Arial" }, 16) ?? FontBold;
+            // the interface font (Settings → Interface → look, UiLook); Bahnschrift has its own semibold cuts
+            bool bahn = FontName == "Bahnschrift";
+            Font = SystemFont(new[] { FontName, "Bahnschrift", "Segoe UI", "Arial" }, 13) ?? GUI.skin.font;
+            FontBold = bahn ? SystemFont(new[] { "Bahnschrift SemiBold", "Bahnschrift", "Segoe UI Semibold", "Arial" }, 13) ?? Font : Font;
+            FontHead = bahn ? SystemFont(new[] { "Bahnschrift SemiBold SemiConden", "Bahnschrift SemiBold", "Bahnschrift", "Segoe UI Semibold" }, 16) ?? FontBold : Font;
+            FontBody = SystemFont(new[] { "Segoe UI", "Arial" }, 13) ?? Font;
             White = Solid(Color.white);
-            panelTex = Rounded(24, 8, new Color(0.065f, 0.09f, 0.14f, 0.95f), new Color(0.03f, 0.045f, 0.075f, 0.95f), new Color(0.18f, 0.32f, 0.40f, 0.9f), 1);
-            cardTex = Rounded(16, 6, new Color(0.085f, 0.12f, 0.18f, 0.96f), new Color(0.06f, 0.09f, 0.14f, 0.96f), new Color(0.13f, 0.21f, 0.28f, 1f), 1);
-            buttonTex = Rounded(16, 5, new Color(0.11f, 0.16f, 0.24f, 1f), new Color(0.08f, 0.12f, 0.18f, 1f), new Color(0.17f, 0.26f, 0.35f, 1f), 1);
-            buttonHover = Rounded(16, 5, new Color(0.14f, 0.22f, 0.32f, 1f), new Color(0.10f, 0.16f, 0.24f, 1f), Teal * 0.85f, 1);
-            buttonActive = Rounded(16, 5, new Color(0.09f, 0.36f, 0.40f, 1f), new Color(0.06f, 0.28f, 0.32f, 1f), Teal, 1);
-            primaryTex = Rounded(16, 5, new Color(0.16f, 0.66f, 0.68f, 1f), new Color(0.10f, 0.50f, 0.54f, 1f), new Color(0.40f, 0.95f, 0.95f, 1f), 1);
-            primaryHover = Rounded(16, 5, new Color(0.22f, 0.78f, 0.80f, 1f), new Color(0.14f, 0.60f, 0.64f, 1f), Color.white, 1);
-            dangerTex = Rounded(16, 5, new Color(0.55f, 0.16f, 0.16f, 1f), new Color(0.42f, 0.11f, 0.11f, 1f), Red, 1);
-            tooltipTex = Rounded(16, 5, new Color(0.03f, 0.05f, 0.08f, 0.97f), new Color(0.02f, 0.03f, 0.05f, 0.97f), new Color(0.30f, 0.50f, 0.58f, 1f), 1);
-            fieldTex = Rounded(16, 4, new Color(0.02f, 0.03f, 0.05f, 1f), new Color(0.02f, 0.03f, 0.05f, 1f), new Color(0.20f, 0.32f, 0.42f, 1f), 1);
+            panelTex = Enamel.Raised(40, 6, true);
+            cardTex = Enamel.Raised(20, 3, false);
+            buttonTex = Enamel.Plate(20, 3, Color.Lerp(Enamel.Body, Color.white, 0.1f), Color.Lerp(Enamel.Body, Color.white, 0.03f), Enamel.Outline, Color.Lerp(Enamel.Body, Color.white, 0.25f), Enamel.Shade, false, false);
+            buttonHover = Enamel.Plate(20, 3, Color.Lerp(Enamel.Body, Color.white, 0.15f), Color.Lerp(Enamel.Body, Color.white, 0.07f), Enamel.Outline, Color.Lerp(Enamel.Body, Color.white, 0.33f), Enamel.Shade, false, false);
+            buttonActive = Enamel.SunkLit(20, 3, Teal);
+            primaryTex = Enamel.Tinted(20, 3, Amber);
+            primaryHover = Enamel.Tinted(20, 3, Color.Lerp(Amber, Color.white, 0.15f));
+            dangerTex = Enamel.Tinted(20, 3, Enamel.RedDeep);
+            tooltipTex = Enamel.Sunk(20, 3, 0.97f);
+            fieldTex = Enamel.Sunk(20, 3);
             ghostHover = Rounded(16, 5, new Color(1f, 1f, 1f, 0.07f), new Color(1f, 1f, 1f, 0.04f), new Color(1f, 1f, 1f, 0f), 0);
             glowTex = Glow();
 
             Label = Make(Font, 13, Text); Label.wordWrap = true;
             Small = Make(Font, 12, Text); Small.wordWrap = true;
             Dimmed = Make(Font, 12, Dim); Dimmed.wordWrap = true;
-            Title = Make(FontHead, 20, Teal);
+            Title = Make(FontHead, 20, Text);
             H1 = Make(FontHead, 16, Text);
             H2 = Make(FontBold, 13, Text);
             Right = Make(Font, 13, Text); Right.alignment = TextAnchor.MiddleRight;
             Center = Make(Font, 13, Text); Center.alignment = TextAnchor.MiddleCenter;
 
             Button = MakeButton(buttonTex, buttonHover, buttonActive, Text);
-            ButtonPrimary = MakeButton(primaryTex, primaryHover, buttonActive, Color.white);
+            ButtonPrimary = MakeButton(primaryTex, primaryHover, buttonActive, Enamel.Hex(0x1A1408));
             ButtonPrimary.font = FontBold;
             ButtonDanger = MakeButton(dangerTex, dangerTex, dangerTex, Color.white);
             ButtonGhost = MakeButton(null, ghostHover, ghostHover, Text);
@@ -144,6 +148,9 @@ namespace Starforge
         /// <summary>Text size and window opacity from the Interface settings (rebuild the theme after changing FontScale).</summary>
         public static float FontScale = 1f, PanelAlpha = 1f;
 
+        /// <summary>The interface font's name (UiLook).</summary>
+        public static string FontName = "Bahnschrift";
+
         static GUIStyle Make(Font font, int size, Color color)
         {
             GUIStyle s = new GUIStyle();
@@ -168,7 +175,7 @@ namespace Starforge
             s.normal.textColor = text;
             s.hover.textColor = Color.white;
             s.active.textColor = Color.white;
-            s.border = new RectOffset(6, 6, 6, 6);
+            s.border = new RectOffset(5, 5, 5, 5);
             s.padding = new RectOffset(8, 8, 3, 3);
             s.richText = true;
             s.clipping = TextClipping.Clip;
@@ -193,8 +200,8 @@ namespace Starforge
         /// <summary>Main glass panel with a soft shadow.</summary>
         public void Box(Rect r)
         {
-            Draw(new Rect(r.x - 7, r.y - 5, r.width + 14, r.height + 14), ref glowStyle, glowTex, 15);
-            Draw(r, ref panelStyle, panelTex, 10);
+            Draw(new Rect(r.x - 5, r.y - 2, r.width + 10, r.height + 10), ref glowStyle, glowTex, 15);
+            Draw(r, ref panelStyle, panelTex, 12);
         }
 
         /// <summary>Panel with a title bar and an accent stripe.</summary>
@@ -202,9 +209,10 @@ namespace Starforge
         {
             Box(r);
             if (string.IsNullOrEmpty(title)) return;
-            Fill(new Rect(r.x + 1, r.y + 8, 3, 22), accent);
-            GUI.Label(new Rect(r.x + 14, r.y + 7, r.width - 28, 24), title, H1);
-            Fill(new Rect(r.x + 12, r.y + 36, r.width - 24, 1), Line);
+            Fill(new Rect(r.x + 10, r.y + 13, 4, 14), accent);
+            GUI.Label(new Rect(r.x + 20, r.y + 8, r.width - 34, 24), title, H1);
+            Fill(new Rect(r.x + 10, r.y + 36, r.width - 20, 1), Enamel.Outline);
+            Fill(new Rect(r.x + 10, r.y + 37, r.width - 20, 1), Enamel.Hex(0x3A4148));
         }
 
         GUIStyle cyberCardStyle;
@@ -226,8 +234,11 @@ namespace Starforge
 
         public void Bar(Rect r, float value, Color fill)
         {
-            Fill(r, new Color(0.02f, 0.035f, 0.05f, 1f));
+            // a recessed gauge: dark well, the fill, and tick marks every tenth
+            Fill(r, Enamel.RecessLow);
             Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), r.height), fill);
+            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(value), 1f), Color.Lerp(fill, Color.white, 0.35f));
+            if (r.width >= 60f) for (int k = 1; k < 10; k++) Fill(new Rect(r.x + r.width * k / 10f, r.yMax - 2f, 1f, 2f), new Color(0f, 0f, 0f, 0.45f));
         }
 
         /// <summary>Label with a switch on the right.</summary>
@@ -235,8 +246,9 @@ namespace Starforge
         {
             GUI.Label(new Rect(r.x, r.y + 3, r.width - 50, r.height), label, Label);
             Rect sw = new Rect(r.xMax - 40, r.y + 4, 36, 18);
-            Fill(sw, value ? Accent : new Color(0.15f, 0.2f, 0.27f));
-            Fill(new Rect(value ? sw.xMax - 16 : sw.x + 2, sw.y + 2, 14, 14), value ? Color.white : Dim);
+            Fill(sw, Enamel.RecessLow);
+            Fill(new Rect(sw.x + 1, sw.y + 1, sw.width - 2, sw.height - 2), value ? Enamel.TealDeep : Enamel.Recess);
+            Fill(new Rect(value ? sw.xMax - 16 : sw.x + 2, sw.y + 2, 14, 14), value ? Teal : Enamel.Hex(0x4A525C));
             if (GUI.Button(r, "", GUIStyle.none)) return !value;
             return value;
         }
@@ -245,9 +257,12 @@ namespace Starforge
         {
             float t = Mathf.InverseLerp(min, max, value);
             Rect track = new Rect(r.x, r.y + r.height * 0.5f - 3, r.width, 6);
-            Fill(track, new Color(0.12f, 0.17f, 0.24f));
+            Fill(track, Enamel.RecessLow);
             Fill(new Rect(track.x, track.y, track.width * t, track.height), Accent);
-            Fill(new Rect(track.x + track.width * t - 5, r.y + r.height * 0.5f - 8, 10, 16), Teal);
+            Rect knob = new Rect(track.x + track.width * t - 5, r.y + r.height * 0.5f - 8, 10, 16);
+            Fill(knob, Enamel.Outline);
+            Fill(new Rect(knob.x + 1, knob.y + 1, knob.width - 2, knob.height - 2), Enamel.Hex(0x9AA2AB));
+            Fill(new Rect(knob.x + 1, knob.y + 7, knob.width - 2, 2), Amber);
             Event e = Event.current;
             int id = GUIUtility.GetControlID(FocusType.Passive);
             if (e.type == EventType.MouseDown && r.Contains(e.mousePosition)) { GUIUtility.hotControl = id; }

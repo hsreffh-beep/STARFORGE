@@ -26,7 +26,9 @@ namespace Starforge
         {
             int p = 0;
             foreach (ItemEntity e in c.Worn.Values) if (e != null) p += e.Def.flashProtect;
-            return p >= 1 || c.IsSilicon && false;
+            // improved cybernetic eyes carry a flash shield (BM shield eyes)
+            bool shieldEyes = c.Profile != null && c.Profile.organs != null && c.Profile.organs.Length > 0 && c.Profile.organs[0] == CharacterProfile.OrganKinds[2];
+            return p >= 1 || shieldEyes;
         }
 
         /// <summary>flasher/flash(): returns how many were flashed (or −1 while recharging).</summary>

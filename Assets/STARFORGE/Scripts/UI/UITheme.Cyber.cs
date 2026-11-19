@@ -9,13 +9,14 @@ namespace Starforge
     /// </summary>
     public partial class UITheme
     {
-        public static readonly Color NeonCyan = new Color(0.10f, 0.95f, 1f);
-        public static readonly Color NeonPink = new Color(1f, 0.18f, 0.62f);
-        public static readonly Color NeonYellow = new Color(1f, 0.90f, 0.20f);
-        public static readonly Color CyberBg = new Color(0.02f, 0.025f, 0.045f, 0.97f);
+        // the machines' terminals share the enamel look: amber phosphor on a recessed screen, red for danger
+        public static Color NeonCyan { get { return Enamel.Amber; } }
+        public static Color NeonPink { get { return Enamel.Red; } }
+        public static Color NeonYellow { get { return Enamel.Ivory; } }
+        public static Color CyberBg { get { Color c = Enamel.BodyLow; c.a = 0.97f; return c; } }
 
         Texture2D cyberPanelTex, cyberBtn, cyberBtnHover, cyberBtnActive, cyberPrimary, cyberPrimaryHover, cyberDanger, scanTex, cyberTab;
-        GUIStyle cyberPanelStyle, scanStyle;
+        GUIStyle cyberPanelStyle, scanStyle, screenStyle;
         GUIStyle savedButton, savedPrimary, savedDanger, savedTab, savedTabActive, savedGhost, savedH1;
         public GUIStyle CyberHead, CyberMono, CyberButton, CyberPrimary, CyberDanger, CyberTab, CyberTabActive, CyberGhost;
         bool cyberReady;
@@ -49,7 +50,7 @@ namespace Starforge
         {
             Texture2D t = new Texture2D(4, 4, TextureFormat.RGBA32, false);
             for (int y = 0; y < 4; y++)
-                for (int x = 0; x < 4; x++) t.SetPixel(x, y, y % 2 == 0 ? new Color(1f, 1f, 1f, 0.025f) : Color.clear);
+                for (int x = 0; x < 4; x++) t.SetPixel(x, y, y % 2 == 0 ? new Color(1f, 0.85f, 0.6f, 0.018f) : Color.clear);
             t.Apply();
             t.wrapMode = TextureWrapMode.Repeat;
             t.filterMode = FilterMode.Point;
@@ -61,58 +62,50 @@ namespace Starforge
         {
             if (cyberReady) return;
             cyberReady = true;
-            cyberPanelTex = Chamfer(48, 14, new Color(0.035f, 0.04f, 0.07f, 0.97f), new Color(0.012f, 0.015f, 0.03f, 0.97f), new Color(0.10f, 0.85f, 0.95f, 0.85f), 1);
-            cyberBtn = Chamfer(24, 6, new Color(0.04f, 0.10f, 0.13f, 1f), new Color(0.02f, 0.06f, 0.08f, 1f), new Color(0.10f, 0.55f, 0.62f, 1f), 1);
-            cyberBtnHover = Chamfer(24, 6, new Color(0.05f, 0.22f, 0.26f, 1f), new Color(0.03f, 0.13f, 0.16f, 1f), NeonCyan, 1);
-            cyberBtnActive = Chamfer(24, 6, new Color(0.10f, 0.45f, 0.50f, 1f), new Color(0.05f, 0.30f, 0.34f, 1f), Color.white, 1);
-            cyberPrimary = Chamfer(24, 6, new Color(0.0f, 0.60f, 0.66f, 1f), new Color(0.0f, 0.42f, 0.48f, 1f), NeonCyan, 1);
-            cyberPrimaryHover = Chamfer(24, 6, new Color(0.10f, 0.80f, 0.86f, 1f), new Color(0.04f, 0.58f, 0.64f, 1f), Color.white, 1);
-            cyberDanger = Chamfer(24, 6, new Color(0.40f, 0.04f, 0.20f, 1f), new Color(0.26f, 0.02f, 0.13f, 1f), NeonPink, 1);
-            cyberTab = Chamfer(24, 6, new Color(0.02f, 0.03f, 0.05f, 0.6f), new Color(0.02f, 0.03f, 0.05f, 0.6f), new Color(0.10f, 0.35f, 0.42f, 1f), 1);
+            cyberPanelTex = Enamel.Raised(48, 8, true);
+            cyberBtn = Enamel.Plate(20, 3, Enamel.Hex(0x3A4048), Enamel.Hex(0x2C3137), Enamel.Outline, Enamel.Hex(0x5A636D), Enamel.Shade, false, false);
+            cyberBtnHover = Enamel.Plate(20, 3, Enamel.Hex(0x434A53), Enamel.Hex(0x333940), Enamel.Amber, Enamel.Hex(0x6E7783), Enamel.Shade, false, false);
+            cyberBtnActive = Enamel.SunkLit(20, 3, Enamel.Amber);
+            cyberPrimary = Enamel.Tinted(20, 3, Enamel.Amber);
+            cyberPrimaryHover = Enamel.Tinted(20, 3, Color.Lerp(Enamel.Amber, Color.white, 0.15f));
+            cyberDanger = Enamel.Tinted(20, 3, Enamel.RedDeep);
+            cyberTab = Enamel.Plate(24, 3, Color.Lerp(Enamel.Body, Color.white, 0.06f), Color.Lerp(Enamel.Body, Color.white, 0.01f), Enamel.Outline, Color.Lerp(Enamel.Body, Color.white, 0.2f), Enamel.Shade, false, false);
             scanTex = Scanlines();
             Font mono = SystemFont(new[] { "Cascadia Mono", "Consolas", "Lucida Console" }, 12) ?? Font;
-            CyberHead = Make(FontHead, 15, NeonCyan);
-            CyberMono = Make(mono, 11, new Color(0.45f, 0.75f, 0.80f));
-            CyberButton = MakeButton(cyberBtn, cyberBtnHover, cyberBtnActive, new Color(0.70f, 0.95f, 1f));
-            CyberPrimary = MakeButton(cyberPrimary, cyberPrimaryHover, cyberBtnActive, Color.white);
+            CyberHead = Make(FontHead, 16, Enamel.Ivory);
+            CyberMono = Make(mono, 11, Enamel.Muted);
+            CyberButton = MakeButton(cyberBtn, cyberBtnHover, cyberBtnActive, Enamel.Ivory);
+            CyberPrimary = MakeButton(cyberPrimary, cyberPrimaryHover, cyberBtnActive, Enamel.Hex(0x1A1408));
             CyberPrimary.font = FontBold;
             CyberDanger = MakeButton(cyberDanger, cyberDanger, cyberBtnActive, Color.white);
-            CyberGhost = MakeButton(null, cyberBtnHover, cyberBtnActive, new Color(0.70f, 0.95f, 1f));
+            CyberGhost = MakeButton(null, cyberBtnHover, cyberBtnActive, Enamel.Ivory);
             CyberGhost.alignment = TextAnchor.MiddleLeft;
-            CyberTab = MakeButton(cyberTab, cyberBtnHover, cyberBtnActive, new Color(0.45f, 0.75f, 0.80f));
+            CyberTab = MakeButton(cyberTab, cyberBtnHover, cyberBtnActive, Enamel.Muted);
             CyberTab.alignment = TextAnchor.MiddleLeft;
             CyberTab.padding = new RectOffset(10, 8, 3, 3);
             CyberTabActive = MakeButton(cyberBtnActive, cyberBtnActive, cyberBtnActive, Color.white);
             CyberTabActive.alignment = TextAnchor.MiddleLeft;
             CyberTabActive.padding = new RectOffset(10, 8, 3, 3);
-            foreach (GUIStyle s in new[] { CyberButton, CyberPrimary, CyberDanger, CyberTab, CyberTabActive, CyberGhost }) s.border = new RectOffset(7, 7, 7, 7);
+            foreach (GUIStyle s in new[] { CyberButton, CyberPrimary, CyberDanger, CyberTab, CyberTabActive, CyberGhost }) s.border = new RectOffset(5, 5, 5, 5);
         }
 
         /// <summary>The terminal window: bloom, cut-corner glass, a neon accent bar, corner brackets, header and scanlines.</summary>
         public void CyberPanel(Rect r, string title, Color accent, string code)
         {
             BuildCyber();
+            // the machine's front plate: enamel with rivets, the name on an amber-edged legend strip, and below it the
+            // recessed screen everything else sits on (faint phosphor lines)
             if (Event.current.type == EventType.Repaint)
             {
-                Draw(new Rect(r.x - 9, r.y - 7, r.width + 18, r.height + 18), ref glowStyle, glowTex, 15);
-                Color old = GUI.color;
-                GUI.color = new Color(accent.r, accent.g, accent.b, 0.25f);
-                Draw(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), ref glowStyle, glowTex, 15);
-                GUI.color = old;
-                Draw(r, ref cyberPanelStyle, cyberPanelTex, 16);
-                if (scanStyle == null) scanStyle = new GUIStyle();
-                GUI.DrawTextureWithTexCoords(new Rect(r.x + 2, r.y + 2, r.width - 4, r.height - 4), scanTex, new Rect(0, 0, (r.width - 4) / 4f, (r.height - 4) / 4f), true);
+                Draw(new Rect(r.x - 5, r.y - 2, r.width + 10, r.height + 10), ref glowStyle, glowTex, 15);
+                Draw(r, ref cyberPanelStyle, cyberPanelTex, 14);
+                if (screenStyle == null) { screenStyle = new GUIStyle(); screenStyle.normal.background = Enamel.Sunk(24, 3, 0.96f); screenStyle.border = new RectOffset(5, 5, 5, 5); }
+                screenStyle.Draw(new Rect(r.x + 10, r.y + 42, r.width - 20, r.height - 52), false, false, false, false);
+                GUI.DrawTextureWithTexCoords(new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56), scanTex, new Rect(0, 0, (r.width - 24) / 4f, (r.height - 56) / 4f), true);
             }
-            // header: an accent bar, the name in caps, the terminal code right
-            Fill(new Rect(r.x + 18, r.y + 1, Mathf.Min(160f, r.width * 0.3f), 2), accent);
-            Fill(new Rect(r.xMax - 70, r.yMax - 3, 52, 2), NeonPink);
-            GUI.Label(new Rect(r.x + 16, r.y + 8, r.width - 160, 24), "<b>// " + (title ?? "").ToUpperInvariant() + "</b>", CyberHead);
-            if (!string.IsNullOrEmpty(code)) GUI.Label(new Rect(r.xMax - 330, r.y + 12, 280, 18), code, new GUIStyle(CyberMono) { alignment = TextAnchor.UpperRight });
-            Fill(new Rect(r.x + 12, r.y + 36, r.width - 24, 1), new Color(accent.r, accent.g, accent.b, 0.45f));
-            // corner brackets
-            Color br = new Color(accent.r, accent.g, accent.b, 0.9f);
-            Fill(new Rect(r.xMax - 22, r.y + 5, 14, 1), br); Fill(new Rect(r.xMax - 9, r.y + 5, 1, 14), br);
-            Fill(new Rect(r.x + 8, r.yMax - 6, 14, 1), br); Fill(new Rect(r.x + 8, r.yMax - 19, 1, 14), br);
+            Fill(new Rect(r.x + 12, r.y + 13, 4, 16), accent);
+            GUI.Label(new Rect(r.x + 22, r.y + 9, r.width - 180, 24), title ?? "", CyberHead);
+            if (!string.IsNullOrEmpty(code)) GUI.Label(new Rect(r.xMax - 330, r.y + 14, 300, 18), code, new GUIStyle(CyberMono) { alignment = TextAnchor.UpperRight });
         }
 
         /// <summary>A neon progress bar with tick marks.</summary>

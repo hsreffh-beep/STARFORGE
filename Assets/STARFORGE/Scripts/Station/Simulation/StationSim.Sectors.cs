@@ -95,6 +95,7 @@ namespace Starforge
                 SectorContent[s] = content;
                 if (keep != null) SectorRuin[s] = keep;
             }
+            ApplyRockSmoothing();   // BM smoothrocks on every rock (StationSim.CaveGen)
             foreach (int i in f.lava) { lavaCells.Add(i); Map.SetHazard(i, true); }
             // bluespace: open space no one can step into (off the shuttle you would be lost in the jump)
             foreach (StationSector s in f.sectors ?? new StationSector[0])

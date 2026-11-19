@@ -43,9 +43,9 @@ namespace Starforge
         void NeoSlot(Rect r, string slot, ItemEntity e, bool active, bool fits)
         {
             bool hover = r.Contains(Event.current.mousePosition);
-            if (active) UIKit.GlowAt(r.center, r.width * 0.75f, new Color(0.3f, 0.95f, 1f, 0.25f));
-            UIKit.Draw9(r, active ? UIKit.SlotHot : fits ? UIKit.SlotGood : UIKit.Slot, 10f);
-            if (hover && !active) UIKit.Draw9(r, UIKit.SlotHot, 10f);
+            // a recessed socket; the hand in use is lit amber from inside, a socket the held thing fits lit teal
+            UIKit.Draw9(r, active ? UIKit.SlotHot : fits ? UIKit.SlotGood : hover ? UIKit.SlotHot : UIKit.Slot, 6f);
+            if (active) theme.Fill(new Rect(r.x + 6f, r.yMax - 4f, r.width - 12f, 2f), Enamel.Amber);
             Rect inner = new Rect(r.x + 5f, r.y + 5f, r.width - 10f, r.height - 10f);
             if (e != null) ItemPicture(inner, e);
             else UIKit.Pixel(inner, Hud(SlotIcon(slot)), new Color(1f, 1f, 1f, hover ? 0.75f : 0.45f));
@@ -88,10 +88,9 @@ namespace Starforge
             Rect tab = new Rect(box.x + 14f, box.y - 27f, 128f, 30f);
             float wk = UIKit.Ease("wardrobe_tab", showWardrobe, 9f);
             UIKit.Draw9(tab, showWardrobe ? UIKit.TabOn : UIKit.Tab, 9f);
-            if (wk > 0.01f) UIKit.GlowAt(tab.center, 70f, new Color(0.3f, 0.9f, 1f, 0.18f * wk));
-            UIKit.Picture(new Rect(tab.x + 8f, tab.y + 4f, 22f, 20f), Hud("icon_hanger"));
-            GUI.Label(new Rect(tab.x + 34f, tab.y + 5f, 70f, 20f), "Одежда", theme.Small);
-            GUI.Label(new Rect(tab.xMax - 24f, tab.y + 5f, 18f, 20f), showWardrobe ? "▾" : "▴", theme.Center);
+            Color tabInk = showWardrobe ? Enamel.Hex(0x1A1408) : Enamel.Ivory;
+            GUI.Label(new Rect(tab.x + 12f, tab.y + 5f, 90f, 20f), UITheme.Colored("Одежда", tabInk), theme.Small);
+            GUI.Label(new Rect(tab.xMax - 24f, tab.y + 5f, 18f, 20f), UITheme.Colored(showWardrobe ? "▾" : "▴", tabInk), theme.Center);
             Block(tab);
             if (tab.Contains(Event.current.mousePosition)) tip = showWardrobe ? "Свернуть одежду" : "Одежда (бельё — кнопкой внизу панели)";
             if (GUI.Button(tab, "", GUIStyle.none)) { showWardrobe = !showWardrobe; game.Sound.Click(); }
@@ -194,9 +193,10 @@ namespace Starforge
 
             // title bar: grip, hanger, name, fold
             UIKit.Grip(new Rect(r.x + 12f, r.y + 15f, 12f, 8f));
-            UIKit.Picture(new Rect(r.x + 28f, r.y + 7f, 26f, 24f), Hud("icon_hanger"));
-            GUI.Label(new Rect(r.x + 60f, r.y + 7f, 160f, 24f), "<b>Одежда</b>", theme.H2);
-            theme.Fill(new Rect(r.x + 12f, r.y + 36f, r.width - 24f, 1f), new Color(0.3f, 0.7f, 1f, 0.25f));
+            theme.Fill(new Rect(r.x + 30f, r.y + 12f, 4f, 14f), Enamel.Amber);
+            GUI.Label(new Rect(r.x + 40f, r.y + 7f, 160f, 24f), "<b>Одежда</b>", theme.H2);
+            theme.Fill(new Rect(r.x + 12f, r.y + 36f, r.width - 24f, 1f), Enamel.Outline);
+            theme.Fill(new Rect(r.x + 12f, r.y + 37f, r.width - 24f, 1f), Enamel.Hex(0x3A4148));
             Rect fold = new Rect(r.xMax - 44f, r.y + 7f, 30f, 24f);
             if (fold.Contains(Event.current.mousePosition)) tip = "Свернуть (перетащите заголовок, чтобы передвинуть; ПКМ по нему — на место)";
             if (GUI.Button(fold, "▾", theme.ButtonGhost) && live) { showWardrobe = false; game.Sound.Click(); }
@@ -212,9 +212,9 @@ namespace Starforge
             Sprite[] frames = me.BodySprite != null ? CharacterSprites.Body(me.BodySprite) : null;
             if (frames == null) frames = preview ? CharacterSprites.ForCrew(me, hover, held) : CharacterSprites.ForCrew(me);
             Vector2 feet = new Vector2(doll.center.x, doll.y + 238f);
-            UIKit.GlowAt(new Vector2(doll.center.x, doll.y + 130f), 96f, new Color(0.25f, 0.55f, 1f, 0.16f));
-            UIKit.GlowAt(feet, 54f, new Color(0.3f, 0.85f, 1f, 0.35f));
-            theme.Fill(new Rect(feet.x - 46f, feet.y, 92f, 2f), new Color(0.4f, 0.9f, 1f, 0.55f));
+            // the fitting screen: a recessed display with a lit floor line under the figure
+            UIKit.Draw9(new Rect(doll.x + 4f, doll.y + 4f, doll.width - 8f, feet.y - doll.y + 6f), UIKit.Field, 6f);
+            theme.Fill(new Rect(feet.x - 46f, feet.y, 92f, 1f), Color.Lerp(Enamel.Amber, Enamel.Recess, 0.4f));
             if (frames != null && frames.Length > 0)
             {
                 const float side = 128f;   // 4 × 32: every sprite pixel the same size
@@ -229,8 +229,8 @@ namespace Starforge
 
             // the bottom bar folds BlueMoon's extra inventory out
             Rect extraBar = new Rect(r.x + 14f, r.y + ph - 38f, r.width - 28f, 28f);
-            UIKit.Draw9(extraBar, showExtra ? UIKit.TabOn : UIKit.Tab, 9f);
-            GUI.Label(extraBar, (showExtra ? "▴  " : "▾  ") + "Бельё и прочее", theme.Center);
+            UIKit.Draw9(extraBar, showExtra ? UIKit.TabOn : UIKit.Tab, 6f);
+            GUI.Label(extraBar, UITheme.Colored((showExtra ? "▴  " : "▾  ") + "Бельё и прочее", showExtra ? Enamel.Hex(0x1A1408) : Enamel.Ivory), theme.Center);
             if (GUI.Button(extraBar, "", GUIStyle.none) && live) { showExtra = !showExtra; game.Sound.Click(); }
             if (ek > 0.02f)
             {
@@ -267,7 +267,7 @@ namespace Starforge
             CharacterProfile p = me.Profile;
             string cur = p == null ? "" : i == 0 ? p.underwear : i == 1 ? p.undershirt : p.socks;
             AppearanceDef def = list != null ? list.Find(a => a.id == cur) : null;
-            UIKit.Draw9(s, s.Contains(Event.current.mousePosition) ? UIKit.SlotHot : UIKit.Slot, 10f);
+            UIKit.Draw9(s, s.Contains(Event.current.mousePosition) ? UIKit.SlotHot : UIKit.Slot, 6f);
             UIKit.Pixel(new Rect(s.x + 5f, s.y + 5f, s.width - 10f, s.height - 10f), Hud("slot_" + ExtraSlots[i]), new Color(1f, 1f, 1f, def != null ? 0.95f : 0.4f));
             GUI.Label(new Rect(s.x - 22f, s.yMax + 1f, s.width + 44f, 14f), UITheme.Colored(ExtraNames[i], UITheme.Dim), MiniC());
             if (s.Contains(Event.current.mousePosition)) tip = ExtraNames[i] + ": " + (def != null ? def.name : "нет") + "\nЛКМ — следующий вариант, ПКМ — предыдущий";
@@ -296,15 +296,23 @@ namespace Starforge
             UIKit.Panel9(r);
             Block(r);
             Color alert = sim.Alert == AlertLevel.Green ? UITheme.Green : (sim.Alert == AlertLevel.Blue ? new Color(0.45f, 0.65f, 1f) : UITheme.Red);
-            UIKit.GlowAt(new Vector2(r.x + 40f, r.y + 40f), 36f, new Color(alert.r, alert.g, alert.b, 0.18f));
-            UIKit.Picture(new Rect(r.x + 12f, r.y + 14f, 56f, 52f), Hud("icon_planet"));
             string shuttle = sim.Shuttle == ShuttleState.Called ? Clock(sim.ShuttleTimer) : sim.Shuttle == ShuttleState.Docked ? "у станции " + Clock(sim.ShuttleTimer) : sim.Shuttle == ShuttleState.Left ? "улетел" : "—";
-            GUI.Label(new Rect(r.x + 76f, r.y + 8f, 140f, 20f), "Время: <b>" + sim.TimeText + "</b>", theme.Small);
-            GUI.Label(new Rect(r.x + 76f, r.y + 27f, 140f, 20f), "Код: " + UITheme.Colored(sim.AlertName, alert), theme.Small);
-            GUI.Label(new Rect(r.x + 76f, r.y + 46f, 140f, 20f), "Шаттл: " + shuttle, theme.Small);
-            theme.Fill(new Rect(r.x + 14f, r.y + 73f, 6f, 6f), alert);
-            GUI.Label(new Rect(r.x + 26f, r.y + 66f, 190f, 20f), UITheme.Colored(sim.StationName, new Color(0.55f, 0.75f, 1f)), MiniL());
-            theme.Fill(new Rect(r.x + 218f, r.y + 10f, 1f, r.height - 20f), new Color(0.3f, 0.7f, 1f, 0.3f));
+            // the clock: amber digits in a recessed display
+            Rect clock = new Rect(r.x + 14f, r.y + 12f, 86f, 34f);
+            UIKit.Draw9(clock, UIKit.Field, 6f);
+            GUI.Label(clock, UITheme.Colored("<b>" + sim.TimeText + "</b>", Enamel.Amber), ClockStyle());
+            // the alert lamp and its legend; a red alert blinks
+            bool lampOn = sim.Alert == AlertLevel.Green || sim.Alert == AlertLevel.Blue || Mathf.Repeat(Time.unscaledTime, 1f) < 0.6f;
+            Rect lamp = new Rect(r.x + 112f, r.y + 15f, 12f, 12f);
+            theme.Fill(lamp, Enamel.Outline);
+            theme.Fill(new Rect(lamp.x + 1f, lamp.y + 1f, 10f, 10f), lampOn ? alert : Color.Lerp(alert, Enamel.RecessLow, 0.75f));
+            theme.Fill(new Rect(lamp.x + 2f, lamp.y + 2f, 4f, 3f), new Color(1f, 1f, 1f, lampOn ? 0.45f : 0.1f));
+            GUI.Label(new Rect(r.x + 130f, r.y + 10f, 90f, 20f), UITheme.Colored("Код " + sim.AlertName.ToLower(), lampOn ? UITheme.Text : UITheme.Dim), theme.Small);
+            GUI.Label(new Rect(r.x + 112f, r.y + 30f, 110f, 20f), UITheme.Colored("Шаттл: ", UITheme.Dim) + shuttle, theme.Small);
+            GUI.Label(new Rect(r.x + 14f, r.y + 58f, 200f, 20f), UITheme.Colored(sim.StationName, UITheme.Dim), MiniL());
+            // engraved divider: a dark line with a lit one beside it
+            theme.Fill(new Rect(r.x + 218f, r.y + 12f, 1f, r.height - 24f), Enamel.Outline);
+            theme.Fill(new Rect(r.x + 219f, r.y + 12f, 1f, r.height - 24f), Enamel.Hex(0x3A4148));
             float health = Mathf.Clamp(100f - me.Damage, 0f, 100f);
             Color tc = me.BodyTemp > StationSim.BodyHeatDamageLimit ? UITheme.Red : me.BodyTemp < StationSim.BodyColdDamageLimit ? new Color(0.5f, 0.75f, 1f) : UITheme.Text;
             string[] icons = { "icon_heart", "icon_food", "icon_water", "icon_temp" };
@@ -337,23 +345,11 @@ namespace Starforge
         /// <summary>The chat's frame, tabs and input row. Returns the rect left for the messages.</summary>
         Rect DrawChatFrameArt(Rect box, out Rect input, out Rect send)
         {
-            UIKit.Panel9(box);
+            DrawChatBackground(box);
             Block(box);
-            float tx = box.x + 10f;
-            for (int i = 0; i < ChatTabs.Length; i++)
-            {
-                float w = i == 0 ? 74f : 70f;
-                Rect tr = new Rect(tx, box.y - 24f, w, 28f);
-                UIKit.Draw9(tr, chatTab == i ? UIKit.TabOn : UIKit.Tab, 9f);
-                if (i == 0) UIKit.Picture(new Rect(tr.x + 6f, tr.y + 5f, 18f, 16f), Hud("icon_chat"));
-                GUI.Label(i == 0 ? new Rect(tr.x + 24f, tr.y + 1f, tr.width - 28f, tr.height - 6f) : new Rect(tr.x, tr.y + 1f, tr.width, tr.height - 6f),
-                          UITheme.Colored(ChatTabs[i], chatTab == i ? Color.white : UITheme.Dim), MiniC());
-                Block(tr);
-                if (GUI.Button(tr, "", GUIStyle.none)) chatTab = i;
-                tx += w + 4f;
-            }
+            DrawChatTabsArt(box);
             input = new Rect(box.x + 10f, box.yMax - 40f, box.width - 92f, 30f);
-            UIKit.Draw9(input, UIKit.Field, 9f);
+            UIKit.Draw9(input, UIKit.Field, 6f);
             Rect smile = new Rect(box.xMax - 78f, box.yMax - 40f, 30f, 30f);
             send = new Rect(box.xMax - 44f, box.yMax - 40f, 34f, 30f);
             UIKit.Picture(smile, Hud("icon_smile"));
@@ -362,6 +358,13 @@ namespace Starforge
             if (send.Contains(Event.current.mousePosition)) tip = "Отправить (Enter)";
             if (GUI.Button(smile, "", GUIStyle.none) && !Typing) OpenChat("* ");
             return new Rect(box.x + 10f, box.y + 8f, box.width - 18f, box.height - 56f);
+        }
+
+        GUIStyle clockStyle;
+        GUIStyle ClockStyle()
+        {
+            if (clockStyle == null) { clockStyle = new GUIStyle(theme.H1); clockStyle.alignment = TextAnchor.MiddleCenter; clockStyle.fontSize = 20; clockStyle.richText = true; }
+            return clockStyle;
         }
 
         GUIStyle chatFieldArt;

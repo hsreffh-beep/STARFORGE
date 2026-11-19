@@ -188,7 +188,8 @@ namespace Starforge
             shuttleView = new ShuttleView(sim, root, atlas, additive);   // shuttles flying in and out
             areaOverlay = new AreaOverlay(sim, root);   // StrongDMM Show Area / Area Borders
             liquids = new LiquidView(sim, root, OrderGlow, OrderDecals + 1);
-            pipeGas = new PipeGasView(root, OrderTurf + 2);   // the gas inside visible pipes, coloured and moving by its net's mixture   // flowing lava (glows, above the light map), pool water (lit)
+            pipeGas = new PipeGasView(root, OrderTurf + 2);
+            levelMask = new LevelMaskView(sim, root, OrderMarkers + 4);   // z-levels: only the level the camera is on shows   // the gas inside visible pipes, coloured and moving by its net's mixture   // flowing lava (glows, above the light map), pool water (lit)
             parallax = new ParallaxView(sim, root);   // BM parallax layers (rebuilt with the station)
             if (parallax == null) BuildSpace();
             BuildLighting();
@@ -212,13 +213,24 @@ namespace Starforge
 
         void Clear()
         {
-            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; sim.ObjectMoved -= OnObjectMoved; sim.ShuttleChanged -= OnShuttleChanged; }
+            if (sim != null) { sim.ItemsChanged -= OnItemsChanged; sim.MessesChanged -= OnMessesChanged; sim.ObjectsChanged -= OnObjectsChanged; sim.ObjectMoved -= OnObjectMoved; sim.ShuttleChanged -= OnShuttleChanged; sim.GraffitiChanged -= OnGraffitiChanged; sim.LightsRepainted -= OnLightsRepainted; }
+            // the pooled sprites live under root, which goes below: a list still holding them after a new shift threw in
+            // Refresh every frame (RefreshAnimatedItems), so the light map was never recomputed and the screen stayed washed
+            // out until the game was restarted
+            animItemViews.Clear(); projViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
+            graffitiViews.Clear();
+            if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
+            monitorObjects = null;   // object indices of the old station
+            dynLights.Clear(); dynRects.Clear(); dynKey = ""; dynDirty = true;
+            sr = sg = sb = null;
+            lightTimer = 0f; gasTimer = 0f;
             if (fog != null) { fog.Dispose(); fog = null; }
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
+            if (levelMask != null) { levelMask.Clear(); levelMask = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
             containers = null;
             power = null;
@@ -928,6 +940,7 @@ namespace Starforge
         AmbientFxView ambient;
         LiquidView liquids;
         PipeGasView pipeGas;
+        LevelMaskView levelMask;
         readonly Dictionary<int, Color> pipeGasColor = new Dictionary<int, Color>();
         readonly Dictionary<int, float> pipeGasSpeed = new Dictionary<int, float>();
         List<int> monitorObjects;   // computer consoles: their screens give a weak light
@@ -1471,6 +1484,7 @@ namespace Starforge
             RefreshDoorLights();
             RefreshCables();
             RefreshPipes();
+            if (levelMask != null && Camera.main != null) levelMask.Update(Camera.main.transform.position);
             if (wallDamage != null) wallDamage.Refresh();
             RefreshAtmosFx();
             RefreshHandLights();

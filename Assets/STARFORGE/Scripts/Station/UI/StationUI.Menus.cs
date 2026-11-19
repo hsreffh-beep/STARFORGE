@@ -95,7 +95,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ character editor
 
-        static readonly string[] CreatorTabs = { "Общее", "Внешность", "Тело", "Бельё", "Особенности", "Прошлое", "Экипировка" };
+        static readonly string[] CreatorTabs = { "Личность", "Прошлое", "Внешность", "Маркинги", "Модификации", "Речь", "Бельё", "Особенности", "Экипировка" };
 
         void DrawCreator()
         {
@@ -151,7 +151,7 @@ namespace Starforge
                     theme.Fill(new Rect(stage.x + tx * 90 + 1, stage.y + ty * 75 + 1, 88, 73), (tx + ty) % 2 == 0 ? new Color(0.22f, 0.24f, 0.27f) : new Color(0.25f, 0.27f, 0.3f));
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
             // the underwear tab shows the person without the outfit
-            Sprite[] frames = creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform);
+            Sprite[] frames = creatorTab == 6 || creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform);
             theme.Sprite(new Rect(stage.x + 15, stage.y + 20, 240, 240), frames[previewDir]);
             string[] dirs = { "Спереди", "Сзади", "Справа", "Слева" };
             if (GUI.Button(new Rect(pv.x + 8, stage.yMax + 8, 40, 28), "◄", theme.Button)) previewDir = (previewDir + 3) % 4;
@@ -161,20 +161,22 @@ namespace Starforge
 
             // Tabs and content
             Rect content = new Rect(slots.xMax + 10, r.y + 46, pv.x - slots.xMax - 20, r.height - 104);
-            float tw = Mathf.Min(122f, content.width / CreatorTabs.Length);
+            float tw = Mathf.Min(122f, content.width / CreatorTabs.Length);   // markings and underwear show the body without the outfit
             for (int i = 0; i < CreatorTabs.Length; i++)
-                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; }
+                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; creatorScroll = Vector2.zero; }
             Rect body = new Rect(content.x, content.y + 34, content.width, content.height - 34);
             theme.BoxLight(body);
             switch (creatorTab)
             {
-                case 0: CreatorGeneral(p, body); break;
-                case 1: CreatorLooks(p, body); break;
-                case 2: CreatorBody(p, body); break;
-                case 3: CreatorUnder(p, body); break;
-                case 4: CreatorQuirks(p, body); break;
-                case 5: CreatorBio(p, body); break;
-                case 6: CreatorLoadout(p, body); break;
+                case 0: CreatorIdentity(p, body); break;
+                case 1: CreatorBackground(p, body); break;
+                case 2: CreatorAppearance(p, body); break;
+                case 3: CreatorMarkings(p, body); break;
+                case 4: CreatorMods(p, body); break;
+                case 5: CreatorSpeech(p, body); break;
+                case 6: CreatorUnder(p, body); break;
+                case 7: CreatorQuirks(p, body); break;
+                case 8: CreatorLoadoutFull(p, body); break;
             }
 
             if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }

@@ -221,6 +221,7 @@ namespace Starforge
             {
                 if ((t.Position - at).magnitude > radius) continue;
                 if (t.IsSilicon) { t.Stun = Mathf.Max(t.Stun, 6f); t.Charge = Mathf.Max(0f, t.Charge - 40f); }
+                else EmpBody(t, (t.Position - at).magnitude, radius);   // prostheses and cyber organs
                 foreach (ItemEntity e in t.Hands) if (e != null && e.Charge > 0f) e.Charge *= 0.2f;
             }
             PowerDirty = true;

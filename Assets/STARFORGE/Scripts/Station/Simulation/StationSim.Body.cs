@@ -72,6 +72,7 @@ namespace Starforge
 
         public string DeathEmote(CrewMember c)
         {
+            if (c.Profile != null && !string.IsNullOrEmpty(c.Profile.deathEmote)) return VisibleName(c) + " " + c.Profile.deathEmote.Trim();   // the character's own (character setup)
             if (c.IsPlayer && !string.IsNullOrEmpty(PlayerDeathEmote)) return PlayerDeathEmote;
             return He(c) + " тело застывает, а глаза мертвы и безжизненны.";
         }
@@ -105,7 +106,15 @@ namespace Starforge
             if (t.IsSilicon || bleed <= 0f || HasTrait(t, "NOBLOOD")) return;
             int z = System.Array.IndexOf(Zones, zone);
             if (z < 0) z = 1;
+            if (Prosthetic(t, z)) return;   // plating does not bleed
             t.Bleed[z] = Mathf.Min(4f, t.Bleed[z] + bleed);
+        }
+
+        /// <summary>The colour of this person's blood: their own if the character setup says so (BM custom blood colour).</summary>
+        public static Color BloodColor(CrewMember c)
+        {
+            if (c != null && c.Profile != null && c.Profile.customBlood) return c.Profile.bloodColor;
+            return new Color(0.55f, 0.02f, 0.02f);
         }
 
         /// <summary>Blood flies off a hit: drops arc away from the attacker and land as stains a tile or two further.</summary>
@@ -121,7 +130,7 @@ namespace Starforge
                 Vector2 to = t.Position + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
                 Int2 c = new Int2(Mathf.FloorToInt(to.x), Mathf.FloorToInt(to.y));
                 if (Map.IsSolid(c.x, c.y) && !Map.IsTable(c.x, c.y)) to = t.Position + (to - t.Position) * 0.4f;
-                VisualEffect e = new VisualEffect { Kind = "drop", From = t.Position + new Vector2(0f, 0.3f), To = to, Color = new Color(0.55f, 0.02f, 0.02f), Life = 0.25f + dist * 0.12f };
+                VisualEffect e = new VisualEffect { Kind = "drop", From = t.Position + new Vector2(0f, 0.3f), To = to, Color = BloodColor(t), Life = 0.25f + dist * 0.12f };
                 e.Land = Random01 < 0.4f ? "fx_bm_floor" + (1 + rng.Next(7)) : "fx_bm_drip" + (1 + rng.Next(5));
                 Effects.Add(e);
             }
@@ -258,6 +267,15 @@ namespace Starforge
                 if (t.OrganMissing[Eyes] && !t.LimbMissing[0]) s.Append("\n" + UITheme.Colored("Пустые окровавленные глазницы.", UITheme.Red));
                 else if (Blind(t)) s.Append("\n" + UITheme.Colored("Глаза мутные, взгляд не фокусируется.", UITheme.Amber));
                 if (t.Surgery != null) s.Append("\n" + UITheme.Colored("Идёт операция: " + t.Surgery.Def.Name.ToLower() + ", шаг " + (t.Surgery.Step + 1) + " из " + t.Surgery.Def.Steps.Length + " — " + StepName(t.Surgery.Def.Steps[t.Surgery.Step]) + ".", UITheme.Amber));
+            }
+            if (!t.IsSilicon && t.Profile != null)
+            {
+                CharacterProfile tp = t.Profile;
+                if (!string.IsNullOrEmpty(tp.customSpecies)) s.Append("\n" + UITheme.Colored("Вид: " + tp.customSpecies + ".", UITheme.Dim));
+                List<string> pros = new List<string>();
+                for (int z = 2; z <= 5; z++) if (Prosthetic(t, z)) pros.Add(CharacterProfile.LimbNames[z - 2].ToLower() + " (" + tp.limbs[z - 2] + (ProsthesisDown(t, z) ? ", не работает" : "") + ")");
+                if (pros.Count > 0) s.Append("\nПротезы: " + string.Join(", ", pros.ToArray()) + ".");
+                if (!string.IsNullOrEmpty(tp.flavor) && (!t.Disfigured || self)) s.Append("\n" + UITheme.Colored(tp.flavor, new Color(0.8f, 0.82f, 0.9f)));
             }
             if (t.Dead) { s.Append("\n" + UITheme.Colored(DeathEmote(t), UITheme.Red)); return s.ToString(); }
             if (t.Critical) s.Append("\n" + UITheme.Colored(he + (self ? " без сознания" : " без сознания и едва дышит") + ".", UITheme.Red));

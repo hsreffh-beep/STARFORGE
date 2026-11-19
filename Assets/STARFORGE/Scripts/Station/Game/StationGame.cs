@@ -179,7 +179,7 @@ namespace Starforge
                 Renderer.Build(Sim, atlas);
                 SpawnPawns();
                 CameraRig.Target = null;
-                CameraRig.FreeFocus = new Vector2(file.width * 0.45f, file.height * 0.55f);
+                CameraRig.FreeFocus = MenuFocus(file);
                 CameraRig.SnapTo(CameraRig.FreeFocus);
             }
             catch (Exception e) { Debug.LogException(e); }
@@ -267,6 +267,15 @@ namespace Starforge
             BuildMenuBackground();
         }
 
+        /// <summary>Behind the main menu: the station itself (the middle of its sector), not the middle of the stitched map
+        /// (which lies on another level).</summary>
+        static Vector2 MenuFocus(StationFile file)
+        {
+            StationSector st = System.Array.Find(file.sectors ?? new StationSector[0], s => s.kind == "station");
+            if (st != null) return new Vector2(st.x + st.w * 0.5f, st.y + st.h * 0.5f);
+            return new Vector2(file.width * 0.45f, file.height * 0.55f);
+        }
+
         void Update()
         {
             if (FadeTimer > 0f) FadeTimer -= Time.unscaledDeltaTime;
@@ -277,7 +286,7 @@ namespace Starforge
             {
                 if (NetRole == NetRole.Client) Sim.MirrorTick(dt); else Sim.Tick(dt);
                 menuPan += dt * 0.6f;
-                if (Sim.Player == null) CameraRig.FreeFocus = new Vector2(file.width * 0.45f + Mathf.Sin(menuPan * 0.05f) * 30f, file.height * 0.55f + Mathf.Sin(menuPan * 0.035f) * 18f);
+                if (Sim.Player == null) CameraRig.FreeFocus = MenuFocus(file) + new Vector2(Mathf.Sin(menuPan * 0.05f) * 30f, Mathf.Sin(menuPan * 0.035f) * 18f);
                 Renderer.Refresh(CameraRig.Cam);
                 foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
                 return;
@@ -1167,6 +1176,8 @@ namespace Starforge
                     { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1) + " (" + Mathf.RoundToInt(Sim.StepChance(p, t, held)) + "%)", StationSim.StepSeconds(t), () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
                     if (held != null && held.Def.kind == "medical")
                     { StartAction("Обрабатываете раны " + t.FirstName, 2f, () => Sim.UseMedical(p, t, p.HeldItem)); return; }
+                    if (StationSim.RepairsProsthesis(held) && dist <= 1.8f && StationSim.DamagedProsthesis(t, p.Zone) >= 0)
+                    { StartAction("Чините протез " + t.FirstName, 3f, () => UI.Toast(Sim.RepairProsthesis(p, t, p.HeldItem))); return; }
                     if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
                     if (t.Lying) { Sim.HelpPerson(p, t); return; }
                     UI.OpenWheel(t);

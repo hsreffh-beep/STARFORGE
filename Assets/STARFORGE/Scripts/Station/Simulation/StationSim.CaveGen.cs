@@ -40,6 +40,7 @@ namespace Starforge
                 if (s.kind == "lavaland") GenerateRegion(s, gr, true, new[] { "/area/lavaland/surface/outdoors", "/area/lavaland/surface/outdoors/unexplored", "/area/lavaland/surface/outdoors/explored" }, rock, lava, planet);
                 else if (s.kind == "xenoarch") GenerateRegion(s, gr, false, null, rock, lava, planet);
             }
+            FillLevelEdges();
             f.asteroid.rock = new List<int>(rock).ToArray();
             f.lava = new List<int>(lava).ToArray();
             f.planetary = new List<int>(planet).ToArray();
@@ -226,6 +227,73 @@ namespace Starforge
             int cut = 0;
             foreach (int a in anchors) if (!reach.Contains(a)) cut++;
             return cut;
+        }
+
+        /// <summary>Each level is a world of its own: the void walls inside a level's bounds (drawn as nothing, so the
+        /// stars showed through) take the look of that level's own rock or wall, the way BM levels end in indestructible rock.</summary>
+        void FillLevelEdges()
+        {
+            StationFile f = Map.File;
+            int voidArea = System.Array.FindIndex(f.areas, a => a.path == "/area/starforge/void");
+            if (voidArea < 0) return;
+            foreach (StationSector s in f.sectors)
+            {
+                if (s.kind == "station" || s.kind == "space" || s.kind == "transit") continue;
+                Dictionary<string, int> walls = new Dictionary<string, int>();
+                for (int y = s.y; y < s.y + s.h && y < Map.Height; y++)
+                    for (int x = s.x; x < s.x + s.w && x < Map.Width; x++)
+                    {
+                        int i = x + y * Map.Width;
+                        if (f.turfKind[i] == StationFile.TurfWall && f.turfSprite[i] >= 0 && f.area[i] != voidArea) Bump(walls, f.turfSprite[i].ToString());
+                    }
+                int look = Top(walls, -1);
+                if (look < 0) continue;
+                for (int y = s.y; y < s.y + s.h && y < Map.Height; y++)
+                    for (int x = s.x; x < s.x + s.w && x < Map.Width; x++)
+                    {
+                        int i = x + y * Map.Width;
+                        if (f.area[i] == voidArea && f.turfKind[i] == StationFile.TurfWall && f.turfSprite[i] < 0) f.turfSprite[i] = look;
+                    }
+            }
+        }
+
+        /// <summary>BM smooth_icon for mineral rock (Tools/rock_smoothing.py): every rock tile, the generated planet, the cave,
+        /// the asteroid fields and the levels' rock edges, takes the smoothed rock look by its eight neighbours; Lavaland's
+        /// in the darker volcanic tint. Digging re-smooths the neighbours (SetTurf, ResmoothAround).</summary>
+        void ApplyRockSmoothing()
+        {
+            StationFile f = Map.File;
+            if (f.turfSmooth.Length != f.turfKind.Length) return;
+            int plain = System.Array.FindIndex(f.smoothSets, s => s.icon == "icons/turf/smoothrocks.dmi");
+            int volcanic = System.Array.FindIndex(f.smoothSets, s => s.icon == "icons/turf/smoothrocks.dmi#volcanic");
+            if (plain < 0) return;
+            HashSet<int> todo = new HashSet<int>(caveRock);
+            int voidArea = System.Array.FindIndex(f.areas, a => a.path == "/area/starforge/void");
+            foreach (StationSector s in f.sectors ?? new StationSector[0])
+            {
+                if (s.kind != "lavaland" && s.kind != "xenoarch") continue;
+                for (int y = s.y; y < s.y + s.h && y < Map.Height; y++)
+                    for (int x = s.x; x < s.x + s.w && x < Map.Width; x++)
+                    {
+                        int i = x + y * Map.Width;
+                        if (f.area[i] == voidArea && f.turfKind[i] == StationFile.TurfWall) todo.Add(i);
+                    }
+            }
+            StationSector lav = LevelOfKind("lavaland");
+            foreach (int i in todo)
+            {
+                if (f.turfKind[i] != StationFile.TurfWall) continue;
+                int x = i % Map.Width, y = i / Map.Width;
+                bool hot = lav != null && x >= lav.x && x < lav.x + lav.w && y >= lav.y && y < lav.y + lav.h;
+                f.turfSmooth[i] = hot && volcanic >= 0 ? volcanic : plain;
+            }
+            foreach (int i in todo)
+            {
+                if (f.turfKind[i] != StationFile.TurfWall || f.turfSmooth[i] < 0) continue;
+                int x = i % Map.Width, y = i / Map.Width;
+                int spr = f.smoothSets[f.turfSmooth[i]].sprites[SmoothMask(x, y)];
+                if (spr >= 0) f.turfSprite[i] = spr;
+            }
         }
 
         static void Bump(Dictionary<string, int> d, string k) { int v; d.TryGetValue(k, out v); d[k] = v + 1; }

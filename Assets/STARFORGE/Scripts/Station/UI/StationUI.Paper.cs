@@ -16,6 +16,7 @@ namespace Starforge
         bool paperTyping;
         public int ShowFax = -1, ShowCopier = -1;
         string paperNote;
+        int paperField;
 
         public void OpenPaper(ItemEntity e) { openPaper = e; paperDraft = ""; paperScroll = Vector2.zero; paperNote = null; }
 
@@ -71,6 +72,17 @@ namespace Starforge
                 paperTyping = GUI.GetNameOfFocusedControl() == "paperText";
                 y += 96;
                 if (GUI.Button(new Rect(r.x + 14, y, 180, 28), "Дописать (" + pen.Def.name + ")", theme.Button)) { paperNote = sim.WritePaper(me, e, pen, paperDraft); paperDraft = ""; GUI.FocusControl(null); }
+                // BM form fields: the text above goes into one [____] (%sign, %time, %date, %job work there too)
+                int fields = StationSim.PaperFieldCount(e);
+                if (fields > 0)
+                {
+                    paperField = Mathf.Clamp(paperField, 0, fields - 1);
+                    float fx = r.x + 14 + 186;
+                    if (GUI.Button(new Rect(fx, y, 28, 28), "‹", theme.Button)) paperField = (paperField + fields - 1) % fields;
+                    if (GUI.Button(new Rect(fx + 32, y, 150, 28), "В поле " + (paperField + 1) + " из " + fields, theme.ButtonPrimary)) { paperNote = sim.FillPaperField(me, e, pen, paperField, paperDraft); paperDraft = ""; GUI.FocusControl(null); }
+                    if (GUI.Button(new Rect(fx + 186, y, 28, 28), "›", theme.Button)) paperField = (paperField + 1) % fields;
+                    GUI.Label(new Rect(fx + 220, y + 4, r.xMax - fx - 234, 20), UITheme.Colored("%sign · %time · %date · %job", UITheme.Dim), LeftSmall());
+                }
             }
             else paperTyping = false;
             if (stamp != null && GUI.Button(new Rect(r.x + (pen != null ? 210 : 14), y, 220, 28), "Поставить печать", theme.Button)) paperNote = sim.StampPaper(me, e, stamp);

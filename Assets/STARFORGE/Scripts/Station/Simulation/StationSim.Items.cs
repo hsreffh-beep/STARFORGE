@@ -318,6 +318,7 @@ namespace Starforge
         public bool UseMedical(CrewMember user, CrewMember patient, ItemEntity e)
         {
             if (e != null && e.Chem != null && (IsPill(e) || IsInjector(e))) return Medicate(user, patient, e) == null;
+            if (RepairsProsthesis(e) && DamagedProsthesis(patient, user.Zone) >= 0) { string pr = RepairProsthesis(user, patient, e); if (pr != null && user.IsPlayer) Notice(pr); return true; }
             if (e == null || e.Def.kind != "medical" || (user.Position - patient.Position).magnitude > 1.8f) return false;
             float heal = 25f + (user.Job != null ? user.Job.Skill("medicine") * 0.3f : 0f);
             if (patient.BleedTotal > 0f && (e.Def.type.Contains("gauze") || e.Def.type.Contains("bruise_pack") || e.Def.type.Contains("suture"))) StopBleeding(user, patient, e);
