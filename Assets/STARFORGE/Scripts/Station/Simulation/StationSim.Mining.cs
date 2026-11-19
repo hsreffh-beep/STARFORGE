@@ -96,7 +96,7 @@ namespace Starforge
                 OreDef ore = null;
                 foreach (OreSpawn s in Mining.Spawn) { roll -= s.weight; if (roll < 0) { ore = Mining.Ore(s.ore); break; } }
                 if (ore == null) continue;
-                Minerals[i] = new OreVein { Ore = ore, Amount = rng.Next(1, 6) };
+                Minerals[i] = new OreVein { Ore = ore, Amount = level ? lr.Next(1, 6) : rng.Next(1, 6) };   // the levels' own dice
                 int x = i % Map.Width, y = i / Map.Width;
                 foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
                 {

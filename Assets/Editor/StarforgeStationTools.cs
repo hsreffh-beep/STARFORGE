@@ -725,7 +725,14 @@ public static class StarforgeStationTools
             int rollAmount = roll.Amount;
             string w = sf.WrapWithTape(p, roll, ball);
             wrapped = w != null && ball.Sticky == 2 && StationSim.ItemName(ball).StartsWith("суперлипкий") && (rollAmount <= 1 || roll.Amount == rollAmount - 1);
-            mark.Position = p.Position + new Vector2(2f, 0f);
+            Vector2 markDir = Vector2.right;
+            foreach (Vector2 md in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+            {
+                bool clear = true;
+                for (int ms = 1; ms <= 2; ms++) { Vector2 mq = p.Position + md * ms; if (sf.Map.IsSolid((int)mq.x, (int)mq.y) || sf.Map.DoorAt((int)mq.x, (int)mq.y) != null) clear = false; }
+                if (clear) { markDir = md; break; }
+            }
+            mark.Position = p.Position + markDir * 2f;
             p.Hands[0] = null; p.Hands[1] = null; p.ActiveHand = 0;
             sf.PickUpActive(p, ball);
             sf.Throw(p, mark.Position);
@@ -2520,6 +2527,83 @@ public static class StarforgeStationTools
             Check(gbCells.Count >= 2 && gbStays && gbDefuse.Contains("остановлена") && gbQual && gbBoom,
                   "gibtonite: " + gbCells.Count + " deposits rolled; struck: " + gbHit + " (rock stays, active " + gbStays + "); " + gbDefuse + "; dug out: " + gbOut + " (quality " + gbQuality + ", ok " + gbQual + "); the other one blew up " + gbBoom);
         }
+        // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
+        {
+            StationSim cnz = new StationSim(file, cat, 7070);
+            CrewMember cnMe = cnz.AddMember(new CharacterProfile { name = "Монетка" }, engineer, true);
+            cnz.Threats = false;
+            for (int cnT = 0; cnT < 10; cnT++) cnz.Tick(0.1f);
+            ItemEntity cnCoin = cnz.SpawnItem("/obj/item/coin/gold", cnMe.Position);
+            int cnHeads = 0, cnTails = 0, cnFlips = 0;
+            for (int cnK = 0; cnK < 30; cnK++)
+            {
+                string cnR = cnz.FlipCoin(cnMe, cnCoin);
+                if (cnR != null) { cnFlips++; if (StationSim.CoinTails(cnCoin)) cnTails++; else cnHeads++; }
+                string cnTooSoon = cnz.FlipCoin(cnMe, cnCoin);   // within the cooldown: nothing
+                if (cnTooSoon != null) cnFlips += 100;
+                for (int cnT = 0; cnT < 16; cnT++) cnz.Tick(0.1f);
+            }
+            ItemEntity cnCable = cnz.SpawnItem("/obj/item/stack/cable_coil", cnMe.Position);
+            cnCable.Amount = 5;
+            string cnTie = cnz.CoinTool(cnMe, cnCoin, cnCable);
+            string cnNoFlip = cnz.FlipCoin(cnMe, cnCoin);
+            ItemEntity cnCut = cnz.SpawnItem("/obj/item/wirecutters", cnMe.Position);
+            string cnOff = cnz.CoinTool(cnMe, cnCoin, cnCut);
+            Check(cnFlips == 30 && cnHeads > 3 && cnTails > 3 && cnCable.Amount == 4 && cnNoFlip.Contains("нитк") && cnOff != null && !StationSim.CoinOnString(cnCoin),
+                  "coins: " + cnFlips + " flips (" + cnHeads + " heads, " + cnTails + " tails, none within the cooldown); " + cnTie + " / " + cnNoFlip + " / " + cnOff);
+        }
+        // the shift's own planet and space: Lavaland and the xenoarch cave rolled anew, derelicts in the space sectors,
+        // ThunderHome sealed off from space, a ladder with two ways asks which
+        {
+            StationSim tgA = new StationSim(file, cat, 7171), tgB = new StationSim(file, cat, 7272);
+            StationSector tgLav = tgA.LevelOfKind("lavaland");
+            int tgDiff = 0, tgRegion = 0;
+            for (int tgY = tgLav.y; tgY < tgLav.y + tgLav.h; tgY++)
+                for (int tgX = tgLav.x; tgX < tgLav.x + tgLav.w; tgX++)
+                {
+                    int tgI = tgA.Map.Index(tgX, tgY);
+                    if (tgA.Map.File.turfKind[tgI] != tgB.Map.File.turfKind[tgI] || tgA.IsLava(new Int2(tgX, tgY)) != tgB.IsLava(new Int2(tgX, tgY))) tgDiff++;
+                    tgRegion++;
+                }
+            int tgCutA = tgA.TerrainCutOff("lavaland"), tgCutB = tgB.TerrainCutOff("lavaland"), tgCutX = tgA.TerrainCutOff("xenoarch");
+            // the shared map data is untouched by a shift's generation: a third shift with A's seed rolls the same planet
+            StationSim tgA2 = new StationSim(file, cat, 7171);
+            int tgSame = 0;
+            for (int tgI = 0; tgI < tgA.Map.File.turfKind.Length; tgI++) if (tgA.Map.File.turfKind[tgI] != tgA2.Map.File.turfKind[tgI]) tgSame++;
+            // derelicts: only in space sectors, over a few shifts at least one
+            int tgDerelicts = 0, tgBadPlace = 0;
+            string tgNames = "";
+            foreach (int tgSeed in new[] { 7171, 7272, 7373, 7474 })
+            {
+                StationSim tgS = tgSeed == 7171 ? tgA : tgSeed == 7272 ? tgB : new StationSim(file, cat, tgSeed);
+                foreach (KeyValuePair<StationSector, string> kv in tgS.SectorDerelict)
+                {
+                    tgDerelicts++;
+                    if (kv.Key.kind != "space") tgBadPlace++;
+                    if (tgNames.Length < 120) tgNames += kv.Value + "; ";
+                }
+            }
+            // ThunderHome: walled off from the space round it
+            StationRect tgTh = tgA.Map.File.thunderhome;
+            int tgOpen = 0;
+            if (tgTh != null && tgTh.w > 0)
+                for (int tgY = tgTh.y - 1; tgY < tgTh.y + tgTh.h + 1; tgY++)
+                    for (int tgX = tgTh.x - 1; tgX < tgTh.x + tgTh.w + 1; tgX++)
+                        if ((tgX == tgTh.x - 1 || tgX == tgTh.x + tgTh.w || tgY == tgTh.y - 1 || tgY == tgTh.y + tgTh.h) && !tgA.Map.IsSolid(tgX, tgY)) tgOpen++;
+            // the xenoarch ladder: two ways up from the cave
+            int tgWays = 0;
+            string tgWayNames = "";
+            foreach (StationLadder tgL in tgA.Map.File.ladders)
+            {
+                List<StationSim.LadderWay> tgW = tgA.LadderWays(new Int2(tgL.bx, tgL.by));
+                if (tgW.Count > tgWays) { tgWays = tgW.Count; tgWayNames = ""; foreach (StationSim.LadderWay w in tgW) tgWayNames += w.Label + "; "; }
+            }
+            Check(tgA.GeneratedCaveTiles > 2000 && tgA.GeneratedLavaTiles > 50 && tgDiff > tgRegion / 10 && tgCutA <= 2 && tgCutB <= 2 && tgCutX == 0 && tgSame == 0
+                  && tgDerelicts >= 1 && tgBadPlace == 0 && tgOpen == 0 && tgWays >= 2,
+                  "generated terrain: " + tgA.GeneratedCaveTiles + " tiles rolled (" + tgA.GeneratedLavaTiles + " lava, " + tgA.GeneratedJoins + " paths cut through), two seeds differ on " + tgDiff + "/" + tgRegion
+                  + " Lavaland tiles, cut-off key places " + tgCutA + "/" + tgCutB + " (xenoarch " + tgCutX + "), same seed same planet (" + tgSame + " differences); derelicts over 4 shifts " + tgDerelicts
+                  + " (outside space sectors " + tgBadPlace + "): " + tgNames + "ThunderHome open to space " + tgOpen + "; ladder ways " + tgWays + ": " + tgWayNames);
+        }
         // satellite control (shield.dm sat_control): its board is buildable into a console frame
         Check(ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control") != null && ConstructionDB.Board("/obj/item/circuitboard/computer/sat_control").frame == "computer",
               "satellite control: the board from cargo builds into a console frame");
@@ -2809,7 +2893,7 @@ public static class StarforgeStationTools
             List<ShuttleCraft> here = sim.Shuttles.FindAll(c => c.Kind == "ruin" && c.Info.group == s.name);
             int present = here.FindAll(c => c.Present).Count;
             string content;
-            if (sim.SectorContent.TryGetValue(s, out content) && present <= 1 && (content == "asteroids" || content == "empty") == (present == 0)) rolled++;
+            if (sim.SectorContent.TryGetValue(s, out content) && present <= 1 && (content == "asteroids" || content == "empty" || sim.SectorDerelict.ContainsKey(s)) == (present == 0)) rolled++;
             foreach (ShuttleCraft c in here)
             {
                 int solid = 0;
@@ -2846,7 +2930,7 @@ public static class StarforgeStationTools
             p.Drift = Vector2.zero;
         }
         Check(ruins >= 10 && built == ruins && sectors == 6 && rolled == sectors && lookup && wrapped,
-              "deep space sectors: " + sectors + " sectors rolled (" + rolled + ": a ruin, an asteroid field or nothing), " + ruins + " candidate BM ruins (" + built
+              "deep space sectors: " + sectors + " sectors rolled (" + rolled + ": a ruin, a derelict, an asteroid field or nothing), " + ruins + " candidate BM ruins (" + built
               + " present with structure or gone to space), sector lookup " + lookup + ", edge crossing " + wrapped);
     }
 
@@ -3065,7 +3149,7 @@ public static class StarforgeStationTools
         float lo = 999f, hi = 0f;
         foreach (CrewMember c in sim.Crew)
         {
-            if (c.IsSilicon || c.Dead || c.InMachine != null || !sim.Map.InBounds(c.Cell.x, c.Cell.y)) continue;
+            if (c.IsSilicon || c.Dead || c.InMachine != null || c.IsPlayer || !sim.Map.InBounds(c.Cell.x, c.Cell.y)) continue;   // the tester is moved about by the tests
             int ci = sim.Map.Index(c.Cell.x, c.Cell.y);
             if (sim.Atmos.Temp[ci] < 285f || sim.Atmos.Temp[ci] > 300f || sim.Atmos.Pressure(ci) < 90f) continue;   // only those standing in station air
             lo = Mathf.Min(lo, c.BodyTemp); hi = Mathf.Max(hi, c.BodyTemp);
@@ -5550,7 +5634,7 @@ public static class StarforgeStationTools
         // RimWorld "cannot reach": a task nobody can path to is left alone for a minute instead of being retried every think
         {
             Int2 rock = new Int2(-1, -1);
-            for (int y = 3; y < sim.Map.Height - 3 && rock.x < 0; y++)
+            for (int y = 30; y < sim.Map.Height - 3 && rock.x < 0; y++)   // above ThunderHome's sealed corner
                 for (int x = 3; x < sim.Map.Width - 3 && rock.x < 0; x++)
                 {
                     bool solid = true;

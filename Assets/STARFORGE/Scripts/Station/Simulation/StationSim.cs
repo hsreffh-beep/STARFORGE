@@ -58,6 +58,7 @@ namespace Starforge
             Seed = seed;
             Map = new StationMap(file.CloneForShift());
             foreach (StationObject lo in Map.File.objects) if (lo.kind == "lattice") Map.RecomputeCell(lo.x, lo.y);
+            GenerateTerrain();   // Lavaland and the xenoarch cave rolled anew (StationSim.CaveGen)
             Paths = new Pathfinder(Map);
             Catalog = catalog;
             Content = ContentDB.Instance;

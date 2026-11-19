@@ -1023,7 +1023,25 @@ namespace Starforge
                     UI.OpenShuttleConsole(cell, t);
                     return true;
                 }
-                if (ladder) { Int2 lc = cell; StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadder(p, lc) ?? "")); return true; }
+                if (ladder)
+                {
+                    Int2 lc = cell;
+                    List<StationSim.LadderWay> ways = Sim.LadderWays(lc);
+                    if (ways.Count > 1)
+                    {
+                        // up or down (or to which of several places): the player picks
+                        List<KeyValuePair<string, System.Action>> opts = new List<KeyValuePair<string, System.Action>>();
+                        foreach (StationSim.LadderWay w in ways)
+                        {
+                            StationSim.LadderWay way = w;
+                            opts.Add(new KeyValuePair<string, System.Action>(way.Label, () => StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadderTo(p, lc, way)))));
+                        }
+                        UI.OpenChoices(lc, "Лестница", opts);
+                        return true;
+                    }
+                    StartAction("Вы лезете по лестнице", 1.2f, () => UI.Toast(Sim.ClimbLadder(p, lc) ?? ""));
+                    return true;
+                }
                 if (orm)
                 {
                     List<ItemEntity> ores = Sim.OreOn(p);
@@ -1591,6 +1609,9 @@ namespace Starforge
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
+            if (other != null && StationSim.IsCoin(other.Def)) { string cr = Sim.CoinTool(p, other, h); if (cr != null) { UI.Toast(cr); return; } }
+            if (other != null && StationSim.IsCoin(h.Def)) { string cr = Sim.CoinTool(p, h, other); if (cr != null) { UI.Toast(cr); return; } }
+            if (StationSim.IsCoin(h.Def)) { string cr = Sim.FlipCoin(p, h); if (cr != null) UI.Toast(cr); return; }
             if (other != null && StationSim.IsGibtoniteOre(other.Def)) { string gr = Sim.StrikeGibtonite(p, other, h); if (gr != null) { UI.Toast(gr); return; } }
             if (other != null && StationSim.IsGibtoniteOre(h.Def)) { string gr = Sim.StrikeGibtonite(p, h, other); if (gr != null) { UI.Toast(gr); return; } }
             if (StationSim.IsPaperCutter(h.Def)) { string pc = Sim.UsePaperCutter(p, h, other); if (pc != null) { UI.Toast(pc); return; } }

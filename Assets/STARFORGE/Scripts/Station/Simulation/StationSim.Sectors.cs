@@ -81,10 +81,16 @@ namespace Starforge
                 double r = sr.NextDouble();
                 ShuttleCraft keep = null;
                 string content;
-                if (cands.Count > 0 && r < 0.7) { keep = cands[Mathf.Min(cands.Count - 1, (int)(r / 0.7 * cands.Count))]; content = keep.Name; }
-                else content = r < 0.86 ? "asteroids" : "empty";
+                // a BM ruin of the sector's list, a derelict built for this shift, an asteroid field, or nothing
+                if (cands.Count > 0 && r < 0.45) { keep = cands[Mathf.Min(cands.Count - 1, (int)(r / 0.45 * cands.Count))]; content = keep.Name; }
+                else content = r < 0.75 ? "derelict" : r < 0.93 ? "asteroids" : "empty";
                 foreach (ShuttleCraft c in cands)
                     if (c != keep) { c.Mode = ShuttleMode.Away; TakeAway(c, false); }
+                if (content == "derelict")
+                {
+                    if (BuildDerelict(s, sr)) content = SectorDerelict[s];
+                    else content = "asteroids";
+                }
                 if (content == "asteroids") AsteroidField(s, sr);
                 SectorContent[s] = content;
                 if (keep != null) SectorRuin[s] = keep;
@@ -104,6 +110,26 @@ namespace Starforge
                 Atmos.N2[i] = 19f;
                 Atmos.CO2[i] = 3.8f;
                 Atmos.Temp[i] = 317f;
+            }
+            // ThunderHome, the admins' test room, sits in the station's own space: a ring of void round it, so no one drifting
+            // or flying by can get in (admins teleport there)
+            StationRect th = f.thunderhome;
+            if (th != null && th.w > 0)
+            {
+                bool smooth = f.turfSmooth.Length == f.turfKind.Length;
+                for (int y = th.y - 2; y < th.y + th.h + 2; y++)
+                    for (int x = th.x - 2; x < th.x + th.w + 2; x++)
+                    {
+                        if (!Map.InBounds(x, y) || (x >= th.x && x < th.x + th.w && y >= th.y && y < th.y + th.h)) continue;
+                        int i = Map.Index(x, y);
+                        if (f.turfKind[i] != StationFile.TurfSpace) continue;
+                        f.turfKind[i] = StationFile.TurfWall;
+                        f.turfSprite[i] = -1;
+                        if (smooth) f.turfSmooth[i] = -1;
+                        caveEdge.Add(i);
+                        Atmos.InitTile(i, false, true);
+                        Map.RecomputeCell(x, y);
+                    }
             }
             // the void between levels: nothing breaks through it
             int voidArea = System.Array.FindIndex(f.areas, a => a.path == "/area/starforge/void");
@@ -186,6 +212,7 @@ namespace Starforge
             if (!SectorContent.TryGetValue(s, out content)) return "Открытый космос.";
             if (content == "asteroids") return "Астероидное поле: глыбы породы с жилами руды.";
             if (content == "empty") return "Пустой сектор: только звёзды и тишина.";
+            if (SectorDerelict.ContainsKey(s)) return content + ": заброшенная станция. Пробоины, холод, обесточенные шлюзы — без лома и фонаря не войти.";
             ShuttleCraft r;
             return SectorRuin.TryGetValue(s, out r) && !string.IsNullOrEmpty(r.Info.desc) ? content + ". " + r.Info.desc : content + ".";
         }
@@ -243,6 +270,39 @@ namespace Starforge
             foreach (StationLadder l in Map.File.ladders ?? new StationLadder[0])
                 if ((l.ax == at.x && l.ay == at.y) || (l.bx == at.x && l.by == at.y)) return true;
             return false;
+        }
+
+        public struct LadderWay { public string Label; public Vector2 To; public bool Down; }
+
+        /// <summary>Where a ladder can take you from this tile: up, down, or to one of several places (BM ladders with both
+        /// an up and a down show a choice).</summary>
+        public List<LadderWay> LadderWays(Int2 at)
+        {
+            List<LadderWay> ways = new List<LadderWay>();
+            foreach (StationLadder l in Map.File.ladders ?? new StationLadder[0])
+            {
+                bool top = l.ax == at.x && l.ay == at.y, bottom = l.bx == at.x && l.by == at.y;
+                if (!top && !bottom) continue;
+                Vector2 to = top ? new Vector2(l.bx + 0.5f, l.by + 0.5f) : new Vector2(l.ax + 0.5f, l.ay + 0.5f);
+                StationArea ar = Map.AreaAt((int)to.x, (int)to.y);
+                string where = ar != null && !string.IsNullOrEmpty(ar.name) ? ar.name : SectorName(to);
+                ways.Add(new LadderWay { Label = (top ? "Вниз" : "Вверх") + " — " + where, To = to, Down = top });
+            }
+            return ways;
+        }
+
+        /// <summary>Climbs to one of the ladder's ends (LadderWays).</summary>
+        public string ClimbLadderTo(CrewMember c, Int2 at, LadderWay way)
+        {
+            if ((new Vector2(at.x + 0.5f, at.y + 0.5f) - c.Position).magnitude > 1.7f) return "Слишком далеко.";
+            StopPull(c);
+            c.Position = way.To;
+            c.Velocity = Vector2.zero;
+            c.Path.Clear();
+            c.Travelling = false;
+            Sfx("step_floor", way.To);
+            NoteSector(c);
+            return way.Down ? "Вы спускаетесь по лестнице." : "Вы поднимаетесь по лестнице.";
         }
 
         /// <summary>BM ladder (Splurt teleport ladder): from one level to the other end. Null: no ladder there.</summary>

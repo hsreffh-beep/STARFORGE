@@ -1,0 +1,316 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>
+    /// The planet and its caves rolled anew each shift (BM datum/map_generator/cave_generator and the Lavaland river
+    /// spawner, the way SSmapping fills /area/lavaland/surface/outdoors/unexplored).
+    ///   - Which tiles: open Lavaland ground (outdoors and unexplored) and the xenoarchaeology cave. Never within a few
+    ///     tiles of a building, a door, an object or item placed by the map, a shuttle dock, a mob, a ladder or a level
+    ///     point; never the sector's own edge.
+    ///   - Rock or ground, by a cellular automaton: initial_closed_chance 45 %, then smoothing rounds in which rock with
+    ///     fewer than death_limit 3 rock neighbours opens and ground with more than birth_limit 4 closes.
+    ///   - On Lavaland, three or four lava rivers wind from one side of the ground to another (spawn_rivers). Each takes
+    ///     the rock and ground under it.
+    ///   - Connectivity: if rivers or rock cut a landing pad, the outposts or a ladder off from the rest, a basalt path is
+    ///     cut through to join them. Miners still dig where they please; walkers are never stranded.
+    ///   - The ore is rolled afterwards on the new rock, the planet's air on the new ground (InitMining, InitSectors).
+    /// The shared arrays this changes (smoothing, lava, the planet's tiles, the cave rock) are copied for the shift first.
+    /// </summary>
+    public partial class StationSim
+    {
+        public int GeneratedCaveTiles, GeneratedLavaTiles, GeneratedJoins;
+
+        void GenerateTerrain()
+        {
+            StationFile f = Map.File;
+            if (f.asteroid == null || f.sectors == null) return;
+            // the shift's own copies of what is shared with other shifts
+            if (f.turfSmooth.Length == f.turfKind.Length) f.turfSmooth = (int[])f.turfSmooth.Clone();
+            f.lava = (int[])f.lava.Clone();
+            f.planetary = (int[])f.planetary.Clone();
+            f.asteroid = JsonUtility.FromJson<StationAsteroid>(JsonUtility.ToJson(f.asteroid));
+            System.Random gr = new System.Random(Seed * 6113 + 29);
+            HashSet<int> rock = new HashSet<int>(f.asteroid.rock);
+            HashSet<int> lava = new HashSet<int>(f.lava);
+            HashSet<int> planet = new HashSet<int>(f.planetary);
+            foreach (StationSector s in f.sectors)
+            {
+                if (s.kind == "lavaland") GenerateRegion(s, gr, true, new[] { "/area/lavaland/surface/outdoors", "/area/lavaland/surface/outdoors/unexplored", "/area/lavaland/surface/outdoors/explored" }, rock, lava, planet);
+                else if (s.kind == "xenoarch") GenerateRegion(s, gr, false, null, rock, lava, planet);
+            }
+            f.asteroid.rock = new List<int>(rock).ToArray();
+            f.lava = new List<int>(lava).ToArray();
+            f.planetary = new List<int>(planet).ToArray();
+        }
+
+        void GenerateRegion(StationSector s, System.Random gr, bool rivers, string[] areas, HashSet<int> rockSet, HashSet<int> lavaSet, HashSet<int> planetSet)
+        {
+            StationFile f = Map.File;
+            int W = Map.Width;
+            int x0 = s.x + 1, y0 = s.y + 1, x1 = s.x + s.w - 1, y1 = Mathf.Min(s.y + s.h - 1, Map.Height - 1);
+            if (x1 - x0 < 8 || y1 - y0 < 8) return;
+            int voidArea = System.Array.FindIndex(f.areas, a => a.path == "/area/starforge/void");
+            // which tiles may change
+            bool[] open = new bool[f.turfKind.Length];
+            List<int> cand = new List<int>();
+            Dictionary<string, int> rockSpr = new Dictionary<string, int>(), floorSpr = new Dictionary<string, int>(), lavaSpr = new Dictionary<string, int>();
+            HashSet<int> hard = new HashSet<int>();
+            foreach (StationShuttle sh in f.shuttles ?? new StationShuttle[0]) foreach (int c in sh.cells) hard.Add(c);
+            foreach (StationItemSpawn it in f.items ?? new StationItemSpawn[0]) if (Map.InBounds(it.x, it.y)) hard.Add(Map.Index(it.x, it.y));
+            foreach (StationMob mb in f.mobs ?? new StationMob[0]) if (Map.InBounds(mb.x, mb.y)) hard.Add(Map.Index(mb.x, mb.y));
+            List<Int2> keys = new List<Int2>();
+            foreach (StationLadder l in f.ladders ?? new StationLadder[0]) { keys.Add(new Int2(l.ax, l.ay)); keys.Add(new Int2(l.bx, l.by)); }
+            foreach (StationNamedPoint q in f.levelPoints ?? new StationNamedPoint[0]) keys.Add(new Int2(q.x, q.y));
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    int i = x + y * W;
+                    string path = f.areas[f.area[i]].path;
+                    bool allowed = areas == null ? f.area[i] != voidArea : System.Array.IndexOf(areas, path) >= 0;
+                    if (!allowed) continue;
+                    // the looks of this ground
+                    string key = f.turfSprite[i].ToString();
+                    if (lavaSet.Contains(i)) Bump(lavaSpr, key);
+                    else if (f.turfKind[i] == StationFile.TurfWall) Bump(rockSpr, key);
+                    else if (f.turfKind[i] == StationFile.TurfFloor) Bump(floorSpr, key);
+                    open[i] = true;
+                }
+            int rockSprite = Top(rockSpr, f.asteroid.rockSprite), floorSprite = Top(floorSpr, -1), lavaSprite = Top(lavaSpr, -1);
+            if (rockSprite < 0 || floorSprite < 0) return;
+            // keep away from what the map built: buildings (3 tiles), placed things (2), ladders and level points (4)
+            for (int y = y0; y < y1; y++)
+                for (int x = x0; x < x1; x++)
+                {
+                    int i = x + y * W;
+                    if (!open[i]) continue;
+                    bool keep = false;
+                    for (int dy = -4; dy <= 4 && !keep; dy++)
+                        for (int dx = -4; dx <= 4 && !keep; dx++)
+                        {
+                            int nx = x + dx, ny = y + dy;
+                            if (!Map.InBounds(nx, ny)) continue;
+                            int j = nx + ny * W;
+                            int d = Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy));
+                            bool inSector = nx >= s.x && nx < s.x + s.w && ny >= s.y && ny < s.y + s.h;
+                            if (d <= 3 && inSector && !open[j] && f.area[j] != voidArea && !(nx < x0 || ny < y0 || nx >= x1 || ny >= y1)) keep = true;   // a building
+                            else if (d <= 2 && (hard.Contains(j) || Map.ObjectsAt(nx, ny).Count > 0 || Map.DoorAt(nx, ny) != null)) keep = true;
+                        }
+                    foreach (Int2 k in keys) if (Mathf.Abs(k.x - x) <= 4 && Mathf.Abs(k.y - y) <= 4) keep = true;
+                    if (!keep) cand.Add(i);
+                }
+            if (cand.Count < 50) return;
+            HashSet<int> region = new HashSet<int>(cand);
+            // cellular automaton
+            Dictionary<int, bool> closed = new Dictionary<int, bool>();
+            foreach (int i in cand) closed[i] = gr.NextDouble() < 0.45;
+            System.Func<int, int, bool> isClosed = (x, y) =>
+            {
+                if (!Map.InBounds(x, y)) return true;
+                int j = x + y * W;
+                bool c;
+                if (closed.TryGetValue(j, out c)) return c;
+                return f.turfKind[j] == StationFile.TurfWall;
+            };
+            for (int it = 0; it < 12; it++)
+            {
+                Dictionary<int, bool> next = new Dictionary<int, bool>(closed.Count);
+                foreach (int i in cand)
+                {
+                    int x = i % W, y = i / W, n = 0;
+                    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) if ((dx != 0 || dy != 0) && isClosed(x + dx, y + dy)) n++;
+                    bool c = closed[i];
+                    if (c && n < 3) c = false;          // death_limit
+                    else if (!c && n > 4) c = true;     // birth_limit
+                    next[i] = c;
+                }
+                closed = next;
+            }
+            // lava rivers
+            HashSet<int> river = new HashSet<int>();
+            if (rivers && lavaSprite >= 0)
+            {
+                int count = 3 + gr.Next(2);
+                for (int r = 0; r < count; r++)
+                {
+                    int a = cand[gr.Next(cand.Count)], b = cand[gr.Next(cand.Count)];
+                    int ax = a % W, ay = a / W, bx = b % W, by = b / W;
+                    if (Mathf.Abs(ax - bx) + Mathf.Abs(ay - by) < 25) continue;
+                    int cx = ax, cy = ay;
+                    for (int step = 0; step < 400 && (cx != bx || cy != by); step++)
+                    {
+                        if (gr.NextDouble() < 0.65) { if (Mathf.Abs(bx - cx) > Mathf.Abs(by - cy)) cx += System.Math.Sign(bx - cx); else cy += System.Math.Sign(by - cy); }
+                        else { int d = gr.Next(4); cx += d == 0 ? 1 : d == 1 ? -1 : 0; cy += d == 2 ? 1 : d == 3 ? -1 : 0; }
+                        int width = gr.NextDouble() < 0.35 ? 1 : 0;
+                        for (int dy = -width; dy <= width; dy++)
+                            for (int dx = -width; dx <= width; dx++)
+                            {
+                                int j = (cx + dx) + (cy + dy) * W;
+                                if (Map.InBounds(cx + dx, cy + dy) && region.Contains(j)) river.Add(j);
+                            }
+                    }
+                }
+            }
+            // lay it down
+            bool smooth = f.turfSmooth.Length == f.turfKind.Length;
+            foreach (int i in cand)
+            {
+                bool wasPlanet = planetSet.Contains(i);
+                lavaSet.Remove(i);
+                if (river.Contains(i))
+                {
+                    f.turfKind[i] = StationFile.TurfFloor; f.turfSprite[i] = lavaSprite;
+                    lavaSet.Add(i); rockSet.Remove(i);
+                    if (wasPlanet || rivers) planetSet.Add(i);
+                    GeneratedLavaTiles++;
+                }
+                else if (closed[i])
+                {
+                    f.turfKind[i] = StationFile.TurfWall; f.turfSprite[i] = rockSprite;
+                    rockSet.Add(i); planetSet.Remove(i);
+                }
+                else
+                {
+                    f.turfKind[i] = StationFile.TurfFloor; f.turfSprite[i] = floorSprite;
+                    rockSet.Remove(i);
+                    if (wasPlanet || rivers) planetSet.Add(i);
+                }
+                if (smooth) f.turfSmooth[i] = -1;
+                GeneratedCaveTiles++;
+            }
+            // nobody stranded: join the key places (ladders, level points, docks) through the new ground
+            List<int> anchors = new List<int>();
+            foreach (Int2 k in keys) if (k.x >= x0 && k.x < x1 && k.y >= y0 && k.y < y1) anchors.Add(StandNear(k, lavaSet));
+            foreach (StationShuttle sh in f.shuttles ?? new StationShuttle[0])
+                if (sh.cells.Length > 0) { Int2 c = Map.FromIndex(sh.cells[0]); if (c.x >= x0 && c.x < x1 && c.y >= y0 && c.y < y1) anchors.Add(StandNear(c, lavaSet)); }
+            anchors.RemoveAll(a => a < 0);
+            if (anchors.Count > 1)
+            {
+                HashSet<int> reach = Flood(anchors[0], x0, y0, x1, y1, lavaSet);
+                for (int k = 1; k < anchors.Count; k++)
+                {
+                    if (reach.Contains(anchors[k])) continue;
+                    List<int> path = CarvePath(anchors[k], reach, x0, y0, x1, y1, region);
+                    if (path == null) continue;
+                    foreach (int i in path)
+                        if (region.Contains(i) && (f.turfKind[i] == StationFile.TurfWall || lavaSet.Contains(i)))
+                        {
+                            f.turfKind[i] = StationFile.TurfFloor; f.turfSprite[i] = floorSprite;
+                            rockSet.Remove(i); lavaSet.Remove(i);
+                            if (rivers) planetSet.Add(i);
+                        }
+                    GeneratedJoins++;
+                    reach = Flood(anchors[0], x0, y0, x1, y1, lavaSet);
+                }
+            }
+            foreach (int i in cand) { Int2 c = Map.FromIndex(i); Map.RecomputeCell(c.x, c.y); }
+        }
+
+        /// <summary>How many of a level's key places (ladders, level points, docks) a walker cannot reach from the first one.</summary>
+        public int TerrainCutOff(string sectorKind)
+        {
+            StationSector s = LevelOfKind(sectorKind);
+            if (s == null) return 0;
+            int x0 = s.x + 1, y0 = s.y + 1, x1 = s.x + s.w - 1, y1 = Mathf.Min(s.y + s.h - 1, Map.Height - 1);
+            HashSet<int> lava = new HashSet<int>(lavaCells);
+            List<int> anchors = new List<int>();
+            foreach (StationLadder l in Map.File.ladders ?? new StationLadder[0])
+                foreach (Int2 k in new[] { new Int2(l.ax, l.ay), new Int2(l.bx, l.by) })
+                    if (k.x >= x0 && k.x < x1 && k.y >= y0 && k.y < y1) anchors.Add(StandNear(k, lava));
+            foreach (StationNamedPoint q in Map.File.levelPoints ?? new StationNamedPoint[0])
+                if (q.x >= x0 && q.x < x1 && q.y >= y0 && q.y < y1) anchors.Add(StandNear(new Int2(q.x, q.y), lava));
+            anchors.RemoveAll(a => a < 0);
+            if (anchors.Count < 2) return 0;
+            HashSet<int> reach = Flood(anchors[0], x0, y0, x1, y1, lava);
+            int cut = 0;
+            foreach (int a in anchors) if (!reach.Contains(a)) cut++;
+            return cut;
+        }
+
+        static void Bump(Dictionary<string, int> d, string k) { int v; d.TryGetValue(k, out v); d[k] = v + 1; }
+        static int Top(Dictionary<string, int> d, int fallback)
+        {
+            int best = -1; string bk = null;
+            foreach (KeyValuePair<string, int> kv in d) if (kv.Value > best) { best = kv.Value; bk = kv.Key; }
+            return bk != null ? int.Parse(bk) : fallback;
+        }
+
+        bool Walkable(int i, HashSet<int> lavaSet)
+        {
+            StationFile f = Map.File;
+            if (f.turfKind[i] != StationFile.TurfFloor || lavaSet.Contains(i)) return false;
+            Int2 c = Map.FromIndex(i);
+            foreach (int k in Map.ObjectsAt(c.x, c.y)) if (f.objects[k].dense) return false;
+            return true;
+        }
+
+        int StandNear(Int2 at, HashSet<int> lavaSet)
+        {
+            for (int r = 0; r <= 3; r++)
+                for (int dy = -r; dy <= r; dy++)
+                    for (int dx = -r; dx <= r; dx++)
+                    {
+                        int x = at.x + dx, y = at.y + dy;
+                        if (Map.InBounds(x, y) && Walkable(x + y * Map.Width, lavaSet)) return x + y * Map.Width;
+                    }
+            return -1;
+        }
+
+        HashSet<int> Flood(int from, int x0, int y0, int x1, int y1, HashSet<int> lavaSet)
+        {
+            HashSet<int> seen = new HashSet<int> { from };
+            Queue<int> q = new Queue<int>();
+            q.Enqueue(from);
+            int W = Map.Width;
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue();
+                int x = i % W, y = i / W;
+                foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                {
+                    int nx = x + d.x, ny = y + d.y;
+                    if (nx < x0 - 1 || ny < y0 - 1 || nx > x1 || ny > y1 || !Map.InBounds(nx, ny)) continue;
+                    int j = nx + ny * W;
+                    if (seen.Contains(j)) continue;
+                    if (!Walkable(j, lavaSet) && Map.DoorAt(nx, ny) == null) continue;
+                    seen.Add(j);
+                    q.Enqueue(j);
+                }
+            }
+            return seen;
+        }
+
+        /// <summary>Breadth-first from a cut-off spot to the reached ground; it may pass through the generated rock and lava.</summary>
+        List<int> CarvePath(int from, HashSet<int> reach, int x0, int y0, int x1, int y1, HashSet<int> region)
+        {
+            int W = Map.Width;
+            Dictionary<int, int> prev = new Dictionary<int, int> { { from, -1 } };
+            Queue<int> q = new Queue<int>();
+            q.Enqueue(from);
+            while (q.Count > 0)
+            {
+                int i = q.Dequeue();
+                if (reach.Contains(i))
+                {
+                    List<int> path = new List<int>();
+                    for (int c = i; c >= 0; c = prev[c]) path.Add(c);
+                    return path;
+                }
+                int x = i % W, y = i / W;
+                foreach (Int2 d in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                {
+                    int nx = x + d.x, ny = y + d.y;
+                    if (nx < x0 || ny < y0 || nx >= x1 || ny >= y1) continue;
+                    int j = nx + ny * W;
+                    if (prev.ContainsKey(j)) continue;
+                    bool through = region.Contains(j) || Map.File.turfKind[j] == StationFile.TurfFloor || Map.DoorAt(nx, ny) != null;
+                    if (!through) continue;
+                    prev[j] = i;
+                    q.Enqueue(j);
+                }
+            }
+            return null;
+        }
+    }
+}

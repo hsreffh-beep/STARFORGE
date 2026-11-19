@@ -33,6 +33,17 @@ namespace Starforge
         Int2 tileMenuCell;
 
         public bool TileMenuOpen { get { return tileMenu != null; } }
+
+        /// <summary>A small menu of choices at the cursor (a ladder's up and down, and the like).</summary>
+        public void OpenChoices(Int2 cell, string title, List<KeyValuePair<string, Action>> options)
+        {
+            TileEntry e = new TileEntry { Label = title };
+            foreach (KeyValuePair<string, Action> o in options) e.Add(o.Key, o.Value);
+            tileMenu = new List<TileEntry> { e };
+            tileMenuCell = cell;
+            tileMenuOpen = 0;
+            tileMenuAt = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
+        }
         public void CloseTileMenu() { tileMenu = null; }
 
         public void OpenTileMenu(Int2 cell, CrewMember who)

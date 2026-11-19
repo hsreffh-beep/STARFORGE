@@ -2443,3 +2443,26 @@
 - Z flips a coin (attack_self): a 1.5 s cooldown, heads or tails at random, with BM's coinflip.ogg.
 - A length of cable ties a string to the coin, and a coin on a string won't flip. Wirecutters cut the string and give the cable back.
 - Test: 30 flips (18 heads, 12 tails, none within the cooldown); tie, refused flip, cut. Tests PASS.
+
+## Generated planet and space, ladders, ThunderHome sealed (v0.71)
+- Lavaland and the xenoarch cave are rolled anew each shift (StationSim.CaveGen, after BM cave_generator and the Lavaland river spawner):
+  - The open Lavaland ground (outdoors, unexplored, explored) and the whole xenoarch cave change. Never the sector's edge, and never within 3 tiles of a building, 2 of a door, object, item or mob placed by the map or a shuttle dock, or 4 of a ladder or level point.
+  - Cellular automaton: initial_closed_chance 45 %, 12 rounds, death_limit 3, birth_limit 4.
+  - Lavaland gets 3–4 lava rivers (random walks, 1–3 wide).
+  - A basalt path is cut where the new ground would strand a key place that is reachable.
+  - Ore (and gibtonite) is then rolled on the new rock with the levels' own dice; the planet's air goes on the new ground.
+  - The shared map arrays are copied per shift first, so one shift's planet never leaks into another's.
+- Derelicts built at random in the space sectors (StationSim.RuinGen), never in the station's sector:
+  - The roll per sector: BM ruin 45 %, derelict 30 %, asteroid field 18 %, empty 7 %.
+  - Layout: a hull of 18–34 × 14–26 split into rooms by binary space partition, in the station's own smoothing walls, floor and corridor plating. Rooms join through airlocks or gaps, with one outer airlock.
+  - Damage: 1–3 meteor holes with lattice, grilles and girders round them.
+  - Air: rooms the holes reach are vacuum; sealed rooms keep cold air (255–275 K).
+  - Contents: tables and racks with tools, tanks, cells, ore, suits, now and then a weapon or diamonds.
+  - Dark and unpowered: the doors need a crowbar. Each one has a name, shown on entering the sector.
+- Ladders with more than one way (the xenoarch cave has two ladders up) ask: "Вверх — <place>" / "Вниз — <place>".
+- ThunderHome, the admins' test room in the station's space, gets a ring of indestructible void. You could drift in from space before; now only admin teleports reach it.
+- Tests:
+  - Two seeds differ on ~24 % of Lavaland, the same seed gives the same planet, and no key place is cut off beyond the original map's two (the mining station is behind rock and lava in BM too).
+  - Derelicts appear only in space sectors; ThunderHome is sealed; the cave ladder offers two ways.
+  - The 'task in rock', 'sectors', 'sticky tape' and 'body temperature' tests were adjusted to the new map (the tester puppet is left out of the crew temperature check).
+  - Tests PASS, audit PASS.
