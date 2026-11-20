@@ -1388,6 +1388,9 @@ namespace Starforge
                 Sound.Click();
                 return;
             }
+            // no power in the area (the APC off, its breaker down): the machine is dead to the touch; tools still work on it
+            if (Sim.MachineUnpowered(m) && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool)))
+            { UI.Toast(m.Name + ": нет питания."); Sim.Sfx("tap", m.Center); return; }
             if (m.Cls == "canister" && p.HeldItem != null && StationSim.IsGasTank(p.HeldItem.Def)) { UI.Toast(Sim.FillTankFromCanister(p, m, p.HeldItem)); return; }   // the canister's holding valve
             if (m.Cls == "toilet" && p.HeldItem != null && p.HeldItem.Def.tool == "crowbar")
             { Sim.Sfx("stonedoor", m.Center); StartAction(m.Flip ? "Ставите крышку бачка" : "Снимаете крышку бачка", 3f, () => UI.Toast(Sim.ToiletCistern(p, m))); return; }

@@ -361,6 +361,20 @@ namespace Starforge
         }
 
         public bool LightPowered(int area) { return AreaLight != null && area >= 0 && area < AreaLight.Length && AreaLight[area]; }
+
+        /// <summary>BM machinery uses power (use_power): with the area's APC off, its breaker down or its equipment channel
+        /// off, a console, fabricator, vendor or any other powered machine does nothing. Doors, portable atmospherics,
+        /// pipes and the power machines themselves (APCs, SMES, generators) are not run off the area this way.</summary>
+        public bool MachineUnpowered(Machine m)
+        {
+            if (m == null || m.Type == null || !m.Type.StartsWith("/obj/machinery")) return false;
+            string t = m.Type;
+            if (t.StartsWith("/obj/machinery/door") || t.StartsWith("/obj/machinery/portable_atmospherics") || t.StartsWith("/obj/machinery/atmospherics/pipe")
+                || t.StartsWith("/obj/machinery/atmospherics/components/unary/portables_connector") || t.StartsWith("/obj/machinery/power") || t.StartsWith("/obj/machinery/shower")
+                || t.StartsWith("/obj/machinery/gravity_generator") || t.StartsWith("/obj/machinery/field") || t.StartsWith("/obj/machinery/the_singularitygen")
+                || m.Cls == "closet" || m.Cls == "canister" || m.Cls == "toilet" || m.Cls == "bookcase") return false;
+            return !AreaPowered(m.Area);
+        }
         public bool EnvPowered(int area) { return AreaEnv != null && area >= 0 && area < AreaEnv.Length && AreaEnv[area]; }
 
         public Machine ApcOf(int area) { return machinesByClass("apc").Find(a => a.Area == area); }

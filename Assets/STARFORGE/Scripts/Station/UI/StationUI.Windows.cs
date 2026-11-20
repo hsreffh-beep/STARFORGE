@@ -25,6 +25,7 @@ namespace Starforge
         void DrawMachine(Machine m)
         {
             if ((m.Center - Sim.Player.Position).magnitude > 2.6f) { openMachine = null; return; }
+            if (Sim.MachineUnpowered(m)) { openMachine = null; Toast(m.Name + ": питание пропало."); return; }   // the APC went off while it was open
             Rect r = UIKit.Movable("machine", new Rect((W - 780) * 0.5f, 70, 780, Mathf.Min(H - 150, 600)), 40f, 56f, W, H);   // drag the title bar
             if (m != lastShownMachine) { UIKit.Reset("machine_open"); lastShownMachine = m; }
             float fly = UIKit.Ease("machine_open", true, 7f);
