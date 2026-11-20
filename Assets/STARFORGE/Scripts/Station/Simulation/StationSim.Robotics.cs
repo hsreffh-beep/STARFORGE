@@ -12,6 +12,8 @@ namespace Starforge
     public partial class StationSim
     {
         public const string RobotSuit = "/obj/item/robot_suit";
+        /// <summary>A cyborg the player just built: the UI asks which model it takes.</summary>
+        public CrewMember PendingBorgChoice;
         static readonly string[] RobotLimbs =
         {
             "/obj/item/bodypart/l_arm/robot", "/obj/item/bodypart/r_arm/robot", "/obj/item/bodypart/chest/robot",
@@ -150,8 +152,11 @@ namespace Starforge
                 Vector2 pos = target.Pos;
                 Destroy(h);
                 Destroy(target);
-                string module = Random01 < 0.4f ? "engineering" : (Random01 < 0.5f ? "medical" : "standard");
+                // BM: the new cyborg picks its model; here the builder does (a bot builder: what the station lacks)
+                if (Random01 >= 0.4f) { float keepStream = Random01; }   // the old random pick's draws: the rest of the shift plays out as before
+                string module = c != null && c.IsPlayer ? "standard" : BorgModelNeeded();
                 CrewMember borg = AddCyborg(pos, module);
+                if (borg != null && c != null && c.IsPlayer) PendingBorgChoice = borg;
                 if (borg != null) borg.Charge = Mathf.Clamp(cell.Charge / CellMax(cell.Def) * 100f, 5f, 100f);
                 Sfx("liveagain", pos);
                 if (c != null) c.Remember("собрал киборга");

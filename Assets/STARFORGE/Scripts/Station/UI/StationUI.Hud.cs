@@ -43,6 +43,7 @@ namespace Starforge
             DrawGlareAndSmoke(sim, me);
             DrawSlotBar(sim, me);
             DrawCluster(sim, me);
+            DrawBossBar(sim);
             if (chooserItems != null) DrawChooser(sim, me);
             DrawCameraOverlay();
             DrawStatusPanel(sim, me);

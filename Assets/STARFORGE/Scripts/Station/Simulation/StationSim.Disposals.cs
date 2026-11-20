@@ -155,7 +155,21 @@ namespace Starforge
             List<DisposalPipe> l = DisposalPipesAt(next);
             if (l != null) foreach (DisposalPipe o in l) if ((o.Dirs & Reverse(nd)) != 0) { q = o; break; }
             if (q == null) { ExpelHolder(h, next, nd); return; }   // the pipe ends: it all spills out here
+            bool turn = h.Pipe != null && h.Dir != 0 && q.Dir != 0 && (q.Dirs & (q.Dirs - 1)) != 0 && FirstDir(DisposalNextDir(q, h)) != nd;
             h.Pipe = q;
+            // someone riding: they are where the pipe is (the camera follows them through the station), knocked about at
+            // every bend (BM disposal holder: the rider is carried inside it)
+            if (h.Rider != null)
+            {
+                h.Rider.Position = new Vector2(q.X + 0.5f, q.Y + 0.5f);
+                h.Rider.Velocity = Vector2.zero;
+                if (turn)
+                {
+                    Sfx(Random01 < 0.5f ? "clang1" : "clang2", h.Rider.Position);
+                    if (h.Rider == Player && 0.18f > PendingShake) PendingShake = 0.18f;
+                    h.Rider.Brute += 0.4f;
+                }
+            }
         }
 
         /// <summary>trunk/transfer: into the outlet or bin standing on the trunk, else out onto the floor.</summary>
@@ -207,6 +221,8 @@ namespace Starforge
             t.Position = at;
             t.Brute += 6f;
             t.Knockdown = Mathf.Max(t.Knockdown, 2f);
+            t.Confused = Mathf.Max(t.Confused, 6f);   // the world spins after the ride
+            Sfx("hiss", at);
             Pain(t, 8f);
             Notice(t.FirstName + " вылетает из мусорной трубы.", t);
         }

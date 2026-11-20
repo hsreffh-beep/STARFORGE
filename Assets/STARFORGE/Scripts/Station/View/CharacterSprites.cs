@@ -471,7 +471,7 @@ namespace Starforge
     {
         public CrewMember Member;
         public StationSim Sim;
-        SpriteRenderer body, shadow, status, wanted, alert, cuffs;
+        SpriteRenderer body, shadow, status, wanted, alert, cuffs, flames, flameGlow;
         readonly SpriteRenderer[] hands = new SpriteRenderer[2];   // left, right
         static Sprite cuffSprite;
         Sprite[] frames;
@@ -599,6 +599,25 @@ namespace Starforge
 
             // Handcuffs on the wrists in front of the body; snapping shut (big, then tight, with a glint) when put on.
             bool cuffAnim = Member.CuffAnim > 0f;
+            // on fire (BM OnFire.dmi "Standing"): the flames over the body in its facing, and the light they throw
+            if (Member.OnFire)
+            {
+                if (flames == null)
+                {
+                    flames = StationRenderer.NewSprite(body.transform, "Flames", new Vector3(0f, 0f, -0.003f), StationRenderer.OrderPawns + 2);
+                    flameGlow = StationRenderer.NewSprite(transform, "FlameGlow", new Vector3(0f, 0.3f, 0f), StationRenderer.OrderGlow);
+                    Shader a = Resources.Load<Shader>("Shaders/Additive");
+                    if (a != null) flameGlow.sharedMaterial = new Material(a);
+                    flameGlow.sprite = SpriteLibrary.Get("glow");
+                }
+                flames.enabled = true;
+                flames.sprite = SpriteLibrary.Frame("fx_onfire_" + Mathf.Clamp(Member.Facing, 0, 3), Time.time + Member.Id * 0.3f);
+                flameGlow.enabled = true;
+                float fl = 0.7f + 0.3f * Mathf.PerlinNoise(Time.time * 7f, Member.Id);
+                flameGlow.color = new Color(1f, 0.5f, 0.15f, 0.55f * fl);
+                flameGlow.transform.localScale = Vector3.one * (2.6f + fl);
+            }
+            else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
             cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
             if (cuffs.enabled)
             {

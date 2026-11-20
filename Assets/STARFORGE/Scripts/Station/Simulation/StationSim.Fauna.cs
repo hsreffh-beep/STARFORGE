@@ -149,7 +149,9 @@ namespace Starforge
                                "/mob/living/simple_animal/hostile/asteroid/hivelord/legion", "/mob/living/simple_animal/hostile/asteroid/miner",
                                "/mob/living/simple_animal/hostile/asteroid/imp", "/mob/living/simple_animal/hostile/asteroid/goldgrub" };
             int[] weights = { 50, 40, 30, 40, 20, 10 };
-            int total = 0;
+            const int megaWeight = 6;   // BM SPAWN_MEGAFAUNA: a boss from megafauna_spawn_list (StationSim.Megafauna)
+            bool bubblegum = false;
+            int total = megaWeight;
             for (int k = 0; k < types.Length; k++) if (FaunaOf(types[k]) != null) total += weights[k];
             if (total == 0 || ground.Count == 0) return;
             List<int> order = new List<int>(ground);
@@ -163,6 +165,19 @@ namespace Starforge
                 foreach (Vector2 q in placed) if ((q - p).sqrMagnitude < 12f * 12f) { near = true; break; }
                 if (near) continue;
                 int roll = fr.Next(total);
+                if (roll < megaWeight)
+                {
+                    string boss = Megafauna < 3 ? PickMegafauna(fr, bubblegum) : null;
+                    if (boss != null && placed.TrueForAll(q => (q - p).sqrMagnitude > 20f * 20f))
+                    {
+                        SpawnFauna(boss, p);
+                        placed.Add(p);
+                        Megafauna++;
+                        if (boss.EndsWith("/bubblegum")) bubblegum = true;   // there can be only one
+                    }
+                    continue;
+                }
+                roll -= megaWeight;
                 for (int k = 0; k < types.Length; k++)
                 {
                     if (FaunaOf(types[k]) == null) continue;
@@ -212,6 +227,8 @@ namespace Starforge
             c.SpecialTimer -= dt;
             c.WanderTimer -= dt;
             if (c.Hurt > 0f) c.Hurt -= dt;
+            if (c.Telegraph > 0f) c.Telegraph -= dt;
+            if (IsMegafauna(c.Type) && TickMegafauna(c, d, dt)) return;   // bosses (StationSim.Megafauna)
             CrewMember foe = PickFoe(c, d);
             if (foe != null)
             {

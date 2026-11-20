@@ -3,7 +3,7 @@
 Usage: python -E Tools/import_projectiles.py <BlueMoon root> <Unity Resources dir>
 Writes Resources/FX/proj/<state>_<frame>.png:
   icons/obj/projectiles.dmi         bullet (/obj/item/projectile/bullet), laser, omnilaser (disabler), heavylaser,
-                                    kinetic_blast (proto-kinetic accelerator), spark
+                                    kinetic_blast (proto-kinetic accelerator), spark, chronobolt (the colossus death bolt)
   icons/obj/projectiles_muzzle.dmi  muzzle_bullet, muzzle_laser, muzzle_stun (the flash at the barrel)
   icons/effects/effects.dmi         impact_bullet, impact_laser, impact_energy (temp_visual/impact_effect)
 DM projectile sprites point north and are turned by the projectile's Angle; the renderer does the same.
@@ -15,7 +15,7 @@ import dmi as dmi_reader
 
 ROOT, RES = sys.argv[1], sys.argv[2]
 WANT = {
-    "icons/obj/projectiles.dmi": ["bullet", "laser", "omnilaser", "heavylaser", "kinetic_blast", "spark"],
+    "icons/obj/projectiles.dmi": ["bullet", "laser", "omnilaser", "heavylaser", "kinetic_blast", "spark", "chronobolt"],
     "icons/obj/projectiles_muzzle.dmi": ["muzzle_bullet", "muzzle_laser", "muzzle_stun"],
     "icons/effects/effects.dmi": ["impact_bullet", "impact_laser", "impact_energy"],
 }

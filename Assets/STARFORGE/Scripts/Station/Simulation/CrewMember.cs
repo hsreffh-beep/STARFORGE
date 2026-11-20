@@ -65,6 +65,7 @@ namespace Starforge
         public int Uses = 1;        // slime extracts
         public PlantSeed Seed;      // seed packets and grown products: the seed with its stats (null: the type's own)
         public int MiningPoints;    // ID cards: points from the ore redemption machine (BM mining_points)
+        public int RpdDir;          // RPD devices: the way a placed device faces (0: where the user looks; BM p_dir)
         public int Matter = -1;     // RCD matter units (-1: not set yet, StationSim.Matter)
         public CardState Cards;     // playing cards: the deck's, the hand's or the card's (StationSim.Cards)
         public int Price;           // a price tag on it (BM custom_price, StationSim.Camera)
@@ -109,6 +110,8 @@ namespace Starforge
         public Personality Traits;
         public bool IsPlayer;
         public bool IsSilicon;
+        public string BorgModel = "standard";   // cyborgs: BM robot_module (StationSim.Cyborgs)
+        public bool BorgVtec, BorgSelfRepair, BorgLavaproof, BorgLockdown;   // upgrades in; locked down by the robotics console
         public string BodySprite;   // cyborg / mech body instead of a composed human
         public int Credits;
 
@@ -240,6 +243,8 @@ namespace Starforge
         public Int2 PullLastCell;   // the puller's previous tile: a pulled closet steps into it (BM Move of the pulled atom)
         public Vector2 AimDir = Vector2.right;
         public Vector2 Drift;
+        public float FireStacks;   // BM fire_stacks: how much is left to burn
+        public bool OnFire;
         public Vector2 LastStepPos;
         public bool BloodyHands;          // footsteps every ~0.8 tiles                // without gravity you keep floating the way you pushed off
         public float AimTimer, Recoil;

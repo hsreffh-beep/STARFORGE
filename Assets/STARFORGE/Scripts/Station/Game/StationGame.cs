@@ -645,6 +645,7 @@ namespace Starforge
             if (left && ClickMiningObject(cell)) return;
             if (left && ClickPaperworkObject(cell)) return;
             if (left && ClickAshNest(cell)) return;
+            if (left && ClickReflector(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -1085,6 +1086,16 @@ namespace Starforge
         }
 
         /// <summary>The food processor (food in hand) and the gibber (a monkey next to it): BM kitchen machinery on the map.</summary>
+        /// <summary>A reflector within reach: turn its mirror 45° (Shift: the other way), BM AltClick rotate.</summary>
+        bool ClickReflector(Int2 cell)
+        {
+            Reflector r = Sim.ReflectorAt(cell.x, cell.y);
+            if (r == null) return false;
+            if ((new Vector2(r.X + 0.5f, r.Y + 0.5f) - Sim.Player.Position).magnitude > 1.6f) { UI.Toast("Слишком далеко."); return true; }
+            UI.Toast(Sim.RotateReflector(r, Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)));
+            return true;
+        }
+
         bool ClickKitchenObject(Int2 cell)
         {
             CrewMember p = Sim.Player;
@@ -1191,6 +1202,8 @@ namespace Starforge
                     if (held != null && StationSim.IsHealthAnalyzer(held.Def) && dist <= 1.7f) { UI.Toast(Sim.HealthScan(p, t, held)); return; }   // BM healthanalyzer attack
                     if (held != null && StationSim.IsImplanter(held.Def) && dist <= 1.7f && Sim.ImplantIn(held).Length > 0)   // BM implanter attack: do_mob 50
                     { StartAction("Имплантируете " + t.FirstName, 5f, () => { if (p.HeldItem == held) UI.Toast(Sim.Implant(p, t, held)); }); return; }
+                    if (held != null && StationSim.IsBorgUpgrade(held.Def) && t.IsSilicon && dist <= 1.7f)   // BM borg/upgrade attackby with the cover open
+                    { StartAction("Устанавливаете модуль в " + t.FirstName, 3f, () => { if (p.HeldItem == held) UI.Toast(Sim.ApplyBorgUpgrade(p, t, held)); }); return; }
                     if (t.Surgery != null && held != null && dist <= 1.7f)
                     { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1) + " (" + Mathf.RoundToInt(Sim.StepChance(p, t, held)) + "%)", StationSim.StepSeconds(t), () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
                     if (held != null && held.Def.kind == "medical")
@@ -1637,6 +1650,9 @@ namespace Starforge
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
+            // RCD, RPD, plumbing constructor: Z opens their window; with sheets or a cartridge in the other hand it loads them
+            if ((StationSim.IsRcd(h.Def) || StationSim.IsRpd(h.Def) || StationSim.IsPlumbRcd(h.Def)) && !(other != null && !StationSim.IsRpd(h.Def) && (other.Def.type.StartsWith("/obj/item/rcd_ammo") || other.Def.type.StartsWith("/obj/item/stack/sheet/"))))
+            { UI.OpenRapid(h); return; }
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
             if (other != null && StationSim.IsCoin(other.Def)) { string cr = Sim.CoinTool(p, other, h); if (cr != null) { UI.Toast(cr); return; } }

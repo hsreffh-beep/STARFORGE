@@ -22,6 +22,18 @@ namespace Starforge
             public readonly List<Vector2> StreakAt = new List<Vector2>();
             public SpriteRenderer Flash, Shadow;
             public float FlashTime = -1f;
+            /// <summary>The hull's silhouette cast on the station below: offset by height, it shows the shuttle flies.</summary>
+            public Transform ShadowRoot;
+            public readonly List<SpriteRenderer> ShadowParts = new List<SpriteRenderer>();
+            /// <summary>Port red, starboard green and a white strobe at the tail.</summary>
+            public SpriteRenderer NavRed, NavGreen, Strobe;
+            /// <summary>Exhaust: hot puffs out of the engines that cool to smoke.</summary>
+            public readonly List<SpriteRenderer> Puffs = new List<SpriteRenderer>();
+            public readonly List<Vector4> PuffState = new List<Vector4>();   // x, y, age, life
+            public readonly List<Vector2> PuffVel = new List<Vector2>();
+            public float PuffClock;
+            public Vector2 LastOff;
+            public bool Started;
             /// <summary>Every piece of the hull with its own colour, faded together (out of bluespace, into it).</summary>
             public readonly List<SpriteRenderer> Hull = new List<SpriteRenderer>();
         }
@@ -84,6 +96,8 @@ namespace Starforge
             if (g.Root != null) Object.Destroy(g.Root.gameObject);
             if (g.Flash != null) Object.Destroy(g.Flash.gameObject);
             if (g.Shadow != null) Object.Destroy(g.Shadow.gameObject);
+            if (g.ShadowRoot != null) Object.Destroy(g.ShadowRoot.gameObject);
+            foreach (SpriteRenderer pf in g.Puffs) if (pf != null) Object.Destroy(pf.gameObject);
             ghosts.Remove(s);
         }
 
@@ -126,6 +140,32 @@ namespace Starforge
                 SpriteRenderer sr = StationRenderer.NewSprite(g.Root, "D", new Vector3(ds.Info.x, ds.Info.y, 0f), Lift + 3);
                 sr.sprite = atlas.GetHD(ds.Info.closed);
                 g.Hull.Add(sr);
+            }
+            // its silhouette for the shadow: the same pieces, black, on a root of their own under everything it flies over
+            g.ShadowRoot = new GameObject("ShuttleShadow_" + s.Id).transform;
+            g.ShadowRoot.SetParent(parent, false);
+            foreach (SpriteRenderer h in g.Hull)
+            {
+                SpriteRenderer sh = StationRenderer.NewSprite(g.ShadowRoot, "S", h.transform.localPosition, StationRenderer.OrderHigh - 1);
+                sh.sprite = h.sprite;
+                sh.color = new Color(0f, 0f, 0f, 0f);
+                g.ShadowParts.Add(sh);
+            }
+            // navigation lights on the hull's corners across the line of flight
+            Sprite navGlow = SpriteLibrary.Get("glow");
+            g.NavRed = StationRenderer.NewSprite(g.Root, "NavRed", Vector3.zero, Lift + 6);
+            g.NavGreen = StationRenderer.NewSprite(g.Root, "NavGreen", Vector3.zero, Lift + 6);
+            g.Strobe = StationRenderer.NewSprite(g.Root, "Strobe", Vector3.zero, Lift + 6);
+            foreach (SpriteRenderer nl in new[] { g.NavRed, g.NavGreen, g.Strobe }) { nl.sprite = navGlow; if (additive != null) nl.sharedMaterial = additive; }
+            for (int k = 0; k < 48; k++)
+            {
+                SpriteRenderer pf = StationRenderer.NewSprite(parent, "Exhaust", Vector3.zero, Lift + 5);
+                pf.sprite = navGlow;
+                if (additive != null) pf.sharedMaterial = additive;
+                pf.enabled = false;
+                g.Puffs.Add(pf);
+                g.PuffState.Add(new Vector4(0f, 0f, 1f, 0f));
+                g.PuffVel.Add(Vector2.zero);
             }
             // what was left aboard rides along, on its tile (it is off the map until the shuttle docks)
             foreach (ItemEntity e in s.Stowed)
@@ -183,10 +223,93 @@ namespace Starforge
                 // a slight bob as the thrusters fight to hold the line
                 float bob = s.Mode == ShuttleMode.Arriving ? Mathf.Sin(time * 7f) * 0.03f * s.Distance : 0f;
                 float hgt = Height(s), alpha = Opacity(s);
-                // scaled about its middle (higher up = bigger), then moved along its path
+                // banking: the hull rolls a little as the pilot corrects the line, more the faster it goes
+                float spd = Mathf.Clamp01(s.Distance * 2.2f);
+                float seed = (s.Id != null ? s.Id.GetHashCode() & 255 : 0) * 0.37f;
+                float bank = (Mathf.Sin(time * 1.3f + seed) * 1.4f + (Mathf.PerlinNoise(time * 0.7f, seed * 3.1f) - 0.5f) * 2.2f) * (0.3f + spd) * (s.Lands ? 0.5f : 1f);
+                Quaternion rot = Quaternion.Euler(0f, 0f, bank);
+                // scaled and rolled about its middle (higher up = bigger), then moved along its path
+                Vector3 pivot = new Vector3(mid.x, mid.y, 0f);
+                Vector3 place = pivot + new Vector3(off.x + bob * s.OutVec.y, off.y + bob * s.OutVec.x, 0f) - rot * (pivot * hgt);
                 g.Root.localScale = new Vector3(hgt, hgt, 1f);
-                g.Root.localPosition = new Vector3(mid.x * (1f - hgt) + off.x + bob * s.OutVec.y, mid.y * (1f - hgt) + off.y + bob * s.OutVec.x, 0f);
+                g.Root.localRotation = rot;
+                g.Root.localPosition = place;
                 foreach (SpriteRenderer h in g.Hull) h.color = new Color(1f, 1f, 1f, alpha);
+                // the shadow below: further off and softer the higher it flies; on a planet it closes in as it lands
+                if (g.ShadowRoot != null)
+                {
+                    float lift = s.Lands ? 0.4f + s.Distance * 5f : 1.6f;
+                    Vector3 sh = new Vector3(lift * 0.55f, -lift, 0f);
+                    g.ShadowRoot.localScale = g.Root.localScale;
+                    g.ShadowRoot.localRotation = rot;
+                    g.ShadowRoot.localPosition = place + sh;
+                    float sa = 0.38f * alpha * (s.Lands ? Mathf.Clamp01(1.2f - s.Distance) : 1f);
+                    foreach (SpriteRenderer sp in g.ShadowParts) sp.color = new Color(0f, 0f, 0f, sa);
+                }
+                // navigation lights: red to port, green to starboard (across the line of flight), a white strobe astern
+                {
+                    Vector2 fwd = s.Mode == ShuttleMode.Arriving ? -s.OutVec : s.OutVec;
+                    Vector2 side = new Vector2(-fwd.y, fwd.x);
+                    Vector2 half = (g.Max - g.Min) * 0.5f;
+                    float acrossLen = Mathf.Abs(side.x) * half.x + Mathf.Abs(side.y) * half.y, alongLen = Mathf.Abs(fwd.x) * half.x + Mathf.Abs(fwd.y) * half.y;
+                    Vector2 port = mid + side * acrossLen, star = mid - side * acrossLen, tail = mid - fwd * alongLen;
+                    g.NavRed.transform.localPosition = new Vector3(port.x, port.y, 0f);
+                    g.NavGreen.transform.localPosition = new Vector3(star.x, star.y, 0f);
+                    g.Strobe.transform.localPosition = new Vector3(tail.x, tail.y, 0f);
+                    float steady = 0.7f + 0.3f * Mathf.Sin(time * 3f);
+                    g.NavRed.color = new Color(1f, 0.15f, 0.12f, 0.75f * steady * alpha);
+                    g.NavGreen.color = new Color(0.2f, 1f, 0.35f, 0.75f * steady * alpha);
+                    g.NavRed.transform.localScale = g.NavGreen.transform.localScale = Vector3.one * 0.9f;
+                    float strobe = Mathf.Repeat(time, 1.1f) < 0.08f ? 1f : 0f;
+                    g.Strobe.color = new Color(1f, 1f, 1f, strobe * alpha);
+                    g.Strobe.transform.localScale = Vector3.one * 1.6f;
+                }
+                // exhaust: puffs leave the burning engines, hot white-blue going orange, then grey smoke that spreads
+                g.PuffClock += dt * (8f + 26f * spd) * (g.Flames.Count > 0 ? 1f : 0f);
+                for (int k = 0; k < g.Puffs.Count; k++)
+                {
+                    Vector4 st = g.PuffState[k];
+                    if (st.z >= st.w && g.PuffClock >= 1f && g.Flames.Count > 0)
+                    {
+                        g.PuffClock -= 1f;
+                        int fk = rnd.Next(g.Flames.Count);
+                        Vector3 fp = g.Flames[fk].transform.position;
+                        Vector2 fd = g.FlameDir[fk];
+                        st = new Vector4(fp.x + fd.x * 0.5f, fp.y + fd.y * 0.5f, 0f, 0.45f + (float)rnd.NextDouble() * 0.5f);
+                        g.PuffVel[k] = fd * (2.5f + 6f * spd) + new Vector2((float)rnd.NextDouble() - 0.5f, (float)rnd.NextDouble() - 0.5f) * 1.2f;
+                    }
+                    SpriteRenderer pf = g.Puffs[k];
+                    if (st.z >= st.w) { pf.enabled = false; g.PuffState[k] = st; continue; }
+                    st.z += dt;
+                    st.x += g.PuffVel[k].x * dt; st.y += g.PuffVel[k].y * dt;
+                    g.PuffVel[k] *= Mathf.Exp(-dt * 2.5f);
+                    g.PuffState[k] = st;
+                    float u = st.z / st.w;
+                    pf.enabled = true;
+                    pf.transform.position = new Vector3(st.x, st.y, 0f);
+                    pf.transform.localScale = Vector3.one * Mathf.Lerp(0.35f, 1.6f, u);
+                    Color hot = Color.Lerp(new Color(0.75f, 0.9f, 1f), new Color(1f, 0.55f, 0.2f), Mathf.Clamp01(u * 2f));
+                    Color col = Color.Lerp(hot, new Color(0.35f, 0.33f, 0.32f), Mathf.Clamp01(u * 1.6f - 0.4f));
+                    col.a = (1f - u) * 0.55f * Mathf.Max(alpha, 0.3f);
+                    pf.color = col;
+                }
+                // landing on a planet: the downwash raises dust round the footprint in the last stretch
+                if (s.Lands && s.Distance < 0.3f && s.Distance > 0.01f && rnd.NextDouble() < dt * 30f)
+                    for (int k = 0; k < g.Puffs.Count; k++)
+                    {
+                        if (g.PuffState[k].z < g.PuffState[k].w) continue;
+                        float ang = (float)rnd.NextDouble() * Mathf.PI * 2f;
+                        Vector2 edge = mid + new Vector2(Mathf.Cos(ang) * size.x * 0.55f, Mathf.Sin(ang) * size.y * 0.55f);
+                        g.PuffState[k] = new Vector4(edge.x, edge.y, 0f, 0.9f + (float)rnd.NextDouble() * 0.6f);
+                        g.PuffVel[k] = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * (2f + (float)rnd.NextDouble() * 2f);
+                        break;
+                    }
+                // riders feel the burn at lift-off and the touchdown
+                if (sim.Player != null && sim.Aboard(sim.Player, s))
+                {
+                    float jolt = s.Mode == ShuttleMode.Leaving ? (s.Distance < 0.15f ? 0.12f : 0.04f) : (s.Distance < 0.06f ? 0.15f : 0.03f);
+                    if (jolt > sim.PendingShake) sim.PendingShake = jolt;
+                }
                 if (g.Shadow != null && s.Lands)
                 {
                     float sd = s.Distance;

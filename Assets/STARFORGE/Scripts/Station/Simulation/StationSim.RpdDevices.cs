@@ -29,6 +29,7 @@ namespace Starforge
             new RpdDevice { Name = "насос давления", Type = "/obj/machinery/atmospherics/components/binary/pump", Cls = "pump" },
             new RpdDevice { Name = "объёмный насос", Type = "/obj/machinery/atmospherics/components/binary/volume_pump", Cls = "pump" },
             new RpdDevice { Name = "ручной клапан", Type = "/obj/machinery/atmospherics/components/binary/valve", Cls = "valve" },
+            new RpdDevice { Name = "цифровой клапан", Type = "/obj/machinery/atmospherics/components/binary/valve/digital", Cls = "valve" },
             new RpdDevice { Name = "газовый фильтр", Type = "/obj/machinery/atmospherics/components/trinary/filter", Cls = "filter" },
             new RpdDevice { Name = "газовый смеситель", Type = "/obj/machinery/atmospherics/components/trinary/mixer/flipped", Cls = "mixer", Flipped = true },
             new RpdDevice { Name = "вентиляция", Type = "/obj/machinery/atmospherics/components/unary/vent_pump/on", Cls = "vent" },
@@ -48,7 +49,7 @@ namespace Starforge
         }
 
         /// <summary>An RPD device put down and wrenched on a tile. Null when done, else why not.</summary>
-        public string PlaceAtmosDevice(CrewMember c, Int2 cell, int kind)
+        public string PlaceAtmosDevice(CrewMember c, Int2 cell, int kind, int dirOverride = 0)
         {
             if (kind < 0 || kind >= RpdDevices.Length) return "Нет такого устройства.";
             RpdDevice dv = RpdDevices[kind];
@@ -57,7 +58,7 @@ namespace Starforge
             const int layer = 2;
             List<PipeSeg> here = PipesAt(cell);
             if (here != null && here.Exists(p => p.Layer == layer || p.Kind == "layer")) return "На этом слое здесь труба: сначала снимите её.";
-            int dir = LookDir(c);
+            int dir = dirOverride == 1 || dirOverride == 2 || dirOverride == 4 || dirOverride == 8 ? dirOverride : LookDir(c);
             // the look of the device: the same type on the map, facing the same way if there is one
             StationObject look = null;
             for (int k = 0; k < Map.File.objects.Length; k++)

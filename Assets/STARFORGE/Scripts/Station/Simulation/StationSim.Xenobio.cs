@@ -34,6 +34,8 @@ namespace Starforge
         public Vector2 Home, TentacleAt;
         public int Facing;
         public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
+        /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
+        public float Lift;
         public string Name { get { return Kind == "fauna" ? Label : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
@@ -118,6 +120,7 @@ namespace Starforge
             TickFaunaFoes(dt);
             TickAshWalkers(dt);
             TickTentacles(dt);
+            TickBossHazards(dt);
         }
 
         const float CreatureRadius = 0.28f;

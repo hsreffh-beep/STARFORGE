@@ -89,15 +89,21 @@ namespace Starforge
                     float sx = 1f + atk * 0.1f - squash * 0.5f, sy = 1f + squash - atk * 0.05f;
                     v.transform.localScale = new Vector3(c.Facing == 3 ? sx : sx, sy, 1f);
                     v.transform.localRotation = Quaternion.Euler(0f, 0f, tilt);
-                    v.transform.position = new Vector3(disp.x + lunge.x, disp.y - 0.2f + hop + swim + lunge.y + (d.pixelH > 32 ? (d.pixelH - 32) / 64f : 0f), disp.y * 0.01f - 0.01f);
-                    v.sortingOrder = StationRenderer.OrderPawns - (c.Dead ? 1 : 0);
+                    // up in the sky (the drake's swoop): it rises off the screen's floor, shrinks into the distance and fades
+                    float lift = c.Lift * c.Lift;
+                    float rise = lift * 7f;
+                    if (lift > 0f) { v.transform.localScale *= 1f - lift * 0.35f; Color lc = v.color; lc.a *= 1f - lift * 0.85f; v.color = lc; }
+                    // a boss gathering itself for a big attack glows
+                    if (c.Telegraph > 0f && !c.Dead) v.color = Color.Lerp(v.color, new Color(1f, 1f, 1f, v.color.a), 0.5f + 0.5f * Mathf.Sin(t * 30f));
+                    v.transform.position = new Vector3(disp.x + lunge.x, disp.y - 0.2f + hop + swim + rise + lunge.y + (d.pixelH > 32 ? (d.pixelH - 32) / 64f : 0f), disp.y * 0.01f - 0.01f);
+                    v.sortingOrder = lift > 0.05f ? StationRenderer.OrderHigh : StationRenderer.OrderPawns - (c.Dead ? 1 : 0);
                     // a soft shadow under it (lifted off the floor while it hops; a carp's hangs lower)
                     if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
                     SpriteRenderer sh = views[n++];
                     sh.enabled = !c.Dead;
                     sh.sprite = SpriteLibrary.Get("disc");
-                    sh.color = new Color(0f, 0f, 0f, 0.28f - hop * 1.5f);
-                    float sw = d.pixelW / 32f * 0.55f * (1f - hop * 2f);
+                    sh.color = new Color(0f, 0f, 0f, (0.28f - hop * 1.5f) * (1f + lift * 0.6f));
+                    float sw = d.pixelW / 32f * 0.55f * (1f - hop * 2f) * (1f + lift * 0.8f);   // a flyer's shadow spreads below it
                     sh.transform.localScale = new Vector3(sw, sw * 0.32f, 1f);
                     sh.transform.localRotation = Quaternion.identity;
                     sh.transform.position = new Vector3(disp.x, disp.y - 0.42f - (d.space ? 0.15f : 0f), disp.y * 0.01f);
@@ -143,6 +149,46 @@ namespace Starforge
                     wv.transform.localRotation = Quaternion.identity;
                     wv.transform.position = new Vector3(tn.Pos.x, tn.Pos.y - 0.35f, tn.Pos.y * 0.01f + 0.01f);
                     wv.sortingOrder = StationRenderer.OrderPawns - 2;
+                }
+            }
+            // the bosses' marked tiles (BM temp_visual/target, hierophant blast, dragon_swoop "certain death"): a mark that
+            // fills in as the strike comes; fire rain shows its fireball falling onto it
+            foreach (BossHazard h in sim.BossHazards)
+            {
+                if (!FogOfWar.Visible(h.Pos)) continue;
+                float k = h.Total > 0f ? Mathf.Clamp01(1f - h.Delay / h.Total) : 1f;
+                Color hc = h.Kind == "blast" ? new Color(0.7f, 0.35f, 1f) : h.Kind == "firerain" ? new Color(1f, 0.45f, 0.1f) : new Color(1f, 0.1f, 0.08f);
+                float size = Mathf.Max(0.9f, h.Radius * 2f);
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer ov = views[n++];
+                ov.enabled = true;
+                ov.sprite = SpriteLibrary.Get("disc");
+                ov.color = new Color(hc.r, hc.g, hc.b, 0.18f + 0.12f * Mathf.Sin(t * 18f));
+                ov.transform.localScale = new Vector3(size, size * 0.8f, 1f);
+                ov.transform.localRotation = Quaternion.identity;
+                ov.transform.position = new Vector3(h.Pos.x, h.Pos.y - 0.1f, h.Pos.y * 0.01f + 0.02f);
+                ov.sortingOrder = StationRenderer.OrderPawns - 3;
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer iv = views[n++];
+                iv.enabled = true;
+                iv.sprite = SpriteLibrary.Get("disc");
+                iv.color = new Color(hc.r, hc.g, hc.b, 0.25f + 0.45f * k);
+                iv.transform.localScale = new Vector3(size * k, size * 0.8f * k, 1f);
+                iv.transform.localRotation = Quaternion.identity;
+                iv.transform.position = ov.transform.position;
+                iv.sortingOrder = StationRenderer.OrderPawns - 2;
+                if (h.Kind == "firerain")
+                {
+                    if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                    SpriteRenderer fv = views[n++];
+                    fv.enabled = true;
+                    Sprite[] bf = SpriteLibrary.Frames("fx_boom");
+                    fv.sprite = bf[Mathf.Min(1, bf.Length - 1)];
+                    fv.color = new Color(1f, 0.8f, 0.5f, Mathf.Clamp01(k * 2f));
+                    fv.transform.localScale = Vector3.one * 0.35f;
+                    fv.transform.localRotation = Quaternion.Euler(0f, 0f, t * 200f);
+                    fv.transform.position = new Vector3(h.Pos.x, h.Pos.y + (1f - k) * 6f, h.Pos.y * 0.01f - 0.05f);
+                    fv.sortingOrder = StationRenderer.OrderHigh;
                 }
             }
             for (int i = n; i < views.Count; i++) views[i].enabled = false;

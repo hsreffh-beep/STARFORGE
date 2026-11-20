@@ -600,6 +600,19 @@ namespace Starforge
             GUI.enabled = true;
             if (!engi) GUI.Label(new Rect(b.x, y + 36, b.width, 18), UITheme.Colored("Управление доступно инженерам.", UITheme.Amber), theme.Small);
             y += 46;
+            if (m.Cls == "emitter")
+            {
+                // this emitter on its own (BM emitter ui: toggle_power; the status display "one beam each N seconds")
+                bool eOn = Sim.EmitterSwitchedOn(m), eFiring = Sim.EmitterActive(m);
+                GUI.Label(new Rect(b.x, y + 6, b.width - 170, 20), "Этот эмиттер: " + (eFiring ? UITheme.Colored("стреляет", UITheme.Teal) : eOn ? UITheme.Colored("включён, нет питания", UITheme.Amber) : UITheme.Colored("выключен", UITheme.Dim))
+                    + (eFiring ? UITheme.Colored("  · следующий луч через " + Sim.EmitterNextShot(m).ToString("0.0") + " с", UITheme.Dim) : ""), theme.Label);
+                GUI.enabled = engi;
+                if (GUI.Button(new Rect(b.xMax - 160, y, 160, 30), eOn ? "Выключить его" : "Включить его", eOn ? theme.Button : theme.ButtonPrimary)) Toast(Sim.ToggleEmitter(Sim.Player, m));
+                GUI.enabled = true;
+                y += 38;
+                GUI.Label(new Rect(b.x, y, b.width, 36), UITheme.Colored("Серия из трёх лучей через 2 с, затем пауза 2–10 с. Луч проходит стекло, обжигает людей и поворачивается рефлекторами (клик по зеркалу, с Shift — против часовой). Выстрелов за смену: " + Sim.EmitterShots + ".", UITheme.Dim), theme.Small);
+                y += 40;
+            }
             GUI.Label(new Rect(b.x, y, b.width, 60), UITheme.Colored("Эмиттеры питают кристалл, он даёт энергию станции. Кристалл постепенно греется: без обслуживания он расслоится и взорвётся. Без двигателя станция живёт на SMES, затем гаснет свет и встают машины.", UITheme.Dim), theme.Small);
         }
 
@@ -890,8 +903,6 @@ namespace Starforge
             if (!access) GUI.Label(new Rect(b.x, y + 38, b.width, 20), UITheme.Colored("Нужен доступ брига.", UITheme.Amber), theme.Small);
         }
 
-        CrewMember idTarget;
-        Vector2 idScroll;
 
         /// <summary>
         /// Identification console (BM /obj/machinery/computer/card): the HoP or captain picks someone at the desk,
@@ -940,69 +951,6 @@ namespace Starforge
             GUI.Label(new Rect(c.x - 60, c.y + R + 12, 120, 18), UITheme.Colored("азимут " + Mathf.RoundToInt(sun * Mathf.Rad2Deg) + "°", UITheme.Dim), theme.Center);
         }
 
-        void DrawIdConsole(Machine m, Rect b)
-        {
-            CrewMember me = Sim.Player;
-            if (!me.Access.Has(15)) { GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Вставьте карту с доступом к изменению ID (глава персонала, капитан).", UITheme.Amber), theme.Label); return; }
-            List<CrewMember> near = Sim.Crew.FindAll(c => !c.IsSilicon && !c.Dead && (c.Position - m.Center).magnitude < 4f);
-            if (!near.Contains(me)) near.Insert(0, me);
-            if (idTarget == null || !near.Contains(idTarget)) idTarget = near[0];
-            GUI.Label(new Rect(b.x, b.y, 220, 20), "<b>Карта у консоли</b>", theme.Small);
-            float y = b.y + 22;
-            foreach (CrewMember c in near)
-            {
-                if (GUI.Button(new Rect(b.x, y, 220, 26), c.Name, idTarget == c ? theme.TabActive : theme.Tab)) idTarget = c;
-                y += 28;
-            }
-            Rect right = new Rect(b.x + 236, b.y, b.width - 236, b.height);
-            CrewMember t = idTarget;
-            GUI.Label(new Rect(right.x, right.y, right.width, 20), "<b>" + t.Name + "</b> · " + t.JobName + " · доступов: " + t.Access.Count, theme.Label);
-            float ry = right.y + 26;
-            // Department access groups
-            string[] depts = { "security", "medical", "science", "engineering", "supply", "service", "command" };
-            string[] names = { "СБ", "Медицина", "Наука", "Инженерия", "Снабжение", "Сервис", "Командование" };
-            for (int i = 0; i < depts.Length; i++)
-            {
-                HashSet<int> group = new HashSet<int>();
-                foreach (JobDef j in game.Catalog.Jobs) if (j.department == depts[i] && !j.head) foreach (int a in j.access) group.Add(a);
-                bool has = group.Count > 0;
-                foreach (int a in group) if (!t.Access.Has(a)) { has = false; break; }
-                Rect br = new Rect(right.x + (i % 4) * 128, ry + (i / 4) * 30, 124, 26);
-                if (GUI.Button(br, (has ? "✓ " : "") + names[i], has ? theme.ButtonPrimary : theme.Button))
-                {
-                    List<int> list = new List<int>();
-                    foreach (int a in AllAccess(t)) if (!(has && group.Contains(a))) list.Add(a);
-                    if (!has) foreach (int a in group) if (!list.Contains(a)) list.Add(a);
-                    t.Access = new AccessSet(list);
-                    game.Sound.Click();
-                }
-            }
-            ry += 66;
-            GUI.Label(new Rect(right.x, ry, right.width, 20), "Назначить должность (доступы по должности):", theme.Small);
-            ry += 22;
-            Rect view = new Rect(right.x, ry, right.width, b.yMax - ry - 40);
-            idScroll = GUI.BeginScrollView(view, idScroll, new Rect(0, 0, view.width - 20, ((game.Catalog.Jobs.Count + 2) / 3) * 28));
-            float cw = (view.width - 24) / 3f;
-            for (int i = 0; i < game.Catalog.Jobs.Count; i++)
-            {
-                JobDef j = game.Catalog.Jobs[i];
-                if (j.id == "captain" && me.Job != null && me.Job.id != "captain") continue;   // only the captain makes captains
-                if (GUI.Button(new Rect((i % 3) * (cw + 2), (i / 3) * 28, cw, 26), j.name, t.Job == j ? theme.TabActive : theme.Button))
-                {
-                    t.Job = j;
-                    t.Access = new AccessSet(j.access);
-                    Sim.Notice(t.Name + ": новая должность — " + j.name + ".");
-                    if (t != me) { t.ChangeOpinion(me, 5f); Sim.Say(t, "Спасибо! Иду на новое место."); }
-                }
-            }
-            GUI.EndScrollView();
-            if (GUI.Button(new Rect(right.x, b.yMax - 32, 240, 30), "Аннулировать карту", theme.ButtonDanger))
-            {
-                t.Access = new AccessSet(new[] { 12 });
-                Sim.Notice("Карта " + t.Name + " аннулирована: только техтоннели.");
-            }
-        }
-
         static List<int> AllAccess(CrewMember c)
         {
             List<int> l = new List<int>();
@@ -1010,16 +958,5 @@ namespace Starforge
             return l;
         }
 
-        void DrawRoboticsConsole(Rect b)
-        {
-            List<CrewMember> borgs = Sim.Crew.FindAll(c => c.IsSilicon);
-            if (borgs.Count == 0) { GUI.Label(new Rect(b.x, b.y, b.width, 40), UITheme.Colored("Киборгов на станции нет. Соберите их в робототехнике (экзофаб → «Сборка»).", UITheme.Dim), theme.Label); return; }
-            float y = b.y;
-            foreach (CrewMember c in borgs)
-            {
-                GUI.Label(new Rect(b.x, y, b.width, 22), "<b>" + c.Name + "</b>  " + c.JobName + "   заряд " + Mathf.RoundToInt(c.Charge) + "%   износ " + Mathf.RoundToInt(100f - c.Integrity) + "%   " + UITheme.Colored(c.ActivityText, UITheme.Dim), theme.Small);
-                y += 24;
-            }
-        }
     }
 }

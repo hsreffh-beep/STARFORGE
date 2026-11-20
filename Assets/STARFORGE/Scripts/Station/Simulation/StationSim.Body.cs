@@ -11,6 +11,8 @@ namespace Starforge
         public string Kind;      // disabler, laser, bullet, kinetic
         public float Damage;     // kinetic force: its brute damage before the pressure cut
         public Color Color;
+        /// <summary>A beast's shot (megafauna death bolts): it passes other beasts and hits people for Damage.</summary>
+        public Creature Beast;
     }
 
     /// <summary>
@@ -683,7 +685,7 @@ namespace Starforge
                     {
                         if (t == p.Owner || t.Dead || (t.Position + new Vector2(0f, 0.2f) - p.Pos).magnitude > 0.33f) continue;
                         if (t.Lying && Random01 < 0.6f) continue;   // shots fly over people on the floor
-                        HitByProjectile(p, t);
+                        if (p.Beast != null) BeastShotHits(p, t); else HitByProjectile(p, t);
                         LastShot = "hit " + t.Name;
                         done = true;
                         break;
@@ -692,7 +694,7 @@ namespace Starforge
                         foreach (Creature cr in Creatures)
                         {
                             // animals, slimes and monkeys are shot too (BM: a projectile hits any mob in its way)
-                            if (cr.Dead || (cr.Position - p.Pos).magnitude > 0.38f) continue;
+                            if (cr.Dead || p.Beast != null || cr.Lift > 0.5f || (cr.Position - p.Pos).magnitude > 0.38f) continue;
                             float dmg = p.Kind == "disabler" ? 6f : p.Kind == "laser" ? 20f : p.Kind == "kinetic" ? p.Damage * KineticPressureMult(Cell(cr.Position)) : 25f;
                             if (p.Kind == "kinetic") KineticStrike(p, cr.Position, Cell(cr.Position));
                             cr.Health -= dmg;

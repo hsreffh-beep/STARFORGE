@@ -23,8 +23,9 @@ namespace Starforge
         readonly HashSet<int> builtWalls = new HashSet<int>();
         public static readonly string[] RcdModes = { "Пол и стены", "Разбор", "Шлюз" };
         public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб", "Укладка каналов для жидкостей" };
-        public static readonly string[] RpdColors = { "", "supply", "scrubbers" };
-        public static readonly string[] RpdColorNames = { "серая (общая)", "синяя (подача)", "красная (отходы)" };
+        // BM RPD paint_colors: grey, blue (supply), red (scrubbers), cyan, green, yellow, orange, purple, brown
+        public static readonly string[] RpdColors = { "", "supply", "scrubbers", "cyan", "green", "yellow", "orange", "purple", "brown" };
+        public static readonly string[] RpdColorNames = { "серая (общая)", "синяя (подача)", "красная (отходы)", "голубая", "зелёная", "жёлтая", "оранжевая", "фиолетовая", "коричневая" };
 
         public static bool IsRcd(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/construction/rcd"); }
         public static bool IsRpd(ItemDef d) { return d != null && d.type.StartsWith("/obj/item/pipe_dispenser"); }
@@ -68,11 +69,11 @@ namespace Starforge
             {
                 // mode, then layer 1..5 and colour: one press steps through all combinations
                 int layer = e.SigCode >= 1 && e.SigCode <= 5 ? e.SigCode : 3;
-                int color = e.Mode == 3 ? e.Uses : Mathf.Clamp(e.Uses % 3, 0, 2);
+                int color = e.Mode == 3 ? e.Uses : Mathf.Clamp(e.Uses % RpdColors.Length, 0, RpdColors.Length - 1);
                 if (e.Mode == 3) { if (++color >= RpdDevices.Length) { e.Mode = 0; layer = 1; color = 0; } }   // devices, one by one, then back to pipes
                 else if (e.Mode == 2) { e.Mode = 3; color = 0; }   // the plumbing category, then devices
                 else if (e.Mode == 1) e.Mode = 2;
-                else if (++layer > 5) { layer = 1; if (++color > 2) { color = 0; e.Mode = 1; } }
+                else if (++layer > 5) { layer = 1; if (++color > RpdColors.Length - 1) { color = 0; e.Mode = 1; } }
                 e.SigCode = layer;
                 e.Uses = color;
                 Sfx("button", c.Position);
@@ -197,7 +198,7 @@ namespace Starforge
             }
             if (IsRpd(h.Def))
             {
-                if (h.Mode == 3) { string dm = PlaceAtmosDevice(c, cell, Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)); return dm ?? "Установлено: " + RpdDevices[Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)].Name + " (выключено)."; }
+                if (h.Mode == 3) { string dm = PlaceAtmosDevice(c, cell, Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1), h.RpdDir); return dm ?? "Установлено: " + RpdDevices[Mathf.Clamp(h.Uses, 0, RpdDevices.Length - 1)].Name + " (выключено)."; }
                 if (h.Mode == 2) return LayDuct(cell);
                 if (h.Mode == 1)
                 {
@@ -209,7 +210,7 @@ namespace Starforge
                     return "Труба снята.";
                 }
                 int layer = h.SigCode >= 1 && h.SigCode <= 5 ? h.SigCode : 3;
-                return LayPipe(c, cell, layer, RpdColors[Mathf.Clamp(h.Uses % 3, 0, 2)]);
+                return LayPipe(c, cell, layer, RpdColors[Mathf.Clamp(h.Uses % RpdColors.Length, 0, RpdColors.Length - 1)]);
             }
             return null;
         }

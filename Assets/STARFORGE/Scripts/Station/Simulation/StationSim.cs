@@ -162,7 +162,8 @@ namespace Starforge
             job.id = "cyborg";
             job.title = "Cyborg";
             job.name = "Киборг";
-            job.department = module == "engineering" ? "engineering" : (module == "medical" ? "medical" : "robotics");
+            BorgModel model = BorgModelById(module);
+            job.department = model.Dept;
             job.slots = 99;
             job.access = new[] { 12, 10, 11, 5, 7, 29, 13 };
             CharacterProfile p = new CharacterProfile();
@@ -174,11 +175,12 @@ namespace Starforge
             c.Worn.Clear();
             c.Backpack.Clear();
             c.Access = new AccessSet(job.access);
-            c.BodySprite = module == "engineering" ? "cyborg_engineering" : (module == "medical" ? "cyborg_medical" : "cyborg_standard");
+            c.BodySprite = model.Body;
+            c.BorgModel = model.Id;
             c.Position = pos;
             c.Traits.tag = "professional";
             c.Traits.mischief = 0f;
-            Transmit(c, "Наука", CrewCatalog.Department("science").Color, "Юнит " + p.name + " активирован. Модуль: " + module + ". Ожидаю указаний.");
+            Transmit(c, "Наука", CrewCatalog.Department("science").Color, "Юнит " + p.name + " активирован. Модель: " + model.Name.ToLower() + ". Ожидаю указаний.");
             return c;
         }
 
@@ -283,7 +285,7 @@ namespace Starforge
             slowTimer += dt;
             bool slow = slowTimer >= 0.5f;
             if (slow) slowTimer = 0f;
-            Measure("Машины", () => { TickMachines(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); TickPaperwork(); });
+            Measure("Машины", () => { TickMachines(dt); TickEmitters(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); TickPaperwork(); });
             if (slow) Measure("Энергия", () => TickPower(0.5f));
             Measure("ИИ", () =>
             {
@@ -328,6 +330,9 @@ namespace Starforge
             TickSleep(dt);      // BM sleeping: healing, snoring, dreams (StationSim.Dreams)
             TickFoamAndSlips(dt);
             TickGibtonite(dt);
+            TickBlasts(dt);    // explosions run out as a wave (StationSim.Chaos)
+            TickBurning(dt);   // people on fire
+            if (!CrewAiDisabled) TickDuties(dt);   // the bartender's service, the heads' rounds and reports (StationSim.Duties)
             TickMutationsAndRadiation(dt);   // BM radiation and mutation on_life (StationSim.Mutations)
             foreach (CrewMember sc in Crew) if (sc.Stutter > 0f) sc.Stutter = Mathf.Max(0f, sc.Stutter - dt / 2f);   // BM foam and slipping (StationSim.Slipping)   // BM cryogenic storage (StationSim.CryoStorage)   // BM pianos (StationSim.Music)
             TickAnomalies(dt);
@@ -374,6 +379,7 @@ namespace Starforge
             TickBody(c, dt);
             if (slow) Environment(c, 0.5f);
             if (c.Dead) { c.Velocity = Vector2.zero; return; }
+            if (c.IsSilicon) { TickBorgUpgrades(c, dt); if (c.BorgLockdown) { c.Velocity = Vector2.zero; c.Travelling = false; return; } }
             if (c.EscortedBy != null) FollowEscort(c, dt);
             if (c.BrigTimer > 0f && CellOf(c) == null)   // cells count down in TickBrigCells
             {
@@ -466,6 +472,7 @@ namespace Starforge
         /// <summary>Moves along the current path; returns true when the end is reached.</summary>
         bool FollowPath(CrewMember c, float speed, float dt)
         {
+            if (c.IsSilicon && c.BorgVtec) speed *= 1.35f;   // BM vtec: speed -1 of the base delay
             if (c.PathIndex >= c.Path.Count) return true;
             Int2 next = c.Path[c.PathIndex];
             // every door on the tile ahead (a firelock under an airlock is two doors on one tile): all of them open

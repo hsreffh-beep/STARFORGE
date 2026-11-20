@@ -347,10 +347,29 @@ const layers = { turf: true, decal: true, under: true, machine: true, obj: true,
 const LAYER_NAMES = { turf: 'Пол/стены', decal: 'Декали', under: 'Трубы/кабели', machine: 'Машины', obj: 'Объекты', mob: 'Мобы', helper: 'Хелперы', area: 'Зоны', links: 'Связи', grid: 'Сетка' };
 let chunks = new Map(), needDraw = true;
 
+let lastViewW = 0, lastViewH = 0;
 function resize() {
-  cv.width = view.clientWidth * devicePixelRatio; cv.height = view.clientHeight * devicePixelRatio;
-  cv.style.width = view.clientWidth + 'px'; cv.style.height = view.clientHeight + 'px';
+  // keep the world point at the middle of the view where it was: a resize (or the window laid out late) must not push
+  // the map off screen, where clicks with any tool would land on nothing
+  const w = view.clientWidth, h = view.clientHeight;
+  if (M && lastViewW > 0 && lastViewH > 0) {
+    cam.x += (lastViewW - w) / 2 / cam.z;
+    cam.y += (lastViewH - h) / 2 / cam.z;
+  }
+  lastViewW = w; lastViewH = h;
+  cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px';
+  if (M && mapOffScreen()) fitView();
   needDraw = true;
+}
+/** The map is (almost) all outside the view: nothing under the pointer to work on. */
+function mapOffScreen() {
+  const a = tileScreen(0, M.height - 1), b = tileScreen(M.width, -1);
+  const w = view.clientWidth, h = view.clientHeight;
+  // a = the map's top-left on screen, b = its bottom-right; the part shown against what could be shown
+  const vx = Math.max(0, Math.min(b[0], w) - Math.max(a[0], 0)), vy = Math.max(0, Math.min(b[1], h) - Math.max(a[1], 0));
+  const could = Math.min(b[0] - a[0], w) * Math.min(b[1] - a[1], h);
+  return could <= 0 || vx * vy < could * 0.6;
 }
 function invalidateAll() { chunks = new Map(); needDraw = true; }
 function invalidateTile(x, y) {

@@ -175,6 +175,8 @@ namespace Starforge
             suitStorage = new SuitStorageView(sim, root);
             canisters = new CanisterView(sim, root);
             chargers = new ChargerView(sim, root);
+            engineBeams = new EngineBeamView(sim, root);
+            deviceNodes = new DeviceNodeView(sim, root);
             construction = new ConstructionView(sim, root);
             creatures = new CreatureView(sim, root);
             plants = new PlantView(sim, root);
@@ -218,6 +220,7 @@ namespace Starforge
             // Refresh every frame (RefreshAnimatedItems), so the light map was never recomputed and the screen stayed washed
             // out until the game was restarted
             animItemViews.Clear(); projViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
+            riderViews.Clear(); riderShown.Clear();
             graffitiViews.Clear();
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
             monitorObjects = null;   // object indices of the old station
@@ -323,6 +326,7 @@ namespace Starforge
                 {
                     StationObject o = f.objects[k];
                     if (map.Removed[k] || !atlas.Valid(o.s)) continue;
+                    if (sim.IsReflectorObj(k)) continue;   // EngineBeamView draws the base and the turned mirror
                     if (sim.IsDragged(k)) continue;   // drawn on its own while it is being dragged (RefreshDragged)
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
                     Color paint;
@@ -493,6 +497,84 @@ namespace Starforge
 
         readonly List<SpriteRenderer> effectViews = new List<SpriteRenderer>();
 
+        // ------------------------------------------------------------ riding the disposal pipes
+
+        readonly Dictionary<CrewMember, SpriteRenderer[]> riderViews = new Dictionary<CrewMember, SpriteRenderer[]>();
+        readonly Dictionary<CrewMember, Vector2> riderShown = new Dictionary<CrewMember, Vector2>();
+
+        /// <summary>Someone flushed down the disposals is seen going through the station under the floor: their shape,
+        /// dim, sliding along the pipe with a warm glow and a streak behind (BM rides are blind; here the player watches).</summary>
+        void RefreshPipeRiders()
+        {
+            HashSet<CrewMember> now = new HashSet<CrewMember>();
+            foreach (StationSim.DisposalHolder h in sim.DisposalHolders)
+            {
+                CrewMember c = h.Rider;
+                if (c == null) continue;
+                now.Add(c);
+                SpriteRenderer[] v;
+                if (!riderViews.TryGetValue(c, out v) || v[0] == null)
+                {
+                    v = new SpriteRenderer[3];
+                    v[0] = NewSprite(root, "PipeRider", Vector3.zero, OrderDecals + 2);
+                    v[1] = NewSprite(root, "PipeRiderGlow", Vector3.zero, OrderDecals + 1);
+                    v[2] = NewSprite(root, "PipeRiderTrail", Vector3.zero, OrderDecals + 1);
+                    v[1].sharedMaterial = additive; v[2].sharedMaterial = additive;
+                    riderViews[c] = v;
+                }
+                Vector2 shown;
+                if (!riderShown.TryGetValue(c, out shown) || (shown - c.Position).sqrMagnitude > 9f) shown = c.Position;
+                Vector2 prev = shown;
+                shown = Vector2.Lerp(shown, c.Position, 1f - Mathf.Exp(-Time.deltaTime * 14f));
+                riderShown[c] = shown;
+                Vector2 vel = (shown - prev) / Mathf.Max(0.0001f, Time.deltaTime);
+                Sprite[] fr = CharacterSprites.ForCrew(c);
+                v[0].enabled = true;
+                v[0].sprite = fr != null && fr.Length > 0 ? fr[0] : null;
+                v[0].transform.position = new Vector3(shown.x, shown.y - 0.15f, 0f);
+                v[0].transform.rotation = Quaternion.Euler(0f, 0f, Time.time * 420f);   // tumbling
+                v[0].transform.localScale = Vector3.one * 0.6f;
+                v[0].color = new Color(0.75f, 0.7f, 0.65f, 0.55f);
+                v[1].enabled = true;
+                v[1].sprite = SpriteLibrary.Get("glow");
+                v[1].transform.position = new Vector3(shown.x, shown.y, 0f);
+                v[1].transform.localScale = Vector3.one * 1.6f;
+                v[1].color = new Color(1f, 0.7f, 0.35f, 0.35f);
+                v[2].enabled = vel.sqrMagnitude > 1f;
+                v[2].sprite = SpriteLibrary.Get("white");
+                Vector2 back = vel.sqrMagnitude > 0.01f ? -vel.normalized : Vector2.zero;
+                v[2].transform.position = new Vector3(shown.x + back.x * 0.6f, shown.y + back.y * 0.6f, 0f);
+                v[2].transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(back.y, back.x) * Mathf.Rad2Deg);
+                float ppu = v[2].sprite != null ? v[2].sprite.pixelsPerUnit / Mathf.Max(1f, v[2].sprite.rect.width) : 1f;
+                v[2].transform.localScale = new Vector3(1.2f * ppu, 0.18f * ppu, 1f);
+                v[2].color = new Color(1f, 0.8f, 0.5f, 0.25f);
+            }
+            foreach (KeyValuePair<CrewMember, SpriteRenderer[]> kv in riderViews)
+                if (!now.Contains(kv.Key)) foreach (SpriteRenderer s in kv.Value) if (s != null) s.enabled = false;
+        }
+
+        static Sprite ringSprite;
+
+        /// <summary>A thin soft ring, white, 1 unit across (the explosion's shockwave).</summary>
+        static Sprite RingSprite()
+        {
+            if (ringSprite != null) return ringSprite;
+            const int S = 128;
+            Texture2D t = new Texture2D(S, S, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            Color32[] px = new Color32[S * S];
+            for (int y = 0; y < S; y++)
+                for (int x = 0; x < S; x++)
+                {
+                    float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(S * 0.5f, S * 0.5f)) / (S * 0.5f);
+                    float a = Mathf.Clamp01(1f - Mathf.Abs(d - 0.92f) / 0.08f);
+                    px[x + y * S] = new Color32(255, 255, 255, (byte)(a * a * 255f));
+                }
+            t.SetPixels32(px);
+            t.Apply();
+            ringSprite = Sprite.Create(t, new Rect(0, 0, S, S), new Vector2(0.5f, 0.5f), S);
+            return ringSprite;
+        }
+
         /// <summary>Shot tracers (a stretched glowing line), impact sparks and glass shards from the simulation.</summary>
         void RefreshEffects()
         {
@@ -543,6 +625,42 @@ namespace Starforge
                         Color sc = en ? Color.Lerp(c, Color.white, frac * 0.45f) : c;
                         sc.a = (1f - t) * tail * (en ? 1f : 0.75f);
                         v.color = sc;
+                    }
+                    else if (e.Kind == "boom")
+                    {
+                        // BM explosion fireball (96x96 "explosion"): its frames over the effect's life, sized by the blast
+                        Sprite[] fr = SpriteLibrary.Frames("fx_boom");
+                        v.sprite = fr[Mathf.Clamp(Mathf.FloorToInt(t * fr.Length), 0, fr.Length - 1)];
+                        v.transform.position = new Vector3(e.From.x, e.From.y, 0f);
+                        v.transform.rotation = Quaternion.identity;
+                        float sz = Mathf.Max(0.4f, e.To.x) * (0.85f + 0.3f * t);
+                        v.transform.localScale = new Vector3(sz, sz, 1f);
+                        c.a = Mathf.Clamp01(1.4f - t * 1.2f);
+                        v.color = c;
+                    }
+                    else if (e.Kind == "ring")
+                    {
+                        // the shockwave: a bright ring racing out to the blast's reach and thinning
+                        v.sprite = RingSprite();
+                        v.transform.position = new Vector3(e.From.x, e.From.y, 0f);
+                        v.transform.rotation = Quaternion.identity;
+                        float r = Mathf.Lerp(0.3f, Mathf.Max(1f, e.To.x), 1f - (1f - t) * (1f - t));
+                        v.transform.localScale = new Vector3(r * 2f, r * 2f, 1f);
+                        c.a = (1f - t) * 0.55f;
+                        v.color = c;
+                    }
+                    else if (e.Kind.StartsWith("debris:"))
+                    {
+                        // BM explosion_particle: a burning chunk flung out on an arc, tumbling
+                        string dn = e.Kind.Substring(7);
+                        v.sprite = SpriteLibrary.Frame("fx_debris_" + dn, e.Age + e.From.x);
+                        float k = 1f - (1f - t) * (1f - t);
+                        Vector2 at = Vector2.Lerp(e.From, e.To, k) + new Vector2(0f, Mathf.Sin(t * Mathf.PI) * 0.6f);
+                        v.transform.position = new Vector3(at.x, at.y, 0f);
+                        v.transform.rotation = Quaternion.Euler(0f, 0f, t * 540f);
+                        v.transform.localScale = Vector3.one * 0.8f;
+                        c.a = 1f - t * t;
+                        v.color = c;
                     }
                     else if (e.Kind == "puff")
                     {
@@ -652,7 +770,7 @@ namespace Starforge
             int np = 0;
             foreach (Projectile pr in sim.Projectiles)
             {
-                string ps = pr.Kind == "bullet" ? "bullet" : pr.Kind == "laser" ? "laser" : pr.Kind == "disabler" ? "omnilaser" : pr.Kind == "kinetic" ? "kinetic_blast" : null;
+                string ps = pr.Kind == "bullet" ? "bullet" : pr.Kind == "laser" ? "laser" : pr.Kind == "disabler" ? "omnilaser" : pr.Kind == "kinetic" ? "kinetic_blast" : pr.Kind == "deathbolt" ? "chronobolt" : null;
                 Sprite psp = ps != null ? ProjSprites.Frame(ps, Time.time) : null;
                 if (psp == null) continue;
                 if (np >= projViews.Count) projViews.Add(NewSprite(root, "Proj", Vector3.zero, OrderGlow + 1));
@@ -854,6 +972,8 @@ namespace Starforge
         SuitStorageView suitStorage;
         CanisterView canisters;
         ChargerView chargers;
+        EngineBeamView engineBeams;
+        DeviceNodeView deviceNodes;
         ConstructionView construction;
         CreatureView creatures;
         PlantView plants;
@@ -899,6 +1019,8 @@ namespace Starforge
             if (suitStorage != null) suitStorage.Refresh();
             if (canisters != null) canisters.Refresh();
             if (chargers != null) chargers.Refresh();
+            if (engineBeams != null) engineBeams.Refresh();
+            if (deviceNodes != null) deviceNodes.Refresh();
             if (construction != null) construction.Refresh();
             if (creatures != null) creatures.Refresh();
             if (plants != null) plants.Refresh();
@@ -1503,6 +1625,7 @@ namespace Starforge
             if (gasTimer <= 0f) { gasTimer = 0.4f; RecomputeGas(); }
             UpdateMarkers();
 
+            RefreshPipeRiders();
             if (parallax != null) parallax.Refresh(cam);
             else if (cam != null && spaceQuad != null)
             {

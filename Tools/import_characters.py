@@ -283,6 +283,10 @@ for bid, icon, state, ru in (("cyborg_standard", "icons/mob/robots.dmi", "robot"
                              ("cyborg_engineering", "icons/mob/robots.dmi", "engineer", "Инженерный киборг"),
                              ("cyborg_security", "icons/mob/robots.dmi", "Security", "Охранный киборг"),
                              ("cyborg_service", "icons/mob/robots.dmi", "service_m", "Сервисный киборг"),
+                             ("cyborg_peacekeeper", "icons/mob/robots.dmi", "peace", "Киборг-миротворец"),
+                             ("cyborg_miner", "icons/mob/robots.dmi", "miner", "Шахтёрский киборг"),
+                             ("cyborg_janitor", "icons/mob/robots.dmi", "janitor", "Киборг-уборщик"),
+                             ("cyborg_clown", "icons/mob/robots.dmi", "clown", "Киборг-клоун"),
                              ("mech_ripley", "icons/mecha/mecha.dmi", "ripley", "АПЛУ «Рипли»"),
                              ("mech_ripley_empty", "icons/mecha/mecha.dmi", "ripley-empty", "АПЛУ «Рипли» (пустой)")):
     img = strip(icon, state)

@@ -2502,6 +2502,26 @@
    "id": "mech_ripley_empty",
    "name": "АПЛУ «Рипли» (пустой)",
    "sprite": "mech_ripley_empty"
+  },
+  {
+   "id": "cyborg_peacekeeper",
+   "name": "Киборг-миротворец",
+   "sprite": "cyborg_peacekeeper"
+  },
+  {
+   "id": "cyborg_miner",
+   "name": "Шахтёрский киборг",
+   "sprite": "cyborg_miner"
+  },
+  {
+   "id": "cyborg_janitor",
+   "name": "Киборг-уборщик",
+   "sprite": "cyborg_janitor"
+  },
+  {
+   "id": "cyborg_clown",
+   "name": "Киборг-клоун",
+   "sprite": "cyborg_clown"
   }
  ]
 }

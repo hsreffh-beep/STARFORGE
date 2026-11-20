@@ -216,46 +216,6 @@ namespace Starforge
         /// An explosion (BM dyn_explosion / Barotrauma "explosion"): damage falling off with distance, knockdown,
         /// shattered windows and grilles, a breach at the centre for big ones, fire for incendiary ones, shake.
         /// </summary>
-        public void Explosion(Vector2 at, int radius, float power, bool fire, CrewMember by)
-        {
-            PrimeGibtoniteNear(at, radius);   // ex_act on gibtonite ore: a chain reaction
-            radius = Mathf.Clamp(radius, 1, 12);
-            Sfx(radius >= 4 ? "explosion2" : "explosion1", at);
-            Effect("shards", at, at, new Color(1f, 0.7f, 0.3f), 0.8f);
-            for (int k = 0; k < 6; k++) Effect("spark", at + RandInCircle() * radius * 0.6f, at, new Color(1f, 0.55f, 0.2f), 0.5f + Random01 * 0.4f);
-            Shake(at, Mathf.Clamp01(0.25f + radius * 0.12f));
-            Int2 c0 = Cell(at);
-            foreach (CrewMember c in Crew)
-            {
-                if (c.InMachine != null) continue;
-                float d = (c.Position - at).magnitude;
-                if (d > radius) continue;
-                float k = 1f - d / (radius + 0.5f);
-                float dmg = (20f + 60f * power) * k;
-                c.Brute += dmg * 0.6f; c.Burn += dmg * 0.4f;
-                c.Knockdown = Mathf.Max(c.Knockdown, 2f + 3f * k);
-                c.HitDir = (c.Position - at).sqrMagnitude > 0.01f ? (c.Position - at).normalized : Vector2.up;
-                c.HitAnim = 0.3f;
-                c.Drift += c.HitDir * 6f * k;
-                if (k > 0.6f && power > 0.6f && Random01 < 0.4f) Dismember(c, 2 + RandRange(0, 4), c.HitDir, by);
-                Pain(c, dmg);
-            }
-            for (int y = c0.y - radius; y <= c0.y + radius; y++)
-                for (int x = c0.x - radius; x <= c0.x + radius; x++)
-                {
-                    if (!Map.InBounds(x, y)) continue;
-                    float d = new Vector2(x - c0.x, y - c0.y).magnitude;
-                    if (d > radius) continue;
-                    foreach (int k in Map.ObjectsAt(x, y).ToArray())
-                        if (!Map.Removed[k] && Breakable(Map.File.objects[k]) && Random01 < 1f - d / (radius + 1f)) Break(k, by);
-                    int i = Map.Index(x, y);
-                    if (fire && !Atmos.IsBlocked(i) && Random01 < 0.7f) { Atmos.AddGas(i, 0f, 0f, 0f, 2f, 500f); Atmos.Ignite(i, 700f); }
-                    if (power >= 0.8f && d <= radius * 0.35f && Map.File.turfKind[i] == StationFile.TurfFloor && Random01 < 0.6f) Breach(new Int2(x, y), "взрыв");
-                    if (d < radius * 0.7f) DamageWall(new Int2(x, y), power * 120f * (1f - d / radius), by, "explosion");
-                }
-            if (ItemsChanged != null) ItemsChanged(c0);
-        }
-
         // ------------------------------------------------------------ buildmode turf editing
 
         int wallSprite = -2;

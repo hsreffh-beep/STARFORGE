@@ -275,6 +275,7 @@ namespace Starforge
         {
             if (EngineDestroyed || EmittersOn == on) return;
             EmittersOn = on;
+            EmittersFollowEngine();
             if (on) Announce("Двигатель: эмиттеры включены, суперматерия даёт энергию." + (who != null ? " (" + who.Name + ")" : ""));
             else Announce("Двигатель: эмиттеры отключены.");
         }

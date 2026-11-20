@@ -112,6 +112,7 @@ public static class StarforgeStationTools
         log.Clear();
         EnsureReadableSprites();
         StationSim.SkipTerrain = true;   // fast: only the terrain test rolls the planet
+        StationSim.InstantBlasts = true;  // older checks read an explosion's result at once; the chaos test runs the wave
         StationFile file = StationFile.Load(StationGame.StationId);
         CrewCatalog cat = CrewCatalog.Instance;
         Check(file.width > 100 && file.height > 100, "station loaded " + file.width + "x" + file.height);
@@ -740,6 +741,7 @@ public static class StarforgeStationTools
             stThrow = sf.Throw(p, mark.Position);
             stuck = mark.Embedded.Contains(ball) && ball.EmbeddedIn == mark && (sf.ItemWorldPos(ball) - mark.Position).magnitude < 0.01f;
             mark.Hands[0] = null; mark.Hands[1] = null; mark.ActiveHand = 0;
+            stThrow += " [in " + (ball.EmbeddedIn != null ? ball.EmbeddedIn.Name + "@" + ball.EmbeddedIn.Position : "-") + ", holder " + (ball.Holder != null ? ball.Holder.Name : "-") + ", pos " + ball.Pos + ", solid " + sf.Map.IsSolid((int)(p.Position.x + markDir.x), (int)(p.Position.y + markDir.y)) + ", range " + StationSim.ThrowRange(ball) + ", anchored " + ball.Def.anchored + ", sticky " + ball.Sticky + "]";
             string pr = sf.PullOutEmbedded(mark);
             pulled = pr != null && mark.HeldItem == ball && mark.Embedded.Count == 0;
         }
@@ -748,7 +750,8 @@ public static class StarforgeStationTools
         ItemEntity ears;
         if (p.Worn.TryGetValue("ears", out ears)) { p.Worn.Remove("ears"); if (ears != null) { ears.Holder = null; ears.Pos = p.Position + new Vector2(20f, 0f); } }   // put away, out of earshot
         bool deaf = !sf.HearsRadio(p, "Общий");
-        string radioNear = "";
+        string radioNear = "god " + sf.GodMode + ", silicon " + p.IsSilicon + ", isdeaf " + sf.IsDeaf(p) + "; ";
+        foreach (ItemEntity rn in sf.Items) if (StationSim.IsRadio(rn.Def) && (rn.Holder == p || (sf.ItemWorldPos(rn) - p.Position).magnitude < 4f)) radioNear += "[" + rn.Def.type + " muted " + rn.Muted + " holder " + (rn.Holder != null ? rn.Holder.Name : "-") + "] ";
         foreach (ItemEntity rn in sf.Items) if (rn.Def.type.StartsWith("/obj/item/radio") && (sf.ItemWorldPos(rn) - p.Position).magnitude < 8f) radioNear += rn.Def.type + "@" + sf.ItemWorldPos(rn) + (rn.Holder != null ? "(" + rn.Holder.Name + ")" : "") + " ";
         ItemEntity hr = sf.SpawnItem("/obj/item/radio", p.Position + new Vector2(1f, 0f));
         sf.Tick(1.1f);
@@ -2596,6 +2599,136 @@ public static class StarforgeStationTools
             Check(psName == "Неизвестный" && psSay && psDeath && psCodeOk,
                   "character setup: no-name bot seen as " + psName + "; own verb and drunk line " + psSay + " (" + (psLine != null ? psLine.Verb + "/" + psLine.Effect : "none") + "); death emote " + psDeath + "; chat design code round trip " + psCodeOk);
         }
+        // chaos: an explosion as a wave that walls soak up, windows blown out, people set alight, fire spreading, rolling
+        {
+            StationSim.InstantBlasts = false;
+            StationSim chz = new StationSim(file, cat, 7373);
+            CrewMember chMe = chz.AddMember(new CharacterProfile { name = "Сапёр Хаоса" }, engineer, true);
+            chz.Threats = false;
+            chz.CrewAiDisabled = true;
+            for (int chT = 0; chT < 5; chT++) chz.Tick(0.1f);
+            // a spot with open floor 3 tiles east and a wall-shielded spot: put two dummies there
+            CrewMember chOpen = chz.AddMember(new CharacterProfile { name = "Открытый" }, engineer, false);
+            CrewMember chShield = chz.AddMember(new CharacterProfile { name = "За стеной" }, engineer, false);
+            Vector2 chAt = Vector2.zero; Vector2 chO = Vector2.zero, chS = Vector2.zero, chHome = chMe.Position;
+            bool chFound = false;
+            for (int chY = 20; chY < 200 && !chFound; chY += 3)
+                for (int chX = 20; chX < 220 && !chFound; chX += 3)
+                {
+                    if ((new Vector2(chX, chY) - chHome).magnitude < 25f || !chz.OnStation(chX, chY) || chz.Map.IsSolid(chX, chY) || chz.Map.IsSolid(chX + 1, chY) || chz.Map.IsSolid(chX + 2, chY)) continue;
+                    // a wall right west of the centre with open floor behind it
+                    if (!chz.Map.IsSolid(chX - 1, chY) || chz.Map.IsSolid(chX - 2, chY) || chz.Map.DoorAt(chX - 1, chY) != null) continue;
+                    chAt = new Vector2(chX + 0.5f, chY + 0.5f); chO = new Vector2(chX + 2.5f, chY + 0.5f); chS = new Vector2(chX - 1.5f, chY + 0.5f);
+                    chFound = true;
+                }
+            chOpen.Position = chO; chShield.Position = chS;
+            float chB0 = chOpen.Brute + chOpen.Burn, chS0 = chShield.Brute + chShield.Burn;
+            chz.Explosion(chAt, 4, 0.6f, true, null);
+            bool chWave = chz.BlastsRunning == 1;
+            for (int chT = 0; chT < 20; chT++) chz.Tick(0.1f);
+            float chOpenDmg = chOpen.Brute + chOpen.Burn - chB0, chShieldDmg = chShield.Brute + chShield.Burn - chS0;
+            // burning: set alight, it hurts, it spreads to whoever touches, rolling puts it out
+            CrewMember chTorch = chz.AddMember(new CharacterProfile { name = "Факел" }, engineer, false), chNext = chz.AddMember(new CharacterProfile { name = "Сосед" }, engineer, false);
+            chTorch.Position = chHome; chNext.Position = chHome + new Vector2(0.3f, 0f); chMe.Position = chHome + new Vector2(0f, 3f);
+            float chBurn0 = chTorch.Burn;
+            chz.Ignite(chTorch, 10f);
+            bool chSpread = false;
+            for (int chT = 0; chT < 60 && !chSpread; chT++) { chz.Tick(0.1f); chSpread = chNext.OnFire; }
+            bool chHurts = chTorch.Burn > chBurn0 + 1f;
+            chTorch.Resting = true;
+            for (int chT = 0; chT < 120 && chTorch.OnFire; chT++) { chTorch.Resting = true; chz.Tick(0.1f); }
+            bool chRolled = !chTorch.OnFire;
+            Check(chFound && chWave && chOpenDmg > 5f && chShieldDmg < chOpenDmg * 0.5f && chHurts && chSpread && chRolled,
+                  "chaos: blast as a wave " + chWave + ", 2 tiles off in the open took " + chOpenDmg.ToString("0") + ", behind a wall " + chShieldDmg.ToString("0")
+                  + "; set alight it burns " + chHurts + ", spreads to the one beside " + chSpread + ", rolling puts it out " + chRolled);
+            StationSim.InstantBlasts = true;
+        }
+        // megafauna (StationSim.Megafauna): the drake's swoop is untouchable and slams, the colossus shoots six death
+        // bolts, the hierophant marks crosses of tiles that strike late, bubblegum charges to its mark
+        {
+            StationSim mgz = new StationSim(file, cat, 5151);
+            CrewMember mgMe = mgz.AddMember(new CharacterProfile { name = "Шахтёр Боссов" }, engineer, true);
+            mgz.Threats = false;
+            mgz.CrewAiDisabled = true;
+            for (int mgT = 0; mgT < 5; mgT++) mgz.Tick(0.1f);
+            // an open stretch of floor: 7 x 7 clear around the spot
+            Vector2 mgAt = mgMe.Position;
+            bool mgFound = false;
+            for (int mgY = 20; mgY < 200 && !mgFound; mgY += 2)
+                for (int mgX = 20; mgX < 220 && !mgFound; mgX += 2)
+                {
+                    if (!mgz.OnStation(mgX, mgY)) continue;
+                    bool mgClear = true;
+                    for (int mgDy = -3; mgDy <= 3 && mgClear; mgDy++) for (int mgDx = -6; mgDx <= 6 && mgClear; mgDx++) if (mgz.Map.IsSolid(mgX + mgDx, mgY + mgDy) || mgz.Map.DoorAt(mgX + mgDx, mgY + mgDy) != null) mgClear = false;
+                    if (mgClear) { mgAt = new Vector2(mgX + 0.5f, mgY + 0.5f); mgFound = true; }
+                }
+            mgMe.Position = mgAt;
+            Creature mgDrake = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/dragon", mgAt + new Vector2(4f, 0f));
+            bool mgSwoopUp = false, mgUntouched = false, mgSlam = false, mgLanded = false;
+            if (mgDrake != null)
+            {
+                float mgB0 = mgMe.Brute;
+                mgz.BossAttack(mgDrake, "swoop", mgMe);
+                for (int mgT = 0; mgT < 10; mgT++) mgz.Tick(0.1f);
+                mgSwoopUp = mgDrake.Lift > 0.5f;
+                float mgH = mgDrake.Health;
+                mgDrake.Health -= 500f;
+                mgz.Tick(0.1f);
+                mgUntouched = mgDrake.Health >= mgH - 0.01f;
+                mgMe.Position = mgAt;
+                for (int mgT = 0; mgT < 40; mgT++) { mgz.Tick(0.1f); if (mgDrake.Lift <= 0f && mgMe.Brute > mgB0 + 30f) break; }
+                mgSlam = mgMe.Brute > mgB0 + 30f;
+                mgLanded = mgDrake.Lift <= 0.01f;
+                mgDrake.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Burn = 0f; mgMe.Knockdown = 0f; mgMe.Drift = Vector2.zero; mgMe.Position = mgAt;
+            Creature mgCol = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/colossus", mgAt + new Vector2(5f, 0f));
+            int mgBolts = 0;
+            bool mgBoltHit = false;
+            if (mgCol != null)
+            {
+                int mgP0 = mgz.Projectiles.Count;
+                float mgB1 = mgMe.Brute;
+                mgCol.SpecialTimer = 99f;
+                mgz.BossAttack(mgCol, "shotgun", mgMe);
+                mgBolts = mgz.Projectiles.FindAll(pr => pr.Kind == "deathbolt").Count;
+                mgCol.SpecialTimer = 99f;
+                for (int mgT = 0; mgT < 30; mgT++) { mgCol.SpecialTimer = 99f; mgz.Tick(0.1f); }
+                mgBoltHit = mgMe.Brute > mgB1 + 20f;
+                mgCol.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Position = mgAt;
+            Creature mgHier = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/hierophant", mgAt + new Vector2(-5f, 0f));
+            int mgMarks = 0;
+            bool mgLate = false, mgCrossHit = false;
+            if (mgHier != null)
+            {
+                mgHier.SpecialTimer = 99f;
+                mgz.BossAttack(mgHier, "cross", mgMe);
+                mgMarks = mgz.BossHazards.Count;
+                float mgB2 = mgMe.Brute;
+                mgz.Tick(0.1f);
+                mgLate = mgMe.Brute <= mgB2 + 0.01f && mgz.BossHazards.Count > 0;   // marked first, strikes later
+                mgHier.SpecialTimer = 99f;
+                for (int mgT = 0; mgT < 12; mgT++) { mgHier.SpecialTimer = 99f; mgz.Tick(0.1f); }
+                mgCrossHit = mgMe.Brute > mgB2 + 5f;
+                mgHier.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Position = mgAt;
+            Creature mgGum = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/bubblegum", mgAt + new Vector2(5f, 0f));
+            bool mgCharged = false;
+            if (mgGum != null)
+            {
+                Vector2 mgFrom = mgGum.Position;
+                mgz.BossAttack(mgGum, "charge", mgMe);
+                for (int mgT = 0; mgT < 15; mgT++) mgz.Tick(0.1f);
+                mgCharged = (mgGum.Position - mgFrom).magnitude > 3f && mgMe.Brute > 20f;
+            }
+            Check(mgFound && mgDrake != null && mgSwoopUp && mgUntouched && mgSlam && mgLanded && mgBolts == 6 && mgBoltHit && mgMarks > 10 && mgLate && mgCrossHit && mgCharged,
+                  "megafauna: drake swoops up " + mgSwoopUp + ", untouchable aloft " + mgUntouched + ", slams " + mgSlam + ", lands " + mgLanded
+                  + "; colossus shotgun bolts " + mgBolts + " hit " + mgBoltHit + "; hierophant cross marks " + mgMarks + " strike late " + mgLate + " hit " + mgCrossHit
+                  + "; bubblegum charge " + mgCharged + " (spot found " + mgFound + ")");
+        }
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {
             StationSim cnz = new StationSim(file, cat, 7070);
@@ -2728,6 +2861,177 @@ public static class StarforgeStationTools
         }
         Check(shot && cooldown && tagged, "camera: photo of the model comes out with her name, 9 shots left " + shot + ", 6.4 s cooldown " + cooldown + "; price tagger sticks 25 cr " + tagged);
         Check(arcs.Count > 0 && fought && enemyMoved && won && prized, "battle arcade: " + arcs.Count + " cabinets, fight " + fought + ", enemy answers after 1 s " + enemyMoved + ", win pays gold " + won + ", prize dropped " + prized);
+        // reagent dispensers (chem_dispenser.dm): each type pours its own list; the recipe book pours a drink and a medicine by batches
+        {
+            Machine dbkSoda = new Machine { Type = "/obj/machinery/chem_dispenser/drinks" }, dbkBooze = new Machine { Type = "/obj/machinery/chem_dispenser/drinks/beer" };
+            Machine dbkChem = new Machine { Type = "/obj/machinery/chem_dispenser" };
+            List<string> dbkSodaPours = DispenserBook.Pours(dbkSoda), dbkBoozePours = DispenserBook.Pours(dbkBooze), dbkChemPours = DispenserBook.Pours(dbkChem);
+            bool dbkLists = dbkSodaPours.Contains("/datum/reagent/consumable/space_cola") && !dbkSodaPours.Contains("/datum/reagent/mercury")
+                            && dbkBoozePours.Contains("/datum/reagent/consumable/ethanol/vodka") && dbkChemPours.Contains("/datum/reagent/mercury");
+            List<DispenserRecipe> dbkChemBook = DispenserBook.For(dbkChemPours), dbkBoozeBook = DispenserBook.For(dbkBoozePours);
+            DispenserRecipe dbkBica = dbkChemBook.Find(x => x.Result.EndsWith("/bicaridine"));
+            ReagentHolder dbkBeaker = new ReagentHolder(100f);
+            float dbkMade = 0f;
+            if (dbkBica != null) { DispenserBook.Dispense(dbkBica, dbkBeaker, DispenserBook.MaxBatches(dbkBica, dbkBeaker)); dbkMade = dbkBeaker.Amount(dbkBica.Result); }
+            DispenserRecipe dbkDrink = dbkBoozeBook.Find(x => x.Depth == 0 && x.HeatTo <= 0f && x.CoolTo <= 0f && !x.Dangerous);
+            ReagentHolder dbkGlass = new ReagentHolder(50f);
+            float dbkDrunk = 0f;
+            if (dbkDrink != null) { DispenserBook.Dispense(dbkDrink, dbkGlass, 1); dbkDrunk = dbkGlass.Amount(dbkDrink.Result); }
+            Check(dbkLists && dbkBica != null && dbkMade > 1f && dbkDrink != null && dbkDrunk > 0f,
+                  "reagent dispensers: soda/booze/chem lists " + dbkLists + " (" + dbkSodaPours.Count + "/" + dbkBoozePours.Count + "/" + dbkChemPours.Count + "), chem book " + dbkChemBook.Count
+                  + ", bicaridine x" + (dbkBica != null ? DispenserBook.MaxBatches(dbkBica, new ReagentHolder(100f)) : 0) + " made " + dbkMade.ToString("0.#") + " u"
+                  + ", booze book " + dbkBoozeBook.Count + ", " + (dbkDrink != null ? Chem.Get(dbkDrink.Result).name : "-") + " " + dbkDrunk.ToString("0.#") + " u");
+        }
+        // emitters and reflectors (emitter.dm, reflector.dm): beams reach the crystal through the mirrors, a turned mirror sends them away, a beam burns
+        {
+            StationSim emtz = new StationSim(file, cat, 7171);
+            CrewMember emtMe = emtz.AddMember(new CharacterProfile { name = "Инженер Луч" }, engineer, true);
+            emtz.Threats = false;
+            emtz.SetEmitters(true, emtMe);
+            float emtPow0 = emtz.SmPower;
+            for (int emtT = 0; emtT < 160; emtT++) emtz.Tick(0.1f);
+            int emtShots = emtz.EmitterShots, emtOnSm = emtz.RecentSmEmitters();
+            bool emtPowered = emtz.SmPower > emtPow0;
+            Machine emtSm = emtz.Supermatter;
+            List<Machine> emtList = emtz.MachinesOf("emitter").FindAll(emtX => emtX.Type.Contains("anchored"));
+            Machine emtE = emtList.Count > 0 ? emtList[0] : null;
+            BeamTrace emtHit = emtE != null ? emtz.FireEmitter(emtE) : null;
+            Vector2 emtSmAt = emtSm != null ? new Vector2(emtSm.X + 0.5f, emtSm.Y + 0.5f) : Vector2.zero;
+            bool emtReaches = emtHit != null && emtSm != null && emtHit.Points[emtHit.Points.Count - 1] == emtSmAt;
+            // turn the first mirror on its way: the beam no longer reaches the crystal
+            Reflector emtMirror = null;
+            if (emtHit != null) foreach (Vector2 emtP in emtHit.Points) { emtMirror = emtz.ReflectorAt(Mathf.FloorToInt(emtP.x), Mathf.FloorToInt(emtP.y)); if (emtMirror != null) break; }
+            bool emtTurned = false;
+            if (emtMirror != null)
+            {
+                emtz.RotateReflector(emtMirror, false);
+                BeamTrace emtAway = emtz.FireEmitter(emtE);
+                emtTurned = emtAway.Points[emtAway.Points.Count - 1] != emtSmAt;
+                emtz.RotateReflector(emtMirror, true);
+            }
+            // someone stands in the beam
+            bool emtBurnt = false;
+            if (emtHit != null && emtHit.Points.Count > 2)
+            {
+                emtMe.Position = emtHit.Points[0] + (emtHit.Points[1] - emtHit.Points[0]).normalized;
+                float emtBurn0 = emtMe.Burn;
+                emtz.FireEmitter(emtE);
+                emtBurnt = emtMe.Burn > emtBurn0 + 10f;
+            }
+            Check(emtShots > 0 && emtOnSm > 0 && emtPowered && emtReaches && emtMirror != null && emtTurned && emtBurnt,
+                  "emitters: " + emtShots + " shots in 16 s, " + emtOnSm + " reaching the crystal, power " + emtPow0.ToString("0") + " -> " + emtz.SmPower.ToString("0")
+                  + ", beam ends on the crystal " + emtReaches + " (" + (emtHit != null ? emtHit.Points.Count : 0) + " points), " + emtz.Reflectors.Count + " reflectors, turned mirror sends it away " + emtTurned + ", burns a person " + emtBurnt);
+        }
+        // RPD device and its nodes (components_base.dm underlays): a filter set facing east, pipes laid to its three nodes join it in their colour
+        {
+            StationSim dvz = new StationSim(file, cat, 7272);
+            CrewMember dvMe = dvz.AddMember(new CharacterProfile { name = "Атмосферщик Узлов" }, engineer, true);
+            dvz.Threats = false;
+            Int2 dvAt = new Int2(-1, -1);
+            for (int dvY = dvMe.Cell.y - 12; dvY <= dvMe.Cell.y + 12 && dvAt.x < 0; dvY++)
+                for (int dvX = dvMe.Cell.x - 12; dvX <= dvMe.Cell.x + 12 && dvAt.x < 0; dvX++)
+                {
+                    bool dvFree = true;
+                    for (int dvDy = -1; dvDy <= 1 && dvFree; dvDy++)
+                        for (int dvDx = -1; dvDx <= 1 && dvFree; dvDx++)
+                        {
+                            Int2 dvC = new Int2(dvX + dvDx, dvY + dvDy);
+                            dvFree = dvz.Map.InBounds(dvC.x, dvC.y) && dvz.Map.File.turfKind[dvz.Map.Index(dvC.x, dvC.y)] == StationFile.TurfFloor && !dvz.Map.IsSolid(dvC.x, dvC.y)
+                                     && dvz.MachineAt(dvC) == null && dvz.Map.DoorAt(dvC.x, dvC.y) == null && (dvz.PipesAt(dvC) == null || dvz.PipesAt(dvC).Count == 0);
+                        }
+                    if (dvFree) dvAt = new Int2(dvX, dvY);
+                }
+            ItemEntity dvRpd = dvz.SpawnItem("/obj/item/pipe_dispenser", dvMe.Position);
+            int dvFilter = System.Array.FindIndex(StationSim.RpdDevices, dvD => dvD.Cls == "filter");
+            string dvPlaced = dvAt.x >= 0 ? dvz.PlaceAtmosDevice(dvMe, dvAt, dvFilter, 4) : "no spot";
+            Machine dvM = dvAt.x >= 0 ? dvz.MachineAt(dvAt) : null;
+            int dvOpen = dvM != null ? dvz.DeviceNodes(dvM).FindAll(dvN => !dvN.Joined).Count : -1;
+            if (dvM != null)
+                foreach (DeviceNode dvN in dvz.DeviceNodes(dvM))
+                {
+                    Int2 dvV = StationSim.DirVec(dvN.Dir);
+                    dvz.LayPipe(dvMe, new Int2(dvAt.x + dvV.x, dvAt.y + dvV.y), 2, "green");
+                }
+            System.Collections.Generic.List<DeviceNode> dvNodes = dvM != null ? dvz.DeviceNodes(dvM) : new System.Collections.Generic.List<DeviceNode>();
+            bool dvJoined = dvNodes.Count == 3 && dvNodes.TrueForAll(dvN => dvN.Joined && dvN.Pipe != null && dvN.Pipe.Color == "green");
+            // the RPD window state: devices category, a direction, then lay pipes on layer 4 in orange
+            bool dvRpdOk = false;
+            if (dvRpd != null)
+            {
+                dvRpd.Mode = 0; dvRpd.SigCode = 4; dvRpd.Uses = System.Array.IndexOf(StationSim.RpdColors, "orange");
+                Int2 dvPipeAt = new Int2(dvAt.x, dvAt.y + 1);   // inside the checked free 3 × 3, not a node of the filter
+                dvMe.Position = new Vector2(dvPipeAt.x + 1.5f, dvPipeAt.y + 0.5f);
+                string dvLaid = dvz.RapidDo(dvMe, dvPipeAt, dvRpd);
+                System.Collections.Generic.List<PipeSeg> dvSegs = dvz.PipesAt(dvPipeAt);
+                dvRpdOk = dvSegs != null && dvSegs.Exists(dvS => dvS.Layer == 4 && dvS.Color == "orange");
+                if (!dvRpdOk) Debug.Log("STARFORGE TEST note: rpd lay at " + dvPipeAt + ": " + dvLaid);
+            }
+            Check(dvPlaced == null && dvM != null && dvM.Info.dir == 4 && dvOpen == 3 && dvJoined && dvRpdOk,
+                  "RPD devices: filter placed facing east " + (dvPlaced ?? "ok") + " at " + dvAt + ", open nodes before pipes " + dvOpen + ", joined in green after " + dvJoined
+                  + " (" + dvNodes.Count + " nodes), RPD lays an orange pipe on layer 4 " + dvRpdOk);
+        }
+        // cyborg models, upgrades and lockdown (robot_modules.dm, robot_upgrades.dm, computer/robotics.dm)
+        {
+            StationSim cbz = new StationSim(file, cat, 7474);
+            JobDef cbRoboJob = cat.Job("roboticist") ?? engineer;
+            CrewMember cbMe = cbz.AddMember(new CharacterProfile { name = "Робототехник Тест" }, cbRoboJob, true);
+            cbz.Threats = false;
+            CrewMember cbBorg = cbz.AddCyborg(cbMe.Position + new Vector2(1f, 0f), "engineering");
+            bool cbEngi = cbBorg.BorgModel == "engineering" && cbBorg.Department == "engineering" && cbBorg.BodySprite == "cyborg_engineering";
+            cbz.SetBorgModel(cbBorg, "janitor");
+            bool cbJani = cbBorg.BorgModel == "janitor" && cbBorg.BodySprite == "cyborg_janitor" && cbBorg.Department == "service";
+            ItemEntity cbVtec = cbz.SpawnItem("/obj/item/borg/upgrade/vtec", cbMe.Position);
+            string cbVr = cbVtec != null ? cbz.ApplyBorgUpgrade(cbMe, cbBorg, cbVtec) : "no vtec item";
+            ItemEntity cbFix = cbz.SpawnItem("/obj/item/borg/upgrade/selfrepair", cbMe.Position);
+            if (cbFix != null) cbz.ApplyBorgUpgrade(cbMe, cbBorg, cbFix);
+            cbBorg.Integrity = 60f;
+            cbz.LockdownBorg(cbMe, cbBorg);
+            Vector2 cbAt = cbBorg.Position;
+            for (int cbT = 0; cbT < 60; cbT++) cbz.Tick(0.1f);
+            bool cbStill = (cbBorg.Position - cbAt).magnitude < 0.05f && cbBorg.BorgLockdown;
+            bool cbMended = cbBorg.Integrity > 60.5f;
+            cbz.LockdownBorg(cbMe, cbBorg);
+            cbBorg.Dead = true;
+            cbBorg.Integrity = 80f;
+            ItemEntity cbRestart = cbz.SpawnItem("/obj/item/borg/upgrade/restart", cbMe.Position);
+            string cbRr = cbRestart != null ? cbz.ApplyBorgUpgrade(cbMe, cbBorg, cbRestart) : "no restart item";
+            Check(cbEngi && cbJani && cbBorg.BorgVtec && cbStill && cbMended && !cbBorg.Dead && !cbBorg.BorgLockdown,
+                  "cyborgs: engineering model " + cbEngi + ", set to janitor " + cbJani + ", VTEC " + cbBorg.BorgVtec + " (" + cbVr + "), locked down stays put " + cbStill
+                  + ", self-repair mends " + cbMended + " (" + cbBorg.Integrity.ToString("0.0") + "), restart revives " + !cbBorg.Dead + " (" + cbRr + "); a bot would build " + cbz.BorgModelNeeded());
+        }
+        // identification console (card_mod): a bot's card into the slot, single accesses, a job template moves the bot, the card goes back; department mode
+        {
+            StationSim icz = new StationSim(file, cat, 7575);
+            JobDef icHop = cat.Job("hop"), icCe = cat.Job("chief_engineer"), icDoc = cat.Job("doctor") ?? cat.Jobs.Find(icJ => icJ.department == "medical" && !icJ.head);
+            CrewMember icMe = icz.AddMember(new CharacterProfile { name = "Глава Персонала" }, icHop, true);
+            CrewMember icBot = icz.AddMember(new CharacterProfile { name = "Новичок Карточкин" }, engineer, false);
+            icz.Threats = false;
+            Machine icCon = icz.MachinesOf("id_console").Count > 0 ? icz.MachinesOf("id_console")[0] : null;
+            bool icFlow = false, icDept = false;
+            string icNote = "no console";
+            if (icCon != null && icHop != null && icDoc != null)
+            {
+                icMe.Position = icCon.Center + new Vector2(0f, -1f);
+                icBot.Position = icCon.Center + new Vector2(1f, -1f);
+                ItemEntity icCard = icBot.IdCard;
+                string icReq = icz.IdRequestCard(icMe, icBot, icCon);
+                bool icInSlot = icz.IdSlot(icCon) == icCard && icBot.IdCard == null;
+                int icTox = 0;
+                icz.IdSetAccess(icMe, icCard, 7, true);   // ACCESS_TOX
+                icTox = icCard.Access.Has(7) ? 1 : 0;
+                icz.IdApplyJob(icMe, icCard, icDoc);
+                bool icJob = icBot.Job == icDoc && icCard.Assignment == icDoc.name && icCard.Access.Has(5);   // ACCESS_MEDICAL
+                string icBack = icz.IdEject(icMe, icCon);
+                bool icReturned = icBot.IdCard == icCard && icz.IdSlot(icCon) == null;
+                icFlow = icInSlot && icTox == 1 && icJob && icReturned;
+                // a chief engineer without ACCESS_CHANGE_IDS: engineering region only
+                CrewMember icChief = icz.AddMember(new CharacterProfile { name = "Старший Инженер Тест" }, icCe, false);
+                icDept = icCe != null && !icz.IdFullRights(icChief) && icz.IdCanEdit(icChief, 10) && !icz.IdCanEdit(icChief, 3);   // ACCESS_ENGINE yes, ACCESS_ARMORY no
+                icNote = icReq + " / slot " + icInSlot + ", tox " + icTox + ", job " + icJob + ", back " + icReturned + " (" + icBack + ")";
+            }
+            Check(icFlow && icDept && StationSim.AccessRegions.Length == 7 && StationSim.AccessName(15) == "Изменение ID",
+                  "ID console: " + icNote + "; department mode for the chief engineer " + icDept + "; regions " + StationSim.AccessRegions.Length);
+        }
     }
 
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)

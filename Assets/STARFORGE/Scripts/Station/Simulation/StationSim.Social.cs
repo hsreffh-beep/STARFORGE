@@ -246,6 +246,7 @@ namespace Starforge
             if (authority) add("order", "Приказ…", false, null);
             if (target.Job != null && target.Job.id == "hop") add("access", "Попросить доступ", trust < 20f, "нужно доверие 20");
             if (target.IsSilicon && p.HasTool("welder")) add("repair_borg", "Починить киборга", false, null);
+            if (target.IsSilicon && !target.Dead) add("borg_model", "Модель киборга…", !(p.Access.Has(29) || p.Access.Has(30)), "нужен доступ робототехники");
             if (IsSecurity(p) && target.Cuffed)
             {
                 if (target.EscortedBy == p) add("unescort", "Отпустить", false, null);

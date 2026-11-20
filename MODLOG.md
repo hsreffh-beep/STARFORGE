@@ -2572,3 +2572,53 @@
   - Harm intent breaks the nest (400 integrity).
 - 19 sounds the code played but the project lacked, taken from BM: buzz, cable cuffs, camera, click, coin, fryer, glass break, page turn, phase in, printer, shield up/down, slot wheel, stone door, thud-swoosh, toilet flush, turret up/down, washer.
 - Tests run faster: only the terrain test rolls the planet (StationSim.SkipTerrain). Station-only checks (shutters over windows, plating) keep to the station now that Lavaland's ruins bring their own.
+
+## Chaos explosions, fire, bar and heads at work, disposal riders, living shuttles, map editor (v0.75)
+- Explosions (StationSim.Chaos), BM's blast ranges: devastation a quarter of the radius, heavy a half, light the whole, flash 1.6 r + 2, flames 0.8 r.
+  - The wave walks out at 14 tiles a second, around walls (a wall costs three tiles of reach). Windows burst, walls crack or breach, floors are torn to plating and scorched, lamps pop, loose items fly.
+  - People caught in it: damage by band, knocked down and thrown, limbs torn off at devastation, ears ring, the flash blinds, flames set them alight.
+  - Seen: a fireball (BM explosion frames), a shock ring, smoke and eight kinds of debris on arcs; the camera shakes by distance.
+- Burning people: a body catches standing in fire or in the blast's flames, takes burn damage each second and spreads it to anyone touching. Lying down and rolling, a shower, water or a room with no oxygen put it out. Bots drop and roll. Flames are drawn on the body with their own glow.
+- The bar (StationSim.Duties): the bartender serves guests at the bar one of BM's ethanol cocktails in a glass. The guest thanks them, pays into the bar's till and drinks it sip by sip (alcohol, mood, thirst). A fight in the bar gets a shout and a call to security.
+- Heads of staff: a word with whoever of their department is at work (praise or a push), a report on the command channel every few minutes with real figures (power, wounded, wanted, research points, budget, crew). The captain calls the heads to the bridge; bad numbers raise the alert to blue.
+- Disposals: a person who climbs in rides the whole pipe. Their position follows the pipe, the player sees their own tumbling silhouette with a trail, bends clang and shake the camera, and the outlet throws them out dizzy with a hiss.
+- Shuttles in flight: a shadow below, further and softer the higher it flies; the hull banks as the pilot corrects; red and green nav lights and a white strobe; exhaust puffs out of each engine (hot white-blue to orange to grey smoke); landing on a planet raises dust round the footprint; riders feel the lift-off and touchdown.
+- Map editor: the camera kept its old spot when the window changed size, so the map ended up off screen and clicks landed nowhere ("half the buttons don't work"). Now the view keeps its centre and refits when most of the map is out of view. All 15 top buttons, the list, brushes, layers, place, erase and undo checked in the browser.
+- MapEditor/catalog rebuilt (22 139 types; it was empty).
+- Megafauna of Lavaland as bosses (StationSim.Megafauna), by BM's numbers: the ash drake (fire walls, fire rain on marked tiles, the untouchable swoop and its slam, three swoops when hurt), the colossus (six-bolt death bolt shotgun, shots in the directions, the 80-bolt "Judgement" spiral, two spirals below a third), bubblegum (charges to a red mark, gore spray, faster as it bleeds), the hierophant (crosses of marked tiles, grid chasers, the blink, a burst ring). Anger from lost health makes the big attacks likelier. The planet rolls BM's megafauna_spawn_list (drake 4, colossus 2, bubblegum 6, one bubblegum) at most three. A boss bar on the HUD while one is after the player. BM sounds and the chronobolt sprite. Not synced to network clients yet.
+- The captain holds no heads' meeting while the station has breaches or the alert is not green (the chief engineer was being called off the hull).
+- Tests: a megafauna block (swoop untouchable and slams, six bolts hit, crosses strike late, the charge lands). Still failing before this commit: sticky tape (thrown ball does not stick) and radio listening (a radio/off near the player keeps listening).
+
+## Departments: dispensers with recipes, emitter beams and reflectors, device pipe stubs, RCD/RPD windows, cyborg models, ID console
+- Reagent dispensers (BM chem_dispenser.dm, Tools/import_dispensers.py → Data/dispensers.json):
+  - Each subtype pours its own list. The bar's soda and booze dispensers no longer pour the chemistry set. Mutagen, botany and apothecary dispensers have their own lists too.
+  - Fully upgraded types add the upgrade lists; an emagged one adds its emag list.
+  - The recipe book (DispenserBook) works for every reaction whose ingredients the dispenser pours, directly or through intermediates, up to three levels. It pours them in order (catalysts and intermediates first) in ×1/×2/×5/×10/max batches that fit the container. It shows the needed heating or cooling and warns of dangerous reactions.
+  - The window has two tabs, «Реагенты» and «Рецепты» (with search).
+- Emitters and reflectors (emitter.dm, reflector.dm; StationSim.Emitters, EngineBeamView):
+  - A switched-on emitter fires a hitscan beam: three shots 2 s apart, then a pause of 2–10 s.
+  - The beam passes glass, grilles and tables, stops on walls, closed doors and dense objects, and burns a person for 45 (minus armour).
+  - Single mirrors reflect off the face only, double ones off both sides; a box sends every beam out along its angle.
+  - A beam that reaches the crystal adds 120 × its arithmetic index to the SM power. This replaces the old emitter counter.
+  - Drawn with BM sprites: the lit emitter, the tracer laid tile by tile and bent at each mirror, the muzzle flash, the impact, and the mirror turned on its base.
+  - Click a reflector to turn it 45° (with Shift, the other way); the /mapping ones are fixed. Each emitter has its own switch in the engine window.
+  - On Box all three beams reach the crystal through the reflector system (checked offline and in the test).
+- Atmos device pipe stubs (components_base.dm update_icon; DeviceNodeView):
+  - Pumps, valves, filters, mixers and connectors draw a stub toward each node: "pipe_intact" in the colour of the joined pipe, "pipe_exposed" when the node is open.
+  - Stubs are shifted by the piping layer. Vents and scrubbers show them only with the floor up.
+- RCD / RPD / plumbing constructor windows (StationUI.Rapid), opened with Z (Z with sheets or a cartridge in the other hand still loads):
+  - RCD: matter gauge, mode with costs, loading.
+  - RPD: category (pipes, devices, plumbing), erase, layer 1–5, nine BM paint colours, the device (digital valve added), and its direction (or where you look).
+  - Plumbing constructor: its blueprints with costs.
+- Robotics (StationSim.Cyborgs, StationUI.Cyborgs):
+  - Nine BM models (standard, engineering, medical, security, peacekeeper, service, miner, janitor, clown) with their department and body; four new robots.dmi bodies.
+  - The builder of a cyborg picks its model in a window. A bot roboticist builds what the station lacks most.
+  - Upgrades go in with a click: restart (revives a mended cyborg), VTEC (+35 % speed), self-repair (1 % per 2 s on charge), rename, clown transform, lavaproof tracks.
+  - The robotics console lists the cyborgs with model, charge, wear, place and upgrades. It can lock one down (it stops) and change its model; this needs robotics or RD access.
+- ID console (card_mod, access.dm; StationSim.IdConsole, Tools/import_access.py → Data/access.json: 70 accesses with Russian names in 7 regions):
+  - The card being changed sits in the slot: from the hand, or asked from the person at the desk. It goes back into its owner's ID slot.
+  - Name and assignment can be rewritten.
+  - Accesses toggle one by one per region, with «все» / «никаких».
+  - Job templates move a bot to the new department. Termination is available.
+  - With ACCESS_CHANGE_IDS every region is open; a department head without it gets department mode (their region and their department's jobs only).
+- Tests: reagent dispensers, emitters, RPD devices, cyborgs, ID console.

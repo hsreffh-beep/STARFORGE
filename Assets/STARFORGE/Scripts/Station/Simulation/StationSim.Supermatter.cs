@@ -19,7 +19,7 @@ namespace Starforge
         const float SmThermalRelease = 350f, SmThermalReleaseCap = 250f, SmPlasmaRelease = 750f, SmOxygenRelease = 550f, SmReactionPower = 0.55f;
         const float SmInhibitionGas = 0.20f, SmInhibitionMoles = 20f, SmInhibitionBoost = 500f, SmMatterConversion = 10f;
         public const float SmExplosionPoint = 900f, SmWarningPoint = 50f, SmWarningPlus = 180f, SmEmergencyPoint = 700f, SmPenaltyPoint = 550f;
-        const float SmEmitterUnit = 120f, SmEmitterRamp = 0.35f, SmEmitterFireDelay = 10f, SmCountdownTime = 30f, SmWarningDelay = 60f;
+        const float SmEmitterUnit = 120f, SmEmitterRamp = 0.35f, SmCountdownTime = 30f, SmWarningDelay = 60f;
         public const float CollectorEfficiency = 80f, CollectorCoefficient = 125f, CollectorStoredOut = 0.05f, CollectorDrain = 0.001f, CollectorCycle = 2f;
         public const float RadMinimumWave = 300f;
         public static readonly float PlasmaTankMoles = 3f * 101.325f * 70f / (AtmosGrid.R * AtmosGrid.T20C);   // populate_gas: 3 atm in 70 L
@@ -34,7 +34,7 @@ namespace Starforge
 
         public float SmPower, SmDamage, SmCombined, SmGasRatio, SmHeatResist = 1f, SmInhibitor = 1f, SmTemp, SmMatterPower, SmHeatMod;
         public readonly float[] SmComp = new float[7];
-        float smPlDyn, smLastWarn = -999f, smShotTimer, smCycle;
+        float smPlDyn, smLastWarn = -999f, smCycle;
         public float SmCountdown = -1f;
         public int SmEmitters;
         public float CollectorOutput;   // kW, all collectors
@@ -42,21 +42,6 @@ namespace Starforge
         static float[] GasArray(GasMix g) { return new[] { g.O2, g.N2, g.CO2, g.Pl, g.N2O, g.H2O, g.Trit }; }
 
         public Machine Supermatter { get { List<Machine> l = machinesByClass("supermatter"); return l.Count > 0 ? l[0] : null; } }
-
-        /// <summary>Emitters whose beam reaches the crystal: anchored, powered, while the engine is on (BM counts the beams that hit).</summary>
-        int ContributingEmitters()
-        {
-            if (!EmittersOn || EngineDestroyed) return 0;
-            int n = 0;
-            foreach (Machine e in machinesByClass("emitter"))
-            {
-                if (e.Broken || (e.Type != null && !e.Type.Contains("anchored") && !e.On)) continue;
-                PowerNet en = NetOf(e.Net);
-                if (en != null && en.Ratio < 0.5f) continue;
-                n++;
-            }
-            return n;
-        }
 
         void TickSupermatter(float dt)
         {
@@ -71,14 +56,8 @@ namespace Starforge
         public void SupermatterCycle(Machine sm)
         {
             int i = Map.Index(sm.X, sm.Y);
-            SmEmitters = ContributingEmitters();
-            // emitter hits: each beam adds 120 × its arithmetic index once per fire delay (bullet_act)
-            smShotTimer += 0.5f;
-            if (smShotTimer >= SmEmitterFireDelay)
-            {
-                smShotTimer = 0f;
-                for (int k = 1; k <= SmEmitters; k++) SmPower += SmEmitterUnit * k;
-            }
+            // emitter hits add their power as the beams land (StationSim.Emitters, bullet_act)
+            SmEmitters = RecentSmEmitters();
             bool space = Atmos.IsSpace(i);
             GasMix removed = space || Atmos.Moles(i) <= 0f ? new GasMix { Volume = 0f, Temp = Atmos.Temp[i] } : TakeFromTile(i, Atmos.Moles(i) * SmGasEfficiency, false);
             float archived = SmDamage;

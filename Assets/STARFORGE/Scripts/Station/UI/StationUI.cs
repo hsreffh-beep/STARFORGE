@@ -248,6 +248,8 @@ namespace Starforge
             DrawPaperwork(sim);
             DrawSignaler(sim);
             DrawLabeler(sim);
+            DrawRapid(sim);
+            DrawBorgChooser(sim);
             DrawRecorder(sim);
             DrawSpray(sim);
             DrawPda(sim);
@@ -729,6 +731,7 @@ namespace Starforge
             {
                 StationSim.WheelOption o = items[pick];
                 if (o.Id == "order") { orderTarget = t; showOrders = true; wheelTarget = null; }
+                else if (o.Id == "borg_model") { Sim.PendingBorgChoice = t; wheelTarget = null; }
                 else
                 {
                     string res = Sim.Interact(t, o.Id);

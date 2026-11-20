@@ -1,0 +1,548 @@
+{
+ "accesses": [
+  {
+   "id": 1,
+   "define": "ACCESS_SECURITY",
+   "desc": "Security Equipment",
+   "ru": "Снаряжение СБ"
+  },
+  {
+   "id": 2,
+   "define": "ACCESS_BRIG",
+   "desc": "Holding Cells and Prisoner Management",
+   "ru": "Бриг и заключённые"
+  },
+  {
+   "id": 3,
+   "define": "ACCESS_ARMORY",
+   "desc": "Armory",
+   "ru": "Оружейная"
+  },
+  {
+   "id": 4,
+   "define": "ACCESS_FORENSICS_LOCKERS",
+   "desc": "Forensics Lockers",
+   "ru": "Криминалистика"
+  },
+  {
+   "id": 5,
+   "define": "ACCESS_MEDICAL",
+   "desc": "Medical",
+   "ru": "Медотсек"
+  },
+  {
+   "id": 6,
+   "define": "ACCESS_MORGUE",
+   "desc": "Morgue",
+   "ru": "Морг"
+  },
+  {
+   "id": 7,
+   "define": "ACCESS_TOX",
+   "desc": "R&D Lab",
+   "ru": "Токсины"
+  },
+  {
+   "id": 8,
+   "define": "ACCESS_TOX_STORAGE",
+   "desc": "Toxins Lab",
+   "ru": "Склад токсинов"
+  },
+  {
+   "id": 9,
+   "define": "ACCESS_GENETICS",
+   "desc": "Genetics Lab",
+   "ru": "Генетика"
+  },
+  {
+   "id": 10,
+   "define": "ACCESS_ENGINE",
+   "desc": "Engineering",
+   "ru": "Инженерный отдел"
+  },
+  {
+   "id": 11,
+   "define": "ACCESS_ENGINE_EQUIP",
+   "desc": "Power and Engineering Equipment",
+   "ru": "Инженерное снаряжение"
+  },
+  {
+   "id": 12,
+   "define": "ACCESS_MAINT_TUNNELS",
+   "desc": "Maintenance",
+   "ru": "Техтоннели"
+  },
+  {
+   "id": 13,
+   "define": "ACCESS_EXTERNAL_AIRLOCKS",
+   "desc": "External Airlocks",
+   "ru": "Внешние шлюзы"
+  },
+  {
+   "id": 15,
+   "define": "ACCESS_CHANGE_IDS",
+   "desc": "ID Console",
+   "ru": "Изменение ID"
+  },
+  {
+   "id": 16,
+   "define": "ACCESS_AI_UPLOAD",
+   "desc": "AI Chambers",
+   "ru": "Загрузка законов ИИ"
+  },
+  {
+   "id": 17,
+   "define": "ACCESS_TELEPORTER",
+   "desc": "Teleporter",
+   "ru": "Телепорт"
+  },
+  {
+   "id": 18,
+   "define": "ACCESS_EVA",
+   "desc": "EVA",
+   "ru": "EVA"
+  },
+  {
+   "id": 19,
+   "define": "ACCESS_HEADS",
+   "desc": "Bridge and Command Equipment",
+   "ru": "Мостик"
+  },
+  {
+   "id": 20,
+   "define": "ACCESS_CAPTAIN",
+   "desc": "Captain",
+   "ru": "Капитан"
+  },
+  {
+   "id": 21,
+   "define": "ACCESS_ALL_PERSONAL_LOCKERS",
+   "desc": "Personal Lockers",
+   "ru": "Личные шкафчики"
+  },
+  {
+   "id": 22,
+   "define": "ACCESS_CHAPEL_OFFICE",
+   "desc": "Chapel Office",
+   "ru": "Кабинет священника"
+  },
+  {
+   "id": 23,
+   "define": "ACCESS_TECH_STORAGE",
+   "desc": "Technical Storage",
+   "ru": "Склад техники"
+  },
+  {
+   "id": 24,
+   "define": "ACCESS_ATMOSPHERICS",
+   "desc": "Atmospherics",
+   "ru": "Атмосферный отдел"
+  },
+  {
+   "id": 25,
+   "define": "ACCESS_BAR",
+   "desc": "Bar",
+   "ru": "Бар"
+  },
+  {
+   "id": 26,
+   "define": "ACCESS_JANITOR",
+   "desc": "Custodial Closet",
+   "ru": "Уборщик"
+  },
+  {
+   "id": 27,
+   "define": "ACCESS_CREMATORIUM",
+   "desc": "Crematorium",
+   "ru": "Крематорий"
+  },
+  {
+   "id": 28,
+   "define": "ACCESS_KITCHEN",
+   "desc": "Kitchen",
+   "ru": "Кухня"
+  },
+  {
+   "id": 29,
+   "define": "ACCESS_ROBOTICS",
+   "desc": "Robotics",
+   "ru": "Робототехника"
+  },
+  {
+   "id": 30,
+   "define": "ACCESS_RD",
+   "desc": "RD Office",
+   "ru": "Директор исследований"
+  },
+  {
+   "id": 31,
+   "define": "ACCESS_CARGO",
+   "desc": "Cargo Bay",
+   "ru": "Карго"
+  },
+  {
+   "id": 32,
+   "define": "ACCESS_CONSTRUCTION",
+   "desc": "Construction",
+   "ru": "Стройплощадка"
+  },
+  {
+   "id": 33,
+   "define": "ACCESS_CHEMISTRY",
+   "desc": "Chemistry Lab",
+   "ru": "Химлаборатория"
+  },
+  {
+   "id": 35,
+   "define": "ACCESS_HYDROPONICS",
+   "desc": "Hydroponics",
+   "ru": "Гидропоника"
+  },
+  {
+   "id": 37,
+   "define": "ACCESS_LIBRARY",
+   "desc": "Library",
+   "ru": "Библиотека"
+  },
+  {
+   "id": 38,
+   "define": "ACCESS_LAWYER",
+   "desc": "Law Office",
+   "ru": "Юрист"
+  },
+  {
+   "id": 39,
+   "define": "ACCESS_VIROLOGY",
+   "desc": "Virology",
+   "ru": "Вирусология"
+  },
+  {
+   "id": 40,
+   "define": "ACCESS_CMO",
+   "desc": "CMO Office",
+   "ru": "Главный врач"
+  },
+  {
+   "id": 41,
+   "define": "ACCESS_QM",
+   "desc": "Quartermaster",
+   "ru": "Квартирмейстер"
+  },
+  {
+   "id": 42,
+   "define": "ACCESS_COURT",
+   "desc": "Courtroom",
+   "ru": "Зал суда"
+  },
+  {
+   "id": 45,
+   "define": "ACCESS_SURGERY",
+   "desc": "Surgery",
+   "ru": "Операционная"
+  },
+  {
+   "id": 46,
+   "define": "ACCESS_THEATRE",
+   "desc": "Theatre",
+   "ru": "Театр"
+  },
+  {
+   "id": 47,
+   "define": "ACCESS_RESEARCH",
+   "desc": "Science",
+   "ru": "Исследования"
+  },
+  {
+   "id": 48,
+   "define": "ACCESS_MINING",
+   "desc": "Mining",
+   "ru": "Шахтёрский отдел"
+  },
+  {
+   "id": 50,
+   "define": "ACCESS_MAILSORTING",
+   "desc": "Cargo Office",
+   "ru": "Сортировка почты"
+  },
+  {
+   "id": 53,
+   "define": "ACCESS_VAULT",
+   "desc": "Main Vault",
+   "ru": "Хранилище"
+  },
+  {
+   "id": 54,
+   "define": "ACCESS_MINING_STATION",
+   "desc": "Mining EVA",
+   "ru": "Шахтёрская станция"
+  },
+  {
+   "id": 55,
+   "define": "ACCESS_XENOBIOLOGY",
+   "desc": "Xenobiology Lab",
+   "ru": "Ксенобиология"
+  },
+  {
+   "id": 56,
+   "define": "ACCESS_CE",
+   "desc": "CE Office",
+   "ru": "Старший инженер"
+  },
+  {
+   "id": 57,
+   "define": "ACCESS_HOP",
+   "desc": "HoP Office",
+   "ru": "Глава персонала"
+  },
+  {
+   "id": 58,
+   "define": "ACCESS_HOS",
+   "desc": "HoS Office",
+   "ru": "Глава СБ"
+  },
+  {
+   "id": 59,
+   "define": "ACCESS_RC_ANNOUNCE",
+   "desc": "RC Announcements",
+   "ru": "Объявления с консолей"
+  },
+  {
+   "id": 60,
+   "define": "ACCESS_KEYCARD_AUTH",
+   "desc": "Keycode Auth.",
+   "ru": "Ключ-карты"
+  },
+  {
+   "id": 61,
+   "define": "ACCESS_TCOMSAT",
+   "desc": "Telecommunications",
+   "ru": "Телекоммуникации"
+  },
+  {
+   "id": 62,
+   "define": "ACCESS_GATEWAY",
+   "desc": "Gateway",
+   "ru": "Врата"
+  },
+  {
+   "id": 63,
+   "define": "ACCESS_SEC_DOORS",
+   "desc": "Security SubDepartment Doors",
+   "ru": "Двери СБ"
+  },
+  {
+   "id": 64,
+   "define": "ACCESS_MINERAL_STOREROOM",
+   "desc": "Mineral Storage",
+   "ru": "Склад руды"
+  },
+  {
+   "id": 65,
+   "define": "ACCESS_MINISAT",
+   "desc": "AI Satellite",
+   "ru": "Спутник ИИ"
+  },
+  {
+   "id": 66,
+   "define": "ACCESS_WEAPONS",
+   "desc": "Weapon Permit",
+   "ru": "Оружие"
+  },
+  {
+   "id": 67,
+   "define": "ACCESS_NETWORK",
+   "desc": "Network Access",
+   "ru": "Сетевой узел"
+  },
+  {
+   "id": 68,
+   "define": "ACCESS_CLONING",
+   "desc": "Cloning Room",
+   "ru": "Клонирование"
+  },
+  {
+   "id": 69,
+   "define": "ACCESS_ENTER_GENPOP",
+   "desc": "Prison Turnstile Entrance",
+   "ru": "Вход в общую камеру"
+  },
+  {
+   "id": 70,
+   "define": "ACCESS_LEAVE_GENPOP",
+   "desc": "Prison Turnstile Exit",
+   "ru": "Выход из общей камеры"
+  },
+  {
+   "id": 71,
+   "define": "ACCESS_BRIGDOC",
+   "desc": "Brig Physician",
+   "ru": "Врач брига"
+  },
+  {
+   "id": 76,
+   "define": "ACCESS_PSYCH",
+   "desc": "Psychology Office",
+   "ru": "Психолог"
+  },
+  {
+   "id": 78,
+   "define": "ACCESS_PRODUCTION_MEDICAL",
+   "desc": "Medical Production",
+   "ru": "Производство медицины"
+  },
+  {
+   "id": 79,
+   "define": "ACCESS_PRODUCTION_SCIENCE",
+   "desc": "Science Production",
+   "ru": "Производство науки"
+  },
+  {
+   "id": 80,
+   "define": "ACCESS_PRODUCTION_SECURITY",
+   "desc": "Security Production",
+   "ru": "Производство СБ"
+  },
+  {
+   "id": 81,
+   "define": "ACCESS_PRODUCTION_SERVICE",
+   "desc": "Service Production",
+   "ru": "Производство сервиса"
+  },
+  {
+   "id": 82,
+   "define": "ACCESS_PRODUCTION_CARGO",
+   "desc": "Cargo Production",
+   "ru": "Производство карго"
+  },
+  {
+   "id": 83,
+   "define": "ACCESS_PRODUCTION_ENGINEERING",
+   "desc": "Engineering Production",
+   "ru": "Производство инженерии"
+  }
+ ],
+ "regions": [
+  {
+   "code": 1,
+   "name": "General",
+   "ru": "Общие",
+   "ids": [
+    28,
+    25,
+    35,
+    26,
+    22,
+    27,
+    37,
+    46,
+    38,
+    81
+   ]
+  },
+  {
+   "code": 2,
+   "name": "Security",
+   "ru": "Безопасность",
+   "ids": [
+    63,
+    66,
+    1,
+    2,
+    3,
+    4,
+    42,
+    58,
+    69,
+    70,
+    71,
+    80
+   ]
+  },
+  {
+   "code": 3,
+   "name": "Medbay",
+   "ru": "Медицина",
+   "ids": [
+    5,
+    9,
+    68,
+    6,
+    33,
+    39,
+    45,
+    40,
+    76,
+    78
+   ]
+  },
+  {
+   "code": 4,
+   "name": "Research",
+   "ru": "Наука",
+   "ids": [
+    47,
+    7,
+    8,
+    9,
+    29,
+    55,
+    65,
+    30,
+    67,
+    79
+   ]
+  },
+  {
+   "code": 5,
+   "name": "Engineering",
+   "ru": "Инженерия",
+   "ids": [
+    32,
+    12,
+    10,
+    11,
+    13,
+    23,
+    24,
+    61,
+    65,
+    56,
+    83
+   ]
+  },
+  {
+   "code": 6,
+   "name": "Supply",
+   "ru": "Снабжение",
+   "ids": [
+    50,
+    48,
+    54,
+    64,
+    31,
+    41,
+    53,
+    82
+   ]
+  },
+  {
+   "code": 7,
+   "name": "Command",
+   "ru": "Командование",
+   "ids": [
+    19,
+    59,
+    60,
+    15,
+    16,
+    17,
+    18,
+    62,
+    21,
+    57,
+    20,
+    53
+   ]
+  }
+ ]
+}
