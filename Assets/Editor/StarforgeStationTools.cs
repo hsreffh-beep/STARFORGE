@@ -3248,6 +3248,36 @@ public static class StarforgeStationTools
             Check(bpWhy == null && bpBuilt && bpGrille,   // the metal may come from any reachable stack (the test one or the storage)
                   "blueprints: a wall planned (" + (bpWhy ?? "ok") + ") is built by an engineer bot from metal it fetched " + bpBuilt + " in " + bpAt.ToString("0") + " s (stack left " + bpLeft + "), a grille built by hand from rods " + bpGrille + " (" + bpHand + "); bot: " + bpBot.Activity + " " + bpBot.ActivityText + " :: " + bpDiag);
         }
+        // consoles and machines without power: the APC's main switch off darkens the screens and stops the machines
+        {
+            StationSim pwz = new StationSim(file, cat, 7272);
+            pwz.AddMember(new CharacterProfile { name = "Наблюдатель" }, engineer, true);
+            pwz.Threats = false;
+            pwz.CrewAiDisabled = true;
+            for (int pwT = 0; pwT < 4; pwT++) pwz.Tick(0.5f);
+            // a console in a room with its own APC
+            int pwObj = -1; Machine pwApc = null;
+            for (int pwK = 0; pwK < pwz.Map.File.objects.Length && pwObj < 0; pwK++)
+            {
+                StationObject pwO = pwz.Map.File.objects[pwK];
+                if (pwO.type == null || !pwO.type.StartsWith("/obj/machinery/computer") || pwz.Map.Removed[pwK]) continue;
+                Machine pwA = pwz.ApcOf(pwz.Map.File.area[pwz.Map.Index(pwO.x, pwO.y)]);
+                if (pwA != null) { pwObj = pwK; pwApc = pwA; }
+            }
+            int pwOn = pwObj >= 0 ? pwz.Map.File.objects[pwObj].s : -1;
+            Machine pwMach = pwObj >= 0 ? pwz.MachineAt(new Int2(pwz.Map.File.objects[pwObj].x, pwz.Map.File.objects[pwObj].y)) : null;
+            bool pwWorkedBefore = pwMach == null || !pwz.MachineUnpowered(pwMach);
+            if (pwApc != null) { pwApc.On = false; pwz.UpdateAreaPower(); }
+            for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
+            int pwOff = pwObj >= 0 ? pwz.Map.File.objects[pwObj].s : -1;
+            bool pwDark = pwObj >= 0 && pwOff != pwOn;
+            bool pwDead = pwMach == null || pwz.MachineUnpowered(pwMach);
+            if (pwApc != null) { pwApc.On = true; pwz.UpdateAreaPower(); }
+            for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
+            bool pwBack = pwObj >= 0 && pwz.Map.File.objects[pwObj].s == pwOn;
+            Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwDead && pwBack,
+                  "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
+        }
     }
 
     public static void RunQuickBatch()

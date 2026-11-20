@@ -2654,3 +2654,5 @@
 ## Machines need power; softer light
 - Machines need their area's power (StationSim.MachineUnpowered): with the APC off, its main breaker down or the equipment channel off, consoles, fabricators, vendors and other BM machinery answer "no power" and an open window closes when the power goes. Doors, portable atmospherics, pipes and the power machines themselves (APCs, SMES, generators) are not cut this way; tools still work on a dead machine. Robotics' fabricators had kept working with the breaker down.
 - Softer light: the light map is read with a cubic B-spline in LightOverlay (four bilinear taps), so light falls off in round soft gradients without texel steps; a little noise breaks banding in the dark.
+- Consoles go dark without power (BM computer NOPOWER): the screen goes, the keyboard shows its "_off" look; the screen comes back with the power. Tools/import_rotations.py cuts the unpowered look of all 172 console types and facings on the map.
+- LightOverlay: the dither now comes from the uv (d3d9 has no pixel position in the fragment; the first v0.77 build reported that).

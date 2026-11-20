@@ -197,11 +197,49 @@ namespace Starforge
             return k;
         }
 
+        List<int> consoleObjs;
+        readonly Dictionary<int, int> consoleOnSprite = new Dictionary<int, int>();
+
+        /// <summary>Consoles go dark without power (BM computer NOPOWER: no screen, the keyboard's "_off" look) and light up
+        /// again with it.</summary>
+        void TickConsoleScreens()
+        {
+            if (consoleObjs == null)
+            {
+                consoleObjs = new List<int>();
+                for (int k = 0; k < Map.File.objects.Length; k++) if (Map.File.objects[k].type != null && Map.File.objects[k].type.StartsWith("/obj/machinery/computer")) consoleObjs.Add(k);
+            }
+            foreach (int k in consoleObjs)
+            {
+                if (Map.Removed[k]) continue;
+                StationObject o = Map.File.objects[k];
+                if (!Map.InBounds(o.x, o.y)) continue;
+                bool powered = AreaPowered(Map.File.area[Map.Index(o.x, o.y)]);
+                int on;
+                bool dark = consoleOnSprite.TryGetValue(k, out on);
+                if (!powered && !dark)
+                {
+                    int[] off = SpriteFor(o.type + "|off", o.dir);
+                    if (off == null) continue;
+                    consoleOnSprite[k] = o.s;
+                    o.s = off[0];
+                    if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
+                }
+                else if (powered && dark)
+                {
+                    o.s = on;
+                    consoleOnSprite.Remove(k);
+                    if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
+                }
+            }
+        }
+
         /// <summary>Fixtures show whether they hold a tube (BM "tube-empty"), checked once a second.</summary>
         void TickLampLooks()
         {
             if (Elapsed < lampLookAt) return;
             lampLookAt = Elapsed + 1f;
+            TickConsoleScreens();
             foreach (LightSource l in Lights)
             {
                 if (l.Removed || !l.Info.fixture) continue;

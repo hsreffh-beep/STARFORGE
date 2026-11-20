@@ -5,7 +5,7 @@ Usage: python -E Tools/import_rotations.py <BlueMoon root> [station dir]
 The station converter only cuts the facings the map uses, so a sofa mapped facing south had no art for east, north or
 west. This adds, for every chair, sofa, pew, bench, stool, bed and railing type on the map, the facings its BM icon has
 and the map lacks (with the type's colour and alpha, and the armrest overlay drawn over whoever sits in it), packed into
-a new atlas sheet (with the light fixture's construction stages and its empty look); station.json gets their sprites and a "rotations" table (type, dir, sprite, overlay) that
+a new atlas sheet (with the light fixture's construction stages and its empty look, and every console's look without power); station.json gets their sprites and a "rotations" table (type, dir, sprite, overlay) that
 StationSim.RotateObj reads. Run it again after Tools/import_station.py (which rewrites station.json).
 The art is BlueMoon's (CC BY-SA 3.0), converted from the user's own checkout.
 """
@@ -164,6 +164,35 @@ for pseudo, icon, state in EXTRAS:
         if img.getbbox() is None:
             continue
         rotations.append({"type": pseudo, "dir": d, "s": pack(img), "over": -1})
+
+# computers without power (BM computer update_overlays with NOPOWER): the case and the "_off" keyboard, no screen
+done_off = set()
+for o in data["objects"]:
+    t = o.get("type") or ""
+    d = o.get("dir", 2)
+    if not t.startswith("/obj/machinery/computer") or (t, d) in done_off or d not in DIR_INDEX:
+        continue
+    done_off.add((t, d))
+    icon = s_(db.var(t, "icon"))
+    dm = load_dmi(icon) if icon else None
+    if dm is None:
+        continue
+    im, w, h, states = dm
+    base = s_(db.var(t, "icon_state")) or ""
+    st = states.get(base) or states.get("")
+    if st is None:
+        continue
+    di = DIR_INDEX[d] if st["dirs"] >= 4 else 0
+    img = dmi_reader.frame(im, w, h, st["index"] + di)
+    key = s_(db.var(t, "icon_keyboard"))
+    ks = states.get((key or "") + "_off") if key else None
+    if ks is not None:
+        kimg = dmi_reader.frame(im, w, h, ks["index"] + (DIR_INDEX[d] if ks["dirs"] >= 4 else 0))
+        if kimg.size == img.size:
+            img = Image.alpha_composite(img.copy(), kimg)
+    if img.getbbox() is None:
+        continue
+    rotations.append({"type": t + "|off", "dir": d, "s": pack(img), "over": -1})
 
 sheet.save(os.path.join(OUT, "atlas_%d.png" % sheet_no))
 meta = os.path.join(OUT, "atlas_%d.png.meta" % sheet_no)

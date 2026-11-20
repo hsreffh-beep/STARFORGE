@@ -57,7 +57,7 @@ Shader "Starforge/LightOverlay"
             fixed4 frag (v2f i) : SV_Target
             {
                 float4 c = SampleBSpline(i.uv);
-                c.rgb += (Noise(i.pos.xy) - 0.5) / 255.0;   // dither
+                c.rgb += (Noise(floor(i.uv * _MainTex_TexelSize.zw * 16.0)) - 0.5) / 255.0;   // dither (from the uv: d3d9 has no pixel position here)
                 return c;
             }
             ENDCG
