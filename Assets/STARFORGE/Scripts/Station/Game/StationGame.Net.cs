@@ -26,6 +26,7 @@ namespace Starforge
         public CrewMember DragPerson; public ItemEntity DragItem; public bool DragItemMoved, Dragging, ReplayLeft, CombatMode, ThrowMode, ShiftUsed;
         public Vector3 DragItemStart, DragStart; public string DragHint; public float WheelAcc, AttackCooldown, DeniedCooldown;
         public PlayerAction CurrentAction;
+        public List<PlayerAction> ParallelActions = new List<PlayerAction>(), QueuedActions = new List<PlayerAction>();
     }
 
     /// <summary>A player connected to this host: their crew member, their copy of the interface and what was sent to them.</summary>
@@ -366,6 +367,7 @@ namespace Starforge
             c.DragPerson = DragPerson; c.DragItem = DragItem; c.DragItemMoved = DragItemMoved; c.Dragging = Dragging; c.ReplayLeft = replayLeft;
             c.CombatMode = CombatMode; c.ThrowMode = ThrowMode; c.ShiftUsed = shiftUsed; c.DragItemStart = dragItemStart; c.DragStart = dragStart;
             c.DragHint = DragHint; c.WheelAcc = wheelAcc; c.AttackCooldown = attackCooldown; c.DeniedCooldown = deniedCooldown; c.CurrentAction = CurrentAction;
+            c.ParallelActions = ParallelActions; c.QueuedActions = QueuedActions;
         }
 
         void LoadCtx(PlayerCtx c)
@@ -373,6 +375,7 @@ namespace Starforge
             DragPerson = c.DragPerson; DragItem = c.DragItem; DragItemMoved = c.DragItemMoved; Dragging = c.Dragging; replayLeft = c.ReplayLeft;
             CombatMode = c.CombatMode; ThrowMode = c.ThrowMode; shiftUsed = c.ShiftUsed; dragItemStart = c.DragItemStart; dragStart = c.DragStart;
             DragHint = c.DragHint; wheelAcc = c.WheelAcc; attackCooldown = c.AttackCooldown; deniedCooldown = c.DeniedCooldown; CurrentAction = c.CurrentAction;
+            ParallelActions = c.ParallelActions ?? new List<PlayerAction>(); QueuedActions = c.QueuedActions ?? new List<PlayerAction>();
         }
 
         /// <summary>From here until <see cref="EndRemote"/> the game acts for that player: their crew member is Sim.Player,

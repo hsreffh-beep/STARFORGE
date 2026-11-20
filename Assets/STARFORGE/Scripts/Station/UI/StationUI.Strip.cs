@@ -35,7 +35,7 @@ namespace Starforge
                 {
                     theme.Sprite(new Rect(row.x + 118, row.y, 32, 32), ContentDB.Instance.ItemSprite(e.Def));
                     GUI.Label(new Rect(row.x + 156, row.y + 7, row.width - 260, 18), e.Def.name, theme.Small);
-                    GUI.enabled = game.CurrentAction == null && me.HeldItem == null;
+                    GUI.enabled = game.CanQueueAction && me.HeldItem == null;
                     string slot = s.Key;
                     if (GUI.Button(new Rect(row.xMax - 96, row.y + 3, 92, 26), "Снять", theme.Button))
                         game.StartAction("Снимаете " + e.Def.name, StationSim.StripDelay(slot), () => Toast(Sim.StripItem(Sim.Player, StripTarget ?? t, slot)));

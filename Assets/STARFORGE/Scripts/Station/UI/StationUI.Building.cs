@@ -75,7 +75,7 @@ namespace Starforge
                 GUI.Label(new Rect(row.x + 54, row.y + 28, row.width - 300, 20), UITheme.Colored(costLine, buildable ? UITheme.Dim : UITheme.Amber), theme.Small);
                 if (rec.Structure)
                 {
-                    GUI.enabled = afford && buildable && game.CurrentAction == null;
+                    GUI.enabled = afford && buildable && game.CanQueueAction;
                     if (GUI.Button(new Rect(row.xMax - 130, row.y + 12, 124, 30), "Построить", theme.ButtonPrimary))
                     {
                         ItemEntity sheet = craftItem;
@@ -89,7 +89,7 @@ namespace Starforge
                 for (int i = 0; i < amounts.Length; i++)
                 {
                     int times = amounts[i] < 0 ? craftItem.Amount / rec.Cost : amounts[i];
-                    GUI.enabled = craftItem.Amount >= rec.Cost * Mathf.Max(1, times) && times > 0 && game.CurrentAction == null;
+                    GUI.enabled = craftItem.Amount >= rec.Cost * Mathf.Max(1, times) && times > 0 && game.CanQueueAction;
                     if (GUI.Button(new Rect(bx + i * 52, row.y + 12, 48, 30), amounts[i] < 0 ? "ВСЕ" : "×" + amounts[i], theme.Button))
                     {
                         ItemEntity sheet = craftItem;

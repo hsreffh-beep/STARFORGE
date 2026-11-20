@@ -177,6 +177,27 @@ namespace Starforge
                 gv.transform.position = new Vector3(td.Pos.x, td.Pos.y - 0.35f, td.Pos.y * 0.01f + 0.02f);
                 gv.sortingOrder = StationRenderer.OrderPawns - 3;
             }
+            // blueprints (StationSim.Blueprints): a pale blue plan of the thing on its tile, breathing slowly; a red one to take down
+            foreach (Blueprint bp in sim.Blueprints)
+            {
+                Vector2 bc = new Vector2(bp.Cell.x + 0.5f, bp.Cell.y + 0.5f);
+                if (!FogOfWar.Visible(bc)) continue;
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer bv = views[n++];
+                bv.enabled = true;
+                bv.sprite = SpriteLibrary.Get("white");
+                bool rm = bp.Kind == "remove";
+                float pulse = 0.5f + 0.5f * Mathf.Sin(t * 2.4f + bp.Cell.x * 0.7f + bp.Cell.y * 0.3f);
+                Color bcol = rm ? new Color(1f, 0.35f, 0.3f) : bp.Kind == "window" ? new Color(0.55f, 0.9f, 1f) : bp.Kind == "floor" ? new Color(0.5f, 0.75f, 1f) : new Color(0.35f, 0.6f, 1f);
+                bcol.a = (bp.Kind == "floor" ? 0.16f : 0.26f) + 0.08f * pulse;
+                bv.color = bcol;
+                float side = bp.Kind == "grille" ? 0.7f : 0.94f;
+                float ppu = bv.sprite != null ? bv.sprite.pixelsPerUnit / Mathf.Max(1f, bv.sprite.rect.width) : 1f;
+                bv.transform.localScale = new Vector3(side * ppu, (bp.Kind == "wall" ? 1.3f : side) * ppu, 1f);
+                bv.transform.localRotation = Quaternion.identity;
+                bv.transform.position = new Vector3(bc.x, bc.y + (bp.Kind == "wall" ? 0.15f : 0f), bc.y * 0.01f - 0.03f);
+                bv.sortingOrder = bp.Kind == "floor" ? StationRenderer.OrderObjects : StationRenderer.OrderPawns - 1;
+            }
             // fireplaces burning: BM fireplace_fire1 (little fuel) or fireplace_fire4 and the glow, by the hearth's facing
             foreach (Hearth h in sim.Hearths)
             {

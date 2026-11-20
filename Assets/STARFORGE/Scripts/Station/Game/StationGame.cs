@@ -15,6 +15,7 @@ namespace Starforge
         public Vector2 Start;
         public Action Done;
         public bool WhileDown;   // crawling: allowed while lying
+        public Int2 Cell;        // the tile it works on (actions on one tile run side by side)
     }
 
     /// <summary>
@@ -41,6 +42,12 @@ namespace Starforge
         public float TimeScale = 1f;
         public bool CombatMode;
         public PlayerAction CurrentAction;
+        /// <summary>Actions on the same tile as the current one, running alongside it (up to two more), and the ones
+        /// waiting their turn (up to eight): several things done without clicking after each.</summary>
+        public List<PlayerAction> ParallelActions = new List<PlayerAction>();
+        public List<PlayerAction> QueuedActions = new List<PlayerAction>();
+        public const int MaxParallel = 2, MaxQueued = 8;
+        public bool CanQueueAction { get { return CurrentAction == null || QueuedActions.Count < MaxQueued; } }
         public StationSim Sim { get; private set; }
         public CrewCatalog Catalog { get; private set; }
         public FollowCamera CameraRig { get; private set; }
@@ -262,6 +269,8 @@ namespace Starforge
             evacFocus = null;
             NetShutdown();
             CurrentAction = null;
+            ParallelActions.Clear();
+            QueuedActions.Clear();
             Phase = GamePhase.MainMenu;
             Sound.InMenu = true;
             BuildMenuBackground();
@@ -584,6 +593,7 @@ namespace Starforge
                 if (!Sim.Map.IsSolid(cell.x, cell.y) || Sim.Map.IsTable(cell.x, cell.y)) { Sim.PlaceAtPos(p, w); Sound.Click(); }
                 return;
             }
+            if (UI.BlueprintClick(GIn.GetMouseButton(0), GIn.GetMouseButtonDown(1), cell)) return;   // painting blueprints (StationUI.Blueprints)
             if (UI.BuildClick(GIn.GetMouseButtonDown(0), GIn.GetMouseButtonDown(1), w, cell)) return;
             bool replay = replayLeft;
             replayLeft = false;
@@ -991,6 +1001,20 @@ namespace Starforge
                 float dmg = p.HeldItem != null ? Mathf.Max(5f, p.HeldItem.Def.force) : 5f;
                 UI.Toast(Sim.HitAshNest(p, n, dmg));
                 return true;
+            }
+            // a blueprint built by hand: the material in hand, the work time, the thing (StationSim.Blueprints)
+            {
+                Blueprint bp = Sim.BlueprintAt(cell);
+                if (bp != null)
+                {
+                    BlueprintKind bk = StationSim.BlueprintKindOf(bp.Kind);
+                    if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.9f) { UI.Toast("Чертёж: " + bk.Name.ToLowerInvariant() + ". Подойдите ближе."); return true; }
+                    bool has = bk.Material == null || (p.HeldItem != null && p.HeldItem.Def.type.StartsWith(bk.Material) && p.HeldItem.Amount >= bk.Amount);
+                    if (!has) { UI.Toast("Чертёж: " + bk.Name.ToLowerInvariant() + ". Нужно " + bk.MaterialName + " ×" + bk.Amount + " в руке."); return true; }
+                    Blueprint target = bp;
+                    StartAction("Строите: " + bk.Name.ToLowerInvariant(), bk.Work * 0.6f, () => UI.Toast(Sim.BuildBlueprint(p, target)));
+                    return true;
+                }
             }
             // light fixtures put up and taken down by hand, and the RLD (StationSim.LightBuild)
             {
@@ -1656,20 +1680,58 @@ namespace Starforge
             StartAction(StationSim.TaskName(t.Kind), Mathf.Lerp(7f, 3f, skill / 100f), () => { Sim.CompleteTask(p, t); Sound.Build(); });
         }
 
-        public void StartAction(string label, float seconds, Action done)
+        /// <summary>A timed action (BM do_after). While one runs, another on the same tile starts alongside it (two hands,
+        /// one spot: unscrew a panel while the cable is cut), anything else waits in the queue and starts when the hands
+        /// are free. Moving or being stunned drops them all.</summary>
+        public PlayerAction StartAction(string label, float seconds, Action done)
         {
-            CurrentAction = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done };
+            Vector2 mw = MouseWorld();
+            PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)) };
+            if (CurrentAction == null) { CurrentAction = a; return a; }
+            if (a.Cell == CurrentAction.Cell && ParallelActions.Count < MaxParallel && label != CurrentAction.Label) { ParallelActions.Add(a); return a; }
+            if (QueuedActions.Count >= MaxQueued) { UI.Toast("Очередь действий полна."); return a; }
+            QueuedActions.Add(a);
+            UI.Toast("В очереди: " + label + " (" + QueuedActions.Count + ").");
+            return a;
+        }
+
+        /// <summary>Drops the running, side-by-side and queued actions.</summary>
+        public void CancelActions(string why)
+        {
+            if (CurrentAction == null && ParallelActions.Count == 0 && QueuedActions.Count == 0) return;
+            if (why != null) UI.Toast(why);
+            CurrentAction = null;
+            ParallelActions.Clear();
+            QueuedActions.Clear();
         }
 
         void TickAction(float dt)
         {
             if (CurrentAction == null) return;
-            if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || (!Sim.Player.CanAct && !(CurrentAction.WhileDown && !Sim.Player.Dead))) { UI.Toast("Действие прервано."); CurrentAction = null; return; }
+            if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || (!Sim.Player.CanAct && !(CurrentAction.WhileDown && !Sim.Player.Dead))) { CancelActions("Действие прервано."); return; }
+            for (int i = ParallelActions.Count - 1; i >= 0; i--)
+            {
+                PlayerAction pa = ParallelActions[i];
+                pa.Elapsed += dt;
+                if (pa.Elapsed < pa.Duration) continue;
+                ParallelActions.RemoveAt(i);
+                if (pa.Done != null) pa.Done();
+            }
             CurrentAction.Elapsed += dt;
             if (CurrentAction.Elapsed < CurrentAction.Duration) return;
             PlayerAction a = CurrentAction;
             CurrentAction = null;
             if (a.Done != null) a.Done();
+            // the next one: a side-by-side action still running leads, else the first in the queue starts from here
+            if (CurrentAction != null) return;   // the finished action started a new one itself
+            if (ParallelActions.Count > 0) { CurrentAction = ParallelActions[0]; ParallelActions.RemoveAt(0); return; }
+            if (QueuedActions.Count > 0)
+            {
+                CurrentAction = QueuedActions[0];
+                QueuedActions.RemoveAt(0);
+                CurrentAction.Start = Sim.Player.Position;
+                CurrentAction.Elapsed = 0f;
+            }
         }
 
         /// <summary>Z: use the item in the active hand (eat, wear, heal yourself, insert sheets, leave a mech).</summary>

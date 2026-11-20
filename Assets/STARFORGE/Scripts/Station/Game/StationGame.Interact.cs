@@ -120,8 +120,8 @@ namespace Starforge
             if (dragged == p && p.Lying && Sim.CrawlCheck(p, cell) == null)
             {
                 Int2 to = cell;
-                StartAction("Ползёте", Sim.CrawlTime(p), () => Sim.Crawl(p, to));
-                CurrentAction.WhileDown = true;
+                CancelActions(null);   // crawling is moving: it does not queue
+                StartAction("Ползёте", Sim.CrawlTime(p), () => Sim.Crawl(p, to)).WhileDown = true;
                 return;
             }
             if (who == p && dragged != p && !(p.Grabbing == dragged && p.GrabLevel >= 2))

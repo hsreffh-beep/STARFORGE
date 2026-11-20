@@ -106,7 +106,7 @@ namespace Starforge
                 foreach (string t in fr.tools) parts.Add("инструмент: " + (t.StartsWith("/") ? NameOf(t) : t));
                 GUI.Label(new Rect(54, iy + 20, view.width - 220, 20), UITheme.Colored(string.Join(", ", parts.ToArray()), UITheme.Dim), Mini(theme.Small));
                 if (missing[i].Count > 0) GUI.Label(new Rect(54, iy + 38, view.width - 220, 20), UITheme.Colored("не хватает: " + string.Join(", ", missing[i].ToArray()), UITheme.Amber), Mini(theme.Small));
-                GUI.enabled = missing[i].Count == 0 && game.CurrentAction == null;
+                GUI.enabled = missing[i].Count == 0 && game.CanQueueAction;
                 if (GUI.Button(new Rect(view.width - 150, iy + 14, 120, 30), fr.craft ? "Собрать" : "Приготовить", theme.Button))
                 {
                     FoodRecipe pick = fr;

@@ -17,7 +17,7 @@ namespace Starforge
             "block", "parry",
             "say", "whisper", "emote",
             "t_head", "t_chest", "t_groin", "t_rarm", "t_larm", "t_rleg", "t_lleg",
-            "manifest", "tasks", "inventory", "orders",
+            "manifest", "tasks", "inventory", "orders", "blueprints",
             "help", "screenshot", "console", "aghost", "playerpanel", "buildmode", "invisimin", "tags", "fullscreen", "minhud" };
         public static readonly string[] Names = {
             "Вверх", "Вниз", "Влево", "Вправо", "Прыжок",
@@ -26,7 +26,7 @@ namespace Starforge
             "Блок (удерживать)", "Парирование",
             "Сказать", "Шёпот", "Эмоут (me)",
             "Цель: голова", "Цель: торс", "Цель: пах", "Цель: правая рука", "Цель: левая рука", "Цель: правая нога", "Цель: левая нога",
-            "Экипаж", "Задачи", "Инвентарь", "Приказы (глава)",
+            "Экипаж", "Задачи", "Инвентарь", "Приказы (глава)", "Чертежи стройки",
             "Подсказка по клавишам", "Скриншот", "Консоль", "Админ-призрак", "Панель игроков", "Режим строительства", "Невидимость админа", "Метки (теги)", "Полный экран", "Минимальный HUD" };
         public static readonly string[] Groups = {
             "Движение", "", "", "", "",
@@ -34,7 +34,7 @@ namespace Starforge
             "Бой", "",
             "Речь", "", "",
             "Часть тела (NumPad)", "", "", "", "", "", "",
-            "Окна", "", "", "",
+            "Окна", "", "", "", "",
             "Клиент и админка", "", "", "", "", "", "", "", "", "" };
         static readonly KeyCode[] DefKeys = {
             KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Space,
@@ -42,7 +42,7 @@ namespace Starforge
             KeyCode.F, KeyCode.Insert,
             KeyCode.T, KeyCode.Y, KeyCode.M,
             KeyCode.Keypad8, KeyCode.Keypad5, KeyCode.Keypad2, KeyCode.Keypad4, KeyCode.Keypad6, KeyCode.Keypad1, KeyCode.Keypad3,
-            KeyCode.Tab, KeyCode.J, KeyCode.I, KeyCode.O,
+            KeyCode.Tab, KeyCode.J, KeyCode.I, KeyCode.O, KeyCode.K,
             KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F5, KeyCode.F6, KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F11, KeyCode.F12 };
         static readonly int[] DefMods = {
             0, 0, 0, 0, 0,
@@ -50,7 +50,7 @@ namespace Starforge
             0, 0,
             0, 0, 0,
             0, 0, 0, 0, 0, 0, 0,
-            0, 0, 0, 0,
+            0, 0, 0, 0, 0,
             0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
         static readonly KeyCode[] keys = (KeyCode[])DefKeys.Clone();
         static readonly int[] mods = (int[])DefMods.Clone();

@@ -142,6 +142,7 @@ namespace Starforge
             {
                 if (ShowHelp) { ShowHelp = false; return; }
                 if (BuildMode >= 0) { BuildMode = -1; return; }
+                if (BlueprintTool != null) { BlueprintTool = null; return; }
                 if (wheelTarget != null) wheelTarget = null;
                 else if (openMachine != null) openMachine = null;
                 else if (showOrders) showOrders = false;
@@ -164,6 +165,7 @@ namespace Starforge
             else if (Keybinds.Down("tasks")) showTasks = !showTasks;
             else if (Keybinds.Down("inventory")) showInventory = !showInventory;
             else if (Keybinds.Down("orders")) { showOrders = !showOrders; orderTarget = null; }
+            else if (Keybinds.Down("blueprints")) ToggleBlueprints();
         }
 
         void OnGUI()
@@ -223,6 +225,7 @@ namespace Starforge
             if (wheelTarget == null && openMachine == null) DrawHover();
             if (game.Dragging && game.DragPerson != null) DrawDragGhost();
             if (craftItem != null) DrawCraft(sim);
+            DrawBlueprintPanel(sim);
             if (showOrders || cmdPendingGoTo >= 0) DrawOrders(sim);
             if (wheelTarget != null) DrawWheel();
             if (openMachine != null)
@@ -367,11 +370,22 @@ namespace Starforge
 
         void DrawAction()
         {
-            PlayerAction a = game.CurrentAction;
-            Rect r = new Rect((W - 260) * 0.5f, H - 120, 260, 32);
+            // the running action, the ones alongside it, and what waits in the queue
+            List<PlayerAction> run = new List<PlayerAction> { game.CurrentAction };
+            run.AddRange(game.ParallelActions);
+            int queued = game.QueuedActions.Count;
+            float h = 10f + run.Count * 26f + (queued > 0 ? 18f : 0f);
+            Rect r = new Rect((W - 260) * 0.5f, H - 88 - h, 260, h);
             theme.Box(r);
-            GUI.Label(new Rect(r.x + 10, r.y + 4, 240, 16), a.Label, theme.Small);
-            theme.Bar(new Rect(r.x + 10, r.y + 21, 240, 5), a.Elapsed / a.Duration, UITheme.Teal);
+            float y = r.y + 4f;
+            foreach (PlayerAction a in run)
+            {
+                GUI.Label(new Rect(r.x + 10, y, 240, 16), a.Label, theme.Small);
+                theme.Bar(new Rect(r.x + 10, y + 17, 240, 5), a.Elapsed / Mathf.Max(0.01f, a.Duration), a == game.CurrentAction ? UITheme.Teal : UITheme.Amber);
+                y += 26f;
+            }
+            if (queued > 0)
+                GUI.Label(new Rect(r.x + 10, y, 240, 16), UITheme.Colored("Дальше: " + game.QueuedActions[0].Label + (queued > 1 ? " и ещё " + (queued - 1) : ""), UITheme.Dim), theme.Small);
         }
 
         /// <summary>

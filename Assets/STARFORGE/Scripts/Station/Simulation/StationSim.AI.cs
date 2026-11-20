@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Starforge
 {
-    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable, RepairPipe, Anomaly }
+    public enum TaskKind { Repair, FixPower, ReplaceLight, Clean, Medical, Extinguish, FixAtmos, SealBreach, MaintainEngine, StartEngine, RepairBorg, AlignSolars, RepairCable, RepairPipe, Anomaly, Build }
 
     /// <summary>A job on the department board (like Barotrauma reports): fire, breach, broken device, injured crew...</summary>
     public class StationTask
@@ -73,6 +73,7 @@ namespace Starforge
                 case TaskKind.RepairCable: return "Восстановить кабель";
                 case TaskKind.RepairPipe: return "Поставить трубу на место";
                 case TaskKind.Anomaly: return "Нейтрализовать аномалию";
+                case TaskKind.Build: return "Построить по чертежу";
                 default: return "Выровнять солнечные панели";
             }
         }
@@ -482,6 +483,12 @@ namespace Starforge
         {
             StationTask t = o.Task;
             if (t == null || t.Done) return false;
+            if (t.Kind == TaskKind.Build)
+            {
+                // a blueprint: first the material from the nearest stack (StationSim.Blueprints)
+                bool give;
+                if (FetchForBuild(c, t, out give)) return !give;
+            }
             Int2 goal = t.Target != null ? t.Target.Cell : t.Cell;
             if ((new Vector2(goal.x + 0.5f, goal.y + 0.5f) - c.Position).magnitude <= 1.6f)
             {
@@ -492,7 +499,7 @@ namespace Starforge
                 if (Random01 < 0.4f) Say(c, Line("task_start", c, t.Target));
                 return true;
             }
-            Int2 stand = Map.Passable(goal.x, goal.y, c.Access) ? goal : NearFreeCell(goal, c);
+            Int2 stand = Map.Passable(goal.x, goal.y, c.Access) && t.Kind != TaskKind.Build ? goal : NearFreeCell(goal, c);   // a wall is built from beside it
             // BM engineers don't walk into vacuum in a jumpsuit: work from a tile that still has air next to it, or suit up first
             if ((t.Kind == TaskKind.SealBreach || t.Kind == TaskKind.FixAtmos) && !c.PressureProof && Vacuum(stand))
             {
@@ -587,6 +594,7 @@ namespace Starforge
         {
             float skill = c.Job != null ? c.Job.Skill(t.Kind == TaskKind.Medical ? "medicine" : "engineering") : 10f;
             float baseTime = t.Kind == TaskKind.Clean ? 4f : t.Kind == TaskKind.Medical ? 6f : t.Kind == TaskKind.SealBreach ? 10f : 8f;
+            if (t.Kind == TaskKind.Build) { Blueprint bp = BlueprintAt(t.Cell); BlueprintKind bk = bp != null ? BlueprintKindOf(bp.Kind) : null; if (bk != null) baseTime = bk.Work; }
             return baseTime * Mathf.Lerp(1.6f, 0.6f, skill / 100f);
         }
 
@@ -650,6 +658,15 @@ namespace Starforge
                     }
                     break;
                 case TaskKind.Anomaly: CompleteAnomalyTask(c, t); break;
+                case TaskKind.Build:
+                    {
+                        Blueprint bp = BlueprintForTask(t);
+                        if (bp == null) break;
+                        string br = BuildBlueprint(c, bp);
+                        if (Blueprints.Contains(bp)) { t.Done = false; t.Assignee = null; if (c != null) t.Unreachable[c] = Elapsed + 20f; return; }   // could not (no material, someone in the way): later
+                        if (c != null && c.IsPlayer && br != null) Notice(br, c);
+                    }
+                    break;
                 case TaskKind.MaintainEngine: MaintainEngine(c, 60f); break;
                 case TaskKind.StartEngine: EngineStartup(c); break;
                 case TaskKind.RepairBorg: if (t.Target != null) RepairBorg(t.Target); break;

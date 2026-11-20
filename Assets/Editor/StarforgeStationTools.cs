@@ -3193,6 +3193,45 @@ public static class StarforgeStationTools
             Check(lbCell.x >= 0 && lbM != null && lbWired && lbBuilt && lbEmpty && lbLit && lbOpened && lbRldOk,
                   "light fixtures: frame on the wall " + (lbM != null) + ", wired " + lbWired + ", screwed shut (empty) " + lbBuilt + "/" + lbEmpty + ", tube in and lit " + lbLit + ", opened back to the wired frame and unwired " + lbOpened + "; RLD puts one up and takes it down " + lbRldOk + " (at " + lbCell.x + "," + lbCell.y + ")");
         }
+        // blueprints (StationSim.Blueprints): a wall planned on open floor, metal put out nearby; an engineer bot fetches it and builds
+        {
+            StationSim bpz = new StationSim(file, cat, 9191);
+            CrewMember bpMe = bpz.AddMember(new CharacterProfile { name = "Прораб" }, engineer, true);
+            bpz.Threats = false;
+            CrewMember bpBot = bpz.AddMember(new CharacterProfile { name = "Строитель" }, engineer, false);
+            for (int bpT = 0; bpT < 10; bpT++) bpz.Tick(0.2f);
+            // open floor: the plan, a free tile beside it for the material
+            Int2 bpCell = new Int2(-1, -1);
+            for (int bpY = 30; bpY < 190 && bpCell.x < 0; bpY += 2)
+                for (int bpX = 30; bpX < 210 && bpCell.x < 0; bpX += 2)
+                {
+                    if (!bpz.OnStation(bpX, bpY)) continue;
+                    bool bpOk = true;
+                    for (int bpDy = -1; bpDy <= 1 && bpOk; bpDy++) for (int bpDx = -2; bpDx <= 2 && bpOk; bpDx++)
+                        if (bpz.Map.IsSolid(bpX + bpDx, bpY + bpDy) || bpz.Map.DoorAt(bpX + bpDx, bpY + bpDy) != null || bpz.Map.File.turfKind[(bpX + bpDx) + (bpY + bpDy) * bpz.Map.Width] != StationFile.TurfFloor) bpOk = false;
+                    if (bpOk) bpCell = new Int2(bpX, bpY);
+                }
+            string bpWhy = bpCell.x >= 0 ? bpz.PlaceBlueprint(bpMe, "wall", bpCell) : "no spot";
+            ItemEntity bpMetal = bpz.SpawnItem("/obj/item/stack/sheet/metal", new Vector2(bpCell.x - 1.5f, bpCell.y + 0.5f));
+            if (bpMetal != null) bpMetal.Amount = 10;
+            bpBot.Position = new Vector2(bpCell.x + 2.5f, bpCell.y + 0.5f);
+            bpMe.Position = new Vector2(bpCell.x + 0.5f, bpCell.y - 6.5f);
+            bool bpBuilt = false;
+            float bpAt = 0f;
+            for (int bpT = 0; bpT < 900 && !bpBuilt; bpT++) { bpz.Tick(0.2f); bpBuilt = bpz.Map.File.turfKind[bpCell.x + bpCell.y * bpz.Map.Width] == StationFile.TurfWall; bpAt = bpT * 0.2f; }
+            int bpLeft = bpMetal != null ? bpMetal.Amount : -1;
+            // the player builds one by hand: a grille planned beside it, rods in hand
+            Int2 bpG = new Int2(bpCell.x + 1, bpCell.y);
+            bpz.PlaceBlueprint(bpMe, "grille", bpG);
+            bpMe.Position = new Vector2(bpG.x + 0.5f, bpG.y - 1f + 0.5f);
+            ItemEntity bpRods = bpz.SpawnItem("/obj/item/stack/rods", bpMe.Position);
+            if (bpRods != null) { bpRods.Amount = 4; bpMe.Hands[0] = null; bpMe.Hands[1] = null; bpz.Give(bpMe, bpRods); }
+            Blueprint bpGb = bpz.BlueprintAt(bpG);
+            string bpHand = bpGb != null ? bpz.BuildBlueprint(bpMe, bpGb) : null;
+            bool bpGrille = bpz.BlueprintAt(bpG) == null && bpz.Map.IsSolid(bpG.x, bpG.y);
+            Check(bpWhy == null && bpBuilt && bpLeft == 8 && bpGrille,
+                  "blueprints: a wall planned (" + (bpWhy ?? "ok") + ") is built by an engineer bot from metal it fetched " + bpBuilt + " in " + bpAt.ToString("0") + " s (stack left " + bpLeft + "), a grille built by hand from rods " + bpGrille + " (" + bpHand + "); bot: " + bpBot.Activity + " " + bpBot.ActivityText);
+        }
     }
 
     public static void RunQuickBatch()
