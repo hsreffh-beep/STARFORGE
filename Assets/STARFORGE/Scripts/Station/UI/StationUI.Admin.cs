@@ -412,6 +412,7 @@ namespace Starforge
         void DrawBuildmode()
         {
             Rect r = new Rect((W - 760) * 0.5f, 86, 760, BuildMode == 3 ? 104 : 74);
+            r = Movable("admin0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Fill(r, new Color(0.03f, 0.02f, 0.04f, 0.9f));
             theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Red);
             Block(r);
@@ -447,6 +448,7 @@ namespace Starforge
         void DrawHelp()
         {
             Rect r = new Rect((W - 900) * 0.5f, 70, 900, Mathf.Min(H - 120, 680));
+            r = Movable("admin1", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Управление  ·  F1", UITheme.Teal);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowHelp = false; return; }

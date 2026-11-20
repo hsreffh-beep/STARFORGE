@@ -2628,3 +2628,19 @@
 - Network: the bosses' marked tiles, goliath tentacles and tendrils are sent to clients; a boss's flight and telegraph already were (public creature fields). A client's boss bar shows the nearest awake megafauna.
 - Radio listening: a radio/off packed in a kit (box contents) was listening; it is muted like a loose one.
 - Tests: the sticky tape thrower and the megafauna arena look for open floor first (the thrower stood against a wall; the arena search was too strict).
+
+## Light by line of sight, fixtures built by hand and the RLD, furniture that turns, movable windows, bioware, home fixtures
+- Light (StationRenderer): a lamp lights only what it can see. A ray to each tile's middle, stopped by walls, closed solid doors (airlocks, shutters, wooden doors; glass ones let it through) and by two walls meeting at a corner. Light no longer flows around corners through doorways, and bounce light does not pass through walls.
+  - A wall shows its south face lit by what reaches it; a lamp behind the wall leaves it dark. The light map has 2 x 2 texels a tile, so the blur stops at a quarter tile instead of spilling into the next room.
+  - Doors opening and closing relight the rooms (at most twice a second).
+  - Computer screens throw cold blue light forward, the way they face, so a dark room shows pools of blue before each console.
+- Light fixtures by hand (StationSim.LightBuild, BM light_construct): a fixture frame goes on the wall you face, a cable coil wires it, a screwdriver closes it into an empty fixture, a tube lights it. Backwards: tube out, screwdriver back to the wired frame, wirecutters take the wire, a wrench takes the frame off. Empty fixtures show BM's "tube-empty" look.
+- The Rapid Light Device (BM rld, 500 matter): a whole lit fixture on a wall (10), a floor light (15), a fixture taken down (10), a lit glowstick (5). Z cycles the mode; glass or metal in the other hand refills it.
+- Alt + click turns chairs, sofas, pews, benches, beds and railings (bolted ones too, not while someone sits in them). Tools/import_rotations.py cuts the facings the map never used from BM's icons (60 furniture facings plus the fixture stages) into atlas_7 and a "rotations" table in station.json. Alt + click no longer opens the tile's contents or a door's description; that stays on the right click.
+- Movable windows: the crafting window, the admin build panels, cooking, mining, RCD/RPD, strip and 13 more are dragged by their title strip (UIKit.Movable); right click on the title puts one back.
+- Bioware surgery (BM advanced/bioware), one of each kind: ligament hook (limbs come off easily but go back on by hand), ligament reinforcement (limbs cannot be torn off), nerve grounding (no electric shock), nerve splicing (stuns pass twice as fast), muscled veins (blood moves without a heart), vein threading (a quarter of the bleeding).
+- BM mineral doors (102 wooden, paper and glass doors were solid walls): opened and shut by hand, no power or access.
+- Fireplaces (23, BM fireplace.dm): wood (1000 s), paper (50 s), at most 5000 s; lit with a lighter, match, flare or lit welder; they warm the air around, light the room by fuel left and cheer people sitting by them; BM fire and glow overlays.
+- Emitters fire while their own power is on the net (BM avail()), not only when the whole net is well fed. Bots step off an emitter beam's line instead of taking it.
+- Tests: a quick suite (test.ps1 -Quick, StarforgeStationTools.RunQuickBatch) for checks that do not involve bots: bosses and tendrils, bioware, home fixtures, light fixtures and the RLD (all pass). The vortex breach test still fails: the station's power is down by then (the emitters stop after about 300 shots); a power report is logged to find where.
+- docs/NOTES_OTHER_SOURCES.md: what to take from WhiteMoon, Celadon/Shiptest and SierraBay12, and in what order.

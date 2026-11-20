@@ -341,18 +341,35 @@ namespace Starforge
                     string key = o.type + "|" + o.dir;
                     if (o.s >= 0 && !spriteByTypeDir.ContainsKey(key)) spriteByTypeDir[key] = new[] { o.s, o.over };
                 }
+                // and the facings the map never uses, cut from BM's icons (Tools/import_rotations.py)
+                if (Map.File.rotations != null)
+                    foreach (StationRotation r in Map.File.rotations)
+                    {
+                        string key = r.type + "|" + r.dir;
+                        if (r.s >= 0 && !spriteByTypeDir.ContainsKey(key)) spriteByTypeDir[key] = new[] { r.s, r.over };
+                    }
             }
             int[] s;
             return spriteByTypeDir.TryGetValue(type + "|" + dir, out s) ? s : null;
         }
 
-        /// <summary>BM simple_rotation (Alt+click): a loose chair, bed, frame turns clockwise to the next side it has art for.</summary>
+        /// <summary>Furniture that turns where it stands, bolted or not (BM simple_rotation on chairs, sofas, pews, beds,
+        /// railings: the bolts hold it to the floor, not to a side).</summary>
+        public static bool Turnable(StationObject o)
+        {
+            if (o == null || o.type == null) return false;
+            return o.kind == "seat" || o.kind == "bed" || o.type.StartsWith("/obj/structure/chair") || o.type.StartsWith("/obj/structure/bed")
+                || o.type.StartsWith("/obj/structure/railing") || o.type.StartsWith("/obj/structure/pew");
+        }
+
+        /// <summary>BM simple_rotation (Alt+click): a chair, sofa, bed, frame turns clockwise to the next side it has art for.</summary>
         public string RotateObj(CrewMember c, int k)
         {
             if (k < 0 || k >= Map.File.objects.Length || Map.Removed[k]) return null;
             StationObject o = Map.File.objects[k];
             if (!Adjacent(c, new Vector2(o.x + 0.5f, o.y + 0.5f))) return "Слишком далеко.";
-            if (!ObjectMovable(k)) return "Прикручено — не повернуть.";
+            if (!ObjectMovable(k) && !Turnable(o)) return "Прикручено - не повернуть.";
+            if (Crew.Exists(b => b.BuckledTo == k && b != c)) return "На нём кто-то сидит.";
             Frame f = FrameOfObject(k);
             if (f != null)
             {

@@ -17,6 +17,7 @@ namespace Starforge
             if (t == null || !sim.CanStrip(me, t)) { StripTarget = null; return; }
             List<KeyValuePair<string, string>> slots = StationSim.StripList(t);
             Rect r = new Rect(W - 420, 110, 400, 56 + slots.Count * 36);
+            r = Movable("strip", r);   // drag it by its title out of the way
             Matrix4x4 keep = GUI.matrix;
             PopIn(stripOpenedAt, r.center);
             theme.BeginCyber();

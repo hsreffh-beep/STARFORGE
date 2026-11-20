@@ -177,6 +177,24 @@ namespace Starforge
                 gv.transform.position = new Vector3(td.Pos.x, td.Pos.y - 0.35f, td.Pos.y * 0.01f + 0.02f);
                 gv.sortingOrder = StationRenderer.OrderPawns - 3;
             }
+            // fireplaces burning: BM fireplace_fire1 (little fuel) or fireplace_fire4 and the glow, by the hearth's facing
+            foreach (Hearth h in sim.Hearths)
+            {
+                if (!h.Lit || !FogOfWar.Visible(h.Center)) continue;
+                int hd = h.Dir == 1 ? 1 : h.Dir == 4 ? 2 : h.Dir == 8 ? 3 : 0;   // DM S N E W
+                foreach (string strip in new[] { (h.BurnLeft < 150f ? "fx_hearth_low_" : "fx_hearth_fire_") + hd, "fx_hearth_glow_" + hd })
+                {
+                    if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                    SpriteRenderer fv = views[n++];
+                    fv.enabled = true;
+                    fv.sprite = SpriteLibrary.Frame(strip, t + h.X * 0.3f);
+                    fv.color = Color.white;
+                    fv.transform.localScale = Vector3.one;
+                    fv.transform.localRotation = Quaternion.identity;
+                    fv.transform.position = new Vector3(h.Center.x, h.Center.y, h.Y * 0.01f - 0.02f);
+                    fv.sortingOrder = StationRenderer.OrderObjects + 1;
+                }
+            }
             // the bosses' marked tiles (BM temp_visual/target, hierophant blast, dragon_swoop "certain death"): a mark that
             // fills in as the strike comes; fire rain shows its fireball falling onto it
             foreach (BossHazard h in sim.BossHazards)

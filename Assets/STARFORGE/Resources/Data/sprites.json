@@ -20487,6 +20487,102 @@
    "frames": 5,
    "fps": 3.85,
    "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
   }
  ]
 }

@@ -29,6 +29,7 @@ namespace Starforge
             CrewMember me = sim.Player;
             if (me == null || e.Holder != me) { openRecorder = null; return; }
             Rect r = new Rect((W - 460) * 0.5f, 140, 460, 150);
+            r = Movable("recorder0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, e.Def.name, UITheme.NeonCyan);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openRecorder = null; return; }

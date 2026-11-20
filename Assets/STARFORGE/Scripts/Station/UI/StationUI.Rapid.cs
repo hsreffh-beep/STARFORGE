@@ -36,6 +36,7 @@ namespace Starforge
             bool rcd = StationSim.IsRcd(e.Def), rpd = StationSim.IsRpd(e.Def), plumb = StationSim.IsPlumbRcd(e.Def);
             float h = rpd ? 470f : plumb ? 120f + StationSim.PlumbKinds.Length * 30f : 300f;
             Rect r = new Rect(W - 520, 120, 500, h);
+            r = Movable("rapid", r);   // drag it by its title out of the way
             theme.Panel(r, e.Def.name, UITheme.Amber);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openRapid = null; return; }

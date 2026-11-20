@@ -48,6 +48,7 @@ namespace Starforge
             if (pickerOptions == null) return;
             theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.03f, 0.55f));
             Rect r = new Rect((W - 460) * 0.5f, Mathf.Max(40f, (H - 560) * 0.5f), 460, Mathf.Min(560, H - 80));
+            r = Movable("creator0", r);   // drag it by its title out of the way (StationUI.Movable)
             Matrix4x4 keep = GUI.matrix;
             PopIn(pickerOpenedAt, r.center);
             theme.CyberPanel(r, pickerTitle, UITheme.NeonCyan, pickerOptions.Count + " ВАРИАНТОВ");

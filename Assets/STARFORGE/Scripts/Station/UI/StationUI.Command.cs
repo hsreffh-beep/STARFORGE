@@ -55,6 +55,7 @@ namespace Starforge
             if (orderTarget != null) { cmdSelected.Clear(); cmdSelected.Add(orderTarget); orderTarget = null; }
             cmdSelected.RemoveAll(c => c.Dead);
             Rect r = new Rect((W - 980) * 0.5f, 90, 980, Mathf.Min(H - 200, 600));
+            r = Movable("command0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Командование  ·  O", UITheme.Gold);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { showOrders = false; return; }

@@ -32,6 +32,7 @@ namespace Starforge
             BloodsuckerState v = StationSim.Vamp(p);
             if (v == null) { ShowVamp = false; return; }
             Rect r = new Rect((W - 920) * 0.5f, 70, 920, Mathf.Min(H - 140, 640));
+            r = Movable("bloodsucker0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Кровосос — ранг " + v.Level + (v.Unspent > 0 ? " (+" + v.Unspent + " не потрачено)" : ""), VampRed);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowVamp = false; return; }

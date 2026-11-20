@@ -531,6 +531,7 @@ public static class StarforgeStationTools
         Check(withTable > 0, "operating computers next to an operating table: " + withTable + "/" + nOp);
         // APC control: an engineer is refused, the CE's access passes
         Machine apc = sf.MachinesOf("apc")[0];
+        Debug.Log("POWERDIAG at the APC check (t " + sf.Elapsed.ToString("0") + "): " + sf.PowerReport());
         string denied = sf.ApcControlChannel(p, apc, 1, 0);
         sf.GodMode = true;
         string ok = sf.ApcControlChannel(p, apc, 1, 0);
@@ -2654,106 +2655,7 @@ public static class StarforgeStationTools
                   + "; set alight it burns " + chHurts + ", spreads to the one beside " + chSpread + ", rolling puts it out " + chRolled);
             StationSim.InstantBlasts = true;
         }
-        // megafauna (StationSim.Megafauna): the drake's swoop is untouchable and slams, the colossus shoots six death
-        // bolts, the hierophant marks crosses of tiles that strike late, bubblegum charges to its mark
-        {
-            StationSim mgz = new StationSim(file, cat, 5151);
-            CrewMember mgMe = mgz.AddMember(new CharacterProfile { name = "Шахтёр Боссов" }, engineer, true);
-            mgz.Threats = false;
-            mgz.CrewAiDisabled = true;
-            for (int mgT = 0; mgT < 5; mgT++) mgz.Tick(0.1f);
-            // an open stretch of floor: 7 x 7 clear around the spot
-            Vector2 mgAt = mgMe.Position;
-            bool mgFound = false;
-            for (int mgY = 10; mgY < 210 && !mgFound; mgY++)
-                for (int mgX = 10; mgX < 230 && !mgFound; mgX++)
-                {
-                    if (mgz.Map.File.turfKind[mgX + mgY * mgz.Map.Width] != StationFile.TurfFloor) continue;
-                    bool mgClear = true;
-                    for (int mgDy = -1; mgDy <= 1 && mgClear; mgDy++) for (int mgDx = -6; mgDx <= 6 && mgClear; mgDx++) if (mgz.Map.IsSolid(mgX + mgDx, mgY + mgDy) || mgz.Map.DoorAt(mgX + mgDx, mgY + mgDy) != null) mgClear = false;
-                    if (mgClear) { mgAt = new Vector2(mgX + 0.5f, mgY + 0.5f); mgFound = true; }
-                }
-            mgMe.Position = mgAt;
-            Creature mgDrake = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/dragon", mgAt + new Vector2(4f, 0f));
-            bool mgSwoopUp = false, mgUntouched = false, mgSlam = false, mgLanded = false;
-            if (mgDrake != null)
-            {
-                float mgB0 = mgMe.Brute;
-                mgz.BossAttack(mgDrake, "swoop", mgMe);
-                for (int mgT = 0; mgT < 10; mgT++) mgz.Tick(0.1f);
-                mgSwoopUp = mgDrake.Lift > 0.5f;
-                float mgH = mgDrake.Health;
-                mgDrake.Health -= 500f;
-                mgz.Tick(0.1f);
-                mgUntouched = mgDrake.Health >= mgH - 0.01f;
-                mgMe.Position = mgAt;
-                for (int mgT = 0; mgT < 40; mgT++) { mgz.Tick(0.1f); if (mgDrake.Lift <= 0f && mgMe.Brute > mgB0 + 30f) break; }
-                mgSlam = mgMe.Brute > mgB0 + 30f;
-                mgLanded = mgDrake.Lift <= 0.01f;
-                mgDrake.Dead = true;
-            }
-            mgMe.Brute = 0f; mgMe.Burn = 0f; mgMe.Knockdown = 0f; mgMe.Drift = Vector2.zero; mgMe.Position = mgAt;
-            Creature mgCol = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/colossus", mgAt + new Vector2(5f, 0f));
-            int mgBolts = 0;
-            bool mgBoltHit = false;
-            if (mgCol != null)
-            {
-                int mgP0 = mgz.Projectiles.Count;
-                float mgB1 = mgMe.Brute;
-                mgCol.SpecialTimer = 99f;
-                mgz.BossAttack(mgCol, "shotgun", mgMe);
-                mgBolts = mgz.Projectiles.FindAll(pr => pr.Kind == "deathbolt").Count;
-                mgCol.SpecialTimer = 99f;
-                for (int mgT = 0; mgT < 30; mgT++) { mgCol.SpecialTimer = 99f; mgz.Tick(0.1f); }
-                mgBoltHit = mgMe.Brute > mgB1 + 20f;
-                mgCol.Dead = true;
-            }
-            mgMe.Brute = 0f; mgMe.Position = mgAt;
-            Creature mgHier = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/hierophant", mgAt + new Vector2(-5f, 0f));
-            int mgMarks = 0;
-            bool mgLate = false, mgCrossHit = false;
-            if (mgHier != null)
-            {
-                mgHier.SpecialTimer = 99f;
-                mgz.BossAttack(mgHier, "cross", mgMe);
-                mgMarks = mgz.BossHazards.Count;
-                float mgB2 = mgMe.Brute;
-                mgz.Tick(0.1f);
-                mgLate = mgMe.Brute <= mgB2 + 0.01f && mgz.BossHazards.Count > 0;   // marked first, strikes later
-                mgHier.SpecialTimer = 99f;
-                for (int mgT = 0; mgT < 12; mgT++) { mgHier.SpecialTimer = 99f; mgz.Tick(0.1f); }
-                mgCrossHit = mgMe.Brute > mgB2 + 5f;
-                mgHier.Dead = true;
-            }
-            mgMe.Brute = 0f; mgMe.Position = mgAt;
-            Creature mgGum = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/bubblegum", mgAt + new Vector2(5f, 0f));
-            bool mgCharged = false;
-            if (mgGum != null)
-            {
-                Vector2 mgFrom = mgGum.Position;
-                mgz.BossAttack(mgGum, "charge", mgMe);
-                for (int mgT = 0; mgT < 15; mgT++) mgz.Tick(0.1f);
-                mgCharged = (mgGum.Position - mgFrom).magnitude > 3f && mgMe.Brute > 20f;
-            }
-            // a necropolis tendril: lets out its beast, breaks under 250 damage, drops a prize and collapses into a pit
-            if (mgGum != null) mgGum.Dead = true;
-            Tendril mgTd = mgz.SpawnTendril(mgAt + new Vector2(0f, 1f), "/mob/living/simple_animal/hostile/asteroid/goliath/beast/tendril");
-            int mgCr0 = mgz.Creatures.Count;
-            for (int mgT = 0; mgT < 320; mgT++) mgz.Tick(0.1f);
-            bool mgTdSpawned = mgTd.Spawned.Count >= 1 && mgz.Creatures.Count > mgCr0;
-            foreach (Creature mgSp in mgTd.Spawned) mgSp.Dead = true;
-            int mgIt0 = mgz.Items.Count;
-            mgz.HitTendril(mgMe, mgTd, 100f);
-            bool mgTdAlive = !mgTd.Dead;
-            mgz.HitTendril(mgMe, mgTd, 200f);
-            bool mgTdLoot = mgTd.Dead && mgz.Items.Count > mgIt0;
-            for (int mgT = 0; mgT < 60; mgT++) mgz.Tick(0.1f);
-            bool mgTdPit = !mgz.Tendrils.Contains(mgTd) && mgz.IsLava(StationSim.CellOf(mgTd.Pos));
-            Check(mgTdSpawned && mgTdAlive && mgTdLoot && mgTdPit && mgFound && mgDrake != null && mgSwoopUp && mgUntouched && mgSlam && mgLanded && mgBolts == 6 && mgBoltHit && mgMarks > 10 && mgLate && mgCrossHit && mgCharged,
-                  "megafauna: drake swoops up " + mgSwoopUp + ", untouchable aloft " + mgUntouched + ", slams " + mgSlam + ", lands " + mgLanded
-                  + "; colossus shotgun bolts " + mgBolts + " hit " + mgBoltHit + "; hierophant cross marks " + mgMarks + " strike late " + mgLate + " hit " + mgCrossHit
-                  + "; bubblegum charge " + mgCharged + "; tendril lets out a beast " + mgTdSpawned + ", holds at 100 " + mgTdAlive + ", breaks with a prize " + mgTdLoot + ", collapses into a pit " + mgTdPit + " (spot found " + mgFound + ")");
-        }
+        RunNewMechanics(file, cat, engineer);   // bosses, tendrils, bioware, home fixtures (also run alone by RunQuick)
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {
             StationSim cnz = new StationSim(file, cat, 7070);
@@ -3057,6 +2959,254 @@ public static class StarforgeStationTools
             Check(icFlow && icDept && StationSim.AccessRegions.Length == 7 && StationSim.AccessName(15) == "Изменение ID",
                   "ID console: " + icNote + "; department mode for the chief engineer " + icDept + "; regions " + StationSim.AccessRegions.Length);
         }
+    }
+
+    /// <summary>The newest mechanics' checks, also runnable on their own (RunQuickBatch: a few minutes instead of the
+    /// whole suite) for changes that do not touch the crew bots.</summary>
+    static void RunNewMechanics(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        // megafauna (StationSim.Megafauna): the drake's swoop is untouchable and slams, the colossus shoots six death
+        // bolts, the hierophant marks crosses of tiles that strike late, bubblegum charges to its mark
+        {
+            StationSim mgz = new StationSim(file, cat, 5151);
+            CrewMember mgMe = mgz.AddMember(new CharacterProfile { name = "Шахтёр Боссов" }, engineer, true);
+            mgz.Threats = false;
+            mgz.CrewAiDisabled = true;
+            for (int mgT = 0; mgT < 5; mgT++) mgz.Tick(0.1f);
+            // an open stretch of floor: 7 x 7 clear around the spot
+            Vector2 mgAt = mgMe.Position;
+            bool mgFound = false;
+            for (int mgY = 10; mgY < 210 && !mgFound; mgY++)
+                for (int mgX = 10; mgX < 230 && !mgFound; mgX++)
+                {
+                    if (mgz.Map.File.turfKind[mgX + mgY * mgz.Map.Width] != StationFile.TurfFloor) continue;
+                    bool mgClear = true;
+                    for (int mgDy = -1; mgDy <= 1 && mgClear; mgDy++) for (int mgDx = -6; mgDx <= 6 && mgClear; mgDx++) if (mgz.Map.IsSolid(mgX + mgDx, mgY + mgDy) || mgz.Map.DoorAt(mgX + mgDx, mgY + mgDy) != null) mgClear = false;
+                    if (mgClear) { mgAt = new Vector2(mgX + 0.5f, mgY + 0.5f); mgFound = true; }
+                }
+            mgMe.Position = mgAt;
+            Creature mgDrake = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/dragon", mgAt + new Vector2(4f, 0f));
+            bool mgSwoopUp = false, mgUntouched = false, mgSlam = false, mgLanded = false;
+            if (mgDrake != null)
+            {
+                float mgB0 = mgMe.Brute;
+                mgz.BossAttack(mgDrake, "swoop", mgMe);
+                for (int mgT = 0; mgT < 10; mgT++) mgz.Tick(0.1f);
+                mgSwoopUp = mgDrake.Lift > 0.5f;
+                float mgH = mgDrake.Health;
+                mgDrake.Health -= 500f;
+                mgz.Tick(0.1f);
+                mgUntouched = mgDrake.Health >= mgH - 0.01f;
+                mgMe.Position = mgAt;
+                for (int mgT = 0; mgT < 40; mgT++) { mgz.Tick(0.1f); if (mgDrake.Lift <= 0f && mgMe.Brute > mgB0 + 30f) break; }
+                mgSlam = mgMe.Brute > mgB0 + 30f;
+                mgLanded = mgDrake.Lift <= 0.01f;
+                mgDrake.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Burn = 0f; mgMe.Knockdown = 0f; mgMe.Drift = Vector2.zero; mgMe.Position = mgAt;
+            Creature mgCol = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/colossus", mgAt + new Vector2(5f, 0f));
+            int mgBolts = 0;
+            bool mgBoltHit = false;
+            if (mgCol != null)
+            {
+                int mgP0 = mgz.Projectiles.Count;
+                float mgB1 = mgMe.Brute;
+                mgCol.SpecialTimer = 99f;
+                mgz.BossAttack(mgCol, "shotgun", mgMe);
+                mgBolts = mgz.Projectiles.FindAll(pr => pr.Kind == "deathbolt").Count;
+                mgCol.SpecialTimer = 99f;
+                for (int mgT = 0; mgT < 30; mgT++) { mgCol.SpecialTimer = 99f; mgz.Tick(0.1f); }
+                mgBoltHit = mgMe.Brute > mgB1 + 20f;
+                mgCol.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Position = mgAt;
+            Creature mgHier = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/hierophant", mgAt + new Vector2(-5f, 0f));
+            int mgMarks = 0;
+            bool mgLate = false, mgCrossHit = false;
+            if (mgHier != null)
+            {
+                mgHier.SpecialTimer = 99f;
+                mgz.BossAttack(mgHier, "cross", mgMe);
+                mgMarks = mgz.BossHazards.Count;
+                float mgB2 = mgMe.Brute;
+                mgz.Tick(0.1f);
+                mgLate = mgMe.Brute <= mgB2 + 0.01f && mgz.BossHazards.Count > 0;   // marked first, strikes later
+                mgHier.SpecialTimer = 99f;
+                for (int mgT = 0; mgT < 12; mgT++) { mgHier.SpecialTimer = 99f; mgz.Tick(0.1f); }
+                mgCrossHit = mgMe.Brute > mgB2 + 5f;
+                mgHier.Dead = true;
+            }
+            mgMe.Brute = 0f; mgMe.Position = mgAt;
+            Creature mgGum = mgz.SpawnFauna("/mob/living/simple_animal/hostile/megafauna/bubblegum", mgAt + new Vector2(5f, 0f));
+            bool mgCharged = false;
+            if (mgGum != null)
+            {
+                Vector2 mgFrom = mgGum.Position;
+                mgz.BossAttack(mgGum, "charge", mgMe);
+                for (int mgT = 0; mgT < 15; mgT++) mgz.Tick(0.1f);
+                mgCharged = (mgGum.Position - mgFrom).magnitude > 3f && mgMe.Brute > 20f;
+            }
+            // a necropolis tendril: lets out its beast, breaks under 250 damage, drops a prize and collapses into a pit
+            if (mgGum != null) mgGum.Dead = true;
+            Tendril mgTd = mgz.SpawnTendril(mgAt + new Vector2(0f, 1f), "/mob/living/simple_animal/hostile/asteroid/goliath/beast/tendril");
+            int mgCr0 = mgz.Creatures.Count;
+            for (int mgT = 0; mgT < 320; mgT++) mgz.Tick(0.1f);
+            bool mgTdSpawned = mgTd.Spawned.Count >= 1 && mgz.Creatures.Count > mgCr0;
+            foreach (Creature mgSp in mgTd.Spawned) mgSp.Dead = true;
+            int mgIt0 = mgz.Items.Count;
+            mgz.HitTendril(mgMe, mgTd, 100f);
+            bool mgTdAlive = !mgTd.Dead;
+            mgz.HitTendril(mgMe, mgTd, 200f);
+            bool mgTdLoot = mgTd.Dead && mgz.Items.Count > mgIt0;
+            for (int mgT = 0; mgT < 60; mgT++) mgz.Tick(0.1f);
+            bool mgTdPit = !mgz.Tendrils.Contains(mgTd) && mgz.IsLava(StationSim.CellOf(mgTd.Pos));
+            Check(mgTdSpawned && mgTdAlive && mgTdLoot && mgTdPit && mgFound && mgDrake != null && mgSwoopUp && mgUntouched && mgSlam && mgLanded && mgBolts == 6 && mgBoltHit && mgMarks > 10 && mgLate && mgCrossHit && mgCharged,
+                  "megafauna: drake swoops up " + mgSwoopUp + ", untouchable aloft " + mgUntouched + ", slams " + mgSlam + ", lands " + mgLanded
+                  + "; colossus shotgun bolts " + mgBolts + " hit " + mgBoltHit + "; hierophant cross marks " + mgMarks + " strike late " + mgLate + " hit " + mgCrossHit
+                  + "; bubblegum charge " + mgCharged + "; tendril lets out a beast " + mgTdSpawned + ", holds at 100 " + mgTdAlive + ", breaks with a prize " + mgTdLoot + ", collapses into a pit " + mgTdPit + " (spot found " + mgFound + ")");
+        }
+        // bioware (advanced/bioware): the six operations are offered, one of each kind; their effects take
+        {
+            StationSim bwz = new StationSim(file, cat, 6464);
+            CrewMember bwDoc = bwz.AddMember(new CharacterProfile { name = "Биохирург" }, engineer, true);
+            bwz.Threats = false;
+            bwz.CrewAiDisabled = true;
+            CrewMember bwP = bwz.AddMember(new CharacterProfile { name = "Модифицированный" }, engineer, false);
+            int bwPorted = 0;
+            foreach (string bwId in new[] { "advanced/bioware/ligament_hook", "advanced/bioware/ligament_reinforcement", "advanced/bioware/nerve_grounding", "advanced/bioware/nerve_splicing", "advanced/bioware/muscled_veins", "advanced/bioware/vein_threading" })
+                if (Surgeries.Ported.Exists(bwS => bwS.id == bwId)) bwPorted++;
+            Surgery bwS0 = new Surgery { Zone = "chest" };
+            bwz.SurgeryStepForTest(bwDoc, bwP, bwS0, "thread_veins", null);
+            SurgeryDef bwMv = Surgeries.Get("advanced/bioware/muscled_veins");
+            if (bwMv != null && !string.IsNullOrEmpty(bwMv.node)) bwz.Researched.Add(bwMv.node);
+            bool bwOnePer = bwMv != null && bwz.SurgeryAvailable(bwz.AddMember(new CharacterProfile { name = "Свежий" }, engineer, false), bwMv, "chest") && !bwz.SurgeryAvailable(bwP, bwMv, "chest");   // circulation already modified
+            // threaded veins: a quarter of the bleeding
+            CrewMember bwQ = bwz.AddMember(new CharacterProfile { name = "Обычный" }, engineer, false);
+            bwP.Bleed[2] = 2f; bwQ.Bleed[2] = 2f;
+            float bwB0 = bwP.BloodVolume, bwQ0 = bwQ.BloodVolume;
+            for (int bwT = 0; bwT < 20; bwT++) bwz.Tick(0.1f);
+            float bwLossP = bwB0 - bwP.BloodVolume, bwLossQ = bwQ0 - bwQ.BloodVolume;
+            bool bwThreaded = bwLossQ > 0.5f && bwLossP < bwLossQ * 0.4f;
+            // spliced nerves: stuns pass twice as fast
+            bwz.SurgeryStepForTest(bwDoc, bwP, bwS0, "splice_nerves", null);
+            bwP.Stun = 4f; bwQ.Stun = 4f;
+            for (int bwT = 0; bwT < 20; bwT++) bwz.Tick(0.1f);
+            bool bwSpliced = bwP.Stun < bwQ.Stun - 1f;
+            // reinforced ligaments: nothing tears a limb off; hooked: a limb goes back on by hand
+            bwz.SurgeryStepForTest(bwDoc, bwP, bwS0, "reinforce_ligaments", null);
+            bwz.Dismember(bwP, 3, Vector2.left, null);
+            bool bwReinforced = !bwP.LimbMissing[3];
+            bwz.Dismember(bwQ, 3, Vector2.left, null);
+            bwQ.BioLigaments = "hooked";
+            ItemEntity bwLimb = null;
+            foreach (ItemEntity bwE in bwz.Items) if (bwE.Def.type.StartsWith("/obj/item/bodypart/") && StationSim.LimbIndexOf(bwE.Def) == 3 && bwE.Holder == null) bwLimb = bwE;
+            string bwAttach = bwLimb != null ? bwz.AttachLimbByHand(bwDoc, bwQ, bwLimb) : null;
+            bool bwHooked = bwQ.LimbMissing[3] == false && bwAttach != null;
+            Check(bwPorted == 6 && bwOnePer && bwThreaded && bwSpliced && bwReinforced && bwHooked,
+                  "bioware: operations offered " + bwPorted + "/6, one per kind " + bwOnePer + "; threaded veins bleed " + bwLossP.ToString("0.0") + " vs " + bwLossQ.ToString("0.0") + " (" + bwThreaded + "); spliced nerves stun " + bwP.Stun.ToString("0.0") + " vs " + bwQ.Stun.ToString("0.0") + "; reinforced ligaments keep the limb " + bwReinforced + "; hooked ligaments take a limb back by hand " + bwHooked);
+        }
+        // home fixtures: BM mineral doors open by hand with no power or access; a fireplace takes wood, lights, warms, lights the room
+        {
+            StationSim hmz = new StationSim(file, cat, 7171);
+            CrewMember hmMe = hmz.AddMember(new CharacterProfile { name = "Домосед" }, engineer, true);
+            hmz.Threats = false;
+            hmz.CrewAiDisabled = true;
+            DoorState hmDoor = null;
+            foreach (DoorState hmD in hmz.Map.Doors) if (hmD.Manual) { hmDoor = hmD; break; }
+            int hmManual = 0;
+            foreach (DoorState hmD in hmz.Map.Doors) if (hmD.Manual) hmManual++;
+            bool hmSolid = hmDoor != null && hmz.Map.IsSolid(hmDoor.Info.x, hmDoor.Info.y) == false && !hmDoor.Open;
+            for (int hmT = 0; hmT < 3; hmT++) hmz.Tick(0.5f);
+            bool hmNoPower = hmDoor != null && !hmDoor.Unpowered;
+            Hearth hmH = hmz.Hearths.Count > 0 ? hmz.Hearths[0] : null;
+            bool hmFed = false, hmLit = false, hmBurns = false, hmWarm = false, hmLight = false, hmNeedsFire = false;
+            if (hmH != null)
+            {
+                hmMe.Position = hmH.Center + new Vector2(0f, -1f);
+                ItemEntity hmLog = hmz.SpawnItem("/obj/item/grown/log", hmMe.Position) ?? hmz.SpawnItem("/obj/item/stack/sheet/mineral/wood", hmMe.Position);
+                hmFed = hmLog != null && hmz.FeedHearth(hmMe, hmH, hmLog) != null && hmH.Fuel >= 999f;
+                ItemEntity hmLighter = hmz.SpawnItem("/obj/item/lighter", hmMe.Position);
+                if (hmLighter != null) hmLighter.On = false;
+                hmNeedsFire = hmz.LightHearth(hmMe, hmH, hmLighter) != null && !hmH.Lit;
+                if (hmLighter != null) hmLighter.On = true;
+                hmz.LightHearth(hmMe, hmH, hmLighter);
+                hmLit = hmH.Lit;
+                int hmI = hmz.Map.Index(hmH.X, hmH.Y - 1);
+                hmz.Atmos.Temp[hmI] = 285f;
+                float hmLeft0 = hmH.BurnLeft;
+                for (int hmT = 0; hmT < 20; hmT++) hmz.Tick(0.5f);
+                hmBurns = hmH.BurnLeft < hmLeft0 - 5f;
+                hmWarm = hmz.Atmos.Temp[hmI] > 285.5f;
+                hmLight = StationSim.HearthLight(hmH) >= 4f;
+            }
+            Check(hmManual > 0 && hmNoPower && hmH != null && hmFed && hmNeedsFire && hmLit && hmBurns && hmWarm && hmLight,
+                  "home fixtures: mineral doors " + hmManual + " (no power needed " + hmNoPower + ", closed at start " + hmSolid + "); fireplaces " + hmz.Hearths.Count + ", fed " + hmFed + ", needs a flame " + hmNeedsFire + ", lit " + hmLit + ", burns down " + hmBurns + ", warms " + hmWarm + ", lights the room " + hmLight);
+        }
+        // light fixtures by hand and the RLD (StationSim.LightBuild): frame, wire, screw, tube; and back; RLD modes; furniture turns
+        {
+            StationSim lbz = new StationSim(file, cat, 8181);
+            CrewMember lbMe = lbz.AddMember(new CharacterProfile { name = "Электрик" }, engineer, true);
+            lbz.Threats = false;
+            lbz.CrewAiDisabled = true;
+            // a floor tile with a wall to its north and no light on it
+            Int2 lbCell = new Int2(-1, -1);
+            for (int lbY = 20; lbY < 200 && lbCell.x < 0; lbY++)
+                for (int lbX = 20; lbX < 220 && lbCell.x < 0; lbX++)
+                    if (lbz.OnStation(lbX, lbY) && !lbz.Map.IsSolid(lbX, lbY) && lbz.Map.DoorAt(lbX, lbY) == null && lbz.Map.File.turfKind[lbX + (lbY + 1) * lbz.Map.Width] == StationFile.TurfWall
+                        && lbz.FixtureAt(new Int2(lbX, lbY)) == null && lbz.FixtureAt(new Int2(lbX, lbY + 1)) == null)
+                        lbCell = new Int2(lbX, lbY);
+            lbMe.Position = new Vector2(lbCell.x + 0.5f, lbCell.y + 0.5f);
+            Int2 lbWall = new Int2(lbCell.x, lbCell.y + 1);
+            ItemEntity lbFrame = lbz.SpawnItem("/obj/item/wallframe/light_fixture", lbMe.Position);
+            string lbM = lbFrame != null ? lbz.MountFixtureFrame(lbMe, lbFrame, lbWall) : null;
+            LightFrame lbF = lbz.LightFrameAt(lbWall);
+            ItemEntity lbCable = lbz.SpawnItem("/obj/item/stack/cable_coil", lbMe.Position);
+            ItemEntity lbScrew = lbz.SpawnItem("/obj/item/screwdriver", lbMe.Position);
+            ItemEntity lbCutter = lbz.SpawnItem("/obj/item/wirecutters", lbMe.Position);
+            bool lbWired = lbF != null && lbz.WorkLightFrame(lbMe, lbF, lbCable) != null && lbF.Stage == 2;
+            bool lbBuilt = lbF != null && lbz.WorkLightFrame(lbMe, lbF, lbScrew) != null && lbz.LightFrameAt(lbWall) == null;
+            LightSource lbL = lbz.FixtureAt(lbWall);
+            bool lbEmpty = lbL != null && lbL.Empty && !lbL.On;
+            ItemEntity lbTube = lbz.SpawnItem("/obj/item/light/tube", lbMe.Position);
+            if (lbL != null && lbTube != null) lbz.LampHand(lbMe, lbL, lbTube);
+            bool lbLit = lbL != null && lbL.On;
+            // back: tube out, screwdriver opens it, cutters take the wire
+            if (lbL != null) { lbMe.Hands[0] = null; lbMe.Hands[1] = null; lbz.LampHand(lbMe, lbL, null); }
+            string lbOpen = lbL != null ? lbz.OpenFixture(lbMe, lbL, lbScrew) : null;
+            LightFrame lbF2 = lbz.LightFrameAt(lbWall);
+            bool lbOpened = lbOpen != null && lbL.Removed && lbF2 != null && lbF2.Stage == 2 && lbz.WorkLightFrame(lbMe, lbF2, lbCutter) != null && lbF2.Stage == 1;
+            // the RLD: a whole fixture on a wall, and taking one down
+            ItemEntity lbRld = lbz.SpawnItem("/obj/item/construction/rld", lbMe.Position);
+            bool lbRldOk = false;
+            if (lbRld != null)
+            {
+                lbz.WorkLightFrame(lbMe, lbF2, lbz.SpawnItem("/obj/item/wrench", lbMe.Position));   // the frame off the wall first
+                int lbM0 = lbz.RldMatter(lbRld);
+                lbRld.Mode = 0;
+                lbz.RldUse(lbMe, lbRld, lbWall);
+                LightSource lbR = lbz.FixtureAt(lbWall);
+                bool lbPut = lbR != null && lbR.On && lbRld.Matter == lbM0 - StationSim.RldWall;
+                lbRld.Mode = 2;
+                lbz.RldUse(lbMe, lbRld, lbWall);
+                lbRldOk = lbPut && lbR.Removed;
+            }
+            Check(lbCell.x >= 0 && lbM != null && lbWired && lbBuilt && lbEmpty && lbLit && lbOpened && lbRldOk,
+                  "light fixtures: frame on the wall " + (lbM != null) + ", wired " + lbWired + ", screwed shut (empty) " + lbBuilt + "/" + lbEmpty + ", tube in and lit " + lbLit + ", opened back to the wired frame and unwired " + lbOpened + "; RLD puts one up and takes it down " + lbRldOk + " (at " + lbCell.x + "," + lbCell.y + ")");
+        }
+    }
+
+    public static void RunQuickBatch()
+    {
+        failures.Clear();
+        log.Clear();
+        EnsureReadableSprites();
+        StationSim.SkipTerrain = true;
+        StationSim.InstantBlasts = true;
+        StationFile file = StationFile.Load(StationGame.StationId);
+        CrewCatalog cat = CrewCatalog.Instance;
+        RunNewMechanics(file, cat, cat.Job("engineer"));
+        Debug.Log("STARFORGE QUICK TEST RESULT: " + (failures.Count == 0 ? "OK" : "FAIL (" + failures.Count + ")"));
+        EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
     }
 
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)
@@ -4281,6 +4431,7 @@ public static class StarforgeStationTools
                     ce.Worn[kit[0]] = it;
                 }
             }
+            Debug.Log("POWERDIAG before the vortex: " + sf.PowerReport());
             foreach (Int2 h in holes) sf.Breach(h, "test: vortex");
             float worst = 999f;
             string trace = "";
@@ -4298,7 +4449,8 @@ public static class StarforgeStationTools
                     GasMix outNet = airPump != null ? sf.PipeNet(airPump.PipeB) : null;
                     trace += " [pump nets in " + (airPump != null ? airPump.PipeA : -1) + " out " + (airPump != null ? airPump.PipeB : -1) + " (" + (outNet != null ? outNet.Pressure.ToString("0") : "-") + " kPa), distro net " + sf.DistroNetId + "]";
                     trace += " t" + ((k + 1) / 2) + "s distro " + (dn != null ? dn.Pressure.ToString("0") : "-") + " tank-in " + (inNet != null ? inNet.Pressure.ToString("0") + "kPa/" + inNet.Moles.ToString("0") + "mol" : "-")
-                             + " pump " + (airPump != null ? (airPump.On ? "on" : "off") + airPump.Target.ToString("0") + (airPump.Broken ? " broken" : "") + (sf.Powered(airPump) ? "" : " unpowered") : "none") + " breaches " + sf.Breaches.Count;
+                             + " pump " + (airPump != null ? (airPump.On ? "on" : "off") + airPump.Target.ToString("0") + (airPump.Broken ? " broken" : "") + (sf.Powered(airPump) ? "" : " unpowered") : "none") + " breaches " + sf.Breaches.Count
+                             + " power gen " + sf.Generation.ToString("0") + " demand " + sf.Demand.ToString("0") + " SMES " + sf.SmesCharge.ToString("0") + "/" + sf.SmesCapacity.ToString("0") + (sf.EngineDestroyed ? " ENGINE DESTROYED" : "") + " emitters " + sf.EmitterShots + " shots" + (sf.EmittersOn ? " on" : " OFF") + " firing " + sf.RecentSmEmitters() + ", crew hits " + sf.EmitterCrewHits + ", dodges " + sf.EmitterDodges + ", pump area powered " + (airPump != null && sf.AreaPowered(airPump.Area));
                 }
             }
             string left = "";

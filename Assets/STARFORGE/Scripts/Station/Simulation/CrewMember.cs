@@ -132,6 +132,8 @@ namespace Starforge
         public ItemEntity CavityItem;    // BM chest cavity_item (the cavity implant surgery)
         public ItemEntity DentalPill;    // BM dental implant: a pill wedged in a tooth, bitten to swallow it
         public bool Pacifist;            // BM pacifism brain trauma (the pacification surgery): no harming anyone
+        /// <summary>BM bioware (advanced/bioware): one per kind - ligaments "hooked"/"reinforced", nerves "grounded"/"spliced", circulation "muscled"/"threaded".</summary>
+        public string BioLigaments = "", BioNerves = "", BioCirculation = "";
         public bool MouthSewn;           // BM sew_up_the_mouth: TRAIT_MUTE from the stitches                // gone into cryogenic storage (StationSim.CryoStorage): out of the round
         public string EvacuatedOn;
         /// <summary>Aboard a shuttle still in bluespace transit (the arrival at shift start): not on the station yet.</summary>

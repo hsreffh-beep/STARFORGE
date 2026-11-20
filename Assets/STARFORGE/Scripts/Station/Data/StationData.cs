@@ -6,6 +6,8 @@ namespace Starforge
 {
     [Serializable] public class StationArea { public string path; public string name; public string department; public string role; public int power; }
     [Serializable] public class StationSprite { public int sheet; public int x; public int y; public int w; public int h; }
+    /// <summary>A facing of a furniture type the map does not use (Tools/import_rotations.py): its sprite and armrest.</summary>
+    [Serializable] public class StationRotation { public string type; public int dir; public int s; public int over = -1; }
     [Serializable] public class StationPoint { public int x; public int y; }
     [Serializable] public class StationSpawn { public string job; public int x; public int y; }
     [Serializable] public class StationItemSpawn { public string type; public int x; public int y; public float px; public float py; public int dir; }
@@ -190,6 +192,7 @@ namespace Starforge
         public StationMachine[] machines = new StationMachine[0];
         public StationLight[] lights = new StationLight[0];
         public TypeDesc[] descs = new TypeDesc[0];
+        public StationRotation[] rotations = new StationRotation[0];
         public StationCable[] cables = new StationCable[0];
         public StationTerminal[] terminals = new StationTerminal[0];
         public int[] plating = new int[0];        // tiles of bare plating: cables under them are visible

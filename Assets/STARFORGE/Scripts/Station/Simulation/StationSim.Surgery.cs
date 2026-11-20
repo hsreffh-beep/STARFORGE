@@ -63,7 +63,8 @@ namespace Starforge
         static readonly string[] Effects = { "fix_brain", "fix_robot_brain", "fix_eyes", "lobotomize", "lobectomy", "hepatectomy", "gastrectomy",
             "coronary_bypass", "filter_blood", "toxichealing", "revive", "reshape_face", "sever_limb", "detach_limb", "add_prosthetic",
             "replace_limb", "manipulate_organs", "repair_bone_hairline", "repair_bone_compound",
-            "ventricular_electrotherapy", "handle_cavity", "embalming", "insert_pill", "extract_implant", "pacify", "sew_up_the_mouth", "unsew_up_the_mouth" };
+            "ventricular_electrotherapy", "handle_cavity", "embalming", "insert_pill", "extract_implant", "pacify", "sew_up_the_mouth", "unsew_up_the_mouth",
+            "reshape_ligaments", "reinforce_ligaments", "ground_nerves", "splice_nerves", "muscled_veins", "thread_veins" };
 
         public static bool Implemented(string step)
         {
@@ -97,6 +98,9 @@ namespace Starforge
             { "cardioversion", "Экстренная кардиоверсия" }, { "cavity_implant", "Имплантация в полость" }, { "embalming", "Бальзамирование" },
             { "dental_implant", "Зубной имплант" }, { "implant_removal", "Извлечение импланта" }, { "implant_removal/mechanic", "Извлечение импланта (синтетик)" },
             { "advanced/pacify", "Пацификация" }, { "sew_up_the_mouth", "Зашивание рта" }, { "unsew_up_the_mouth", "Расшивание рта" },
+            { "advanced/bioware/ligament_hook", "Крючки связок" }, { "advanced/bioware/ligament_reinforcement", "Укрепление связок" },
+            { "advanced/bioware/nerve_grounding", "Заземление нервов" }, { "advanced/bioware/nerve_splicing", "Сращивание нервов" },
+            { "advanced/bioware/muscled_veins", "Мышечная оболочка вен" }, { "advanced/bioware/vein_threading", "Прошивка вен" },
             { "repair_bone_hairline/biomech", "Ремонт трещины каркаса" }, { "repair_bone_compound/biomech", "Ремонт перелома каркаса" },
             { "repair_puncture", "Ушивание колотой раны" }, { "repair_puncture/biomech", "Заделка пробоины" },
             { "plastic_surgery", "Пластическая хирургия" }, { "lobectomy", "Лобэктомия (лёгкие)" }, { "hepatectomy", "Гепатэктомия (печень)" },
@@ -110,6 +114,8 @@ namespace Starforge
 
         static readonly Dictionary<string, string> StepRU = new Dictionary<string, string>
         {
+            { "reshape_ligaments", "перестроить связки" }, { "reinforce_ligaments", "укрепить связки" }, { "ground_nerves", "заземлить нервы" },
+            { "splice_nerves", "срастить нервы" }, { "muscled_veins", "нарастить мышцу на венах" }, { "thread_veins", "прошить вены" },
             { "incise", "надрез скальпелем" }, { "incise/nobleed", "надрез скальпелем" }, { "clamp_bleeders", "зажим сосудов" },
             { "retract_skin", "разведение кожи" }, { "saw", "распил кости" }, { "drill", "сверление" }, { "close", "прижигание" },
             { "incise_heart", "надрез сердца" }, { "fix_brain", "восстановление мозга" }, { "fix_eyes", "восстановление глаз" },
@@ -187,6 +193,10 @@ namespace Starforge
                 case "advanced/pacify": if (p.Pacifist) return false; break;
                 case "sew_up_the_mouth": if (p.MouthSewn) return false; break;                      // !HAS_TRAIT_FROM(TRAIT_MUTE, ORGAN_TRAIT)
                 case "unsew_up_the_mouth": if (!p.MouthSewn) return false; break;
+                // bioware: one modification of each kind (BM bioware_surgery can_start)
+                case "advanced/bioware/ligament_hook": case "advanced/bioware/ligament_reinforcement": if (p.BioLigaments != "") return false; break;
+                case "advanced/bioware/nerve_grounding": case "advanced/bioware/nerve_splicing": if (p.BioNerves != "") return false; break;
+                case "advanced/bioware/muscled_veins": case "advanced/bioware/vein_threading": if (p.BioCirculation != "") return false; break;
             }
             foreach (string st in s.steps)
             {
@@ -500,6 +510,12 @@ namespace Starforge
                 case "unsew_up_the_mouth":
                     p.MouthSewn = false;
                     return "Швы с рта " + p.FirstName + " сняты.";
+                case "reshape_ligaments": p.BioLigaments = "hooked"; return "Связки " + p.FirstName + " перестроены в крючки: конечности легко отрываются, но и встают на место руками.";
+                case "reinforce_ligaments": p.BioLigaments = "reinforced"; return "Связки " + p.FirstName + " укреплены: конечности не оторвать.";
+                case "ground_nerves": p.BioNerves = "grounded"; return "Нервы " + p.FirstName + " заземлены: удары током больше не страшны.";
+                case "splice_nerves": p.BioNerves = "spliced"; return "Нервы " + p.FirstName + " сращены: оглушение проходит вдвое быстрее.";
+                case "muscled_veins": p.BioCirculation = "muscled"; return "Вены " + p.FirstName + " обросли мышцей: кровь течёт и без сердца.";
+                case "thread_veins": p.BioCirculation = "threaded"; return "Вены " + p.FirstName + " прошиты: кровотечения вчетверо слабее.";
                 case "embalming":
                     p.Husk = true;   // ADD_TRAIT(target, TRAIT_HUSK): no smell, and no coming back by defib
                     return "Тело забальзамировано.";
@@ -511,6 +527,22 @@ namespace Starforge
                     return "Таблетка вставлена в зуб " + p.FirstName + ".";
             }
             return null;   // the plain steps: cut, clamp, retract, drill, the mechanic panel work
+        }
+
+        /// <summary>Bioware ligament hook (TRAIT_LIMBATTACHMENT): a severed limb pushed back onto its stump takes, no surgery.</summary>
+        public string AttachLimbByHand(CrewMember user, CrewMember p, ItemEntity limb)
+        {
+            if (p.BioLigaments != "hooked" || limb == null) return null;
+            int zi = LimbIndexOf(limb.Def);
+            if (zi < 0 || zi == 1) return "Это сюда не встанет.";
+            if (!p.LimbMissing[zi]) return "У " + p.FirstName + " уже есть " + LimbNames[zi] + ".";
+            p.LimbMissing[zi] = false;
+            p.Limb[zi] = 20f;
+            if (zi == 0) { p.OrganMissing[Brain] = false; p.OrganMissing[Eyes] = false; }
+            Destroy(limb);
+            Sfx("crack", p.Position);
+            Pain(p, 20f);
+            return "Конечность защёлкивается на крючках связок " + p.FirstName + ".";
         }
 
         /// <summary>A step's success() run directly (the editor tests).</summary>

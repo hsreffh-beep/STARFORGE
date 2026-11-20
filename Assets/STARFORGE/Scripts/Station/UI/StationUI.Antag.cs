@@ -27,6 +27,7 @@ namespace Starforge
             AntagState a = sim.Player.Antag;
             if (a == null || a.Vamp != null) { ShowInteQ = false; return; }
             Rect r = new Rect((W - 900) * 0.5f, 80, 900, Mathf.Min(H - 160, 620));
+            r = Movable("antag0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "InteQ — аплинк агента", new Color(0.85f, 0.15f, 0.2f));
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowInteQ = false; return; }

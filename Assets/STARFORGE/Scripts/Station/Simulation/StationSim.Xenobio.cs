@@ -122,6 +122,8 @@ namespace Starforge
             TickTentacles(dt);
             TickBossHazards(dt);
             TickTendrils(dt);
+            TickHearths(dt);
+            TickLampLooks();
         }
 
         const float CreatureRadius = 0.28f;

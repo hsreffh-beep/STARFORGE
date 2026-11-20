@@ -55,6 +55,7 @@ namespace Starforge
             List<ShuttleCraft> docks = s.Kind == "emergency" || s.Kind == "pod" ? new List<ShuttleCraft>() : sim.Route(s).FindAll(o => o.Id != "backup_away");
             float h = 150 + docks.Count * 44 + (s.Kind == "emergency" || s.Kind == "pod" ? 44 : 0);
             Rect r = new Rect((W - 560) * 0.5f, 110, 560, h);
+            r = Movable("shuttleconsole0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, s.Name, UITheme.Teal);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowShuttleConsole = null; return; }

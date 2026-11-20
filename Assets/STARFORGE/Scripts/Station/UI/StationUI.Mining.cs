@@ -15,6 +15,7 @@ namespace Starforge
             Vector2 at = ShowMiningVendor.Value;
             if ((at - me.Position).magnitude > 2.5f) { ShowMiningVendor = null; return; }
             Rect r = new Rect((W - 720) * 0.5f, 80, 720, Mathf.Min(H - 160, 600));
+            r = Movable("mining0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Вендомат шахтёрского снаряжения", new Color(0.85f, 0.6f, 0.25f));
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowMiningVendor = null; return; }

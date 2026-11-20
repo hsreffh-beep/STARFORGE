@@ -41,7 +41,7 @@ namespace Starforge
             doorPowerTimer = 0.5f;
             foreach (DoorState d in Map.Doors)
             {
-                if (d.ButtonOnly) continue;
+                if (d.ButtonOnly || d.Manual) continue;
                 int ai = Map.File.area[Map.Index(d.Info.x, d.Info.y)];
                 bool on = EnvPowered(ai) && !d.WireCut[WirePower] && Elapsed >= d.PowerOffUntil;
                 bool was = !d.Unpowered;

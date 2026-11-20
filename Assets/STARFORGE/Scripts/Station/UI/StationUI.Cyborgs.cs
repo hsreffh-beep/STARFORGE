@@ -15,6 +15,7 @@ namespace Starforge
             if (borg == null) return;
             if (borg.Dead || !sim.Crew.Contains(borg)) { sim.PendingBorgChoice = null; return; }
             Rect r = new Rect((W - 660) * 0.5f, 110, 660, 360);
+            r = Movable("cyborgs0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Модель киборга: " + borg.Name, UITheme.Amber);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { sim.PendingBorgChoice = null; return; }

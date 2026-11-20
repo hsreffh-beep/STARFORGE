@@ -65,6 +65,8 @@ namespace Starforge
         public bool EmergencyAccess;
         /// <summary>Blast doors and shutters move only from their buttons.</summary>
         public bool ButtonOnly { get { return Info.kind == "shutter" || Info.kind == "firelock"; } }
+        /// <summary>A BM mineral door: pushed open by hand, no power or access.</summary>
+        public bool Manual { get { return Info.kind == "mineral"; } }
         /// <summary>BM firedoor: shut by the area's fire alarm or a rush of air, opened by a reset or a crowbar.</summary>
         public bool Firelock { get { return Info.kind == "firelock"; } }
         public bool Welded;
@@ -106,6 +108,7 @@ namespace Starforge
         public void SetNoWalk(int i, bool b) { if (noWalk == null) noWalk = new bool[Width * Height]; noWalk[i] = b; }
         /// <summary>Thin walls on tile edges (directional windows): bits 1 N, 2 S, 4 E, 8 W like DM dirs.</summary>
         readonly byte[] edges;
+        readonly List<StationObject> mineralDoors = new List<StationObject>();
         readonly Dictionary<string, List<Int2>> deptSpots = new Dictionary<string, List<Int2>>();
         readonly Dictionary<string, List<Int2>> roleSpots = new Dictionary<string, List<Int2>>();
         readonly List<Int2> hallway = new List<Int2>();
@@ -134,6 +137,7 @@ namespace Starforge
             {
                 StationObject o = f.objects[k];
                 if (ContentFilter.IsAdult(o.type, o.name)) { Removed[k] = true; continue; }   // 18+ objects of the BM map are left out
+                if (o.type != null && o.type.StartsWith("/obj/structure/mineral_door")) { Removed[k] = true; mineralDoors.Add(o); continue; }   // a door you push open by hand (below)
                 int i = o.x + o.y * Width;
                 List<int> at;
                 if (!objectsAt.TryGetValue(i, out at)) { at = new List<int>(); objectsAt[i] = at; }
@@ -145,6 +149,16 @@ namespace Starforge
                     for (int dy = -1; dy <= 1; dy++)
                         for (int dx = -1; dx <= 1; dx++)
                             if (InBounds(o.x + dx, o.y + dy)) nearInteractive.Add(o.x + dx + (o.y + dy) * Width);
+            }
+            // BM mineral doors (wood, paper frame, rustic, glass...): opened by hand, no power, no access; while open the
+            // doorway is clear (STARFORGE draws no open leaf for them yet)
+            if (mineralDoors.Count > 0)
+            {
+                List<StationDoor> all = new List<StationDoor>(f.doors);
+                foreach (StationObject o in mineralDoors)
+                    if (!all.Exists(sd => sd.x == o.x && sd.y == o.y && sd.kind == "mineral"))
+                        all.Add(new StationDoor { x = o.x, y = o.y, name = o.name, type = o.type, closed = o.s, open = -1, kind = "mineral", dir = o.dir });
+                f.doors = all.ToArray();   // the cached station takes them once; later shifts find them there
             }
             Doors = new DoorState[f.doors.Length];
             for (int d = 0; d < f.doors.Length; d++)

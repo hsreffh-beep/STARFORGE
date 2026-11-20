@@ -894,8 +894,18 @@ namespace Starforge
         {
             CrewMember p = Sim.Player;
             DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
-            if (d == null || d.Open) return false;
+            if (d == null) return false;
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            if (d.Manual && (at - p.Position).magnitude <= 1.8f)
+            {
+                // a BM mineral door: pushed open and pulled shut by hand, it stays as it is left
+                if (d.Open && Sim.Crew.Exists(oc => !oc.Dead && oc.Cell.x == cell.x && oc.Cell.y == cell.y)) { UI.Toast("В проходе кто-то стоит."); return true; }
+                d.Open = !d.Open;
+                d.CloseTimer = d.Open ? 6f : 0f;
+                Sim.Sfx(d.Open ? "door_open" : "door_close", at);
+                return true;
+            }
+            if (d.Open) return false;
             if ((at - p.Position).magnitude > 1.8f) return false;
             if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
             if (p.HeldItem != null && StationSim.IsEmag(p.HeldItem.Def)) { UI.Toast(Sim.EmagDoor(p, p.HeldItem, d) ?? ""); return true; }   // BM emag_act
@@ -980,6 +990,31 @@ namespace Starforge
                 attackCooldown = 0.8f;
                 float dmg = p.HeldItem != null ? Mathf.Max(5f, p.HeldItem.Def.force) : 5f;
                 UI.Toast(Sim.HitAshNest(p, n, dmg));
+                return true;
+            }
+            // light fixtures put up and taken down by hand, and the RLD (StationSim.LightBuild)
+            {
+                ItemEntity lh = p.HeldItem;
+                if (lh != null && StationSim.IsRld(lh.Def)) { UI.Toast(Sim.RldUse(p, lh, cell)); return true; }
+                if (lh != null && StationSim.IsFixtureFrame(lh.Def) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.8f)
+                { string mr = Sim.MountFixtureFrame(p, lh, cell); if (mr != null) { UI.Toast(mr); return true; } }
+                LightFrame lf = Sim.LightFrameAt(cell);
+                if (lf != null) { string wr = Sim.WorkLightFrame(p, lf, lh); if (wr != null) { UI.Toast(wr); return true; } }
+                if (lh != null && lh.Def.tool == "screwdriver")
+                {
+                    LightSource fx = Sim.FixtureAt(cell);
+                    if (fx != null) { string or = Sim.OpenFixture(p, fx, lh); if (or != null) { UI.Toast(or); return true; } }
+                }
+            }
+            // a fireplace (StationSim.Hearth): fuel goes in, a flame lights it, an empty hand reads it
+            Hearth hr = Sim.HearthAt(cell);
+            if (hr != null)
+            {
+                if ((hr.Center - p.Position).magnitude > 2.2f) { UI.Toast("Слишком далеко."); return true; }
+                ItemEntity hh = p.HeldItem;
+                if (hh != null && StationSim.HearthFuelOf(hh) > 0f) { UI.Toast(Sim.FeedHearth(p, hr, hh)); return true; }
+                if (hh != null && StationSim.IsFlame(hh)) { UI.Toast(Sim.LightHearth(p, hr, hh)); return true; }
+                UI.Toast(Sim.HearthText(hr));
                 return true;
             }
             // a necropolis tendril (StationSim.Tendrils) the same way
@@ -1219,6 +1254,8 @@ namespace Starforge
                     { StartAction("Устанавливаете модуль в " + t.FirstName, 3f, () => { if (p.HeldItem == held) UI.Toast(Sim.ApplyBorgUpgrade(p, t, held)); }); return; }
                     if (t.Surgery != null && held != null && dist <= 1.7f)
                     { string step = t.Surgery.Def.Steps[t.Surgery.Step]; StartAction(StationSim.StepName(step).Substring(0, 1).ToUpper() + StationSim.StepName(step).Substring(1) + " (" + Mathf.RoundToInt(Sim.StepChance(p, t, held)) + "%)", StationSim.StepSeconds(t), () => UI.Toast(Sim.SurgeryStep(p, t, p.HeldItem))); return; }
+                    if (held != null && t.BioLigaments == "hooked" && StationSim.LimbIndexOf(held.Def) >= 0 && dist <= 1.7f)   // bioware ligament hook: TRAIT_LIMBATTACHMENT
+                    { StartAction("Вставляете конечность " + t.FirstName, 3f, () => { if (p.HeldItem == held) UI.Toast(Sim.AttachLimbByHand(p, t, held)); }); return; }
                     if (held != null && held.Def.kind == "medical")
                     { StartAction("Обрабатываете раны " + t.FirstName, 2f, () => Sim.UseMedical(p, t, p.HeldItem)); return; }
                     if (StationSim.RepairsProsthesis(held) && dist <= 1.8f && StationSim.DamagedProsthesis(t, p.Zone) >= 0)
@@ -1666,6 +1703,7 @@ namespace Starforge
             // RCD, RPD, plumbing constructor: Z opens their window; with sheets or a cartridge in the other hand it loads them
             if ((StationSim.IsRcd(h.Def) || StationSim.IsRpd(h.Def) || StationSim.IsPlumbRcd(h.Def)) && !(other != null && !StationSim.IsRpd(h.Def) && (other.Def.type.StartsWith("/obj/item/rcd_ammo") || other.Def.type.StartsWith("/obj/item/stack/sheet/"))))
             { UI.OpenRapid(h); return; }
+            if (StationSim.IsRld(h.Def)) { string rl = other != null ? Sim.RldLoad(p, h, other) : null; UI.Toast(rl ?? Sim.RldCycle(p, h)); return; }   // RLD: a mode a press, sheets in the other hand load it
             if (StationSim.IsLabeler(h.Def)) { if (other != null && StationSim.IsLabelerRefill(other.Def)) UI.Toast(Sim.RefillLabeler(p, h, other)); else UI.OpenLabeler(h); return; }
             if (StationSim.IsBroom(h.Def)) { UI.Toast(Sim.WieldBroom(p, h)); return; }
             if (other != null && StationSim.IsCoin(other.Def)) { string cr = Sim.CoinTool(p, other, h); if (cr != null) { UI.Toast(cr); return; } }

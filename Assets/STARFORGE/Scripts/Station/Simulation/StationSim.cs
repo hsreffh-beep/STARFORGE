@@ -97,7 +97,8 @@ namespace Starforge
             InitShuttles();
             InitSectors();
             InitFauna();
-            InitAshWalkers();   // the tribes at the Lavaland nests (StationSim.AshWalkers)
+            InitAshWalkers();
+            InitHearths();   // the tribes at the Lavaland nests (StationSim.AshWalkers)
             HookChemistry();
         }
 
@@ -375,7 +376,7 @@ namespace Starforge
         {
             if (c.InTransit) { c.Velocity = Vector2.zero; c.Travelling = false; return; }   // in a shuttle between docks (StationSim.Shuttles)
             if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
-            if (c.Stun > 0f) c.Stun -= dt;
+            if (c.Stun > 0f) c.Stun -= dt * (c.BioNerves == "spliced" ? 2f : 1f);   // bioware nerve splicing: stun_mod 0.5
             TickBody(c, dt);
             if (slow) Environment(c, 0.5f);
             if (c.Dead) { c.Velocity = Vector2.zero; return; }

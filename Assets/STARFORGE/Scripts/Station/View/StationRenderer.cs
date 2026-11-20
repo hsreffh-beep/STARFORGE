@@ -1195,17 +1195,17 @@ namespace Starforge
             foreach (StationObject o in map.File.objects) if (o.kind == "window" || o.kind == "grille") windows.Add(o.x + o.y * w);
             for (int i = 0; i < n; i++) opaque[i] = map.File.turfKind[i] == StationFile.TurfWall && !windows.Contains(i);
 
-            lightTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            lightTex = new Texture2D(w * 2, h * 2, TextureFormat.RGBA32, false);   // 2 x 2 texels a tile: a wall's two faces get their own light, the blur stops at a quarter tile
             lightTex.filterMode = FilterMode.Bilinear;
             Shader.SetGlobalTexture("_SF_LightMap", lightTex);   // floors and structures read it for reflections (SurfaceDetail)
             Shader.SetGlobalVector("_SF_MapSize", new Vector4(w, h, 0f, 0f));
             lightTex.wrapMode = TextureWrapMode.Clamp;
-            lightPx = new Color32[n];
+            lightPx = new Color32[n * 4];
             if (lightMaterial != null)
             {
                 lightMaterial.mainTexture = lightTex;
                 SpriteRenderer lsr = NewSprite(root, "LightMap", Vector3.zero, OrderLight);
-                lightSprite = Sprite.Create(lightTex, new Rect(0, 0, w, h), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+                lightSprite = Sprite.Create(lightTex, new Rect(0, 0, w * 2, h * 2), Vector2.zero, 2f, 0, SpriteMeshType.FullRect);
                 lsr.sprite = lightSprite;
                 lsr.sharedMaterial = lightMaterial;
             }
@@ -1282,6 +1282,12 @@ namespace Starforge
         {
             int w = map.Width, h = map.Height, n = w * h;
             StationFile f = map.File;
+            BuildDoorShade();
+            {
+                int sig = 17;
+                foreach (DoorState d in map.Doors) if (!d.Gone && !d.Open && !d.Info.windoor) sig = sig * 31 + d.Info.x + d.Info.y * map.Width;
+                doorShadeSig = sig;
+            }
             for (int i = 0; i < n; i++)
             {
                 bool spaceTile = f.turfKind[i] == StationFile.TurfSpace && !sim.Atmos.IsBlocked(i);
@@ -1316,7 +1322,10 @@ namespace Starforge
                 if (map.Removed[k]) continue;
                 StationObject o = f.objects[k];
                 if (!map.InBounds(o.x, o.y) || !sim.AreaPowered(f.area[o.x + o.y * w])) continue;
-                Spread(o.x, o.y, 2.2f, new Color(0.45f, 0.8f, 1f), 0.2f);
+                // the screen throws its cold light forward, the way it faces, and stops at walls: in a dark room the
+                // consoles are pools of blue on the floor before them
+                Vector2 face = o.dir == 1 ? Vector2.up : o.dir == 4 ? Vector2.right : o.dir == 8 ? Vector2.left : Vector2.down;
+                SpreadCone(o.x, o.y, face, 3.6f, new Color(0.42f, 0.78f, 1f), 0.34f);
             }
             for (int k = 0; k < sim.Lights.Count; k++)
             {
@@ -1336,8 +1345,8 @@ namespace Starforge
             if (LightQuality >= 3) BounceLight(w, h);
             if (sr == null || sr.Length != n) { sr = new float[n]; sg = new float[n]; sb = new float[n]; }
             System.Array.Copy(lr, sr, n); System.Array.Copy(lg, sg, n); System.Array.Copy(lb, sb, n);
-            for (int i = 0; i < n; i++) lightPx[i] = ToneTile(i);
-            if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n; i++) lightPx[i] = new Color32(128, 128, 128, 255);
+            for (int i = 0; i < n; i++) WriteTile(i);
+            if (!LightingEnabled || LightQuality == 0) for (int i = 0; i < n * 4; i++) lightPx[i] = new Color32(128, 128, 128, 255);
             lightTex.SetPixels32(lightPx);
             lightTex.Apply(false);
             dynRects.Clear();   // the whole map was rewritten: the carried lights go on again from scratch
@@ -1345,8 +1354,27 @@ namespace Starforge
             UpdateDynamicLights();
         }
 
-        /// <summary>The light map pixel of one tile from the summed light: walls borrow their brightest open
-        /// neighbour, floors darken in the corners (ambient occlusion), then the tone curve.</summary>
+        /// <summary>The tile's 2 x 2 texels: a floor is one colour; a wall shows its south face lit by what reaches it and
+        /// its north half by the room behind it (no light passes from one side to the other).</summary>
+        void WriteTile(int i)
+        {
+            int w = map.Width, x = i % w, y = i / w, W2 = w * 2;
+            Color32 c = ToneTile(i);
+            Color32 north = c;
+            if (opaque[i])
+            {
+                int up = i + w;
+                north = y < map.Height - 1 && !opaque[up] ? Scale(ToneTile(up), 0.8f) : c;
+            }
+            int b = x * 2 + y * 2 * W2;
+            lightPx[b] = c; lightPx[b + 1] = c;
+            lightPx[b + W2] = north; lightPx[b + W2 + 1] = north;
+        }
+
+        static Color32 Scale(Color32 c, float k) { return new Color32((byte)(c.r * k), (byte)(c.g * k), (byte)(c.b * k), 255); }
+
+        /// <summary>The light map pixel of one tile from the summed light: a wall takes what reached its face (or a little of
+        /// the open floor before it), floors darken in the corners (ambient occlusion), then the tone curve.</summary>
         Color32 ToneTile(int i)
         {
             int w = map.Width, h = map.Height;
@@ -1354,13 +1382,9 @@ namespace Starforge
                 float r = lr[i], g = lg[i], b = lb[i];
                 if (opaque[i])
                 {
-                    int x = i % w, y = i / w;
-                    float best = 0f; int bi = -1;
-                    if (x > 0 && !opaque[i - 1] && lr[i - 1] + lg[i - 1] > best) { best = lr[i - 1] + lg[i - 1]; bi = i - 1; }
-                    if (x < w - 1 && !opaque[i + 1] && lr[i + 1] + lg[i + 1] > best) { best = lr[i + 1] + lg[i + 1]; bi = i + 1; }
-                    if (y > 0 && !opaque[i - w] && lr[i - w] + lg[i - w] > best) { best = lr[i - w] + lg[i - w]; bi = i - w; }
-                    if (y < h - 1 && !opaque[i + w] && lr[i + w] + lg[i + w] > best) { best = lr[i + w] + lg[i + w]; bi = i + w; }
-                    if (bi >= 0) { r = Mathf.Max(r, lr[bi] * 0.9f); g = Mathf.Max(g, lg[bi] * 0.9f); b = Mathf.Max(b, lb[bi] * 0.9f); }
+                    // the visible (south) face: the light that reached the wall itself, or a little of the floor before it
+                    int y = i / w;
+                    if (y > 0 && !opaque[i - w]) { r = Mathf.Max(r, lr[i - w] * 0.85f); g = Mathf.Max(g, lg[i - w] * 0.85f); b = Mathf.Max(b, lb[i - w] * 0.85f); }
                 }
                 if (!opaque[i] && map.File.turfKind[i] == StationFile.TurfFloor)
                 {
@@ -1423,11 +1447,20 @@ namespace Starforge
             foreach (DynLight d in dynLights) SpreadSoft(d.At, d.Radius, d.Color, d.Power);
             foreach (DynRect r in rects)
             {
-                int cnt = r.width * r.height;
-                Color32[] block = new Color32[cnt];
-                for (int y = r.yMin, o = 0; y < r.yMax; y++)
-                    for (int x = r.xMin; x < r.xMax; x++, o++) { int i = x + y * w; lightPx[i] = ToneTile(i); block[o] = lightPx[i]; }
-                lightTex.SetPixels32(r.xMin, r.yMin, r.width, r.height, block);
+                int bw = r.width * 2, bh = r.height * 2;
+                Color32[] block = new Color32[bw * bh];
+                for (int y = r.yMin; y < r.yMax; y++)
+                    for (int x = r.xMin; x < r.xMax; x++)
+                    {
+                        int i = x + y * w;
+                        WriteTile(i);
+                        for (int q = 0; q < 4; q++)
+                        {
+                            int px = (x - r.xMin) * 2 + (q & 1), py = (y - r.yMin) * 2 + (q >> 1);
+                            block[px + py * bw] = lightPx[(x * 2 + (q & 1)) + (y * 2 + (q >> 1)) * w * 2];
+                        }
+                    }
+                lightTex.SetPixels32(r.xMin * 2, r.yMin * 2, bw, bh, block);
             }
             if (rects.Count > 0) lightTex.Apply(false);
         }
@@ -1435,35 +1468,21 @@ namespace Starforge
         /// <summary>Like Spread, from a point anywhere in a tile: a soft round pool (smooth to the edge, no hard rim).</summary>
         void SpreadSoft(Vector2 at, float radius, Color color, float power)
         {
-            int w = map.Width;
+            int w = map.Width, h = map.Height;
             int sx = Mathf.FloorToInt(at.x), sy = Mathf.FloorToInt(at.y);
             if (!map.InBounds(sx, sy)) return;
-            stampGen++;
-            int head = 0, tail = 0, s = sx + sy * w;
-            queue[tail++] = s;
-            stamp[s] = stampGen;
-            float r2 = radius * radius;
-            while (head < tail)
-            {
-                int i = queue[head++];
-                int x = i % w, y = i / w;
-                float dx = x + 0.5f - at.x, dy = y + 0.5f - at.y;
-                float t = Mathf.Clamp01(Mathf.Sqrt(dx * dx + dy * dy) / radius);
-                float f = (1f - t * t) * (1f - t * t) * power;   // a smooth bell: full in the middle, fading to nothing at the edge
-                lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
-                if (opaque[i] && i != s) continue;
-                for (int k = 0; k < 4; k++)
+            int rr = Mathf.CeilToInt(radius);
+            for (int y = Mathf.Max(0, sy - rr); y <= Mathf.Min(h - 1, sy + rr); y++)
+                for (int x = Mathf.Max(0, sx - rr); x <= Mathf.Min(w - 1, sx + rr); x++)
                 {
-                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= map.Height) continue;
-                    int j = nx + ny * w;
-                    if (stamp[j] == stampGen) continue;
-                    float ex = nx + 0.5f - at.x, ey = ny + 0.5f - at.y;
-                    if (ex * ex + ey * ey >= r2) continue;
-                    stamp[j] = stampGen;
-                    queue[tail++] = j;
+                    float dx = x + 0.5f - at.x, dy = y + 0.5f - at.y;
+                    float d = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (d >= radius || !Lit(at.x, at.y, x, y)) continue;
+                    float t = Mathf.Clamp01(d / radius);
+                    float f = (1f - t * t) * (1f - t * t) * power;   // a smooth bell: full in the middle, fading to nothing at the edge
+                    int i = x + y * w;
+                    lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
                 }
-            }
         }
 
         /// <summary>Soft shoulder for the summed light: up to 0.8 as is (dark rooms stay dark, one lamp is neutral), above it
@@ -1490,7 +1509,7 @@ namespace Starforge
                     if (opaque[i]) { br[i] = lr[i]; bg[i] = lg[i]; bb[i] = lb[i]; continue; }
                     float sr = 0f, sg = 0f, sb = 0f;
                     int[] nb = { i - 1, i + 1, i - w, i + w };
-                    foreach (int j in nb) { sr += lr[j]; sg += lg[j]; sb += lb[j]; }
+                    foreach (int j in nb) { if (opaque[j]) continue; sr += lr[j]; sg += lg[j]; sb += lb[j]; }   // a wall lit on its far side gives nothing to this one
                     br[i] = Mathf.Max(lr[i], lr[i] * 0.7f + sr * 0.1f);
                     bg[i] = Mathf.Max(lg[i], lg[i] * 0.7f + sg * 0.1f);
                     bb[i] = Mathf.Max(lb[i], lb[i] * 0.7f + sb * 0.1f);
@@ -1499,39 +1518,114 @@ namespace Starforge
                 for (int x = 1; x < w - 1; x++) { int i = x + y * w; lr[i] = br[i]; lg[i] = bg[i]; lb[i] = bb[i]; }
         }
 
-        /// <summary>Flood light from a tile through non-opaque tiles with distance falloff.</summary>
+        /// <summary>Light from a tile to every tile it can see within its radius (a ray to the tile's middle that no wall,
+        /// closed door or wall corner stops), with distance falloff. Walls are lit only on the face that looks at the light
+        /// (the south face the 3/4 view shows, or a side face from the same row): a lamp behind a wall leaves it dark.</summary>
         void Spread(int sx, int sy, float radius, Color color, float power)
         {
-            int w = map.Width;
-            stampGen++;
-            int head = 0, tail = 0;
-            int s = sx + sy * w;
             if (!map.InBounds(sx, sy)) return;
-            queue[tail++] = s;
-            stamp[s] = stampGen;
-            float r2 = radius * radius;
-            while (head < tail)
-            {
-                int i = queue[head++];
-                int x = i % w, y = i / w;
-                float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
-                float f = 1f - Mathf.Sqrt(d2) / radius;
-                // a lamp lights its area: nearly even inside, then a soft but definite edge
-                f = PostFX.Mood ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f * 1.6f)) * (0.75f + 0.25f * f) * power : f * f * power;
-                lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
-                if (opaque[i] && i != s) continue;
-                for (int k = 0; k < 4; k++)
+            int w = map.Width, h = map.Height, rr = Mathf.CeilToInt(radius);
+            for (int y = Mathf.Max(0, sy - rr); y <= Mathf.Min(h - 1, sy + rr); y++)
+                for (int x = Mathf.Max(0, sx - rr); x <= Mathf.Min(w - 1, sx + rr); x++)
                 {
-                    int nx = x + (k == 0 ? 1 : k == 1 ? -1 : 0), ny = y + (k == 2 ? 1 : k == 3 ? -1 : 0);
-                    if (nx < 0 || ny < 0 || nx >= w || ny >= map.Height) continue;
-                    int j = nx + ny * w;
-                    if (stamp[j] == stampGen) continue;
-                    float ex = nx - sx, ey = ny - sy;
-                    if (ex * ex + ey * ey >= r2) continue;
-                    stamp[j] = stampGen;
-                    queue[tail++] = j;
+                    float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
+                    if (d2 >= radius * radius) continue;
+                    int i = x + y * w;
+                    if (!Lit(sx + 0.5f, sy + 0.5f, x, y)) continue;
+                    float f = 1f - Mathf.Sqrt(d2) / radius;
+                    f = PostFX.Mood ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f * 1.6f)) * (0.75f + 0.25f * f) * power : f * f * power;
+                    lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
                 }
+        }
+
+        /// <summary>Like Spread, but brightest along a facing and gone behind it (a screen, a lamp's beam).</summary>
+        void SpreadCone(int sx, int sy, Vector2 face, float radius, Color color, float power)
+        {
+            if (!map.InBounds(sx, sy)) return;
+            int w = map.Width, h = map.Height, rr = Mathf.CeilToInt(radius);
+            for (int y = Mathf.Max(0, sy - rr); y <= Mathf.Min(h - 1, sy + rr); y++)
+                for (int x = Mathf.Max(0, sx - rr); x <= Mathf.Min(w - 1, sx + rr); x++)
+                {
+                    float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
+                    if (d2 >= radius * radius) continue;
+                    float along = d2 > 0f ? (dx * face.x + dy * face.y) / Mathf.Sqrt(d2) : 1f;
+                    if (along < -0.1f) continue;
+                    if (!Lit(sx + 0.5f, sy + 0.5f, x, y)) continue;
+                    float f = 1f - Mathf.Sqrt(d2) / radius;
+                    f = f * f * power * Mathf.Clamp01(0.35f + along * 0.65f);
+                    int i = x + y * w;
+                    lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
+                }
+        }
+
+        /// <summary>Whether light from a point reaches tile (tx, ty): nothing blocks the ray on the way, and a wall only
+        /// takes it on a face turned to the light.</summary>
+        bool Lit(float ax, float ay, int tx, int ty)
+        {
+            int w = map.Width;
+            int sx = Mathf.FloorToInt(ax), sy = Mathf.FloorToInt(ay);
+            if (tx == sx && ty == sy) return true;
+            if (BlocksLight(tx + ty * w) && ty < sy) return false;   // a wall south of the light shows it only its top
+            // walk the ray tile by tile (Amanatides-Woo), the target tile excluded
+            float bx = tx + 0.5f, by = ty + 0.5f;
+            float dx = bx - ax, dy = by - ay;
+            int x = sx, y = sy;
+            int stepX = dx > 0 ? 1 : -1, stepY = dy > 0 ? 1 : -1;
+            float tdx = Mathf.Abs(dx) > 1e-6f ? Mathf.Abs(1f / dx) : 1e9f, tdy = Mathf.Abs(dy) > 1e-6f ? Mathf.Abs(1f / dy) : 1e9f;
+            float tmx = Mathf.Abs(dx) > 1e-6f ? ((dx > 0 ? (x + 1 - ax) : (ax - x)) * tdx) : 1e9f;
+            float tmy = Mathf.Abs(dy) > 1e-6f ? ((dy > 0 ? (y + 1 - ay) : (ay - y)) * tdy) : 1e9f;
+            for (int guard = 0; guard < 64; guard++)
+            {
+                if (Mathf.Abs(tmx - tmy) < 1e-4f)
+                {
+                    // through a corner: two walls meeting diagonally close it
+                    if (BlocksLight((x + stepX) + y * w) && BlocksLight(x + (y + stepY) * w)) return false;
+                    x += stepX; y += stepY; tmx += tdx; tmy += tdy;
+                }
+                else if (tmx < tmy) { x += stepX; tmx += tdx; }
+                else { y += stepY; tmy += tdy; }
+                if (x == tx && y == ty) return true;
+                if (!map.InBounds(x, y) || BlocksLight(x + y * w)) return false;
             }
+            return false;
+        }
+
+        /// <summary>A wall, or a closed door that is not glass (airlocks, shutters, wooden doors): from the table built
+        /// when the lights are recomputed.</summary>
+        bool BlocksLight(int i) { return opaque[i] || (doorShade != null && doorShade[i]); }
+
+        bool[] doorShade;
+        int doorShadeSig = -1;
+        float doorRelightAt;
+
+        /// <summary>The closed solid doors as a table, and a signature of them (a door opening relights the rooms).</summary>
+        int BuildDoorShade()
+        {
+            int n = map.Width * map.Height, sig = 17;
+            if (doorShade == null || doorShade.Length != n) doorShade = new bool[n];
+            else System.Array.Clear(doorShade, 0, n);
+            foreach (DoorState d in map.Doors)
+            {
+                if (d.Gone || d.Open || d.Info.windoor) continue;
+                string t = (d.Info.type ?? "") + " " + (d.Info.name ?? "");
+                if (t.Contains("glass") || t.Contains("transparent")) continue;
+                int i = d.Info.x + d.Info.y * map.Width;
+                if (i < 0 || i >= n) continue;
+                doorShade[i] = true;
+                sig = sig * 31 + i;
+            }
+            return sig;
+        }
+
+        /// <summary>A door that opened or closed changes what the lamps reach: relight, at most twice a second.</summary>
+        void CheckDoorShade()
+        {
+            if (opaque == null || Time.time < doorRelightAt) return;
+            int sig = 17;
+            foreach (DoorState d in map.Doors) if (!d.Gone && !d.Open && !d.Info.windoor) sig = sig * 31 + d.Info.x + d.Info.y * map.Width;
+            if (sig == doorShadeSig) return;
+            doorRelightAt = Time.time + 0.5f;
+            RecomputeLights();
         }
 
         void RecomputeGas()
@@ -1615,6 +1709,7 @@ namespace Starforge
             if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
+            CheckDoorShade();
             if (sim.PowerDirty || lightTimer <= 0f)
             {
                 sim.PowerDirty = false;
@@ -1764,6 +1859,8 @@ namespace Starforge
                 }
             foreach (ItemEntity e in sim.Items)
                 if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false, StationSim.IsFlare(e.Def)); }
+            // fireplaces burning (StationSim.Hearth): their light by fuel left, flickering like a flare
+            foreach (Hearth h in sim.Hearths) { float hl = StationSim.HearthLight(h); if (hl > 0f) HandLight(ref n, glow, h.Center + new Vector2(0f, -0.3f), hl, false, true); }
             for (int i = n; i < handLights.Count; i++) handLights[i].enabled = false;
             UpdateDynamicLights();
         }

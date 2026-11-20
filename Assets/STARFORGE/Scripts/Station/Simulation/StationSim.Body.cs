@@ -149,6 +149,7 @@ namespace Starforge
             }
             float bleed = c.BleedTotal;
             if (c.Dead) bleed *= 0.2f;   // no heartbeat, only seeping
+            if (c.BioCirculation == "threaded") bleed *= 0.25f;   // bioware vein threading: bleed_mod 0.25
             if (bleed > 0f)
             {
                 if (bleed > 0.3f) Bloody(c, false);

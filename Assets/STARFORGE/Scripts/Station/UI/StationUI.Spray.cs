@@ -28,6 +28,7 @@ namespace Starforge
             SprayState s = sim.Spray(e);
             bool bs = StationSim.IsBluespaceCan(e.Def);
             Rect r = new Rect((W - 560) * 0.5f, 90, 560, Mathf.Min(H - 140, 560));
+            r = Movable("spray0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, e.Def.name + "  ·  зарядов: " + s.Charges, UITheme.NeonCyan);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openSpray = null; colorOpen = null; return; }

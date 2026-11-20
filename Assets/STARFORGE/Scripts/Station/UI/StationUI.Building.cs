@@ -26,6 +26,7 @@ namespace Starforge
             foreach (CraftRecipe rc in all) if (!cats.Contains(rc.Category)) cats.Add(rc.Category);
             if (!cats.Contains(craftCat)) craftCat = "";
             Rect r = new Rect((W - 640) * 0.5f, Mathf.Max(40f, H * 0.12f), 640, Mathf.Min(H - 160f, 640f));
+            r = Movable("building0", r);   // drag it by its title out of the way (StationUI.Movable)
             Matrix4x4 keep = GUI.matrix;
             if (craftOpenedAt <= 0f) craftOpenedAt = Time.unscaledTime;
             PopIn(craftOpenedAt, r.center);

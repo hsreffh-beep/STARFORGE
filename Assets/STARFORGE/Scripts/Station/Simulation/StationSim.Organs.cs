@@ -100,7 +100,7 @@ namespace Starforge
             else if (c.Organ[Brain] > 0f && c.Organ[Brain] < 40f) c.Organ[Brain] = Mathf.Max(0f, c.Organ[Brain] - dt * 0.02f);
 
             // Heart: gone or destroyed means cardiac arrest — no circulation, suffocation from the inside.
-            if (HeartStopped(c)) { c.Oxy += dt * 4f; if (c.IsPlayer && Random01 < dt * 0.2f) Notice("Сердце не бьётся…", c); }
+            if (HeartStopped(c) && c.BioCirculation != "muscled") { c.Oxy += dt * 4f; if (c.IsPlayer && Random01 < dt * 0.2f) Notice("Сердце не бьётся…", c); }
             else if (c.Organ[Heart] > 50f && Random01 < dt * 0.015f)
             {
                 Emote(c, "хватается за грудь.");
@@ -259,9 +259,11 @@ namespace Starforge
             }
             if (!sharp || weapon == null) return;
             float force = ForceOf(weapon);
-            if (zi >= 2 && force >= 10f && t.Limb[zi] > 50f)
+            if (t.BioLigaments == "reinforced") return;   // bioware: TRAIT_NODISMEMBER
+            bool easy = t.BioLigaments == "hooked";          // TRAIT_EASYDISMEMBER
+            if (zi >= 2 && force >= (easy ? 5f : 10f) && t.Limb[zi] > (easy ? 25f : 50f))
             {
-                float chance = Mathf.Clamp(force / 100f * (t.Limb[zi] - 50f) / 30f, 0.03f, 0.35f);
+                float chance = Mathf.Clamp(force / 100f * (t.Limb[zi] - 50f) / 30f, 0.03f, 0.35f) * (easy ? 2f : 1f);
                 if (Random01 < chance) { Dismember(t, zi, dir, a); return; }
             }
             if (zi == 0 && force >= 15f && t.Limb[0] > 100f && (t.Critical || t.Dead) && Random01 < 0.2f) { Dismember(t, 0, dir, a); return; }
@@ -271,6 +273,7 @@ namespace Starforge
         public void Dismember(CrewMember t, int zi, Vector2 dir, CrewMember by)
         {
             if (zi == 1 || t.LimbMissing[zi] || t.IsSilicon) return;
+            if (t.BioLigaments == "reinforced" && (by == null || by.Surgery == null) && !(t.Surgery != null)) return;   // bioware: nothing tears them off (a surgeon still can)
             t.LimbMissing[zi] = true;
             t.Limb[zi] = 0f;
             t.Brute += 10f;

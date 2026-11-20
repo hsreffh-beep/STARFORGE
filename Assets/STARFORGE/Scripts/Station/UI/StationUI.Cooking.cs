@@ -61,6 +61,7 @@ namespace Starforge
         {
             CrewMember me = sim.Player;
             Rect r = new Rect((W - 960) * 0.5f, 70, 960, Mathf.Min(H - 140, 660));
+            r = Movable("cooking0", r);   // drag it by its title out of the way (StationUI.Movable)
             Color acc = new Color(1f, 0.72f, 0.26f);
             theme.BeginCyber();
             theme.CyberPanel(r, recipesCraft ? "Крафт" : "Книга рецептов", recipesCraft ? UITheme.NeonCyan : acc, "CRAFT :: " + (recipesCraft ? Crafting.Recipes.Length : Kitchen.Recipes.Length) + " RECIPES");

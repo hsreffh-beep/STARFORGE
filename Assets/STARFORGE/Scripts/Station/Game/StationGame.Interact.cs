@@ -258,7 +258,10 @@ namespace Starforge
             // BM simple_rotation: Alt+click turns a loose chair, bed or frame (the one being pulled, or one next to you)
             if (r.Crew == null && r.Item == null && r.Machine == null)
             {
-                int turn = r.Object >= 0 && Sim.ObjectMovable(r.Object) ? r.Object : -1;
+                int turn = r.Object >= 0 && (Sim.ObjectMovable(r.Object) || StationSim.Turnable(Sim.Map.File.objects[r.Object])) ? r.Object : -1;
+                if (turn < 0)   // the cursor beside the sprite: the furniture on that tile
+                    foreach (int tk in Sim.Map.ObjectsAt(cell.x, cell.y))
+                        if (!Sim.Map.Removed[tk] && StationSim.Turnable(Sim.Map.File.objects[tk])) { turn = tk; break; }
                 Int2 pulled;
                 if (turn < 0 && p.PullObj >= 0 && Sim.PulledCell(p, out pulled) && pulled == cell) turn = p.PullObj;
                 if (turn < 0) { Frame f = Sim.FrameAt(cell); if (f != null && Sim.ObjectMovable(f.Obj)) turn = f.Obj; }
@@ -301,10 +304,7 @@ namespace Starforge
                 UI.Toast(it.Def.name + ": режим " + (it.Mode == 0 ? "оглушения (синий)" : "летальный (красный)") + ".");
                 return;
             }
-            if (r.Door != null) { ExamineAt(new Int2(r.Door.Info.x, r.Door.Info.y), null, MouseWorld()); return; }
-            // On a tile: its contents (BM alt-click on a turf shows what is on it).
-            Vector2 mw = MouseWorld();
-            UI.OpenTileMenu(new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)), null);
+            // nothing to turn or switch here: Alt does nothing else (looking at a tile's contents is the right click)
         }
 
         /// <summary>Cable work on a tile: a coil lays cable toward you, wirecutters cut the top cable, a multitool reads the net.</summary>

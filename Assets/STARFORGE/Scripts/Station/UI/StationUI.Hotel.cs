@@ -38,6 +38,7 @@ namespace Starforge
             CrewMember me = sim.Player;
             if (hotelSphere == null || me == null || (hotelSphere.Pos - me.Position).magnitude > 2.2f || me.Dead) { hotelSphere = null; return; }
             Rect r = new Rect((W - 960) * 0.5f, 70, 960, Mathf.Min(H - 110, 640));
+            r = Movable("hotel0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Бесконечные дормы — отель Гильберта", UITheme.Teal);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { hotelSphere = null; return; }

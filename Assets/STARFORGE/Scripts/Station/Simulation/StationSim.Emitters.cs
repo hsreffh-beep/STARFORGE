@@ -113,8 +113,11 @@ namespace Starforge
             EmitterState s = Emitter(e);
             bool on = s.Manual > 0 || (s.Manual == 0 && EmittersOn && e.Type != null && e.Type.Contains("anchored"));
             if (!on) return false;
+            // BM emitter process(): it fires while its own active_power_usage is available on the net (avail()), not
+            // only when the whole net is well fed - otherwise a dip stops the beams, the crystal starves and the
+            // station's power spirals down with it
             PowerNet en = NetOf(e.Net);
-            return en == null || en.Ratio >= 0.5f;
+            return en == null || en.Ratio >= 0.5f || en.Supply >= 10f;
         }
 
         public bool EmitterSwitchedOn(Machine e)
@@ -142,6 +145,31 @@ namespace Starforge
         }
 
         public float EmitterNextShot(Machine e) { return Emitter(e).Timer; }
+
+        /// <summary>The engine and its power in one line (the tests' trace): each emitter's switch, net and feed, each
+        /// SMES's charge and switches, the crystal.</summary>
+        public string PowerReport()
+        {
+            System.Text.StringBuilder b = new System.Text.StringBuilder();
+            b.Append("SM power ").Append(SmPower.ToString("0")).Append(EngineDestroyed ? " DESTROYED" : "").Append(EmittersOn ? ", engine on" : ", engine off");
+            foreach (Machine e in machinesByClass("emitter"))
+            {
+                EmitterState s = Emitter(e);
+                PowerNet n = NetOf(e.Net);
+                b.Append(" | em#").Append(e.Id).Append(e.Type != null && e.Type.Contains("anchored") ? " anch" : "").Append(" man ").Append(s.Manual)
+                 .Append(e.Broken ? " BROKEN" : "").Append(" net ").Append(e.Net)
+                 .Append(n != null ? " sup " + n.Supply.ToString("0") + "/dem " + n.Demand.ToString("0") + " r " + n.Ratio.ToString("0.00") : " no net")
+                 .Append(EmitterActive(e) ? " ACTIVE" : " idle").Append(" shots ").Append(s.Shots).Append(" t ").Append(s.Timer.ToString("0.0"));
+            }
+            foreach (Machine m in MachinesOf("smes"))
+            {
+                PowerNet n = NetOf(m.Net);
+                b.Append(" | smes#").Append(m.Id).Append(" ").Append(m.Charge.ToString("0")).Append("/").Append(m.Capacity.ToString("0"))
+                 .Append(m.InputOn ? " in" : " IN-OFF").Append(m.OutputOn ? " out" : " OUT-OFF").Append(m.Broken ? " BROKEN" : "")
+                 .Append(" net ").Append(m.Net).Append(n != null ? " sup " + n.Supply.ToString("0") + "/dem " + n.Demand.ToString("0") : "");
+            }
+            return b.ToString();
+        }
 
         /// <summary>Emitters whose beam reached the crystal lately (BM emitter_beam_active, pruned after max delay + slack).</summary>
         public int RecentSmEmitters()
@@ -209,6 +237,8 @@ namespace Starforge
                     break;
                 }
                 CrewMember hit = Crew.Find(c => !c.Dead && c.Cell.x == x && c.Cell.y == y);
+                // a bot that hears the emitter's charge steps off the line (they know the engine room; the player has to watch out)
+                if (hit != null && !hit.IsPlayer && hit.CanMove && DodgeBeam(hit, dx, dy)) hit = null;
                 if (hit != null)
                 {
                     EmitterCrewHits++;
@@ -223,6 +253,26 @@ namespace Starforge
             Beams.Add(b);
             return b;
         }
+
+        /// <summary>A bot on a beam's line steps to a free tile beside it (across the beam); false if it is boxed in.</summary>
+        bool DodgeBeam(CrewMember c, int dx, int dy)
+        {
+            Int2 at = c.Cell;
+            Int2[] sides = { new Int2(at.x + dy, at.y + dx), new Int2(at.x - dy, at.y - dx) };
+            foreach (Int2 sd in sides)
+            {
+                if (!Map.InBounds(sd.x, sd.y) || Map.IsSolid(sd.x, sd.y) || Map.Hazard(sd.x, sd.y) || BeamBlocked(sd.x, sd.y)) continue;
+                if (Map.DoorAt(sd.x, sd.y) != null || Map.EdgeBlocked(at.x, at.y, sd.x, sd.y)) continue;
+                c.Position = new Vector2(sd.x + 0.5f, sd.y + 0.5f);
+                c.Velocity = Vector2.zero;
+                c.Path.Clear();
+                EmitterDodges++;
+                return true;
+            }
+            return false;
+        }
+
+        public int EmitterDodges;
 
         /// <summary>BM beam pass_flags PASSTABLE | PASSGLASS | PASSGRILLE: walls, closed doors and other dense things stop it.</summary>
         bool BeamBlocked(int x, int y)

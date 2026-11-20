@@ -377,7 +377,7 @@ namespace Starforge
         bool Shock(CrewMember c, int net, Vector2 at)
         {
             PowerNet n = NetOf(net);
-            if (n == null || n.Supply < 1f || Insulated(c)) return false;
+            if (n == null || n.Supply < 1f || Insulated(c) || c.BioNerves == "grounded") return false;   // bioware nerve grounding: TRAIT_SHOCKIMMUNE
             float power = Mathf.Clamp(n.Supply / 40f, 0.5f, 3f);
             DamageStamina(c, 35f * power);
             c.Burn += 4f * power;

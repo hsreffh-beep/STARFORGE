@@ -97,6 +97,7 @@ namespace Starforge
             if ((new Vector2(o.x + 0.5f, o.y + 0.5f) - me.Position).magnitude > 2.5f) { ShowFax = -1; return; }
             List<KeyValuePair<int, string>> faxes = sim.Faxes();
             Rect r = new Rect((W - 460) * 0.5f, 90, 460, 120 + (faxes.Count + 1) * 32);
+            r = Movable("paper0", r);   // drag it by its title out of the way (StationUI.Movable)
             theme.Panel(r, "Факс", new Color(0.4f, 0.7f, 0.9f));
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowFax = -1; return; }
