@@ -48,6 +48,7 @@ namespace Starforge
         public readonly List<BeamTrace> Beams = new List<BeamTrace>();
         bool reflectorsLoaded;
         public int EmitterShots;   // all shots this shift (tests, the engine window)
+        public int EmitterCrewHits;   // beams that hit a person this shift
         // emitters roll their own dice: the shift's main random stream (crew, events) stays as it was without them
         readonly System.Random emitterRng = new System.Random(5150);
         float EmitterRandom { get { return (float)emitterRng.NextDouble(); } }
@@ -210,6 +211,7 @@ namespace Starforge
                 CrewMember hit = Crew.Find(c => !c.Dead && c.Cell.x == x && c.Cell.y == y);
                 if (hit != null)
                 {
+                    EmitterCrewHits++;
                     hit.Burn += EmitterBeamDamage * (1f - ArmorOf(hit, "chest", 2) / 100f);
                     if (hit.IsPlayer) Notice("В вас попадает луч эмиттера!");
                     b.Points.Add(here); b.Impact = true;

@@ -23,6 +23,7 @@ namespace Starforge
                 if (d == null || box.Contents.Count >= box.Def.storage) continue;
                 ItemEntity e = new ItemEntity { Id = nextItemId++, Def = d, Pos = box.Pos, Amount = Mathf.Max(1, d.stack) };
                 if (d.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = 30;
+                if (d.type.StartsWith("/obj/item/radio") && d.type.EndsWith("/off")) e.Muted = true;   // BM radio/off in a kit: listening = FALSE, as when spawned loose
                 e.InItem = box;
                 box.Contents.Add(e);
                 Items.Add(e);

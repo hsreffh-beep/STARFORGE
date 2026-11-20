@@ -151,7 +151,7 @@ namespace Starforge
             int[] weights = { 50, 40, 30, 40, 20, 10 };
             const int megaWeight = 6;   // BM SPAWN_MEGAFAUNA: a boss from megafauna_spawn_list (StationSim.Megafauna)
             bool bubblegum = false;
-            int total = megaWeight;
+            int total = megaWeight + TendrilWeightTotal;   // and the necropolis tendrils (StationSim.Tendrils)
             for (int k = 0; k < types.Length; k++) if (FaunaOf(types[k]) != null) total += weights[k];
             if (total == 0 || ground.Count == 0) return;
             List<int> order = new List<int>(ground);
@@ -178,6 +178,12 @@ namespace Starforge
                     continue;
                 }
                 roll -= megaWeight;
+                if (roll < TendrilWeightTotal)
+                {
+                    if (Tendrils.Count < 8 && SpawnTendril(p, fr) != null) placed.Add(p);
+                    continue;
+                }
+                roll -= TendrilWeightTotal;
                 for (int k = 0; k < types.Length; k++)
                 {
                     if (FaunaOf(types[k]) == null) continue;

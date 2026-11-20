@@ -727,6 +727,13 @@ namespace Starforge
                 foreach (Vehicle v in Sim.VehicleList) { NetIO.WriteVec(w, v.Pos); w.Write(v.Dir); w.Write(v.Rider != null ? v.Rider.Id : 0); w.Write(v.Charge); }
                 w.Write(Sim.Anomalies.Count);
                 foreach (Anomaly an in Sim.Anomalies) { w.Write(an.Kind); w.Write(an.Cell.x); w.Write(an.Cell.y); w.Write(an.Freq); w.Write(an.Code); w.Write(an.Announced); NetIO.WriteStr(w, an.AreaName); w.Write(an.DeathTime); }
+                // the bosses' marked tiles and the goliaths' tentacles (drawn by CreatureView)
+                w.Write(Sim.BossHazards.Count);
+                foreach (BossHazard bh in Sim.BossHazards) { NetIO.WriteVec(w, bh.Pos); w.Write(bh.Kind ?? ""); w.Write(bh.Delay); w.Write(bh.Total); w.Write(bh.Radius); }
+                w.Write(Sim.Tendrils.Count);
+                foreach (Tendril td in Sim.Tendrils) { w.Write(td.Id); NetIO.WriteVec(w, td.Pos); w.Write(td.Dead); w.Write(td.Hurt); w.Write(td.CollapseTimer); }
+                w.Write(Sim.Tentacles.Count);
+                foreach (Tentacle tn in Sim.Tentacles) { NetIO.WriteVec(w, tn.Pos); w.Write(tn.Stage); w.Write(tn.Timer); }
             }
             rp.Peer.Send(NetIO.End(w, ms));
         }
@@ -1181,6 +1188,15 @@ namespace Starforge
                 Anomaly an = new Anomaly { Kind = r.ReadString(), Cell = new Int2(r.ReadInt32(), r.ReadInt32()), Freq = r.ReadInt32(), Code = r.ReadInt32(), Announced = r.ReadBoolean(), AreaName = NetIO.ReadStr(r), DeathTime = r.ReadSingle() };
                 Sim.Anomalies.Add(an);
             }
+            int nbh = r.ReadInt32();
+            Sim.BossHazards.Clear();
+            for (int i = 0; i < nbh; i++) Sim.BossHazards.Add(new BossHazard { Pos = NetIO.ReadVec(r), Kind = r.ReadString(), Delay = r.ReadSingle(), Total = r.ReadSingle(), Radius = r.ReadSingle() });
+            int ntd = r.ReadInt32();
+            Sim.Tendrils.Clear();
+            for (int i = 0; i < ntd; i++) Sim.Tendrils.Add(new Tendril { Id = r.ReadInt32(), Pos = NetIO.ReadVec(r), Dead = r.ReadBoolean(), Hurt = r.ReadSingle(), CollapseTimer = r.ReadSingle() });
+            int ntn = r.ReadInt32();
+            Sim.Tentacles.Clear();
+            for (int i = 0; i < ntn; i++) Sim.Tentacles.Add(new Tentacle { Pos = NetIO.ReadVec(r), Stage = r.ReadInt32(), Timer = r.ReadSingle() });
             RebuildContainers();
         }
 

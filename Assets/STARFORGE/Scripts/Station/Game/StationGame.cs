@@ -982,6 +982,19 @@ namespace Starforge
                 UI.Toast(Sim.HitAshNest(p, n, dmg));
                 return true;
             }
+            // a necropolis tendril (StationSim.Tendrils) the same way
+            Tendril td = Sim.TendrilAt(cell);
+            if (td == null) td = Sim.TendrilAt(new Int2(cell.x, cell.y - 1));   // its sprite stands two tiles tall
+            if (td != null)
+            {
+                if ((td.Pos - p.Position).magnitude > 1.9f) { UI.Toast("Слишком далеко."); return true; }
+                if (p.Intent != StationSim.IntentHarm) { UI.Toast("Тендрил некрополя: из него лезут чудовища. Бейте в режиме вреда, чтобы уничтожить."); return true; }
+                if (attackCooldown > 0f) return true;
+                attackCooldown = 0.8f;
+                float tdmg = p.HeldItem != null ? Mathf.Max(5f, p.HeldItem.Def.force) : 5f;
+                UI.Toast(Sim.HitTendril(p, td, tdmg));
+                return true;
+            }
             return false;
         }
 

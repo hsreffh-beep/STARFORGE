@@ -719,6 +719,17 @@ public static class StarforgeStationTools
         }
         Check(recorded && played && printed && ejected, "tape recorder: line at [00:03] recorded " + recorded + ", played back " + played + ", transcript printed " + printed + ", tape ejected " + ejected);
         // sticky tape (stacks/tape.dm) and embedding
+        // the thrower on open floor: three clear tiles to the east (where it stood may be against a wall)
+        Vector2 stHome = p.Position;
+        for (int stR = 0; stR < 30 && sf.Map.IsSolid((int)(p.Position.x + 1f), (int)p.Position.y); stR++)
+            for (int stY = -stR; stY <= stR; stY++)
+                for (int stX = -stR; stX <= stR; stX++)
+                {
+                    int stCx = (int)stHome.x + stX, stCy = (int)stHome.y + stY;
+                    bool stOk = true;
+                    for (int stK = 0; stK <= 3 && stOk; stK++) if (sf.Map.IsSolid(stCx + stK, stCy) || sf.Map.DoorAt(stCx + stK, stCy) != null) stOk = false;
+                    if (stOk && sf.Map.IsSolid((int)(p.Position.x + 1f), (int)p.Position.y)) p.Position = new Vector2(stCx + 0.5f, stCy + 0.5f);
+                }
         ItemEntity roll = sf.SpawnItem("/obj/item/stack/sticky_tape/super", p.Position), ball = sf.SpawnItem("/obj/item/toy/beach_ball", p.Position);
         CrewMember mark = sf.AddMember(new CharacterProfile { name = "Мишень Ленты" }, engineer, false);
         bool wrapped = false, stuck = false, pulled = false;
@@ -2654,12 +2665,12 @@ public static class StarforgeStationTools
             // an open stretch of floor: 7 x 7 clear around the spot
             Vector2 mgAt = mgMe.Position;
             bool mgFound = false;
-            for (int mgY = 20; mgY < 200 && !mgFound; mgY += 2)
-                for (int mgX = 20; mgX < 220 && !mgFound; mgX += 2)
+            for (int mgY = 10; mgY < 210 && !mgFound; mgY++)
+                for (int mgX = 10; mgX < 230 && !mgFound; mgX++)
                 {
-                    if (!mgz.OnStation(mgX, mgY)) continue;
+                    if (mgz.Map.File.turfKind[mgX + mgY * mgz.Map.Width] != StationFile.TurfFloor) continue;
                     bool mgClear = true;
-                    for (int mgDy = -3; mgDy <= 3 && mgClear; mgDy++) for (int mgDx = -6; mgDx <= 6 && mgClear; mgDx++) if (mgz.Map.IsSolid(mgX + mgDx, mgY + mgDy) || mgz.Map.DoorAt(mgX + mgDx, mgY + mgDy) != null) mgClear = false;
+                    for (int mgDy = -1; mgDy <= 1 && mgClear; mgDy++) for (int mgDx = -6; mgDx <= 6 && mgClear; mgDx++) if (mgz.Map.IsSolid(mgX + mgDx, mgY + mgDy) || mgz.Map.DoorAt(mgX + mgDx, mgY + mgDy) != null) mgClear = false;
                     if (mgClear) { mgAt = new Vector2(mgX + 0.5f, mgY + 0.5f); mgFound = true; }
                 }
             mgMe.Position = mgAt;
@@ -2724,10 +2735,24 @@ public static class StarforgeStationTools
                 for (int mgT = 0; mgT < 15; mgT++) mgz.Tick(0.1f);
                 mgCharged = (mgGum.Position - mgFrom).magnitude > 3f && mgMe.Brute > 20f;
             }
-            Check(mgFound && mgDrake != null && mgSwoopUp && mgUntouched && mgSlam && mgLanded && mgBolts == 6 && mgBoltHit && mgMarks > 10 && mgLate && mgCrossHit && mgCharged,
+            // a necropolis tendril: lets out its beast, breaks under 250 damage, drops a prize and collapses into a pit
+            if (mgGum != null) mgGum.Dead = true;
+            Tendril mgTd = mgz.SpawnTendril(mgAt + new Vector2(0f, 1f), "/mob/living/simple_animal/hostile/asteroid/goliath/beast/tendril");
+            int mgCr0 = mgz.Creatures.Count;
+            for (int mgT = 0; mgT < 320; mgT++) mgz.Tick(0.1f);
+            bool mgTdSpawned = mgTd.Spawned.Count >= 1 && mgz.Creatures.Count > mgCr0;
+            foreach (Creature mgSp in mgTd.Spawned) mgSp.Dead = true;
+            int mgIt0 = mgz.Items.Count;
+            mgz.HitTendril(mgMe, mgTd, 100f);
+            bool mgTdAlive = !mgTd.Dead;
+            mgz.HitTendril(mgMe, mgTd, 200f);
+            bool mgTdLoot = mgTd.Dead && mgz.Items.Count > mgIt0;
+            for (int mgT = 0; mgT < 60; mgT++) mgz.Tick(0.1f);
+            bool mgTdPit = !mgz.Tendrils.Contains(mgTd) && mgz.IsLava(StationSim.CellOf(mgTd.Pos));
+            Check(mgTdSpawned && mgTdAlive && mgTdLoot && mgTdPit && mgFound && mgDrake != null && mgSwoopUp && mgUntouched && mgSlam && mgLanded && mgBolts == 6 && mgBoltHit && mgMarks > 10 && mgLate && mgCrossHit && mgCharged,
                   "megafauna: drake swoops up " + mgSwoopUp + ", untouchable aloft " + mgUntouched + ", slams " + mgSlam + ", lands " + mgLanded
                   + "; colossus shotgun bolts " + mgBolts + " hit " + mgBoltHit + "; hierophant cross marks " + mgMarks + " strike late " + mgLate + " hit " + mgCrossHit
-                  + "; bubblegum charge " + mgCharged + " (spot found " + mgFound + ")");
+                  + "; bubblegum charge " + mgCharged + "; tendril lets out a beast " + mgTdSpawned + ", holds at 100 " + mgTdAlive + ", breaks with a prize " + mgTdLoot + ", collapses into a pit " + mgTdPit + " (spot found " + mgFound + ")");
         }
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {

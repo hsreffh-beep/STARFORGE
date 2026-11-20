@@ -2622,3 +2622,9 @@
   - Job templates move a bot to the new department. Termination is available.
   - With ACCESS_CHANGE_IDS every region is open; a department head without it gets department mode (their region and their department's jobs only).
 - Tests: reagent dispensers, emitters, RPD devices, cyborgs, ID console.
+
+## Necropolis tendrils, bosses over the network, three old test failures fixed
+- Necropolis tendrils (StationSim.Tendrils, BM structure/spawner/lavaland): rolled on Lavaland by BM's cave spawn weights (goliath 3, watcher 2, legion 3), eight at most. A tendril lets out its beast every 30 s while fewer than three live, takes 250 damage (harm intent), drops one prize from BM's necropolis chest list and 5 s later the ground within 2 tiles falls in (here a pit of lava; BM makes a chasm). Drawn with BM's nest.dmi "tendril" (Tools/import_boss_fx.py), writhing, with a lava glow; it shakes and sinks as it collapses.
+- Network: the bosses' marked tiles, goliath tentacles and tendrils are sent to clients; a boss's flight and telegraph already were (public creature fields). A client's boss bar shows the nearest awake megafauna.
+- Radio listening: a radio/off packed in a kit (box contents) was listening; it is muted like a loose one.
+- Tests: the sticky tape thrower and the megafauna arena look for open floor first (the thrower stood against a wall; the arena search was too strict).

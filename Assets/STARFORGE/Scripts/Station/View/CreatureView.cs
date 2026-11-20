@@ -151,6 +151,32 @@ namespace Starforge
                     wv.sortingOrder = StationRenderer.OrderPawns - 2;
                 }
             }
+            // necropolis tendrils (BM nest.dmi "tendril", 32x64): writhing; hit, they flash; dying, they shake and sink
+            foreach (Tendril td in sim.Tendrils)
+            {
+                if (!FogOfWar.Visible(td.Pos)) continue;
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer dv = views[n++];
+                dv.enabled = true;
+                dv.sprite = SpriteLibrary.Frame("fx_tendril", t + td.Id * 0.7f);
+                float shake = td.Dead ? Mathf.Sin(t * 60f) * 0.06f : 0f;
+                float sink = td.Dead && td.CollapseTimer >= 0f ? Mathf.Clamp01(1f - td.CollapseTimer / 5f) * 0.5f : 0f;
+                dv.color = td.Hurt > 0f ? new Color(1f, 0.5f, 0.45f) : td.Dead ? new Color(1f, 0.75f, 0.6f) : Color.white;
+                dv.transform.localScale = Vector3.one;
+                dv.transform.localRotation = Quaternion.identity;
+                dv.transform.position = new Vector3(td.Pos.x + shake, td.Pos.y + 0.3f - sink, td.Pos.y * 0.01f - 0.01f);
+                dv.sortingOrder = StationRenderer.OrderPawns;
+                // its lava glow on the ground (BM light_emitter/tendril, LIGHT_COLOR_LAVA)
+                if (n >= views.Count) views.Add(StationRenderer.NewSprite(root, "Creature", Vector3.zero, StationRenderer.OrderPawns));
+                SpriteRenderer gv = views[n++];
+                gv.enabled = true;
+                gv.sprite = SpriteLibrary.Get("disc");
+                gv.color = new Color(1f, 0.35f, 0.1f, 0.22f + 0.06f * Mathf.Sin(t * 2.3f + td.Id));
+                gv.transform.localScale = new Vector3(2.6f, 1.6f, 1f);
+                gv.transform.localRotation = Quaternion.identity;
+                gv.transform.position = new Vector3(td.Pos.x, td.Pos.y - 0.35f, td.Pos.y * 0.01f + 0.02f);
+                gv.sortingOrder = StationRenderer.OrderPawns - 3;
+            }
             // the bosses' marked tiles (BM temp_visual/target, hierophant blast, dragon_swoop "certain death"): a mark that
             // fills in as the strike comes; fire rain shows its fireball falling onto it
             foreach (BossHazard h in sim.BossHazards)

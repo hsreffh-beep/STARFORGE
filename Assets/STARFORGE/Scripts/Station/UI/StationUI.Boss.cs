@@ -12,6 +12,9 @@ namespace Starforge
         void DrawBossBar(StationSim sim)
         {
             Creature b = sim.BossOnPlayer;
+            if (b == null && sim.MirrorMode && sim.Player != null)   // a network client: the nearest awake boss
+                foreach (Creature cr in sim.Creatures)
+                    if (!cr.Dead && cr.Kind == "fauna" && StationSim.IsMegafauna(cr.Type) && (cr.Position - sim.Player.Position).magnitude < 12f) { b = cr; break; }
             if (b != null && (b.Dead || (sim.Player != null && (b.Position - sim.Player.Position).magnitude > 24f))) b = null;
             if (b != null) bossLast = b;
             bossShown = Mathf.MoveTowards(bossShown < 0f ? 0f : bossShown, b != null ? 1f : 0f, Time.deltaTime * 3f);
