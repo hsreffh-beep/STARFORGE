@@ -7,10 +7,11 @@ namespace Starforge
     public class Hearth
     {
         public int Obj, X, Y, Dir;
+        public float Px, Py;     // the map object's pixel offset (the 64 px sprite sits where the mapper put it)
         public float Fuel;       // seconds of burning stacked up while it is cold
         public float BurnLeft;   // seconds left while it burns
         public bool Lit;
-        public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 1f); } }
+        public Vector2 Center { get { return new Vector2(X + Px / 32f + 1f, Y + Py / 32f + 1f); } }   // the middle of the 64 x 64 sprite
     }
 
     /// <summary>
@@ -33,14 +34,18 @@ namespace Starforge
             {
                 StationObject o = f.objects[k];
                 if (o.type == null || !o.type.StartsWith("/obj/structure/fireplace") || Map.Removed[k]) continue;
-                Hearths.Add(new Hearth { Obj = k, X = o.x, Y = o.y, Dir = o.dir });
+                Hearths.Add(new Hearth { Obj = k, X = o.x, Y = o.y, Dir = o.dir, Px = o.px, Py = o.py });
             }
         }
 
         public Hearth HearthAt(Int2 cell)
         {
             foreach (Hearth h in Hearths)
-                if (!Map.Removed[h.Obj] && cell.y >= h.Y && cell.y <= h.Y + 1 && cell.x >= h.X - 1 && cell.x <= h.X + 1) return h;   // a 64 px fireplace, shifted 16 px left
+            {
+                if (Map.Removed[h.Obj]) continue;
+                Vector2 c = h.Center;   // the 64 px fireplace covers about two tiles around its middle
+                if (cell.x + 0.5f >= c.x - 1.1f && cell.x + 0.5f <= c.x + 1.1f && cell.y + 0.5f >= c.y - 1.1f && cell.y + 0.5f <= c.y + 1.1f) return h;
+            }
             return null;
         }
 

@@ -225,6 +225,7 @@ namespace Starforge
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
             monitorObjects = null;   // object indices of the old station
             dynLights.Clear(); dynRects.Clear(); dynKey = ""; dynDirty = true;
+            litCache.Clear(); doorShade = null; doorShadeSig = -1;   // a new map: nothing of the old lights' reach holds
             sr = sg = sb = null;
             lightTimer = 0f; gasTimer = 0f;
             if (fog != null) { fog.Dispose(); fog = null; }
@@ -480,6 +481,15 @@ namespace Starforge
         void OnObjectsChanged(Int2 cell)
         {
             if (walls != null) walls.Dirty = true;   // a wall built or taken down: the faces follow (throttled)
+            if (opaque != null && map.InBounds(cell.x, cell.y))
+            {
+                // a wall built or taken down blocks or lets through the light from now on
+                int oi = map.Index(cell.x, cell.y);
+                bool win = false;
+                foreach (int k in map.ObjectsAt(cell.x, cell.y)) if (!map.Removed[k] && (map.File.objects[k].kind == "window" || map.File.objects[k].kind == "grille")) { win = true; break; }
+                bool op = map.File.turfKind[oi] == StationFile.TurfWall && !win;
+                if (op != opaque[oi]) { opaque[oi] = op; InvalidateLight(cell.x, cell.y); lightTimer = 0f; }
+            }
             platingTile = null;   // building may have laid or pried tiles
             StationFile f = map.File;
             for (; knownObjects < f.objects.Length; knownObjects++)
@@ -1524,38 +1534,77 @@ namespace Starforge
         void Spread(int sx, int sy, float radius, Color color, float power)
         {
             if (!map.InBounds(sx, sy)) return;
+            LitEntry e = LitFor(sx, sy, radius, 0, Vector2.zero);
+            for (int k = 0; k < e.Idx.Length; k++)
+            {
+                int i = e.Idx[k];
+                float f = e.F[k] * power;
+                lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
+            }
+        }
+
+        /// <summary>What a light at a tile reaches (by line of sight) and how strongly, worked out once and kept: the
+        /// lamps relight every few seconds and on every door, and the rays are the costly part. A wall or a door
+        /// changing drops the entries whose reach covers it (InvalidateLight).</summary>
+        class LitEntry { public int X0, Y0, X1, Y1; public int[] Idx; public float[] F; }
+        readonly Dictionary<long, LitEntry> litCache = new Dictionary<long, LitEntry>();
+        bool litMood;
+
+        LitEntry LitFor(int sx, int sy, float radius, int coneDir, Vector2 face)
+        {
+            if (litMood != PostFX.Mood) { litCache.Clear(); litMood = PostFX.Mood; }
+            long key = ((long)sx << 36) | ((long)sy << 16) | ((long)Mathf.RoundToInt(radius * 16f) << 4) | (long)coneDir;
+            LitEntry e;
+            if (litCache.TryGetValue(key, out e)) return e;
             int w = map.Width, h = map.Height, rr = Mathf.CeilToInt(radius);
-            for (int y = Mathf.Max(0, sy - rr); y <= Mathf.Min(h - 1, sy + rr); y++)
-                for (int x = Mathf.Max(0, sx - rr); x <= Mathf.Min(w - 1, sx + rr); x++)
+            List<int> idx = new List<int>();
+            List<float> fs = new List<float>();
+            e = new LitEntry { X0 = Mathf.Max(0, sx - rr), Y0 = Mathf.Max(0, sy - rr), X1 = Mathf.Min(w - 1, sx + rr), Y1 = Mathf.Min(h - 1, sy + rr) };
+            for (int y = e.Y0; y <= e.Y1; y++)
+                for (int x = e.X0; x <= e.X1; x++)
                 {
                     float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
                     if (d2 >= radius * radius) continue;
-                    int i = x + y * w;
+                    float along = 1f;
+                    if (coneDir != 0)
+                    {
+                        along = d2 > 0f ? (dx * face.x + dy * face.y) / Mathf.Sqrt(d2) : 1f;
+                        if (along < -0.1f) continue;
+                    }
                     if (!Lit(sx + 0.5f, sy + 0.5f, x, y)) continue;
                     float f = 1f - Mathf.Sqrt(d2) / radius;
-                    f = PostFX.Mood ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f * 1.6f)) * (0.75f + 0.25f * f) * power : f * f * power;
-                    lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
+                    if (coneDir != 0) f = f * f * Mathf.Clamp01(0.35f + along * 0.65f);
+                    else f = PostFX.Mood ? Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(f * 1.6f)) * (0.75f + 0.25f * f) : f * f;
+                    idx.Add(x + y * w);
+                    fs.Add(f);
                 }
+            e.Idx = idx.ToArray();
+            e.F = fs.ToArray();
+            litCache[key] = e;
+            return e;
+        }
+
+        /// <summary>A wall or a door at this tile changed: the lights that could reach it are worked out again.</summary>
+        void InvalidateLight(int x, int y)
+        {
+            List<long> drop = null;
+            foreach (KeyValuePair<long, LitEntry> kv in litCache)
+                if (x >= kv.Value.X0 && x <= kv.Value.X1 && y >= kv.Value.Y0 && y <= kv.Value.Y1) { if (drop == null) drop = new List<long>(); drop.Add(kv.Key); }
+            if (drop != null) foreach (long k in drop) litCache.Remove(k);
         }
 
         /// <summary>Like Spread, but brightest along a facing and gone behind it (a screen, a lamp's beam).</summary>
         void SpreadCone(int sx, int sy, Vector2 face, float radius, Color color, float power)
         {
             if (!map.InBounds(sx, sy)) return;
-            int w = map.Width, h = map.Height, rr = Mathf.CeilToInt(radius);
-            for (int y = Mathf.Max(0, sy - rr); y <= Mathf.Min(h - 1, sy + rr); y++)
-                for (int x = Mathf.Max(0, sx - rr); x <= Mathf.Min(w - 1, sx + rr); x++)
-                {
-                    float dx = x - sx, dy = y - sy, d2 = dx * dx + dy * dy;
-                    if (d2 >= radius * radius) continue;
-                    float along = d2 > 0f ? (dx * face.x + dy * face.y) / Mathf.Sqrt(d2) : 1f;
-                    if (along < -0.1f) continue;
-                    if (!Lit(sx + 0.5f, sy + 0.5f, x, y)) continue;
-                    float f = 1f - Mathf.Sqrt(d2) / radius;
-                    f = f * f * power * Mathf.Clamp01(0.35f + along * 0.65f);
-                    int i = x + y * w;
-                    lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
-                }
+            int dir = face.y > 0.5f ? 1 : face.y < -0.5f ? 2 : face.x > 0.5f ? 4 : 8;
+            LitEntry e = LitFor(sx, sy, radius, dir, face);
+            for (int k = 0; k < e.Idx.Length; k++)
+            {
+                int i = e.Idx[k];
+                float f = e.F[k] * power;
+                lr[i] += color.r * f; lg[i] += color.g * f; lb[i] += color.b * f;
+            }
         }
 
         /// <summary>Whether light from a point reaches tile (tx, ty): nothing blocks the ray on the way, and a wall only
@@ -1602,8 +1651,13 @@ namespace Starforge
         int BuildDoorShade()
         {
             int n = map.Width * map.Height, sig = 17;
+            List<int> wasShut = new List<int>();
             if (doorShade == null || doorShade.Length != n) doorShade = new bool[n];
-            else System.Array.Clear(doorShade, 0, n);
+            else
+            {
+                foreach (DoorState d in map.Doors) { int di = d.Info.x + d.Info.y * map.Width; if (di >= 0 && di < n && doorShade[di]) wasShut.Add(di); }
+                System.Array.Clear(doorShade, 0, n);
+            }
             foreach (DoorState d in map.Doors)
             {
                 if (d.Gone || d.Open || d.Info.windoor) continue;
@@ -1613,6 +1667,13 @@ namespace Starforge
                 if (i < 0 || i >= n) continue;
                 doorShade[i] = true;
                 sig = sig * 31 + i;
+            }
+            // a door that opened or shut: the lights around it see differently now
+            foreach (int di in wasShut) if (!doorShade[di]) InvalidateLight(di % map.Width, di / map.Width);
+            foreach (DoorState d in map.Doors)
+            {
+                int di = d.Info.x + d.Info.y * map.Width;
+                if (di >= 0 && di < n && doorShade[di] && !wasShut.Contains(di)) InvalidateLight(d.Info.x, d.Info.y);
             }
             return sig;
         }

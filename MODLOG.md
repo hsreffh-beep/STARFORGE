@@ -2656,3 +2656,12 @@
 - Softer light: the light map is read with a cubic B-spline in LightOverlay (four bilinear taps), so light falls off in round soft gradients without texel steps; a little noise breaks banding in the dark.
 - Consoles go dark without power (BM computer NOPOWER): the screen goes, the keyboard shows its "_off" look; the screen comes back with the power. Tools/import_rotations.py cuts the unpowered look of all 172 console types and facings on the map.
 - LightOverlay: the dither now comes from the uv (d3d9 has no pixel position in the fragment; the first v0.77 build reported that).
+
+## Smoother: the simulation's heavy spots; wooden doors and fireplace fire fixed (v0.78)
+- Performance (Assets/Editor/StarforgePerfProbe.cs, a minute of a 41-crew shift at frame steps): the sim tick went from 13.3 ms on average (worst 639 ms, 534 of 1800 ticks over 16 ms) to 5.2 ms (worst 80 ms, 103 over 16 ms).
+  - Mining bots looked through all 13 475 items every frame for ore at their feet; now the tiles around them. Choosing the next rock walked every tunnel of Lavaland and asked every vein for every rock (half a second); now a distance-to-ore map kept until a vein changes, and a reach of 40 tiles.
+  - Wet floors: vapour re-wet the same tiles every second, removing and re-adding each wet mark over the whole mess list; now a mark changes only when it appears or changes kind, and dried or washed tiles go in one pass.
+  - Light: what each lamp reaches by line of sight is worked out once and kept; a wall or door changing drops only the lamps around it. Walls built during the shift now block light (they did not).
+  - The sim's timings split crew AI into body and decisions, and creatures on their own.
+- BM mineral doors: no closer (they stay as they were left), BM's open look and opening frames (6, the paper frame 12) cut by Tools/import_rotations.py, a slower swing.
+- Fireplace fire sits on the fireplace: the overlay follows the map object's own pixel offset (some fireplaces are shifted 16 px, some not).

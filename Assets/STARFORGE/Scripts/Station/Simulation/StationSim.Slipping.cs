@@ -26,7 +26,7 @@ namespace Starforge
         readonly Dictionary<CrewMember, Int2> slipLastCell = new Dictionary<CrewMember, Int2>();
         float foamTimer;
         public int FoamCount { get { return foam.Count; } }
-        class WetTile { public float Water, Lube; }   // deciseconds left
+        class WetTile { public float Water, Lube; public string Sprite; }   // deciseconds left; the mark shown
         readonly Dictionary<int, WetTile> wet = new Dictionary<int, WetTile>();
         float wetTimer;
         public const float MaxWetDs = 3000f;   // MAXIMUM_WET_TIME 5 MINUTES
@@ -47,7 +47,9 @@ namespace Starforge
             float t = now > 0f ? Mathf.Clamp(now + addDs, minDs, MaxWetDs) : Mathf.Min(minDs, MaxWetDs);
             if (lube) w.Lube = t; else w.Water = t;
             string spr = w.Lube > 0f ? "fx_wet_lube" : "fx_wet_floor";
-            Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && m.Cell == cell);
+            if (!fresh && w.Sprite == spr) return;   // already shown as it is: no new mess (the vapour re-wets the same tiles every second)
+            w.Sprite = spr;
+            if (!fresh) Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && m.Cell == cell);
             AddMess(cell, spr);
         }
 
@@ -65,6 +67,7 @@ namespace Starforge
             if (wetTimer < 1f) return;   // SSwet_floors wait 10
             float diff = wetTimer * 10f;
             wetTimer = 0f;
+            HashSet<int> dried = null;
             foreach (KeyValuePair<int, WetTile> kv in new List<KeyValuePair<int, WetTile>>(wet))
             {
                 float T = Atmos.Temp[kv.Key];
@@ -74,10 +77,12 @@ namespace Starforge
                 if (kv.Value.Water <= 0f && kv.Value.Lube <= 0f)
                 {
                     wet.Remove(kv.Key);
-                    Int2 c = Map.FromIndex(kv.Key);
-                    if (Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && m.Cell == c) > 0 && MessesChanged != null) MessesChanged();
+                    if (dried == null) dried = new HashSet<int>();
+                    dried.Add(kv.Key);
                 }
             }
+            // the dry tiles' wet marks go in one pass over the messes
+            if (dried != null && Messes.RemoveAll(m => (m.Sprite == "fx_wet_floor" || m.Sprite == "fx_wet_lube") && dried.Contains(m.Cell.x + m.Cell.y * Map.Width)) > 0 && MessesChanged != null) MessesChanged();
         }
 
         /// <summary>What lies or is spilt on a tile that trips (slippery component on soap, peels; wet floor).</summary>
@@ -153,7 +158,7 @@ namespace Starforge
             if (vaporTimer < 1f) return;
             vaporTimer = 0f;
             float[] h2o = Atmos.H2O;
-            bool changed = false;
+            HashSet<int> washed = null;
             for (int i = 0; i < h2o.Length; i++)
             {
                 if (h2o[i] < MolesGasVisible) continue;
@@ -162,10 +167,12 @@ namespace Starforge
                 Int2 cell = Map.FromIndex(i);
                 if (T <= WaterVaporFreeze) { MakeWet(cell, false, 50f, 0f); continue; }
                 MakeWet(cell, false, 100f, 50f);
-                if (Messes.RemoveAll(m => m.Cell == cell && m.Sprite != "fx_wet_floor" && m.Sprite != "fx_wet_lube") > 0) changed = true;
+                if (washed == null) washed = new HashSet<int>();
+                washed.Add(i);
                 h2o[i] = Mathf.Max(0f, h2o[i] - MolesGasVisible);
             }
-            if (changed && MessesChanged != null) MessesChanged();
+            // condensing vapour washes the tiles it wets: their dirt and blood go in one pass over the messes
+            if (washed != null && Messes.RemoveAll(m => washed.Contains(m.Cell.x + m.Cell.y * Map.Width) && m.Sprite != "fx_wet_floor" && m.Sprite != "fx_wet_lube") > 0 && MessesChanged != null) MessesChanged();
         }
 
         void TickFoamAndSlips(float dt)

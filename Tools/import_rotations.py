@@ -194,6 +194,35 @@ for o in data["objects"]:
         continue
     rotations.append({"type": t + "|off", "dir": d, "s": pack(img), "over": -1})
 
+# BM mineral doors (wood, paper frame, rustic, glass): the open look and the opening frames ("<state>open",
+# "<state>opening"), with the type's colour and alpha; StationSim gives them to the doors it makes of these objects
+done_doors = set()
+for o in data["objects"]:
+    t = o.get("type") or ""
+    d = o.get("dir", 2)
+    if not t.startswith("/obj/structure/mineral_door") or (t, d) in done_doors or d not in DIR_INDEX:
+        continue
+    done_doors.add((t, d))
+    icon = s_(db.var(t, "icon"))
+    dm = load_dmi(icon) if icon else None
+    if dm is None:
+        continue
+    im, w, h, states = dm
+    base = s_(db.var(t, "icon_state")) or ""
+    color = s_(db.var(t, "color"))
+    alpha = int(db.number(db.var(t, "alpha"), 255))
+    so = states.get(base + "open")
+    if so is not None:
+        img = tint(dmi_reader.frame(im, w, h, so["index"] + (DIR_INDEX[d] if so["dirs"] >= 4 else 0)), color, alpha)
+        rotations.append({"type": t + "|open", "dir": d, "s": pack(img) if img.getbbox() is not None else -1, "over": -1})
+    sa = states.get(base + "opening")
+    if sa is not None:
+        for f in range(sa["frames"]):
+            img = tint(dmi_reader.frame(im, w, h, sa["index"] + f * sa["dirs"] + (DIR_INDEX[d] if sa["dirs"] >= 4 else 0)), color, alpha)
+            if img.getbbox() is None:
+                continue
+            rotations.append({"type": t + "|opening|%d" % f, "dir": d, "s": pack(img), "over": -1})
+
 sheet.save(os.path.join(OUT, "atlas_%d.png" % sheet_no))
 meta = os.path.join(OUT, "atlas_%d.png.meta" % sheet_no)
 if not os.path.exists(meta):

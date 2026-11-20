@@ -268,8 +268,15 @@ namespace Starforge
                     o.Timer -= dt;
                     int carried = 0;
                     foreach (ItemEntity e in OreOn(c)) carried += Mathf.Max(1, e.Amount);
-                    foreach (ItemEntity e in Items.ToArray())
-                        if (e.Holder == null && e.Container == null && IsOre(e.Def) && (e.Pos - c.Position).magnitude < 1.4f) { Give(c, e); carried += e.Amount; }
+                    // ore at the feet and on the tiles around (looked up by tile, not over every item on the station)
+                    for (int ody = -1; ody <= 1; ody++)
+                        for (int odx = -1; odx <= 1; odx++)
+                        {
+                            List<ItemEntity> here = ItemsAt(new Int2(c.Cell.x + odx, c.Cell.y + ody));
+                            if (here == null) continue;
+                            foreach (ItemEntity e in here.ToArray())
+                                if (e.Holder == null && e.Container == null && IsOre(e.Def) && (e.Pos - c.Position).magnitude < 1.4f) { Give(c, e); carried += e.Amount; }
+                        }
                     if (o.Timer <= 0f || carried >= 20) { o.Stage = 2; c.Travelling = false; return; }
                     if (c.Travelling) { if (FollowPath(c, BotSpeed, dt)) c.Travelling = false; return; }
                     if (o.Search > 0f)
@@ -324,10 +331,12 @@ namespace Starforge
             dist[Map.Index(c.Cell.x, c.Cell.y)] = 0;
             float best = float.MaxValue;
             Int2[] dirs = { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) };
+            EnsureOreDistance();
             while (q.Count > 0)
             {
                 Int2 p = q.Dequeue();
                 int dp = dist[Map.Index(p.x, p.y)];
+                if (dp > NextDigReach) continue;   // the rock to dig is near: no walk across the whole planet's tunnels
                 foreach (Int2 d in dirs)
                 {
                     Int2 n = new Int2(p.x + d.x, p.y + d.y);
@@ -348,15 +357,45 @@ namespace Starforge
             return best < float.MaxValue;
         }
 
+        const int NextDigReach = 40;
+        int[] oreDist;
+        int oreDistVeins = -1;
+
+        /// <summary>The distance (in tiles, Manhattan, up to 60) from every tile of the asteroid area to the nearest vein:
+        /// a two-pass distance transform, redone only when a vein is dug out or found (the bots asked every vein for every
+        /// rock before: half a second on Lavaland).</summary>
+        void EnsureOreDistance()
+        {
+            if (oreDist != null && oreDistVeins == Minerals.Count) return;
+            oreDistVeins = Minerals.Count;
+            StationAsteroid a = Map.File.asteroid;
+            int w = Map.Width, n = w * Map.Height;
+            if (oreDist == null || oreDist.Length != n) oreDist = new int[n];
+            for (int y = a.y; y < a.y + a.h; y++) for (int x = a.x; x < a.x + a.w; x++) oreDist[x + y * w] = 60;
+            foreach (int k in Minerals.Keys) if (k >= 0 && k < n) oreDist[k] = 0;
+            for (int y = a.y; y < a.y + a.h; y++)
+                for (int x = a.x; x < a.x + a.w; x++)
+                {
+                    int i = x + y * w, v = oreDist[i];
+                    if (x > a.x) v = Mathf.Min(v, oreDist[i - 1] + 1);
+                    if (y > a.y) v = Mathf.Min(v, oreDist[i - w] + 1);
+                    oreDist[i] = v;
+                }
+            for (int y = a.y + a.h - 1; y >= a.y; y--)
+                for (int x = a.x + a.w - 1; x >= a.x; x--)
+                {
+                    int i = x + y * w, v = oreDist[i];
+                    if (x < a.x + a.w - 1) v = Mathf.Min(v, oreDist[i + 1] + 1);
+                    if (y < a.y + a.h - 1) v = Mathf.Min(v, oreDist[i + w] + 1);
+                    oreDist[i] = v;
+                }
+        }
+
         float NearestOre(Int2 from)
         {
-            float best = 60f;
-            foreach (KeyValuePair<int, OreVein> kv in Minerals)
-            {
-                int x = kv.Key % Map.Width, y = kv.Key / Map.Width;
-                best = Mathf.Min(best, Mathf.Abs(x - from.x) + Mathf.Abs(y - from.y));
-            }
-            return best;
+            EnsureOreDistance();
+            int i = from.x + from.y * Map.Width;
+            return i >= 0 && i < oreDist.Length ? oreDist[i] : 60f;
         }
 
         Vector2 ormSpot = new Vector2(-1f, -1f);

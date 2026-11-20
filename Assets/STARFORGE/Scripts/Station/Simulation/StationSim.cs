@@ -39,6 +39,8 @@ namespace Starforge
 
         /// <summary>Per-subsystem cost of the last tick in milliseconds (shown in the MC tab).</summary>
         public readonly Dictionary<string, float> Timings = new Dictionary<string, float>();
+        /// <summary>Each measured part's time in the last tick it ran (the performance probe's spikes).</summary>
+        public readonly Dictionary<string, float> TimingsLast = new Dictionary<string, float>();
         public bool GodMode;
         public bool NoClip;
 
@@ -264,7 +266,7 @@ namespace Starforge
             TickPhones(dt);
             TickMailRun(dt);
             antagCheck -= dt;
-            if (antagCheck <= 0f) { antagCheck = 1f; foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }
+            if (antagCheck <= 0f) { antagCheck = 1f; Measure("Цели антагов", () => { foreach (CrewMember ac in Crew) TickAntagObjectives(ac); }); }
             Clock += dt * ClockScale;
             Measure("Двери", () =>
             {
@@ -288,11 +290,10 @@ namespace Starforge
             if (slow) slowTimer = 0f;
             Measure("Машины", () => { TickMachines(dt); TickEmitters(dt); TickKitchen(dt); TickBotany(dt); TickVehicles(dt); TickPaperwork(); });
             if (slow) Measure("Энергия", () => TickPower(0.5f));
-            Measure("ИИ", () =>
-            {
-                foreach (CrewMember c in Crew.ToArray()) TickCrew(c, dt, slow);
-                TickCreatures(dt);
-            });
+            Measure("ИИ", () => { foreach (CrewMember c in Crew.ToArray()) TickCrew(c, dt, slow); });
+            TimingsLast["ИИ: тело"] = (float)swBody.Elapsed.TotalMilliseconds; TimingsLast["ИИ: решения"] = (float)swThink.Elapsed.TotalMilliseconds;
+            swBody.Reset(); swThink.Reset();
+            Measure("Звери", () => TickCreatures(dt));
             if (slow) Measure("СБ", () => TickSecurity(0.5f));
             TickBrigCells(dt);
             TickEffects(dt);
@@ -370,6 +371,7 @@ namespace Starforge
             float ms = (float)watch.Elapsed.TotalMilliseconds;
             float prev;
             Timings[name] = Timings.TryGetValue(name, out prev) ? prev * 0.9f + ms * 0.1f : ms;
+            TimingsLast[name] = ms;
         }
 
         void TickCrew(CrewMember c, float dt, bool slow)
@@ -377,8 +379,10 @@ namespace Starforge
             if (c.InTransit) { c.Velocity = Vector2.zero; c.Travelling = false; return; }   // in a shuttle between docks (StationSim.Shuttles)
             if (c.BubbleTimer > 0f) { c.BubbleTimer -= dt; if (c.BubbleTimer <= 0f) c.Bubble = null; }
             if (c.Stun > 0f) c.Stun -= dt * (c.BioNerves == "spliced" ? 2f : 1f);   // bioware nerve splicing: stun_mod 0.5
+            swBody.Start();
             TickBody(c, dt);
             if (slow) Environment(c, 0.5f);
+            swBody.Stop();
             if (c.Dead) { c.Velocity = Vector2.zero; return; }
             if (c.IsSilicon) { TickBorgUpgrades(c, dt); if (c.BorgLockdown) { c.Velocity = Vector2.zero; c.Travelling = false; return; } }
             if (c.EscortedBy != null) FollowEscort(c, dt);
@@ -411,8 +415,12 @@ namespace Starforge
             c.RadioCooldown -= dt;
             c.MischiefCooldown -= dt;
             if (!c.CanAct) { c.Velocity = Vector2.zero; return; }
+            swThink.Start();
             Think(c, dt);
+            swThink.Stop();
         }
+
+        readonly System.Diagnostics.Stopwatch swBody = new System.Diagnostics.Stopwatch(), swThink = new System.Diagnostics.Stopwatch(), swOnce = new System.Diagnostics.Stopwatch();
 
         /// <summary>The air someone at this tile breathes. Under a shut door (shutters over a counter, a firelock that closed
         /// on them) the tile is walled off in our air grid, but in BM it keeps its own air: breathe the best open neighbour.</summary>

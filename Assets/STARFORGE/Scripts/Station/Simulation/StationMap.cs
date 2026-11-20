@@ -157,7 +157,20 @@ namespace Starforge
                 List<StationDoor> all = new List<StationDoor>(f.doors);
                 foreach (StationObject o in mineralDoors)
                     if (!all.Exists(sd => sd.x == o.x && sd.y == o.y && sd.kind == "mineral"))
-                        all.Add(new StationDoor { x = o.x, y = o.y, name = o.name, type = o.type, closed = o.s, open = -1, kind = "mineral", dir = o.dir });
+                    {
+                        // BM's open look and opening frames for this door type (Tools/import_rotations.py)
+                        int open = -1;
+                        SortedDictionary<int, int> frames = new SortedDictionary<int, int>();
+                        if (f.rotations != null)
+                            foreach (StationRotation r in f.rotations)
+                            {
+                                if (r.dir != o.dir || r.type == null || !r.type.StartsWith(o.type + "|")) continue;
+                                string tail = r.type.Substring(o.type.Length + 1);
+                                if (tail == "open") open = r.s;
+                                else if (tail.StartsWith("opening|")) { int fi; if (int.TryParse(tail.Substring(8), out fi)) frames[fi] = r.s; }
+                            }
+                        all.Add(new StationDoor { x = o.x, y = o.y, name = o.name, type = o.type, closed = o.s, open = open, anim = new List<int>(frames.Values).ToArray(), kind = "mineral", dir = o.dir });
+                    }
                 f.doors = all.ToArray();   // the cached station takes them once; later shifts find them there
             }
             Doors = new DoorState[f.doors.Length];
@@ -492,9 +505,9 @@ namespace Starforge
                 if (d.Open && d.CycleLink != null && d.CycleLink.Open && d.OpenedAt > d.CycleLink.OpenedAt && !d.CycleLink.Forced)
                     d.CycleLink.CloseTimer = Mathf.Min(d.CycleLink.CloseTimer, 0.2f);
                 if (d.PriedFor > 0f) { d.PriedFor -= dt; d.Open = true; }
-                d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly ? 0.9f : 0.45f));
+                d.Anim = Mathf.MoveTowards(d.Anim, d.Open ? 1f : 0f, dt / (d.ButtonOnly || d.Manual ? 0.9f : 0.45f));   // a wooden door swings slowly (BM mineral_door: 10 ds)
                 if (d.DeniedFlash > 0f) d.DeniedFlash -= dt;
-                if (!d.Open || d.ButtonOnly || d.Forced || d.Unpowered) continue;
+                if (!d.Open || d.ButtonOnly || d.Forced || d.Unpowered || d.Manual) continue;   // a mineral door stays as it was left: no closer on it
                 bool occupied = false;
                 foreach (Vector2 p in occupants)
                     if (Mathf.Abs(p.x - (d.Info.x + 0.5f + d.Info.spanX * 0.5f)) < 0.9f + d.Info.spanX * 0.5f
