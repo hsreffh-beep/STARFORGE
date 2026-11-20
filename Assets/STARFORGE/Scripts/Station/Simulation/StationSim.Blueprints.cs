@@ -32,6 +32,8 @@ namespace Starforge
     public partial class StationSim
     {
         public readonly List<Blueprint> Blueprints = new List<Blueprint>();
+        /// <summary>Why the last build job was given up (the tests read it).</summary>
+        public string LastBuildFail = "";
         public static readonly BlueprintKind[] BlueprintKinds =
         {
             new BlueprintKind { Id = "wall", Name = "Стена", Material = "/obj/item/stack/sheet/metal", MaterialName = "металл", Amount = 2, Work = 8f },
@@ -126,20 +128,25 @@ namespace Starforge
             return null;
         }
 
-        /// <summary>The nearest loose stack of the material on the station with enough in it.</summary>
-        ItemEntity NearestMaterial(BlueprintKind k, Vector2 from)
+        /// <summary>Loose stacks of the material on the station with enough in them, nearest first.</summary>
+        List<ItemEntity> MaterialStacks(BlueprintKind k, Vector2 from)
         {
-            ItemEntity best = null;
-            float bd = 1e9f;
+            List<ItemEntity> l = new List<ItemEntity>();
             foreach (ItemEntity e in Items)
             {
                 if (e.Holder != null || e.InItem != null || e.Container != null || !IsMaterial(e, k) || e.Amount < k.Amount) continue;
                 Int2 ec = Cell(e.Pos);
-                if (!OnStation(ec.x, ec.y)) continue;
-                float d = (e.Pos - from).sqrMagnitude;
-                if (d < bd) { bd = d; best = e; }
+                if (OnStation(ec.x, ec.y)) l.Add(e);
             }
-            return best;
+            l.Sort((a, b) => (a.Pos - from).sqrMagnitude.CompareTo((b.Pos - from).sqrMagnitude));
+            return l;
+        }
+
+        /// <summary>The nearest stack of the material on the station.</summary>
+        ItemEntity NearestMaterial(BlueprintKind k, Vector2 from)
+        {
+            List<ItemEntity> l = MaterialStacks(k, from);
+            return l.Count > 0 ? l[0] : null;
         }
 
         /// <summary>The fetching half of a build job (StationSim.AI ReachTask): true while the bot is getting the material
@@ -151,16 +158,37 @@ namespace Starforge
             if (b == null) { t.Done = true; give = true; return true; }
             BlueprintKind k = BlueprintKindOf(b.Kind);
             if (k.Material == null || HeldMaterial(c, k) != null) return false;
-            ItemEntity m = NearestMaterial(k, c.Position);
+            // the nearest stack this bot can get to (behind a door it has no access to, the next one)
+            ItemEntity m = null;
+            LastBuildFail = "";
+            List<ItemEntity> stacks = MaterialStacks(k, c.Position);
+            for (int si = 0; si < stacks.Count && si < 4 && m == null; si++)
+            {
+                ItemEntity cand = stacks[si];
+                // a stack on a table or a rack: walk to a free tile beside it
+                Int2 at = Cell(cand.Pos);
+                Int2 standAt = Map.Passable(at.x, at.y, c.Access) ? at : NearFreeCell(at, c);
+                if ((cand.Pos - c.Position).magnitude <= 1.6f || PathTo(c, standAt)) m = cand;
+                else LastBuildFail += " [" + at.x + "," + at.y + " stand " + standAt.x + "," + standAt.y + " pass " + Map.Passable(standAt.x, standAt.y, c.Access) + " area " + (Map.AreaAt(at.x, at.y) != null ? Map.AreaAt(at.x, at.y).name : "-") + "]";
+            }
+            if (m == null && stacks.Count > 0)
+            {
+                t.Assignee = null;
+                t.Unreachable[c] = Elapsed + 30f;
+                give = true;
+                LastBuildFail = "no path to any of " + stacks.Count + " stacks from " + c.Cell.x + "," + c.Cell.y + " (passable " + Map.Passable(c.Cell.x, c.Cell.y, c.Access) + ")" + LastBuildFail;
+                return true;
+            }
             if (m == null)
             {
                 c.ActivityText = "ждёт материал: " + k.MaterialName;
+                LastBuildFail = "no material";
                 t.Assignee = null;
                 t.Unreachable[c] = Elapsed + 30f;
                 give = true;
                 return true;
             }
-            if ((m.Pos - c.Position).magnitude <= 1.4f)
+            if ((m.Pos - c.Position).magnitude <= 1.6f)
             {
                 // take what the job needs (the rest stays for the next one)
                 ItemEntity mine = m;
@@ -175,8 +203,7 @@ namespace Starforge
                 Notice(c.FirstName + " берёт " + mine.Def.name + " для стройки.", c);
                 return true;
             }
-            c.ActivityText = "несёт " + k.MaterialName + " на стройку";
-            if (!PathTo(c, Cell(m.Pos))) { t.Assignee = null; t.Unreachable[c] = Elapsed + 30f; give = true; }
+            c.ActivityText = "несёт " + k.MaterialName + " на стройку";   // already on its way (the PathTo above set the route)
             return true;
         }
 

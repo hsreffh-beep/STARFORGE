@@ -399,6 +399,7 @@ namespace Starforge
                 o.Age += dt;
                 if (o.Age > 120f && o.Task != null)
                 {
+                    if (o.Task.Kind == TaskKind.Build) LastBuildFail = "watchdog: two minutes on the way";
                     o.Task.Assignee = null;
                     o.Task.Unreachable[c] = Elapsed + 90f;
                     Finish(c);
@@ -559,6 +560,7 @@ namespace Starforge
             {
                 t.Assignee = null;
                 t.Unreachable[c] = Elapsed + 60f;
+                if (t.Kind == TaskKind.Build) LastBuildFail = "no path to the plan's side " + stand.x + "," + stand.y + " from " + c.Cell.x + "," + c.Cell.y;
                 return false;
             }
             return true;

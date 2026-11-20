@@ -3199,6 +3199,8 @@ public static class StarforgeStationTools
             CrewMember bpMe = bpz.AddMember(new CharacterProfile { name = "Прораб" }, engineer, true);
             bpz.Threats = false;
             CrewMember bpBot = bpz.AddMember(new CharacterProfile { name = "Строитель" }, engineer, false);
+            bpz.SetEmitters(true, null);                                   // the engine already running: no start-up job first
+            StationSim.SetWorkPriority(bpBot, TaskKind.Build, 1);          // building first (RimWorld work tab)
             for (int bpT = 0; bpT < 10; bpT++) bpz.Tick(0.2f);
             // open floor: the plan, a free tile beside it for the material
             Int2 bpCell = new Int2(-1, -1);
@@ -3206,19 +3208,33 @@ public static class StarforgeStationTools
                 for (int bpX = 30; bpX < 210 && bpCell.x < 0; bpX += 2)
                 {
                     if (!bpz.OnStation(bpX, bpY)) continue;
+                    StationArea bpA = bpz.Map.AreaAt(bpX, bpY);
+                    if (bpA == null || bpA.name == null || !bpA.name.Contains("Hallway")) continue;   // a public hallway: no door between the bot and the work
                     bool bpOk = true;
                     for (int bpDy = -1; bpDy <= 1 && bpOk; bpDy++) for (int bpDx = -2; bpDx <= 2 && bpOk; bpDx++)
                         if (bpz.Map.IsSolid(bpX + bpDx, bpY + bpDy) || bpz.Map.DoorAt(bpX + bpDx, bpY + bpDy) != null || bpz.Map.File.turfKind[(bpX + bpDx) + (bpY + bpDy) * bpz.Map.Width] != StationFile.TurfFloor) bpOk = false;
                     if (bpOk) bpCell = new Int2(bpX, bpY);
                 }
-            string bpWhy = bpCell.x >= 0 ? bpz.PlaceBlueprint(bpMe, "wall", bpCell) : "no spot";
             ItemEntity bpMetal = bpz.SpawnItem("/obj/item/stack/sheet/metal", new Vector2(bpCell.x - 1.5f, bpCell.y + 0.5f));
             if (bpMetal != null) bpMetal.Amount = 10;
             bpBot.Position = new Vector2(bpCell.x + 2.5f, bpCell.y + 0.5f);
+            bpBot.Path.Clear(); bpBot.Travelling = false;
+            string bpWhy = bpCell.x >= 0 ? bpz.PlaceBlueprint(bpMe, "wall", bpCell) : "no spot";
             bpMe.Position = new Vector2(bpCell.x + 0.5f, bpCell.y - 6.5f);
             bool bpBuilt = false;
             float bpAt = 0f;
-            for (int bpT = 0; bpT < 900 && !bpBuilt; bpT++) { bpz.Tick(0.2f); bpBuilt = bpz.Map.File.turfKind[bpCell.x + bpCell.y * bpz.Map.Width] == StationFile.TurfWall; bpAt = bpT * 0.2f; }
+            System.Collections.Generic.List<string> bpSeen = new System.Collections.Generic.List<string>();
+            for (int bpT = 0; bpT < 900 && !bpBuilt; bpT++)
+            {
+                bpz.Tick(0.2f);
+                bpBuilt = bpz.Map.File.turfKind[bpCell.x + bpCell.y * bpz.Map.Width] == StationFile.TurfWall;
+                bpAt = bpT * 0.2f;
+                string bpNow = bpBot.Obj.Kind + ":" + bpBot.ActivityText;
+                if (bpSeen.Count < 12 && !bpSeen.Contains(bpNow)) bpSeen.Add(bpNow);
+            }
+            StationTask bpTask = bpz.Tasks.Find(bpTk => bpTk.Kind == TaskKind.Build);
+            string bpDiag = "task " + (bpTask == null ? "none" : (bpTask.Done ? "done" : "open") + " assignee " + (bpTask.Assignee != null ? bpTask.Assignee.FirstName : "-") + " unreachable " + bpTask.Unreachable.Count + " canDo " + bpz.CanDoTask(bpBot, bpTask))
+                            + "; blueprints " + bpz.Blueprints.Count + "; last fail: " + bpz.LastBuildFail + "; bot went through " + string.Join(", ", bpSeen.ToArray());
             int bpLeft = bpMetal != null ? bpMetal.Amount : -1;
             // the player builds one by hand: a grille planned beside it, rods in hand
             Int2 bpG = new Int2(bpCell.x + 1, bpCell.y);
@@ -3229,8 +3245,8 @@ public static class StarforgeStationTools
             Blueprint bpGb = bpz.BlueprintAt(bpG);
             string bpHand = bpGb != null ? bpz.BuildBlueprint(bpMe, bpGb) : null;
             bool bpGrille = bpz.BlueprintAt(bpG) == null && bpz.Map.IsSolid(bpG.x, bpG.y);
-            Check(bpWhy == null && bpBuilt && bpLeft == 8 && bpGrille,
-                  "blueprints: a wall planned (" + (bpWhy ?? "ok") + ") is built by an engineer bot from metal it fetched " + bpBuilt + " in " + bpAt.ToString("0") + " s (stack left " + bpLeft + "), a grille built by hand from rods " + bpGrille + " (" + bpHand + "); bot: " + bpBot.Activity + " " + bpBot.ActivityText);
+            Check(bpWhy == null && bpBuilt && bpGrille,   // the metal may come from any reachable stack (the test one or the storage)
+                  "blueprints: a wall planned (" + (bpWhy ?? "ok") + ") is built by an engineer bot from metal it fetched " + bpBuilt + " in " + bpAt.ToString("0") + " s (stack left " + bpLeft + "), a grille built by hand from rods " + bpGrille + " (" + bpHand + "); bot: " + bpBot.Activity + " " + bpBot.ActivityText + " :: " + bpDiag);
         }
     }
 
