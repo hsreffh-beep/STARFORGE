@@ -4432,6 +4432,11 @@ public static class StarforgeStationTools
                 }
             }
             Debug.Log("POWERDIAG before the vortex: " + sf.PowerReport());
+            // this check is about the crew sealing the hull: the shared test shift has run for hours of game time with its
+            // engineers' AI often off, so its SMES are drained; charge them as the engineers would have
+            foreach (Machine sms in sf.MachinesOf("smes")) { sms.Charge = sms.Capacity * 0.6f; sms.InputOn = true; sms.OutputOn = true; }
+            sf.SetEmitters(true, null);
+            for (int pw = 0; pw < 20; pw++) sf.Tick(0.5f);
             foreach (Int2 h in holes) sf.Breach(h, "test: vortex");
             float worst = 999f;
             string trace = "";

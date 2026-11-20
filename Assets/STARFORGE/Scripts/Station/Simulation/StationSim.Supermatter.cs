@@ -19,6 +19,7 @@ namespace Starforge
         const float SmThermalRelease = 350f, SmThermalReleaseCap = 250f, SmPlasmaRelease = 750f, SmOxygenRelease = 550f, SmReactionPower = 0.55f;
         const float SmInhibitionGas = 0.20f, SmInhibitionMoles = 20f, SmInhibitionBoost = 500f, SmMatterConversion = 10f;
         public const float SmExplosionPoint = 900f, SmWarningPoint = 50f, SmWarningPlus = 180f, SmEmergencyPoint = 700f, SmPenaltyPoint = 550f;
+        // 120 a shot: 170 made the crystal run hot enough to delaminate within the hour (power probe, 2026-11-20)
         const float SmEmitterUnit = 120f, SmEmitterRamp = 0.35f, SmCountdownTime = 30f, SmWarningDelay = 60f;
         public const float CollectorEfficiency = 80f, CollectorCoefficient = 125f, CollectorStoredOut = 0.05f, CollectorDrain = 0.001f, CollectorCycle = 2f;
         public const float RadMinimumWave = 300f;
