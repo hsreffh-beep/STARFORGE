@@ -135,6 +135,7 @@ namespace Starforge
                 Vector2 at = new Vector2(s.Info.x + 0.5f, s.Info.y + 0.5f);
                 if ((at - Player.Position).sqrMagnitude > 160f) continue;
                 if (s.ButtonOnly) Sfx("blastdoor", at);
+                else if (s.Manual) Sfx(s.Info.type != null && s.Info.type.Contains("transparent") ? "stonedoor" : "doorcreaky", at);   // BM mineral_door openSound: a creaky wooden door, the glass one grinds
                 else if (s.Info.kind == "windoor") Sfx(s.Open ? "door_open" : "door_close", at);
                 else Sfx(s.Open ? "airlock_open" : "airlock_close", at);
             }

@@ -190,7 +190,7 @@ namespace Starforge
             AudioSource s = pool[next];
             next = (next + 1) % pool.Length;
             s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);
-            s.pitch = 1f;
+            s.pitch = 0.92f + Random.value * 0.16f;   // BM playsound vary: the same sound never twice alike (±8%)
             s.PlayOneShot(g[Random.Range(0, g.Length)], v);
         }
 

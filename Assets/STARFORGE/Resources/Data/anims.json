@@ -1521,6 +1521,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/cryopod",
+   "dir": 2,
+   "sprite": "anim_idle_Cryogenic2_cellconsole_1_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/med_data/laptop",
    "dir": 4,
    "sprite": "anim_screen_computer_medlaptop_4",
@@ -1985,6 +1993,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/cryopod/ds1",
+   "dir": 4,
+   "sprite": "anim_idle_Cryogenic2_cellconsole_1_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/crew/syndie",
    "dir": 1,
    "sprite": "anim_screen_computer_crew_1",
@@ -2036,6 +2052,14 @@
    "type": "/obj/machinery/camera/motion",
    "dir": 1,
    "sprite": "anim_idle_camera_camera_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cryopod",
+   "dir": 4,
+   "sprite": "anim_idle_Cryogenic2_cellconsole_1_4",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -3009,6 +3033,14 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/computer/shuttle/pod",
+   "dir": 4,
+   "sprite": "anim_idle_terminals_dorm_available_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/computer/shuttle/mining/common",
    "dir": 1,
    "sprite": "anim_screen_computer_shuttle_1",
@@ -3028,6 +3060,14 @@
    "type": "/obj/structure/fans/tiny",
    "dir": 1,
    "sprite": "anim_idle_survival_pod_fan_tiny_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/auxillary_base",
+   "dir": 8,
+   "sprite": "anim_idle_terminals_dorm_available_8",
    "kind": "idle",
    "w": 32,
    "h": 32
@@ -3221,6 +3261,14 @@
    "dir": 4,
    "sprite": "anim_screen_computer_invaders_4",
    "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/pod",
+   "dir": 2,
+   "sprite": "anim_idle_terminals_dorm_available_2",
+   "kind": "idle",
    "w": 32,
    "h": 32
   },
@@ -3700,6 +3748,14 @@
    "type": "/obj/structure/fans/tiny",
    "dir": 8,
    "sprite": "anim_idle_survival_pod_fan_tiny_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/pod",
+   "dir": 8,
+   "sprite": "anim_idle_terminals_dorm_available_8",
    "kind": "idle",
    "w": 32,
    "h": 32

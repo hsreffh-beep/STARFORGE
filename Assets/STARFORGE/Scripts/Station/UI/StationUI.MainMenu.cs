@@ -970,6 +970,8 @@ namespace Starforge
                 game.Renderer.LightingEnabled = s.LightQuality > 0;
                 game.Renderer.Bloom = s.Bloom;
                 game.Renderer.GasOverlay = s.GasFx;
+                game.Renderer.MachineGlow = s.MachineGlow;
+                PawnView.EyeGlow = s.EyeGlow;
                 if (game.Post != null) { game.Post.Quality = s.LightQuality; game.Post.Bloom = s.Bloom; }
                 if (dirty && game.Sim != null) game.Sim.PowerDirty = true;
             }
@@ -1117,6 +1119,8 @@ namespace Starforge
             if (fs != s.Fullscreen) { s.Fullscreen = fs; s.Apply(); }
             s.VSync = HoloToggle("g.vs", new Rect(x, y + 170, lw, 26), "Вертикальная синхронизация", s.VSync, acc);
             s.ScreenShake = HoloToggle("g.shake", new Rect(x, y + 200, lw, 26), "Тряска экрана (взрывы, удары)", s.ScreenShake, acc);
+            s.EyeGlow = HoloToggle("g.eyes", new Rect(x, y + 230, lw, 26), "Светящиеся в темноте глаза", s.EyeGlow, acc);
+            s.MachineGlow = HoloToggle("g.mglow", new Rect(x, y + 260, lw, 26), "Огоньки машин и экранов в темноте", s.MachineGlow, acc);
             Rect pv = new Rect(x + lw + 30, c.y, c.width - lw - 30, c.height);
             DrawSpacePreview(pv, s);
         }

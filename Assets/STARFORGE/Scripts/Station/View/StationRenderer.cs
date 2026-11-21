@@ -225,6 +225,7 @@ namespace Starforge
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
             monitorObjects = null;   // object indices of the old station
             dynLights.Clear(); dynRects.Clear(); dynKey = ""; dynDirty = true;
+            machGlows.Clear(); machGlowObj.Clear(); machGlowMach.Clear(); machGlowColor.Clear(); machGlowAt = 0f;
             litCache.Clear(); doorShade = null; doorShadeSig = -1;   // a new map: nothing of the old lights' reach holds
             sr = sg = sb = null;
             lightTimer = 0f; gasTimer = 0f;
@@ -1709,8 +1710,94 @@ namespace Starforge
 
         // ------------------------------------------------------------ per frame
 
+        /// <summary>How lit a spot is (the summed light of the tile, 0 dark, about 1 a lamp-lit room).</summary>
+        public float BrightnessAt(Vector2 at)
+        {
+            if (lr == null || !LightingEnabled) return 1f;
+            int x = Mathf.FloorToInt(at.x), y = Mathf.FloorToInt(at.y);
+            if (!map.InBounds(x, y)) return 1f;
+            int i = x + y * map.Width;
+            return (lr[i] + lg[i] + lb[i]) / 3f;
+        }
+
+        public static StationRenderer Current;
+        public bool MachineGlow = true;
+        readonly List<SpriteRenderer> machGlows = new List<SpriteRenderer>();
+        readonly List<int> machGlowObj = new List<int>();
+        readonly List<Machine> machGlowMach = new List<Machine>();
+        readonly List<Color> machGlowColor = new List<Color>();
+        float machGlowAt;
+
+        /// <summary>Indicator lights of the machinery in the dark: a console's screen, a vendor's sign, an APC's lamp
+        /// (green on, red off). Additive dots that grow brighter as the room goes dark, a slow breathing, gone without
+        /// power (an APC turns red instead). The setting turns them off.</summary>
+        void RefreshMachineGlows()
+        {
+            if (machGlows.Count == 0 && machGlowAt == 0f)
+            {
+                machGlowAt = -1f;
+                Sprite glow = SpriteLibrary.Get("glow");
+                StationFile f = map.File;
+                for (int k = 0; k < f.objects.Length; k++)
+                {
+                    StationObject o = f.objects[k];
+                    if (o.type == null || !o.type.StartsWith("/obj/machinery/computer")) continue;
+                    AddMachGlow(glow, k, null, new Color(0.35f, 0.75f, 1f), new Vector3(o.x + 0.5f, o.y + 0.62f, 0f));
+                }
+                foreach (Machine m in sim.Machines)
+                {
+                    Color c;
+                    if (m.Cls == "apc") c = new Color(0.3f, 1f, 0.45f);
+                    else if (m.Cls == "vending") c = new Color(1f, 0.8f, 0.45f);
+                    else if (m.Type != null && (m.Type.Contains("protolathe") || m.Type.Contains("autolathe") || m.Type.Contains("mecha_part_fabricator") || m.Type.Contains("circuit_imprinter"))) c = new Color(1f, 0.6f, 0.25f);
+                    else continue;
+                    AddMachGlow(glow, -1, m, c, new Vector3(m.X + 0.5f, m.Y + (m.Cls == "apc" ? 0.5f : 0.7f), 0f));
+                }
+            }
+            float t = Time.time;
+            bool tick = t >= machGlowAt;
+            if (tick) machGlowAt = t + 0.5f;
+            for (int i = 0; i < machGlows.Count; i++)
+            {
+                SpriteRenderer g = machGlows[i];
+                if (!tick && !g.enabled) continue;
+                Vector3 at = g.transform.position;
+                bool on;
+                Color c = machGlowColor[i];
+                if (machGlowObj[i] >= 0)
+                {
+                    int k = machGlowObj[i];
+                    StationObject o = map.File.objects[k];
+                    on = !map.Removed[k] && sim.AreaPowered(map.File.area[o.x + o.y * map.Width]);
+                }
+                else
+                {
+                    Machine m = machGlowMach[i];
+                    if (m.Cls == "apc") { on = !m.Broken; if (!m.On) c = new Color(1f, 0.25f, 0.2f); }
+                    else on = !sim.MachineUnpowered(m) && !m.Broken;
+                }
+                if (!MachineGlow || !on || !FogOfWar.Visible(at)) { g.enabled = false; continue; }
+                float dark = Mathf.Clamp01(1f - BrightnessAt(at) * 1.4f);
+                float a = (0.06f + 0.34f * dark) * (0.85f + 0.15f * Mathf.Sin(t * 1.7f + at.x * 0.9f + at.y * 0.4f));
+                g.enabled = a > 0.01f;
+                c.a = a;
+                g.color = c;
+            }
+        }
+
+        void AddMachGlow(Sprite glow, int obj, Machine m, Color c, Vector3 at)
+        {
+            SpriteRenderer g = NewSprite(root, "MachineGlow", at, OrderGlow);
+            g.sprite = glow;
+            if (additive != null) g.sharedMaterial = additive;
+            g.transform.localScale = Vector3.one * 0.55f;
+            g.enabled = false;
+            machGlows.Add(g); machGlowObj.Add(obj); machGlowMach.Add(m); machGlowColor.Add(c);
+        }
+
         public void Refresh(Camera cam)
         {
+            Current = this;
             if (sim == null) return;
             if (walls != null) walls.Tick(Time.deltaTime);
             if (fog != null) fog.Refresh(Time.deltaTime, false);
@@ -1765,6 +1852,7 @@ namespace Starforge
             if (wallDamage != null) wallDamage.Refresh();
             RefreshAtmosFx();
             RefreshHandLights();
+            RefreshMachineGlows();
             RefreshVents();
             RefreshAnimatedItems();
             if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();

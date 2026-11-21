@@ -656,6 +656,8 @@ namespace Starforge
             if (left && ClickPaperworkObject(cell)) return;
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
+            // a click on a door opens or shuts it (tools keep their own work on it: crowbar, welder, multitool, screwdriver)
+            if (left && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool) || StationSim.IsEmag(p.HeldItem.Def)) && ClickDoor(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
             // What the cursor is on (by sprite), not just the tile.
             PickResult pick = Pick(w);
@@ -911,15 +913,26 @@ namespace Starforge
                 // a BM mineral door: pushed open and pulled shut by hand, it stays as it is left
                 if (d.Open && Sim.Crew.Exists(oc => !oc.Dead && oc.Cell.x == cell.x && oc.Cell.y == cell.y)) { UI.Toast("В проходе кто-то стоит."); return true; }
                 d.Open = !d.Open;
-                d.CloseTimer = d.Open ? 6f : 0f;
-                Sim.Sfx(d.Open ? "door_open" : "door_close", at);
+                d.CloseTimer = d.Open ? 6f : 0f;   // its creak plays from the door's state change (StationSim.Feedback)
                 return true;
             }
-            if (d.Open) return false;
+            if (d.Open)
+            {
+                // an open airlock or glass door shuts on a click (the same rules as opening it: power, bolts, access)
+                if ((at - p.Position).magnitude > 1.8f || d.ButtonOnly) return false;
+                if (Sim.Crew.Exists(oc => !oc.Dead && oc.Cell.x == cell.x && oc.Cell.y == cell.y)) { UI.Toast("В проходе кто-то стоит."); return true; }
+                if (d.Bolted || d.Welded) { Sim.Sfx("denied", at); UI.Toast(d.Welded ? "Шлюз заварен." : "Болты опущены."); return true; }
+                if (!Sim.DoorPowered(d) || d.Forced) { UI.Toast("Без питания его не закрыть рукой - нужен лом."); return true; }
+                if (d.Public || p.Access.Allows(d.Info) || Sim.GodMode) { d.Open = false; d.CloseTimer = 0f; return true; }
+                Sim.Sfx("denied", at);
+                UI.Toast("Доступ запрещён.");
+                return true;
+            }
             if ((at - p.Position).magnitude > 1.8f) return false;
             if (d.ButtonOnly) { UI.Toast("Гермозатвор открывается кнопкой на стене."); return true; }
             if (p.HeldItem != null && StationSim.IsEmag(p.HeldItem.Def)) { UI.Toast(Sim.EmagDoor(p, p.HeldItem, d) ?? ""); return true; }   // BM emag_act
             if (d.Bolted) { Sim.Sfx("denied", at); UI.Toast("Болты опущены."); return true; }
+            if (!Sim.DoorPowered(d) && !Sim.GodMode) { UI.Toast("Шлюз без питания: открыть можно только ломом."); return true; }
             if (d.Public || p.Access.Allows(d.Info) || Sim.GodMode) { d.Open = true; d.CloseTimer = 3f; return true; }
             Sim.Sfx("denied", at);
             UI.Toast("Доступ запрещён.");

@@ -2665,3 +2665,10 @@
   - The sim's timings split crew AI into body and decisions, and creatures on their own.
 - BM mineral doors: no closer (they stay as they were left), BM's open look and opening frames (6, the paper frame 12) cut by Tools/import_rotations.py, a slower swing.
 - Fireplace fire sits on the fireplace: the overlay follows the map object's own pixel offset (some fireplaces are shifted 16 px, some not).
+
+## Doors by hand, glowing eyes and indicator lights (v0.79)
+- BM mineral doors creak (doorcreaky, BM's wooden door sound); glass ones grind (stonedoor).
+- A left click opens and closes airlocks and mineral doors. Closing an airlock by hand follows the same rules as opening it: nobody in the doorway, no bolts or weld, power, access. Without power an airlock can't be opened by a click (it needs a crowbar).
+- Every positional sound plays at a slightly different pitch each time (±8%, like BM's playsound vary).
+- Settings: "Светящиеся в темноте глаза": eyes catch the light in the dark (two faint dots of the character's eye colour, brighter the darker it is; none from behind, lying down or without eyes). "Огоньки машин и экранов в темноте": consoles glow cyan, APCs green (red when the breaker is off), vendors warm, fabricators amber. They go out without power.
+- Animations: the pod and cryopod consoles and the dorm terminals had no animation (their screen state is a still in BM); Tools/import_anims.py now falls back to the base state and cut their strips. All items, objects and fauna on the map have sprites.

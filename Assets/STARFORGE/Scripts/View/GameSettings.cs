@@ -145,6 +145,7 @@ namespace Starforge
         public float TextScale = 1f, WindowOpacity = 0.95f, WheelSensitivity = 1f;
         public int LightQuality = 2;          // 0 off, 1 flat, 2 soft shadows, 3 bounce light
         public bool GasFx = true, MenuParallax = true, Bloom = true, ScreenShake = true;
+        public bool EyeGlow = true, MachineGlow = true;   // eyes and machines' indicator lights glowing in the dark
         public float EventRate = 1f;          // random events per hour, relative
         public int AiLevel = 1;               // 0 simple, 1 normal, 2 rich (more mischief and socialising)
         public int ShiftMinutes = 0;          // 0 = endless, else the evacuation shuttle is sent after this long
@@ -182,6 +183,8 @@ namespace Starforge
             s.GasFx = PlayerPrefs.GetInt("sf.gasfx", 1) == 1;
             s.MenuParallax = PlayerPrefs.GetInt("sf.parallax", 1) == 1;
             s.Bloom = PlayerPrefs.GetInt("sf.bloom", 1) == 1;
+            s.EyeGlow = PlayerPrefs.GetInt("sf.eyeglow", 1) == 1;
+            s.MachineGlow = PlayerPrefs.GetInt("sf.machglow", 1) == 1;
             s.ScreenShake = PlayerPrefs.GetInt("sf.shake", 1) == 1;
             s.PlayerAntag = Mathf.Clamp(PlayerPrefs.GetInt("sf.antag", 1), 0, 2);
             s.EventRate = Mathf.Clamp(PlayerPrefs.GetFloat("sf.events", 1f), 0.25f, 3f);
@@ -215,6 +218,8 @@ namespace Starforge
             PlayerPrefs.SetInt("sf.gasfx", GasFx ? 1 : 0);
             PlayerPrefs.SetInt("sf.parallax", MenuParallax ? 1 : 0);
             PlayerPrefs.SetInt("sf.bloom", Bloom ? 1 : 0);
+            PlayerPrefs.SetInt("sf.eyeglow", EyeGlow ? 1 : 0);
+            PlayerPrefs.SetInt("sf.machglow", MachineGlow ? 1 : 0);
             PlayerPrefs.SetInt("sf.shake", ScreenShake ? 1 : 0);
             PlayerPrefs.SetInt("sf.antag", PlayerAntag);
             PlayerPrefs.SetFloat("sf.events", EventRate);

@@ -322,6 +322,11 @@ for t, dirn in things:
     screen = S(db.var(t, "icon_screen")) if t.startswith("/obj/machinery/computer") else None
     state = screen or S(db.var(t, "icon_state")) or ""
     fr, fps = frames_of(icon, state, dirn)
+    if screen and (not fr or len(fr) < 2):
+        # a console whose screen is still but whose case animates (cryopod and pod consoles: "cellconsole_1", "dorm_available")
+        screen = None
+        state = S(db.var(t, "icon_state")) or ""
+        fr, fps = frames_of(icon, state, dirn)
     if not fr or len(fr) < 2 or len(fr) > 40:
         continue
     if all(f.tobytes() == fr[0].tobytes() for f in fr[1:]):

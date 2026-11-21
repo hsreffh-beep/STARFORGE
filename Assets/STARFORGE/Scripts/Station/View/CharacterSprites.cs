@@ -478,6 +478,45 @@ namespace Starforge
         string appearance;
         float bob;
         public bool StepBob = true;
+        /// <summary>Eyes catch the light in the dark (the setting): two faint dots of the eye colour, brighter the darker
+        /// it is; none from behind, with eyes shut (lying down) or gone.</summary>
+        public static bool EyeGlow = true;
+        SpriteRenderer eyeL, eyeR;
+
+        void UpdateEyeGlow()
+        {
+            CrewMember m = Member;
+            bool show = EyeGlow && m.Profile != null && m.BodySprite == null && !m.IsSilicon && !m.Dead && !m.Lying && m.Facing != 1
+                        && !m.OrganMissing[StationSim.Eyes] && StationRenderer.Current != null && FogOfWar.Visible(m.Position);
+            float dark = show ? Mathf.Clamp01(1f - StationRenderer.Current.BrightnessAt(m.Position) * 2.2f) : 0f;
+            if (dark <= 0.02f) { if (eyeL != null) { eyeL.enabled = false; eyeR.enabled = false; } return; }
+            if (eyeL == null)
+            {
+                Shader a = Resources.Load<Shader>("Shaders/Additive");
+                Material mat = a != null ? new Material(a) : null;
+                eyeL = StationRenderer.NewSprite(body.transform, "EyeL", Vector3.zero, StationRenderer.OrderPawns + 3);
+                eyeR = StationRenderer.NewSprite(body.transform, "EyeR", Vector3.zero, StationRenderer.OrderPawns + 3);
+                foreach (SpriteRenderer e in new[] { eyeL, eyeR }) { e.sprite = SpriteLibrary.Get("glow"); if (mat != null) e.sharedMaterial = mat; e.transform.localScale = Vector3.one * 0.09f; }
+            }
+            // the eye pixels of a 32 px body (pivot at 0.5, 0.3): row 22-23, columns 14 and 17 from the front, one eye from the side
+            float y = 22.5f / 32f - 0.3f;
+            Color cl = m.Profile.eyes, cr = m.Profile.heterochromia ? m.Profile.eyesRight : m.Profile.eyes;
+            float a2 = 0.25f + 0.65f * dark;
+            cl.a = a2; cr.a = a2;
+            if (m.Facing == 0)
+            {
+                eyeL.enabled = eyeR.enabled = true;
+                eyeL.transform.localPosition = new Vector3(-1.5f / 32f, y, -0.004f);
+                eyeR.transform.localPosition = new Vector3(1.5f / 32f, y, -0.004f);
+                eyeL.color = cl; eyeR.color = cr;
+            }
+            else
+            {
+                eyeL.enabled = true; eyeR.enabled = false;
+                eyeL.transform.localPosition = new Vector3((m.Facing == 2 ? 2.5f : -2.5f) / 32f, y, -0.004f);
+                eyeL.color = m.Facing == 2 ? cr : cl;
+            }
+        }
 
         public void Setup(CrewMember m, StationSim sim)
         {
@@ -618,6 +657,7 @@ namespace Starforge
                 flameGlow.transform.localScale = Vector3.one * (2.6f + fl);
             }
             else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
+            UpdateEyeGlow();
             cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
             if (cuffs.enabled)
             {
