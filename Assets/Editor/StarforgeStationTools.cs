@@ -3411,6 +3411,22 @@ public static class StarforgeStationTools
             Check(izKits > 0 && izSealed && izBack && izOpen && izTorn,
                   "inflatables: kits in the fire closets " + izKits + ", a wall seals the tile " + izSealed + " (" + izWhy + "), let down back into the item " + izBack + ", a door opens " + izOpen + ", punctured and torn " + izTorn);
         }
+
+        // shuttle crash (StationSim.Crash): it falls for its time, then a blast at the spot and wreckage around it
+        {
+            StationSim cz = new StationSim(file, cat, 7171);
+            cz.Threats = false;
+            cz.CrewAiDisabled = true;
+            Int2 czAt = cz.Map.Hallway.Count > 0 ? cz.Map.Hallway[cz.Map.Hallway.Count / 2] : new Int2(-1, -1);
+            int czItems = cz.Items.Count;
+            Crash czC = czAt.x >= 0 ? cz.StartCrash(czAt) : null;
+            bool czFalling = czC != null && cz.Crashes.Count == 1;
+            for (int czT = 0; czT < 70 && cz.Crashes.Count > 0; czT++) cz.Tick(0.1f);
+            bool czHit = czC != null && cz.Crashes.Count == 0;
+            int czDebris = cz.Items.Count - czItems;
+            Check(czFalling && czHit && czDebris > 0,
+                  "shuttle crash: started " + czFalling + " at " + czAt.x + "," + czAt.y + ", came down " + czHit + ", wreckage " + czDebris);
+        }
     }
 
     public static void RunQuickBatch()

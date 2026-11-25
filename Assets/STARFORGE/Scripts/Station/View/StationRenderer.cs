@@ -228,7 +228,7 @@ namespace Starforge
             // the pooled sprites live under root, which goes below: a list still holding them after a new shift threw in
             // Refresh every frame (RefreshAnimatedItems), so the light map was never recomputed and the screen stayed washed
             // out until the game was restarted
-            animItemViews.Clear(); projViews.Clear(); inflatableViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
+            animItemViews.Clear(); projViews.Clear(); inflatableViews.Clear(); crashViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
             riderViews.Clear(); riderShown.Clear();
             graffitiViews.Clear();
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
@@ -884,6 +884,54 @@ namespace Starforge
 
         readonly List<SpriteRenderer> fxViews = new List<SpriteRenderer>();
         readonly List<SpriteRenderer> inflatableViews = new List<SpriteRenderer>();
+        readonly Dictionary<int, Transform[]> crashViews = new Dictionary<int, Transform[]>();
+
+        /// <summary>A crashing craft (StationSim.Crash): its hull (the look shuttle's tiles and fittings) high and big, coming
+        /// down on its line and shrinking to its size, tumbling a little; its black shadow on the ground closing in.</summary>
+        void RefreshCrashes()
+        {
+            List<int> live = new List<int>();
+            foreach (Crash c in sim.Crashes)
+            {
+                live.Add(c.Id);
+                Transform[] v;
+                if (!crashViews.TryGetValue(c.Id, out v))
+                {
+                    v = new[] { new GameObject("Crash").transform, new GameObject("CrashShadow").transform };
+                    v[0].SetParent(root, false); v[1].SetParent(root, false);
+                    StationFile f = map.File;
+                    Vector2 mid = c.Look.Center;
+                    foreach (int i in c.Look.Cells)
+                    {
+                        int t = c.Look.TurfSprite(f, i);
+                        if (!atlas.Valid(t)) continue;
+                        Int2 cc = map.FromIndex(i);
+                        Vector3 lp = new Vector3(cc.x - mid.x, cc.y - mid.y, 0f);
+                        SpriteRenderer a = NewSprite(v[0], "T", lp, OrderMarkers - 2); a.sprite = atlas.GetHD(t);
+                        SpriteRenderer b = NewSprite(v[1], "S", lp, OrderHigh - 1); b.sprite = a.sprite; b.color = new Color(0f, 0f, 0f, 0.45f);
+                    }
+                    foreach (int k in c.Look.Objects)
+                    {
+                        StationObject o = f.objects[k];
+                        if (!atlas.Valid(o.s)) continue;
+                        SpriteRenderer a = NewSprite(v[0], "O", new Vector3(o.x + o.px / 32f - mid.x, o.y + o.py / 32f - mid.y, -0.001f), OrderMarkers - 1); a.sprite = atlas.GetHD(o.s);
+                    }
+                    crashViews[c.Id] = v;
+                }
+                float h = c.Height, k01 = c.Progress;
+                Vector2 pos = c.Pos;
+                v[0].position = new Vector3(pos.x - 0.5f * h, pos.y - 0.5f * h + 1.5f * (1f - k01), 0f);
+                v[0].localScale = new Vector3(h, h, 1f);
+                v[0].localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 3f + c.Id) * 8f * (1f - k01) + k01 * 25f);
+                v[1].position = new Vector3(c.Target.x - 0.5f, c.Target.y - 0.5f, 0f);
+                float sh = 0.4f + 0.6f * k01;
+                v[1].localScale = new Vector3(sh, sh, 1f);
+                foreach (SpriteRenderer s in v[1].GetComponentsInChildren<SpriteRenderer>()) s.color = new Color(0f, 0f, 0f, 0.15f + 0.4f * k01);
+            }
+            List<int> gone = new List<int>();
+            foreach (KeyValuePair<int, Transform[]> kv in crashViews) if (!live.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (int id in gone) { foreach (Transform t in crashViews[id]) if (t != null) Destroy(t.gameObject); crashViews.Remove(id); }
+        }
 
         /// <summary>Inflated walls and doors (SierraBay12 inflatable.dmi): a door plays its opening and closing frames.</summary>
         void RefreshInflatables()
@@ -1901,6 +1949,7 @@ namespace Starforge
             RefreshAtmosFx();
             RefreshHandLights();
             RefreshInflatables();
+            RefreshCrashes();
             RefreshMachineGlows();
             RefreshVents();
             RefreshAnimatedItems();

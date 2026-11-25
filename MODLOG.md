@@ -2769,3 +2769,10 @@
 - A sharp edge or a blast punctures it: it bursts with a bang and leaves a torn, useless membrane.
 - Strain: a pressure difference over 1000 kPa or heat over 1500 K wears it down (20 health, Bay's numbers), with warnings at 30 % and 70 %.
 - The art is Sierra's: the inflated wall swells into shape, the door plays its opening and closing frames, damage tints it red (Tools/import_inflatables.py).
+
+## Shuttle crash event (v0.86)
+- A craft out of control comes down on the station: the radio warns where it will hit, an alarm sounds.
+- Its hull (the escape pod's tiles and fittings) falls in from the sky, big and high, shrinking to its size and tumbling, trailing fire and black smoke; its shadow closes in on the spot.
+- On impact: a blast with fire (light radius 5), a column of smoke with embers that hangs for half a minute, the camera shakes, metal and rods thrown around.
+- Admin Trigger Event "Падение шаттла (сюда)" drops it on the clicked tile; with threats on, a rare random event drops it on a hallway.
+- Test: "shuttle crash" (starts, comes down, leaves wreckage).

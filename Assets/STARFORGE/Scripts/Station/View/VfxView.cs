@@ -118,6 +118,8 @@ namespace Starforge
                 case "spark": Sparks(e.From, e.Color, 5, 1f); break;
                 case "shards": Sparks(e.From, new Color(0.8f, 0.9f, 1f), 4, 0.6f); break;
                 case "spool": Spool(e.From, e.To - e.From, e.Life); break;
+                case "crashtrail": CrashTrail(e.From, e.To - e.From); break;
+                case "crashsmoke": CrashSmoke(e.From); break;
             }
         }
 
@@ -230,6 +232,28 @@ namespace Starforge
                     Size0 = 0.35f + k * 0.4f, Size1 = 0.1f, C0 = Color.Lerp(new Color(1f, 0.65f, 0.3f, 0.9f), new Color(0.65f, 0.8f, 1f, 1f), k), C1 = new Color(0.4f, 0.5f, 1f, 0f), Glow = true, Streak = true,
                 });
             if (R() < 0.3f) Add(new P { Pos = at + d * 0.5f, Vel = d * 0.8f + RDir() * 0.2f, Rise = 0.2f, Life = 1f + R(), Drag = 1.5f, Size0 = 0.3f, Size1 = 1f, Rot = R() * 360f, C0 = new Color(0.6f, 0.6f, 0.62f, 0.3f), C1 = new Color(0.6f, 0.6f, 0.62f, 0f) });
+        }
+
+        /// <summary>The falling craft's trail: fire streaming off it and black smoke left hanging behind.</summary>
+        void CrashTrail(Vector2 at, Vector2 back)
+        {
+            Vector2 d = back.sqrMagnitude > 0.0001f ? back.normalized : Vector2.up;
+            for (int i = 0; i < 3; i++)
+                Add(new P { Pos = at + RDir() * 0.4f, Vel = d * (2f + R() * 3f) + RDir() * 0.5f, Life = 0.35f + R() * 0.3f, Drag = 2f, Size0 = 0.8f + R() * 0.5f, Size1 = 1.4f, Rot = R() * 360f, Spin = 90f, C0 = new Color(1f, 0.8f, 0.4f, 0.95f), C1 = new Color(0.9f, 0.25f, 0.05f, 0f), Glow = true });
+            Add(new P { Pos = at + RDir() * 0.5f, Vel = d * 0.6f + RDir() * 0.3f, Rise = 0.15f, Life = 4f + R() * 3f, Drag = 0.8f, Size0 = 1f, Size1 = 3.2f + R() * 1.5f, Rot = R() * 360f, Spin = (R() - 0.5f) * 20f, C0 = new Color(0.1f, 0.1f, 0.1f, 0.6f), C1 = new Color(0.25f, 0.25f, 0.26f, 0f) });
+            if (renderer_ != null && R() < 0.5f) renderer_.Flash(at, 4f, new Color(1f, 0.6f, 0.3f), 0.15f, 0.7f);
+        }
+
+        /// <summary>After the crash: a column of smoke that hangs over the wreck for half a minute, embers in it.</summary>
+        void CrashSmoke(Vector2 at)
+        {
+            for (int i = 0; i < 40; i++)
+            {
+                float g = 0.08f + R() * 0.1f;
+                Add(new P { Pos = at + RDir() * R() * 3f, Vel = RDir() * 0.5f, Rise = 0.18f + R() * 0.2f, Life = 14f + R() * 16f, Drag = 0.5f, Size0 = 1.5f, Size1 = 4.5f + R() * 2.5f, Rot = R() * 360f, Spin = (R() - 0.5f) * 10f, C0 = new Color(g, g, g, 0.75f), C1 = new Color(g + 0.2f, g + 0.2f, g + 0.21f, 0f) });
+            }
+            for (int i = 0; i < 25; i++)
+                Add(new P { Pos = at + RDir() * R() * 2f, Vel = new Vector2((R() - 0.5f) * 0.8f, 0.6f + R()), Life = 2f + R() * 3f, Drag = 0.3f, Size0 = 0.18f, Size1 = 0.05f, C0 = new Color(1f, 0.65f, 0.25f, 1f), C1 = new Color(1f, 0.3f, 0.05f, 0f), Glow = true, Streak = true });
         }
 
         void Sparks(Vector2 at, Color c, int n, float speed)
