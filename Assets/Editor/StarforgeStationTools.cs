@@ -3427,6 +3427,34 @@ public static class StarforgeStationTools
             Check(czFalling && czHit && czDebris > 0,
                   "shuttle crash: started " + czFalling + " at " + czAt.x + "," + czAt.y + ", came down " + czHit + ", wreckage " + czDebris);
         }
+
+        // airlock painter (StationSim.AirlockPainter, BM change_paintjob): a door takes another kind's look, toner runs out
+        {
+            StationSim apz = new StationSim(file, cat, 5151);
+            CrewMember apMe = apz.AddMember(new CharacterProfile { name = "Маляр Проверки" }, engineer, true);
+            apz.Threats = false;
+            apz.CrewAiDisabled = true;
+            DoorState apDoor = null;
+            foreach (DoorState apD in apz.Map.Doors)
+                if (!apD.Gone && apD.Info.kind == "airlock" && apD.Info.spanX == 0 && apD.Info.type == "/obj/machinery/door/airlock/maintenance") { apDoor = apD; break; }
+            string apWhy = "no maintenance door";
+            bool apLook = false, apEmpty = false;
+            int apJobs = 0;
+            if (apDoor != null)
+            {
+                apMe.Position = new Vector2(apDoor.Info.x + 1.5f, apDoor.Info.y + 0.5f);
+                ItemEntity apP = apz.SpawnItem(StationSim.AirlockPainter, apMe.Position);
+                apJobs = apz.PaintJobsFor(apDoor).Count;
+                int apBefore = apDoor.Info.closed;
+                apWhy = apz.PaintAirlock(apMe, apP, apDoor, "/obj/machinery/door/airlock/engineering");
+                apLook = apWhy == null && apDoor.Info.type == "/obj/machinery/door/airlock/engineering" && apDoor.Info.closed != apBefore;
+                List<string[]> apList = apz.PaintJobsFor(apDoor);
+                for (int apI = 0; apI < 4; apI++) apz.PaintAirlock(apMe, apP, apDoor, apList[apI % apList.Count][1]);
+                apEmpty = apz.PainterInk(apP) == 0 && apz.PaintAirlock(apMe, apP, apDoor, apList[0][1]) != null;
+            }
+            Check(apLook && apEmpty && apJobs >= 5,
+                  "airlock painter: jobs offered " + apJobs + ", maintenance door painted engineering " + apLook + " (" + apWhy + "), toner runs out after 5 " + apEmpty);
+        }
     }
 
     public static void RunQuickBatch()
