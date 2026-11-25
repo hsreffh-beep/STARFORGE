@@ -185,12 +185,15 @@ def biome(bt):
     if bt in biomes:
         return bt
     cave = bt.startswith("/datum/biome/cave")
-    turfs, tw, tk = [], [], []
+    turfs, tw, tk, tsteps = [], [], [], []
     for tt, w in weights(var_up(bt, "open_turf_types")):
         ss = sprites_of(tt)
         if not ss:
             continue
         turfs.append(ss[0]); tw.append(int(w)); tk.append(1 if tt.startswith("/turf/open/lava") else 2 if tt.startswith("/turf/open/water") else 0)
+        fs = str(var_up(tt, "footstep") or "")
+        tsteps.append("water" if "WATER" in fs or tt.startswith("/turf/open/water") else "lava" if "LAVA" in fs else "grass" if "GRASS" in fs or "grass" in tt
+                      else "wood" if "WOOD" in fs else "sand")
     flora, ftype, fw, fd, fpx, fpy = [], [], [], [], [], []
     for ft, w in weights(var_up(bt, "flora_spawn_list")):
         if not ft.startswith("/obj/structure/flora") and not ft.startswith("/obj/structure/spacevine"):
@@ -204,7 +207,7 @@ def biome(bt):
         f = fauna_of(mt)
         if f and f not in mobs:
             mobs.append(f); mw.append(max(1, int(w)))
-    biomes[bt] = {"id": bt, "cave": cave, "turfs": turfs, "turfW": tw, "turfKind": tk,
+    biomes[bt] = {"id": bt, "cave": cave, "turfs": turfs, "turfW": tw, "turfKind": tk, "turfStep": tsteps,
                   "flora": flora, "floraType": ftype, "floraW": fw, "floraDense": fd, "floraPx": fpx, "floraPy": fpy,
                   "floraChance": number(var_up(bt, "flora_spawn_chance"), 2), "mobs": mobs, "mobW": mw,
                   "mobChance": number(var_up(bt, "mob_spawn_chance"), 6)}

@@ -24,6 +24,7 @@ namespace Starforge
         readonly List<int> planetGround = new List<int>();
         readonly List<KeyValuePair<Vector2, string>> planetMobs = new List<KeyValuePair<Vector2, string>>();
         readonly List<StationObject> planetFlora = new List<StationObject>();
+        readonly Dictionary<int, string> planetStep = new Dictionary<int, string>();   // the planetoid's ground: its footsteps
 
         /// <summary>Forces the next shift's planet type (admin panel, tests); null rolls it.</summary>
         public static string NextPlanet;
@@ -157,6 +158,7 @@ namespace Starforge
                     }
                     f.turfKind[i] = StationFile.TurfFloor;
                     f.turfSprite[i] = b.turfs[ti];
+                    if (b.turfStep != null && ti < b.turfStep.Length) planetStep[i] = b.turfStep[ti];
                     if (kind == 1) { lavaSet.Add(i); planetSet.Add(i); continue; }
                     if (lavaWorld) planetSet.Add(i); else planetGround.Add(i);
                     if (kind == 2 || near[r]) continue;   // nothing grows in the water; the clearing stays clear

@@ -2719,3 +2719,10 @@
   - STARFORGE's own: a castaway of a crashed pod far out on the planetoid, a lone xenoarchaeologist in the dig cave, an astronaut adrift on a derelict.
   - The list scrolls.
 - Reports for the night: NIGHTLY_REPORT.md, NIGHTLY_BACKLOG.md, NIGHTLY_TEST_RESULTS.md.
+
+## Footsteps by ground, a compact atlas (v0.82)
+- Footsteps as in BM: each turf's footstep var decides the sound.
+  - Families: wood, carpet, grass, sand and rock (Lavaland's basalt), water, lava, catwalks, plating, floor.
+  - The planetoid's ground has its own: grass in the jungle, sand and snow, water in the shallows.
+  - BM's footstep sounds are copied in for these families.
+- The station's atlas sheets are numbered without gaps (Tools/compact_atlas.py). Rock smoothing now takes the next number after the station's own sheets. 10 stale sheets left by earlier imports, loaded for nothing, are gone.

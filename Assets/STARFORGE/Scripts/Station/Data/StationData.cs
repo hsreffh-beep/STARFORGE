@@ -86,6 +86,8 @@ namespace Starforge
     }
     [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
 
+    [Serializable] public class StationStepSet { public string kind; public int[] cells = new int[0]; }
+
     [Serializable]
     public class StationGhostRole
     {
@@ -111,6 +113,7 @@ namespace Starforge
         public string id;
         public bool cave;
         public int[] turfs = new int[0], turfW = new int[0], turfKind = new int[0];   // kind: 0 ground, 1 lava, 2 water
+        public string[] turfStep = new string[0];   // the footsteps on each ground (BM footstep families)
         public int[] flora = new int[0], floraW = new int[0], floraPx = new int[0], floraPy = new int[0];
         public string[] floraType = new string[0], mobs = new string[0];
         public bool[] floraDense = new bool[0];
@@ -234,7 +237,8 @@ namespace Starforge
         public StationAsteroid asteroid = new StationAsteroid();
         public StationSector[] sectors = new StationSector[0];
         public StationPlanets planets;
-        public StationGhostRole[] ghostRoles = new StationGhostRole[0];   // BM ghost-role spawners on the maps (StationSim.GhostRoles)   // the planetoid's types and biomes (Tools/import_planets.py, Celadon's generators)
+        public StationGhostRole[] ghostRoles = new StationGhostRole[0];
+        public StationStepSet[] steps = new StationStepSet[0];   // tiles by BM footstep family (wood, carpet, grass, sand, water, lava, catwalk)   // BM ghost-role spawners on the maps (StationSim.GhostRoles)   // the planetoid's types and biomes (Tools/import_planets.py, Celadon's generators)
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
         public StationShuttle[] shuttles = new StationShuttle[0];
         public int spaceHeight;                                    // rows of open space; the isolated levels lie above
