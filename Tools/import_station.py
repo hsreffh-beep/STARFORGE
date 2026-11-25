@@ -661,13 +661,7 @@ def stamp_levels():
             if turf.startswith(("/turf/closed/wall", "/turf/open/floor/mineral", "/turf/open/floor/wood", "/turf/open/floor/plasteel", "/turf/open/floor/plating/")) and not turf.startswith("/turf/open/floor/plating/asteroid"):
                 return True
             return turf.startswith("/turf/open/floor/plating/asteroid") and any(o[0].startswith(("/obj/machinery", "/obj/structure", "/obj/item", "/obj/effect/mob_spawn")) for o in t)
-        home = set()
-        for xx in range(hx, hx + htw):
-            for yy in range(hy, hy + hth):
-                if built(TILES[xx][yy]):
-                    for dx in (-1, 0, 1):
-                        for dy in (-1, 0, 1):
-                            home.add((xx + dx, yy + dy))
+        home = set((xx, yy) for xx in range(hx, hx + htw) for yy in range(hy, hy + hth) if built(TILES[xx][yy]))
         for xx in range(hx, hx + htw):
             for yy in range(hy, hy + hth):
                 t = TILES[xx][yy]

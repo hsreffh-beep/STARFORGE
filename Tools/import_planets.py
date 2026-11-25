@@ -130,15 +130,46 @@ def pack(img):
     return len(data["sprites"]) - 1
 
 
+def game_icon(t):
+    """The icon the game draws: smooth_icon when set, else MAP_SWITCH(compile_time, map_time)'s first argument."""
+    sm = var_up(t, "smooth_icon")
+    q = re.findall(r"'([^']+\.dmi)'", str(sm or ""))
+    if q:
+        return q[0]
+    raw = var_up(t, "icon")
+    q = re.findall(r"'([^']+\.dmi)'", str(raw or ""))
+    return q[0] if q else s_(raw)
+
+
+def rock_set(t):
+    """A smoothed rock's look (tg SMOOTH_BITMASK): every "<base>-<junction>" state of its icon, the junction the
+    neighbours it joins (N 1, S 2, E 4, W 8, NE 16, SE 32, SW 64, NW 128; a corner only with both of its sides)."""
+    icon = game_icon(t)
+    base = s_(var_up(t, "base_icon_state")) or ""
+    dm = load(icon) if icon else None
+    masks, sprites = [], []
+    if not dm or not base:
+        return masks, sprites
+    im, w, h, states = dm
+    for s in states:
+        m = re.match(re.escape(base) + r"-(\d+)$", s["name"])
+        if not m:
+            continue
+        img = dmi_reader.frame(im, w, h, s["index"])
+        if w != 32 or h != 32:
+            img = img.crop(((w - 32) // 2, (h - 32) // 2, (w - 32) // 2 + 32, (h - 32) // 2 + 32))
+        masks.append(int(m.group(1)))
+        sprites.append(pack(img))
+    return masks, sprites
+
+
 def sprites_of(t, variants=1):
     """The type's look: its icon_state's first frame facing south, and up to `variants` numbered variants
     (tree1, tree2, ... as Initialize picks them)."""
     key = (t, variants)
     if key in _spr:
         return _spr[key]
-    raw = var_up(t, "icon")
-    q = re.findall(r"'([^']+\.dmi)'", str(raw or ""))
-    icon = q[-1] if q else s_(raw)   # MAP_SWITCH(map icon, game icon): the game's
+    icon = game_icon(t)
     st = s_(var_up(t, "icon_state")) or ""
     base = s_(var_up(t, "base_icon_state"))
     res = []
@@ -235,10 +266,20 @@ for pid, gen, name, desc, air, weight in PLANETS:
     surface_keys = {k: SURFACE_ORDER.index(v) for k, v in HEAT_KEYS.items()}
     tbl = table(var_up(g, "biome_table"), surface_keys, 6)
     cave = table(var_up(g, "cave_biome_table"), CAVE_KEYS, 4)
+    # the world's rock: its cave biomes' closed turf (Celadon closed_turf_types)
+    rock_type = None
+    for cb in cave:
+        if cb:
+            ct = weights(var_up(cb, "closed_turf_types"))
+            if ct:
+                rock_type = ct[0][0]
+                break
+    rmasks, rsprites = rock_set(rock_type) if rock_type else ([], [])
+    print(pid, "rock", rock_type, len(rmasks), "states")
     extra = [(t, w) for t, w in EXTRA_FAUNA.get(pid, []) if t in fauna]
     planets.append({"id": pid, "name": name, "desc": desc, "air": air, "weight": weight,
                     "zoom": number(var_up(g, "perlin_zoom"), 65), "mountain": number(var_up(g, "mountain_height"), 0.85),
-                    "table": tbl, "cave": cave, "extraMobs": [t for t, _ in extra], "extraMobW": [int(w) for _, w in extra]})
+                    "table": tbl, "cave": cave, "rockMask": rmasks, "rockSprite": rsprites, "extraMobs": [t for t, _ in extra], "extraMobW": [int(w) for _, w in extra]})
     print(pid, "biomes", len(set(x for x in tbl + cave if x)), "missing cells", sum(1 for x in tbl if not x))
 
 sheet.save(os.path.join(OUT, "atlas_%d.png" % sheet_no))
