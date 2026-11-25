@@ -99,6 +99,7 @@ else:
     sheet_no = max(s["sheet"] for s in data["sprites"]) + 1
 sheet = Image.new("RGBA", (SIZE, SIZE))
 cursor = [0, 0, 0]
+sheets = [[sheet_no, sheet]]   # the planets' sheets: a new one when one is full
 _dmi = {}
 _spr = {}
 
@@ -123,10 +124,12 @@ def pack(img):
     if x + w > SIZE:
         x, y, shelf = 0, y + shelf, 0
     if y + h > SIZE:
-        raise SystemExit("planet sheet full")
-    sheet.paste(img, (x, y))
+        sheets.append([sheets[-1][0] + 1, Image.new("RGBA", (SIZE, SIZE))])
+        x, y, shelf = 0, 0, 0
+    no, sh = sheets[-1]
+    sh.paste(img, (x, y))
     cursor[:] = [x + w, y, max(shelf, h)]
-    data["sprites"].append({"sheet": sheet_no, "x": x, "y": SIZE - y - h, "w": w, "h": h})
+    data["sprites"].append({"sheet": no, "x": x, "y": SIZE - y - h, "w": w, "h": h})
     return len(data["sprites"]) - 1
 
 
@@ -139,6 +142,23 @@ def game_icon(t):
     raw = var_up(t, "icon")
     q = re.findall(r"'([^']+\.dmi)'", str(raw or ""))
     return q[0] if q else s_(raw)
+
+
+EDGES = {}   # a smoothed ground's full sprite -> its edge states (the transparent ones, drawn over the neighbour's ground)
+
+
+def add_edges(t, full):
+    """A ground that smooths (tg SMOOTH_BITMASK: grass, sand, snow...): its "<base>-<junction>" states as they are, with
+    their see-through edges, so a tile at the border shows the neighbour's ground under its own edge."""
+    if full in EDGES:
+        return
+    flags = str(var_up(t, "smoothing_flags") or "")
+    if "BITMASK" not in flags:
+        return
+    masks, sprites = rock_set(t)
+    keep = [(m, s) for m, s in zip(masks, sprites) if m != 255]
+    if keep:
+        EDGES[full] = keep
 
 
 def rock_set(t):
@@ -239,6 +259,7 @@ def biome(bt):
         ss = sprites_of(tt, 1, True)
         if not ss:
             continue
+        add_edges(tt, ss[0])
         turfs.append(ss[0]); tw.append(int(w)); tk.append(1 if tt.startswith("/turf/open/lava") else 2 if tt.startswith("/turf/open/water") else 0)
         fs = str(var_up(tt, "footstep") or "")
         tsteps.append("water" if "WATER" in fs or tt.startswith("/turf/open/water") else "lava" if "LAVA" in fs else "grass" if "GRASS" in fs or "grass" in tt
@@ -300,12 +321,15 @@ for pid, gen, name, desc, air, weight in PLANETS:
                     "table": tbl, "cave": cave, "rockMask": rmasks, "rockSprite": rsprites, "extraMobs": [t for t, _ in extra], "extraMobW": [int(w) for _, w in extra]})
     print(pid, "biomes", len(set(x for x in tbl + cave if x)), "missing cells", sum(1 for x in tbl if not x))
 
-sheet.save(os.path.join(OUT, "atlas_%d.png" % sheet_no))
-meta = os.path.join(OUT, "atlas_%d.png.meta" % sheet_no)
-if not os.path.exists(meta):
-    tpl = open(os.path.join(OUT, "atlas_0.png.meta"), encoding="utf-8").read()
-    open(meta, "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, tpl))
-data["planets"] = {"sheets": [sheet_no], "types": planets, "biomes": list(biomes.values())}
+for no, sh in sheets:
+    sh.save(os.path.join(OUT, "atlas_%d.png" % no))
+    meta = os.path.join(OUT, "atlas_%d.png.meta" % no)
+    if not os.path.exists(meta):
+        tpl = open(os.path.join(OUT, "atlas_0.png.meta"), encoding="utf-8").read()
+        open(meta, "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, tpl))
+data["planets"] = {"sheets": [no for no, _ in sheets], "types": planets, "biomes": list(biomes.values()),
+                   "edges": [{"full": full, "masks": [m for m, _ in v], "sprites": [s for _, s in v]} for full, v in EDGES.items()]}
+print("edge sets", len(EDGES))
 with open(path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-print("planets", len(planets), "biomes", len(biomes), "sprites", len(_spr), "sheet", sheet_no)
+print("planets", len(planets), "biomes", len(biomes), "sprites", len(_spr), "sheets", [no for no, _ in sheets])

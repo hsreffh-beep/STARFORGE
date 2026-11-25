@@ -97,7 +97,9 @@ namespace Starforge
     }
 
     /// <summary>Planet types and biomes (Celadon / Shiptest planet_generator and /datum/biome): StationSim.Planetoid.</summary>
-    [Serializable] public class StationPlanets { public int[] sheets = new int[0]; public StationPlanetType[] types = new StationPlanetType[0]; public StationBiome[] biomes = new StationBiome[0]; }
+    [Serializable] public class StationPlanets { public int[] sheets = new int[0]; public StationPlanetType[] types = new StationPlanetType[0]; public StationBiome[] biomes = new StationBiome[0]; public StationEdgeSet[] edges = new StationEdgeSet[0]; }
+    /// <summary>A smoothed ground's edges (tg SMOOTH_BITMASK states with see-through borders): full sprite, junction -> sprite.</summary>
+    [Serializable] public class StationEdgeSet { public int full; public int[] masks = new int[0], sprites = new int[0]; }
     [Serializable]
     public class StationPlanetType
     {

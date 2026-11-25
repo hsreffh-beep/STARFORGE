@@ -117,6 +117,7 @@ namespace Starforge
                 case "tracer": Tracer(e.From, e.To, e.Color); break;
                 case "spark": Sparks(e.From, e.Color, 5, 1f); break;
                 case "shards": Sparks(e.From, new Color(0.8f, 0.9f, 1f), 4, 0.6f); break;
+                case "spool": Spool(e.From, e.To - e.From, e.Life); break;
             }
         }
 
@@ -213,6 +214,22 @@ namespace Starforge
             Add(new P { Pos = from + u * 0.4f, Vel = u * Mathf.Max(18f, len * 9f), Life = Mathf.Min(0.12f, len / Mathf.Max(18f, len * 9f)), Size0 = 0.9f, Size1 = 0.6f, C0 = Color.Lerp(c, Color.white, 0.6f), C1 = c, Glow = true, Streak = true });
             Sparks(to, new Color(1f, 0.75f, 0.35f), 4, 0.9f);
             Add(new P { Pos = to, Vel = -u * 0.6f, Rise = 0.1f, Life = 0.5f + R() * 0.3f, Drag = 2f, Size0 = 0.15f, Size1 = 0.5f, Rot = R() * 360f, C0 = new Color(0.62f, 0.58f, 0.52f, 0.45f), C1 = new Color(0.6f, 0.58f, 0.55f, 0f) });
+        }
+
+        /// <summary>A shuttle's engine spooling up at the dock: a hot breath out of the nozzle, growing (Life carries how far
+        /// along the ignition is), and its light on the dock.</summary>
+        void Spool(Vector2 at, Vector2 dir, float power)
+        {
+            Vector2 d = dir.sqrMagnitude > 0.0001f ? dir.normalized : Vector2.down;
+            float k = Mathf.Clamp01((power - 0.3f) / 0.5f);
+            if (renderer_ != null) renderer_.Flash(at, 2.5f + k * 2.5f, new Color(0.6f, 0.75f, 1f), 0.15f, 0.5f + k * 0.8f);
+            for (int i = 0; i < 2 + (int)(k * 4f); i++)
+                Add(new P
+                {
+                    Pos = at, Vel = (d + new Vector2(-d.y, d.x) * (R() - 0.5f) * 0.5f) * (2f + k * 6f), Life = 0.2f + R() * 0.2f, Drag = 3f,
+                    Size0 = 0.35f + k * 0.4f, Size1 = 0.1f, C0 = Color.Lerp(new Color(1f, 0.65f, 0.3f, 0.9f), new Color(0.65f, 0.8f, 1f, 1f), k), C1 = new Color(0.4f, 0.5f, 1f, 0f), Glow = true, Streak = true,
+                });
+            if (R() < 0.3f) Add(new P { Pos = at + d * 0.5f, Vel = d * 0.8f + RDir() * 0.2f, Rise = 0.2f, Life = 1f + R(), Drag = 1.5f, Size0 = 0.3f, Size1 = 1f, Rot = R() * 360f, C0 = new Color(0.6f, 0.6f, 0.62f, 0.3f), C1 = new Color(0.6f, 0.6f, 0.62f, 0f) });
         }
 
         void Sparks(Vector2 at, Color c, int n, float speed)
