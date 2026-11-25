@@ -20623,6 +20623,334 @@
    "frames": 22,
    "fps": 6.29,
    "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "fx_dam_head_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_jumptomob",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_orbit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_teleport",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_reenter_corpse",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_spawners",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
   }
  ]
 }
