@@ -230,7 +230,7 @@ namespace Starforge
                 Sim.Threats = Settings.Threats;
                 Sim.PlayerAntagMode = Settings.PlayerAntag;
                 // the player rides in on the arrivals shuttle: it drops out of bluespace and docks under the titles
-                Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
+                if (!StartAsObserver) Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
                 Sim.BoardArrivalsAll();   // the shift is starting: everyone else comes in on the same shuttle
                 Sound.InMenu = false;
                 HookLocalSound();
@@ -238,10 +238,11 @@ namespace Starforge
                 SpawnPawns();
                 CameraRig.Target = Sim.Player;
                 CameraRig.SnapTo(Sim.Player.Position);
-                Sim.Announce(Sim.Player.Name + ", " + Sim.Player.JobName.ToLower() + ", прибыл(а) на станцию " + Sim.StationName + ".");
+                if (!StartAsObserver) Sim.Announce(Sim.Player.Name + ", " + Sim.Player.JobName.ToLower() + ", прибыл(а) на станцию " + Sim.StationName + ".");
                 Sim.Announce("Код угрозы: ЗЕЛЁНЫЙ. Экипаж: " + Sim.Crew.Count + ". Рация: ; общий  :e инж.  :s СБ  :m мед.  :n наука  :u карго  :v сервис  :c командование.");
                 Phase = GamePhase.Playing;
-                UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
+                if (StartAsObserver) { UI.SkipArrival(); ObserveFromStart(); }
+                else UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
                 CharacterSlots.SaveCurrent(Profile);
                 NetAfterShift();
             }

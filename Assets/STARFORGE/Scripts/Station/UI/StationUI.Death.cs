@@ -87,9 +87,11 @@ namespace Starforge
             Block(bar);
             GhostButton(new Rect(x, y, bw, bh), "orbit", "Манифест", ghostManifest, () => { ghostManifest = !ghostManifest; ghostTeleport = ghostRoles = false; ghostScroll = Vector2.zero; });
             GhostButton(new Rect(x + (bw + gap), y, bw, bh), "teleport", "Телепорт", ghostTeleport, () => { ghostTeleport = !ghostTeleport; ghostManifest = ghostRoles = false; ghostScroll = Vector2.zero; });
+            GUI.enabled = !game.ObserverOnly;
             GhostButton(new Rect(x + (bw + gap) * 2, y, bw, bh), "jumptomob", "К телу", false, () => game.ObserverJump(me.Position));
             bool alive = !me.Dead;
             GhostButton(new Rect(x + (bw + gap) * 3, y, bw, bh), "reenter_corpse", alive ? "В тело!" : "В тело", alive && Mathf.Repeat(Time.unscaledTime, 1f) < 0.5f, () => { string e = game.ReenterCorpse(); if (e != null) Toast(e); });
+            GUI.enabled = true;
             GhostButton(new Rect(x + (bw + gap) * 4, y, bw, bh), "spawners", "Роли призраков", ghostRoles, () => { ghostRoles = !ghostRoles; ghostManifest = ghostTeleport = false; ghostScroll = Vector2.zero; });
             if (ghostManifest) DrawGhostManifest(sim);
             if (ghostTeleport) DrawGhostTeleport(sim);
