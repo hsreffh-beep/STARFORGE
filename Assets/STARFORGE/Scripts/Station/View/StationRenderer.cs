@@ -228,7 +228,7 @@ namespace Starforge
             // the pooled sprites live under root, which goes below: a list still holding them after a new shift threw in
             // Refresh every frame (RefreshAnimatedItems), so the light map was never recomputed and the screen stayed washed
             // out until the game was restarted
-            animItemViews.Clear(); projViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
+            animItemViews.Clear(); projViews.Clear(); inflatableViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
             riderViews.Clear(); riderShown.Clear();
             graffitiViews.Clear();
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
@@ -883,6 +883,34 @@ namespace Starforge
         }
 
         readonly List<SpriteRenderer> fxViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> inflatableViews = new List<SpriteRenderer>();
+
+        /// <summary>Inflated walls and doors (SierraBay12 inflatable.dmi): a door plays its opening and closing frames.</summary>
+        void RefreshInflatables()
+        {
+            int n = 0;
+            foreach (Inflatable f in sim.Inflatables)
+            {
+                if (n >= inflatableViews.Count) inflatableViews.Add(NewSprite(root, "Inflatable", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer v = inflatableViews[n++];
+                v.enabled = FogOfWar.Visible(new Vector2(f.Cell.x + 0.5f, f.Cell.y + 0.5f));
+                float age = sim.Elapsed - f.ChangedAt;
+                if (!f.Door) v.sprite = SpriteLibrary.Get("fx_inflatable_wall");
+                else if (age < 1f)
+                {
+                    Sprite[] fr = SpriteLibrary.Frames(f.Open ? "fx_inflatable_door_opening" : "fx_inflatable_door_closing");
+                    v.sprite = fr[Mathf.Clamp((int)(age * fr.Length), 0, fr.Length - 1)];
+                }
+                else v.sprite = SpriteLibrary.Get(f.Open ? "fx_inflatable_door_open" : "fx_inflatable_door_closed");
+                // a fresh one swells up into shape
+                float swell = Mathf.Clamp01((sim.Elapsed - f.ChangedAt) / 0.35f);
+                float k = f.Door ? 1f : 0.6f + 0.4f * (1f - (1f - swell) * (1f - swell));
+                v.transform.localScale = new Vector3(k, k, 1f);
+                v.transform.position = new Vector3(f.Cell.x + 0.5f - 0.5f * k, f.Cell.y + 0.5f - 0.5f * k, 0f);
+                v.color = Color.Lerp(new Color(1f, 0.75f, 0.7f), Color.white, f.Health / 20f);
+            }
+            for (int i = n; i < inflatableViews.Count; i++) inflatableViews[i].enabled = false;
+        }
         readonly List<SpriteRenderer> projViews = new List<SpriteRenderer>();
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
@@ -1872,6 +1900,7 @@ namespace Starforge
             if (wallDamage != null) wallDamage.Refresh();
             RefreshAtmosFx();
             RefreshHandLights();
+            RefreshInflatables();
             RefreshMachineGlows();
             RefreshVents();
             RefreshAnimatedItems();

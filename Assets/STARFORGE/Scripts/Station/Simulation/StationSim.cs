@@ -85,6 +85,7 @@ namespace Starforge
             InitMining();
             InitVehicles();
             InitFixtures();
+            InitInflatables();   // the fire closets' inflatable kits (StationSim.Inflatables)
             InitMailmat();
             InitChemMachines();
             InitTelecomms();   // BM telecomms: the radio goes through the station's machines
@@ -257,7 +258,8 @@ namespace Starforge
         public void Tick(float dt)
         {
             Elapsed += dt;
-            TickDayNight(dt);   // the worlds' day and night (StationSim.DayNight)
+            TickDayNight(dt);
+            TickInflatables();   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);
             TickMods(dt);

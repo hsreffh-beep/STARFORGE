@@ -3377,6 +3377,40 @@ public static class StarforgeStationTools
             Check(az.AshNests.Count == 0 || (azRole != null && azLizard && azGear),
                   "ash walker role: nests " + az.AshNests.Count + ", role " + (azRole != null) + " at " + (azRole != null ? azRole.Where : "-") + ", hatched a lizard of the tribe " + azLizard + " in its wraps " + azGear + " " + azWhy);
         }
+
+        // inflatables (StationSim.Inflatables, SierraBay12): the fire closets' kits, a wall that seals, a door that opens,
+        // the slow deflate back into the item, a puncture that tears it
+        {
+            StationSim iz = new StationSim(file, cat, 9393);
+            CrewMember izMe = iz.AddMember(new CharacterProfile { name = "Надуватель Проверки" }, engineer, true);
+            iz.Threats = false;
+            iz.CrewAiDisabled = true;
+            int izKits = 0;
+            foreach (Machine izM in iz.MachinesOf("closet")) foreach (ItemEntity izE in izM.Contents) if (StationSim.IsInflatable(izE.Def)) izKits++;
+            Int2 izAt = new Int2(-1, -1);
+            for (int izD = 0; izD < 4 && izAt.x < 0; izD++)
+            {
+                Int2 izC = new Int2(izMe.Cell.x + Dirs.Vec(izD).x, izMe.Cell.y + Dirs.Vec(izD).y);
+                if (!iz.Map.IsSolid(izC.x, izC.y) && iz.Map.DoorAt(izC.x, izC.y) == null && iz.Map.File.turfKind[iz.Map.Index(izC.x, izC.y)] == StationFile.TurfFloor) izAt = izC;
+            }
+            ItemEntity izWall = iz.SpawnItem(StationSim.InflatableWall, izMe.Position);
+            string izWhy = izAt.x >= 0 ? iz.Inflate(izMe, izWall, izAt) : "no free tile";
+            int izI = izAt.x >= 0 ? iz.Map.Index(izAt.x, izAt.y) : 0;
+            bool izSealed = izWhy == null && iz.Atmos.IsBlocked(izI) && iz.Map.IsSolid(izAt.x, izAt.y);
+            Inflatable izF = iz.InflatableAt(izAt);
+            iz.Deflate(izF, false);
+            bool izBack = !iz.Atmos.IsBlocked(izI) && iz.Items.Exists(e => e.Def.type == StationSim.InflatableWall && iz.Map.InBounds(izAt.x, izAt.y) && Mathf.FloorToInt(e.Pos.x) == izAt.x && Mathf.FloorToInt(e.Pos.y) == izAt.y);
+            ItemEntity izDoor = iz.SpawnItem(StationSim.InflatableDoor, izMe.Position);
+            iz.Inflate(izMe, izDoor, izAt);
+            Inflatable izDf = iz.InflatableAt(izAt);
+            iz.ToggleInflatableDoor(izDf);
+            bool izOpen = izDf != null && izDf.Open && !iz.Atmos.IsBlocked(izI) && !iz.Map.IsSolid(izAt.x, izAt.y);
+            iz.ToggleInflatableDoor(izDf);
+            iz.DamageInflatable(izDf, 25f);
+            bool izTorn = iz.InflatableAt(izAt) == null && iz.Items.Exists(e => e.Def.type == "/obj/item/inflatable/door/torn");
+            Check(izKits > 0 && izSealed && izBack && izOpen && izTorn,
+                  "inflatables: kits in the fire closets " + izKits + ", a wall seals the tile " + izSealed + " (" + izWhy + "), let down back into the item " + izBack + ", a door opens " + izOpen + ", punctured and torn " + izTorn);
+        }
     }
 
     public static void RunQuickBatch()

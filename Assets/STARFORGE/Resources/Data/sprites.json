@@ -20959,6 +20959,46 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
+  },
+  {
+   "name": "fx_inflatable_wall",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_closed",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_opening",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 15.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_closing",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 15.0,
+   "source": "sierra"
   }
  ]
 }
