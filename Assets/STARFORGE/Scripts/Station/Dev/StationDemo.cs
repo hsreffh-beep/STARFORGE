@@ -337,6 +337,7 @@ namespace Starforge
                     plSim.Teleport(plSim.Player, new Vector2(plHome.x + 0.5f, plHome.y - 6.5f));
                     game.CameraRig.PixelScale = 0.75f;
                     plSim.DayTime = 0.5f;
+                    plSim.SetWeather(plType == "beach" ? "rain" : plType == "jungle" ? "storm" : plType == "snow" ? "snow" : plType == "sand" ? "sandstorm" : plType == "rock" ? "dust" : "ash", 0.9f);
                     yield return Wait(4f);
                     yield return Shot("planet_" + plType + "_day");
                     plSim.DayTime = 0.74f;
