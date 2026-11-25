@@ -172,7 +172,7 @@ namespace Starforge
         void DrawGhostRoles(StationSim sim)
         {
             List<GhostRole> roles = sim.GhostRoles;
-            Rect r = new Rect(W - 470f, 90f, 460f, 70f + Mathf.Max(1, roles.Count) * 74f);
+            Rect r = new Rect(W - 470f, 90f, 460f, Mathf.Min(H - 220f, 70f + Mathf.Max(1, roles.Count) * 74f));
             theme.Panel(r, "Роли призраков", UITheme.Teal);
             Block(r);
             if (roles.Count == 0)
@@ -180,10 +180,12 @@ namespace Starforge
                 GUI.Label(new Rect(r.x + 16f, r.y + 50f, r.width - 32f, 60f), UITheme.Colored("Свободных ролей нет.", UITheme.Dim), theme.Small);
                 return;
             }
-            float y = r.y + 46f;
+            Rect view = new Rect(r.x + 6f, r.y + 46f, r.width - 12f, r.height - 54f);
+            ghostScroll = GUI.BeginScrollView(view, ghostScroll, new Rect(0, 0, view.width - 20f, roles.Count * 74f));
+            float y = 0f;
             foreach (GhostRole g in roles)
             {
-                Rect row = new Rect(r.x + 10f, y, r.width - 20f, 66f);
+                Rect row = new Rect(4f, y, view.width - 26f, 66f);
                 UIKit.Draw9(row, UIKit.Slot, 9f);
                 GUI.Label(new Rect(row.x + 10f, row.y + 6f, row.width - 140f, 22f), "<b>" + g.Name + "</b>  " + UITheme.Colored(g.Where, UITheme.Dim), theme.Label);
                 GUI.Label(new Rect(row.x + 10f, row.y + 30f, row.width - 140f, 34f), UITheme.Colored(g.Short, UITheme.Dim), theme.Small);
@@ -193,6 +195,7 @@ namespace Starforge
                 if (GUI.Button(new Rect(row.xMax - 124f, row.y + 36f, 114f, 22f), "Посмотреть", theme.Button)) game.ObserverJump(g.At);
                 y += 74f;
             }
+            GUI.EndScrollView();
         }
 
         string roleIntroTitle, roleIntroText;
