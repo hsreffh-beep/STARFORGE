@@ -269,10 +269,80 @@ namespace Starforge
 
         // ------------------------------------------------------------ each frame
 
+        float weatherAcc;
+
+        /// <summary>The sky's weather over the open ground on screen: rain streaks with splashes, snow drifting, dust and
+        /// sand blowing low, ash falling with embers, fireflies over the jungle at night.</summary>
+        void EmitWeather(float dt)
+        {
+            Camera cam = Camera.main;
+            if (cam == null || sim.Map == null) return;
+            Vector2 c = cam.transform.position;
+            int ci = Mathf.FloorToInt(c.x) + Mathf.FloorToInt(c.y) * sim.Map.Width;
+            if (!sim.IsOutdoor(ci)) return;
+            bool planetoid = sim.PlanetSector != null && c.x >= sim.PlanetSector.x && c.x < sim.PlanetSector.x + sim.PlanetSector.w && c.y >= sim.PlanetSector.y && c.y < sim.PlanetSector.y + sim.PlanetSector.h;
+            string kind = planetoid ? sim.Weather : "ash";
+            float power = planetoid ? sim.WeatherPower : 0.35f;
+            bool night = sim.SunHeight < -0.1f;
+            bool fireflies = planetoid && sim.Planet != null && sim.Planet.air == "jungle" && night;
+            if ((kind == "clear" || power < 0.03f) && !fireflies) return;
+            float rx = cam.orthographicSize * cam.aspect + 1f, ry = cam.orthographicSize + 1f;
+            float rate = kind == "rain" || kind == "storm" ? 260f : kind == "snow" || kind == "blizzard" ? 150f : kind == "ash" ? 70f : 90f;
+            weatherAcc += rate * power * dt * Mathf.Clamp(rx * ry / 120f, 0.5f, 3f);
+            if (fireflies) weatherAcc += 6f * dt;
+            int n = Mathf.Min(40, (int)weatherAcc);
+            weatherAcc -= n;
+            for (int k = 0; k < n; k++)
+            {
+                Vector2 at = new Vector2(c.x + (R() * 2f - 1f) * rx, c.y + (R() * 2f - 1f) * ry);
+                int i = Mathf.FloorToInt(at.x) + Mathf.FloorToInt(at.y) * sim.Map.Width;
+                if (!sim.IsOutdoor(i)) continue;
+                if (fireflies && (kind == "clear" || k % 3 == 0))
+                {
+                    Add(new P { Pos = at, Vel = RDir() * 0.25f, Rise = 0.05f, Life = 2.5f + R() * 2f, Drag = 0.2f, Size0 = 0.18f, Size1 = 0.1f, C0 = new Color(0.75f, 1f, 0.35f, 0.9f), C1 = new Color(0.5f, 1f, 0.3f, 0f), Glow = true });
+                    continue;
+                }
+                switch (kind)
+                {
+                    case "rain":
+                    case "storm":
+                    {
+                        Vector2 v = new Vector2(kind == "storm" ? -3.5f : -1.2f, -11f - R() * 3f);
+                        Add(new P { Pos = at + new Vector2(0f, 1.2f), Vel = v, Life = 0.12f + R() * 0.08f, Size0 = 0.5f, Size1 = 0.45f, C0 = new Color(0.7f, 0.8f, 0.95f, 0.55f), C1 = new Color(0.7f, 0.8f, 0.95f, 0.25f), Streak = true });
+                        if (R() < 0.35f) Add(new P { Pos = at, Vel = RDir() * 0.4f, Life = 0.25f, Drag = 6f, Size0 = 0.05f, Size1 = 0.22f, C0 = new Color(0.8f, 0.88f, 1f, 0.4f), C1 = new Color(0.8f, 0.88f, 1f, 0f) });
+                        break;
+                    }
+                    case "snow":
+                    case "blizzard":
+                    {
+                        float wind = kind == "blizzard" ? -3.2f : -0.4f;
+                        Add(new P { Pos = at, Vel = new Vector2(wind + (R() - 0.5f) * 0.6f, -0.7f - R() * 0.5f), Life = 2.2f + R() * 1.5f, Size0 = 0.07f + R() * 0.06f, Size1 = 0.05f, Spin = 60f, C0 = new Color(1f, 1f, 1f, 0.85f), C1 = new Color(1f, 1f, 1f, 0f) });
+                        break;
+                    }
+                    case "dust":
+                    case "sandstorm":
+                    {
+                        Color dc = sim.Planet != null && sim.Planet.air == "thin" ? new Color(0.7f, 0.45f, 0.38f, 0.22f) : new Color(0.85f, 0.75f, 0.55f, 0.22f);
+                        float sp = kind == "sandstorm" ? 6f : 2.2f;
+                        Add(new P { Pos = at, Vel = new Vector2(sp + R() * sp, (R() - 0.5f) * 0.4f), Life = 1.4f + R(), Size0 = 0.5f, Size1 = kind == "sandstorm" ? 1.6f : 1.1f, Rot = R() * 360f, Spin = 40f, C0 = dc, C1 = new Color(dc.r, dc.g, dc.b, 0f) });
+                        if (kind == "sandstorm" && R() < 0.4f) Add(new P { Pos = at, Vel = new Vector2(sp * 1.6f, 0f), Life = 0.3f, Size0 = 0.2f, Size1 = 0.15f, C0 = new Color(0.9f, 0.82f, 0.6f, 0.5f), C1 = new Color(0.9f, 0.82f, 0.6f, 0f), Streak = true });
+                        break;
+                    }
+                    case "ash":
+                    {
+                        bool ember = R() < 0.15f;
+                        if (ember) Add(new P { Pos = at, Vel = new Vector2((R() - 0.5f) * 0.6f, 0.8f + R()), Life = 1.2f + R(), Drag = 0.4f, Size0 = 0.12f, Size1 = 0.04f, C0 = new Color(1f, 0.6f, 0.2f, 1f), C1 = new Color(1f, 0.25f, 0.05f, 0f), Glow = true, Streak = true });
+                        else Add(new P { Pos = at, Vel = new Vector2(-0.6f + (R() - 0.5f) * 0.5f, -0.6f - R() * 0.4f), Life = 2.5f + R() * 2f, Size0 = 0.06f + R() * 0.05f, Size1 = 0.04f, Spin = 90f, C0 = new Color(0.2f, 0.19f, 0.19f, 0.8f), C1 = new Color(0.25f, 0.24f, 0.24f, 0f) });
+                        break;
+                    }
+                }
+            }
+        }
+
         void LateUpdate()
         {
             if (sim == null) return;
-            if (Enabled) EmitFire();
+            if (Enabled) { EmitFire(); EmitWeather(Time.deltaTime); }
             float dt = Time.deltaTime;
             int n = 0;
             for (int i = 0; i < count; i++)
