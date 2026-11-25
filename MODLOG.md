@@ -2726,3 +2726,28 @@
   - The planetoid's ground has its own: grass in the jungle, sand and snow, water in the shallows.
   - BM's footstep sounds are copied in for these families.
 - The station's atlas sheets are numbered without gaps (Tools/compact_atlas.py). Rock smoothing now takes the next number after the station's own sheets. 10 stale sheets left by earlier imports, loaded for nothing, are gone.
+
+## The planetoid looks like a world: rock, seas, ground, sound (v0.83)
+- Each world has its own rock, smoothed by its neighbours the way Celadon draws it (tg SMOOTH_BITMASK, the map's edge joins):
+  - brown jungle rock;
+  - icy blue-white rock on snow;
+  - white sand rock;
+  - red rock;
+  - volcanic rock;
+  - beach stone.
+  The grey asteroid rock is gone from the planetoid.
+- The grounds use the game's own icons from Celadon (the map-editor ones were taken by mistake before). Every ground sprite is opaque, so no black edges show along shores and seams.
+- Seas and lakes move: the planetoid's water gets the animated water surface (caustics, ripples).
+- Clouds' shadows drift over the ground by day, thicker in bad weather.
+- Round the hermit's home:
+  - open sky (no caves or mountains on the doorstep);
+  - grass, flowers and stones, but no trees within five tiles (their crowns covered the shuttle) and no beasts.
+  - The home is only what was built: the ring of floor round it is gone.
+- Sound:
+  - each world's own ambience, crossfaded as the camera moves: the sea with gulls, the jungle's drizzle, tundra and desert winds, lava's rumble;
+  - the weather's on top: rain, storm, wind, ash (BlueMoon and Shiptest sounds; Tools/import_world_sounds.py).
+- Metas for the footstep sounds, so both engines share their guids.
+- The Infinite Dormitories never run out (BM hilbertshotel storeRoom):
+  - when every copy of a room is taken, a new number gets the copy nobody is in that was left longest ago;
+  - that room's things are put away under its old number;
+  - going back to the old number brings the room back with its things.

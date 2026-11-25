@@ -56,6 +56,8 @@ namespace Starforge
             // The menu has the synth pad; on the station the pad fades to a whisper under the hum of the machinery.
             if (music != null) music.volume = Mathf.MoveTowards(music.volume, MusicVolume * (InMenu ? 0.55f : 0.12f), Time.unscaledDeltaTime * 0.3f);
             if (ambient != null) ambient.volume = Mathf.MoveTowards(ambient.volume, AmbientVolume * (InMenu ? 0.25f : 0.6f), Time.unscaledDeltaTime * 0.3f);
+            TickWorld(worldSrc, ref worldId, worldNext, worldWant);
+            TickWorld(weatherSrc, ref weatherId, weatherNext, weatherWant);
         }
 
         static AudioClip Sweep(string name, float f0, float f1, float len, float vol)
@@ -192,6 +194,49 @@ namespace Starforge
             s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);
             s.pitch = 0.92f + Random.value * 0.16f;   // BM playsound vary: the same sound never twice alike (±8%)
             s.PlayOneShot(g[Random.Range(0, g.Length)], v);
+        }
+
+        // ------------------------------------------------------------ the worlds' ambience (Tools/import_world_sounds.py)
+
+        AudioSource worldSrc, weatherSrc;
+        string worldId, worldNext, weatherId, weatherNext;
+        float worldWant, weatherWant, gullAt;
+
+        /// <summary>The open ground's own sound (the sea, the jungle's drizzle, tundra and desert winds, lava's rumble) and
+        /// its weather's (rain, storm, wind, ash), looped and crossfaded as the camera moves between worlds; null for none
+        /// (indoors, in space). Gulls cry over the sea now and then.</summary>
+        public void SetWorld(string world, string weather, float weatherPower, Vector2 at)
+        {
+            if (worldSrc == null)
+            {
+                worldSrc = gameObject.AddComponent<AudioSource>();
+                weatherSrc = gameObject.AddComponent<AudioSource>();
+                foreach (AudioSource a in new[] { worldSrc, weatherSrc }) { a.loop = true; a.playOnAwake = false; a.volume = 0f; a.spatialBlend = 0f; }
+            }
+            worldNext = world;
+            weatherNext = weather;
+            worldWant = world != null ? 0.5f : 0f;
+            weatherWant = weather != null ? 0.65f * Mathf.Clamp01(weatherPower) : 0f;
+            if (world == "world_shore" && Time.time > gullAt)
+            {
+                gullAt = Time.time + 9f + Random.value * 16f;
+                PlayAt("world_gull", at + Random.insideUnitCircle * 6f, at);
+            }
+        }
+
+        void TickWorld(AudioSource src, ref string cur, string next, float want)
+        {
+            if (src == null) return;
+            float target = next == cur && cur != null ? want * AmbientVolume * (InMenu ? 0f : 1f) : 0f;
+            src.volume = Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 0.35f);
+            if (next != cur && src.volume <= 0.01f)
+            {
+                cur = next;
+                src.Stop();
+                AudioClip[] g = cur != null ? Group(cur) : new AudioClip[0];
+                if (g.Length > 0) { src.clip = g[Random.Range(0, g.Length)]; src.Play(); }
+                else cur = null;
+            }
         }
 
         readonly AudioSource[] notePool = new AudioSource[16];
