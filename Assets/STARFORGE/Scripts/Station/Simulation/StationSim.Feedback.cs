@@ -68,6 +68,7 @@ namespace Starforge
 
         /// <summary>Per person: falls, crit and death cues. Called from TickBody.</summary>
         bool[] platingTiles;
+        string[] stepKind;
 
         /// <summary>Footsteps (BM footstep sounds): running is heard, walking (shift) is quiet; plating clanks, floors tap.</summary>
         void Footsteps(CrewMember c)
@@ -80,10 +81,19 @@ namespace Starforge
             {
                 platingTiles = new bool[Map.Width * Map.Height];
                 foreach (int i in Map.File.plating) if (i >= 0 && i < platingTiles.Length) platingTiles[i] = true;
+                stepKind = new string[Map.Width * Map.Height];
+                if (Map.File.steps != null)
+                    foreach (StationStepSet st in Map.File.steps)
+                        foreach (int i in st.cells) if (i >= 0 && i < stepKind.Length) stepKind[i] = st.kind;
             }
             Int2 cell = c.Cell;
             if (!Map.InBounds(cell.x, cell.y)) return;
-            Sfx(platingTiles[Map.Index(cell.x, cell.y)] ? "step_plating" : "step_floor", c.Position);
+            int ci = Map.Index(cell.x, cell.y);
+            // BM footstep families: the planet's ground, the turf's own (wood, carpet, grass, sand...), plating, floor
+            string kind;
+            if (!planetStep.TryGetValue(ci, out kind)) kind = stepKind[ci];
+            if (kind == null) kind = platingTiles[ci] ? "plating" : "floor";
+            Sfx("step_" + kind, c.Position);
         }
 
         void TickFeedback(CrewMember c, float dt)

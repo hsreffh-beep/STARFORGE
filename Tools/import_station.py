@@ -1637,6 +1637,10 @@ area_index = [0] * (OW * OH)
 areas, area_ids = [], {}
 objects, doors, spawns, latejoin = [], [], [], []
 cables, terminals, plating = [], [], []
+# BM turf footstep var (code/__DEFINES/footsteps.dm) -> the families STARFORGE plays (StationSim.Footsteps)
+STEP_FAMILY = {"FOOTSTEP_WOOD": "wood", "FOOTSTEP_CARPET": "carpet", "FOOTSTEP_GRASS": "grass", "FOOTSTEP_SAND": "sand",
+               "FOOTSTEP_WATER": "water", "FOOTSTEP_LAVA": "lava", "FOOTSTEP_CATWALK": "catwalk", "FOOTSTEP_PLATING": "plating"}
+STEPS = {}
 pipes, tank_turfs, disposals = [], [], []                   # atmospherics: pipes with their node directions and layer, tank chambers' gas
 CARD = (1, 2, 4, 8)
 
@@ -1755,6 +1759,9 @@ for x in range(X0, X1 + 1):
                 tank_turfs.append(mix)
             if t.startswith(("/turf/open/floor/plating", "/turf/open/floor/engine")) or t == "/turf/open/floor":
                 plating.append(i)     # bare floor: cables and pipes under it are visible
+            fam = STEP_FAMILY.get(str(db.var(t, "footstep") or "").strip())
+            if fam and fam != "plating" and turf_kind[i] == TURF_FLOOR:
+                STEPS.setdefault(fam, []).append(i)
             icon, state = icon_of(t, tov), state_of(t, tov)
             img = None
             if can_smooth(icon):
@@ -2287,6 +2294,7 @@ data = {
     "pool": sorted(POOL_CELLS),
     "planetary": sorted(i for i in (local(x, y) for x, y in PLANETARY) if i is not None and turf_kind[i] == TURF_FLOOR),
     "cables": cables, "terminals": terminals, "disposals": disposals, "plating": plating, "pipes": pipes, "tankTurfs": tank_turfs,
+    "steps": [{"kind": k, "cells": sorted(v)} for k, v in sorted(STEPS.items())],
     # cells in template order: the two ends of a run match tile for tile (passengers keep their seats)
     "shuttles": [{"id": sh["id"], "kind": sh["kind"], "name": sh["name"], "away": sh["away"], "dir": sh["dir"], "outDir": sh["out"],
                   "portX": sh["port"][0] - X0, "portY": sh["port"][1] - Y0, "template": sh["template"],
