@@ -91,8 +91,8 @@ namespace Starforge
                         // the isolated levels (BM z-levels): nobody drifts there, admins step in
                         GUI.Label(new Rect(b.x, y, b.width, 20), "Изолированные уровни:", theme.Label);
                         y += 24;
-                        string[] lv = { "centcom", "tdome_admin", "tdome_one", "tdome_two", "arena", "lavaland", "xenoarch" };
-                        string[] lvn = { "ЦентКом", "Тандердом: ложа", "Тандердом: красные", "Тандердом: зелёные", "Арена ЦК", "Лаваленд", "Ксеноархеология" };
+                        string[] lv = { "centcom", "tdome_admin", "tdome_one", "tdome_two", "arena", "lavaland", "xenoarch_outpost", "xenoarch", "empty_1", "empty_2", "empty_3" };
+                        string[] lvn = { "ЦентКом", "Тандердом: ложа", "Тандердом: красные", "Тандердом: зелёные", "Арена ЦК", "Лаваленд", "Ксеноарх: аванпост", "Ксеноарх: пещера", "Пустой сектор 1", "Пустой сектор 2", "Пустой сектор 3" };
                         for (int li = 0; li < lv.Length; li++)
                             if (GUI.Button(new Rect(b.x + (li % 3) * 172, y + (li / 3) * 32, 166, 28), lvn[li], theme.Button)) TeleportToLevel(lv[li], lvn[li]);
                         break;

@@ -196,7 +196,7 @@ namespace Starforge
             StationSector sec = SectorAt(s.Center);
             int x0 = 0, y0 = 0, x1 = Map.Width, y1 = Map.Height;
             if (sec != null) { x0 = sec.x; y0 = sec.y; x1 = sec.x + sec.w; y1 = sec.y + sec.h; }
-            if (sec != null && (sec.kind == "lavaland" || sec.kind == "xenoarch" || sec.kind == "transit")) { s.Lands = sec.kind != "transit"; s.Reach = 0f; return; }
+            if (sec != null && (sec.kind == "lavaland" || sec.kind == "xenoarch" || sec.kind == "xenoarch_cave" || sec.kind == "transit")) { s.Lands = sec.kind != "transit"; s.Reach = 0f; return; }
             StationFile f = Map.File;
             Vector2[] dirs = { s.OutVec, Vector2.left, Vector2.right, Vector2.up, Vector2.down };
             float best = -1f;
@@ -315,7 +315,7 @@ namespace Starforge
             Int2 c = Map.FromIndex(i);
             if (c.y < SpaceHeight) return -1;
             StationSector sec = SectorAt(new Vector2(c.x + 0.5f, c.y + 0.5f));
-            if (sec == null || (sec.kind != "lavaland" && sec.kind != "xenoarch")) return -1;
+            if (sec == null || (sec.kind != "lavaland" && sec.kind != "xenoarch" && sec.kind != "xenoarch_cave")) return -1;
             // one ground for the whole landing site: the planet's most common natural floor in a ring round the shuttle's
             // footprint. Picking per tile (the nearest floor) left a patchwork of basalt, sand and the outpost's floors.
             int g;

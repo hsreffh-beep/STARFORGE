@@ -192,6 +192,7 @@ namespace Starforge
         public float DripTimer;
         public Vector2 LastDripPos;
         public float DeathTime = -1f;
+        public string GhostRoleText;      // a ghost role's story, shown when the ghost wakes up in it (StationSim.GhostRoles)
 
         // Organs (StationSim.Brain..Eyes) and limbs (Zones order): damage 0..100, missing parts, a smashed face.
         public readonly float[] Organ = new float[8];          // brain, heart, lungs, liver, stomach, eyes, ears, appendix

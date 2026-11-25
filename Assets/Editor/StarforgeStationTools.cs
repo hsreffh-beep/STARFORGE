@@ -3278,6 +3278,54 @@ public static class StarforgeStationTools
             Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwDead && pwBack,
                   "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
         }
+
+        // the planetoid (StationSim.Planetoid) rolled with an ocean world, the hermit ghost role (StationSim.GhostRoles),
+        // and both xenoarch docks: the mining shuttle flies to xenoarch_1, the public one to xenoarch_2
+        {
+            StationSim.SkipTerrain = false;
+            StationSim.NextPlanet = "beach";
+            StationSim plz = new StationSim(file, cat, 8383);
+            StationSim.NextPlanet = null;
+            StationSim.SkipTerrain = true;
+            CrewMember plMe = plz.AddMember(new CharacterProfile { name = "Призрак Проверки" }, engineer, true);
+            plz.Threats = false;
+            plz.CrewAiDisabled = true;
+            bool plType = plz.Planet != null && plz.Planet.id == "beach";
+            int plGround = 0, plWalls = 0;
+            if (plz.PlanetSector != null)
+                for (int plY = plz.PlanetSector.y; plY < plz.PlanetSector.y + plz.PlanetSector.h; plY++)
+                    for (int plX = plz.PlanetSector.x; plX < plz.PlanetSector.x + plz.PlanetSector.w; plX++)
+                    {
+                        int plI = plX + plY * plz.Map.Width;
+                        if (plz.Map.File.turfKind[plI] == StationFile.TurfFloor) plGround++;
+                        else if (plz.Map.File.turfKind[plI] == StationFile.TurfWall) plWalls++;
+                    }
+            GhostRole plRole = plz.GhostRoles.Find(g => g.Id == "hermit");
+            plz.Die(plMe);
+            string plWhy = null;
+            CrewMember plHermit = plRole != null ? plz.TakeGhostRole(plRole, plMe.Profile, out plWhy) : null;
+            if (plHermit != null) plz.Possess(plHermit);
+            for (int plT = 0; plT < 20; plT++) plz.Tick(0.25f);
+            int plCell = plHermit != null ? plHermit.Cell.x + plHermit.Cell.y * plz.Map.Width : 0;
+            bool plAlive = plHermit != null && !plHermit.Dead && plz.Player == plHermit && plRole.Taken;
+            bool plOnPlanet = plHermit != null && plz.SectorAt(plHermit.Position) == plz.PlanetSector;
+            bool plBreathe = plHermit != null && plz.Atmos.O2[plCell] > 15f;
+            int plMetal = 0;
+            foreach (ItemEntity plE in plz.Items) if (plE.Holder == null && plE.Def.type.Contains("/sheet/metal") && plz.SectorAt(plE.Pos) == plz.PlanetSector) plMetal += plE.Amount;
+            bool plLathe = plz.Machines.Exists(m => m.Type == "/obj/machinery/autolathe" && plz.SectorAt(new Vector2(m.X + 0.5f, m.Y + 0.5f)) == plz.PlanetSector);
+            // the docks
+            ShuttleCraft plMine = plz.Shuttles.Find(x => x.Id == "mining_home"), plPub = plz.Shuttles.Find(x => x.Id == "commonmining_home");
+            ShuttleCraft plX1 = plz.Route(plMine).Find(x => x.Id == "lavaland_common_away_xenoarch_1");
+            ShuttleCraft plX2 = plz.Route(plPub).Find(x => x.Id == "lavaland_common_away_xenoarch_2");
+            string plFly = plX1 != null ? plz.FlyTo(plMe, plX1) : "no dock";
+            for (int plT = 0; plT < 400 && plX1 != null && !(plX1.Present && plX1.Mode == ShuttleMode.Docked); plT++) plz.Tick(0.25f);
+            bool plDocked1 = plX1 != null && plX1.Present && plX1.Mode == ShuttleMode.Docked;
+            StationSector plXs = plX1 != null ? plz.SectorAt(plX1.Center) : null;
+            Check(plType && plGround > 8000 && plz.PlanetFloraCount > 300 && plz.PlanetFaunaCount > 5 && plAlive && plOnPlanet && plBreathe && plMetal >= 100 && plLathe && plX2 != null && plDocked1 && plXs != null && plXs.kind == "xenoarch",
+                  "planetoid: " + (plz.Planet != null ? plz.Planet.id : "none") + " ground " + plGround + " rock " + plWalls + " flora " + plz.PlanetFloraCount + " fauna " + plz.PlanetFaunaCount
+                  + "; hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
+                  + ", metal at home " + plMetal + ", autolathe " + plLathe + "; xenoarch docks: public " + (plX2 != null) + ", mining shuttle there " + plDocked1 + " (" + plFly + ") in " + (plXs != null ? plXs.kind : "-"));
+        }
     }
 
     public static void RunQuickBatch()

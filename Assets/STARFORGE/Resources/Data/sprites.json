@@ -16545,6 +16545,3214 @@
    "source": "BlueMoon icons/mob/lavaland/lavaland_monsters.dmi"
   },
   {
+   "name": "fx_boom",
+   "frameWidth": 96,
+   "frameHeight": 96,
+   "frames": 7,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_boom_smoke",
+   "frameWidth": 96,
+   "frameHeight": 96,
+   "frames": 3,
+   "fps": 7.5,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_debris_7",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_onfire_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 12.5,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_onfire_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 12.5,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_onfire_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 12.5,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_onfire_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 12.5,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_scorch",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_tilefire_small",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_tilefire_medium",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_tilefire_big",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_emitter_on_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_open_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_on_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_open_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_on_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_open_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_on_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_emitter_open_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/singularity.dmi"
+  },
+  {
+   "name": "fx_beam_emitter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/projectiles_tracer.dmi"
+  },
+  {
+   "name": "fx_beam_emitter_muzzle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/projectiles_muzzle.dmi"
+  },
+  {
+   "name": "fx_beam_emitter_impact",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/projectiles_impact.dmi"
+  },
+  {
+   "name": "fx_reflector_base",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/structures.dmi"
+  },
+  {
+   "name": "fx_reflector_single",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/structures.dmi"
+  },
+  {
+   "name": "fx_reflector_double",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/structures.dmi"
+  },
+  {
+   "name": "fx_reflector_box",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/structures.dmi"
+  },
+  {
+   "name": "fx_devpipe_intact_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_exposed_s",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_intact_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_exposed_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_intact_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_exposed_e",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_intact_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_devpipe_exposed_w",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "fx_tendril",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 5,
+   "fps": 3.85,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_0",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_1",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_2",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_low_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_fire_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_hearth_glow_3",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 2,
+   "fps": 4.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_head_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_chest_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_arm_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_arm_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_l_leg_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_01",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_02",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "fx_dam_r_leg_03",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_jumptomob",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_orbit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_teleport",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_reenter_corpse",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "ui_ghost_spawners",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "anim_closet_closet_generic",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_freezer",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_mining",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_emergency",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_wallcloset_solgov_wall",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
+  },
+  {
+   "name": "anim_closet_closet_med_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_fire",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_eng",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bio",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_sec",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cabinet",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bs",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_qm",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_science",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_wallcloset_freezer_wall",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
+  },
+  {
+   "name": "anim_closet_closet_eng_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_atmos",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_med",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_brigdoc",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_syndicate",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_ntr",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bomb",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hop",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_bridge",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_warden",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_tac",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cap",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_ce",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_wallcloset_generic_wall",
+   "frameWidth": 64,
+   "frameHeight": 64,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallcloset.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hos",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_emt_secure",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_cmo",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_hydro",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_closet_closet_rd",
+   "frameWidth": 64,
+   "frameHeight": 80,
+   "frames": 9,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/closet.dmi"
+  },
+  {
+   "name": "anim_extcab_closed_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_open_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_open_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_closed_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_swing_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_closed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_open_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_open_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_closed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_swing_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_closed_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_open_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_open_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_closed_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_swing_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_closed_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_open_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_open_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_empty_closed_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_extcab_swing_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/wallmounts.dmi"
+  },
+  {
+   "name": "anim_phone_rotary_phone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_rotary_phone_2_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 6.67,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_rotary_phone_2_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_2_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4_ring",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_phone_wall_phone_4_ear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
+  },
+  {
+   "name": "anim_work_autolathe_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 6.67,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_work_protolathe_n",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 13,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_work_circuit_imprinter_ani",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 25,
+   "fps": 12.5,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_work_fab_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 5.43,
+   "source": "BlueMoon icons/obj/robotics.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_mixer_on_f_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_volpump_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_mixer_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_mixer_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_mixer_on_f_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_heater_1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_heater_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_power_portgen0_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 21,
+   "fps": 14.0,
+   "source": "BlueMoon icons/obj/power.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_freezer_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_smartfridge_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_pool_poolc_3_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/pool.dmi"
+  },
+  {
+   "name": "anim_idle_vending_games_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.9,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackorange_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.83,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cigs_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.03,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_dinnerware_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.67,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_boozeomat_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_wallmed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_wallmed_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackblue_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_newscaster_normal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 19,
+   "fps": 1.16,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_vending_coffee_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.38,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_req_comp0_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_stacker_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.08,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_Cryogenic2_cellconsole_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_secdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_meter_meterX_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "BlueMoon icons/obj/atmospherics/pipes/meter.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cola_black_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.98,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sovietsoda_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.71,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_mac_vulpix_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.14,
+   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_objects_commdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon modular_splurt/icons/obj/objects.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_vending_curadrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_biogenerator_biogen_empty_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/biogenerator.dmi"
+  },
+  {
+   "name": "anim_idle_vending_seeds_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.91,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_colormate_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 14,
+   "fps": 1.79,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_clothes_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_heater_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_nutri_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.35,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_theater_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.78,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_idle_camera_xraycam_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.96,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_camera_xraycam_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.96,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_syndrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 40,
+   "fps": 9.09,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_capsdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mflash1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_turret_control_control_standby_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
+  },
+  {
+   "name": "anim_idle_vending_greed_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.29,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_detdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cargodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_lawdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_freezer_1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_syndi_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sec_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 0.4,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_camera_xraycam_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.96,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_vault_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_red_cola_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.11,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_honey_vender_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.7,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_Cryogenic2_cellconsole_1_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_supply_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_crew_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_camera_camera_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 3.05,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_idle_camera_xraycam_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.96,
+   "source": "BlueMoon icons/obj/machines/camera.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_objects_fuel_pizdec_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/objects.dmi"
+  },
+  {
+   "name": "anim_idle_vending_brigdoc_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_turret_control_control_standby_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_commsyndie_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_sustenance_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_med_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_generic_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.03,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_cart_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mflash1_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_stacker_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.08,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_cameras_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_supermatter_sm_2",
+   "frameWidth": 32,
+   "frameHeight": 48,
+   "frames": 3,
+   "fps": 13.64,
+   "source": "BlueMoon icons/obj/supermatter.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_mixer_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_screen_computer_solar_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackgreen_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_atmosdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snackteal_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.48,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_tool_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_engidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 2.06,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_soda_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.85,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_starkist_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.77,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_engivend_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.14,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_teleporter_controller_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/machines/teleporter.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chemdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_Cola_Machine_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.08,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_mixer_on_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_idle_vending_snack_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_trinary_devices_filter_on_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medlaptop_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_medcomp_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_bardrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_medidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_Cryogenic2_scanner_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
+  },
+  {
+   "name": "anim_idle_vending_virodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chefdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_pwr_game_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.9,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_drug_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_genedrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_holocontrol_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_hydrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_vending_janidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_freezer_1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_barkbox_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.75,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_security_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_robodrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_power_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_scidrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mecha_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vending_chapdrobe_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_vending_shamblers_juice_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.7,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_invaders_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_watercloset_magic_mirror_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/watercloset.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_relay_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 16,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_pole_pole_2",
+   "frameWidth": 32,
+   "frameHeight": 74,
+   "frames": 18,
+   "fps": 10.0,
+   "source": "BlueMoon modular_splurt/icons/obj/pole.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fan_tiny_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_available_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fan_tiny_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fan_tiny_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_available_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_objects_miningbeacon_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 1.33,
+   "source": "BlueMoon icons/obj/objects.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_shuttle_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_console_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_hand_of_god_structures_convertaltar_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/hand_of_god_structures.dmi"
+  },
+  {
+   "name": "anim_screen_library_computer_on_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.86,
+   "source": "BlueMoon icons/obj/library.dmi"
+  },
+  {
+   "name": "anim_idle_particle_accelerator_control_boxp1_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/particle_accelerator.dmi"
+  },
+  {
+   "name": "anim_idle_barbershop_barber_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon modular_bluemoon/krashly/icons/obj/barbershop.dmi"
+  },
+  {
+   "name": "anim_idle_equipment_sextractor_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "anim_screen_research_nanite_cloud_controller_screen_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 16,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_screen_computer_nanite_chamber_control_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_research_nanite_programmer_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 32,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_idle_fax_fax_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 1.67,
+   "source": "BlueMoon icons/obj/machines/fax.dmi"
+  },
+  {
+   "name": "anim_screen_computer_command_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_available_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_ore_redemption_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 19,
+   "fps": 2.88,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fans_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_idle_vending_mail_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_comm_server_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_blackbox_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 14.29,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_processor_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_bus_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_hub_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_screen_computer_vault_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_broadcast_receiver_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.22,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_monitor_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_logs_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_logs_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_telecomms_AAS_On_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_taken_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.22,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_console_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_equipment_dnamod_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_floors_light_on_w_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/turf/floors.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_furnace_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_idle_mining_machines_unloader_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_limbgrower_limbgrower_idleoff_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/machines/limbgrower.dmi"
+  },
+  {
+   "name": "anim_idle_mecha_mauler_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 16,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mecha/mecha.dmi"
+  },
+  {
+   "name": "anim_idle_survival_pod_fan_tiny_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
+  },
+  {
+   "name": "anim_screen_computer_generic_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_cult_tomealtar_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/cult.dmi"
+  },
+  {
+   "name": "anim_idle_vending_robotics_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 1.43,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_library_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.86,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_vehicles_skateboard_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/vehicles.dmi"
+  },
+  {
+   "name": "anim_idle_research_tdoppler_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 2.0,
+   "source": "BlueMoon icons/obj/machines/research.dmi"
+  },
+  {
+   "name": "anim_idle_nest_nether_2",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/nest.dmi"
+  },
+  {
+   "name": "anim_idle_kitchen_synthesizer_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 6.67,
+   "source": "BlueMoon icons/obj/machines/kitchen.dmi"
+  },
+  {
+   "name": "anim_screen_computer_dna_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 22,
+   "fps": 6.29,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_effects_holo_fan_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 20.0,
+   "source": "BlueMoon icons/effects/effects.dmi"
+  },
+  {
    "name": "fx_doorasm_station_public_1",
    "frameWidth": 32,
    "frameHeight": 32,
@@ -17751,3206 +20959,6 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
-  },
-  {
-   "name": "fx_boom",
-   "frameWidth": 96,
-   "frameHeight": 96,
-   "frames": 7,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_boom_smoke",
-   "frameWidth": 96,
-   "frameHeight": 96,
-   "frames": 3,
-   "fps": 7.5,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_0",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_3",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_debris_7",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_onfire_0",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 12.5,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_onfire_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 12.5,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_onfire_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 12.5,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_onfire_3",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 12.5,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_scorch",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_tilefire_small",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_tilefire_medium",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_tilefire_big",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_emitter_on_s",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_open_s",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_on_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_open_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_on_e",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_open_e",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_on_w",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_emitter_open_w",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/singularity.dmi"
-  },
-  {
-   "name": "fx_beam_emitter",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/projectiles_tracer.dmi"
-  },
-  {
-   "name": "fx_beam_emitter_muzzle",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/projectiles_muzzle.dmi"
-  },
-  {
-   "name": "fx_beam_emitter_impact",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/projectiles_impact.dmi"
-  },
-  {
-   "name": "fx_reflector_base",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/structures.dmi"
-  },
-  {
-   "name": "fx_reflector_single",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/structures.dmi"
-  },
-  {
-   "name": "fx_reflector_double",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/structures.dmi"
-  },
-  {
-   "name": "fx_reflector_box",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/structures.dmi"
-  },
-  {
-   "name": "fx_devpipe_intact_s",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_exposed_s",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_intact_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_exposed_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_intact_e",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_exposed_e",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_intact_w",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_devpipe_exposed_w",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "fx_tendril",
-   "frameWidth": 32,
-   "frameHeight": 64,
-   "frames": 5,
-   "fps": 3.85,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_low_0",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_fire_0",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_glow_0",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 2,
-   "fps": 4.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_low_1",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_fire_1",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_glow_1",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 2,
-   "fps": 4.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_low_2",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_fire_2",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_glow_2",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 2,
-   "fps": 4.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_low_3",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_fire_3",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_hearth_glow_3",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 2,
-   "fps": 4.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "anim_closet_closet_generic",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_freezer",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_mining",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_emergency",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_wallcloset_solgov_wall",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallcloset.dmi"
-  },
-  {
-   "name": "anim_closet_closet_fire",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_eng",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bio",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_sec",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cabinet",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bs",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_qm",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_wallcloset_freezer_wall",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallcloset.dmi"
-  },
-  {
-   "name": "anim_closet_closet_med",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_brigdoc",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_syndicate",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_ntr",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bomb",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hop",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_bridge",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_eng_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_warden",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_tac",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cap",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_ce",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_atmos",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_wallcloset_generic_wall",
-   "frameWidth": 64,
-   "frameHeight": 64,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallcloset.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hos",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_emt_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_med_secure",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_cmo",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_hydro",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_science",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_closet_closet_rd",
-   "frameWidth": 64,
-   "frameHeight": 80,
-   "frames": 9,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/closet.dmi"
-  },
-  {
-   "name": "anim_extcab_closed_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_open_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_open_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_closed_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_swing_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_closed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_open_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_open_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_closed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_swing_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_closed_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_open_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_open_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_closed_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_swing_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_closed_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_open_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_open_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_empty_closed_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_extcab_swing_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 0.0,
-   "source": "BlueMoon icons/obj/wallmounts.dmi"
-  },
-  {
-   "name": "anim_phone_rotary_phone_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_rotary_phone_2_ring",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 6.67,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_rotary_phone_2_ear",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_2_ring",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 3.33,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_2_ear",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_4_ring",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 3.33,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_phone_wall_phone_4_ear",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/structures/phone.dmi"
-  },
-  {
-   "name": "anim_work_autolathe_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 6.67,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_work_protolathe_n",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 13,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_work_circuit_imprinter_ani",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 25,
-   "fps": 12.5,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_work_fab_active",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 5.43,
-   "source": "BlueMoon icons/obj/robotics.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_filter_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_pump_on_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_pump_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_volpump_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_pump_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_filter_on_f_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_filter_on_f_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_pump_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_mixer_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_volpump_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_mixer_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_filter_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_volpump_on_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_binary_devices_volpump_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_mixer_on_f_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_mixer_on_f_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_trinary_devices_filter_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_heater_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_freezer_1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_on_power_portgen0_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 21,
-   "fps": 14.0,
-   "source": "BlueMoon icons/obj/power.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_freezer_1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_freezer_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_freezer_1_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_on_thermomachine_heater_1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_smartfridge_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_pool_poolc_3_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/pool.dmi"
-  },
-  {
-   "name": "anim_idle_vending_games_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.9,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snackorange_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.83,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cigs_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.03,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_dinnerware_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.67,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_boozeomat_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_wallmed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_wallmed_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snackblue_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_newscaster_normal_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 19,
-   "fps": 1.16,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mass_driver_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 1.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_vending_coffee_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.38,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_req_comp0_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.5,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_stacker_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.08,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_idle_Cryogenic2_cellconsole_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_secdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_meter_meterX_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.0,
-   "source": "BlueMoon icons/obj/atmospherics/pipes/meter.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cola_black_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.98,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sovietsoda_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.71,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_mac_vulpix_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.14,
-   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_objects_commdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon modular_splurt/icons/obj/objects.dmi"
-  },
-  {
-   "name": "anim_idle_vending_curadrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_watercloset_magic_mirror_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/watercloset.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_biogenerator_biogen_empty_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/biogenerator.dmi"
-  },
-  {
-   "name": "anim_idle_vending_colormate_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 14,
-   "fps": 1.79,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_clothes_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_thermomachine_heater_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_theater_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.78,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_xraycam_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 2.96,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_camera_xraycam_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 2.96,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_bounty_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_syndrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 40,
-   "fps": 9.09,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_capsdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mflash1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_turret_control_control_standby_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
-  },
-  {
-   "name": "anim_idle_vending_greed_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.29,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_detdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cargodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_lawdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_seclaptop_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_thermomachine_freezer_1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_syndi_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sec_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 0.4,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_bounty_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_pwr_game_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.9,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_camera_xraycam_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 2.96,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_request_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_vault_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_seclaptop_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_9",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_Cryogenic2_cellconsole_1_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_supply_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_camera_xraycam_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 2.96,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_objects_fuel_pizdec_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/objects.dmi"
-  },
-  {
-   "name": "anim_idle_vending_brigdoc_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon modular_bluemoon/icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_red_cola_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.11,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_turret_control_control_standby_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/turret_control.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_commsyndie_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_sustenance_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_med_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_generic_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.03,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_cart_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_nutri_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.35,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_seeds_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.91,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_seclaptop_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mflash1_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_6",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_stacker_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 3.08,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_cameras_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_supermatter_sm_2",
-   "frameWidth": 32,
-   "frameHeight": 48,
-   "frames": 3,
-   "fps": 13.64,
-   "source": "BlueMoon icons/obj/supermatter.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_mixer_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_screen_computer_solar_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_camera_camera_5",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 3.05,
-   "source": "BlueMoon icons/obj/machines/camera.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snackgreen_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_atmosdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snackteal_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.48,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_tool_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_engidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 2.06,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_soda_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.85,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_starkist_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.77,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_engivend_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.14,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_filter_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_screen_computer_teleport_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_teleporter_controller_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/machines/teleporter.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chemdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_Cola_Machine_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.08,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_mixer_on_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_idle_vending_snack_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.5,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_filter_on_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medlaptop_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_medcomp_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_bardrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_medidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_Cryogenic2_scanner_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/Cryogenic2.dmi"
-  },
-  {
-   "name": "anim_idle_vending_virodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mining_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 1.64,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chefdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_drug_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_genedrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_crew_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 20,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_holocontrol_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_hydrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_vending_janidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_thermomachine_freezer_1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
-  },
-  {
-   "name": "anim_idle_vending_barkbox_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.75,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_security_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_robodrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_power_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_scidrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_mecha_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_chapdrobe_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.82,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_mass_driver_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 5,
-   "fps": 1.0,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_trinary_devices_filter_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
-  },
-  {
-   "name": "anim_idle_vending_shamblers_juice_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.7,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_invaders_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_teleport_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vending_honey_vender_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.7,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_relay_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 16,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_pole_pole_2",
-   "frameWidth": 32,
-   "frameHeight": 74,
-   "frames": 18,
-   "fps": 10.0,
-   "source": "BlueMoon modular_splurt/icons/obj/pole.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fan_tiny_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_dorm_available_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fan_tiny_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fan_tiny_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_dorm_available_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_objects_miningbeacon_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 1.33,
-   "source": "BlueMoon icons/obj/objects.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_shuttle_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_console_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_library_computer_on_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.86,
-   "source": "BlueMoon icons/obj/library.dmi"
-  },
-  {
-   "name": "anim_idle_particle_accelerator_control_boxp1_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/particle_accelerator.dmi"
-  },
-  {
-   "name": "anim_idle_barbershop_barber_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon modular_bluemoon/krashly/icons/obj/barbershop.dmi"
-  },
-  {
-   "name": "anim_idle_equipment_sextractor_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "anim_screen_research_nanite_cloud_controller_screen_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 16,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_screen_computer_nanite_chamber_control_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_research_nanite_programmer_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 32,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_idle_fax_fax_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 1.67,
-   "source": "BlueMoon icons/obj/machines/fax.dmi"
-  },
-  {
-   "name": "anim_screen_computer_command_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_dorm_available_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_ore_redemption_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 19,
-   "fps": 2.88,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fans_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_idle_vending_mail_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 15,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_comm_server_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_stationobjs_blackbox_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 7,
-   "fps": 14.29,
-   "source": "BlueMoon icons/obj/stationobjs.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_processor_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 12,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_bus_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_hub_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_screen_computer_vault_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_broadcast_receiver_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.22,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_screen_computer_comm_monitor_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 2.5,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_comm_logs_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_screen_computer_comm_logs_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_telecomms_AAS_On_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/telecomms.dmi"
-  },
-  {
-   "name": "anim_idle_terminals_dorm_taken_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 2.22,
-   "source": "BlueMoon icons/obj/terminals.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_console_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_idle_equipment_dnamod_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/hydroponics/equipment.dmi"
-  },
-  {
-   "name": "anim_screen_computer_explosive_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 9,
-   "fps": 1.76,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_floors_light_on_w_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/turf/floors.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_furnace_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 6,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_idle_mining_machines_unloader_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 3,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/machines/mining_machines.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_limbgrower_limbgrower_idleoff_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 3.33,
-   "source": "BlueMoon icons/obj/machines/limbgrower.dmi"
-  },
-  {
-   "name": "anim_idle_mecha_mauler_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 16,
-   "fps": 10.0,
-   "source": "BlueMoon icons/mecha/mecha.dmi"
-  },
-  {
-   "name": "anim_idle_survival_pod_fan_tiny_8",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 20.0,
-   "source": "BlueMoon icons/obj/lavaland/survival_pod.dmi"
-  },
-  {
-   "name": "anim_screen_computer_generic_1",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_cult_tomealtar_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 8,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/cult.dmi"
-  },
-  {
-   "name": "anim_idle_vending_robotics_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 1.43,
-   "source": "BlueMoon icons/obj/vending.dmi"
-  },
-  {
-   "name": "anim_screen_computer_library_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.86,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "anim_idle_vehicles_skateboard_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 10.0,
-   "source": "BlueMoon icons/obj/vehicles.dmi"
-  },
-  {
-   "name": "anim_idle_research_tdoppler_4",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 2.0,
-   "source": "BlueMoon icons/obj/machines/research.dmi"
-  },
-  {
-   "name": "anim_idle_nest_nether_2",
-   "frameWidth": 32,
-   "frameHeight": 64,
-   "frames": 10,
-   "fps": 10.0,
-   "source": "BlueMoon icons/mob/nest.dmi"
-  },
-  {
-   "name": "anim_idle_hand_of_god_structures_convertaltar_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 2,
-   "fps": 5.0,
-   "source": "BlueMoon icons/obj/hand_of_god_structures.dmi"
-  },
-  {
-   "name": "anim_idle_kitchen_synthesizer_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 6.67,
-   "source": "BlueMoon icons/obj/machines/kitchen.dmi"
-  },
-  {
-   "name": "anim_screen_computer_dna_2",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 22,
-   "fps": 6.29,
-   "source": "BlueMoon icons/obj/computer.dmi"
-  },
-  {
-   "name": "fx_dam_head_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_head_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_head_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_head_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_head_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_head_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_chest_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_arm_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_arm_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_l_leg_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_10",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_20",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_30",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_01",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_02",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "fx_dam_r_leg_03",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 4,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "ui_ghost_jumptomob",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "ui_ghost_orbit",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "ui_ghost_teleport",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "ui_ghost_reenter_corpse",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "bluemoon"
-  },
-  {
-   "name": "ui_ghost_spawners",
-   "frameWidth": 32,
-   "frameHeight": 32,
-   "frames": 1,
-   "fps": 0.0,
-   "source": "bluemoon"
   }
  ]
 }
