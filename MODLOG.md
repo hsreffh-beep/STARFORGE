@@ -2760,3 +2760,12 @@
   - the ghost hatches as a lizard of the tribe, in its wraps and gladiator's helmet, with a bone spear;
   - the nest's walkers take them as kin, with BM's story and rules.
 - The planets' sprites spread over a second atlas sheet when one is full.
+
+## Inflatable walls and doors (v0.85, from SierraBay12)
+- Every fire closet holds an emergency kit: 2 walls and 1 door. There is also the barrier box: 3 walls and 2 doors.
+- A folded inflatable in hand, a click on a free tile beside you: it inflates there in a second. It is airtight, so a breach can be sealed on the spot.
+- An inflatable door opens and shuts by hand.
+- Ctrl+click lets the air out slowly: it folds back into the item.
+- A sharp edge or a blast punctures it: it bursts with a bang and leaves a torn, useless membrane.
+- Strain: a pressure difference over 1000 kPa or heat over 1500 K wears it down (20 health, Bay's numbers), with warnings at 30 % and 70 %.
+- The art is Sierra's: the inflated wall swells into shape, the door plays its opening and closing frames, damage tints it red (Tools/import_inflatables.py).

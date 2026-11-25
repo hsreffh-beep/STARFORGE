@@ -687,6 +687,7 @@ namespace Starforge
             if (left && ClickPaperworkObject(cell)) return;
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
+            if (ClickInflatable(cell, left)) return;
             // a click on a door opens or shuts it (tools keep their own work on it: crowbar, welder, multitool, screwdriver)
             if (left && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool) || StationSim.IsEmag(p.HeldItem.Def)) && ClickDoor(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
@@ -1730,6 +1731,29 @@ namespace Starforge
         /// <summary>A timed action (BM do_after). While one runs, another on the same tile starts alongside it (two hands,
         /// one spot: unscrew a panel while the cable is cut), anything else waits in the queue and starts when the hands
         /// are free. Moving or being stunned drops them all.</summary>
+        /// <summary>Inflatables (StationSim.Inflatables): a folded one in hand inflates on a free tile beside you (a second);
+        /// a click on a door opens it, Ctrl+click lets the air out, a sharp edge punctures it.</summary>
+        bool ClickInflatable(Int2 cell, bool left)
+        {
+            if (!left) return false;
+            CrewMember p = Sim.Player;
+            Inflatable f = Sim.InflatableAt(cell);
+            ItemEntity held = p.HeldItem;
+            if (f == null)
+            {
+                if (held == null || !StationSim.IsInflatable(held.Def)) return false;
+                if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
+                ItemEntity it = held;
+                StartAction("Надуваете " + (it.Def.type == StationSim.InflatableDoor ? "дверь" : "стену"), 1f, () => { string why = Sim.Inflate(Sim.Player, it, cell); if (why != null) UI.Toast(why); });
+                return true;
+            }
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
+            if ((Keybinds.CurrentMods() & Keybinds.Ctrl) != 0) { StartAction("Спускаете воздух", 2.5f, () => Sim.Deflate(f, false)); return true; }
+            if (held != null && held.Def.sharp) { Sim.DamageInflatable(f, 20f); UI.Toast("Вы протыкаете мембрану."); return true; }
+            if (f.Door) { Sim.ToggleInflatableDoor(f); return true; }
+            return false;
+        }
+
         public PlayerAction StartAction(string label, float seconds, Action done)
         {
             Vector2 mw = MouseWorld();

@@ -49,6 +49,7 @@ namespace Starforge
             b.Flash = radius * 1.6f + 2f;
             b.Flame = fire ? radius * 0.8f : 0f;
             b.Tiles = BlastDistances(Cell(at), b.Light + 0.5f);
+            BurstInflatables(at, b.Heavy + 1f);   // membranes burst in the blast (StationSim.Inflatables)
             blasts.Add(b);
             if (InstantBlasts) { b.Age = 60f; TickBlasts(0f); }
             // the moment it goes: the fireball, the shockwave, the debris, the noise
