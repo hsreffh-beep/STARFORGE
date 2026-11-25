@@ -441,6 +441,7 @@ namespace Starforge
             foreach (CrewMember p in Crew)
             {
                 if (p.Dead || p.InTransit || p.IsSilicon && d.space) continue;
+                if (c.Type == AshWalkerType && p.Faction == "ashwalker") continue;   // one of the tribe
                 float dist = (p.Position - c.Position).magnitude;
                 if (dist > d.vision || dist >= bd || !CanSee(c.Position, p.Position, d.vision + 0.5f)) continue;
                 best = p;

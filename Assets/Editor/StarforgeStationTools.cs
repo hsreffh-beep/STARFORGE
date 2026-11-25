@@ -3361,6 +3361,22 @@ public static class StarforgeStationTools
             Check(dzId != null && dzCopies > 0 && dzGotRoom && dzStored == 1 && dzCrayon,
                   "infinite dorms: " + dzCopies + " copies of " + dzId + " all taken, number " + (dzCopies + 1) + " still gets a room " + dzGotRoom + " (" + dzExtra + "), rooms put away " + dzStored + ", number 1 back with its crayon " + dzCrayon);
         }
+
+        // the ash walker ghost role (StationSim.GhostRoles): an egg at each nest; the ghost hatches a lizard of the tribe
+        {
+            StationSim az = new StationSim(file, cat, 9292);
+            CrewMember azMe = az.AddMember(new CharacterProfile { name = "Призрак Племени" }, engineer, true);
+            az.Threats = false;
+            az.CrewAiDisabled = true;
+            GhostRole azRole = az.GhostRoles.Find(g => g.Faction == "ashwalker");
+            az.Die(azMe);
+            string azWhy = null;
+            CrewMember azWalker = azRole != null ? az.TakeGhostRole(azRole, azMe.Profile, out azWhy) : null;
+            bool azLizard = azWalker != null && azWalker.Profile.species == "lizard" && azWalker.Faction == "ashwalker";
+            bool azGear = azWalker != null && azWalker.Worn.ContainsKey("uniform") && azWalker.Worn["uniform"].Def.type.Contains("ash_walker");
+            Check(az.AshNests.Count == 0 || (azRole != null && azLizard && azGear),
+                  "ash walker role: nests " + az.AshNests.Count + ", role " + (azRole != null) + " at " + (azRole != null ? azRole.Where : "-") + ", hatched a lizard of the tribe " + azLizard + " in its wraps " + azGear + " " + azWhy);
+        }
     }
 
     public static void RunQuickBatch()

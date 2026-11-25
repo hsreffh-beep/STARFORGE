@@ -1,6 +1,29 @@
 {
 "entries": [
 {
+"title": "Ground edges, engines that spool up, ash walkers for ghosts (v0.84)",
+"version": "0.84",
+"date": "",
+"lines": [
+"Planetoid grounds meet with soft edges, the way Celadon smooths them: grass and snow lie over sand, sand over dirt and rock. The higher ground's border tile shows the lower one under its edge.",
+"Shuttle engines spool up at the dock before a run: a beep every second, the nozzles breathing hotter and brighter, their light on the dock.",
+"Ghost role \"Пеплоход\" (BM /obj/effect/mob_spawn/human/ash_walker):",
+"two hatchings at each living nest on Lavaland;",
+"the ghost hatches as a lizard of the tribe, in its wraps and gladiator's helmet, with a bone spear;",
+"the nest's walkers take them as kin, with BM's story and rules.",
+"The planets' sprites spread over a second atlas sheet when one is full."
+],
+"depth": [
+0,
+0,
+0,
+1,
+1,
+1,
+0
+]
+},
+{
 "title": "The planetoid looks like a world: rock, seas, ground, sound (v0.83)",
 "version": "0.83",
 "date": "",

@@ -2751,3 +2751,12 @@
   - when every copy of a room is taken, a new number gets the copy nobody is in that was left longest ago;
   - that room's things are put away under its old number;
   - going back to the old number brings the room back with its things.
+
+## Ground edges, engines that spool up, ash walkers for ghosts (v0.84)
+- Planetoid grounds meet with soft edges, the way Celadon smooths them: grass and snow lie over sand, sand over dirt and rock. The higher ground's border tile shows the lower one under its edge.
+- Shuttle engines spool up at the dock before a run: a beep every second, the nozzles breathing hotter and brighter, their light on the dock.
+- Ghost role "Пеплоход" (BM /obj/effect/mob_spawn/human/ash_walker):
+  - two hatchings at each living nest on Lavaland;
+  - the ghost hatches as a lizard of the tribe, in its wraps and gladiator's helmet, with a bone spear;
+  - the nest's walkers take them as kin, with BM's story and rules.
+- The planets' sprites spread over a second atlas sheet when one is full.
