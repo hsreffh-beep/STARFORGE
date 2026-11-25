@@ -164,6 +164,10 @@ namespace Starforge
             Shader addShader = Resources.Load<Shader>("Shaders/Additive");
             lightMaterial = lightShader != null ? new Material(lightShader) : null;
             additive = addShader != null ? new Material(addShader) : new Material(template);
+            // particles of explosions, fire and shots (VfxView)
+            if (vfx == null) vfx = new GameObject("Vfx").AddComponent<VfxView>();
+            vfx.transform.SetParent(transform, false);
+            vfx.Bind(s, this, additive, template);
 
             seatOver.Clear();
             BuildStatic();
@@ -224,7 +228,7 @@ namespace Starforge
             graffitiViews.Clear();
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
             monitorObjects = null;   // object indices of the old station
-            dynLights.Clear(); dynRects.Clear(); dynKey = ""; dynDirty = true;
+            dynLights.Clear(); dynRects.Clear(); dynKey = ""; dynDirty = true; flashes.Clear();
             machGlows.Clear(); machGlowObj.Clear(); machGlowMach.Clear(); machGlowColor.Clear(); machGlowAt = 0f;
             litCache.Clear(); doorShade = null; doorShadeSig = -1;   // a new map: nothing of the old lights' reach holds
             sr = sg = sb = null;
@@ -1420,6 +1424,16 @@ namespace Starforge
         // ------------------------------------------------------------ carried and loose lights (flashlights, lamps, flares)
 
         struct DynLight { public Vector2 At; public float Radius, Power; public Color Color; }
+        struct Flashing { public Vector2 At; public float Radius, Power, Start, Life; public Color Color; }
+        readonly List<Flashing> flashes = new List<Flashing>();
+        VfxView vfx;
+
+        /// <summary>A short burst of light on the tiles (walls stop it): an explosion, a muzzle flash, a flame.</summary>
+        public void Flash(Vector2 at, float radius, Color color, float life, float power)
+        {
+            if (flashes.Count > 24) flashes.RemoveAt(0);
+            flashes.Add(new Flashing { At = at, Radius = Mathf.Min(radius, 16f), Color = color, Start = Time.time, Life = Mathf.Max(0.03f, life), Power = power });
+        }
         struct DynRect { public int xMin, yMin, width, height; public int xMax { get { return xMin + width; } } public int yMax { get { return yMin + height; } } }
         readonly List<DynLight> dynLights = new List<DynLight>();
         readonly List<DynRect> dynRects = new List<DynRect>();
@@ -2010,6 +2024,16 @@ namespace Starforge
                 if (e.Holder == null && e.InItem == null && e.Container == null && e.On) { float r = StationSim.ItemLight(e); if (r > 0f) HandLight(ref n, glow, e.Pos, r * 0.8f, false, StationSim.IsFlare(e.Def)); }
             // fireplaces burning (StationSim.Hearth): their light by fuel left, flickering like a flare
             foreach (Hearth h in sim.Hearths) { float hl = StationSim.HearthLight(h); if (hl > 0f) HandLight(ref n, glow, h.Center + new Vector2(0f, -0.3f), hl, false, true); }
+            // flashes (VfxView): explosions, muzzle flashes, flames; they light the tiles while they last, fading fast
+            float now = Time.time;
+            for (int i = flashes.Count - 1; i >= 0; i--)
+            {
+                Flashing f = flashes[i];
+                float k = 1f - (now - f.Start) / f.Life;
+                if (k <= 0f) { flashes.RemoveAt(i); continue; }
+                dynLights.Add(new DynLight { At = f.At, Radius = f.Radius * (0.6f + 0.4f * k), Color = f.Color, Power = f.Power * k * k });
+            }
+            if (flashes.Count > 0) dynDirty = true;
             for (int i = n; i < handLights.Count; i++) handLights[i].enabled = false;
             UpdateDynamicLights();
         }

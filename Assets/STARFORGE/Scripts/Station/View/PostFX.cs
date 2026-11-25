@@ -27,7 +27,51 @@ namespace Starforge
 
         void OnDestroy() { if (mat != null) Destroy(mat); }
 
-        void OnRenderImage(RenderTexture src, RenderTexture dst)
+#if UNITY_2019_1_OR_NEWER
+        // A scriptable render pipeline (Unity 7 has no built-in one) never calls OnRenderImage: the camera draws into a
+        // texture of the screen's size and, once every camera is done, the same passes put it on the screen (the HUD's
+        // IMGUI is drawn after that, on top).
+        Camera cam;
+        RenderTexture target;
+
+        void OnEnable()
+        {
+            cam = GetComponent<Camera>();
+            UnityEngine.Rendering.RenderPipelineManager.endContextRendering += OnEndContext;
+        }
+
+        void OnDisable()
+        {
+            UnityEngine.Rendering.RenderPipelineManager.endContextRendering -= OnEndContext;
+            if (cam != null) cam.targetTexture = null;
+            if (target != null) { target.Release(); Destroy(target); target = null; }
+        }
+
+        void LateUpdate()
+        {
+            if (cam == null) return;
+            bool on = mat != null && Quality > 0 && UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline != null;
+            if (!on) { cam.targetTexture = null; return; }
+            if (target == null || target.width != Screen.width || target.height != Screen.height)
+            {
+                cam.targetTexture = null;
+                if (target != null) { target.Release(); Destroy(target); }
+                target = new RenderTexture(Screen.width, Screen.height, 24, RenderTextureFormat.ARGB32) { name = "STARFORGE PostFX" };
+                target.filterMode = FilterMode.Point;
+            }
+            cam.targetTexture = target;
+        }
+
+        void OnEndContext(UnityEngine.Rendering.ScriptableRenderContext ctx, System.Collections.Generic.List<Camera> cams)
+        {
+            if (cam == null || cam.targetTexture == null || target == null) return;
+            Process(target, null);
+        }
+#else
+        void OnRenderImage(RenderTexture src, RenderTexture dst) { Process(src, dst); }
+#endif
+
+        void Process(RenderTexture src, RenderTexture dst)
         {
             if (mat == null || Quality <= 0) { Graphics.Blit(src, dst); return; }
             bool bloom = Bloom && Quality >= 2;
