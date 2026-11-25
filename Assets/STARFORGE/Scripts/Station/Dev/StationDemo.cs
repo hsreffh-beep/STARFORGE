@@ -322,6 +322,43 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvfx") >= 0)
+            {
+                // -sfvfx: the effects (VfxView): a burst of gunfire, an explosion and a fire, in frames over time, then quit
+                Vector2 me = sim.Player.Position;
+                Vector2 dir = Vector2.right;
+                for (int k = 0; k < 5; k++)
+                {
+                    Vector2 m0 = me + new Vector2(0f, 0.25f) + dir * 0.5f;
+                    sim.Effect("muzzle", m0, m0 + dir * 0.7f, new Color(1f, 0.8f, 0.4f), 0.08f);
+                    sim.Effect("tracer", m0, me + new Vector2(6f, 0.25f + (k - 2) * 0.3f), new Color(1f, 0.85f, 0.5f), 0.12f);
+                    sim.Effect("casing", me + new Vector2(0f, 0.2f), me + new Vector2(-0.4f, -0.6f), new Color(0.85f, 0.65f, 0.25f), 3f);
+                    if (k == 1) yield return Shot("vfx_01_gunfire");
+                    yield return Wait(0.09f);
+                }
+                Vector2 boom = me + new Vector2(5f, 3f);
+                sim.Explosion(boom, 3, 0.25f, false, null);
+                yield return Wait(0.05f);
+                yield return Shot("vfx_02_blast_flash");
+                yield return Wait(0.3f);
+                yield return Shot("vfx_03_blast_fireball");
+                yield return Wait(1.2f);
+                yield return Shot("vfx_04_blast_smoke");
+                // a fire on the floor in front of the player
+                for (int fy = -1; fy <= 1; fy++)
+                    for (int fx = 3; fx <= 6; fx++)
+                    {
+                        int fi = sim.Map.Index(Mathf.FloorToInt(me.x) + fx, Mathf.FloorToInt(me.y) - 3 + fy);
+                        if (sim.Atmos.IsBlocked(fi)) continue;
+                        sim.Atmos.Plasma[fi] = 20f; sim.Atmos.O2[fi] = 40f; sim.Atmos.Temp[fi] = 900f; sim.Atmos.Fire[fi] = 1f;
+                    }
+                yield return Wait(2.5f);
+                yield return Shot("vfx_05_fire");
+                yield return Wait(4f);
+                yield return Shot("vfx_06_aftermath");
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfchat") >= 0)
             {
                 // -sfchat: announcements as cards, speech in the speaker's state, the chat looks and the settings window
