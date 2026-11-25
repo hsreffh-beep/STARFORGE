@@ -14,6 +14,10 @@
 | 161 | ghost roles from the maps, own roles, hermit home | OK (17 roles; castaway and xenoarchaeologist placed; hermit alive, breathing, 100 metal and an autolathe at home) |
 | 162 | atlas compacted (8 sheets), wooden home floor | OK |
 | 163 | footsteps by ground (v0.82) | OK |
+| 164 | planet rock, opaque grounds, home ring, doorstep flora | OK |
+| 165 | world ambience | OK |
+| 166 | infinite dorms (new check: 4 copies taken, a 5th number gets one, number 1 comes back with its item) | OK |
+| 167 | ground edges, shuttle spool-up | OK |
 
 Checks in the suite: megafauna, bioware, home fixtures, light fixtures and RLD, blueprints, no-power consoles, and the new
 planetoid one. The planetoid check covers: the type rolled, ground, rock, flora and fauna counts, the ghost roles, and the

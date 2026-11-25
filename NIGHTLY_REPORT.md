@@ -57,6 +57,15 @@ Branches:
 - `Tools/compact_atlas.py`: the station's sheets are numbered without gaps; 10 stale 2048² sheets that were loaded for nothing are gone.
 - `rock_smoothing.py` now numbers its sheet after the station's own.
 
+### Day 2 (2026-11-26): the planetoid made playable
+The user's complaints and what was done:
+- Gaps to space: nothing was open to space. The black jagged edges came from see-through shore and smoothing sprites. All ground sprites are now opaque.
+- Wooden floor: a one-tile ring of floor round the hermit's buildings. Gone; only the built tiles are indoors.
+- Trees over the shuttle: no trees within 5 tiles of the home; the doorstep gets grass, flowers and stones.
+- Dead and empty: each world's own rock (Celadon bitmask walls), the game's ground icons, seas animated, cloud shadows, more flora, ground edges over neighbours.
+- Sound: world ambience and weather sounds.
+- Infinite dorms; shuttle engines spool up visibly and audibly at the dock.
+
 ### UI
 - The changelog window "Список изменений" in the main menu: all 182 entries of MODLOG, with sub-items and a search.
 
