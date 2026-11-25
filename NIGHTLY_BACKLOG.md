@@ -18,11 +18,15 @@ Ordered by priority: crashes and broken visuals first, then what the user asked 
 - [x] Footsteps by ground (BM footstep families), the planetoid's grounds too.
 - [x] Atlas sheets compacted; stale sheets removed.
 
+- [x] Planetoid look: own rock per world, opaque grounds, animated seas, cloud shadows, doorstep flora, ground edges.
+- [x] World ambience and weather sounds.
+- [x] Infinite dorms.
+- [x] Shuttle spool-up at the dock.
+
 ## Next
+- [ ] Ground edges read weakly (grass to sand still stepped): check which grounds have edge states and the underlay choice.
 - [ ] Ghost roles for non-human spawners (golem shells, ash walker eggs, drones): need a non-human player body.
-- [ ] Planet rock looks: Celadon bitmask-smoothed walls (jungle, snow, sand rock) instead of grey asteroid rock everywhere.
 - [ ] Shuttles as physical objects: acceleration and braking on the flight between docks, engine plume per thrust, alarms.
-- [ ] Infinite dorms: rooms stamped on demand in the hotel sector, stored when empty.
 - [ ] Lifts between station decks (Sierra turbolifts).
 - [ ] Overmap à la Celadon: fly a shuttle between the station, Lavaland, xenoarch and the planetoid on a sector map.
 - [ ] Sound: engine hum by distance, atmosphere ambience per planet (wind, rain, lava), alarms.
