@@ -236,6 +236,47 @@ namespace Starforge
                         }
                 }
             }
+            // ground meeting ground: a smoothing ground's border tile shows the neighbour's ground under its own edge
+            // (Celadon grass over sand, snow over ice...), the edge drawn as a decal over the neighbour's ground
+            if (P.edges != null && P.edges.Length > 0)
+            {
+                Dictionary<int, StationEdgeSet> edgeOf = new Dictionary<int, StationEdgeSet>();
+                foreach (StationEdgeSet es in P.edges) edgeOf[es.full] = es;
+                int[] orig = (int[])f.turfSprite.Clone();
+                for (int y = s.y + 1; y < s.y + s.h - 1; y++)
+                    for (int x = s.x + 1; x < s.x + s.w - 1; x++)
+                    {
+                        int i = x + y * W;
+                        StationEdgeSet es;
+                        if (f.area[i] != planetArea || f.turfKind[i] != StationFile.TurfFloor || lavaSet.Contains(i) || !edgeOf.TryGetValue(orig[i], out es)) continue;
+                        int me = orig[i];
+                        System.Func<int, int, bool> same = (ax, ay) => { int j = ax + ay * W; return f.turfKind[j] != StationFile.TurfFloor || orig[j] == me; };
+                        bool n = same(x, y + 1), so = same(x, y - 1), e = same(x + 1, y), w = same(x - 1, y);
+                        int m = (n ? 1 : 0) | (so ? 2 : 0) | (e ? 4 : 0) | (w ? 8 : 0);
+                        if (n && e && same(x + 1, y + 1)) m |= 16;
+                        if (so && e && same(x + 1, y - 1)) m |= 32;
+                        if (so && w && same(x - 1, y - 1)) m |= 64;
+                        if (n && w && same(x - 1, y + 1)) m |= 128;
+                        if (m == 255) continue;
+                        int edge = -1;
+                        for (int k = 0; k < es.masks.Length; k++) if (es.masks[k] == m) { edge = es.sprites[k]; break; }
+                        if (edge < 0) continue;
+                        // the ground underneath: the commonest other ground round it
+                        Dictionary<int, int> votes = new Dictionary<int, int>();
+                        int under = -1, best = 0;
+                        for (int dy = -1; dy <= 1; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                            {
+                                int j = (x + dx) + (y + dy) * W;
+                                if ((dx == 0 && dy == 0) || f.turfKind[j] != StationFile.TurfFloor || orig[j] == me) continue;
+                                int v; votes.TryGetValue(orig[j], out v); votes[orig[j]] = ++v;
+                                if (v > best) { best = v; under = orig[j]; }
+                            }
+                        if (under < 0) continue;
+                        f.turfSprite[i] = under;
+                        planetFlora.Add(new StationObject { x = x, y = y, s = edge, layer = 2.05f, kind = "decal", type = "/turf/edge", name = "", dir = 2 });
+                    }
+            }
             // the world's own rock, smoothed by its neighbours (tg SMOOTH_BITMASK | SMOOTH_BORDER: the map's edge joins)
             if (pt.rockMask != null && pt.rockMask.Length > 0)
             {

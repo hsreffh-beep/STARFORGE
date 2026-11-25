@@ -519,6 +519,20 @@ namespace Starforge
                         if (s.Timer <= 0f) ShuttleDock(s);
                         break;
                     case ShuttleMode.Igniting:
+                        {
+                            // the engines spool up at the dock: a beep each second, the nozzles glowing brighter
+                            float before = s.Timer;
+                            float k01 = Mathf.Clamp01(1f - s.Timer / IgnitionTime);
+                            if (Mathf.FloorToInt(before) != Mathf.FloorToInt(before - dt)) Sfx("beep", s.Center);
+                            foreach (int ok in s.Objects)
+                            {
+                                StationObject eo = Map.File.objects[ok];
+                                if (eo.type == null || !eo.type.Contains("/shuttle/engine/propulsion") || Random01 > dt * 6f) continue;
+                                Vector2 nd = eo.dir == 1 ? Vector2.up : eo.dir == 4 ? Vector2.right : eo.dir == 8 ? Vector2.left : Vector2.down;
+                                Vector2 nz = new Vector2(eo.x + 0.5f, eo.y + 0.5f) + nd * 0.6f;
+                                Effect("spool", nz, nz + nd, new Color(1f, 0.7f, 0.35f), 0.3f + k01 * 0.5f);
+                            }
+                        }
                         s.Timer -= dt;
                         if (Player != null && Aboard(Player, s)) PendingShake = Mathf.Max(PendingShake, 0.08f + 0.1f * (1f - s.Timer / IgnitionTime));
                         if (s.Timer <= 0f) { s.Mode = ShuttleMode.Docked; DepartRun(s); }
