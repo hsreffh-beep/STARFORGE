@@ -65,6 +65,11 @@ namespace Starforge
         public static Material DefaultSpriteMaterial()
         {
             if (defaultSprite != null) return defaultSprite;
+#if UNITY_2019_1_OR_NEWER
+            // a scriptable pipeline: Sprites/Default draws nothing from a MeshRenderer (it reads the sprite renderer's colour)
+            Shader sm = Resources.Load<Shader>("Shaders/SpriteMesh");
+            if (sm != null && UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline != null) { defaultSprite = new Material(sm) { name = "SpriteMesh" }; return defaultSprite; }
+#endif
             GameObject tmp = new GameObject("tmp");
             defaultSprite = tmp.AddComponent<SpriteRenderer>().sharedMaterial;
             Destroy(tmp);
@@ -2056,7 +2061,7 @@ namespace Starforge
             if (flare) flick = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, at.y);   // LIGHT_COLOR_FLARE, flickering
             // the light itself goes into the light map (UpdateDynamicLights); the sprite is only the faint glow in the air
             Color lc = flare ? new Color(1f, 0.42f, 0.25f) : welder ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.88f, 0.7f);
-            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 1f : welder ? 0.6f : 1.05f) * flick });
+            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 0.9f : welder ? 0.55f : 0.8f) * flick });   // a torch lights the way, not a white hole in the middle
             v.color = flare ? new Color(0.98f, 0.3f, 0.12f, 0.12f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.14f * flick) : new Color(1f, 0.9f, 0.75f, 0.06f);
             v.transform.position = new Vector3(at.x, at.y, 0f);
             v.transform.localScale = Vector3.one * radius * 1.1f;

@@ -325,19 +325,19 @@ namespace Starforge
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvfx") >= 0)
             {
                 // -sfvfx: the effects (VfxView): a burst of gunfire, an explosion and a fire, in frames over time, then quit
-                Vector2 me = sim.Player.Position;
-                Vector2 dir = Vector2.right;
-                for (int k = 0; k < 5; k++)
+                Vector2 vfxMe = sim.Player.Position;
+                Vector2 vfxDir = Vector2.right;
+                for (int vfxK = 0; vfxK < 5; vfxK++)
                 {
-                    Vector2 m0 = me + new Vector2(0f, 0.25f) + dir * 0.5f;
-                    sim.Effect("muzzle", m0, m0 + dir * 0.7f, new Color(1f, 0.8f, 0.4f), 0.08f);
-                    sim.Effect("tracer", m0, me + new Vector2(6f, 0.25f + (k - 2) * 0.3f), new Color(1f, 0.85f, 0.5f), 0.12f);
-                    sim.Effect("casing", me + new Vector2(0f, 0.2f), me + new Vector2(-0.4f, -0.6f), new Color(0.85f, 0.65f, 0.25f), 3f);
-                    if (k == 1) yield return Shot("vfx_01_gunfire");
+                    Vector2 vfxM0 = vfxMe + new Vector2(0f, 0.25f) + vfxDir * 0.5f;
+                    sim.Effect("muzzle", vfxM0, vfxM0 + vfxDir * 0.7f, new Color(1f, 0.8f, 0.4f), 0.08f);
+                    sim.Effect("tracer", vfxM0, vfxMe + new Vector2(6f, 0.25f + (vfxK - 2) * 0.3f), new Color(1f, 0.85f, 0.5f), 0.12f);
+                    sim.Effect("casing", vfxMe + new Vector2(0f, 0.2f), vfxMe + new Vector2(-0.4f, -0.6f), new Color(0.85f, 0.65f, 0.25f), 3f);
+                    if (vfxK == 1) yield return Shot("vfx_01_gunfire");
                     yield return Wait(0.09f);
                 }
-                Vector2 boom = me + new Vector2(5f, 3f);
-                sim.Explosion(boom, 3, 0.25f, false, null);
+                Vector2 vfxBoom = vfxMe + new Vector2(5f, 3f);
+                sim.Explosion(vfxBoom, 3, 0.25f, false, null);
                 yield return Wait(0.05f);
                 yield return Shot("vfx_02_blast_flash");
                 yield return Wait(0.3f);
@@ -345,12 +345,12 @@ namespace Starforge
                 yield return Wait(1.2f);
                 yield return Shot("vfx_04_blast_smoke");
                 // a fire on the floor in front of the player
-                for (int fy = -1; fy <= 1; fy++)
-                    for (int fx = 3; fx <= 6; fx++)
+                for (int vfxFy = -1; vfxFy <= 1; vfxFy++)
+                    for (int vfxFx = 3; vfxFx <= 6; vfxFx++)
                     {
-                        int fi = sim.Map.Index(Mathf.FloorToInt(me.x) + fx, Mathf.FloorToInt(me.y) - 3 + fy);
-                        if (sim.Atmos.IsBlocked(fi)) continue;
-                        sim.Atmos.Plasma[fi] = 20f; sim.Atmos.O2[fi] = 40f; sim.Atmos.Temp[fi] = 900f; sim.Atmos.Fire[fi] = 1f;
+                        int vfxFi = sim.Map.Index(Mathf.FloorToInt(vfxMe.x) + vfxFx, Mathf.FloorToInt(vfxMe.y) - 3 + vfxFy);
+                        if (sim.Atmos.IsBlocked(vfxFi)) continue;
+                        sim.Atmos.Plasma[vfxFi] = 20f; sim.Atmos.O2[vfxFi] = 40f; sim.Atmos.Temp[vfxFi] = 900f; sim.Atmos.Fire[vfxFi] = 1f;
                     }
                 yield return Wait(2.5f);
                 yield return Shot("vfx_05_fire");
