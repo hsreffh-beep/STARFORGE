@@ -3328,6 +3328,39 @@ public static class StarforgeStationTools
                   + "; ghost roles " + plRoles + " (own castaway and xenoarchaeologist " + plOwn + "); hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
                   + ", metal at home " + plMetal + ", autolathe " + plLathe + "; xenoarch docks: public " + (plX2 != null) + ", mining shuttle there " + plDocked1 + " (" + plFly + ") in " + (plXs != null ? plXs.kind : "-"));
         }
+
+        // the Infinite Dormitories (StationSim.Hotel): every copy of a room taken, a fifth number still gets one (the room
+        // nobody is in that was left longest ago, its things put away), and the first number comes back with its things
+        {
+            StationSim dz = new StationSim(file, cat, 9191);
+            CrewMember dzMe = dz.AddMember(new CharacterProfile { name = "Постоялец Проверки" }, engineer, true);
+            dz.Threats = false;
+            dz.CrewAiDisabled = true;
+            List<HotelRoom> dzTpl = dz.HotelTemplates();
+            string dzId = dzTpl.Count > 0 ? dzTpl[0].id : null;
+            int dzCopies = 0;
+            foreach (HotelRoom dzR in dz.HotelRooms) if (dzR.id == dzId) dzCopies++;
+            Vector2 dzFrom = dzMe.Position;
+            string dzWhy = null;
+            for (int dzN = 1; dzN <= dzCopies; dzN++)
+            {
+                dzWhy = dz.HotelEnter(dzMe, dzN, dzId, dzFrom);
+                if (dzN == 1) dz.SpawnItem("/obj/item/toy/crayon/red", dzMe.Position);
+                dz.Tick(0.2f);
+                dz.HotelLeave(dzMe);
+                dz.Tick(0.2f);
+            }
+            string dzExtra = dz.HotelEnter(dzMe, dzCopies + 1, dzId, dzFrom);
+            bool dzGotRoom = dz.HotelRoomAt(dzMe.Position) != null;
+            int dzStored = dz.HotelStoredCount;
+            dz.HotelLeave(dzMe);
+            dz.Tick(0.2f);
+            dz.HotelEnter(dzMe, 1, dzId, dzFrom);
+            HotelRoom dzBack = dz.HotelRoomAt(dzMe.Position);
+            bool dzCrayon = dzBack != null && dz.Items.Exists(e => e.Def.type == "/obj/item/toy/crayon/red" && dz.HotelRoomAt(e.Pos) == dzBack);
+            Check(dzId != null && dzCopies > 0 && dzGotRoom && dzStored == 1 && dzCrayon,
+                  "infinite dorms: " + dzCopies + " copies of " + dzId + " all taken, number " + (dzCopies + 1) + " still gets a room " + dzGotRoom + " (" + dzExtra + "), rooms put away " + dzStored + ", number 1 back with its crayon " + dzCrayon);
+        }
     }
 
     public static void RunQuickBatch()

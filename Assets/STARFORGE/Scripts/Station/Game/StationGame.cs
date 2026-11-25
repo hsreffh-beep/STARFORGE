@@ -346,6 +346,33 @@ namespace Starforge
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
             TickGhosts();
             Renderer.Refresh(CameraRig.Cam);
+            UpdateWorldSound();
+        }
+
+        /// <summary>The ambience of the open ground under the camera (SoundFx.SetWorld): the world's own sound by its type
+        /// and the weather's on top; Lavaland's surface rumbles in a light ash wind; indoors and in space, none.</summary>
+        void UpdateWorldSound()
+        {
+            if (Sound == null || Sim == null) return;
+            Vector2 cp = CameraRig.Position;
+            int ci = Mathf.FloorToInt(cp.x) + Mathf.FloorToInt(cp.y) * Sim.Map.Width;
+            string world = null, weather = null;
+            float power = 0f;
+            if (Sim.Map.InBounds(Mathf.FloorToInt(cp.x), Mathf.FloorToInt(cp.y)) && Sim.IsOutdoor(ci))
+            {
+                StationSector ps = Sim.PlanetSector;
+                bool planetoid = ps != null && cp.x >= ps.x && cp.x < ps.x + ps.w && cp.y >= ps.y && cp.y < ps.y + ps.h;
+                string air = planetoid && Sim.Planet != null ? Sim.Planet.air : "lava";
+                world = air == "earth" ? "world_shore" : air == "jungle" ? "world_drizzle" : air == "cold" ? "world_tundra" : air == "desert" || air == "thin" ? "world_desert" : "world_lava";
+                if (planetoid)
+                {
+                    string w = Sim.Weather;
+                    weather = w == "rain" ? "world_rain" : w == "storm" ? "world_storm" : w == "snow" || w == "blizzard" || w == "dust" || w == "sandstorm" ? "world_wind" : w == "ash" ? "world_ash" : null;
+                    power = Sim.WeatherPower;
+                }
+                else { weather = "world_ash"; power = 0.35f; }
+            }
+            Sound.SetWorld(world, weather, power, cp);
         }
 
         void LateUpdate()

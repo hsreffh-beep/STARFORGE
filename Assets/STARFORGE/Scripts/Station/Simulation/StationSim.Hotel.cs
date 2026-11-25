@@ -18,6 +18,61 @@ namespace Starforge
         readonly Dictionary<CrewMember, Vector2> hotelReturn = new Dictionary<CrewMember, Vector2>();
         HashSet<int> hotelDoors;
 
+        /// <summary>A room put away (BM hilbertshotel storeRoom): its template and the things left in it, by their spot.</summary>
+        class StoredRoom { public string Template; public readonly List<string> Types = new List<string>(); public readonly List<Vector2> At = new List<Vector2>(); public readonly List<int> Amount = new List<int>(); }
+        readonly Dictionary<int, StoredRoom> hotelStored = new Dictionary<int, StoredRoom>();
+        readonly Dictionary<HotelRoom, float> hotelUsedAt = new Dictionary<HotelRoom, float>();
+        public int HotelStoredCount { get { return hotelStored.Count; } }
+
+        /// <summary>The Infinite Dormitories never run out (BM stores a room when everyone has left and loads it back by its
+        /// number): a free copy of the template, else the copy of that template nobody is in that was left longest ago,
+        /// whose things are put away under its number first.</summary>
+        HotelRoom TakeHotelCopy(string templateId)
+        {
+            HotelRoom free = null, oldest = null;
+            float oldestAt = float.MaxValue;
+            foreach (HotelRoom r in HotelRooms)
+            {
+                if (r.id != templateId) continue;
+                if (!hotelNumberOf.ContainsKey(r)) { free = r; break; }
+                if (OccupantsOf(r) > 0) continue;
+                float at;
+                if (!hotelUsedAt.TryGetValue(r, out at)) at = 0f;
+                if (at < oldestAt) { oldestAt = at; oldest = r; }
+            }
+            if (free != null) return free;
+            if (oldest == null) return null;
+            StoreHotelRoom(oldest);
+            return oldest;
+        }
+
+        void StoreHotelRoom(HotelRoom r)
+        {
+            int number = hotelNumberOf[r];
+            StoredRoom st = new StoredRoom { Template = r.id };
+            foreach (ItemEntity e in Items.ToArray())
+            {
+                if (e.Holder != null || e.Container != null || e.InItem != null || HotelRoomAt(e.Pos) != r) continue;
+                st.Types.Add(e.Def.type); st.At.Add(e.Pos - new Vector2(r.x, r.y)); st.Amount.Add(e.Amount);
+                Destroy(e);
+            }
+            hotelStored[number] = st;
+            hotelByNumber.Remove(number);
+            hotelNumberOf.Remove(r);
+        }
+
+        void RestoreHotelRoom(HotelRoom r, StoredRoom st)
+        {
+            // the copy may still hold the previous number's leftovers' places: what lies there now is cleared first
+            foreach (ItemEntity e in Items.ToArray())
+                if (e.Holder == null && e.Container == null && e.InItem == null && HotelRoomAt(e.Pos) == r) Destroy(e);
+            for (int k = 0; k < st.Types.Count; k++)
+            {
+                ItemEntity e = SpawnItem(st.Types[k], new Vector2(r.x, r.y) + st.At[k]);
+                if (e != null && st.Amount[k] > 1) e.Amount = st.Amount[k];
+            }
+        }
+
         public static bool IsHotelSphere(ItemDef d) { return d != null && d.type.StartsWith(HotelSphere); }
 
         public HotelRoom[] HotelRooms { get { return Map.File.hotel ?? new HotelRoom[0]; } }
@@ -81,12 +136,17 @@ namespace Starforge
             HotelRoom room;
             if (!hotelByNumber.TryGetValue(number, out room))
             {
-                room = null;
-                foreach (HotelRoom r in HotelRooms) if (r.id == templateId && !hotelNumberOf.ContainsKey(r)) { room = r; break; }
-                if (room == null) return HotelTemplates().Exists(t => t.id == templateId) ? "Все комнаты этого вида сейчас заняты — выберите другой вид." : "Выберите вид комнаты.";
+                StoredRoom stored;
+                bool back = hotelStored.TryGetValue(number, out stored);
+                string tpl = back ? stored.Template : templateId;
+                if (!HotelTemplates().Exists(t => t.id == tpl)) return "Выберите вид комнаты.";
+                room = TakeHotelCopy(tpl);
+                if (room == null) return "Во всех комнатах этого вида сейчас кто-то есть — выберите другой вид или подождите.";
                 hotelByNumber[number] = room;
                 hotelNumberOf[room] = number;
+                if (back) { RestoreHotelRoom(room, stored); hotelStored.Remove(number); }
             }
+            hotelUsedAt[room] = Elapsed;
             if (HotelRoomAt(c.Position) == null) hotelReturn[c] = from;
             Teleport(c, new Vector2(room.landX + 0.5f, room.landY + 0.5f));
             Sfx("sparks1", c.Position);
