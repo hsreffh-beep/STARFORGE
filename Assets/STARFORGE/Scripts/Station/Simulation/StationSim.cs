@@ -259,7 +259,8 @@ namespace Starforge
         {
             Elapsed += dt;
             TickDayNight(dt);
-            TickInflatables();   // the worlds' day and night (StationSim.DayNight)
+            TickInflatables();
+            TickCrashes(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);
             TickMods(dt);

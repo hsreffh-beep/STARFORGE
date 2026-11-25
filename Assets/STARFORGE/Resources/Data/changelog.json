@@ -1,6 +1,25 @@
 {
 "entries": [
 {
+"title": "Shuttle crash event (v0.86)",
+"version": "0.86",
+"date": "",
+"lines": [
+"A craft out of control comes down on the station: the radio warns where it will hit, an alarm sounds.",
+"Its hull (the escape pod's tiles and fittings) falls in from the sky, big and high, shrinking to its size and tumbling, trailing fire and black smoke; its shadow closes in on the spot.",
+"On impact: a blast with fire (light radius 5), a column of smoke with embers that hangs for half a minute, the camera shakes, metal and rods thrown around.",
+"Admin Trigger Event \"Падение шаттла (сюда)\" drops it on the clicked tile; with threats on, a rare random event drops it on a hallway.",
+"Test: \"shuttle crash\" (starts, comes down, leaves wreckage)."
+],
+"depth": [
+0,
+0,
+0,
+0,
+0
+]
+},
+{
 "title": "Inflatable walls and doors (v0.85, from SierraBay12)",
 "version": "0.85",
 "date": "",
