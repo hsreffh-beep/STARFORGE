@@ -117,3 +117,9 @@ See NIGHTLY_TEST_RESULTS.md.
 2. Sound: footsteps by floor type, ambience per world, engine hum.
 3. Infinite dorms on demand.
 4. Shuttle feel: plume by thrust, launch alarm, camera kick.
+
+## 2026-11-26
+- Shuttle crash event (v0.86): a falling hull with a fire-and-smoke trail, its shadow closing in, then a blast, lingering smoke and wreckage. Admin event plus a rare random one.
+- Airlock painter (v0.87, BM): repaints airlocks with BM's paint jobs, uses toner charges.
+- Archives: D:\STARFORGE_work\STARFORGE_v0.86_win64.zip (Unity 5.6), STARFORGE_v0.86_u7_win64.zip (Unity 7), STARFORGE_v0.86_source.zip.
+- Quick tests: runs 170 and 172 OK. Run 171 failed: the new painter test wrongly assumed a public door exists on the map; fixed in run 172.
