@@ -2688,3 +2688,34 @@
   - fixed: ScreenCapture.CaptureScreenshot, and BuildPlayer now returns a BuildReport;
   - every asset meta was upgraded by the new importer.
   - Not checked yet: rendering. The build pipeline warns about full-screen effects on the built-in pipeline.
+
+## Unity 7 renders, explosions and fire, day and night, weather, ghost roles (v0.81)
+- Unity 7 (branch unity7): the picture.
+  - The built-in pipeline is gone in Unity 7, so cameras drew nothing. The project now has its own URP 17.7 asset in Resources and switches to it at start.
+  - Walls, shadows, decals, items and smoke drew nothing from meshes under URP. They now use the game's own SpriteMesh shader instead of Sprites/Default.
+  - Coloured glows came out white, and a torch was a white hole in the middle. The sprite colour now reaches the shaders (_RendererColor); torch light is a little softer.
+  - Post-processing (bloom, grading, vignette) runs through a render target under URP.
+- Effects (VfxView), on both engines:
+  - Explosions: a white flash that lights the room, a rolling fireball rising, embers flung out, a dust ring, a smoke column that hangs for seconds, a scorch mark on the floor.
+  - Fire: embers rise, smoke drifts, the flames light the walls (fainter glow per tile, so a burning floor no longer burns white).
+  - Shots: the muzzle flash lights the shooter's surroundings, gun smoke, a hot streak along the tracer, sparks and dust where it lands.
+- Main menu:
+  - "Наблюдатель": watch the shift as a ghost from the start (no body on the station; ghost roles can be taken).
+  - "Список изменений": every entry of this log with its sub-items, newest first, with a search box (Tools/build_changelog.py).
+- Day and night on the worlds:
+  - The planetoid turns in 24 minutes, with sky light of its own type (green in the jungle, blue-white on snow, warm in the desert, red on the rock) and orange dawns and dusks.
+  - Lavaland and lava worlds never see night: ash-red light.
+  - Night cools the planetoid's air, the day warms it.
+  - Lavaland's surface is lit now (it was dark outside the lava).
+- Weather on the planetoid (Celadon weather controllers): rain and storms, snow and blizzards, dust and sandstorms, ash with embers, fireflies over the jungle at night. A new spell every few minutes; SetWeather for admins.
+- The planetoid's terrain:
+  - the ground in patches (not tile noise);
+  - mountains rising toward the edge;
+  - trees a tile apart;
+  - four trails cut out of the hermit's home.
+  - The home is only what was built (a wooden floor in the cave workshop, daylight through the gaps). The asteroid round it is planet now: no dark blob.
+- Ghost roles:
+  - every BM spawner on the maps (14: the Lavaland vet, off-station Syndicate comms and medics, special operations interns, the hermit...) with BM's own story, rules and outfit;
+  - STARFORGE's own: a castaway of a crashed pod far out on the planetoid, a lone xenoarchaeologist in the dig cave, an astronaut adrift on a derelict.
+  - The list scrolls.
+- Reports for the night: NIGHTLY_REPORT.md, NIGHTLY_BACKLOG.md, NIGHTLY_TEST_RESULTS.md.

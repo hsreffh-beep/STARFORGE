@@ -677,8 +677,8 @@ def stamp_levels():
                     EXTRA_ROCK.discard((xx, yy))
                     continue
                 if turf[0].startswith("/turf/open/floor/plating/asteroid"):
-                    t = [o for o in t if not o[0].startswith("/turf")] + [("/turf/open/floor/plating", {})]   # the home's own ground: a floor
-                    turf = ("/turf/open/floor/plating", {})
+                    t = [o for o in t if not o[0].startswith("/turf")] + [("/turf/open/floor/wood", {})]   # the home's own ground: a wooden floor
+                    turf = ("/turf/open/floor/wood", {})
                 TILES[xx][yy] = [o for o in t if not o[0].startswith("/area")] + [("/area/starforge/hermit", {})]
                 if any(o[0].startswith("/obj/effect/mob_spawn/human/hermit") for o in t):
                     sleeper = (xx, yy)

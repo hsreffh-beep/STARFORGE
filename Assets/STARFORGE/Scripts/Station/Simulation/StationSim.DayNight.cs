@@ -116,7 +116,7 @@ namespace Starforge
         public Color SkyAt(int i)
         {
             if (!IsOutdoor(i)) return Color.clear;
-            if (homeLit[i]) { Color o = SkyOf(PlanetSector != null && Planet != null ? Planet.air : "lava"); return new Color(o.r * 0.42f, o.g * 0.42f, o.b * 0.42f); }   // the hermit's home: daylight through the gaps and windows
+            if (homeLit[i]) { Color o = SkyOf(PlanetSector != null && Planet != null ? Planet.air : "lava"); return new Color(o.r * 0.62f, o.g * 0.62f, o.b * 0.62f); }   // the hermit's home: daylight through the gaps and windows
             bool onPlanetoid = PlanetSector != null && Map.File.areas[Map.File.area[i]].path == "/area/starforge/planetoid";
             return SkyOf(onPlanetoid && Planet != null ? Planet.air : "lava");
         }
