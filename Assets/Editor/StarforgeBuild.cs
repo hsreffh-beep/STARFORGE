@@ -21,9 +21,9 @@ public static class StarforgeBuild
         PlayerSettings.SplashScreen.overlayOpacity = 0f;
         string[] scenes = { StarforgeStationTools.ScenePath };
         System.DateTime started = System.DateTime.Now.AddSeconds(-1);
-        string error = BuildPipeline.BuildPlayer(scenes, "Build/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
-        // Unity 5.6 counts unrelated editor messages (e.g. "GetVirtualKey" with a non-English keyboard layout)
-        // as build errors; the player data being written is what decides success.
+        UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(scenes, "Build/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        string error = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? null : report.summary.result + ", " + report.summary.totalErrors + " errors";
+        // the player data being written is what decides success (editor messages can be counted as build errors)
         bool written = System.IO.File.Exists("Build/STARFORGE_Data/level0") && System.IO.File.GetLastWriteTime("Build/STARFORGE_Data/level0") >= started;
         if (string.IsNullOrEmpty(error)) Debug.Log("STARFORGE: build finished: Build/STARFORGE.exe");
         else if (written) Debug.LogWarning("STARFORGE: build finished, Unity reported: " + error);

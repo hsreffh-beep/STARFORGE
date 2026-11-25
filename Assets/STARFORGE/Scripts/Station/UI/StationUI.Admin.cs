@@ -470,7 +470,7 @@ namespace Starforge
             string dir = System.IO.Path.Combine(Application.persistentDataPath, "Screenshots");
             System.IO.Directory.CreateDirectory(dir);
             string path = System.IO.Path.Combine(dir, "STARFORGE_" + System.DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".png");
-            Application.CaptureScreenshot(path);
+            ScreenCapture.CaptureScreenshot(path);
             Toast("Скриншот: " + path);
             return "Скриншот: " + path;
         }

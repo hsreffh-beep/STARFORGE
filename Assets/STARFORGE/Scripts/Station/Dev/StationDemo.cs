@@ -40,7 +40,7 @@ namespace Starforge
         IEnumerator Shot(string name)
         {
             yield return new WaitForEndOfFrame();
-            Application.CaptureScreenshot(Path.Combine(dir, name + ".png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png"));
             yield return new WaitForSeconds(0.6f);
         }
 

@@ -38,7 +38,7 @@ namespace Starforge
         {
             if (shotDir == null) yield break;
             yield return new WaitForEndOfFrame();
-            Application.CaptureScreenshot(Path.Combine(shotDir, name + ".png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, name + ".png"));
             yield return new WaitForSeconds(0.5f);
         }
 

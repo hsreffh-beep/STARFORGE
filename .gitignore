@@ -43,3 +43,7 @@ preview*.png
 # map editor: catalog and bundled maps are generated from the BM checkout (Tools/mapeditor_setup.py)
 /MapEditor/catalog/
 /MapEditor/maps/maps.js
+
+# Unity 7 editor files
+*.slnx
+.vsconfig
