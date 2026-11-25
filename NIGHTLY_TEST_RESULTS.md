@@ -13,6 +13,7 @@
 | 160 | observer, changelog, day/night, terrain | OK |
 | 161 | ghost roles from the maps, own roles, hermit home | OK (17 roles; castaway and xenoarchaeologist placed; hermit alive, breathing, 100 metal and an autolathe at home) |
 | 162 | atlas compacted (8 sheets), wooden home floor | OK |
+| 163 | footsteps by ground (v0.82) | OK |
 
 Checks in the suite: megafauna, bioware, home fixtures, light fixtures and RLD, blueprints, no-power consoles, and the new
 planetoid one. The planetoid check covers: the type rolled, ground, rock, flora and fauna counts, the ghost roles, and the

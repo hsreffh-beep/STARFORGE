@@ -48,6 +48,15 @@ Branches:
   - trails out of the home.
   - The home is only its buildings (a wooden floor, daylight inside); the asteroid round it is now planet ground.
 
+### Sound
+- Footsteps as in BM: each turf's footstep var (wood, carpet, grass, sand and rock, water, lava, catwalk) decides the sound.
+- The planetoid's grounds carry their own footsteps (from Celadon's turfs).
+- 27 BM footstep sounds are added.
+
+### Atlas
+- `Tools/compact_atlas.py`: the station's sheets are numbered without gaps; 10 stale 2048² sheets that were loaded for nothing are gone.
+- `rock_smoothing.py` now numbers its sheet after the station's own.
+
 ### UI
 - The changelog window "Список изменений" in the main menu: all 182 entries of MODLOG, with sub-items and a search.
 
@@ -92,7 +101,6 @@ See NIGHTLY_TEST_RESULTS.md.
 - Planet rock in each world's own look: Celadon uses bitmask smoothing, which is not supported yet.
 - Infinite dorms; lifts between decks; a Celadon-style overmap.
 - Shuttle and planet sound design.
-- Unused atlas sheets 5–11 left in the station folder by old imports. They are loaded for nothing.
 - The Unity 7 editor's "trial version" watermark comes from the editor's licence, not from the project.
 
 ## Next
