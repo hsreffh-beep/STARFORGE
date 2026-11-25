@@ -12,6 +12,9 @@ namespace Starforge
     public partial class StationGame
     {
         public bool Observer;
+        /// <summary>The main menu's "Наблюдатель": the shift starts with the player a ghost, no body on the station (BM
+        /// observe from the lobby); a ghost role can still be taken.</summary>
+        public bool StartAsObserver, ObserverOnly;
         GhostView playerGhost;
         int ghostFacing;
         readonly Dictionary<CrewMember, GhostView> shiftEndGhosts = new Dictionary<CrewMember, GhostView>();
@@ -31,10 +34,30 @@ namespace Starforge
             Sound.Click();
         }
 
+        /// <summary>A shift watched from the start: the body the sim needs waits asleep at CentCom, out of everyone's way.</summary>
+        void ObserveFromStart()
+        {
+            StartAsObserver = false;
+            ObserverOnly = true;
+            CrewMember body = Sim.Player;
+            StationNamedPoint cc = System.Array.Find(Sim.Map.File.levelPoints ?? new StationNamedPoint[0], p => p.name == "centcom");
+            if (cc != null) body.Position = new Vector2(cc.x + 0.5f, cc.y + 0.5f);
+            body.Path.Clear();
+            Observer = true;
+            AGhost = false;
+            ghostWatch = null;
+            CrewMember first = Sim.Crew.Find(c => c != body);
+            ghostPos = first != null ? first.Position : body.Position;
+            if (playerGhost == null) playerGhost = GhostView.Make(body, () => ghostPos, () => ghostFacing);
+            playerGhost.Wounds = false;
+            CameraRig.SnapTo(ghostPos);
+        }
+
         /// <summary>Back into the body: only once it lives again (defibrillated, cloned, healed).</summary>
         public string ReenterCorpse()
         {
             if (!Observer) return null;
+            if (ObserverOnly) return "У наблюдателя нет тела. Можно занять роль призрака.";
             if (Sim.Player.Dead) return "Тело мертво. Вернуться можно, когда его оживят.";
             Observer = false;
             ghostWatch = null;
@@ -68,6 +91,7 @@ namespace Starforge
             if (c == null) { UI.Toast(why); return; }
             Sim.Possess(c);
             Observer = false;
+            ObserverOnly = false;
             ghostWatch = null;
             if (playerGhost != null) Destroy(playerGhost.gameObject);
             playerGhost = null;
@@ -103,6 +127,7 @@ namespace Starforge
         void ClearGhosts()
         {
             Observer = false;
+            ObserverOnly = false;
             ghostWatch = null;
             if (playerGhost != null) Destroy(playerGhost.gameObject);
             playerGhost = null;

@@ -322,6 +322,34 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfplanets") >= 0)
+            {
+                // -sfplanets: every planetoid type in turn, seen from above round the hermit's home, by day and by night
+                foreach (string plType in new[] { "beach", "jungle", "snow", "sand", "rock", "lava" })
+                {
+                    StationSim.NextPlanet = plType;
+                    game.StartShift();
+                    StationSim.NextPlanet = null;
+                    game.UI.SkipArrival();
+                    StationSim plSim = game.Sim;
+                    StationNamedPoint plHome = Array.Find(plSim.Map.File.levelPoints, q => q.name == "ghostrole_hermit");
+                    if (plHome == null) break;
+                    plSim.Teleport(plSim.Player, new Vector2(plHome.x + 0.5f, plHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 0.75f;
+                    plSim.DayTime = 0.5f;
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_day");
+                    plSim.DayTime = 0.74f;
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_dusk");
+                    plSim.DayTime = 0.0f;
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_night");
+                    game.CameraRig.PixelScale = 2f;
+                }
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvfx") >= 0)
             {
                 // -sfvfx: the effects (VfxView): a burst of gunfire, an explosion and a fire, in frames over time, then quit
@@ -338,11 +366,9 @@ namespace Starforge
                 }
                 Vector2 vfxBoom = vfxMe + new Vector2(5f, 3f);
                 sim.Explosion(vfxBoom, 3, 0.25f, false, null);
-                yield return Wait(0.05f);
-                yield return Shot("vfx_02_blast_flash");
-                yield return Wait(0.3f);
+                yield return Wait(0.12f);
                 yield return Shot("vfx_03_blast_fireball");
-                yield return Wait(1.2f);
+                yield return Wait(0.9f);
                 yield return Shot("vfx_04_blast_smoke");
                 // a fire on the floor in front of the player
                 for (int vfxFy = -1; vfxFy <= 1; vfxFy++)

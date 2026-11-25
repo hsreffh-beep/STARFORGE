@@ -124,7 +124,7 @@ namespace Starforge
         public void Explosion(Vector2 at, float size)
         {
             float k = Mathf.Clamp(size, 0.6f, 6f);
-            if (renderer_ != null) renderer_.Flash(at, 3f + k * 2.2f, new Color(1f, 0.78f, 0.5f), 0.55f + k * 0.1f, 2.2f);
+            if (renderer_ != null) renderer_.Flash(at, 3f + k * 2.2f, new Color(1f, 0.78f, 0.5f), 0.55f + k * 0.1f, 1.6f);
             // the flash in the air
             Add(new P { Pos = at, Life = 0.16f, Size0 = k * 2.6f, Size1 = k * 4f, C0 = new Color(1f, 0.97f, 0.85f, 0.95f), C1 = new Color(1f, 0.7f, 0.3f, 0f), Glow = true });
             // the fireball: glowing puffs rolling out and slowing
@@ -135,7 +135,7 @@ namespace Starforge
                 float sp = (0.8f + R() * 2.4f) * k;
                 Add(new P
                 {
-                    Pos = at + d * R() * 0.3f * k, Vel = d * sp, Life = 0.45f + R() * 0.55f, Drag = 4.5f,
+                    Pos = at + d * R() * 0.3f * k, Vel = d * sp, Rise = 0.5f + R() * 0.6f, Life = 0.75f + R() * 0.7f, Drag = 3.5f,
                     Size0 = 0.5f * k * (0.7f + R() * 0.6f), Size1 = 1.3f * k * (0.7f + R() * 0.6f), Rot = R() * 360f, Spin = (R() - 0.5f) * 180f,
                     C0 = new Color(1f, 0.92f, 0.65f, 1f), C1 = new Color(0.85f, 0.18f, 0.04f, 0f), Glow = true,
                 });
@@ -148,7 +148,7 @@ namespace Starforge
                 Add(new P
                 {
                     Pos = at, Vel = d * (3f + R() * 7f) * Mathf.Sqrt(k), Life = 0.5f + R() * 0.9f, Drag = 1.6f,
-                    Size0 = 0.32f + R() * 0.25f, Size1 = 0.08f, C0 = new Color(1f, 0.85f, 0.4f, 1f), C1 = new Color(1f, 0.3f, 0.05f, 0f), Glow = true, Streak = true,
+                    Size0 = 0.45f + R() * 0.3f, Size1 = 0.1f, C0 = new Color(1f, 0.85f, 0.4f, 1f), C1 = new Color(1f, 0.3f, 0.05f, 0f), Glow = true, Streak = true,
                 });
             }
             // the dust ring along the floor
@@ -258,11 +258,11 @@ namespace Starforge
                             Size0 = 0.45f, Size1 = 1.6f, Rot = R() * 360f, Spin = (R() - 0.5f) * 50f, C0 = new Color(0.12f, 0.11f, 0.11f, 0.55f), C1 = new Color(0.3f, 0.3f, 0.3f, 0f),
                         });
                     // the flames light the room (a handful nearest the middle of the screen, flickering)
-                    if (lights < 6 && renderer_ != null && ((x * 7 + y * 13) % 3 == 0))
+                    if (lights < 3 && renderer_ != null && ((x * 7 + y * 13) % 5 == 0))
                     {
                         lights++;
-                        float fl = 0.8f + 0.4f * Mathf.PerlinNoise(Time.time * 7f, i * 0.1f);
-                        renderer_.Flash(new Vector2(x + 0.5f, y + 0.5f), 4f + hot * 2f, new Color(1f, 0.55f, 0.2f), 0.12f, fl);
+                        float fl = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 7f, i * 0.1f);
+                        renderer_.Flash(new Vector2(x + 0.5f, y + 0.5f), 3.5f + hot * 1.5f, new Color(1f, 0.55f, 0.2f), 0.12f, 0.38f * fl);
                     }
                 }
         }

@@ -38,6 +38,17 @@ namespace Starforge
             return w.Length - 1;
         }
 
+        /// <summary>A weighted pick by a value 0..1 (a noise field: neighbouring tiles get the same ground, in patches).</summary>
+        static int PickBy(float u, int[] w)
+        {
+            int total = 0;
+            for (int i = 0; i < w.Length; i++) total += Mathf.Max(0, w[i]);
+            if (total <= 0 || w.Length == 0) return 0;
+            float k = Mathf.Clamp01(u) * total;
+            for (int i = 0; i < w.Length; i++) { k -= Mathf.Max(0, w[i]); if (k < 0f) return i; }
+            return w.Length - 1;
+        }
+
         static int HeatBand(float heat)
         {
             // Celadon get_biome: 0-0.2 coldest, -0.4 cold, -0.6 warm, -0.65 temperate, -0.8 hot, hottest
@@ -102,7 +113,8 @@ namespace Starforge
                 closed = next;
             }
             float zoom = Mathf.Max(12f, pt.zoom * 0.55f);   // a smaller world than Celadon's 255: the same variety in it
-            float hs = gr.Next(0, 5000), ts = gr.Next(0, 5000), ms = gr.Next(0, 5000);
+            float hs = gr.Next(0, 5000), ts = gr.Next(0, 5000), ms = gr.Next(0, 5000), gs = gr.Next(0, 5000);
+            bool[] dense = new bool[rw * rh];
             int rockSprite = f.asteroid != null ? f.asteroid.rockSprite : -1;
             bool smooth = f.turfSmooth.Length == f.turfKind.Length;
             bool lavaWorld = pt.air == "lava";
@@ -115,7 +127,11 @@ namespace Starforge
                     if (keep[r]) continue;
                     float dx_ = (x + gr.Next(-1, 2)) / zoom, dy_ = (y + gr.Next(-1, 2)) / zoom;
                     float height = Noise(dx_ + ms, dy_ + ms), heat = Noise(dx_ + ts, dy_ + ts), hum = Noise(dx_ + hs, dy_ + hs);
-                    bool mountain = height > pt.mountain && !near[r];
+                    // the world's rim: mountains rise toward the edge (no ground running into the void)
+                    int edge = Mathf.Min(Mathf.Min(x - x0, x1 - 1 - x), Mathf.Min(y - y0, y1 - 1 - y));
+                    if (edge < 9) height += (9 - edge) * 0.06f + (float)gr.NextDouble() * 0.04f;
+                    bool mountain = (height > pt.mountain || edge < 3) && !near[r];
+                    if (edge < 3) closed[r] = true;
                     string bid;
                     if (!mountain) bid = pt.table.Length >= 30 ? pt.table[HeatBand(heat) * 5 + HumidityBand(hum)] : null;
                     else bid = pt.cave.Length >= 20 ? pt.cave[Mathf.Clamp((int)(heat * 4f), 0, 3) * 5 + HumidityBand(hum)] : null;
@@ -131,7 +147,7 @@ namespace Starforge
                         continue;
                     }
                     rockSet.Remove(i);
-                    int ti = PickWeighted(gr, b.turfW);
+                    int ti = PickBy(Noise(x / 5.5f + gs, y / 5.5f + gs) * 0.85f + (float)gr.NextDouble() * 0.15f, b.turfW);   // the ground in patches
                     int kind = b.turfKind[ti];
                     if (near[r] && kind != 0)
                     {
@@ -148,6 +164,19 @@ namespace Starforge
                     if (b.flora.Length > 0 && gr.NextDouble() * 100.0 < b.floraChance * 0.6 && planetFlora.Count < 5000)
                     {
                         int fi = PickWeighted(gr, b.floraW);
+                        // trees keep a tile apart (a wood you can walk through)
+                        if (b.floraDense[fi])
+                        {
+                            bool crowd = false;
+                            for (int ny = -1; ny <= 1 && !crowd; ny++)
+                                for (int nx = -1; nx <= 1 && !crowd; nx++)
+                                {
+                                    int ax = (x - x0) + nx, ay = (y - y0) + ny;
+                                    if (ax >= 0 && ay >= 0 && ax < rw && ay < rh && dense[ax + ay * rw]) crowd = true;
+                                }
+                            if (crowd) continue;
+                            dense[r] = true;
+                        }
                         planetFlora.Add(new StationObject
                         {
                             x = x, y = y, s = b.flora[fi], px = b.floraPx[fi], py = b.floraPy[fi], layer = b.floraDense[fi] ? 4.5f : 3.1f,
@@ -169,6 +198,31 @@ namespace Starforge
                         planetMobs.Add(new KeyValuePair<Vector2, string>(at, mob));
                     }
                 }
+            // trails out of the home: four paths through any rock, so the hermit is never walled in
+            int kx0 = int.MaxValue, ky0 = int.MaxValue, kx1 = int.MinValue, ky1 = int.MinValue;
+            for (int y = 0; y < rh; y++) for (int x = 0; x < rw; x++) if (keep[x + y * rw]) { kx0 = Mathf.Min(kx0, x); ky0 = Mathf.Min(ky0, y); kx1 = Mathf.Max(kx1, x); ky1 = Mathf.Max(ky1, y); }
+            if (kx0 <= kx1)
+            {
+                int cxk = (kx0 + kx1) / 2 + x0, cyk = (ky0 + ky1) / 2 + y0;
+                int[][] dirs = { new[] { 1, 0, kx1 + x0 + 1, cyk }, new[] { -1, 0, kx0 + x0 - 1, cyk }, new[] { 0, 1, cxk, ky1 + y0 + 1 }, new[] { 0, -1, cxk, ky0 + y0 - 1 } };
+                foreach (int[] d in dirs)
+                {
+                    int px = d[2], py = d[3], ground = -1;
+                    for (int step = 0; step < 34; step++, px += d[0], py += d[1])
+                        for (int side = -1; side <= 1; side++)
+                        {
+                            int tx = px + (d[0] == 0 ? side : 0), ty = py + (d[1] == 0 ? side : 0);
+                            if (tx <= x0 + 2 || ty <= y0 + 2 || tx >= x1 - 3 || ty >= y1 - 3) continue;
+                            int ti = tx + ty * W;
+                            if (f.area[ti] != planetArea) continue;
+                            if (f.turfKind[ti] == StationFile.TurfFloor && !lavaSet.Contains(ti)) { if (ground < 0) ground = f.turfSprite[ti]; continue; }
+                            if (ground < 0) continue;
+                            f.turfKind[ti] = StationFile.TurfFloor; f.turfSprite[ti] = ground;
+                            rockSet.Remove(ti); lavaSet.Remove(ti); planetSet.Remove(ti);
+                            if (lavaWorld) planetSet.Add(ti); else if (!planetGround.Contains(ti)) planetGround.Add(ti);
+                        }
+                }
+            }
         }
 
         static string FloraName(string type)

@@ -1316,6 +1316,7 @@ namespace Starforge
                 float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.05f;
                 lr[i] = lg[i] = lb[i] = amb;
                 if (!spaceTile && LightQuality >= 2) { lr[i] = 0.035f; lg[i] = 0.045f; lb[i] = 0.075f; }
+                if (!spaceTile && sim.IsOutdoor(i)) { Color sky = sim.SkyAt(i); lr[i] = Mathf.Max(lr[i], sky.r); lg[i] = Mathf.Max(lg[i], sky.g); lb[i] = Mathf.Max(lb[i], sky.b); }   // open ground: the sky's light (StationSim.DayNight)
             }
             int fireLights = 0;
             // lava is a light source: each lava tile glows, and along its edge the glow reaches the ground around
@@ -1983,9 +1984,9 @@ namespace Starforge
                         fg.enabled = true;
                         fg.sprite = glow;
                         float flick = 0.75f + 0.25f * Mathf.PerlinNoise(tm * 6f, i * 0.13f);
-                        fg.color = new Color(1f, 0.5f, 0.15f, 0.45f * flick);
+                        fg.color = new Color(1f, 0.5f, 0.15f, 0.2f * flick);   // overlapping on a burning floor: kept faint, the flames light the room (VfxView)
                         fg.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
-                        fg.transform.localScale = Vector3.one * (2.2f + flick * 0.6f);
+                        fg.transform.localScale = Vector3.one * (1.8f + flick * 0.5f);
                         continue;
                     }
                     if (a.Plasma[i] > 0.4f)

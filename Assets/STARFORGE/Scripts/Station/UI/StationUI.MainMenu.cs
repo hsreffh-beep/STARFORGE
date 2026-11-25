@@ -653,6 +653,8 @@ namespace Starforge
             GUI.EndGroup();
             GUI.Label(new Rect(W - 350, tick.y, 340, tick.height), UITheme.Colored(Version + "  ·  ↑↓ Enter Esc", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
             GUI.Label(new Rect(W - 260, 30, 230, 20), UITheme.Colored("Станционное время " + DateTime.Now.ToString("HH:mm:ss"), UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
+            DrawChangelogButton();
+            DrawChangelog();
         }
 
         Vector2 menuFocus;
@@ -760,8 +762,16 @@ namespace Starforge
             s.Threats = HoloToggle("ns.threats", new Rect(c.x, y, c.width, 28), "Случайные угрозы и события (метеориты, поломки, пожары)", s.Threats, acc);
             y += 40;
             CharacterCard(new Rect(c.x, y, c.width, 96), game.Profile, acc, 0);
+            if (HoloButton("ns.observe", new Rect(c.x, c.yMax - 92, c.width, 38), "НАБЛЮДАТЕЛЬ — смотреть смену призраком", acc))
+            {
+                s.Save();
+                game.SaveBotCount();
+                game.StartAsObserver = true;
+                LaunchShift();
+            }
             if (HoloButton("ns.go", new Rect(c.x, c.yMax - 46, c.width, 46), "ВЫБРАТЬ ДОЛЖНОСТЬ  ▸", acc))
             {
+                game.StartAsObserver = false;
                 s.Save();
                 game.SaveBotCount();
                 jobStage = 0; jobStageT = 0f;

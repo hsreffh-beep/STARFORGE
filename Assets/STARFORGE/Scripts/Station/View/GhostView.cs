@@ -13,6 +13,7 @@ namespace Starforge
         public CrewMember Member;
         public Func<Vector2> At;
         public Func<int> Facing;
+        public bool Wounds = true;   // an observer from the lobby is not dead: no wounds
         SpriteRenderer body;
         readonly SpriteRenderer[] wounds = new SpriteRenderer[6];
         Sprite[] frames;
@@ -62,7 +63,7 @@ namespace Starforge
             for (int z = 0; z < 6; z++)
             {
                 SpriteRenderer w = wounds[z];
-                w.enabled = human && !Member.LimbMissing[z];
+                w.enabled = Wounds && human && !Member.LimbMissing[z];
                 if (!w.enabled) continue;
                 Sprite[] strip = SpriteLibrary.Frames(WoundState(Member, z));
                 w.sprite = strip[Mathf.Min(f, strip.Length - 1)];
