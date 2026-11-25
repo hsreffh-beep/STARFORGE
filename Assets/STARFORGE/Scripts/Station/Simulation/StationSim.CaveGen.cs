@@ -42,7 +42,8 @@ namespace Starforge
             foreach (StationSector s in f.sectors)
             {
                 if (s.kind == "lavaland") GenerateRegion(s, gr, true, new[] { "/area/lavaland/surface/outdoors", "/area/lavaland/surface/outdoors/unexplored", "/area/lavaland/surface/outdoors/explored" }, rock, lava, planet);
-                else if (s.kind == "xenoarch") GenerateRegion(s, gr, false, null, rock, lava, planet);
+                else if (s.kind == "xenoarch_cave") GenerateRegion(s, gr, false, null, rock, lava, planet);   // the dig cave; the outpost (kind xenoarch) is left as built
+                else if (s.kind == "planetoid") GeneratePlanetoid(s, gr, rock, lava, planet);   // a new world each shift (StationSim.Planetoid)
             }
             FillLevelEdges();
             f.asteroid.rock = new List<int>(rock).ToArray();
@@ -304,7 +305,7 @@ namespace Starforge
             int voidArea = System.Array.FindIndex(f.areas, a => a.path == "/area/starforge/void");
             foreach (StationSector s in f.sectors ?? new StationSector[0])
             {
-                if (s.kind != "lavaland" && s.kind != "xenoarch") continue;
+                if (s.kind != "lavaland" && s.kind != "xenoarch_cave") continue;
                 for (int y = s.y; y < s.y + s.h && y < Map.Height; y++)
                     for (int x = s.x; x < s.x + s.w && x < Map.Width; x++)
                     {

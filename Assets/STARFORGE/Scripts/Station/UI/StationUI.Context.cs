@@ -313,8 +313,8 @@ namespace Starforge
                 GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture, ScaleMode.StretchToFill);
                 GUI.color = oc;
             }
-            if (!me.Critical && !me.Dead) { critWhite = 0f; return; }
-            float target = me.Dead ? 1f : Mathf.Lerp(0.18f, 0.95f, me.CritProgress);
+            if (!me.Critical || me.Dead) { critWhite = 0f; return; }   // death has its own screen (StationUI.Death)
+            float target = Mathf.Lerp(0.18f, 0.95f, me.CritProgress);
             critWhite = Mathf.MoveTowards(critWhite, target, Time.unscaledDeltaTime * 0.25f);
             Color old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, critWhite);

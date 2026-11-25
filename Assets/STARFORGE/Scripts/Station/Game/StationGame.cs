@@ -196,6 +196,7 @@ namespace Starforge
         {
             foreach (PawnView v in pawns.Values) if (v != null) Destroy(v.gameObject);
             pawns.Clear();
+            ClearGhosts();
             foreach (CrewMember c in Sim.Crew) AddPawn(c);
         }
 
@@ -301,8 +302,8 @@ namespace Starforge
                 return;
             }
             // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
-            bool blocked = UI.Typing || UI.ModalOpen || Sim.Player.InTransit;
-            if (AGhost && !blocked)
+            bool blocked = UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
+            if ((AGhost || Observer) && !blocked)
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
                 Vector2 g = Vector2.zero;
@@ -313,8 +314,9 @@ namespace Starforge
                 if (ghostWatch != null && g != Vector2.zero) ghostWatch = null;
                 ghostPos += g * Time.unscaledDeltaTime * ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 ? 30f : 14f);
                 if (ghostWatch != null) ghostPos = ghostWatch.Position;
+                if (Observer && !AGhost) SteerObserver(g);
                 Sim.Player.Velocity = Vector2.zero;
-                if (!UI.PointerOverUI) HandleGhostMouse();
+                if (!UI.PointerOverUI) { if (Observer && !AGhost) HandleObserverMouse(); else HandleGhostMouse(); }
                 blocked = true;
             }
             if (deniedCooldown > 0f) deniedCooldown -= dt;
@@ -341,6 +343,7 @@ namespace Starforge
             }
             if (NetRole == NetRole.Host) NetHostSnapshots(dt);
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
+            TickGhosts();
             Renderer.Refresh(CameraRig.Cam);
         }
 
@@ -349,7 +352,7 @@ namespace Starforge
             if (CameraRig == null) return;
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
-            if (AGhost) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
+            if (AGhost || Observer) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
             if (Sim != null && Sim.Player != null && Sim.Player.InTransit && Sim.Player.Riding >= 0 && Sim.Player.Riding < Sim.Shuttles.Count)
             {
                 // aboard a shuttle between docks: the camera rides along out of one dock and into the other
@@ -367,7 +370,7 @@ namespace Starforge
             if (UI != null && UI.CameraView != null) { CameraRig.Target = null; CameraRig.FreeFocus = UI.CameraView.Center; }   // looking through a camera
             // fog of war: seen from the camera while looking through one; a ghost sees it all
             FogOfWar.ViewFrom = UI != null && UI.CameraView != null ? (Vector2?)UI.CameraView.Center : null;
-            FogOfWar.SeeAll = AGhost || (Sim != null && Sim.Player != null && Sim.Player.InTransit && Sim.Player.Riding >= 0);   // in a shuttle between docks: watching from outside
+            FogOfWar.SeeAll = AGhost || Observer || (Sim != null && Sim.Player != null && Sim.Player.InTransit && Sim.Player.Riding >= 0);   // in a shuttle between docks: watching from outside
             if (Sim != null && Sim.PendingShake > 0f) { CameraRig.AddShake(Sim.PendingShake * (Settings.ScreenShake ? 1f : 0f)); Sim.PendingShake = 0f; }
             CameraRig.Step(Time.unscaledDeltaTime);
         }

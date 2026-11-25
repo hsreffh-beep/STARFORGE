@@ -2672,3 +2672,19 @@
 - Every positional sound plays at a slightly different pitch each time (±8%, like BM's playsound vary).
 - Settings: "Светящиеся в темноте глаза": eyes catch the light in the dark (two faint dots of the character's eye colour, brighter the darker it is; none from behind, lying down or without eyes). "Огоньки машин и экранов в темноте": consoles glow cyan, APCs green (red when the breaker is off), vendors warm, fabricators amber. They go out without power.
 - Animations: the pod and cryopod consoles and the dorm terminals had no animation (their screen state is a still in BM); Tools/import_anims.py now falls back to the base state and cut their strips. All items, objects and fauna on the map have sprites.
+
+## Ghosts, the z-levels sorted out, a planetoid for hermits; Unity 7 (v0.80)
+- Death: the screen dims to a dark red and a card says of what you died, where and when (and who hurt you last). "Стать призраком" or back to the menu. The white-out is gone.
+- Ghost (BM observer): your own body, see-through and floating, with the wounds it died with (BM dam_mob.dmi overlays on every part: brute or burn by what killed it; Tools/import_ghost.py). The living don't see it; at the end of the shift the ghosts of all the dead rise over their bodies. WASD flies through walls (Shift faster), the whole station is visible. Bar with BM's screen_ghost buttons: Манифест (alive, dying, unconscious, dead, where; follow = BM orbit), Телепорт (every area of every sector, with a filter), К телу, В тело (once the body lives again), Роли призраков.
+- Z-levels, top to bottom: the station's space sectors; xenoarchaeology (BlueMoon's outpost, cut out of Lavaland.dmm onto a level of its own, and the dig cave under it down the ladder); Lavaland with the mining station; the planetoid; three empty sectors for the admins; CentCom and the transit.
+- Xenoarch docks (BM mine_items.dm): the outpost has two. The mining shuttle now flies to "Mining base public dock" (xenoarch_1), the public Lavaland shuttle to "Xenoarch Public Dock" (xenoarch_2). Before, the second dock was dropped and the public shuttle took the first.
+- The planetoid: rolled anew each shift with Celadon / Shiptest's planet generator (Tools/import_planets.py reads its generators and biomes and cuts their art):
+  - the world: an ocean world like Earth, jungle, snow, desert, red rock or lava;
+  - perlin height / heat / humidity pick the biome, caves come from a cellular automaton;
+  - flora (palms, jungle trees, pines, cacti, bushes, flowers, mushrooms; trees block the way) and animals by biome (crabs, deer, cows, goats, rabbits; gorillas, parrots, snakes, frogs; polar bears, penguins, wolves, foxes; scorpions, fennecs, lizards; goliaths on lava);
+  - air by world: breathable, humid, cold, thin and hot, Lavaland's.
+- Ghost role: Hermit (BM /obj/effect/mob_spawn/human/hermit). BM's space hermit's home (spacehermit.dmm) stands in the middle of the planetoid, powered on its own: generators, plasma, tools, autolathe and circuit imprinter boards. On top of that: metal 100, glass 100, rods, plasteel, wood, cable, electrical toolbox, welder, stock parts, protolathe and SMES boards, a working autolathe, a lantern, a survival box. You wake with your character's looks, one of BM's four pasts at random and its outfit, and the story on screen.
+- Unity 7 (7000.0.0a20, D:\UnityEditor): the project opens and passes the quick tests on the `unity7` branch (worktree D:\STARFORGE_u7; D:\STARFORGE_work\test7.ps1).
+  - fixed: ScreenCapture.CaptureScreenshot, and BuildPlayer now returns a BuildReport;
+  - every asset meta was upgraded by the new importer.
+  - Not checked yet: rendering. The build pipeline warns about full-screen effects on the built-in pipeline.

@@ -132,7 +132,8 @@ SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", 
                 "supply_home": ("/datum/map_template/shuttle/cargo/box", "cargo", True),
                 "emergency_away": ("/datum/map_template/shuttle/emergency/box", "emergency", False),
                 "supply_away": ("/datum/map_template/shuttle/cargo/box", "cargo", False),
-                "lavaland_common_away_xenoarch_1": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
+                "lavaland_common_away_xenoarch_1": ("/datum/map_template/shuttle/mining/box", "mining", True),
+                "lavaland_common_away_xenoarch_2": ("/datum/map_template/shuttle/mining_common/meta", "mining_common", True),
                 "pod_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "pod_2_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "pod_3_away": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
@@ -150,12 +151,15 @@ SHUTTLE_AWAY = {"emergency_home": ("/datum/map_template/shuttle/emergency/box", 
                 "transit_pod3": ("/datum/map_template/shuttle/escape_pod/default", "pod", True),
                 "transit_pod4": ("/datum/map_template/shuttle/escape_pod/default", "pod", True)}
 # the two ends of a run: the same template at both docks, flown between them (StationSim.Shuttles)
-SHUTTLE_PAIRS = {"emergency_home": "emergency_away", "supply_home": "supply_away", "commonmining_home": "lavaland_common_away_xenoarch_1",
+# BM mine_items.dm: the mining shuttle's console goes to mining_away and lavaland_common_away_xenoarch_1 ("Mining base
+# public dock"), the public one's to lavaland_common_away and lavaland_common_away_xenoarch_2 ("Xenoarch Public Dock").
+SHUTTLE_PAIRS = {"emergency_home": "emergency_away", "supply_home": "supply_away", "commonmining_home": "lavaland_common_away_xenoarch_2",
                  "mining_home": "mining_away", "laborcamp_home": "laborcamp_away"}
 # what the shuttle consoles call each dock
 DOCK_NAMES = {"emergency_away": "ЦентКом", "supply_away": "ЦентКом: снабжение", "pod_away": "ЦентКом: спасательный корабль",
               "pod_2_away": "ЦентКом: спасательный корабль", "pod_3_away": "ЦентКом: спасательный корабль", "pod_4_away": "ЦентКом: спасательный корабль",
-              "lavaland_common_away_xenoarch_1": "Лаваленд: аванпост ксеноархеологов", "lavaland_common_away": "Лаваленд: шахтёрская станция",
+              "lavaland_common_away_xenoarch_1": "Ксеноархеология: причал шахтёров", "lavaland_common_away_xenoarch_2": "Ксеноархеология: общий причал",
+              "lavaland_common_away": "Лаваленд: шахтёрская станция",
               "mining_away": "Лаваленд: шахтёрская станция", "laborcamp_away": "Лаваленд: трудовой лагерь"}
 SHUTTLE_PAIRS.update({v: k for k, v in list(SHUTTLE_PAIRS.items())})
 SHUTTLE_KIND = {"escape_pod": "pod", "arrival": "arrival", "mining": "mining", "mining_common": "mining_common",
@@ -396,6 +400,17 @@ stamp_ruins()
 # under it reached by the outpost's ladder. Nothing there is reachable by drifting through space: admins teleport in,
 # the evacuation, cargo and pod runs dock at CentCom, the lavaland shuttle at the outpost.
 VOID_TURF, VOID_AREA = "/turf/closed/indestructible/starforge_void", "/area/starforge/void"
+# STARFORGE's own areas (no BM type): name, department, power (1: powered without an APC)
+STARFORGE_AREAS = {"/area/starforge/planetoid": ("Планетоид", "space", 2), "/area/starforge/hermit": ("Убежище отшельника", "civilian", 1)}
+PLANET_GROUND = "/turf/open/floor/plating/asteroid/basalt/lava_land_surface"
+# what a hermit needs to build everything else (BM gives a research paper and the ruin's junk; here a proper kit):
+# sheets, boards, parts, tools and a working autolathe; the ruin brings two PACMAN generators and plasma
+HERMIT_KIT = ["/obj/item/stack/sheet/metal/fifty", "/obj/item/stack/sheet/metal/fifty", "/obj/item/stack/sheet/glass/fifty",
+              "/obj/item/stack/sheet/glass/fifty", "/obj/item/stack/rods/fifty", "/obj/item/stack/sheet/plasteel/twenty",
+              "/obj/item/stack/sheet/mineral/wood/fifty", "/obj/item/stack/cable_coil", "/obj/item/stack/cable_coil",
+              "/obj/item/storage/toolbox/electrical", "/obj/item/weldingtool/largetank", "/obj/item/storage/box/stockparts/basic",
+              "/obj/item/circuitboard/machine/protolathe", "/obj/item/circuitboard/machine/smes", "/obj/item/flashlight/lantern",
+              "/obj/item/storage/box/survival"]
 SPACE_TOP = None
 LEVELS, LEVEL_POINTS, LADDERS = [], [], []
 PLANETARY, LAVA, EXTRA_ROCK = set(), set(), set()
@@ -494,11 +509,17 @@ def all_rock(x0, y0, w, h):
     return True
 
 
+# BlueMoon's xenoarchaeology outpost sits in a corner of Lavaland.dmm (/area/mine/xenoarch*, its two public docks); it
+# is a level of its own here, cut out of the planet (tiles of the map, 0-based: x0, y0, x1, y1).
+XENO_CROP = (114, 0, 184, 60)
+
+
 def stamp_levels():
-    """Each BM z-level gets a band of its own above space, deeper the further up the map: the xenoarchaeology cave
-    under the outpost, then Lavaland whole (BM's Lavaland.dmm, 255 x 255, with BlueMoon's xenoarch outpost, the mining
-    station, ash walker nests east and west and BM lava ruins; caves and lava rivers are rolled each shift by
-    StationSim.CaveGen), then CentCom with the bluespace transit at the bottom (the admins' level)."""
+    """Each BM z-level gets a band of its own above space, deeper the further up the map (the z-levels top to bottom):
+    the station's space sectors; xenoarchaeology (BlueMoon's outpost with its two docks, cut out of Lavaland.dmm, and
+    the dig cave under it, down the ladder); Lavaland (BM's Lavaland.dmm, 255 x 255, with the mining station, ash walker
+    nests east and west and BM lava ruins; caves and lava rivers are rolled each shift by StationSim.CaveGen); empty
+    sectors for the admins; CentCom with the bluespace transit at the bottom (the admins' level)."""
     global H, SPACE_TOP
     top = max(y for x in range(W) for y in range(H)
               if not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space")
@@ -506,12 +527,16 @@ def stamp_levels():
     SPACE_TOP = top
     left = min(x for x in range(W) if any(not next((p for p, _ in TILES[x][y] if p.startswith("/turf")), "/turf/open/space").startswith("/turf/open/space") for y in range(0, top, 4)))
     lw, lh = 255, 255
-    vw, vh = 56, 44
+    vw, vh = 56, 44                    # the xenoarch dig cave
+    OX0, OY0, OX1, OY1 = XENO_CROP     # the xenoarch outpost
+    ow, oh = OX1 - OX0 + 1, OY1 - OY0 + 1
+    ew, eh, en = 64, 64, 3             # the admins' empty sectors
     cw, ch = 109, 140
     gap = 12
-    xy0 = top + 6                      # the xenoarch cave
-    ly0 = xy0 + vh + gap               # Lavaland
-    cy0 = ly0 + lh + gap               # CentCom and the transit
+    xy0 = top + 6                      # xenoarchaeology: the outpost and its dig cave
+    ly0 = xy0 + max(vh, oh) + gap      # Lavaland
+    ey0 = ly0 + lh + gap               # the empty sectors
+    cy0 = ey0 + eh + gap               # CentCom and the transit
     band = (cy0 + ch + 6) - top
     for x in range(W):
         while len(TILES[x]) < top + band:
@@ -526,6 +551,13 @@ def stamp_levels():
     # ---- Lavaland, whole
     lv = (lx0, ly0)
     marks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", (0, 0, lw - 1, lh - 1), lv)
+    # the xenoarch outpost goes to its own level: its corner of the planet becomes rock for the shift's caves
+    ex0, ey0_, ex1, ey1 = lv[0] + OX0, lv[1] + OY0, lv[0] + OX1, lv[1] + OY1
+    marks = [m for m in marks if not (ex0 <= m[1] <= ex1 and ey0_ <= m[2] <= ey1)]
+    for xx in range(ex0, ex1 + 1):
+        for yy in range(ey0_, ey1 + 1):
+            TILES[xx][yy] = [("/turf/closed/mineral/random/volcanic", {}), ("/area/lavaland/surface/outdoors/unexplored", {})]
+            EXTRA_ROCK.add((xx, yy)); PLANETARY.discard((xx, yy)); LAVA.discard((xx, yy))
     taken = []   # rects already used on the planet
     # the xenoarch outpost and Deep Space One are in the map: keep the generator and the ruins off them
     for prefix in ("/area/mine", "/area/ruin/lavaland/unpowered/deepspaceone"):
@@ -601,19 +633,72 @@ def stamp_levels():
         # a level point in the ruin, so the shift's caves always lead to it (StationSim.CaveGen joins level points)
         c = (spot[0] + tw // 2, spot[1] + th // 2)
         LEVEL_POINTS.append({"name": "lavaruin_%d" % len(ruins), "x": c[0], "y": c[1]})
-    LEVELS.append({"name": "Лаваленд", "desc": "Планетоид целиком: лава, базальт и пещеры, шахтёрская станция, аванпост ксеноархеологов, гнёзда пеплоходцев на западе и востоке, руины. Воздух не для дыхания.",
+    LEVELS.append({"name": "Лаваленд", "desc": "Планетоид: лава, базальт и пещеры, шахтёрская станция, гнёзда пеплоходцев на западе и востоке, руины. Воздух не для дыхания.",
                    "kind": "lavaland", "x": lv[0], "y": lv[1], "w": lw, "h": lh})
     c = area_center(ms[0], ms[1], ms[0] + mw - 1, ms[1] + mh - 1, "/area/mine")
     if c:
         LEVEL_POINTS.append({"name": "lavaland_mine", "x": c[0], "y": c[1]})
-    c = area_center(lv[0], lv[1], lv[0] + lw - 1, lv[1] + lh - 1, "/area/mine/xenoarch")
-    if c:
         LEVEL_POINTS.append({"name": "lavaland", "x": c[0], "y": c[1]})
     print("lavaland: whole map at", lv, "mining station at", ms, "ruins:", ", ".join(r[0] for r in ruins))
 
-    # ---- the cave under the outpost: its own level, the ladder's other end
+    # ---- the planetoid: an isolated world rolled anew each shift (StationSim.Planetoid, the Celadon / Shiptest planet
+    # generators), with BM's space hermit's home (spacehermit.dmm) in the middle: the hermit ghost role wakes there
+    pw, ph = 150, 150
+    px0 = lv[0] + lw + gap
+    if px0 + pw < W - 2:
+        for xx in range(px0, px0 + pw):
+            for yy in range(ly0, ly0 + ph):
+                TILES[xx][yy] = [(PLANET_GROUND, {}), ("/area/starforge/planetoid", {})]
+        hp = "_maps/RandomRuins/SpaceRuins/spacehermit.dmm"
+        htw, hth, _ = parse_dmm(os.path.join(ROOT, hp))
+        hx, hy = px0 + (pw - htw) // 2, ly0 + (ph - hth) // 2
+        stamp_template(hp, (hx, hy), PLANET_GROUND, "/area/starforge/planetoid")
+        sleeper, floors = None, []
+        for xx in range(hx, hx + htw):
+            for yy in range(hy, hy + hth):
+                t = TILES[xx][yy]
+                turf = next((o for o in t if o[0].startswith("/turf")), ("", {}))
+                area = next((o for o in t if o[0].startswith("/area")), ("", {}))
+                if turf[0].startswith("/turf/open/space") or area[0].startswith("/area/space"):
+                    # the asteroid's open space is the planet's ground here
+                    TILES[xx][yy] = [o for o in t if not o[0].startswith(("/turf", "/area", "/obj/structure/lattice"))] + [(PLANET_GROUND, {}), ("/area/starforge/planetoid", {})]
+                    continue
+                if turf[0].startswith("/turf/closed/mineral"):
+                    continue
+                TILES[xx][yy] = [o for o in t if not o[0].startswith("/area")] + [("/area/starforge/hermit", {})]
+                if any(o[0].startswith("/obj/effect/mob_spawn/human/hermit") for o in t):
+                    sleeper = (xx, yy)
+                if turf[0].startswith("/turf/open") and not any(o[0].startswith(("/obj/structure", "/obj/machinery")) for o in t):
+                    floors.append((xx, yy))
+        if sleeper is None and floors:
+            sleeper = floors[len(floors) // 2]
+        if sleeper:
+            LEVEL_POINTS.append({"name": "ghostrole_hermit", "x": sleeper[0], "y": sleeper[1]})
+            floors.sort(key=lambda p: abs(p[0] - sleeper[0]) + abs(p[1] - sleeper[1]))
+            near = [p for p in floors if p != sleeper]
+            for k, it in enumerate(HERMIT_KIT):
+                if near:
+                    p = near[(k // 4) % len(near)]
+                    TILES[p[0]][p[1]].insert(0, (it, {}))
+            if len(near) > 6:
+                p = near[6]
+                TILES[p[0]][p[1]].insert(0, ("/obj/machinery/autolathe", {}))
+        LEVELS.append({"name": "Планетоид", "desc": "Отдельный мир, каждый раз новый: джунгли, океан, снега, пустыня, скалы или лава. Посреди — убежище отшельника.",
+                       "kind": "planetoid", "x": px0, "y": ly0, "w": pw, "h": ph})
+        print("planetoid at", (px0, ly0), "hermit home at", (hx, hy), "sleeper", sleeper)
+
+    # ---- xenoarchaeology: BlueMoon's outpost (both public docks, the dig sites a/b/c) on a level of its own
+    ox = (left + 6, xy0)
+    omarks = stamp_level("_maps/map_files/Mining/Lavaland.dmm", XENO_CROP, ox)
+    LEVELS.append({"name": "Ксеноархеология: аванпост", "desc": "Аванпост ксеноархеологов: два причала (шахтёрский и общий шаттлы), лаборатории, раскопки. Лестница ведёт в пещеру под ним.",
+                   "kind": "xenoarch", "x": ox[0], "y": ox[1], "w": ow, "h": oh})
+    c = area_center(ox[0], ox[1], ox[0] + ow - 1, ox[1] + oh - 1, "/area/mine/xenoarch")
+    if c:
+        LEVEL_POINTS.append({"name": "xenoarch_outpost", "x": c[0], "y": c[1]})
+
+    # ---- the cave under the outpost: the ladder's other end
     import import_mining
-    vx, vy = left + 6, xy0
+    vx, vy = ox[0] + ow + gap, xy0
     grid, (pdx, pdy) = import_mining.generate_cave(vw, vh)
     rnd2 = __import__("random").Random(17)
     for xx in range(vw):
@@ -631,8 +716,18 @@ def stamp_levels():
     ladder = (vx + pdx, vy + pdy)
     TILES[ladder[0]][ladder[1]] = [("/obj/structure/ladder", {})] + [o for o in TILES[ladder[0]][ladder[1]] if o[0].startswith(("/turf", "/area"))]
     LEVELS.append({"name": "Ксеноархеология: нижний уровень", "desc": "Пещера под аванпостом: странные породы и древние артефакты. Воздух планетоида.",
-                   "kind": "xenoarch", "x": vx, "y": vy, "w": vw, "h": vh})
+                   "kind": "xenoarch_cave", "x": vx, "y": vy, "w": vw, "h": vh})
     LEVEL_POINTS.append({"name": "xenoarch", "x": ladder[0], "y": ladder[1]})
+
+    # ---- the admins' empty sectors: open space to try things in, out of everyone's way
+    for k in range(en):
+        sx = left + 6 + k * (ew + gap)
+        for xx in range(sx, sx + ew):
+            for yy in range(ey0, ey0 + eh):
+                TILES[xx][yy] = [("/turf/open/space/basic", {}), ("/area/space", {})]
+        LEVELS.append({"name": "Пустой сектор %d" % (k + 1), "desc": "Пустой космос для администрации: проверить, построить, испытать.",
+                       "kind": "empty", "x": sx, "y": ey0, "w": ew, "h": eh})
+        LEVEL_POINTS.append({"name": "empty_%d" % (k + 1), "x": sx + ew // 2, "y": ey0 + eh // 2})
 
     # ---- CentCom: the control centre, evacuation dock, supply and pod docks, the Thunderdome and the CentCom arena
     cc = (left + 6, cy0)
@@ -667,7 +762,7 @@ def stamp_levels():
         transit_port("transit_pod%d" % (k + 1), tx0 + 60 + k * 7, ty0 + 40, 1)
     LEVELS.append({"name": "Блюспейс-переход", "desc": "Шаттл летит сквозь блюспейс: снаружи — тоннель из света.",
                    "kind": "transit", "x": tx0, "y": ty0, "w": tw_, "h": th_})
-    for m in marks:
+    for m in marks + omarks:
         if m[0].startswith("/obj/structure/ladder"):
             LADDERS.append((m[1], m[2], ladder[0], ladder[1]))
     print("levels band at y", top, "height", band, ":", ", ".join(l["name"] for l in LEVELS), "ladders", len(LADDERS))
@@ -1566,10 +1661,14 @@ for x in range(X0, X1 + 1):
         area = next((p for p, _ in objs if p.startswith("/area")), "/area/space")
         if area not in area_ids:
             area_ids[area] = len(areas)
-            areas.append({"path": area, "name": s_(db.var(area, "name")) or area.split("/")[-1],
-                          "department": department(area), "role": role(area),
-                          # 0: powered by an APC, 1: needs no power, 2: never powered (space)
-                          "power": 2 if num(area, "always_unpowered", {}, 0) > 0 else (1 if num(area, "requires_power", {}, 1) == 0 else 0)})
+            if area in STARFORGE_AREAS:
+                nm, dp, pw_ = STARFORGE_AREAS[area]
+                areas.append({"path": area, "name": nm, "department": dp, "role": "", "power": pw_})
+            else:
+                areas.append({"path": area, "name": s_(db.var(area, "name")) or area.split("/")[-1],
+                              "department": department(area), "role": role(area),
+                              # 0: powered by an APC, 1: needs no power, 2: never powered (space)
+                              "power": 2 if num(area, "always_unpowered", {}, 0) > 0 else (1 if num(area, "requires_power", {}, 1) == 0 else 0)})
         area_index[i] = area_ids[area]
 
         if t == VOID_TURF:

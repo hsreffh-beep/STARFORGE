@@ -272,6 +272,22 @@
 "unanchor": false
 },
 {
+"type": "/obj/machinery/camera/xray",
+"tool": "welder",
+"seconds": 10.0,
+"drops": [
+{
+"type": "/obj/item/wallframe/camera",
+"amount": 1
+},
+{
+"type": "/obj/item/stack/cable_coil",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/machinery/conveyor",
 "tool": "wrench",
 "seconds": 4.0,
@@ -580,6 +596,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/machinery/porta_turret/syndicate",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/machinery/porta_turret/syndicate/energy",
 "tool": "wrench",
 "seconds": 2.0,
@@ -687,6 +710,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/machinery/syndicatebomb/self_destruct",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/machinery/syndicatebomb/training",
 "tool": "wrench",
 "seconds": 2.0,
@@ -707,6 +737,13 @@
 },
 {
 "type": "/obj/structure/barricade/wooden",
+"tool": "crowbar",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/barricade/wooden/crude",
 "tool": "crowbar",
 "seconds": 2.0,
 "drops": [],
@@ -858,6 +895,18 @@
 },
 {
 "type": "/obj/structure/bed/pod",
+"tool": "wrench",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/bed/secbed",
 "tool": "wrench",
 "seconds": 2.0,
 "drops": [
@@ -1883,7 +1932,28 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/fluff/divine/convertaltar",
+"tool": "wrench",
+"seconds": 5.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/fluff/empty_cryostasis_sleeper",
+"tool": "wrench",
+"seconds": 5.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/fluff/metalpole/end",
+"tool": "wrench",
+"seconds": 5.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/fluff/paper/stack",
 "tool": "wrench",
 "seconds": 5.0,
 "drops": [],
@@ -2424,6 +2494,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/directions/supply",
+"tool": "wrench",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/flag/belarus",
 "tool": "wrench",
 "seconds": 4.0,
@@ -2732,7 +2809,21 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/borg_fancy_1",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/borg_fancy_2",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/bountyhunters",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2746,20 +2837,6 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/bulldog",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/buzzfuzz",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
 "type": "/obj/structure/sign/poster/contraband/c20r",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2767,7 +2844,7 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/cc64k_ad",
+"type": "/obj/structure/sign/poster/contraband/cai",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2789,6 +2866,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/cybersun",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/d_day_promo",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2823,13 +2907,6 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/fox",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
 "type": "/obj/structure/sign/poster/contraband/free_drone",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2838,13 +2915,6 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/fun_police",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/grey_tide",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2865,21 +2935,7 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/hiding",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
 "type": "/obj/structure/sign/poster/contraband/icebox_moment",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/joy",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2893,13 +2949,6 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/kss13",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
 "type": "/obj/structure/sign/poster/contraband/kudzu",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -2907,14 +2956,14 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/masked_men",
+"type": "/obj/structure/sign/poster/contraband/manifest",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/medborg",
+"type": "/obj/structure/sign/poster/contraband/masked_men",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2935,14 +2984,14 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/nri_engineer",
+"type": "/obj/structure/sign/poster/contraband/nri_pistol",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/nri_pistol",
+"type": "/obj/structure/sign/poster/contraband/nri_radar",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -2984,21 +3033,7 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/ravenheart/death",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
 "type": "/obj/structure/sign/poster/contraband/ravenheart/inq",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/ravenheart/inq1",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3012,7 +3047,14 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/ravenheart/sad",
+"type": "/obj/structure/sign/poster/contraband/ravenheart/obscene",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/ravenheart/pray",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3020,6 +3062,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/rebels_unite",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/red_rum",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3048,6 +3097,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/scum",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/self",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3096,28 +3152,14 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/starkist",
+"type": "/obj/structure/sign/poster/contraband/stockings",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/contraband/syndicate_logo",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/syndicate_pistol",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/contraband/syndicate_recruitment",
+"type": "/obj/structure/sign/poster/contraband/syndicate_medical",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3145,6 +3187,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/contraband/vulp2",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/contraband/vulp4",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -3160,6 +3209,20 @@
 },
 {
 "type": "/obj/structure/sign/poster/contraband/vulp6",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/contraband/woof",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/official/anniversary_vintage_reprint",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3216,6 +3279,13 @@
 },
 {
 "type": "/obj/structure/sign/poster/official/fruit_bowl",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
+"type": "/obj/structure/sign/poster/official/get_your_legs",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3306,7 +3376,7 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/official/mothsmokey",
+"type": "/obj/structure/sign/poster/official/mothsupermatter",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3383,6 +3453,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/sign/poster/official/science",
+"tool": "wirecutter",
+"seconds": 2.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/sign/poster/official/soft_cap_pop_art",
 "tool": "wirecutter",
 "seconds": 2.0,
@@ -3418,7 +3495,7 @@
 "unanchor": false
 },
 {
-"type": "/obj/structure/sign/poster/official/ue_no",
+"type": "/obj/structure/sign/poster/official/twelve_gauge",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3454,13 +3531,6 @@
 },
 {
 "type": "/obj/structure/sign/poster/ripped",
-"tool": "wirecutter",
-"seconds": 2.0,
-"drops": [],
-"unanchor": false
-},
-{
-"type": "/obj/structure/sign/poster/solgov/solgov_logo",
 "tool": "wirecutter",
 "seconds": 2.0,
 "drops": [],
@@ -3635,6 +3705,13 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/statue/bronze/marx",
+"tool": "welder",
+"seconds": 4.0,
+"drops": [],
+"unanchor": false
+},
+{
 "type": "/obj/structure/statue/diamond/captain",
 "tool": "welder",
 "seconds": 4.0,
@@ -3656,7 +3733,31 @@
 "unanchor": false
 },
 {
+"type": "/obj/structure/tank_holder/anesthetic",
+"tool": "screwdriver",
+"seconds": 2.0,
+"drops": [
+{
+"type": "/obj/item/stack/rods",
+"amount": 2
+}
+],
+"unanchor": false
+},
+{
 "type": "/obj/structure/toilet",
+"tool": "wrench",
+"seconds": 3.0,
+"drops": [
+{
+"type": "/obj/item/stack/sheet/metal",
+"amount": 1
+}
+],
+"unanchor": false
+},
+{
+"type": "/obj/structure/toilet/secret/high_loot",
 "tool": "wrench",
 "seconds": 3.0,
 "drops": [

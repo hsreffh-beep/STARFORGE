@@ -37,6 +37,7 @@ namespace Starforge
         void DrawHotbar(StationSim sim)
         {
             CrewMember me = sim.Player;
+            if (game.Observer) { DrawObserverHud(sim); return; }
             DrawVignette(me);
             DrawVisor(me);
             DrawCritWhiteout(me);
@@ -52,6 +53,8 @@ namespace Starforge
             DrawHoverLabel();
             DrawWires();
             DrawDragItemGhost(me);
+            if (me.Dead && !game.AGhost) DrawDeathCard(sim);
+            DrawRoleIntro();
         }
 
         /// <summary>A flashbang's white glare fading, and grey murk while standing inside a smoke cloud.</summary>

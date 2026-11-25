@@ -86,6 +86,30 @@ namespace Starforge
     }
     [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
 
+    /// <summary>Planet types and biomes (Celadon / Shiptest planet_generator and /datum/biome): StationSim.Planetoid.</summary>
+    [Serializable] public class StationPlanets { public int[] sheets = new int[0]; public StationPlanetType[] types = new StationPlanetType[0]; public StationBiome[] biomes = new StationBiome[0]; }
+    [Serializable]
+    public class StationPlanetType
+    {
+        public string id, name, desc, air;
+        public int weight;
+        public float zoom, mountain;
+        public string[] table = new string[0], cave = new string[0], extraMobs = new string[0];   // table: 6 heat x 5 humidity, cave: 4 x 5
+        public int[] extraMobW = new int[0];
+    }
+    [Serializable]
+    public class StationBiome
+    {
+        public string id;
+        public bool cave;
+        public int[] turfs = new int[0], turfW = new int[0], turfKind = new int[0];   // kind: 0 ground, 1 lava, 2 water
+        public int[] flora = new int[0], floraW = new int[0], floraPx = new int[0], floraPy = new int[0];
+        public string[] floraType = new string[0], mobs = new string[0];
+        public bool[] floraDense = new bool[0];
+        public int[] mobW = new int[0];
+        public float floraChance, mobChance;
+    }
+
     [Serializable]
     public class StationObject
     {
@@ -201,6 +225,7 @@ namespace Starforge
         public StationRect thunderhome = new StationRect { x = -1, y = -1 };
         public StationAsteroid asteroid = new StationAsteroid();
         public StationSector[] sectors = new StationSector[0];
+        public StationPlanets planets;   // the planetoid's types and biomes (Tools/import_planets.py, Celadon's generators)
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
         public StationShuttle[] shuttles = new StationShuttle[0];
         public int spaceHeight;                                    // rows of open space; the isolated levels lie above

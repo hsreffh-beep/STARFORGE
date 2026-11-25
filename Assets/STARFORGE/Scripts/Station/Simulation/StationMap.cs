@@ -233,6 +233,29 @@ namespace Starforge
             return k;
         }
 
+        /// <summary>Adds many objects at once (a generated planet's flora): one copy of the arrays, not one per object.</summary>
+        public void AddObjects(List<StationObject> add)
+        {
+            if (add == null || add.Count == 0) return;
+            int n0 = File.objects.Length;
+            StationObject[] objs = new StationObject[n0 + add.Count];
+            System.Array.Copy(File.objects, objs, n0);
+            for (int k = 0; k < add.Count; k++) objs[n0 + k] = add[k];
+            File.objects = objs;
+            bool[] rem = new bool[objs.Length];
+            System.Array.Copy(Removed, rem, Removed.Length);
+            Removed = rem;
+            for (int k = 0; k < add.Count; k++)
+            {
+                StationObject o = add[k];
+                List<int> l;
+                int i = Index(o.x, o.y);
+                if (!objectsAt.TryGetValue(i, out l)) { l = new List<int>(); objectsAt[i] = l; }
+                l.Add(n0 + k);
+                RecomputeCell(o.x, o.y);
+            }
+        }
+
         /// <summary>Removes a broken or dismantled object and recomputes its tile.</summary>
         public void RemoveObject(int k)
         {
