@@ -106,6 +106,7 @@ namespace Starforge
         public float zoom, mountain;
         public string[] table = new string[0], cave = new string[0], extraMobs = new string[0];   // table: 6 heat x 5 humidity, cave: 4 x 5
         public int[] extraMobW = new int[0];
+        public int[] rockMask = new int[0], rockSprite = new int[0];   // the world's rock: tg SMOOTH_BITMASK junction -> sprite
     }
     [Serializable]
     public class StationBiome

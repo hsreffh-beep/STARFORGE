@@ -24,7 +24,12 @@ namespace Starforge
         readonly List<int> planetGround = new List<int>();
         readonly List<KeyValuePair<Vector2, string>> planetMobs = new List<KeyValuePair<Vector2, string>>();
         readonly List<StationObject> planetFlora = new List<StationObject>();
-        readonly Dictionary<int, string> planetStep = new Dictionary<int, string>();   // the planetoid's ground: its footsteps
+        readonly Dictionary<int, string> planetStep = new Dictionary<int, string>();
+        /// <summary>The planetoid's rock tiles drawn with the world's own smoothed rock (not the asteroid's).</summary>
+        public readonly HashSet<int> PlanetRock = new HashSet<int>();
+        readonly HashSet<int> planetWater = new HashSet<int>();
+
+        public bool IsPlanetWater(Int2 c) { return Map.InBounds(c.x, c.y) && planetWater.Contains(c.x + c.y * Map.Width); }   // the planetoid's ground: its footsteps
 
         /// <summary>Forces the next shift's planet type (admin panel, tests); null rolls it.</summary>
         public static string NextPlanet;
@@ -91,6 +96,8 @@ namespace Starforge
                     if (f.area[i] != planetArea) keep[(x - x0) + (y - y0) * rw] = true;
                 }
             bool[] near = Grow(keep, rw, rh, 4);
+            bool[] homeZone = Grow(keep, rw, rh, 11);   // open sky round the home: no caves or mountains on the doorstep
+            bool[] treeFree = Grow(keep, rw, rh, 5);    // no tree crown over the home's roof
             // the cave automaton (Celadon cnoise: initial_closed_chance 45, 20 rounds, birth 4, death 3)
             bool[] closed = new bool[rw * rh];
             for (int k = 0; k < closed.Length; k++) closed[k] = gr.NextDouble() < 0.45;
@@ -131,7 +138,7 @@ namespace Starforge
                     // the world's rim: mountains rise toward the edge (no ground running into the void)
                     int edge = Mathf.Min(Mathf.Min(x - x0, x1 - 1 - x), Mathf.Min(y - y0, y1 - 1 - y));
                     if (edge < 9) height += (9 - edge) * 0.06f + (float)gr.NextDouble() * 0.04f;
-                    bool mountain = (height > pt.mountain || edge < 3) && !near[r];
+                    bool mountain = (height > pt.mountain || edge < 3) && !homeZone[r];
                     if (edge < 3) closed[r] = true;
                     string bid;
                     if (!mountain) bid = pt.table.Length >= 30 ? pt.table[HeatBand(heat) * 5 + HumidityBand(hum)] : null;
@@ -161,14 +168,16 @@ namespace Starforge
                     if (b.turfStep != null && ti < b.turfStep.Length) planetStep[i] = b.turfStep[ti];
                     if (kind == 1) { lavaSet.Add(i); planetSet.Add(i); continue; }
                     if (lavaWorld) planetSet.Add(i); else planetGround.Add(i);
+                    if (kind == 2) planetWater.Add(i);
                     if (kind == 2 || near[r]) continue;   // nothing grows in the water; the clearing stays clear
                     // flora (Celadon populate_turf: flora_spawn_chance %), thinned a little for a smaller map
-                    if (b.flora.Length > 0 && gr.NextDouble() * 100.0 < b.floraChance * 0.6 && planetFlora.Count < 5000)
+                    if (b.flora.Length > 0 && gr.NextDouble() * 100.0 < b.floraChance * 0.75 && planetFlora.Count < 6000)
                     {
                         int fi = PickWeighted(gr, b.floraW);
                         // trees keep a tile apart (a wood you can walk through)
                         if (b.floraDense[fi])
                         {
+                            if (treeFree[r]) continue;
                             bool crowd = false;
                             for (int ny = -1; ny <= 1 && !crowd; ny++)
                                 for (int nx = -1; nx <= 1 && !crowd; nx++)
@@ -225,6 +234,34 @@ namespace Starforge
                         }
                 }
             }
+            // the world's own rock, smoothed by its neighbours (tg SMOOTH_BITMASK | SMOOTH_BORDER: the map's edge joins)
+            if (pt.rockMask != null && pt.rockMask.Length > 0)
+            {
+                Dictionary<int, int> byMask = new Dictionary<int, int>();
+                for (int k = 0; k < pt.rockMask.Length && k < pt.rockSprite.Length; k++) byMask[pt.rockMask[k]] = pt.rockSprite[k];
+                int lone = byMask.ContainsKey(0) ? byMask[0] : pt.rockSprite[0];
+                for (int y = s.y; y < s.y + s.h; y++)
+                    for (int x = s.x; x < s.x + s.w; x++)
+                    {
+                        int i = x + y * W;
+                        if (f.area[i] != planetArea || f.turfKind[i] != StationFile.TurfWall || !rockSet.Contains(i)) continue;
+                        bool n = SolidAt(x, y + 1), so = SolidAt(x, y - 1), e = SolidAt(x + 1, y), w = SolidAt(x - 1, y);
+                        int m = (n ? 1 : 0) | (so ? 2 : 0) | (e ? 4 : 0) | (w ? 8 : 0);
+                        if (n && e && SolidAt(x + 1, y + 1)) m |= 16;
+                        if (so && e && SolidAt(x + 1, y - 1)) m |= 32;
+                        if (so && w && SolidAt(x - 1, y - 1)) m |= 64;
+                        if (n && w && SolidAt(x - 1, y + 1)) m |= 128;
+                        int spr;
+                        f.turfSprite[i] = byMask.TryGetValue(m, out spr) ? spr : lone;
+                        PlanetRock.Add(i);
+                    }
+            }
+        }
+
+        bool SolidAt(int x, int y)
+        {
+            if (!Map.InBounds(x, y)) return true;
+            return Map.File.turfKind[x + y * Map.Width] == StationFile.TurfWall;
         }
 
         static string FloraName(string type)

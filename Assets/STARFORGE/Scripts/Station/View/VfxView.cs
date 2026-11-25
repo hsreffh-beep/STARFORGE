@@ -269,7 +269,27 @@ namespace Starforge
 
         // ------------------------------------------------------------ each frame
 
-        float weatherAcc;
+        float weatherAcc, cloudAt;
+
+        /// <summary>Clouds' shadows drifting over the open ground by day: big soft dark patches, slow, with the wind (thicker
+        /// and darker in bad weather), so the light on a world is never still.</summary>
+        void EmitCloudShadows()
+        {
+            Camera cam = Camera.main;
+            if (cam == null || sim.Map == null || Time.time < cloudAt) return;
+            cloudAt = Time.time + 1.4f;
+            Vector2 c = cam.transform.position;
+            if (!sim.IsOutdoor(Mathf.FloorToInt(c.x) + Mathf.FloorToInt(c.y) * sim.Map.Width) || sim.SunHeight < 0.05f) return;
+            bool planetoid = sim.PlanetSector != null && c.x >= sim.PlanetSector.x && c.x < sim.PlanetSector.x + sim.PlanetSector.w && c.y >= sim.PlanetSector.y && c.y < sim.PlanetSector.y + sim.PlanetSector.h;
+            if (!planetoid || sim.Planet == null || sim.Planet.air == "lava") return;
+            bool overcast = sim.Weather != "clear" && sim.WeatherPower > 0.3f;
+            float rx = cam.orthographicSize * cam.aspect + 8f, ry = cam.orthographicSize + 8f;
+            Vector2 wind = new Vector2(1.1f, 0.35f);
+            Vector2 at = new Vector2(c.x - rx, c.y + (R() * 2f - 1f) * ry);   // in from the upwind edge
+            float a = (overcast ? 0.2f : 0.11f) * Mathf.Clamp01(sim.SunHeight * 3f);
+            Add(new P { Pos = at, Vel = wind, Life = 2f * rx / wind.x, Size0 = 8f + R() * 7f, Size1 = 9f + R() * 7f, Rot = R() * 360f, Spin = (R() - 0.5f) * 3f,
+                        C0 = new Color(0.02f, 0.03f, 0.06f, a), C1 = new Color(0.02f, 0.03f, 0.06f, a * 0.6f) });
+        }
 
         /// <summary>The sky's weather over the open ground on screen: rain streaks with splashes, snow drifting, dust and
         /// sand blowing low, ash falling with embers, fireflies over the jungle at night.</summary>
@@ -342,7 +362,7 @@ namespace Starforge
         void LateUpdate()
         {
             if (sim == null) return;
-            if (Enabled) { EmitFire(); EmitWeather(Time.deltaTime); }
+            if (Enabled) { EmitFire(); EmitWeather(Time.deltaTime); EmitCloudShadows(); }
             float dt = Time.deltaTime;
             int n = 0;
             for (int i = 0; i < count; i++)

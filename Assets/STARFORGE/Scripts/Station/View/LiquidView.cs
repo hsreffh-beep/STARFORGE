@@ -22,7 +22,7 @@ namespace Starforge
                 {
                     Int2 c = new Int2(x, y);
                     if (sim.IsLava(c)) lava.Add(c);
-                    else if (sim.IsPool(c)) water.Add(c);
+                    else if (sim.IsPool(c) || sim.IsPlanetWater(c)) water.Add(c);   // pools and the planetoid's seas
                 }
             Build(root, "Lava", lava, "Shaders/LiquidLava", lavaOrder);
             Build(root, "PoolWater", water, "Shaders/LiquidWater", waterOrder);

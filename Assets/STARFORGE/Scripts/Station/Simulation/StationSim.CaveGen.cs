@@ -316,7 +316,7 @@ namespace Starforge
             StationSector lav = LevelOfKind("lavaland");
             foreach (int i in todo)
             {
-                if (f.turfKind[i] != StationFile.TurfWall) continue;
+                if (f.turfKind[i] != StationFile.TurfWall || PlanetRock.Contains(i)) continue;   // the planetoid keeps its own rock
                 int x = i % Map.Width, y = i / Map.Width;
                 bool hot = lav != null && x >= lav.x && x < lav.x + lav.w && y >= lav.y && y < lav.y + lav.h;
                 f.turfSmooth[i] = hot && volcanic >= 0 ? volcanic : plain;
