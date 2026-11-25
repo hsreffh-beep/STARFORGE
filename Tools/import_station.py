@@ -654,17 +654,31 @@ def stamp_levels():
         hx, hy = px0 + (pw - htw) // 2, ly0 + (ph - hth) // 2
         stamp_template(hp, (hx, hy), PLANET_GROUND, "/area/starforge/planetoid")
         sleeper, floors = None, []
+        # the home is what was built: titanium floors, built walls and the tiles with things on them (and the ones next
+        # to them); the asteroid round it (rock, bare ground, space) is the planet's ground, rolled with the planet
+        def built(t):
+            turf = next((o for o in t if o[0].startswith("/turf")), ("", {}))[0]
+            if turf.startswith(("/turf/closed/wall", "/turf/open/floor/mineral", "/turf/open/floor/wood", "/turf/open/floor/plasteel", "/turf/open/floor/plating/")) and not turf.startswith("/turf/open/floor/plating/asteroid"):
+                return True
+            return turf.startswith("/turf/open/floor/plating/asteroid") and any(o[0].startswith(("/obj/machinery", "/obj/structure", "/obj/item", "/obj/effect/mob_spawn")) for o in t)
+        home = set()
+        for xx in range(hx, hx + htw):
+            for yy in range(hy, hy + hth):
+                if built(TILES[xx][yy]):
+                    for dx in (-1, 0, 1):
+                        for dy in (-1, 0, 1):
+                            home.add((xx + dx, yy + dy))
         for xx in range(hx, hx + htw):
             for yy in range(hy, hy + hth):
                 t = TILES[xx][yy]
                 turf = next((o for o in t if o[0].startswith("/turf")), ("", {}))
-                area = next((o for o in t if o[0].startswith("/area")), ("", {}))
-                if turf[0].startswith("/turf/open/space") or area[0].startswith("/area/space"):
-                    # the asteroid's open space is the planet's ground here
+                if (xx, yy) not in home or turf[0].startswith(("/turf/open/space", "/turf/closed/mineral")):
                     TILES[xx][yy] = [o for o in t if not o[0].startswith(("/turf", "/area", "/obj/structure/lattice"))] + [(PLANET_GROUND, {}), ("/area/starforge/planetoid", {})]
+                    EXTRA_ROCK.discard((xx, yy))
                     continue
-                if turf[0].startswith("/turf/closed/mineral"):
-                    continue
+                if turf[0].startswith("/turf/open/floor/plating/asteroid"):
+                    t = [o for o in t if not o[0].startswith("/turf")] + [("/turf/open/floor/plating", {})]   # the home's own ground: a floor
+                    turf = ("/turf/open/floor/plating", {})
                 TILES[xx][yy] = [o for o in t if not o[0].startswith("/area")] + [("/area/starforge/hermit", {})]
                 if any(o[0].startswith("/obj/effect/mob_spawn/human/hermit") for o in t):
                     sleeper = (xx, yy)
@@ -1183,6 +1197,60 @@ def bbox():
                 ys.append(y)
     m = 3
     return max(0, min(xs) - m), max(0, min(ys) - m), min(W - 1, max(xs) + m), min(H - 1, max(ys) + m)
+
+
+# ---------------------------------------------------------------- ghost roles (BM ghost_role_spawners.dm)
+# Every sleeper, shell and egg a ghost can take on the maps (BM /obj/effect/mob_spawn with death = FALSE and roundstart =
+# FALSE): what it is called, its story and rules (short_desc, flavour_text, important_info), the outfit (the spawner's
+# own uniform / shoes / ... vars or its /datum/outfit), the species. Corpses (death = TRUE) stay out, and adult ones.
+GHOST_ADULT = re.compile(r"(lewd|erp|lust|succub|incub|brothel|slave|breed|kink|bdsm)", re.I)
+OUTFIT_SLOTS = {"uniform": "uniform", "suit": "suit", "shoes": "shoes", "gloves": "gloves", "ears": "ears", "glasses": "glasses",
+                "mask": "mask", "head": "head", "belt": "belt", "back": "back", "id": "id", "r_pocket": "r_pocket", "l_pocket": "l_pocket"}
+
+
+def collect_ghost_roles():
+    out = []
+    seen = set()
+    for x in range(len(TILES)):
+        col = TILES[x]
+        for y in range(len(col)):
+            for path, ov in col[y]:
+                if not path.startswith("/obj/effect/mob_spawn") or "/corpse" in path:
+                    continue
+                if str(ov.get("death", db.var(path, "death") or "TRUE")).strip().upper() not in ("FALSE", "0"):
+                    continue
+                if str(ov.get("roundstart", db.var(path, "roundstart") or "TRUE")).strip().upper() not in ("FALSE", "0"):
+                    continue
+                def v(name):
+                    r = ov.get(name, db.var(path, name))
+                    return (s_(r) or "") if r is not None else ""
+                name = v("job_description") or v("mob_name") or v("name") or path.split("/")[-1]
+                text = " ".join([name, v("short_desc"), v("flavour_text"), v("assignedrole")])
+                if GHOST_ADULT.search(text) or "ghostrole_hermit" in seen and path.endswith("/hermit"):
+                    continue
+                outfit = {}
+                otype = (ov.get("outfit") or db.var(path, "outfit") or "").strip()
+                if otype.startswith("/datum/outfit"):
+                    for sl in OUTFIT_SLOTS:
+                        r = db.var(otype, sl)
+                        if r and str(r).strip().startswith("/obj/item"):
+                            outfit[OUTFIT_SLOTS[sl]] = str(r).strip()
+                for sl in OUTFIT_SLOTS:
+                    r = ov.get(sl, db.var(path, sl))
+                    if r and str(r).strip().startswith("/obj/item"):
+                        outfit[OUTFIT_SLOTS[sl]] = str(r).strip()
+                species = str(ov.get("mob_species", db.var(path, "mob_species") or "")).strip()
+                mtype = str(ov.get("mob_type", db.var(path, "mob_type") or "")).strip()
+                lx, ly = x - X0, y - Y0
+                if lx < 0 or ly < 0:
+                    continue
+                out.append({"type": path, "x": lx, "y": ly, "name": name, "short": v("short_desc"), "flavour": v("flavour_text"),
+                            "important": v("important_info"), "role": v("assignedrole"), "species": species.split("/")[-1] if species else "",
+                            "mob": mtype, "slots": list(outfit.keys()), "items": list(outfit.values()),
+                            "uses": int(db.number(ov.get("uses", db.var(path, "uses")), 1))})
+                seen.add(path)
+    print("ghost roles", len(out), ", ".join(sorted(set(r["name"] for r in out)))[:600])
+    return out
 
 
 X0, Y0, X1, Y1 = bbox()
@@ -2213,6 +2281,7 @@ data = {
                + [{"name": r["name"], "desc": r["desc"], "kind": r["kind"], "x": r["x"] - X0, "y": r["y"] - Y0, "w": r["w"], "h": r["h"]} for r in LEVELS],
     "spaceHeight": space_h,
     "levelPoints": [{"name": q["name"], "x": q["x"] - X0, "y": q["y"] - Y0} for q in LEVEL_POINTS],
+    "ghostRoles": collect_ghost_roles(),
     "ladders": [{"ax": a - X0, "ay": b - Y0, "bx": c - X0, "by": d - Y0} for a, b, c, d in LADDERS],
     "lava": sorted(i for i in (local(x, y) for x, y in LAVA) if i is not None),
     "pool": sorted(POOL_CELLS),

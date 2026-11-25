@@ -3300,7 +3300,9 @@ public static class StarforgeStationTools
                         if (plz.Map.File.turfKind[plI] == StationFile.TurfFloor) plGround++;
                         else if (plz.Map.File.turfKind[plI] == StationFile.TurfWall) plWalls++;
                     }
-            GhostRole plRole = plz.GhostRoles.Find(g => g.Id == "hermit");
+            GhostRole plRole = plz.GhostRoles.Find(g => g.Hermit);
+            int plRoles = plz.GhostRoles.Count;
+            bool plOwn = plz.GhostRoles.Exists(g => g.Id == "sf_castaway") && plz.GhostRoles.Exists(g => g.Id == "sf_xenoarch");
             plz.Die(plMe);
             string plWhy = null;
             CrewMember plHermit = plRole != null ? plz.TakeGhostRole(plRole, plMe.Profile, out plWhy) : null;
@@ -3321,9 +3323,9 @@ public static class StarforgeStationTools
             for (int plT = 0; plT < 400 && plX1 != null && !(plX1.Present && plX1.Mode == ShuttleMode.Docked); plT++) plz.Tick(0.25f);
             bool plDocked1 = plX1 != null && plX1.Present && plX1.Mode == ShuttleMode.Docked;
             StationSector plXs = plX1 != null ? plz.SectorAt(plX1.Center) : null;
-            Check(plType && plGround > 8000 && plz.PlanetFloraCount > 300 && plz.PlanetFaunaCount > 5 && plAlive && plOnPlanet && plBreathe && plMetal >= 100 && plLathe && plX2 != null && plDocked1 && plXs != null && plXs.kind == "xenoarch",
+            Check(plOwn && plType && plGround > 8000 && plz.PlanetFloraCount > 300 && plz.PlanetFaunaCount > 5 && plAlive && plOnPlanet && plBreathe && plMetal >= 100 && plLathe && plX2 != null && plDocked1 && plXs != null && plXs.kind == "xenoarch",
                   "planetoid: " + (plz.Planet != null ? plz.Planet.id : "none") + " ground " + plGround + " rock " + plWalls + " flora " + plz.PlanetFloraCount + " fauna " + plz.PlanetFaunaCount
-                  + "; hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
+                  + "; ghost roles " + plRoles + " (own castaway and xenoarchaeologist " + plOwn + "); hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
                   + ", metal at home " + plMetal + ", autolathe " + plLathe + "; xenoarch docks: public " + (plX2 != null) + ", mining shuttle there " + plDocked1 + " (" + plFly + ") in " + (plXs != null ? plXs.kind : "-"));
         }
     }

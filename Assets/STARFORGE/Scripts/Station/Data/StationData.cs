@@ -86,6 +86,14 @@ namespace Starforge
     }
     [Serializable] public class StationLight { public int x; public int y; public float range; public string color; public float power; public bool fixture; public int dir; }
 
+    [Serializable]
+    public class StationGhostRole
+    {
+        public string type, name, @short, flavour, important, role, species, mob;
+        public int x, y, uses = 1;
+        public string[] slots = new string[0], items = new string[0];
+    }
+
     /// <summary>Planet types and biomes (Celadon / Shiptest planet_generator and /datum/biome): StationSim.Planetoid.</summary>
     [Serializable] public class StationPlanets { public int[] sheets = new int[0]; public StationPlanetType[] types = new StationPlanetType[0]; public StationBiome[] biomes = new StationBiome[0]; }
     [Serializable]
@@ -225,7 +233,8 @@ namespace Starforge
         public StationRect thunderhome = new StationRect { x = -1, y = -1 };
         public StationAsteroid asteroid = new StationAsteroid();
         public StationSector[] sectors = new StationSector[0];
-        public StationPlanets planets;   // the planetoid's types and biomes (Tools/import_planets.py, Celadon's generators)
+        public StationPlanets planets;
+        public StationGhostRole[] ghostRoles = new StationGhostRole[0];   // BM ghost-role spawners on the maps (StationSim.GhostRoles)   // the planetoid's types and biomes (Tools/import_planets.py, Celadon's generators)
         public StationTankTurf[] tankTurfs = new StationTankTurf[0];
         public StationShuttle[] shuttles = new StationShuttle[0];
         public int spaceHeight;                                    // rows of open space; the isolated levels lie above
