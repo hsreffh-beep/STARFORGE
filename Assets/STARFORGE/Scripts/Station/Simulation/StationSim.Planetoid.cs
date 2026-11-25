@@ -242,6 +242,8 @@ namespace Starforge
             {
                 Dictionary<int, StationEdgeSet> edgeOf = new Dictionary<int, StationEdgeSet>();
                 foreach (StationEdgeSet es in P.edges) edgeOf[es.full] = es;
+                Dictionary<int, int> prio = new Dictionary<int, int>();
+                for (int k = 0; k < P.prioFull.Length && k < P.prioValue.Length; k++) prio[P.prioFull[k]] = P.prioValue[k];
                 int[] orig = (int[])f.turfSprite.Clone();
                 for (int y = s.y + 1; y < s.y + s.h - 1; y++)
                     for (int x = s.x + 1; x < s.x + s.w - 1; x++)
@@ -273,6 +275,8 @@ namespace Starforge
                                 if (v > best) { best = v; under = orig[j]; }
                             }
                         if (under < 0) continue;
+                        int pu;
+                        if (prio.TryGetValue(under, out pu) && pu >= es.prio) continue;   // the lower ground keeps its square; the higher one draws its edge over it
                         f.turfSprite[i] = under;
                         planetFlora.Add(new StationObject { x = x, y = y, s = edge, layer = 2.05f, kind = "decal", type = "/turf/edge", name = "", dir = 2 });
                     }

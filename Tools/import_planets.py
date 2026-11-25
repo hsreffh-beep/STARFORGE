@@ -145,6 +145,18 @@ def game_icon(t):
 
 
 EDGES = {}   # a smoothed ground's full sprite -> its edge states (the transparent ones, drawn over the neighbour's ground)
+PRIO = {}    # full sprite -> how high the ground lies: grass and snow over sand, sand over dirt and rock (only the higher draws its edge)
+
+
+def ground_prio(t):
+    p = t.lower()
+    if "grass" in p or "jungle" in p or "moss" in p or "snow" in p:
+        return 3
+    if "sand" in p or "beach" in p or "whitesands" in p:
+        return 2
+    if "dirt" in p or "mud" in p:
+        return 1
+    return 0
 
 
 def add_edges(t, full):
@@ -153,6 +165,7 @@ def add_edges(t, full):
     if full in EDGES:
         return
     flags = str(var_up(t, "smoothing_flags") or "")
+    PRIO[full] = ground_prio(t)
     if "BITMASK" not in flags:
         return
     masks, sprites = rock_set(t)
@@ -328,7 +341,8 @@ for no, sh in sheets:
         tpl = open(os.path.join(OUT, "atlas_0.png.meta"), encoding="utf-8").read()
         open(meta, "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, tpl))
 data["planets"] = {"sheets": [no for no, _ in sheets], "types": planets, "biomes": list(biomes.values()),
-                   "edges": [{"full": full, "masks": [m for m, _ in v], "sprites": [s for _, s in v]} for full, v in EDGES.items()]}
+                   "edges": [{"full": full, "prio": PRIO.get(full, 0), "masks": [m for m, _ in v], "sprites": [s for _, s in v]} for full, v in EDGES.items()],
+                   "prioFull": list(PRIO.keys()), "prioValue": list(PRIO.values())}
 print("edge sets", len(EDGES))
 with open(path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
