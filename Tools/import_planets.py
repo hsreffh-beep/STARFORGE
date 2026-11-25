@@ -163,10 +163,28 @@ def rock_set(t):
     return masks, sprites
 
 
-def sprites_of(t, variants=1):
+def opaque(img):
+    """Ground never shows through: transparent pixels (shore and smoothing edges) take the sprite's own mean colour."""
+    px = img.load()
+    w, h = img.size
+    rs = gs = bs = n = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a > 200:
+                rs += r; gs += g; bs += b; n += 1
+    if n == 0:
+        return img
+    mean = (rs // n, gs // n, bs // n, 255)
+    out = Image.new("RGBA", img.size, mean)
+    out.alpha_composite(img)
+    return out
+
+
+def sprites_of(t, variants=1, ground=False):
     """The type's look: its icon_state's first frame facing south, and up to `variants` numbered variants
     (tree1, tree2, ... as Initialize picks them)."""
-    key = (t, variants)
+    key = (t, variants, ground)
     if key in _spr:
         return _spr[key]
     icon = game_icon(t)
@@ -192,7 +210,7 @@ def sprites_of(t, variants=1):
             s = next(x for x in states if x["name"] == n)
             img = dmi_reader.frame(im, w, h, s["index"])
             if img.getbbox() is not None:
-                res.append(pack(img))
+                res.append(pack(opaque(img) if ground else img))
     _spr[key] = res
     return res
 
@@ -218,7 +236,7 @@ def biome(bt):
     cave = bt.startswith("/datum/biome/cave")
     turfs, tw, tk, tsteps = [], [], [], []
     for tt, w in weights(var_up(bt, "open_turf_types")):
-        ss = sprites_of(tt)
+        ss = sprites_of(tt, 1, True)
         if not ss:
             continue
         turfs.append(ss[0]); tw.append(int(w)); tk.append(1 if tt.startswith("/turf/open/lava") else 2 if tt.startswith("/turf/open/water") else 0)
