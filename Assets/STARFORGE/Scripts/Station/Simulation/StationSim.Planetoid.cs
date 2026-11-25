@@ -169,11 +169,12 @@ namespace Starforge
                     if (kind == 1) { lavaSet.Add(i); planetSet.Add(i); continue; }
                     if (lavaWorld) planetSet.Add(i); else planetGround.Add(i);
                     if (kind == 2) planetWater.Add(i);
-                    if (kind == 2 || near[r]) continue;   // nothing grows in the water; the clearing stays clear
+                    if (kind == 2) continue;   // nothing grows in the water
                     // flora (Celadon populate_turf: flora_spawn_chance %), thinned a little for a smaller map
-                    if (b.flora.Length > 0 && gr.NextDouble() * 100.0 < b.floraChance * 0.75 && planetFlora.Count < 6000)
+                    if (b.flora.Length > 0 && gr.NextDouble() * 100.0 < b.floraChance * (near[r] ? 0.35 : 0.75) && planetFlora.Count < 6000)
                     {
                         int fi = PickWeighted(gr, b.floraW);
+                        if (near[r] && b.floraDense[fi]) continue;   // the doorstep: grass, flowers and stones, no trees
                         // trees keep a tile apart (a wood you can walk through)
                         if (b.floraDense[fi])
                         {
@@ -196,6 +197,7 @@ namespace Starforge
                         continue;
                     }
                     // creatures (mob_spawn_chance %; hostile ones keep 12 tiles apart)
+                    if (near[r]) continue;
                     if (gr.NextDouble() * 100.0 < b.mobChance * 0.25 && planetMobs.Count < 70)
                     {
                         string mob = null;
