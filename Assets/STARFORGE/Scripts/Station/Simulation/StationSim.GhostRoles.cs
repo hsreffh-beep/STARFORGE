@@ -12,6 +12,7 @@ namespace Starforge
         public bool Taken { get { return Uses == 0; } }
         public string[] Slots = new string[0], Items = new string[0], Backpack = new string[0];
         public bool Hermit;
+        public string Faction;
     }
 
     /// <summary>
@@ -158,6 +159,26 @@ namespace Starforge
             }
         }
 
+        /// <summary>BM /obj/effect/mob_spawn/human/ash_walker: a large egg at each living nest; the ghost hatches as a walker
+        /// of the tribe (a lizard in the tribe's wraps, a gladiator's helmet, a bone spear), and the tribe takes them as kin.</summary>
+        void AddAshWalkerRoles()
+        {
+            foreach (AshNest n in AshNests)
+            {
+                if (n.Broken) continue;
+                GhostRoles.Add(new GhostRole
+                {
+                    Id = "/obj/effect/mob_spawn/human/ash_walker", Name = "Пеплоход", At = n.At + new Vector2(1.5f, -1f), Uses = 2, Faction = "ashwalker",
+                    Where = "Лаваленд, гнездо (" + (n.Side == "west" ? "запад" : n.Side == "east" ? "восток" : "племя") + ")",
+                    Short = "Вы Пеплоход.",
+                    Flavour = "Ваше племя поклоняется матери Некрополю, как вашей Спасительнице и Наставнице. Священные стены дворца Некрополя дали вашему Тендрилу и вашему Роду защиту. Однако на ваши земли спустились скитальцы с далёких Звёзд: их рудокопы накладывают руки на Некрополь. Охота должна быть здравой, цикл должен продолжаться, грядущие поколения должны жить!",
+                    Important = "Племя вас не тронет. Приносите тела гнезду: из них вылупляются новые сородичи.",
+                    Slots = new[] { "uniform", "head" }, Items = new[] { "/obj/item/clothing/under/costume/gladiator/ash_walker", "/obj/item/clothing/head/helmet/gladiator" },
+                    Backpack = new[] { "/obj/item/spear/bonespear" },
+                });
+            }
+        }
+
         /// <summary>A ghost wakes in the spawner: a new person with the player's character's looks, the old body left
         /// where it lies. Returns the new crew member (null with an error in why).</summary>
         public CrewMember TakeGhostRole(GhostRole r, CharacterProfile looks, out string why)
@@ -185,7 +206,17 @@ namespace Starforge
             }
             job.outfit = outfit.ToArray();
             CharacterProfile p = looks != null ? looks.Clone() : new CharacterProfile();
+            if (r.Faction == "ashwalker")
+            {
+                // BM species/lizard/ashwalker: the tribe's look whatever the ghost's character was
+                p.species = "lizard";
+                p.skin = new Color(0.42f, 0.5f, 0.28f);
+                p.mutant1 = p.skin; p.mutant2 = new Color(0.78f, 0.72f, 0.55f); p.mutant3 = new Color(0.3f, 0.25f, 0.2f);
+                p.hair = "bald";
+                p.name = CharacterProfile.RandomName(rng, "lizard", p.female);
+            }
             CrewMember c = AddMember(p, job, false);
+            c.Faction = r.Faction;
             c.Position = r.At;
             c.Path.Clear();
             c.Credits = 0;

@@ -102,6 +102,7 @@ namespace Starforge
             InitPlanetoidLife();   // the planetoid's flora, animals and air (StationSim.Planetoid)
             InitGhostRoles();      // the sleepers ghosts can wake up in (StationSim.GhostRoles)
             InitAshWalkers();
+            AddAshWalkerRoles();   // the nests' eggs a ghost can hatch from (StationSim.GhostRoles)
             InitHearths();   // the tribes at the Lavaland nests (StationSim.AshWalkers)
             HookChemistry();
         }
