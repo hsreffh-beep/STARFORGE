@@ -2776,3 +2776,9 @@
 - On impact: a blast with fire (light radius 5), a column of smoke with embers that hangs for half a minute, the camera shakes, metal and rods thrown around.
 - Admin Trigger Event "Падение шаттла (сюда)" drops it on the clicked tile; with threats on, a rare random event drops it on a hallway.
 - Test: "shuttle crash" (starts, comes down, leaves wreckage).
+
+## Airlock painter (v0.87, BM airlock_painter.dm)
+- With the airlock painter in hand, a click on an airlock opens a menu of BM's paint jobs: public, engineering, atmos, security, command, medical, virology, research, freezer, science, mining, maintenance, external, standard.
+- The door takes that kind's look (closed, open and moving frames); its access does not change. A glass door takes only jobs that have a glass version.
+- Each job uses one of the toner cartridge's 5 charges. An empty painter loads a cartridge from your inventory (a large cartridge gives 15).
+- Test: "airlock painter".

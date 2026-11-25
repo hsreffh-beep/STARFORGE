@@ -688,6 +688,25 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // the airlock painter on an airlock: a menu of BM's paint jobs (StationSim.AirlockPainter)
+            if (left && p.HeldItem != null && StationSim.IsAirlockPainter(p.HeldItem.Def))
+            {
+                DoorState pd = Sim.Map.DoorAt(cell.x, cell.y);
+                if (pd != null && pd.Info.kind == "airlock")
+                {
+                    List<string[]> jobs = Sim.PaintJobsFor(pd);
+                    if (jobs.Count == 0) { UI.Toast("Для этого шлюза нет окрасов."); return; }
+                    ItemEntity painter = p.HeldItem;
+                    List<KeyValuePair<string, Action>> opts = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] j in jobs)
+                    {
+                        string job = j[1];
+                        opts.Add(new KeyValuePair<string, Action>(j[0], () => { string pr = Sim.PaintAirlock(Sim.Player, painter, pd, job); UI.Toast(pr ?? "Шлюз перекрашен. Тонер: " + Sim.PainterInk(painter) + "/" + StationSim.PainterCharges + "."); }));
+                    }
+                    UI.OpenChoices(cell, "Окрас шлюза (тонер " + Sim.PainterInk(painter) + "/" + StationSim.PainterCharges + ")", opts);
+                    return;
+                }
+            }
             // a click on a door opens or shuts it (tools keep their own work on it: crowbar, welder, multitool, screwdriver)
             if (left && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool) || StationSim.IsEmag(p.HeldItem.Def)) && ClickDoor(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
