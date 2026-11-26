@@ -686,6 +686,7 @@ namespace Starforge
                 DropDragged(p, dragged, cell, who);
                 return;
             }
+            if (UI.Placing && (GIn.GetMouseButtonDown(0) || GIn.GetMouseButtonDown(1) || GIn.GetKeyDown(KeyCode.Escape))) { UI.PlaceClick(GIn.GetMouseButtonDown(0), GIn.GetMouseButtonDown(1) || GIn.GetKeyDown(KeyCode.Escape), cell); return; }   // placing a structure
             if (GIn.GetMouseButtonDown(2))
             {
                 int mm = Keybinds.CurrentMods();

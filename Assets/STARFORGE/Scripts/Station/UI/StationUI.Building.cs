@@ -78,8 +78,8 @@ namespace Starforge
                     GUI.enabled = afford && buildable && game.CanQueueAction;
                     if (GUI.Button(new Rect(row.xMax - 130, row.y + 12, 124, 30), "Построить", theme.ButtonPrimary))
                     {
-                        ItemEntity sheet = craftItem;
-                        game.StartAction("Собираете: " + rec.Name.ToLowerInvariant(), Mathf.Max(0.8f, rec.Time), () => Toast(sim.Craft(me, sheet, rec, 1)));
+                        placeRecipe = rec; placeSheet = craftItem;   // BM-style placement: the ghost follows the cursor, a click sets it
+                        craftItem = null;
                     }
                     GUI.enabled = true;
                     continue;
@@ -121,6 +121,48 @@ namespace Starforge
             theme.Fill(r, new Color(0.02f, 0.04f, 0.07f, 0.85f));
             theme.Fill(new Rect(r.x, r.y, 3, r.height), ok ? UITheme.Teal : UITheme.Red);
             GUI.Label(new Rect(r.x + 8, r.y + 2, r.width - 10, 18), UITheme.Colored(hint, ok ? UITheme.Teal : UITheme.Red), theme.Small);
+        }
+
+        public CraftRecipe placeRecipe;
+        public ItemEntity placeSheet;
+        public bool Placing { get { return placeRecipe != null; } }
+
+        /// <summary>The structure being placed: its sprite on the tile under the cursor, teal where it can stand, red where not.</summary>
+        void DrawPlaceGhost()
+        {
+            StationSim sim = Sim;
+            if (placeRecipe == null || sim == null || game.CameraRig == null) return;
+            if (placeSheet == null || placeSheet.Holder != sim.Player || placeSheet.Amount < placeRecipe.Cost) { placeRecipe = null; return; }
+            Camera cam = game.CameraRig.Cam;
+            Vector2 w = game.MouseWorld();
+            Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
+            Vector3 a = cam.WorldToScreenPoint(new Vector3(cell.x, cell.y, 0f)), b = cam.WorldToScreenPoint(new Vector3(cell.x + 1, cell.y + 1, 0f));
+            Rect gr = new Rect(a.x / Scale, (Screen.height - b.y) / Scale, (b.x - a.x) / Scale, (b.y - a.y) / Scale);
+            bool ok = sim.CanPlaceStructureAt(sim.Player, placeRecipe, cell);
+            StructureTemplate tpl = sim.TemplateFor(placeRecipe.Result);
+            Sprite sp = tpl != null && game.Atlas != null ? game.Atlas.Get(tpl.s) : null;
+            GUI.color = ok ? new Color(0.6f, 1f, 0.9f, 0.7f) : new Color(1f, 0.45f, 0.4f, 0.6f);
+            if (sp != null) theme.Sprite(gr, sp);
+            GUI.color = Color.white;
+            Color edge = ok ? UITheme.Teal : UITheme.Red;
+            theme.Fill(new Rect(gr.x, gr.y, gr.width, 1), edge); theme.Fill(new Rect(gr.x, gr.yMax - 1, gr.width, 1), edge);
+            theme.Fill(new Rect(gr.x, gr.y, 1, gr.height), edge); theme.Fill(new Rect(gr.xMax - 1, gr.y, 1, gr.height), edge);
+            GUI.Label(new Rect(gr.xMax + 6, gr.y, 260, 20), UITheme.Colored(placeRecipe.Name, edge), theme.Small);
+        }
+
+        /// <summary>A click while placing: left sets the structure on that tile (if it can stand there), right puts it away.</summary>
+        public bool PlaceClick(bool left, bool right, Int2 cell)
+        {
+            if (placeRecipe == null) return false;
+            if (right || (Event.current != null && Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape)) { placeRecipe = null; return true; }
+            if (!left) return false;
+            StationSim sim = Sim;
+            CrewMember me = sim.Player;
+            if (!sim.CanPlaceStructureAt(me, placeRecipe, cell)) { Toast("Здесь не поставить."); return true; }
+            CraftRecipe rec = placeRecipe; ItemEntity sheet = placeSheet; Int2 at = cell;
+            game.StartAction("Собираете: " + rec.Name.ToLowerInvariant(), Mathf.Max(0.8f, rec.Time), () => { sim.BuildTarget = at; string res = sim.Craft(me, sheet, rec, 1); sim.BuildTarget = null; if (res != null) Toast(res); });
+            if (sheet.Amount < rec.Cost * 2) placeRecipe = null;   // the last one: done placing
+            return true;
         }
 
         void DrawDragGhost()
