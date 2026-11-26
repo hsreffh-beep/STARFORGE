@@ -281,6 +281,7 @@ namespace Starforge
             TickZone(dt);
             TickHallucinations(dt);
             TickWeatherFx(dt);
+            TickDrift(dt);
             TickHermitGoals(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);

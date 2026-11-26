@@ -24,12 +24,12 @@ Ordered by priority: crashes and broken visuals first, then what the user asked 
 - [x] Shuttle spool-up at the dock.
 
 ## Next
-- [ ] Ground edges read weakly (grass to sand still stepped): check which grounds have edge states and the underlay choice.
+- [x] Ground edges read weakly (grass to sand still stepped): check which grounds have edge states and the underlay choice.
 - [ ] Ghost roles for non-human spawners (golem shells, ash walker eggs, drones): need a non-human player body.
 - [ ] Shuttles as physical objects: acceleration and braking on the flight between docks, engine plume per thrust, alarms.
 - [ ] Lifts between station decks (Sierra turbolifts).
 - [ ] Overmap à la Celadon: fly a shuttle between the station, Lavaland, xenoarch and the planetoid on a sector map.
 - [ ] Sound: engine hum by distance, atmosphere ambience per planet (wind, rain, lava), alarms.
-- [ ] Item physics in zero-g: thrown items keep drifting, bounce off walls.
+- [x] Item physics in zero-g: thrown items keep drifting, bounce off walls.
 - [ ] Unity 7: the blueprint bot test is slower than on 5.6 (check the sim's timing under CoreCLR).
 - [ ] Unity 7 "trial version" watermark: the editor's licence (the user's Unity account), not the project.
