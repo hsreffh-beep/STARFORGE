@@ -1300,6 +1300,4452 @@
     0
    ],
    "force": 5
+  },
+  {
+   "type": "/obj/item/clothing/ears/headphones",
+   "name": "headphones",
+   "desc": "Unce unce unce unce. Boop! (WhiteMoon)",
+   "icon": "wmc_0",
+   "kind": "clothing",
+   "slot": "ears",
+   "worn": "wmc_0",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/biker",
+   "name": "biker goggles",
+   "desc": "Brown leather riding gear, You can leave, just give us the gas. (WhiteMoon)",
+   "icon": "wmc_1",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_1",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/clockwork",
+   "name": "base clock glasses",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_2",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_2",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/clockwork/judicial_visor",
+   "name": "judicial visor",
+   "desc": "A purple visor gilt with Ratvarian runes, allowing a user to see, unfettered by others. The cogs on the sides look pretty tight... (WhiteMoon)",
+   "icon": "wmc_3",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_3",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/clockwork/wraith_spectacles",
+   "name": "wraith spectacles",
+   "desc": "Mystical glasses that glow with a bright energy. Some say they can see things that shouldn't be seen. (WhiteMoon)",
+   "icon": "wmc_4",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_4",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/eyepatch/rosecolored",
+   "name": "rose-colored eyepatch",
+   "desc": "A customized eyepatch with a bright pink HUD floating in front of it. It looks like there's more to it than just an eyepatch, considering the materials it's made of. (WhiteMoon)",
+   "icon": "wmc_5",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_5",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/eyepatch/white",
+   "name": "white eyepatch",
+   "desc": "This is what happens when a pirate gets a PhD. (WhiteMoon)",
+   "icon": "wmc_6",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_6",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/eyepatch/wrap",
+   "name": "eye wrap",
+   "desc": "A glorified bandage. At least this one's actually made for your head... (WhiteMoon)",
+   "icon": "wmc_7",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_7",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/fake_sunglasses/aviator",
+   "name": "aviators",
+   "desc": "A pair of designer sunglasses. Doesn't seem like it'll block flashes. (WhiteMoon)",
+   "icon": "wmc_8",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_8",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/gold_aviators",
+   "name": "purple and gold aviators",
+   "desc": "A round pair of gold aviator glasses, the lenses having been applied with a gem-like purple tint. (WhiteMoon)",
+   "icon": "wmc_9",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_9",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator",
+   "name": "aviators",
+   "desc": "A pair of designer sunglasses with electrochromatic darkening lenses! (WhiteMoon)",
+   "icon": "wmc_10",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_10",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/diagnostic",
+   "name": "diagnostic HUD aviators",
+   "desc": "A heads-up display capable of analyzing the integrity and status of robotics and exosuits. This HUD has been fitted inside of a pair of sunglasses. (WhiteMoon)",
+   "icon": "wmc_11",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_11",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/diagnostic/prescription",
+   "name": "prescription diagnostic HUD aviators",
+   "desc": "A heads-up display capable of analyzing the integrity and status of robotics and exosuits. This HUD has been fitted inside of a pair of sunglasses which has lenses that help correct eye sight. (WhiteMoon)",
+   "icon": "wmc_12",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_12",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/health",
+   "name": "medical HUD aviators",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their health status. This HUD has been fitted inside of a pair of sunglasses. (WhiteMoon)",
+   "icon": "wmc_13",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_13",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/health/prescription",
+   "name": "prescription medical HUD aviators",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their health status. This HUD has been fitted inside of a pair of sunglasses which has lenses that help correct eye sight. (WhiteMoon)",
+   "icon": "wmc_14",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_14",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/meson",
+   "name": "meson HUD aviators",
+   "desc": "A heads-up display used by engineering and mining staff to see basic structural and terrain layouts through walls, regardless of lighting conditions. This HUD has been fitted inside of a pair of sunglasses. (WhiteMoon)",
+   "icon": "wmc_15",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_15",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/meson/prescription",
+   "name": "prescription meson HUD aviators",
+   "desc": "A heads-up display used by engineering and mining staff to see basic structural and terrain layouts through walls, regardless of lighting conditions. This HUD has been fitted inside of a pair of sunglasses which has lenses that help correct eye sight. (WhiteMoon)",
+   "icon": "wmc_16",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_16",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/science",
+   "name": "science aviators",
+   "desc": "A pair of tacky purple aviator sunglasses that allow the wearer to recognize various chemical compounds with only a glance. (WhiteMoon)",
+   "icon": "wmc_17",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_17",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/science/prescription",
+   "name": "prescription science aviators",
+   "desc": "A pair of tacky purple aviator sunglasses that allow the wearer to recognize various chemical compounds with only a glance, which has lenses that help correct eye sight. (WhiteMoon)",
+   "icon": "wmc_18",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_18",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/security",
+   "name": "security HUD aviators",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their ID status and security records. This HUD has been fitted inside of a pair of sunglasses with toggleable electrochromatic tinting. (WhiteMoon)",
+   "icon": "wmc_19",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_19",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/aviator/security/prescription",
+   "name": "prescription security HUD aviators",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their ID status and security records. This HUD has been fitted inside of a pair of sunglasses with toggleable electrochromatic tinting which. Has lenses that help correct eye sight. (WhiteMoon)",
+   "icon": "wmc_20",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_20",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector",
+   "name": "retinal projector",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_21",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_21",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector/diagnostic",
+   "name": "retinal projector diagnostic HUD",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_22",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_22",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector/health",
+   "name": "retinal projector health HUD",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_23",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_23",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector/meson",
+   "name": "retinal projector meson HUD",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_24",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_24",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector/science",
+   "name": "science retinal projector",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_25",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_25",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/ar/projector/security",
+   "name": "retinal projector security HUD",
+   "desc": "A headset equipped with a scanning lens and mounted retinal projector. It doesn't provide any eye protection, but it's less obtrusive than a visor. (WhiteMoon)",
+   "icon": "wmc_26",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_26",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/diagnostic/prescription",
+   "name": "prescription diagnostic HUD",
+   "desc": "A heads-up display capable of analyzing the integrity and status of robotics and exosuits. This one has prescription lenses. (WhiteMoon)",
+   "icon": "wmc_27",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_27",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch",
+   "name": "eyepatch HUD",
+   "desc": "A simple HUD designed to interface with optical nerves of a lost eye. This one seems busted. (WhiteMoon)",
+   "icon": "wmc_28",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_28",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/diagnostic",
+   "name": "diagnostic eyepatch HUD",
+   "desc": "Lost your eyeball to a rogue borg? Dare to tell a Dogborg to do it's job? Got bored? Whatever the reason, this bit of tech will help you still repair borgs, they'll never need it since they usually do it themselves, but its the thought that counts. (WhiteMoon)",
+   "icon": "wmc_29",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_29",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/diagnostic/blindfold",
+   "name": "diagnostic blindfold HUD",
+   "desc": "a fake blindfold with a diagnostic HUD inside, excellent for working on androids. (WhiteMoon)",
+   "icon": "wmc_30",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_30",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/med",
+   "name": "medical eyepatch HUD",
+   "desc": "Do no harm, maybe harm has befell to you, or your poor eyeball, thankfully there's a way to continue your oath, thankfully it didn't mention sleepdarts or monkey men. (WhiteMoon)",
+   "icon": "wmc_31",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_31",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/med/blindfold",
+   "name": "medical blindfold HUD",
+   "desc": "a fake blindfold with a medical HUD inside, great for helping keep a poker face when dealing with patients. (WhiteMoon)",
+   "icon": "wmc_32",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_32",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/meson",
+   "name": "mesons eyepatch HUD",
+   "desc": "For those that only want to go half insane when staring at the supermatter. (WhiteMoon)",
+   "icon": "wmc_33",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_33",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/meson/blindfold",
+   "name": "meson blindfold HUD",
+   "desc": "a fake blindfold with meson lenses inside. Doesn't shield against welding. (WhiteMoon)",
+   "icon": "wmc_34",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_34",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/sci",
+   "name": "science eyepatch HUD",
+   "desc": "Every few years, the aspiring mad scientist says to themselves 'I've got the castle, the evil laugh and equipment, but what I need is a look', thankfully, Dr. Galox has already covered that for you dear friend - while it doesn't do much beyond scan chemicals, what it lacks in use it makes up for in style. (WhiteMoon)",
+   "icon": "wmc_35",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_35",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/sci/blindfold",
+   "name": "science blindfold HUD",
+   "desc": "a fake blindfold with a science HUD inside, provides a way to get used to blindfolds before you eventually end up needing the real thing. (WhiteMoon)",
+   "icon": "wmc_36",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_36",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/sec",
+   "name": "security eyepatch HUD",
+   "desc": "Lost your eye beating an innocent clown? Thankfully your corporate overlords have made something to make up for this. May not do well against flashes. (WhiteMoon)",
+   "icon": "wmc_37",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_37",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/eyepatch/sec/blindfold",
+   "name": "sec blindfold HUD",
+   "desc": "a fake blindfold with a security HUD inside, helps you look like blind justice. This won't provide the same protection that you'd get from sunglasses. (WhiteMoon)",
+   "icon": "wmc_38",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_38",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/gun_permit",
+   "name": "permit HUD",
+   "desc": "A heads-up display that scans humanoids in view, and displays if their current ID possesses a firearms permit or not. (WhiteMoon)",
+   "icon": "wmc_39",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_39",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/gun_permit/sunglasses",
+   "name": "permit HUD sunglasses",
+   "desc": "A pair of sunglasses with a heads-up display that scans humanoids in view, and displays if their current ID possesses a firearms permit or not. (WhiteMoon)",
+   "icon": "wmc_40",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_40",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/health/prescription",
+   "name": "prescription health scanner HUD",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their health status. This one has prescription lenses. (WhiteMoon)",
+   "icon": "wmc_41",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_41",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/medsechud/sunglasses",
+   "name": "health scanner security HUD sunglasses",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_42",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_42",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/security/prescription",
+   "name": "prescription security HUD",
+   "desc": "A heads-up display that scans the humanoids in view and provides accurate data about their ID status and security records. This one has prescription lenses. (WhiteMoon)",
+   "icon": "wmc_43",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_43",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/security/sunglasses/black",
+   "name": "black security sunglasses",
+   "desc": "A pair of black sunglasses worn by Naval Command officers. (WhiteMoon)",
+   "icon": "wmc_44",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_44",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/security/sunglasses/gars/giga/roselia",
+   "name": "red-tinted giga HUD gar glasses",
+   "desc": "GIGA GAR glasses with a security hud implanted in the lens. Reminds you of a time before the color blue. (WhiteMoon)",
+   "icon": "wmc_45",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_45",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/security/sunglasses/peacekeeper",
+   "name": "peacekeeper hud glasses",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_46",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_46",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/hud/security/sunglasses/peacekeeper/armadyne",
+   "name": "armadyne hud glasses",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_47",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_47",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/kim",
+   "name": "binoclard lenses",
+   "desc": "Stylish round lenses subtly shaded for your protection and criminal discomfort. (WhiteMoon)",
+   "icon": "wmc_48",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_48",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/nerve_staple",
+   "name": "a nerve staple",
+   "desc": "A horrific looking device that is stapled into your face (WhiteMoon)",
+   "icon": "wmc_49",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_49",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/regular/betterunshit",
+   "name": "modern glasses",
+   "desc": "After Nerd. Co went bankrupt for tax evasion and invasion, they were bought out by Dork.Co, who revamped their classic design. (WhiteMoon)",
+   "icon": "wmc_50",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_50",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/rosecolored",
+   "name": "rose-colored glasses",
+   "desc": "Goggle-shaped glasses that seem to have a HUD-like feed in some odd line-based script. It doesn’t look like they were made by NT. (WhiteMoon)",
+   "icon": "wmc_51",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_51",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/science/prescription",
+   "name": "prescription science glasses",
+   "desc": "These glasses scan the contents of containers and projects their contents to the user in an easy to read format. This one has prescription lenses. (WhiteMoon)",
+   "icon": "wmc_52",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_52",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/thin",
+   "name": "thin glasses",
+   "desc": "Often seen staring down at someone taking a book. (WhiteMoon)",
+   "icon": "wmc_53",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_53",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/trickblindfold/hamburg",
+   "name": "thief visor",
+   "desc": "Perfect for stealing hamburgers from innocent multinational capitalist monopolies. (WhiteMoon)",
+   "icon": "wmc_54",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_54",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/trickblindfold/lace",
+   "name": "silk blindfold",
+   "desc": "A blindfold made from black silk, it feels nice to the touch. (WhiteMoon)",
+   "icon": "wmc_55",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_55",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/trickblindfold/obsolete",
+   "name": "obsolete fake blindfold",
+   "desc": "An ornate fake blindfold, devoid of any electronics. It's belived to be originally worn by members of bygone military force that sought to protect humanity. (WhiteMoon)",
+   "icon": "wmc_56",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_56",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/trickblindfold/obsolete/nif",
+   "name": "modernized fake blindfold",
+   "desc": "A restored version of the obsolete fake blindfold, retrofitted with the proper electronics to work as a NIF HUD. (WhiteMoon)",
+   "icon": "wmc_57",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_57",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/glasses/welding/steampunk_goggles",
+   "name": "steampunk goggles",
+   "desc": "This really feels like something you'd expect to see sitting on top of a certain ginger's head... They have a rather fancy brass trim around the lenses. (WhiteMoon)",
+   "icon": "wmc_58",
+   "kind": "clothing",
+   "slot": "eyes",
+   "worn": "wmc_58",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/captain/centcom",
+   "name": "CentCom gloves",
+   "desc": "Exotic green gloves, with a nice gold trim, a emerald anti-shock coating, and an integrated thermal barrier. Swanky. Given to CentCom Commanders. (WhiteMoon)",
+   "icon": "wmc_59",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_59",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/captain/pilot",
+   "name": "shuttle pilot's gloves",
+   "desc": "Regal blue gloves, with a nice silver trim, a diamond anti-shock coating, and an integrated thermal barrier. (WhiteMoon)",
+   "icon": "wmc_60",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_60",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/chief_engineer/expeditionary_corps",
+   "name": "expeditionary corps insulated gloves",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_61",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_61",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/clockwork",
+   "name": "brass gauntlets",
+   "desc": "A strong pair of brass gloves worn by the soldiers of the Ratvarian armies. (WhiteMoon)",
+   "icon": "wmc_62",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_62",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/expeditionary_corps",
+   "name": "expeditionary corps gloves",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_63",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_63",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/color/black/security",
+   "name": "security gloves",
+   "desc": "A pair of security gloves. (WhiteMoon)",
+   "icon": "wmc_64",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_64",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/maid",
+   "name": "combat maid sleeves",
+   "desc": "These 'tactical' gloves and sleeves are fireproof and electrically insulated. Warm to boot. (WhiteMoon)",
+   "icon": "wmc_65",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_65",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/maid/armored",
+   "name": "combat maid sleeves",
+   "desc": "These 'tactical' gloves and sleeves are fireproof and electrically insulated. Warm to boot. (WhiteMoon)",
+   "icon": "wmc_66",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_66",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/naval",
+   "name": "nanotrasen naval gloves",
+   "desc": "A high quality pair of thick gloves covered in gold stitching, given to Nanotrasen's Naval Commanders. (WhiteMoon)",
+   "icon": "wmc_67",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_67",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/naval/fleet_admiral",
+   "name": "fleet admiral's gloves",
+   "desc": "A high quality pair of thick gloves covered in gold stitching, given to Nanotrasen's Naval Commanders. (WhiteMoon)",
+   "icon": "wmc_68",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_68",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/naval/nanotrasen_consultant",
+   "name": "CentCom gloves",
+   "desc": "A high quality pair of thick gloves covered in gold stitching. (WhiteMoon)",
+   "icon": "wmc_69",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_69",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/peacekeeper",
+   "name": "peacekeeper gloves",
+   "desc": "These tactical gloves are fireproof. (WhiteMoon)",
+   "icon": "wmc_70",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_70",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/peacekeeper/armadyne",
+   "name": "armadyne combat gloves",
+   "desc": "Tactical and sleek. Worn by Armadyne representatives. (WhiteMoon)",
+   "icon": "wmc_71",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_71",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/combat/peacekeeper/stormtrooper",
+   "name": "stormtrooper gloves",
+   "desc": "White gloves with some limited reflective armor. (WhiteMoon)",
+   "icon": "wmc_72",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_72",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/elofy",
+   "name": "anime admiral gloves",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_73",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_73",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/evening",
+   "name": "evening gloves",
+   "desc": "Thin, pretty gloves intended for use in regal feminine attire, but knowing Space China these are just for some maid fetish. (WhiteMoon)",
+   "icon": "wmc_74",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_74",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/evening/lace",
+   "name": "lace gloves",
+   "desc": "A pair of lace gloves, the delicate fabric trails down to cover just the top of your hand. (WhiteMoon)",
+   "icon": "wmc_75",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_75",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/fingerless/blutigen_wraps",
+   "name": "Blutigen wraps",
+   "desc": "The one who wears these had everything and yet lost it all... (WhiteMoon)",
+   "icon": "wmc_76",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_76",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/forging_plate_gloves",
+   "name": "reagent plate gloves",
+   "desc": "A set of leather gloves with protective armor plates connected to the wrists. (WhiteMoon)",
+   "icon": "wmc_77",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_77",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/frontier_colonist",
+   "name": "frontier gloves",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_78",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_78",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/kim",
+   "name": "aerostatic gloves",
+   "desc": "Vivid red gloves that exude a mysterious style, sadly not the best for gardening, or getting bodies out of trees. (WhiteMoon)",
+   "icon": "wmc_79",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_79",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/krav_maga/combatglovesplus/maa",
+   "name": "master at arms' combat gloves",
+   "desc": "A set of combat gloves plus emblazoned with red knuckles, showing dedication to the trade while also hiding any blood left after use. (WhiteMoon)",
+   "icon": "wmc_80",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_80",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/krav_maga/sec/peacekeeper",
+   "name": "peacekeeper krav maga gloves",
+   "desc": "These gloves can teach you to perform Krav Maga using nanochips. (WhiteMoon)",
+   "icon": "wmc_81",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_81",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/mikugloves",
+   "name": "starlight singer gloves",
+   "desc": "  (WhiteMoon)",
+   "icon": "wmc_82",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_82",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/military",
+   "name": "military gloves",
+   "desc": "Tactical gloves made for military personnel, they are thin to allow easy operation of most firearms. (WhiteMoon)",
+   "icon": "wmc_83",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_83",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/military/ashwalk",
+   "name": "ash coated bronze gloves",
+   "desc": "Some sort of thin material with the backing of bronze plates. (WhiteMoon)",
+   "icon": "wmc_84",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_84",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/military/claw",
+   "name": "tribal claw glove",
+   "desc": "A gauntlet fashioned from the hand of a long-dead creature. Judging by the claws, whoever brought the beast down must have had a hard fight. (WhiteMoon)",
+   "icon": "wmc_85",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_85",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/netra",
+   "name": "black and silver gloves",
+   "desc": "Some black gloves with silver reinforcements, made of a shiny synthetic material. (WhiteMoon)",
+   "icon": "wmc_86",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_86",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/ring",
+   "name": "gold ring",
+   "desc": "A tiny gold ring, sized to wrap around a finger. (WhiteMoon)",
+   "icon": "wmc_87",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_87",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/ring/diamond",
+   "name": "diamond ring",
+   "desc": "An expensive ring, studded with a diamond. Cultures have used these rings in courtship for a millenia. (WhiteMoon)",
+   "icon": "wmc_88",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_88",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/ring/hypno",
+   "name": "gold ring",
+   "desc": "A tiny gold ring, sized to wrap around a finger. (WhiteMoon)",
+   "icon": "wmc_89",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_89",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/ring/reagent_clothing",
+   "name": "reagent ring",
+   "desc": "A tiny ring, sized to wrap around a finger. (WhiteMoon)",
+   "icon": "wmc_93",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_93",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/ring/silver",
+   "name": "silver ring",
+   "desc": "A tiny silver ring, sized to wrap around a finger. (WhiteMoon)",
+   "icon": "wmc_94",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_94",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/skyy",
+   "name": "charcoal fingerless gloves",
+   "desc": "Valuing form over function, these gloves barely cover more than the palm of your hand. (WhiteMoon)",
+   "icon": "wmc_95",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_95",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/tackler/combat/insulated/blueshield",
+   "name": "combat gloves",
+   "desc": "These tactical gloves appear to be unique, made out of double woven durathread fibers which make it fireproof as well as acid resistant (WhiteMoon)",
+   "icon": "wmc_96",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_96",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/gloves/tackler/peacekeeper",
+   "name": "peacekeeper gripper gloves",
+   "desc": "Special gloves that manipulate the blood vessels in the wearer's hands, granting them the ability to launch headfirst into walls. (WhiteMoon)",
+   "icon": "wmc_97",
+   "kind": "clothing",
+   "slot": "gloves",
+   "worn": "wmc_97",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/anubite",
+   "name": "Anubite headpiece",
+   "desc": "A dark coloured headpiece with golden accents. Its features seem reminiscent of the god Anubis. (WhiteMoon)",
+   "icon": "wmc_98",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_98",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/avipilot",
+   "name": "smuggler's flying cap",
+   "desc": "Shockingly, despite space winds, and the lack of any practicality, this pilot cap seems to be fairly well standing, there's a rabbit head seemingly stamped into the side of it. (WhiteMoon)",
+   "icon": "wmc_99",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_99",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/blastwave",
+   "name": "blastwave helmet",
+   "desc": "A plastic helmet with paint applied. Protects as much as cardboard box named 'Bomb Shelter'. (WhiteMoon)",
+   "icon": "wmc_100",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_100",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/blastwave/officer",
+   "name": "blastwave peaked cap",
+   "desc": "A simple, militaristic cap. (WhiteMoon)",
+   "icon": "wmc_101",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_101",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/caligram_cap_tan",
+   "name": "Blacktide softcap",
+   "desc": "A softcap, made for Blacktide for operating in all environments, comes in tan and a tasteful blue variant. (WhiteMoon)",
+   "icon": "wmc_102",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_102",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/bubber/clussy",
+   "name": "pink clown wig",
+   "desc": "Did you know that the first Wig was made for John William Whig, founder of the Whig Party? They only allowed bald men until the year 1972, when the party became unpopular. (WhiteMoon)",
+   "icon": "wmc_103",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_103",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/bubber/jester",
+   "name": "amazing jester hat",
+   "desc": "It's my money, it's my game, Kill Jester. (WhiteMoon)",
+   "icon": "wmc_104",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_104",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/cowboyhat_old",
+   "name": "old cowboy hat",
+   "desc": "An older cowboy hat, perfect for any outlaw, though lacking fancy colour magic. (WhiteMoon)",
+   "icon": "wmc_105",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_105",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/hairbow",
+   "name": "hair bow",
+   "desc": "A dainty hairbow that sits delicately on an individuals hair. It's tilted for maximum cuteness. (WhiteMoon)",
+   "icon": "wmc_106",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_106",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/kabuto",
+   "name": "kabuto",
+   "desc": "An ancient-Japan armored helmet - or a replica of one, at least. (WhiteMoon)",
+   "icon": "wmc_107",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_107",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/maidheadband/syndicate",
+   "name": "tactical maid headband",
+   "desc": "Tacticute. (WhiteMoon)",
+   "icon": "wmc_108",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_108",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/maidheadband/syndicate/armored",
+   "name": "tactical maid headband",
+   "desc": "Tacticute. (WhiteMoon)",
+   "icon": "wmc_109",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_109",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/skyrat/maid",
+   "name": "maid headband",
+   "desc": "Maid in China. (WhiteMoon)",
+   "icon": "wmc_110",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_110",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/skyrat/papakha",
+   "name": "papakha",
+   "desc": "A big wooly clump of fur designed to go on your head. (WhiteMoon)",
+   "icon": "wmc_111",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_111",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/skyrat/papakha/white",
+   "name": "papakha",
+   "desc": "A big wooly clump of fur designed to go on your head. (WhiteMoon)",
+   "icon": "wmc_112",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_112",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/strigihat",
+   "name": "starry witch hat",
+   "desc": "A cute witch hat typically worn by an owl-like teshari. (WhiteMoon)",
+   "icon": "wmc_113",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_113",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/ushanka/frosty",
+   "name": "blue ushanka",
+   "desc": "A dark blue ushanka with a hand-stitched snowflake on the front. Cool to the touch. (WhiteMoon)",
+   "icon": "wmc_114",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_114",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/ushanka/sec",
+   "name": "security ushanka",
+   "desc": "A warm and comfortable ushanka, dyed with 'all natural flavors' according to the tag. (WhiteMoon)",
+   "icon": "wmc_115",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_115",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/frontier_colonist_helmet",
+   "name": "frontier soft helmet",
+   "desc": "A unusual piece of headwear somewhere between a proper helmet and a normal cap. (WhiteMoon)",
+   "icon": "wmc_116",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_116",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/azulean/old_blood",
+   "name": "Akula Democratic Union official's cap",
+   "desc": "A peaked cap worn by some ADU officials, and many officers in the ADU Armada. It denotes rank or position on the front of the cap, and matches the uniform worn with it. (WhiteMoon)",
+   "icon": "wmc_117",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_117",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/azulean/upstart",
+   "name": "Akula border prince's cap",
+   "desc": "A peaked and stylish hat worn by some ruling members of the Akula border principalities. It seems to follow the philosophy of style over substance, and is just as flashy as the uniform worn with it. (WhiteMoon)",
+   "icon": "wmc_118",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_118",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/bicorne",
+   "name": "captain's biscorne",
+   "desc": "It's good overthrowing the king. (WhiteMoon)",
+   "icon": "wmc_119",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_119",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/naval",
+   "name": "naval cap",
+   "desc": "A cap worn by those in the Nanotrasen Navy. (WhiteMoon)",
+   "icon": "wmc_120",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_120",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/naval/fleet_admiral",
+   "name": "fleet admiral's cap",
+   "desc": "A cap worn by the Nanotrasen Fleet Admiral. (WhiteMoon)",
+   "icon": "wmc_121",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_121",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/parade/fedcap",
+   "name": "Officer's cap",
+   "desc": "An officer's cap that demands discipline from the one who wears it. (WhiteMoon)",
+   "icon": "wmc_122",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_122",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/parade/fedcap/black",
+   "name": "Officer's cap",
+   "desc": "An officer's cap that demands discipline from the one who wears it. (WhiteMoon)",
+   "icon": "wmc_123",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_123",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/parade/fedcap/eng",
+   "name": "Officer's cap",
+   "desc": "An officer's cap that demands discipline from the one who wears it. (WhiteMoon)",
+   "icon": "wmc_124",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_124",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/parade/fedcap/medsci",
+   "name": "Officer's cap",
+   "desc": "An officer's cap that demands discipline from the one who wears it. (WhiteMoon)",
+   "icon": "wmc_125",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_125",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/parade/fedcap/sec",
+   "name": "Officer's cap",
+   "desc": "An officer's cap that demands discipline from the one who wears it. (WhiteMoon)",
+   "icon": "wmc_126",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_126",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/pilot",
+   "name": "pilot's hat",
+   "desc": "It's good being the king's navigator. (WhiteMoon)",
+   "icon": "wmc_127",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_127",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/caphat/sonnensoldner",
+   "name": "captain's feathered hat",
+   "desc": "Cannons ready! (WhiteMoon)",
+   "icon": "wmc_128",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_128",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/colonial",
+   "name": "colonial cap",
+   "desc": "A puffy cap made out of tarpaulin covered by some textile. It is sturdy and comfortable, and seems to retain its form very well. (WhiteMoon)",
+   "icon": "wmc_129",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_129",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/colonial/nri_police",
+   "name": "imperial police cap",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_130",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_130",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/consultant_cap",
+   "name": "CentCom representative's cap",
+   "desc": "A fancy peaked cap, worn by only CentCom's station officials. Inside the lining of the cap, lies two faint initials. (WhiteMoon)",
+   "icon": "wmc_131",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_131",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/elofy",
+   "name": "anime admiral hat",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_132",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_132",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial",
+   "name": "grey naval officer cap",
+   "desc": "A grey naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_133",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_133",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/cap",
+   "name": "captain's naval officer cap",
+   "desc": "A white naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_134",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_134",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/ce",
+   "name": "chief engineer's blast helmet",
+   "desc": "Despite seeming like it's made of metal, it's actually a very cheap plastic.. (WhiteMoon)",
+   "icon": "wmc_135",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_135",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/cmo",
+   "name": "chief medical officer's naval cap",
+   "desc": "A teal naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_136",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_136",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/grey",
+   "name": "dark grey naval officer cap",
+   "desc": "A dark grey naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_137",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_137",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/helmet",
+   "name": "blast helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_138",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_138",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/hop",
+   "name": "head of personnel's naval officer cap",
+   "desc": "An olive naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_139",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_139",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/hos",
+   "name": "head of security's naval officer cap",
+   "desc": "A tar black naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_140",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_140",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/red",
+   "name": "red naval officer cap",
+   "desc": "A red naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_141",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_141",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/imperial/white",
+   "name": "white naval officer cap",
+   "desc": "A white naval cap with a silver disk in the center. (WhiteMoon)",
+   "icon": "wmc_142",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_142",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/drill/blueshield",
+   "name": "blueshield's campaign hat",
+   "desc": "A variant of the warden's campaign hat recolored to match the Blueshield. Made with durathread to protect their squishy braincase. It's padded with nano-kevlar, making it more protective than standard berets. (WhiteMoon)",
+   "icon": "wmc_143",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_143",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/drill/captain",
+   "name": "captain's campaign hat",
+   "desc": "A variant of the warden's campaign hat for your more militaristic captains. (WhiteMoon)",
+   "icon": "wmc_144",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_144",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/drill/hos",
+   "name": "head of security's campaign hat",
+   "desc": "A variant of the warden's campaign hat for the Head of Security. End the blood-feud and team up. (WhiteMoon)",
+   "icon": "wmc_145",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_145",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/drill/nanotrasen",
+   "name": "representative's campaign hat",
+   "desc": "A variant of the warden's campaign hat for your more militaristic representatives. (WhiteMoon)",
+   "icon": "wmc_146",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_146",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/police/patrol",
+   "name": "police patrol cap",
+   "desc": "A dark colored hat with a silver badge, for the officer interested in style. (WhiteMoon)",
+   "icon": "wmc_147",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_147",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/warden/syndicate",
+   "name": "master at arms' police hat",
+   "desc": "A fashionable police cap emblazoned with a golden badge, issued to the Master at Arms. Protects the head from impacts. (WhiteMoon)",
+   "icon": "wmc_148",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_148",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/chaplain/bland",
+   "name": "crusader helmet",
+   "desc": "Helfen, Wehren, Heilen. (WhiteMoon)",
+   "icon": "wmc_149",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_149",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/clockwork",
+   "name": "brass helmet",
+   "desc": "A strong, brass helmet worn by the soldiers of the Ratvarian armies. Includes an integrated light-dimmer for flash protection, as well as occult-grade muffling for factory based environments. (WhiteMoon)",
+   "icon": "wmc_150",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_150",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/expeditionary_corps",
+   "name": "expeditionary corps helmet",
+   "desc": "A robust helmet worn by Expeditionary Corps troopers. Alt+click it to toggle the NV system. (WhiteMoon)",
+   "icon": "wmc_151",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_151",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/forging_plate_helmet",
+   "name": "reagent plate helmet",
+   "desc": "A helmet out of hammered plates with a leather neck guard and chin strap. (WhiteMoon)",
+   "icon": "wmc_152",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_152",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/hecu",
+   "name": "combat helmet",
+   "desc": "Helmet designed to take heavy beating and probably keep the user alive in the process. (WhiteMoon)",
+   "icon": "wmc_153",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_153",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/metrocophelmet",
+   "name": "Civil Protection Helmet",
+   "desc": "Standard issue helmet for Civil Protection. (WhiteMoon)",
+   "icon": "wmc_154",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_154",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/nri_police",
+   "name": "imperial police helmet",
+   "desc": "Thick-looking tactical helmet made out of shaped Plasteel. Colored dark blue, similar to one imperial police is commonly using. (WhiteMoon)",
+   "icon": "wmc_155",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_155",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sec/peacekeeper/security_medic",
+   "name": "security medic helmet",
+   "desc": "A standard issue combat helmet for security medics. Has decent tensile strength and armor. Keep your head down. (WhiteMoon)",
+   "icon": "wmc_156",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_156",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sec/sol/idma_helmet",
+   "name": "ironmoon service helmet.",
+   "desc": "A helmet worn by the romulus expeditionary force. (WhiteMoon)",
+   "icon": "wmc_157",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_157",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sec/terra",
+   "name": "sol police helmet",
+   "desc": "A helmet to protect any officer from bludgeoning attacks, or the occasional bullet. (WhiteMoon)",
+   "icon": "wmc_158",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_158",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sf_peacekeeper",
+   "name": "'Kastrol' peacekeeper helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_159",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_159",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sf_peacekeeper/debranded",
+   "name": "'Kastrol' ballistic helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_160",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_160",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/sf_sacrificial",
+   "name": "'Val' sacrificial ballistic helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_161",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_161",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit",
+   "name": "hazardous environment suit helmet",
+   "desc": "The Mark IV HEV suit helmet. (WhiteMoon)",
+   "icon": "wmc_162",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_162",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit/nri",
+   "name": "VOSKHOD powered combat armor helmet",
+   "desc": "A composite graphene-plasteel helmet with a ballistic nylon inner padding, complete with a deployable airtight polycarbonate visor and respirator system. 'НРИ - Оборонная Коллегия' is imprinted on the back. (WhiteMoon)",
+   "icon": "wmc_163",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_163",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit/nri/captain",
+   "name": "VOSKHOD-2 powered combat armor helmet",
+   "desc": "A black composite polyurea coated graphene-plastitanium helmet with durathread inner padding, complete with a deployable airtight tinted plasmaglass visor and a kevlar-lined respirator system. 'НРИ - Оборонная Коллегия' is imprinted on the back. (WhiteMoon)",
+   "icon": "wmc_164",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_164",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit/nri/engineer",
+   "name": "VOSKHOD-IN powered combat armor helmet",
+   "desc": "A composite tungsten-plasteel helmet with a lead-lined ballistic nylon inner padding, complete with a deployable airtight polycarbonate visor and respirator system. 'НРИ - Оборонная Коллегия' is imprinted on the back. (WhiteMoon)",
+   "icon": "wmc_165",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_165",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit/nri/medic",
+   "name": "VOSKHOD-KH powered combat armor helmet",
+   "desc": "A combat medic's composite graphene-titanium helmet with bio-resistant padding, complete with a deployable airtight polycarbonate visor and optimized respirator system. 'НРИ - Оборонная Коллегия' is imprinted on the back. (WhiteMoon)",
+   "icon": "wmc_166",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_166",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/hev_suit/pcv",
+   "name": "powered combat helmet",
+   "desc": "A deprecated combat helmet developed during the early 21th century in Sol-3, with protections rated level III-A. Contains attachment points for AN/PVS night vision goggles. (WhiteMoon)",
+   "icon": "wmc_167",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_167",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/ntrauma",
+   "name": "trauma team helmet",
+   "desc": "A faceless white helmet fit to seal with a softsuit, used by Trauma Teams to operate in potentially hazardous environments. It's coated in acid-repellent chemicals. (WhiteMoon)",
+   "icon": "wmc_168",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_168",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/plasmaman/blueshield",
+   "name": "blueshield envirosuit helmet",
+   "desc": "A plasmaman containment helmet designed for certified blueshields, who's job guarding heads should not include self-combustion... most of the time. (WhiteMoon)",
+   "icon": "wmc_169",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_169",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/plasmaman/candlejax",
+   "name": "emission's helmet",
+   "desc": "A special containment helmet designed for heavy usage. Multiple dings and notches are on this one. (WhiteMoon)",
+   "icon": "wmc_170",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_170",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/plasmaman/candlejax2",
+   "name": "azulean's environment helmet",
+   "desc": "An Azulean-made Enviro-Helmet, adjusted for the unique skull shape typical of the species. Alongside the standard features, it includes an embossment of the Azulean Crest on the back of the helmet. (WhiteMoon)",
+   "icon": "wmc_171",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_171",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/stormtrooper",
+   "name": "stormtrooper helmet",
+   "desc": "A shiny white helmet with some very narrow holes for the users eyes. (WhiteMoon)",
+   "icon": "wmc_172",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_172",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/swat/ds",
+   "name": "SWAT helmet",
+   "desc": "A robust and spaceworthy helmet with a small cross on it along with 'IP' written across the earpad. (WhiteMoon)",
+   "icon": "wmc_173",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_173",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/toggleable/sf_hardened",
+   "name": "'Muur' enclosed helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_174",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_174",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/toggleable/sf_hardened/emt",
+   "name": "'Archangel' enclosed helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_175",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_175",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/berserker/gatsu",
+   "name": "berserker helmet",
+   "desc": "A uniquely styled helmet with ghastly red eyes that seals it's user inside. (WhiteMoon)",
+   "icon": "wmc_176",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_176",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/cloakhood/david",
+   "name": "red cloak hood",
+   "desc": "Conceal your face in shame with this nanotrasen brand mock-goliath hood. (WhiteMoon)",
+   "icon": "wmc_177",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_177",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/cloakhood/zuliecloak",
+   "name": "NT special issue",
+   "desc": "This hat is unquestionably the best one, bluespaced to and from CentCom. It smells of Fish and Tea with a hint of antagonism (WhiteMoon)",
+   "icon": "wmc_178",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_178",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/colorblockhoodie",
+   "name": "hood",
+   "desc": "Very soft on the inside! (WhiteMoon)",
+   "icon": "wmc_179",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_179",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/cultlain_hood",
+   "name": "ancient hood",
+   "desc": "A torn, dust-caked hood. (WhiteMoon)",
+   "icon": "wmc_180",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_180",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/leather",
+   "name": "jacket hood",
+   "desc": "A hood attached to a hoodie, nothing special. (WhiteMoon)",
+   "icon": "wmc_181",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_181",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/occult",
+   "name": "hood",
+   "desc": "Certainly makes you look more ominous. (WhiteMoon)",
+   "icon": "wmc_182",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_182",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/seva",
+   "name": "SEVA hood",
+   "desc": "A fire-proof hood for exploring hot environments. Its design doesn't allow for upgrading with goliath plates. (WhiteMoon)",
+   "icon": "wmc_183",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_183",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/sigmarcoat",
+   "name": "black raincoat hood",
+   "desc": "Certainly makes you look more ominous. (WhiteMoon)",
+   "icon": "wmc_184",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_184",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hos_kepi",
+   "name": "HoS kepi",
+   "desc": "Bonjour, commandante. A kepi for the Head of Security. It has a embroidered pattern going around it. This one appears well armored. (WhiteMoon)",
+   "icon": "wmc_185",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_185",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/idma_beret",
+   "name": "ironmoon service beret.",
+   "desc": "A beret worn by the romulus national guard during ceremonies or in time of peace as it provides no protection whatsoever. (WhiteMoon)",
+   "icon": "wmc_186",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_186",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/mikuhair",
+   "name": "starlight singer hair",
+   "desc": "  (WhiteMoon)",
+   "icon": "wmc_187",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_187",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/nanotrasen_consultant",
+   "name": "nanotrasen consultant's hat",
+   "desc": "A cap made from durathread, it has an insignia on the front denoting the rank of \\\"Nanotrasen Consultant\\\". (WhiteMoon)",
+   "icon": "wmc_188",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_188",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/nanotrasen_consultant/hubert",
+   "name": "CC ensign's cap",
+   "desc": "A tailor made peaked cap, denoting the rank of Ensign. (WhiteMoon)",
+   "icon": "wmc_189",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_189",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/peacekeeperberet",
+   "name": "peacekeeper Beret",
+   "desc": "A relic from the past. Its effectiveness as a stylish hat was never debated. (WhiteMoon)",
+   "icon": "wmc_190",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_190",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt",
+   "name": "bear pelt",
+   "desc": "A luxurious bear pelt, good to keep warm in winter. Or to sleep through it. (WhiteMoon)",
+   "icon": "wmc_191",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_191",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt/black",
+   "name": "bear pelt",
+   "desc": "A luxurious bear pelt, good to keep warm in winter. Or to sleep through it. (WhiteMoon)",
+   "icon": "wmc_192",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_192",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt/pink_tiger",
+   "name": "pink tiger pelt",
+   "desc": "A particularly vibrant tiger pelt, for those who want to be the most fabulous at parties. (WhiteMoon)",
+   "icon": "wmc_193",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_193",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt/snow_tiger",
+   "name": "snow tiger pelt",
+   "desc": "A pelt of a less vibrant tiger, but rather warm. (WhiteMoon)",
+   "icon": "wmc_194",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_194",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt/tiger",
+   "name": "shiny tiger pelt",
+   "desc": "A vibrant tiger pelt, particularly fabulous. (WhiteMoon)",
+   "icon": "wmc_195",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_195",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pelt/white",
+   "name": "bear pelt",
+   "desc": "A luxurious bear pelt, good to keep warm in winter. Or to sleep through it. (WhiteMoon)",
+   "icon": "wmc_196",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_196",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/pizza",
+   "name": "dogginos manager hat",
+   "desc": "Looks like something a Sol general would wear. (WhiteMoon)",
+   "icon": "wmc_197",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_197",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/razurathhat",
+   "name": "Golden Nanotrasen Officer Cap",
+   "desc": "A Nanotrasen officer cap. Now darker, golder, and cooler! (WhiteMoon)",
+   "icon": "wmc_198",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_198",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/recruiter_cap",
+   "name": "recruiter cap",
+   "desc": "Hey, free college! (WhiteMoon)",
+   "icon": "wmc_199",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_199",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/security_beanie",
+   "name": "security beanie",
+   "desc": "A robust beanie with the security insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmc_200",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_200",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/security_cap",
+   "name": "security cap",
+   "desc": "A robust cap with the security insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmc_201",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_201",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/security_garrison",
+   "name": "security garrison cap",
+   "desc": "A robust garrison cap with the security insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmc_202",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_202",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/security_kepi",
+   "name": "security kepi",
+   "desc": "Bonjour, inspecteur. A kepi police cap first popularized by planetary police on Pluto. This one appears armored. (WhiteMoon)",
+   "icon": "wmc_203",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_203",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/shamanash",
+   "name": "shaman skull",
+   "desc": "The skull of a long dead animal bolted to the front of a repurposed pan. (WhiteMoon)",
+   "icon": "wmc_204",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_204",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/allamerican",
+   "name": "all-american diner employee cap",
+   "desc": "It's a salmon colored baseball cap that All-American Diner employees wear, you see the name of the diner on the front of the cap, just to tell you where you are. (WhiteMoon)",
+   "icon": "wmc_205",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_205",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/frontier_colonist",
+   "name": "frontier cap",
+   "desc": "It's a robust baseball hat in a rugged green color. (WhiteMoon)",
+   "icon": "wmc_206",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_206",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/frontier_colonist/medic",
+   "name": "frontier medical cap",
+   "desc": "It's a robust baseball hat in a stylish red color. Has a white diamond to denote that its wearer might be able to provide medical assistance. (WhiteMoon)",
+   "icon": "wmc_207",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_207",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/galfedcap",
+   "name": "Galactic Federation cap",
+   "desc": "A cap with the Galactic Federation logo on the front, it's a nice shade of blue. (WhiteMoon)",
+   "icon": "wmc_208",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_208",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/sec/syndicate",
+   "name": "engine tech utility cover",
+   "desc": "A utility cover for an engine technician, there's a tag that reads 'IP-DS-2'. (WhiteMoon)",
+   "icon": "wmc_209",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_209",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/yankee",
+   "name": "fashionable baseball cap",
+   "desc": "Rimmed and brimmed. (WhiteMoon)",
+   "icon": "wmc_210",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_210",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/soft/yankee/rimless",
+   "name": "rimless fashionable baseball cap",
+   "desc": "Rimless for her pleasure. (WhiteMoon)",
+   "icon": "wmc_211",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_211",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/utility/welding/hat",
+   "name": "welder's hat",
+   "desc": "A snug fitting flatcap with a wide welding visor (WhiteMoon)",
+   "icon": "wmc_212",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmc_212",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/animal/wolf",
+   "name": "wolf mask",
+   "desc": "A dark mask in the shape of a wolf's head. (WhiteMoon)",
+   "icon": "wmc_213",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_213",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/balaclava/threehole",
+   "name": "three hole balaclava",
+   "desc": "Tiocfaidh ar la. (WhiteMoon)",
+   "icon": "wmc_214",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_214",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/balaclava/threehole/green",
+   "name": "three hole green balaclava",
+   "desc": "Tiocfaidh ar la. (WhiteMoon)",
+   "icon": "wmc_215",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_215",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/balaclavaadjust",
+   "name": "adjustable balaclava",
+   "desc": "Wider eyed and made of an elastic based material, this one seems like it can contort more. (WhiteMoon)",
+   "icon": "wmc_216",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_216",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/breath/vox/octus",
+   "name": "sinister visor",
+   "desc": "Skrektastic. (WhiteMoon)",
+   "icon": "wmc_217",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_217",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/atmos/frontier_colonist",
+   "name": "frontier gas mask",
+   "desc": " (WhiteMoon)",
+   "icon": "wmc_218",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_218",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/atmos/glass",
+   "name": "advanced gas mask",
+   "desc": "A face-covering mask that can be connected to an air supply. This one doesn't obscure your face however. (WhiteMoon)",
+   "icon": "wmc_219",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_219",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/britches",
+   "name": "Britches' mask",
+   "desc": "A true prankster's facial attire. Cute. (WhiteMoon)",
+   "icon": "wmc_220",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_220",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/clownbald",
+   "name": "bald clown mask",
+   "desc": "HE'S BALD, HE'S FUCKIN' BALDIN! (WhiteMoon)",
+   "icon": "wmc_221",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_221",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/full",
+   "name": "full gas mask",
+   "desc": "A close-fitting mask. Equipment beloved by many trenchers, mooks and romantically apocalyptic people. (WhiteMoon)",
+   "icon": "wmc_222",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_222",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/german",
+   "name": "black gas mask",
+   "desc": "A black gas mask. Are you my Mummy? (WhiteMoon)",
+   "icon": "wmc_223",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_223",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/glass",
+   "name": "glass gas mask",
+   "desc": "A face-covering mask that can be connected to an air supply. This one doesn't obscure your face however. (WhiteMoon)",
+   "icon": "wmc_224",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_224",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/half_mask",
+   "name": "tacticool neck gaiter",
+   "desc": "A black techwear mask. Its low-profile design contrasts with the edge. Has a small respirator to be used with internals. (WhiteMoon)",
+   "icon": "wmc_225",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_225",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/hecu1",
+   "name": "modern gas mask",
+   "desc": "MY. ASS. IS. HEAVY. (WhiteMoon)",
+   "icon": "wmc_226",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_226",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/hecu2",
+   "name": "M40 gas mask",
+   "desc": "A deprecated field protective mask developed during the 20th century in Sol-3. It's designed to protect from chemical agents, biological agents, and nuclear fallout particles. It does not protect the user from ammonia or from lack of oxygen, though the filter can be replaced with a tube for any air tank. (WhiteMoon)",
+   "icon": "wmc_227",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_227",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/larpswat",
+   "name": "Foam Force SWAT Mask",
+   "desc": "What seems to be a SWAT mask at first, is actually a gasmask that has replica parts of a SWAT mask made from cheap plastic. Hey at least it looks good if you enjoy looking like a security larper. (WhiteMoon)",
+   "icon": "wmc_228",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_228",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/nightlight",
+   "name": "BT-36 respirator",
+   "desc": "A combat respirator designed by Blacktide for their original contingent of humanoid recruits. Sleek and black. (WhiteMoon)",
+   "icon": "wmc_229",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_229",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/nightlight/fir22",
+   "name": "BT-22 extended respirator",
+   "desc": "A variant on the BT-36 respirator with an extended visor, developed to fit on Blacktide recruits with longer snouts. Just as sleek and black as its older brother. (WhiteMoon)",
+   "icon": "wmc_230",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_230",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/nri_police",
+   "name": "imperial police mask",
+   "desc": "A close-fitting tactical mask. (WhiteMoon)",
+   "icon": "wmc_231",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_231",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/sechailer/syndicate",
+   "name": "neck gaiter",
+   "desc": "For the agent wanting to keep a low profile whilst concealing their identity. Has a small respirator to be used with internals. (WhiteMoon)",
+   "icon": "wmc_232",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_232",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/seva",
+   "name": "SEVA mask",
+   "desc": "A head-covering mask that can be connected to an external air supply. Intended for use with the SEVA Suit. (WhiteMoon)",
+   "icon": "wmc_233",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_233",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/soviet",
+   "name": "soviet gas mask",
+   "desc": "A white gas mask with a green filter, there's a small sticker attached saying it's not got Asbestos anymore. (WhiteMoon)",
+   "icon": "wmc_234",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_234",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/gas/syndicate/ds",
+   "name": "balaclava",
+   "desc": "A fancy balaclava, while it doesn't muffle your voice, it's fireproof and has a miniature rebreather for internals. Comfy to boot! (WhiteMoon)",
+   "icon": "wmc_235",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_235",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/hheart",
+   "name": "Hollow Heart",
+   "desc": "It's an odd ceramic mask. Set in the internal side are several suspicious electronics branded by Steele Tech. (WhiteMoon)",
+   "icon": "wmc_236",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_236",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/hifl",
+   "name": "H.I.F.L. mask",
+   "desc": "Just like the good ol' days. (WhiteMoon)",
+   "icon": "wmc_237",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_237",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/luchador/enzo",
+   "name": "mask of El Red Templar",
+   "desc": "A mask belonging to El Red Templar, a warrior of lucha. Taking it from him is not recommended. (WhiteMoon)",
+   "icon": "wmc_238",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_238",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/ball",
+   "name": "ballgag",
+   "desc": "I'm pretty fuckin far from okay. (WhiteMoon)",
+   "icon": "wmc_239",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_239",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/ring",
+   "name": "ring gag",
+   "desc": "A mouth wrap seemingly designed to hold the mouth open. (WhiteMoon)",
+   "icon": "wmc_240",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_240",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/paper",
+   "name": "paper mask",
+   "desc": "It's true. Once you wear a mask for so long, you forget about who you are. Wonder if that happens with shitty paper ones. (WhiteMoon)",
+   "icon": "wmc_241",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmc_241",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/binary",
+   "name": "crow feather cloak",
+   "desc": "It's a sad piece of clothing where one finds many graves. (WhiteMoon)",
+   "icon": "wmc_242",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_242",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/bunny_pendant",
+   "name": "bunny pendant",
+   "desc": "A golden pendant depicting a holy rabbit. (WhiteMoon)",
+   "icon": "wmc_243",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_243",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/chaplain",
+   "name": "bishop's cloak",
+   "desc": "Become the space pope. (WhiteMoon)",
+   "icon": "wmc_244",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_244",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/chaplain/black",
+   "name": "black bishop's cloak",
+   "desc": "Become the space pope. (WhiteMoon)",
+   "icon": "wmc_245",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_245",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/chaplain/black/cl_cloak",
+   "name": "corporate liaison's cloak",
+   "desc": "A unique cloak that shimmers with the Corporate Liaison's emblem. (WhiteMoon)",
+   "icon": "wmc_246",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_246",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/cloak/admiral",
+   "name": "admiral's cape",
+   "desc": "A vibrant green cape with gold stitching, worn by Nanotrasen Navy Admirals. (WhiteMoon)",
+   "icon": "wmc_247",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_247",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/cloak/colonial",
+   "name": "colonial cloak",
+   "desc": "A cloak made from heavy tarpaulin. Nigh wind- and waterproof thanks to its design. (WhiteMoon)",
+   "icon": "wmc_248",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_248",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/cloak/colonial/nri_police",
+   "name": "imperial police cloak",
+   "desc": "A cloak made from heavy tarpaulin. Nigh wind- and waterproof thanks to its design. The signature white rectangle of the Commonwealth police covers the garment's back. (WhiteMoon)",
+   "icon": "wmc_249",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmc_249",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
   }
  ]
 }
