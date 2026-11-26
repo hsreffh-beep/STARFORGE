@@ -41,6 +41,28 @@ namespace Starforge
             if (c.Lines.Count > 3) c.Lines.RemoveAt(0);
         }
 
+        /// <summary>SierraBay12 adrenaline implant: its emote shakes off stuns and knockdowns and floods the blood with
+        /// stimulants (adrenaline 5, a painkiller 10, synaptizine 1), while uses last.</summary>
+        void AdrenalineTrigger(CrewMember c, string key)
+        {
+            foreach (ImplantState s in c.Implants)
+            {
+                if (s.Trigger != key || s.Uses < 1) continue;
+                s.Uses--;
+                c.Stun = 0f;
+                c.Knockdown = 0f;
+                ReagentHolder b = Blood(c);
+                if (b != null)
+                {
+                    b.Add("/datum/reagent/medicine/epinephrine", 5f, AtmosGrid.T20C);
+                    b.Add("/datum/reagent/medicine/morphine", 10f, AtmosGrid.T20C);
+                    b.Add("/datum/reagent/medicine/synaptizine", 1f, AtmosGrid.T20C);
+                }
+                if (c.IsPlayer) Notice("Вас пронзает внезапный прилив сил!");
+                return;
+            }
+        }
+
         /// <summary>WhiteMoon interactions: id, menu label, what is seen ({0} the one doing it, {1} the other).</summary>
         static readonly string[][] Gestures =
         {
@@ -102,6 +124,7 @@ namespace Starforge
                     string snd = e[2];
                     if (key == "scream") snd = c.Profile != null && c.Profile.female ? "wm_scream_f1" : "wm_scream_m";
                     if (!string.IsNullOrEmpty(snd)) Sfx(snd, c.Position);
+                    AdrenalineTrigger(c, key);
                     if (key == "blush") FaceEmote(c, "blush");
                     if (key == "cry") FaceEmote(c, "cry");
                     if (key == "sigh") FaceEmote(c, "sigh");

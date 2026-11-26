@@ -26,8 +26,34 @@ namespace Starforge
             drifters.Add(new Drifter { Item = e, Vel = vel });
         }
 
+        float casingTimer;
+
+        /// <summary>SierraBay12 trash_casings_scatter: running over spent casings kicks one along with a clink (10 %).</summary>
+        void TickCasings(float dt)
+        {
+            casingTimer -= dt;
+            if (casingTimer > 0f) return;
+            casingTimer = 0.4f;
+            foreach (CrewMember c in Crew)
+            {
+                if (c.Dead || c.Lying || c.Velocity.sqrMagnitude < 9f) continue;
+                List<ItemEntity> here = ItemsAt(c.Cell);
+                if (here == null) continue;
+                ItemEntity cs = here.Find(e => e.Def.type.StartsWith("/obj/item/ammo_casing") && e.Rounds <= 0);
+                if (cs == null || Random01 >= 0.1f) continue;
+                Vector2 to = cs.Pos + c.Velocity.normalized * 1f;
+                if (Map.IsSolid(Cell(to).x, Cell(to).y)) continue;
+                RemoveFromCell(cs);
+                cs.Pos = to;
+                AddToCell(cs);
+                if (ItemsChanged != null) { ItemsChanged(c.Cell); ItemsChanged(Cell(to)); }
+                Sfx("casingdrop", to);
+            }
+        }
+
         void TickDrift(float dt)
         {
+            TickCasings(dt);
             for (int k = drifters.Count - 1; k >= 0; k--)
             {
                 Drifter d = drifters[k];
