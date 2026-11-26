@@ -2782,3 +2782,11 @@
 - The door takes that kind's look (closed, open and moving frames); its access does not change. A glass door takes only jobs that have a glass version.
 - Each job uses one of the toner cartridge's 5 charges. An empty painter loads a cartridge from your inventory (a large cartridge gives 15).
 - Test: "airlock painter".
+
+## Unity 7: visual overhaul V2 and ports from WhiteMoon, SierraBay12, Celadon (2026-11-26)
+- Visuals: ground transitions (TileArt), seamless natural ground, BM shuttle hull smoothing with diagonal noses, living water and lava, wildlife, station floor grime (VISUAL_OVERHAUL_REPORT.md).
+- Hermit chain: cryo wake intro, shelter kit, planet walls solid again, diamond/bluespace veins, BS anomaly from heated bluespace dust (BM others.dm), bluespace miner (BM modular_sand), goal panel.
+- WhiteMoon: blinking, blush/tears/sigh face overlays; floor liquids (spread, depth states, wading, drowning, drains, flood event); window airbags; APC arcing; CME event; mold biohazard.
+- Celadon: wall painting with a spray can; fishing (rods, worms, 10 fish) and a ported-items loader (Resources/Data/ported_items.json).
+- SierraBay12: vision cone under helmets; cardiac rhythms, heart attacks, defib on V-fib.
+- Tools: import_hull_smooth.py, import_bsminer.py, import_emote_visuals.py, import_dmi_strips.py (any DMI state into SpriteLibrary).
