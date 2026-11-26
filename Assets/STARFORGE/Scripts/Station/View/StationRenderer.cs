@@ -403,7 +403,8 @@ namespace Starforge
             itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
             ambient = new AmbientFxView(sim, root);
             wildlife = new WildlifeView(sim, root);
-            bsMinerView = new BsMinerView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
+            bsMinerView = new BsMinerView(sim, root);
+            floorLiquids = new FloorLiquidView(sim, root, OrderDecals + 2);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -455,6 +456,7 @@ namespace Starforge
             if (ambient != null) { ambient.Clear(); ambient = null; }
             if (wildlife != null) { wildlife.Clear(); wildlife = null; }
             if (bsMinerView != null) { bsMinerView.Clear(); bsMinerView = null; }
+            if (floorLiquids != null) { floorLiquids.Clear(); floorLiquids = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -1398,6 +1400,7 @@ namespace Starforge
         AmbientFxView ambient;
         WildlifeView wildlife;
         BsMinerView bsMinerView;
+        FloorLiquidView floorLiquids;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -2175,6 +2178,7 @@ namespace Starforge
             if (ambient != null) ambient.Update(Time.deltaTime);
             if (wildlife != null) wildlife.Update(Time.deltaTime);
             if (bsMinerView != null) bsMinerView.Update();
+            if (floorLiquids != null) floorLiquids.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();

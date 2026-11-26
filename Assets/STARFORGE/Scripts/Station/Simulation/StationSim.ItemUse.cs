@@ -280,6 +280,7 @@ namespace Starforge
             s += LegsMissing(c) * 1.5f;
             if (c.Carrying != null) s += 1f;   // a body on your shoulders   // hopping on one leg, crawling on none
             s += SpeciesSlowdown(c);
+            s += c.LiquidSlow;
             s += ModSlowdown(c);
             s += DamageSlowdown(c);
             s += ColdSlowdown(c);

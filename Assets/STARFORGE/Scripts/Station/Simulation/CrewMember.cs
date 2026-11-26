@@ -211,7 +211,8 @@ namespace Starforge
 
         // Seats, beds, tables (buckled) and fireman carry.
         public int BuckledTo = -1;
-        public float BlushUntil, TearsUntil, SighUntil;   // WhiteMoon emote overlays (sim time): the face blushes, cries, sighs      // object index of the seat / bed / operating table
+        public float BlushUntil, TearsUntil, SighUntil;
+        public float LiquidSlow;   // wading: liquid on the floor slows the walk (StationSim.Liquids)   // WhiteMoon emote overlays (sim time): the face blushes, cries, sighs      // object index of the seat / bed / operating table
         public bool BuckledLying;
         public CrewMember Carrying, CarriedBy;
         public Vehicle Vehicle;          // riding a secway, a wheelchair, the janicart

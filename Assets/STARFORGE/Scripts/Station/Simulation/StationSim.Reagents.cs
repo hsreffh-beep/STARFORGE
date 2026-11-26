@@ -80,6 +80,7 @@ namespace Starforge
         {
             if (e.Chem == null || e.Chem.Total <= 0.01f || e.Def.type.Contains("/drinks/bottle") || e.Def.type.Contains("/pill") || e.Def.type.Contains("syringe") || e.Def.type.Contains("hypospray")) return;
             WetFromReagents(Cell(at), e.Chem.Amount(Chem.Water), e.Chem.Amount("/datum/reagent/lube"));
+            SpillHolder(Cell(at), e.Chem);   // it stays on the floor as liquid and runs (StationSim.Liquids)
             e.Chem.Clear();
             AddMess(Cell(at), "fx_bm_drip1");
             Sfx("drink", at);

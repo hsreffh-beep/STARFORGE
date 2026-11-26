@@ -360,8 +360,8 @@ namespace Starforge
 
         // ------------------------------------------------------------ console helpers
 
-        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire", "meteorwave", "meteorstorm", "crash" };
-        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар", "Метеоритный дождь (BM, через 5 мин)", "Катастрофический метеоритный дождь (BM)", "Падение шаттла (сюда)" };
+        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire", "meteorwave", "meteorstorm", "crash", "flood" };
+        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар", "Метеоритный дождь (BM, через 5 мин)", "Катастрофический метеоритный дождь (BM)", "Падение шаттла (сюда)", "Прорыв водопровода (сюда)" };
 
         /// <summary>Admin events ("Trigger Event"); "at" is where the local ones happen.</summary>
         public void TriggerEvent(int i, Int2 cell)
@@ -382,6 +382,7 @@ namespace Starforge
                 case 10: StartMeteorWave("normal", -1, 300f); break;
                 case 11: StartMeteorWave("catastrophic", -1, 300f); break;
                 case 12: if (idx >= 0) StartCrash(cell); break;
+                case 13: if (idx >= 0) StartFlood(cell); break;
             }
         }
 
