@@ -1,0 +1,63 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Starforge
+{
+    /// <summary>The mold (StationSim.Mold): its pulsing resin over the floor and its core, bulbs and hatcheries
+    /// (WhiteMoon blob_resin / blob_core / blob_bulb / blob_spawner), tinted the mold's colour.</summary>
+    public class MoldView
+    {
+        readonly StationSim sim;
+        readonly Transform root;
+        readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
+
+        public MoldView(StationSim sim, Transform parent)
+        {
+            this.sim = sim;
+            root = new GameObject("Mold").transform;
+            root.SetParent(parent, false);
+        }
+
+        SpriteRenderer Get(int n, int order)
+        {
+            while (pool.Count <= n) pool.Add(StationRenderer.NewSprite(root, "Mold", Vector3.zero, order));
+            SpriteRenderer r = pool[n];
+            r.sortingOrder = order;
+            r.enabled = true;
+            return r;
+        }
+
+        public void Update()
+        {
+            int n = 0;
+            if (sim.MoldResin.Count > 0 || sim.MoldParts.Count > 0)
+            {
+                Camera cam = Camera.main;
+                Rect view = cam != null ? new Rect(cam.transform.position.x - cam.orthographicSize * cam.aspect - 1f, cam.transform.position.y - cam.orthographicSize - 1f, cam.orthographicSize * cam.aspect * 2f + 2f, cam.orthographicSize * 2f + 2f) : new Rect(-1e5f, -1e5f, 2e5f, 2e5f);
+                float t = Time.time;
+                Color tint = sim.MoldColor;
+                foreach (int i in sim.MoldResin)
+                {
+                    Int2 c = sim.Map.FromIndex(i);
+                    if (!view.Contains(new Vector2(c.x, c.y))) continue;
+                    SpriteRenderer r = Get(n++, StationRenderer.OrderDecals + 1);
+                    r.sprite = SpriteLibrary.Frame("mold_blob_floor", t + (c.x * 7 + c.y * 3) * 0.13f);
+                    r.color = new Color(tint.r, tint.g, tint.b, 0.85f);
+                    r.transform.position = new Vector3(c.x + 0.5f, c.y + 0.5f, -0.01f);
+                }
+                foreach (MoldPart p in sim.MoldParts)
+                {
+                    SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
+                    string s = p.Kind == "core" ? "mold_blob_core" : p.Kind == "hatchery" ? "mold_blob_spawner" : p.Full ? "mold_blob_bulb_full" : "mold_blob_bulb_empty";
+                    r.sprite = SpriteLibrary.Frame(s, t);
+                    float hurt = p.MaxHp > 0f ? Mathf.Clamp01(p.Hp / p.MaxHp) : 1f;
+                    r.color = Color.Lerp(new Color(1f, 0.4f, 0.4f), tint, 0.4f + 0.6f * hurt);
+                    r.transform.position = new Vector3(p.Cell.x + 0.5f, p.Cell.y + 0.5f, -0.02f);
+                }
+            }
+            for (int k = n; k < pool.Count; k++) pool[k].enabled = false;
+        }
+
+        public void Clear() { if (root != null) Object.Destroy(root.gameObject); }
+    }
+}

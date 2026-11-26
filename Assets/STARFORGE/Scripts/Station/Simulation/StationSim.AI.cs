@@ -1306,7 +1306,8 @@ namespace Starforge
             float r = Random01;
             // rarely, a craft out of control comes down on the station (StationSim.Crash)
             if (Threats && r > 0.985f && Map.Hallway.Count > 0) { StartCrash(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }
-            if (Threats && Elapsed > 2700f && r > 0.96f && r <= 0.97f) { StartCme(); return; }   // WhiteMoon CME: earliest_start 45 min
+            if (Threats && Elapsed > 2700f && r > 0.96f && r <= 0.97f) { StartCme(); return; }
+            if (Threats && Elapsed > 1800f && r > 0.955f && r <= 0.96f && Map.Hallway.Count > 0) { StartMold(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }   // WhiteMoon mold   // WhiteMoon CME: earliest_start 45 min
             if (r > 0.97f && r <= 0.985f && Map.Hallway.Count > 0) { StartFlood(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }
             if (r < 0.2f)
             {

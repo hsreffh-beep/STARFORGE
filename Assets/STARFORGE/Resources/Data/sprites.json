@@ -21127,6 +21127,54 @@
    "frames": 6,
    "fps": 4.0,
    "source": "whitemoon"
+  },
+  {
+   "name": "mold_blob_floor",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_wall",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_core",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_bulb_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_bulb_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_spawner",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 3.33,
+   "source": "icons"
   }
  ]
 }

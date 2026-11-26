@@ -688,6 +688,12 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon mold: a weapon or a welder cuts and burns it (StationSim.Mold)
+            if (left && (Sim.MoldPartAt(cell) != null || (Sim.Map.InBounds(cell.x, cell.y) && Sim.MoldResin.Contains(Sim.Map.Index(cell.x, cell.y)) && p.HeldItem != null)))
+            {
+                string mo = Sim.AttackMold(p, cell, p.HeldItem);
+                if (mo != null) { UI.Toast(mo); return; }
+            }
             // the airlock painter on an airlock: a menu of BM's paint jobs (StationSim.AirlockPainter)
             if (left && p.HeldItem != null && StationSim.IsAirlockPainter(p.HeldItem.Def))
             {

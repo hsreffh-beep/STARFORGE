@@ -291,10 +291,19 @@ namespace Starforge
         /// <summary>Lattice built during the shift over space (rods): walkable, still open to space.</summary>
         public readonly HashSet<int> Lattice = new HashSet<int>();
 
+        readonly HashSet<int> extraSolid = new HashSet<int>();
+
+        /// <summary>A tile made solid by something that is not a map object (a mold growth...).</summary>
+        public void SetSolidExtra(int i, bool on)
+        {
+            if (on) extraSolid.Add(i); else extraSolid.Remove(i);
+            RecomputeCell(i % Width, i / Width);
+        }
+
         public void RecomputeCell(int x, int y)
         {
             int i = Index(x, y);
-            bool s = File.turfKind[i] != StationFile.TurfFloor, tb = false;
+            bool s = File.turfKind[i] != StationFile.TurfFloor || extraSolid.Contains(i), tb = false;
             if (File.turfKind[i] == StationFile.TurfSpace && (Lattice.Contains(i) || ObjectsAt(x, y).Exists(j => !Removed[j] && File.objects[j].kind == "lattice"))) s = false;   // walkable lattice
             foreach (int j in ObjectsAt(x, y))
             {
