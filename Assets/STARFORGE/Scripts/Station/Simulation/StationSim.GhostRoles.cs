@@ -223,6 +223,7 @@ namespace Starforge
             if (r.Uses > 0) r.Uses--;
             c.GhostRoleText = (r.Short ?? "") + "\n" + (r.Flavour ?? "") + past + (string.IsNullOrEmpty(r.Important) ? "" : "\n" + r.Important);
             Effect("anim:fx_point", r.At + new Vector2(0f, 0.6f), r.At, new Color(0.7f, 0.85f, 1f), 0.6f);
+            if (r.Hermit) WakeHermitInPod(c);
             return c;
         }
     }

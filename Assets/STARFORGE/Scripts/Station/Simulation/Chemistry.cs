@@ -83,6 +83,20 @@ namespace Starforge
 
         public static int Count { get { Load(); return byId.Count; } }
 
+        /// <summary>A reaction the data lacks (BM modular code the importer does not read), added at run time.</summary>
+        public static void AddReaction(ReactionDef x)
+        {
+            Load();
+            if (Reactions.Exists(r => r.id == x.id)) return;
+            Reactions.Add(x);
+            foreach (ReagentAmount a in x.required)
+            {
+                List<ReactionDef> l;
+                if (!byIngredient.TryGetValue(a.id, out l)) { l = new List<ReactionDef>(); byIngredient[a.id] = l; }
+                l.Add(x);
+            }
+        }
+
         public static List<ReactionDef> ReactionsWith(string id)
         {
             Load();

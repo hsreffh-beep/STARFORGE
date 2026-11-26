@@ -1493,6 +1493,11 @@ namespace Starforge
                 return;
             }
             if (m.Cls == "ai_slipper") { UI.Toast(Sim.UseFoamDispenser(p, m)); return; }   // BM foam dispenser   // BM cryopod oversight console
+            if (m.Cls == "bsminer" || (m.Cls == "ore_silo" && p.HeldItem != null && p.HeldItem.Def.tool == "multitool"))   // BM bluespace miner (StationSim.HermitChain)
+            {
+                string bs = Sim.UseOnBsMiner(p, m, p.HeldItem);
+                if (bs != null) { UI.Toast(bs); return; }
+            }
             if (m.Cls == "cryopod" && m.Occupant == null)   // BM cryopod: climb in (drag someone onto it to put them in)
             {
                 string cp = Sim.PutPersonIn(p, p, m);

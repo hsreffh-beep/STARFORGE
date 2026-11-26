@@ -196,6 +196,8 @@ namespace Starforge
             string asm = AssemblyInHand(c, e);   // timers, sensors, igniters, holders (StationSim.Assemblies)
             if (asm != null) return asm;
             if (IsRadio(e.Def)) return ToggleRadioMic(c, e);
+            string heat = HeatInHand(c, e);   // a beaker over a lit welder or lighter (StationSim.HermitChain)
+            if (heat != null) return heat;
             string smoke = SmokingInHand(c, e);   // light a cigarette, tread one out (StationSim.Smoking)
             if (smoke != null) return smoke;
             if (IsFlare(e.Def)) return LightFlare(c, e);   // BM flare: pull the cord once, it burns until the fuel is gone

@@ -97,6 +97,7 @@ namespace Starforge
             playerGhost = null;
             CameraRig.SnapTo(c.Position);
             UI.ShowRoleIntro(r.Name, c.GhostRoleText);
+            if (r.Hermit) UI.PlayCryoWake();   // the hermit thaws out of the shelter's cryopod
             Sound.Click();
         }
 

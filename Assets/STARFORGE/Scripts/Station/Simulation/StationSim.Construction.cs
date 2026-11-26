@@ -27,6 +27,7 @@ namespace Starforge
             foreach (MachineBoard m in d.machines) boardOf[m.type] = m.board;
         }
 
+        public static void AddBoard(BoardDef b) { Load(); if (!boards.ContainsKey(b.type)) boards[b.type] = b; if (!boardOf.ContainsKey(b.build)) boardOf[b.build] = b.type; }
         public static BoardDef Board(string type) { Load(); BoardDef b; return type != null && boards.TryGetValue(type, out b) ? b : null; }
         public static BoardDef BoardFor(string machineType) { Load(); string b; return machineType != null && boardOf.TryGetValue(machineType, out b) ? Board(b) : null; }
     }
@@ -413,6 +414,12 @@ namespace Starforge
         MachineTemplate TemplateMachine(string type, int dir)
         {
             if (templates == null) { templates = new Dictionary<string, List<MachineTemplate>>(); foreach (Machine m in Machines) Remember(m); }
+            if (type == BsMinerType)   // BM modular_sand bluespace miner: no map copy; drawn by BsMinerView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Блюспейс-майнер", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "bsminer", type = type, name = "Блюспейс-майнер", dir = dir }, Cls = "bsminer", Name = "Блюспейс-майнер", Type = type,
+                };
             List<MachineTemplate> l;
             if (!templates.TryGetValue(type, out l) || l.Count == 0)
             {

@@ -183,7 +183,7 @@ namespace Starforge
                 case GamePhase.Creator: DrawCreator(); break;
                 case GamePhase.Jobs: DrawJobs(); break;
                 case GamePhase.Loading: DrawLoading(); break;
-                case GamePhase.Playing: DrawHud(); DrawNetBadge(); DrawArrival(Sim); DrawShiftEnd(Sim); break;
+                case GamePhase.Playing: DrawHud(); DrawNetBadge(); DrawArrival(Sim); DrawCryoWake(Sim); DrawShiftEnd(Sim); break;
             }
             if (game.FadeTimer > 0f) DrawFade();
             DrawTransition();
@@ -344,6 +344,17 @@ namespace Starforge
             GUI.Label(new Rect(card.x + 14, card.y + 6, 270, 20), "<b>" + me.Name + "</b>", theme.H2);
             GUI.Label(new Rect(card.x + 14, card.y + 26, 270, 18), UITheme.Colored(me.JobName, dep.Color) + "   " + me.Credits + " кр.", theme.Small);
             int open = sim.Tasks.FindAll(t => !t.Done && (t.Dept == me.Department || (t.Dept == "atmos" && me.Department == "engineering"))).Count;
+            int hStep;
+            string hGoal = sim.HermitGoal(me, out hStep);
+            if (hGoal != null)
+            {
+                Rect g = new Rect(W - 300, card.yMax + 6, 290, 74);
+                theme.Box(g);
+                Block(g);
+                theme.Fill(new Rect(g.x + 1, g.y + 8, 4, g.height - 16), new Color(0.45f, 0.75f, 1f));
+                GUI.Label(new Rect(g.x + 14, g.y + 6, 270, 18), "<b>Путь отшельника</b>  " + UITheme.Colored((hStep + 1) + "/" + sim.HermitStepCount, UITheme.Dim), theme.Small);
+                GUI.Label(new Rect(g.x + 14, g.y + 24, 268, 48), hGoal, theme.Small);
+            }
             GUI.Label(new Rect(card.x + 14, card.y + 46, 270, 18), UITheme.Colored("J задачи (" + open + ")  Tab экипаж  I рюкзак" + (me.Job != null && me.Job.head ? "  O приказы" : ""), UITheme.Dim), theme.Small);
         }
 

@@ -198,6 +198,7 @@ namespace Starforge
         {
             Int2 cell = Cell(at);
             ChemEffects++;
+            if (r.effect != null && r.effect.StartsWith("anomaly:")) { ReactionAnomaly(r.effect.Substring(8), at); return; }
             switch (r.effect)
             {
                 case "explosion":

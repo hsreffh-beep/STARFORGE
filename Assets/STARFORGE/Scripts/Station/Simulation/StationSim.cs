@@ -101,6 +101,8 @@ namespace Starforge
             InitSectors();
             InitFauna();
             InitPlanetoidLife();   // the planetoid's flora, animals and air (StationSim.Planetoid)
+            SeedPlanetRareOres();  // diamond and bluespace veins for the hermits (StationSim.HermitChain)
+            SetupHermitShelter();  // cryo bay, ore silo and kit in the hermit's home
             InitGhostRoles();      // the sleepers ghosts can wake up in (StationSim.GhostRoles)
             InitAshWalkers();
             AddAshWalkerRoles();   // the nests' eggs a ghost can hatch from (StationSim.GhostRoles)
@@ -260,7 +262,9 @@ namespace Starforge
             Elapsed += dt;
             TickDayNight(dt);
             TickInflatables();
-            TickCrashes(dt);   // the worlds' day and night (StationSim.DayNight)
+            TickCrashes(dt);
+            TickBsMiners(dt);
+            TickHermitGoals(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);
             TickMods(dt);

@@ -287,6 +287,10 @@ namespace Starforge
                         planetFlora.Add(new StationObject { x = x, y = y, s = edge, px = hang, py = hang, layer = 2.05f, kind = "decal", type = "/turf/edge", name = "", dir = 2 });
                     }
             }
+            // the map's walkability follows the new ground: rock is solid, cleared ground open (StationMap's cache)
+            for (int y = s.y; y < s.y + s.h; y++)
+                for (int x = s.x; x < s.x + s.w; x++)
+                    if (Map.InBounds(x, y)) Map.RecomputeCell(x, y);
             // the world's own rock, smoothed by its neighbours (tg SMOOTH_BITMASK | SMOOTH_BORDER: the map's edge joins)
             if (pt.rockMask != null && pt.rockMask.Length > 0)
             {

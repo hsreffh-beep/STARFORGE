@@ -20999,6 +20999,38 @@
    "frames": 15,
    "fps": 15.0,
    "source": "sierra"
+  },
+  {
+   "name": "bsminer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_core",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_core_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
   }
  ]
 }

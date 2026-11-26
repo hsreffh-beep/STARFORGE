@@ -402,7 +402,8 @@ namespace Starforge
             vehicles = new VehicleView(sim, root);
             itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
             ambient = new AmbientFxView(sim, root);
-            wildlife = new WildlifeView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
+            wildlife = new WildlifeView(sim, root);
+            bsMinerView = new BsMinerView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -453,6 +454,7 @@ namespace Starforge
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
             if (wildlife != null) { wildlife.Clear(); wildlife = null; }
+            if (bsMinerView != null) { bsMinerView.Clear(); bsMinerView = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -1395,6 +1397,7 @@ namespace Starforge
         ItemMotionView itemMotion;
         AmbientFxView ambient;
         WildlifeView wildlife;
+        BsMinerView bsMinerView;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -2171,6 +2174,7 @@ namespace Starforge
             if (itemMotion != null) itemMotion.Update(Time.deltaTime);
             if (ambient != null) ambient.Update(Time.deltaTime);
             if (wildlife != null) wildlife.Update(Time.deltaTime);
+            if (bsMinerView != null) bsMinerView.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();
