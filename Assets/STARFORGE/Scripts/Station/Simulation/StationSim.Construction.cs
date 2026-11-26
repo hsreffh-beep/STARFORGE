@@ -420,6 +420,16 @@ namespace Starforge
                     Obj = new StationObject { type = type, kind = "machine", name = "Генератор щита корпуса", s = -1, layer = 3f, dense = true, dir = dir },
                     Info = new StationMachine { cls = "shieldgen", type = type, name = "Генератор щита корпуса", dir = dir }, Cls = "shieldgen", Name = "Генератор щита корпуса", Type = type,
                 };
+            if (type == MultiChargerType)   // WhiteMoon multi-cell charging rack: the cell charger's look, four slots
+            {
+                MachineTemplate cc = TemplateMachine("/obj/machinery/cell_charger", dir);
+                if (cc != null)
+                    return new MachineTemplate
+                    {
+                        Obj = new StationObject { type = type, kind = cc.Obj.kind, name = "Стойка зарядки батарей", s = cc.Obj.s, over = cc.Obj.over, layer = cc.Obj.layer, dense = cc.Obj.dense, dir = dir, px = cc.Obj.px, py = cc.Obj.py },
+                        Info = new StationMachine { cls = "cell_charger_multi", type = type, name = "Стойка зарядки батарей", dir = dir }, Cls = "cell_charger_multi", Name = "Стойка зарядки батарей", Type = type,
+                    };
+            }
             if (type == BsMinerType)   // BM modular_sand bluespace miner: no map copy; drawn by BsMinerView
                 return new MachineTemplate
                 {

@@ -31,6 +31,7 @@ namespace Starforge
     /// </summary>
     public partial class StationSim
     {
+        public const string MultiChargerType = "/obj/machinery/cell_charger_multi", MultiChargerBoard = "/obj/item/circuitboard/machine/cell_charger_multi";
         public const string BsMinerType = "/obj/machinery/mineral/bluespace_miner", BsMinerBoard = "/obj/item/circuitboard/machine/bluespace_miner";
         public const string BsCoreType = "/obj/item/assembly/signaler/anomaly/bluespace";
         public const string GrinderBoard = "/obj/item/circuitboard/machine/reagentgrinder";
@@ -61,6 +62,9 @@ namespace Starforge
             // BM boards the station's data lacks: the All-In-One Grinder and the bluespace miner
             ConstructionDB.AddBoard(new BoardDef { type = GrinderBoard, build = "/obj/machinery/reagentgrinder", frame = "machine", name = "Machine Design (All-In-One Grinder)",
                 parts = new List<PartReq> { new PartReq { type = "/obj/item/stock_parts/manipulator", count = 1 } } });
+            // WhiteMoon multi-cell charger: req_components = capacitor x 6
+            ConstructionDB.AddBoard(new BoardDef { type = MultiChargerBoard, build = MultiChargerType, frame = "machine", name = "Multi-Cell Charger (Machine Board)",
+                parts = new List<PartReq> { new PartReq { type = "/obj/item/stock_parts/capacitor", count = 6 } } });
             ConstructionDB.AddBoard(new BoardDef { type = BsMinerBoard, build = BsMinerType, frame = "machine", name = "Bluespace Miner (Machine Board)",
                 parts = new List<PartReq> {
                     new PartReq { type = "/obj/item/stock_parts/matter_bin", count = 5 }, new PartReq { type = "/obj/item/stock_parts/micro_laser", count = 5 },

@@ -100,6 +100,13 @@ namespace Starforge
                 foreach (CrewMember c in Crew) if (c.Cell == cv.Cell && c.BodySprite == null) DragTo(c, c.Position + push);
             }
             // Rechargers and cell chargers fill what is put in them (BM recharger: about 25 s from empty).
+            // WhiteMoon multi-cell charging rack: up to four cells, each at the standard rate
+            foreach (Machine m in machinesByClass("cell_charger_multi"))
+            {
+                m.Active = 0f;
+                if (m.Contents.Count == 0 || !AreaPowered(m.Area) || m.Broken) continue;
+                foreach (ItemEntity e in m.Contents) if (e.Charge < 1000f) { e.Charge = Mathf.Min(1000f, e.Charge + 40f * dt); m.Active = 0.5f; }
+            }
             foreach (string cls in new[] { "recharger", "cell_charger" })
                 foreach (Machine m in machinesByClass(cls))
                 {
@@ -202,6 +209,30 @@ namespace Starforge
                     return UseLinenBin(c, m);
                 case "heater":
                     return UseSpaceHeater(c, m, out window);
+                case "cell_charger_multi":
+                    if (held != null)
+                    {
+                        if (held.Def.kind != "cell") return "Заряжает только батареи.";
+                        if (m.Contents.Count >= 4) return "Все четыре гнезда заняты.";
+                        c.Hands[c.ActiveHand] = null;
+                        held.Holder = null;
+                        StoreIn(m, held);
+                        Sfx("button", m.Center);
+                        string st = "";
+                        foreach (ItemEntity ce in m.Contents) st += (st.Length > 0 ? ", " : "") + Mathf.RoundToInt(ce.Charge / 10f) + "%";
+                        return "Батарея в гнезде " + m.Contents.Count + "/4 (" + st + ").";
+                    }
+                    if (m.Contents.Count == 0) return "Стойка пуста.";
+                    {
+                        ItemEntity best = m.Contents[0];
+                        foreach (ItemEntity ce in m.Contents) if (ce.Charge > best.Charge) best = ce;
+                        m.Contents.Remove(best);
+                        best.Container = null;
+                        c.Hands[c.ActiveHand] = best;
+                        best.Holder = c;
+                        best.Pos = c.Position;
+                        return "Вы вынимаете " + best.Def.name + " (" + Mathf.RoundToInt(best.Charge / 10f) + "%).";
+                    }
                 case "recharger": case "cell_charger":
                     if (held != null)
                     {
@@ -249,7 +280,7 @@ namespace Starforge
             switch (cls)
             {
                 case "lever": case "ext_cabinet": case "disposal": case "watertank": case "fueltank": case "shower": case "sink": case "toilet": case "linen_bin":
-                case "heater": case "meter": case "requests": case "newscaster": case "status_display": case "recharger": case "cell_charger": return true;
+                case "heater": case "meter": case "requests": case "newscaster": case "status_display": case "recharger": case "cell_charger": case "cell_charger_multi": return true;
                 default: return false;
             }
         }

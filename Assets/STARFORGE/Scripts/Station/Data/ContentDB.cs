@@ -205,7 +205,9 @@ namespace Starforge
                 if (itemByType.ContainsKey(p.type) || ContentFilter.IsAdult(p.type, p.name)) continue;
                 int w = 0, h = 0;
                 Color32[] px = string.IsNullOrEmpty(p.icon) ? null : SpriteLibrary.Pixels(p.icon, out w, out h);
+                int keepS = p.s;   // an item with no icon of its own may name a station sheet sprite ("s") to share
                 p.s = -1;
+                if (px == null && keepS > 0) p.s = keepS;
                 if (px != null && w >= cell && h >= cell && n < (size / cell) * (size / cell))
                 {
                     int x = (n % (size / cell)) * cell, y = (n / (size / cell)) * cell;
