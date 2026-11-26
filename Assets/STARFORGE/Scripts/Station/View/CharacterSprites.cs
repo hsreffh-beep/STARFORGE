@@ -643,7 +643,15 @@ namespace Starforge
             // BM body size: the person drawn larger or smaller, feet on the floor (the sprite's pivot is at the feet)
             float bs = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) : 1f;
             if (Member.BodySprite != null && Member.BodySprite.StartsWith("mech_")) bs = CharacterSprites.MechScale;   // an exosuit towers over people whatever the pilot's size
-            if (Mathf.Abs(body.transform.localScale.x - bs) > 0.001f) body.transform.localScale = new Vector3(bs, bs, 1f);
+            // height stretches, build and weight widen (BM body_size + the creator's height / build / weight; a heavier
+            // person is broader at the middle — approximated by width, there is no separate belly art)
+            float sy = bs, sx = bs;
+            if (Member.Profile != null && (Member.BodySprite == null || !Member.BodySprite.StartsWith("mech_")))
+            {
+                sy *= Mathf.Clamp(Member.Profile.height, 0.9f, 1.1f);
+                sx *= Mathf.Clamp(Member.Profile.build, 0.9f, 1.12f) * (1f + Mathf.Clamp((Member.Profile.weight - 70) / 260f, -0.06f, 0.14f));
+            }
+            if (Mathf.Abs(body.transform.localScale.x - sx) > 0.001f || Mathf.Abs(body.transform.localScale.y - sy) > 0.001f) body.transform.localScale = new Vector3(sx, sy, 1f);
 
             // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.
             Vector2 offset = Vector2.zero;
