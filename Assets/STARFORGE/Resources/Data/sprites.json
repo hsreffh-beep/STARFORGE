@@ -21279,6 +21279,38 @@
    "frames": 1,
    "fps": 0,
    "source": "obj"
+  },
+  {
+   "name": "sierra_generator0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_generator1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_shield_normal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 33,
+   "fps": 5.0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_shield_impact",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "machines"
   }
  ]
 }

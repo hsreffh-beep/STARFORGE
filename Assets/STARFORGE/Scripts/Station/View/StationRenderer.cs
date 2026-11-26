@@ -405,7 +405,8 @@ namespace Starforge
             wildlife = new WildlifeView(sim, root);
             bsMinerView = new BsMinerView(sim, root);
             floorLiquids = new FloorLiquidView(sim, root, OrderDecals + 2);
-            moldView = new MoldView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
+            moldView = new MoldView(sim, root);
+            shieldView = new ShieldView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -459,6 +460,7 @@ namespace Starforge
             if (bsMinerView != null) { bsMinerView.Clear(); bsMinerView = null; }
             if (floorLiquids != null) { floorLiquids.Clear(); floorLiquids = null; }
             if (moldView != null) { moldView.Clear(); moldView = null; }
+            if (shieldView != null) { shieldView.Clear(); shieldView = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -1406,6 +1408,7 @@ namespace Starforge
         BsMinerView bsMinerView;
         FloorLiquidView floorLiquids;
         MoldView moldView;
+        ShieldView shieldView;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -2185,6 +2188,7 @@ namespace Starforge
             if (bsMinerView != null) bsMinerView.Update();
             if (floorLiquids != null) floorLiquids.Update();
             if (moldView != null) moldView.Update();
+            if (shieldView != null) shieldView.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();

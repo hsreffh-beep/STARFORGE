@@ -1501,6 +1501,7 @@ namespace Starforge
                 return;
             }
             if (m.Cls == "ai_slipper") { UI.Toast(Sim.UseFoamDispenser(p, m)); return; }   // BM foam dispenser   // BM cryopod oversight console
+            if (m.Cls == "shieldgen") { UI.Toast(Sim.ToggleShield(p, m)); return; }   // SierraBay12 hull shield
             if (m.Cls == "bsminer" || (m.Cls == "ore_silo" && p.HeldItem != null && p.HeldItem.Def.tool == "multitool"))   // BM bluespace miner (StationSim.HermitChain)
             {
                 string bs = Sim.UseOnBsMiner(p, m, p.HeldItem);

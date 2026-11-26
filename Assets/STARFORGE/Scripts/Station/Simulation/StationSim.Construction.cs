@@ -414,6 +414,12 @@ namespace Starforge
         MachineTemplate TemplateMachine(string type, int dir)
         {
             if (templates == null) { templates = new Dictionary<string, List<MachineTemplate>>(); foreach (Machine m in Machines) Remember(m); }
+            if (type == ShieldGenType)   // SierraBay12 hull shield generator: drawn by ShieldView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Генератор щита корпуса", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "shieldgen", type = type, name = "Генератор щита корпуса", dir = dir }, Cls = "shieldgen", Name = "Генератор щита корпуса", Type = type,
+                };
             if (type == BsMinerType)   // BM modular_sand bluespace miner: no map copy; drawn by BsMinerView
                 return new MachineTemplate
                 {

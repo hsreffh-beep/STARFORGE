@@ -166,6 +166,7 @@ namespace Starforge
             Vector2 next = m.Pos + m.Dir;
             Int2 c = Cell(next);
             if (!Map.InBounds(c.x, c.y)) { m.Gone = true; return; }
+            if (ShieldStops(m, c)) return;   // the hull shield takes it (StationSim.Shield)
             if (MeteorBlocks(c))
             {
                 // Bump: ram it, a hit off the meteor; it tries again next step (the wall may be gone by then)
