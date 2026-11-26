@@ -106,6 +106,23 @@ namespace Starforge
             GUI.matrix = keep;
         }
 
+        /// <summary>The dragged item under the cursor with what letting go does there (teal) or why not (red).</summary>
+        void DrawItemDragGhost()
+        {
+            Vector2 m = Event.current.mousePosition;
+            bool ok = game.DragHint != null;
+            string hint = ok ? game.DragHint : (game.DragWhy ?? "Сюда нельзя");
+            ItemEntity e = game.DragItem;
+            GUI.color = new Color(1f, 1f, 1f, 0.85f);
+            ItemPicture(new Rect(m.x - 16, m.y - 16, 32, 32), e);
+            GUI.color = Color.white;
+            Vector2 size = theme.Small.CalcSize(new GUIContent(hint));
+            Rect r = new Rect(m.x + 20, m.y + 8, Mathf.Max(size.x, 90) + 16, 22);
+            theme.Fill(r, new Color(0.02f, 0.04f, 0.07f, 0.85f));
+            theme.Fill(new Rect(r.x, r.y, 3, r.height), ok ? UITheme.Teal : UITheme.Red);
+            GUI.Label(new Rect(r.x + 8, r.y + 2, r.width - 10, 18), UITheme.Colored(hint, ok ? UITheme.Teal : UITheme.Red), theme.Small);
+        }
+
         void DrawDragGhost()
         {
             Vector2 m = Event.current.mousePosition;

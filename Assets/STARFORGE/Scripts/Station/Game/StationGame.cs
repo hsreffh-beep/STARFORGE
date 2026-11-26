@@ -14,6 +14,8 @@ namespace Starforge
         public float Elapsed;
         public Vector2 Start;
         public Action Done;
+        public ItemEntity Held;    // BM do_after: the tool in hand at the start; swapping or dropping it stops the work
+        public bool HeldSet;
         public bool WhileDown;   // crawling: allowed while lying
         public Int2 Cell;        // the tile it works on (actions on one tile run side by side)
     }
@@ -28,6 +30,7 @@ namespace Starforge
 
         public GamePhase Phase = GamePhase.MainMenu;
         [NonSerialized] public CrewMember DragPerson;
+        [NonSerialized] public string DragWhy;        // why the dragged item cannot go where the cursor is
         [NonSerialized] public ItemEntity DragItem;   // an item being dragged from the floor (BM MouseDrop onto a hand slot or yourself)
         [NonSerialized] public bool DragItemMoved;
         Vector3 dragItemStart;
@@ -593,19 +596,38 @@ namespace Starforge
         void HandleItemDrag()
         {
             CrewMember p = Sim.Player;
+            Vector2 mw = MouseWorld();
+            PickResult under = null;
+            if (DragItemMoved || (GIn.mousePosition - dragItemStart).magnitude > 10f) under = Pick(mw);
+            ItemEntity box = under != null && under.Item != DragItem ? under.Item : null;
+            Machine boxM = under != null ? under.Machine : null;
             if (GIn.GetMouseButton(0))
             {
-                if ((GIn.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;
+                if ((GIn.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;   // a few pixels of slack: a click is not a drag
+                if (DragItemMoved)
+                {
+                    string why;
+                    int hs = UI.HandSlotAtMouse();
+                    if (hs >= 0 || CrewUnderMouse() == p) { DragHint = hs >= 0 && p.Hands[hs] != null ? null : "Взять в руку"; DragWhy = "Эта рука занята"; }
+                    else { DragHint = Sim.ItemDropHint(p, DragItem, mw, box, boxM, out why); DragWhy = why; }
+                }
                 return;
             }
             ItemEntity e = DragItem;
             DragItem = null;
+            DragHint = null;
             if (!DragItemMoved) { replayLeft = true; return; }
             DragItemMoved = false;
             if (e.Holder != null || !Sim.Items.Contains(e)) return;
             int hand = UI.HandSlotAtMouse();
             if (hand < 0 && CrewUnderMouse() == p) hand = p.ActiveHand;
-            if (hand < 0) return;
+            if (hand < 0)
+            {
+                // free movement: set it down where the cursor is, or into the box / open locker under it
+                string dr = Sim.DropDraggedItem(p, e, mw, box, boxM);
+                if (dr != null) UI.Toast(dr); else Sound.Click();
+                return;
+            }
             if (p.Hands[hand] != null) { UI.Toast("Эта рука занята."); return; }
             p.ActiveHand = hand;
             string r = Sim.PickUpActive(p, e);
@@ -1911,7 +1933,7 @@ namespace Starforge
         public PlayerAction StartAction(string label, float seconds, Action done)
         {
             Vector2 mw = MouseWorld();
-            PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)) };
+            PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)), Held = Sim.Player.HeldItem, HeldSet = true };
             if (CurrentAction == null) { CurrentAction = a; return a; }
             if (a.Cell == CurrentAction.Cell && ParallelActions.Count < MaxParallel && label != CurrentAction.Label) { ParallelActions.Add(a); return a; }
             if (QueuedActions.Count >= MaxQueued) { UI.Toast("Очередь действий полна."); return a; }
@@ -1934,6 +1956,7 @@ namespace Starforge
         {
             if (CurrentAction == null) return;
             if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || (!Sim.Player.CanAct && !(CurrentAction.WhileDown && !Sim.Player.Dead))) { CancelActions("Действие прервано."); return; }
+            if (CurrentAction.HeldSet && CurrentAction.Held != null && Sim.Player.HeldItem != CurrentAction.Held) { CancelActions("Действие прервано: в руке уже не " + CurrentAction.Held.Def.name + "."); return; }
             for (int i = ParallelActions.Count - 1; i >= 0; i--)
             {
                 PlayerAction pa = ParallelActions[i];
@@ -1956,6 +1979,7 @@ namespace Starforge
                 QueuedActions.RemoveAt(0);
                 CurrentAction.Start = Sim.Player.Position;
                 CurrentAction.Elapsed = 0f;
+                CurrentAction.Held = Sim.Player.HeldItem;
             }
         }
 

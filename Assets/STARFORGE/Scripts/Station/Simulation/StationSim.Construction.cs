@@ -492,9 +492,11 @@ namespace Starforge
             m.Area = Map.File.area[Map.Index(f.X, f.Y)];
             RegisterMachine(m);
             if (m.Cls == "hydro_tray" && m.Plant == null) m.Plant = new PlantTray { Soil = m.Type.Contains("/soil") };   // a rebuilt or new tray
-            // the board and the parts go into the machine (BM component_parts)
-            foreach (ItemEntity p in f.Parts) Destroy(p);
-            Destroy(f.Board);
+            // the board and the parts go into the machine (BM component_parts): kept, so taking it apart gives the same ones back
+            List<ItemEntity> kept = new List<ItemEntity>();
+            if (f.Board != null) { Destroy(f.Board); kept.Add(f.Board); }
+            foreach (ItemEntity p in f.Parts) { Destroy(p); kept.Add(p); }
+            if (f.Board != null) builtParts[m] = kept;
             Sfx("screwdriver", c.Position);
             PowerDirty = true;
             Changed(f.Cell);
@@ -567,6 +569,16 @@ namespace Starforge
         }
 
         /// <summary>BM deconstruct: a machine leaves a wired frame, its board and its parts; a console its frame with the board, cable and glass in.</summary>
+        readonly Dictionary<Machine, List<ItemEntity>> builtParts = new Dictionary<Machine, List<ItemEntity>>();
+
+        void RestoreItem(ItemEntity e, Vector2 at)
+        {
+            e.Holder = null; e.InItem = null; e.Container = null;
+            e.Pos = at;
+            if (!Items.Contains(e)) Items.Add(e);
+            AddToCell(e);
+        }
+
         string TakeApart(CrewMember c, Machine m, BoardDef b)
         {
             Int2 cell = new Int2(m.X, m.Y);
@@ -583,7 +595,12 @@ namespace Starforge
             if (machineAt.ContainsKey(key) && machineAt[key] == m) machineAt.Remove(key);
             panelOpen.Remove(m.Id);
             machineByObject = null;
-            ItemEntity board = SpawnItem(b.type, m.Center);
+            List<ItemEntity> keptParts;
+            builtParts.TryGetValue(m, out keptParts);
+            builtParts.Remove(m);
+            ItemEntity board;
+            if (keptParts != null && keptParts.Count > 0) { board = keptParts[0]; RestoreItem(board, m.Center); }
+            else board = SpawnItem(b.type, m.Center);
             if (b.frame == "computer")
             {
                 if (board != null) { RemoveFromCell(board); }
@@ -595,6 +612,9 @@ namespace Starforge
                 return m.Name + ": монитор отключён — каркас консоли с платой, кабелем и экраном.";
             }
             NewFrame("machine", 2, cell, o.dir);
+            if (keptParts != null)   // the very parts it was built with (upgraded ones stay upgraded)
+                for (int k = 1; k < keptParts.Count; k++) RestoreItem(keptParts[k], new Vector2(cell.x + 0.25f + Random01 * 0.5f, cell.y + 0.25f + Random01 * 0.5f));
+            else
             foreach (PartReq r in b.parts)
             {
                 if (r.type.StartsWith("/obj/item/stack")) { DropStack(r.type, r.count, cell); continue; }
