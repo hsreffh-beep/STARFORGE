@@ -218,6 +218,9 @@ namespace Starforge
                 add("date", "Пригласить в бар", trust < 50f || romance < 25f, "доверие 50 и симпатия 25");
                 add("private", "Может уединимся?", trust < 70f || romance < 60f, "доверие 70 и симпатия 60");
             }
+            // WhiteMoon interaction menu (config/skyrat/interactions): friendly gestures, a tab of their own
+            foreach (string[] g in Gestures)
+                list.Add(new WheelOption { Id = "gesture:" + g[0], Label = g[1], Group = "Жесты", Locked = g[0] == "headpat" && trust < 15f, Hint = g[0] == "headpat" ? "нужно доверие 15" : null });
             if (p.HeldItem != null) add("give", "Отдать: " + p.HeldItem.Def.name, false, null);
             if (p.HeldItem != null && p.HeldItem.Def.kind == "medical") add("heal", "Лечить", false, null);
             bool following = target.Obj.Kind == ObjKind.Follow && target.Obj.Target == p;
@@ -314,6 +317,9 @@ namespace Starforge
                     target.ChangeOpinion(p, ok ? 3f : 0.5f);
                     if (ok) target.ChangeRomance(p, 3f);
                     return null;
+                case "gesture:handshake": case "gesture:highfive": case "gesture:fistbump": case "gesture:headpat":
+                case "gesture:pat": case "gesture:salute": case "gesture:cheer": case "gesture:beckon":
+                    return Gesture(p, target, id.Substring(8));
                 case "hug":
                     if (trust < 20f) return "Недостаточно доверия.";
                     bool hug = Random01 < 0.6f + trust / 150f;

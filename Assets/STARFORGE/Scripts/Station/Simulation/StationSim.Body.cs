@@ -41,6 +41,35 @@ namespace Starforge
             if (c.Lines.Count > 3) c.Lines.RemoveAt(0);
         }
 
+        /// <summary>WhiteMoon interactions: id, menu label, what is seen ({0} the one doing it, {1} the other).</summary>
+        static readonly string[][] Gestures =
+        {
+            new[] { "handshake", "Пожать руку", "{0} пожимает руку {1}." }, new[] { "highfive", "Дай пять!", "{0} даёт пять {1}!" },
+            new[] { "fistbump", "Удар кулачками", "{0} стукается кулачками с {1}." }, new[] { "headpat", "Погладить по голове", "{0} гладит {1} по голове." },
+            new[] { "pat", "Похлопать по плечу", "{0} хлопает {1} по плечу." }, new[] { "salute", "Отдать честь", "{0} отдаёт честь {1}." },
+            new[] { "cheer", "Подбодрить", "{0} подбадривает {1}!" }, new[] { "beckon", "Подозвать", "{0} подзывает {1} жестом." },
+        };
+
+        /// <summary>A friendly gesture to someone within reach (distance_allowed 0: next to them; salute, cheer and beckon from
+        /// across the room): the act is seen, the other warms to you a little, a headpat cheers them.</summary>
+        public string Gesture(CrewMember p, CrewMember t, string id)
+        {
+            string[] g = System.Array.Find(Gestures, x => x[0] == id);
+            if (g == null || t == null) return null;
+            bool far = id == "salute" || id == "cheer" || id == "beckon";
+            if ((t.Position - p.Position).magnitude > (far ? 7f : 1.6f)) return "Слишком далеко.";
+            if (!far && t.Dead) return "Сейчас не выйдет.";
+            Facing(p, t.Position);
+            Emote(p, string.Format(g[2], "", t.FirstName).Trim().Substring(0).Replace("  ", " "));
+            float gain = id == "headpat" ? 2f : id == "highfive" || id == "fistbump" ? 1.5f : 1f;
+            t.ChangeOpinion(p, gain);
+            if (id == "headpat" || id == "cheer") t.MoodBonus += 4f;
+            if (id == "headpat" && t.Profile != null) FaceEmote(t, "blush");
+            if (id == "highfive" || id == "handshake" || id == "fistbump") Sfx("wm_clap", p.Position);
+            if (id == "beckon" && !t.IsPlayer && t.Obj.Kind != ObjKind.Follow) { t.Path.Clear(); t.Travelling = false; }
+            return null;
+        }
+
         /// <summary>WhiteMoon emotes (modular_skyrat/modules/emotes): *key -> the action and its sound.</summary>
         static readonly string[][] EmoteTable =
         {
