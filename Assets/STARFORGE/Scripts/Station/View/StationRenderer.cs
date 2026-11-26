@@ -2236,10 +2236,10 @@ namespace Starforge
             }
             if (shuttleView != null) shuttleView.Update(Time.deltaTime);
             if (areaOverlay != null) areaOverlay.Update();
-            RefreshContainersAndMechs();
-            RefreshDragged();
-            RefreshSeatOverlays();
-            RefreshEffects();
+            HangWatch.Stage = "Render.RefreshContainersAndMechs"; RefreshContainersAndMechs();
+            HangWatch.Stage = "Render.RefreshDragged"; RefreshDragged();
+            HangWatch.Stage = "Render.RefreshSeatOverlays"; RefreshSeatOverlays();
+            HangWatch.Stage = "Render.RefreshEffects"; RefreshEffects();
             if (itemMotion != null) itemMotion.Update(Time.deltaTime);
             if (ambient != null) ambient.Update(Time.deltaTime);
             if (wildlife != null) wildlife.Update(Time.deltaTime);
@@ -2259,18 +2259,18 @@ namespace Starforge
             }
             messTimer -= Time.deltaTime;
             if (messesDirty || messTimer <= 0f) { messesDirty = false; messTimer = 5f; RebuildMesses(); }
-            RefreshDoorLights();
-            RefreshCables();
-            RefreshPipes();
+            HangWatch.Stage = "Render.RefreshDoorLights"; RefreshDoorLights();
+            HangWatch.Stage = "Render.RefreshCables"; RefreshCables();
+            HangWatch.Stage = "Render.RefreshPipes"; RefreshPipes();
             if (levelMask != null && Camera.main != null) levelMask.Update(Camera.main.transform.position);
             if (wallDamage != null) wallDamage.Refresh();
-            RefreshAtmosFx();
-            RefreshHandLights();
-            RefreshInflatables();
-            RefreshCrashes();
-            RefreshMachineGlows();
-            RefreshVents();
-            RefreshAnimatedItems();
+            HangWatch.Stage = "Render.RefreshAtmosFx"; RefreshAtmosFx();
+            HangWatch.Stage = "Render.RefreshHandLights"; RefreshHandLights();
+            HangWatch.Stage = "Render.RefreshInflatables"; RefreshInflatables();
+            HangWatch.Stage = "Render.RefreshCrashes"; RefreshCrashes();
+            HangWatch.Stage = "Render.RefreshMachineGlows"; RefreshMachineGlows();
+            HangWatch.Stage = "Render.RefreshVents"; RefreshVents();
+            HangWatch.Stage = "Render.RefreshAnimatedItems"; RefreshAnimatedItems();
             if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -2285,7 +2285,7 @@ namespace Starforge
             if (gasTimer <= 0f) { gasTimer = 0.4f; RecomputeGas(); }
             UpdateMarkers();
 
-            RefreshPipeRiders();
+            HangWatch.Stage = "Render.RefreshPipeRiders"; RefreshPipeRiders();
             if (parallax != null) parallax.Refresh(cam);
             else if (cam != null && spaceQuad != null)
             {

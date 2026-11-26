@@ -178,6 +178,7 @@ namespace Starforge
 
         void OnGUI()
         {
+            HangWatch.Stage = "OnGUI " + Event.current.type;
             EnsureTheme();   // built, or rebuilt after the interface look changed (StationUI.Looks)
             NetGuiHook();
             Matrix4x4 old = GUI.matrix;

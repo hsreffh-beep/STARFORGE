@@ -207,7 +207,7 @@ namespace Starforge
             {
                 NetPeer p = netPending[i];
                 byte[] b;
-                if (!p.Alive) { netPending.RemoveAt(i); continue; }
+                if (!p.Alive) { Debug.LogWarning("STARFORGE NET pending peer died before hello: " + (p.Error ?? "?")); netPending.RemoveAt(i); continue; }
                 if (!p.TryReceive(out b)) continue;
                 netPending.RemoveAt(i);
                 try { NetAccept(p, b); }
@@ -230,10 +230,11 @@ namespace Starforge
         void NetAccept(NetPeer p, byte[] hello)
         {
             BinaryReader r = new BinaryReader(new MemoryStream(hello));
-            if (r.ReadByte() != NetMsg.Hello) { p.Close(); return; }
+            if (r.ReadByte() != NetMsg.Hello) { Debug.LogWarning("STARFORGE NET refused: not a hello"); p.Close(); return; }
             int ver = r.ReadInt32();
             if (ver != NetMsg.Version || Sim == null || Phase != GamePhase.Playing)
             {
+                Debug.LogWarning("STARFORGE NET refused: ver " + ver + "/" + NetMsg.Version + " sim " + (Sim != null) + " phase " + Phase);
                 MemoryStream ms0;
                 BinaryWriter w0 = NetIO.Begin(NetMsg.Refuse, out ms0);
                 w0.Write(ver != NetMsg.Version ? "другая версия игры у хоста" : "смена ещё не началась");

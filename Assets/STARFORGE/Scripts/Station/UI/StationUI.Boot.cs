@@ -58,7 +58,7 @@ namespace Starforge
         }
 
         /// <summary>The fade from the boot screen into the main menu.</summary>
-        public void FinishBoot() { StartTransition(() => { game.Phase = GamePhase.MainMenu; menuIntro = 0f; }); }
+        public void FinishBoot() { StartTransition(() => { if (game.Phase != GamePhase.Boot) return; game.Phase = GamePhase.MainMenu; menuIntro = 0f; }); }   // a shift started meanwhile (hosting from the command line) stays on
 
         void DrawBoot()
         {
