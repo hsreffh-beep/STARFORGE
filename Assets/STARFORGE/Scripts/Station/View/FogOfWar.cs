@@ -115,6 +115,7 @@ namespace Starforge
             if (x < 0 || y < 0 || x >= w || y >= h) return true;
             int i = x + y * w;
             if (wallOpaque[i]) return true;
+            if (sim.PolarizedDark(i)) return true;   // WhiteMoon polarized window, darkened
             DoorState d = map.DoorAt(x, y);
             if (d == null || d.Open || d.Info.windoor) return false;
             string type = d.Info.type ?? "";

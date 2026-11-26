@@ -688,6 +688,12 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon polarized windows: a capacitor installs, a multitool darkens the room's windows (StationSim.Spray)
+            if (left && p.HeldItem != null && (p.HeldItem.Def.tool == "multitool" || p.HeldItem.Def.type.StartsWith("/obj/item/stock_parts/capacitor")))
+            {
+                string pol = Sim.UsePolarizer(p, cell, p.HeldItem);
+                if (pol != null) { UI.Toast(pol); if (FogOfWar.Current != null) FogOfWar.Current.Refresh(0f, true); return; }
+            }
             // WhiteMoon smithing: forge, anvil, water basin (StationSim.Forging)
             ForgeStation smith = left ? Sim.SmithyAt(cell) : null;
             if (smith != null)
