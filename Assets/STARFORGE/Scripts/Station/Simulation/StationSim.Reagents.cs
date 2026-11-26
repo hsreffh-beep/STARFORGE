@@ -169,7 +169,8 @@ namespace Starforge
                 case "nutrition": c.Hunger = Mathf.Clamp(c.Hunger - v * 0.1f, 0f, 100f); break;
                 case "blood": c.BloodVolume = Mathf.Clamp(c.BloodVolume + v, 0f, 600f); break;
                 case "nausea": c.Nausea = Mathf.Clamp(c.Nausea + v, 0f, 100f); break;
-                case "dizzy": case "slur": case "drugged": case "hallucinate": c.Alcohol = Mathf.Max(0f, c.Alcohol + v * 0.02f); break;
+                case "hallucinate": Hallucinate(c, v * 0.5f); break;
+                case "dizzy": case "slur": case "drugged": c.Alcohol = Mathf.Max(0f, c.Alcohol + v * 0.02f); break;
                 case "drowsy": if (v > 0f) c.StaminaLoss = Mathf.Min(120f, c.StaminaLoss + v * 0.5f); break;
             }
         }

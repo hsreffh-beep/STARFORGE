@@ -105,6 +105,7 @@ namespace Starforge
                     break;
                 case "vspishka":
                     Flashbang(at, 3, null);
+                    if (who != null) Hallucinate(who, 60f);
                     break;
                 case "rvach":
                     Sfx("splat", at);

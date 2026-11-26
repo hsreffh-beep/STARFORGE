@@ -216,7 +216,8 @@ namespace Starforge
         public string Rhythm = StationSim.RhythmNsr;   // Sierra cardiac rhythm (StationSim.Cardiac)
         public int Bpm = 75;
         public float Infarct;   // heart attack progress, 2 s ticks
-        public bool Arrest;     // V-fib: no pulse until a defibrillator shocks it   // wading: liquid on the floor slows the walk (StationSim.Liquids)   // WhiteMoon emote overlays (sim time): the face blushes, cries, sighs      // object index of the seat / bed / operating table
+        public bool Arrest;
+        public float Hallucination;   // SierraBay12 hallucinations: power, fades 0.5/s (StationSim.Hallucinations)     // V-fib: no pulse until a defibrillator shocks it   // wading: liquid on the floor slows the walk (StationSim.Liquids)   // WhiteMoon emote overlays (sim time): the face blushes, cries, sighs      // object index of the seat / bed / operating table
         public bool BuckledLying;
         public CrewMember Carrying, CarriedBy;
         public Vehicle Vehicle;          // riding a secway, a wheelchair, the janicart
