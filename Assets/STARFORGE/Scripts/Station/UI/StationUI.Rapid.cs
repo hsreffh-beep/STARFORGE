@@ -57,20 +57,21 @@ namespace Starforge
         {
             DrawMatter(sim, e, b, StationSim.RcdMaxMatter);
             float y = b.y + 30;
-            string[] costs = { "покрытие 1–3, стена 16 (2 с)", "стена 25 (4 с), пол 33 (5 с), шлюз 32 (5 с)", "шлюз 16 (5 с)" };
+            string[] costs = { "покрытие 1–3 · стена 16", "стена 25 · пол 33 · шлюз 32", "16 · 5 с", "16 · 3 с", "20 · 2 с", "20 · 2 с", "8 · 1 с", "12 · 1,5 с" };
+            float colW = (b.width - 8f) / 2f;
             for (int i = 0; i < StationSim.RcdModes.Length; i++)
             {
-                if (GUI.Button(new Rect(b.x, y, 170, 30), StationSim.RcdModes[i], e.Mode == i ? theme.TabActive : theme.Tab)) { e.Mode = i; sim.Sfx("button", me.Position); }
-                GUI.Label(new Rect(b.x + 180, y + 6, b.width - 180, 20), UITheme.Colored(costs[i], UITheme.Dim), theme.Small);
-                y += 36;
+                Rect cellR = new Rect(b.x + (i % 2) * (colW + 8f), y + (i / 2) * 46f, colW, 40f);
+                if (GUI.Button(new Rect(cellR.x, cellR.y, cellR.width, 24), StationSim.RcdModes[i], e.Mode == i ? theme.TabActive : theme.Tab)) { e.Mode = i; sim.Sfx("button", me.Position); }
+                GUI.Label(new Rect(cellR.x + 4, cellR.y + 24, cellR.width - 4, 16), UITheme.Colored(i < costs.Length ? costs[i] : "", UITheme.Dim), Mini(theme.Small));
             }
+            y += ((StationSim.RcdModes.Length + 1) / 2) * 46f;
             y += 6;
             ItemEntity other = me.OtherHand;
             GUI.enabled = IsRcdAmmo(other);
             if (GUI.Button(new Rect(b.x, y, 260, 30), other != null && GUI.enabled ? "Зарядить: " + other.Def.name : "Зарядить из другой руки", theme.ButtonPrimary)) Toast(sim.RapidInHand(me, e));
             GUI.enabled = true;
             y += 38;
-            GUI.Label(new Rect(b.x, y, b.width, 54), UITheme.Colored("Листы металла и стекла дают 4 единицы, пласталь 12, картридж материи 80, большой картридж 320. Клик по клетке на расстоянии до 7 тайлов выполняет выбранный режим. Укреплённые стены разбирает только боевой RCD.", UITheme.Dim), LeftSmall());
         }
 
         void DrawRpdPanel(ItemEntity e, Rect b)

@@ -123,6 +123,7 @@ namespace Starforge
             if (kind == null) return null;
             if (sheet == null || sheet.Amount < cost) return "Не хватает листов: нужно " + cost + ".";
             Int2 at = Cell(c.Position + FacingVec(c.Facing));
+            if (BuildTarget.HasValue && AdjacentCells(c.Cell, BuildTarget.Value) && FreeForFrame(BuildTarget.Value)) at = BuildTarget.Value;   // the placement ghost's tile
             if (!FreeForFrame(at)) at = c.Cell;
             if (!FreeForFrame(at)) return "Здесь не построить.";
             if (kind == "girder" && Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return "Балку ставят на пол.";

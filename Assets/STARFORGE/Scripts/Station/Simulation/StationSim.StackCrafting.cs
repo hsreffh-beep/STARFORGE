@@ -80,7 +80,9 @@ namespace Starforge
         public bool CanPlaceStructureAt(CrewMember c, CraftRecipe r, Int2 at)
         {
             StructureTemplate t = TemplateFor(r.Result);
-            if (t == null || !Map.InBounds(at.x, at.y) || !AdjacentCells(c.Cell, at)) return false;
+            if (!Map.InBounds(at.x, at.y) || !AdjacentCells(c.Cell, at)) return false;
+            if (t == null)   // frames, girders, assemblies: built from code, not a map copy
+                return !Map.IsSolid(at.x, at.y) && Map.DoorAt(at.x, at.y) == null && MachineAt(at) == null && FrameAt(at) == null && Map.File.turfKind[Map.Index(at.x, at.y)] == StationFile.TurfFloor;
             if (Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) return false;
             if (r.OnFloor && Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return false;
             foreach (int k in Map.ObjectsAt(at.x, at.y)) { if (Map.Removed[k]) continue; StationObject o = Map.File.objects[k]; if (r.OnePerTurf && (o.type == t.type || (o.dense && t.dense))) return false; }

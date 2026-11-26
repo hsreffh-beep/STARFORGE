@@ -21,7 +21,7 @@ namespace Starforge
         public const int RcdMaxMatter = 160;
         /// <summary>Walls put up during the shift (RCD, girders): plain walls, never reinforced.</summary>
         readonly HashSet<int> builtWalls = new HashSet<int>();
-        public static readonly string[] RcdModes = { "Пол и стены", "Разбор", "Шлюз" };
+        public static readonly string[] RcdModes = { "Пол и стены", "Разбор", "Шлюз", "Окно с решёткой", "Каркас машины", "Каркас консоли", "Стул", "Стол" };
         public static readonly string[] RpdModes = { "Укладка труб", "Удаление труб", "Укладка каналов для жидкостей" };
         // BM RPD paint_colors: grey, blue (supply), red (scrubbers), cyan, green, yellow, orange, purple, brown
         public static readonly string[] RpdColors = { "", "supply", "scrubbers", "cyan", "green", "yellow", "orange", "purple", "brown" };
@@ -130,6 +130,19 @@ namespace Starforge
                 cost = 16; seconds = 5f; return "Ставите шлюз RCD";
             }
             if (h.Mode == 1 && door != null && door.Info.kind == "airlock" && !door.Info.windoor) { cost = 32; seconds = 5f; return "Разбираете шлюз RCD"; }   // airlock rcd_vals
+            if (h.Mode >= 3)
+            {
+                // BM RCD_WINDOWGRILLE / RCD_MACHINE / RCD_COMPUTER / RCD_FURNISHING on a free floor
+                if (turf != StationFile.TurfFloor || door != null || Map.IsSolid(cell.x, cell.y) || FrameAt(cell) != null || MachineAt(cell) != null) return null;
+                switch (h.Mode)
+                {
+                    case 3: cost = 16; seconds = 3f; return "Ставите окно RCD";
+                    case 4: cost = 20; seconds = 2f; return "Собираете каркас машины RCD";
+                    case 5: cost = 20; seconds = 2f; return "Собираете каркас консоли RCD";
+                    case 6: cost = 8; seconds = 1f; return "Ставите стул RCD";
+                    default: cost = 12; seconds = 1.5f; return "Ставите стол RCD";
+                }
+            }
             if (h.Mode == 0)
             {
                 if (turf == StationFile.TurfSpace) { cost = HasLattice(i) ? 1 : 3; return "Покрытие из RCD"; }
@@ -142,6 +155,34 @@ namespace Starforge
                 cost = 25; seconds = 4f; return "Разбираете стену RCD";
             }
             if (turf == StationFile.TurfFloor) { cost = 33; seconds = 5f; return "Разбираете пол RCD"; }
+            return null;
+        }
+
+        /// <summary>The RCD's building modes past walls and airlocks: null when done, else why not.</summary>
+        string RcdFurnish(CrewMember c, Int2 cell, int mode)
+        {
+            int dir = c.Facing == 1 ? 1 : c.Facing == 2 ? 4 : c.Facing == 3 ? 8 : 2;
+            if (mode == 4 || mode == 5) { NewFrame(mode == 4 ? "machine" : "computer", mode == 4 ? 1 : 0, cell, dir); Changed(cell); return null; }
+            if (mode == 3)
+            {
+                StructureTemplate g = TemplateFor("/obj/structure/grille");
+                StationObject win = null;
+                foreach (StationObject o in Map.File.objects)
+                    if (o.kind == "window" && o.type.Contains("fulltile") && o.type.Contains("reinforced") && !o.type.Contains("plasma") && !o.type.Contains("shuttle") && o.s >= 0) { win = o; break; }
+                if (g == null || win == null) return "Нет образца окна.";
+                Map.AddObject(new StationObject { type = g.type, kind = "grille", name = g.name, s = g.s, layer = g.layer, dense = true, dir = 2, x = cell.x, y = cell.y });
+                Map.AddObject(new StationObject { type = win.type, kind = "window", name = win.name, s = win.s, over = win.over, layer = win.layer, dense = true, dir = win.dir, x = cell.x, y = cell.y });
+                if (objIntegrity != null && objIntegrity.Length < Map.File.objects.Length) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+                Atmos.SetBlocked(Map.Index(cell.x, cell.y), true);
+                Changed(cell);
+                return null;
+            }
+            StructureTemplate t = TemplateFor(mode == 6 ? "/obj/structure/chair" : "/obj/structure/table");
+            if (t == null) return "Нет образца.";
+            int k = Map.AddObject(new StationObject { type = t.type, kind = t.kind, name = t.name, s = t.s, layer = t.layer, dense = t.dense, dir = mode == 6 ? dir : 2, x = cell.x, y = cell.y });
+            if (objIntegrity != null && objIntegrity.Length <= k) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            if (mode == 7) ResmoothTables(cell);
+            Changed(cell);
             return null;
         }
 
@@ -169,6 +210,14 @@ namespace Starforge
                     Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
                     if (ObjectsChanged != null) ObjectsChanged(cell);
                     return "RCD: шлюз поставлен (материи " + h.Matter + "/" + RcdMaxMatter + ").";
+                }
+                if (h.Mode >= 3)
+                {
+                    string made = RcdFurnish(c, cell, h.Mode);
+                    if (made != null) { h.Matter += cost; return made; }
+                    Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
+                    Effect("spark", new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Color(0.5f, 0.9f, 1f), 0.4f);
+                    return "RCD: готово (материи " + h.Matter + "/" + RcdMaxMatter + ").";
                 }
                 if (h.Mode == 1 && door != null)
                 {
