@@ -229,8 +229,8 @@ namespace Starforge
         /// </summary>
         public string Defibrillate(CrewMember medic, CrewMember patient)
         {
-            if (!patient.Dead) return patient.FirstName + " жив(а) — дефибриллятор не нужен.";
             if (medic.FindItem(d => d.type.StartsWith("/obj/item/defibrillator") || d.type.StartsWith("/obj/item/shockpaddles")) == null) return "Нужен дефибриллятор.";
+            if (!patient.Dead) return ShockLivingHeart(medic, patient);   // Sierra cardiac: V-fib in a living patient
             Sfx("defib", patient.Position);
             if (patient.OrganMissing[Brain]) return "В теле нет мозга. Дефибриллятор бессилен.";
             if (patient.Organ[Brain] >= 100f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
@@ -240,6 +240,8 @@ namespace Starforge
             if (patient.BloodVolume < BloodBad) return "Слишком мало крови: сначала переливание.";
             patient.Dead = false;
             patient.DeathTime = -1f;
+            patient.Arrest = false;
+            patient.Infarct = 0f;
             patient.Oxy = Mathf.Min(patient.Oxy, 40f);
             patient.Organ[Brain] = Mathf.Min(99f, patient.Organ[Brain]);
             patient.Knockdown = 6f;
