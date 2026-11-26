@@ -593,6 +593,13 @@ namespace Starforge
                 StationTask t = Sim.Tasks.Find(x => !x.Done && x.Kind == TaskKind.StartEngine);
                 if (t != null && Sim.EmittersOn) Sim.CompleteTask(Sim.Player, t);
             }
+            // WhiteMoon delam SCRAM: arm, then confirm
+            if (!Sim.ScramUsed)
+            {
+                bool armed = Sim.ScramArmedUntil > Sim.Elapsed;
+                string lbl = Sim.ScramAvailable ? (armed ? "ПОДТВЕРДИТЬ ПОДАВЛЕНИЕ" : "Подавление расслоения") : "Подавление (буфер просрочен)";
+                if (GUI.Button(new Rect(b.x + 500, y, 230, 30), lbl, armed ? theme.ButtonPrimary : theme.Button)) Toast(Sim.ScramPress(Sim.Player));
+            }
             if (GUI.Button(new Rect(b.x + 230, y, 260, 30), "Запустить контур (гаечный ключ)", theme.Button))
             {
                 if (Sim.Player.HasTool("wrench")) game.StartAction("Настройка контура охлаждения", 5f, () => { Sim.EngineStartup(Sim.Player); Toast("Насосы на максимум, фильтры на N₂, морозильники на минимум, коллекторы с плазмой."); });
