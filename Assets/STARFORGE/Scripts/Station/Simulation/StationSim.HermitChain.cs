@@ -284,7 +284,7 @@ namespace Starforge
             {
                 GrinderBoard, BsMinerBoard, "/obj/item/stock_parts/manipulator",
                 "/obj/item/reagent_containers/glass/beaker/large", "/obj/item/assembly/signaler", "/obj/item/analyzer", "/obj/item/multitool",
-                "/obj/item/weldingtool", "/obj/item/pickaxe", "/obj/item/t_scanner/adv_mining_scanner/lesser",
+                "/obj/item/weldingtool", "/obj/item/pickaxe", "/obj/item/fishing_rod", "/obj/item/bait/worm", "/obj/item/bait/worm", "/obj/item/t_scanner/adv_mining_scanner/lesser",
             };
             foreach (string t in items) SpawnItem(t, kp);
             foreach (string p in new[] { "/obj/item/stock_parts/matter_bin", "/obj/item/stock_parts/micro_laser", "/obj/item/stock_parts/manipulator", "/obj/item/stock_parts/scanning_module" })

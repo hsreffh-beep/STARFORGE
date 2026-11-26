@@ -1,0 +1,355 @@
+{
+ "items": [
+  {
+   "type": "/obj/item/fishing_rod",
+   "name": "удочка",
+   "desc": "Ей ловят рыбу. Закиньте в воду в пределах 5 клеток и ждите поклёвки (Celadon fishing).",
+   "icon": "port_fishing_rod",
+   "kind": "item",
+   "tool": "fishing",
+   "force": 8,
+   "wclass": 4,
+   "slot": "back",
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "throwforce": 5
+  },
+  {
+   "type": "/obj/item/fishing_rod/master",
+   "name": "удочка мастера",
+   "desc": "Удочка мастера рыбалки: клюёт быстрее.",
+   "icon": "port_fishing_rod_master",
+   "kind": "item",
+   "tool": "fishing",
+   "force": 10,
+   "wclass": 4,
+   "slot": "back",
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "throwforce": 5
+  },
+  {
+   "type": "/obj/item/bait/worm",
+   "name": "червяк",
+   "desc": "Наживка: с ней клюёт вдвое чаще.",
+   "icon": "port_worm",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 1,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/goldfish",
+   "name": "золотая рыбка",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_goldfish",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/angelfish",
+   "name": "скалярия",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_angelfish",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/guppy",
+   "name": "гуппи",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_guppy",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/plastetra",
+   "name": "плазменная тетра",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_plastetra",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/catfish",
+   "name": "сомик-коридорас",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_catfish",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/bass",
+   "name": "большеротый окунь",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_bass",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/trout",
+   "name": "стальноголовый лосось",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_trout",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/salmon",
+   "name": "горбуша",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_salmon",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/perch",
+   "name": "окунь",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_perch",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/food/snacks/fish/clownfish",
+   "name": "рыба-клоун",
+   "desc": "Свежая рыба (Celadon fishing). Её можно съесть или пожарить.",
+   "icon": "port_fish_clownfish",
+   "kind": "food",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 5.0,
+   "reagent": "nutriment",
+   "reagentAmount": 6.0,
+   "reagents": [
+    {
+     "id": "/datum/reagent/consumable/nutriment",
+     "amount": 4.0
+    },
+    {
+     "id": "/datum/reagent/consumable/nutriment/protein",
+     "amount": 2.0
+    }
+   ],
+   "bite": 2.0
+  }
+ ]
+}

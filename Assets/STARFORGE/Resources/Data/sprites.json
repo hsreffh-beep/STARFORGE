@@ -21175,6 +21175,110 @@
    "frames": 12,
    "fps": 3.33,
    "source": "icons"
+  },
+  {
+   "name": "port_fishing_rod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fishing_rod_master",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_worm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_goldfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_angelfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_guppy",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_plastetra",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_catfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_bass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_trout",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_salmon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_perch",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_clownfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
   }
  ]
 }

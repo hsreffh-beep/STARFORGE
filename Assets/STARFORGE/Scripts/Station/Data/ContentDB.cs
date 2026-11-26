@@ -166,6 +166,7 @@ namespace Starforge
                 sheets.Add(t);
             }
             db.itemSheets = sheets.ToArray();
+            db.LoadPorted();
             ResearchFile r = Read<ResearchFile>("Data/research");
             if (r != null)
             {
@@ -181,6 +182,48 @@ namespace Starforge
             BodyFile b = Read<BodyFile>("Data/characters");
             if (b != null && b.bodies != null) db.Bodies.AddRange(b.bodies);
             return db;
+        }
+
+        [System.Serializable] class PortedItem : ItemDef { public string icon; }
+        [System.Serializable] class PortedFile { public PortedItem[] items = new PortedItem[0]; }
+
+        /// <summary>Items ported from the other source trees (WhiteMoon, SierraBay12, Celadon: Resources/Data/ported_items.json):
+        /// their icons, SpriteLibrary strips, copied onto an item sheet of their own made here.</summary>
+        void LoadPorted()
+        {
+            PortedFile pf = Read<PortedFile>("Data/ported_items");
+            if (pf == null || pf.items.Length == 0) return;
+            const int size = 512, cell = 32;
+            Texture2D sheet = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            sheet.filterMode = FilterMode.Point;
+            sheet.wrapMode = TextureWrapMode.Clamp;
+            sheet.SetPixels32(new Color32[size * size]);
+            int sheetIndex = itemSheets.Length, n = 0;
+            List<StationSprite> rects = new List<StationSprite>(itemRects);
+            foreach (PortedItem p in pf.items)
+            {
+                if (itemByType.ContainsKey(p.type) || ContentFilter.IsAdult(p.type, p.name)) continue;
+                int w = 0, h = 0;
+                Color32[] px = string.IsNullOrEmpty(p.icon) ? null : SpriteLibrary.Pixels(p.icon, out w, out h);
+                p.s = -1;
+                if (px != null && w >= cell && h >= cell && n < (size / cell) * (size / cell))
+                {
+                    int x = (n % (size / cell)) * cell, y = (n / (size / cell)) * cell;
+                    Color32[] c = new Color32[cell * cell];
+                    for (int yy = 0; yy < cell; yy++) for (int xx = 0; xx < cell; xx++) c[xx + yy * cell] = px[xx + (h - cell + yy) * w];
+                    sheet.SetPixels32(x, y, cell, cell, c);
+                    rects.Add(new StationSprite { sheet = sheetIndex, x = x, y = y, w = cell, h = cell });
+                    p.s = rects.Count - 1;
+                    n++;
+                }
+                Items.Add(p);
+                itemByType[p.type] = p;
+            }
+            sheet.Apply(false);
+            List<Texture2D> sh = new List<Texture2D>(itemSheets);
+            sh.Add(sheet);
+            itemSheets = sh.ToArray();
+            itemRects = rects.ToArray();
         }
 
         public ItemDef Item(string type)

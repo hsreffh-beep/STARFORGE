@@ -128,7 +128,24 @@ namespace Starforge
             if (!Enabled || SeeAll) return true;
             int x = Mathf.FloorToInt(p.x), y = Mathf.FloorToInt(p.y);
             if (x < 0 || y < 0 || x >= w || y >= h) return false;
-            return target[x + y * w] > 0.5f;
+            return target[x + y * w] > 0.5f && !BehindHelmet(p);
+        }
+
+        /// <summary>Sierra vision_cone: a helmet narrows the view — what is behind the wearer (90° of it, 180° under a
+        /// visor that covers the face too) is not seen, more than a tile away.</summary>
+        bool BehindHelmet(Vector2 p)
+        {
+            CrewMember me = sim.Player;
+            if (me == null || me.Dead) return false;
+            ItemEntity head;
+            if (!me.Worn.TryGetValue("head", out head) || head == null || !head.Def.type.StartsWith("/obj/item/clothing/head/helmet")) return false;
+            Vector2 d = p - me.Position;
+            if (d.sqrMagnitude < 2.2f) return false;
+            Vector2 face = me.Facing == 0 ? Vector2.down : me.Facing == 1 ? Vector2.up : me.Facing == 2 ? Vector2.right : Vector2.left;
+            string t = head.Def.type;
+            bool visor = t.Contains("space") || t.Contains("swat") || t.Contains("riot") || t.Contains("visor") || t.Contains("hardsuit") || t.Contains("knight");
+            float half = visor ? 90f : 45f;   // the blind cone behind: FOV_180 / FOV_90
+            return Vector2.Angle(-face, d) < half;
         }
 
         public static bool Visible(Vector2 p) { return Current == null || Current.Sees(p); }
