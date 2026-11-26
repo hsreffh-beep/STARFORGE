@@ -59,7 +59,7 @@ namespace Starforge
             foreach (ForgeStation f in sim.Smithy)
             {
                 SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
-                r.sprite = f.Kind == "forge" ? (f.Temp >= 50f ? SpriteLibrary.Frame("forge_forge_active", Time.time) : SpriteLibrary.Get("forge_forge_inactive")) : SpriteLibrary.Get(f.Kind == "anvil" ? "forge_anvil_empty" : "forge_water_basin");
+                r.sprite = f.Kind == "sauna" ? (f.Lit ? SpriteLibrary.Frame("celadon_sauna_oven_on", Time.time) : SpriteLibrary.Get("celadon_sauna_oven")) : f.Kind == "forge" ? (f.Temp >= 50f ? SpriteLibrary.Frame("forge_forge_active", Time.time) : SpriteLibrary.Get("forge_forge_inactive")) : SpriteLibrary.Get(f.Kind == "anvil" ? "forge_anvil_empty" : "forge_water_basin");
                 r.color = Color.white;
                 r.transform.position = new Vector3(f.Cell.x + 0.5f, f.Cell.y + 0.5f, -0.02f);
                 if (f.Kind == "anvil" && f.OnAnvil != null)

@@ -1942,6 +1942,7 @@ namespace Starforge
                 so.Add(new KeyValuePair<string, Action>("Горн (10 блоков)", () => UI.Toast(Sim.BuildSmithy(p, h, "forge"))));
                 so.Add(new KeyValuePair<string, Action>("Наковальня (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "anvil"))));
                 so.Add(new KeyValuePair<string, Action>("Чан с водой (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "basin"))));
+                so.Add(new KeyValuePair<string, Action>("Печь для сауны (10)", () => UI.Toast(Sim.BuildSmithy(p, h, "sauna"))));
                 UI.OpenChoices(p.Cell, "Построить из камня", so);
                 return;
             }

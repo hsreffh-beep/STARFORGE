@@ -22007,6 +22007,30 @@
    "frames": 4,
    "fps": 10.0,
    "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven_on_overlay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 10.0,
+   "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.08,
+   "source": "obj"
   }
  ]
 }
