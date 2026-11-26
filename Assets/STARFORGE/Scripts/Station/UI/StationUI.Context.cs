@@ -269,6 +269,13 @@ namespace Starforge
         }
 
         /// <summary>SS13 examine: the description goes into the chat in blue.</summary>
+        /// <summary>A person examined: a card in the chat (name, species and job on top, the rest below).</summary>
+        public void ExamineCardToChat(string title, string sub, string body)
+        {
+            ChatMessage m = new ChatMessage { Time = Sim.TimeText, Channel = null, Color = new Color(0.55f, 0.75f, 1f), Speaker = "", Text = body, System = true, CardTitle = title, CardSub = sub, CardTag = "Осмотр" };
+            Sim.Radio.Post(m);
+        }
+
         public void ExamineToChat(string text)
         {
             if (string.IsNullOrEmpty(text)) return;

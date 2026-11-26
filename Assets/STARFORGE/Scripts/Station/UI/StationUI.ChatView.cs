@@ -528,7 +528,12 @@ namespace Starforge
                 }
                 if (m == chatLastSeen) seenFound = true;
                 ChatRow r = new ChatRow { M = m };
-                if (p.bigAnnouncements && m.System && m.Channel == "Объявление")
+                if (m.CardTitle != null)
+                {
+                    r.Card = new ChatCard { Tag = m.CardTag ?? "Осмотр", Title = m.CardTitle, Sub = m.CardSub ?? "", Body = m.Text ?? "", Color = Enamel.Teal };
+                    r.H = CardHeight(r.Card, w) + p.padding + 4f;
+                }
+                else if (p.bigAnnouncements && m.System && m.Channel == "Объявление")
                 {
                     r.Card = CardOf(m);
                     r.H = CardHeight(r.Card, w) + p.padding + 4f;

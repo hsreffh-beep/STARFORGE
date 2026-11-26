@@ -350,9 +350,9 @@ namespace Starforge
             if (!t.IsSilicon)
             {
                 List<string> worn = new List<string>();
-                foreach (string slot in BodySlots) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
-                foreach (string slot in new[] { "belt", "back" }) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
-                s.Append("\n" + (worn.Count > 0 ? (self ? "На вас: " : "На " + (he == "Она" ? "ней" : "нём") + ": ") + string.Join(", ", worn.ToArray()) + "." : UITheme.Colored(he + (self ? " полностью раздеты." : " без одежды."), UITheme.Amber)));
+                foreach (string slot in new[] { "head", "eyes", "mask", "ears", "neck", "suit", "uniform", "gloves", "belt", "feet", "back" })
+                { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add("\n  " + UITheme.Colored(SlotName(slot), UITheme.Dim) + "  " + e.Def.name); }
+                s.Append("\n" + (worn.Count > 0 ? (self ? "На вас: " : "На " + (he == "Она" ? "ней" : "нём") + ": ") + string.Join("", worn.ToArray()) : UITheme.Colored(he + (self ? " полностью раздеты." : " без одежды."), UITheme.Amber)));
                 ItemEntity card = t.IdCard;
                 if (card != null) s.Append("\nID-карта: " + (card.Registered ?? "без имени") + (string.IsNullOrEmpty(card.Assignment) ? "" : ", " + card.Assignment) + ".");
                 for (int h = 0; h < 2; h++)

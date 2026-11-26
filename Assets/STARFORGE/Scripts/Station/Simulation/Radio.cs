@@ -6,6 +6,7 @@ namespace Starforge
 {
     public class ChatMessage
     {
+        public string CardTitle, CardSub, CardTag;   // shown as a compact card in the chat (a person examined, WhiteMoon/BM style)
         public string Time;
         public string Channel;
         public Color Color;

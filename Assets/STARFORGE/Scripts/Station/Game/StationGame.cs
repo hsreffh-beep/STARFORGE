@@ -1436,7 +1436,18 @@ namespace Starforge
             DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
             Machine m = pk.Machine ?? (pk.Object < 0 && d == null ? Sim.FloorMachineAt(cell) : null);
             List<int> objs = Sim.TouchableObjects(cell);
-            if (who != null) text = Sim.Examine(who);
+            if (who != null)
+            {
+                // WhiteMoon/BM examine: a compact card — who, what species and job, then what they wear and how they are
+                string body = Sim.Examine(who);
+                int nl = body.IndexOf('\n');
+                body = nl >= 0 ? body.Substring(nl + 1) : "";
+                SpeciesDef sd = who.Profile != null ? Catalog.Species.Find(x => x.id == who.Profile.species) : null;
+                string species = who.IsSilicon ? "Синтетик" : who.Profile != null && !string.IsNullOrEmpty(who.Profile.customSpecies) ? who.Profile.customSpecies : sd != null ? sd.name : "Человек";
+                bool hidden = who.Disfigured && who != Sim.Player;
+                UI.ExamineCardToChat(who == Sim.Player ? who.Name : Sim.VisibleName(who), species + (hidden || who.IsSilicon ? "" : " · " + who.JobName) + (who.Profile != null && who.Profile.age > 0 && !who.IsSilicon ? " · " + who.Profile.age + " лет" : ""), body);
+                return;
+            }
             else if (items.Count > 0) text = Sim.DescribeItem(items[0]);
             else if (m != null) text = Sim.DescribeMachine(m);
             else if (d != null) text = Sim.DescribeDoor(d);

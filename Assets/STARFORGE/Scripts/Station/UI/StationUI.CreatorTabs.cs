@@ -209,6 +209,14 @@ namespace Starforge
 
         // ------------------------------------------------------------ markings
 
+        /// <summary>One marking's block: its name line and three colour rows, plus the open colour editor.</summary>
+        float MarkEntryH(int gi)
+        {
+            float hh = 30f + 3f * 34f + 6f;
+            if (colorOpen != null && colorOpen.StartsWith("mk" + gi) && colorOpen.Length == ("mk" + gi).Length + 1) hh += 124f;
+            return hh;
+        }
+
         static readonly string[] ZoneNamesRu = { "Голова", "Грудь", "Левая рука", "Правая рука", "Левая нога", "Правая нога" };
 
         void CreatorMarkings(CharacterProfile p, Rect b)
@@ -234,7 +242,9 @@ namespace Starforge
                 if (z % 2 == 0 && z > 0) { rowY += maxH + 12f; maxH = 0f; }
                 float cy = rowY;
                 List<MarkingEntry> mine = p.markings.FindAll(m => m.zone == zone);
-                float h = 64f + Mathf.Max(1, mine.Count) * 66f;
+                float h = 64f;
+                if (mine.Count == 0) h += 30f;
+                foreach (MarkingEntry mm in mine) h += MarkEntryH(p.markings.IndexOf(mm));
                 theme.Fill(new Rect(cx, cy, colW, h), new Color(0f, 0f, 0f, 0.18f));
                 theme.Fill(new Rect(cx, cy, colW, 1), UITheme.Line);
                 GUI.Label(new Rect(cx + 8, cy + 6, colW - 120, 22), "<b>" + ZoneNamesRu[z] + "</b>", theme.Label);
@@ -248,7 +258,7 @@ namespace Starforge
                 {
                     MarkingEntry me = mine[i];
                     int gi = p.markings.IndexOf(me);
-                    Rect row = new Rect(cx + 8, iy, colW - 16, 60);
+                    Rect row = new Rect(cx + 8, iy, colW - 16, MarkEntryH(gi) - 6f);
                     theme.Fill(row, new Color(1f, 1f, 1f, 0.03f));
                     GUI.Label(new Rect(row.x + 6, row.y + 2, 30, 20), UITheme.Colored("#" + (gi + 1), UITheme.Dim), theme.Small);
                     if (GUI.Button(new Rect(row.x + 36, row.y + 2, 24, 22), "▲", theme.Button) && gi > 0) { p.markings.RemoveAt(gi); p.markings.Insert(gi - 1, me); }
@@ -260,18 +270,17 @@ namespace Starforge
                     GUI.Label(new Rect(nm.x + 6, nm.y + 2, nm.width - 8, 20), d != null ? AppearanceDB.Ru(d.name) : me.id, theme.Small);
                     MarkingEntry pick = me;
                     if (GUI.Button(nm, "", GUIStyle.none)) OpenPicker("Маркинг", AppOptions(AppearanceDB.Markings), me.id, id => pick.id = id);
-                    GUI.Label(new Rect(row.x + 6, row.y + 32, 50, 20), UITheme.Colored("Цвета", UITheme.Dim), theme.Small);
-                    if (Swatch(new Rect(row.x + 56, row.y + 30, 24, 24), me.color, false)) me.color = NextPaletteColor(me.color);
-                    if (Swatch(new Rect(row.x + 84, row.y + 30, 24, 24), me.color2, false)) me.color2 = NextPaletteColor(me.color2);
-                    if (Swatch(new Rect(row.x + 112, row.y + 30, 24, 24), me.color3, false)) me.color3 = NextPaletteColor(me.color3);
-                    if (GUI.Button(new Rect(row.x + 142, row.y + 30, 130, 24), "Как цвет тела", theme.Button)) { me.color = p.mutant1; me.color2 = p.mutant2; me.color3 = p.mutant3; }
-                    iy += 66f;
+                    // BM colour pick per channel: presets and your palette in a row, the HSV + hex editor under it, seen live on the doll
+                    Color[] mkPresets = { p.mutant1, p.mutant2, p.mutant3, p.skin, p.hairColor, Color.white, new Color(0.1f, 0.1f, 0.1f), new Color(0.75f, 0.15f, 0.15f), new Color(0.2f, 0.45f, 0.85f) };
+                    float ry = row.y + 28f;
+                    me.color = ColorRow("mk" + gi + "a", row.x + 4, ref ry, row.width - 8, "Основной", mkPresets, me.color);
+                    me.color2 = ColorRow("mk" + gi + "b", row.x + 4, ref ry, row.width - 8, "Второй", mkPresets, me.color2);
+                    me.color3 = ColorRow("mk" + gi + "c", row.x + 4, ref ry, row.width - 8, "Третий", mkPresets, me.color3);
+                    iy += MarkEntryH(gi);
                 }
                 maxH = Mathf.Max(maxH, h);
             }
             y = rowY + maxH + 16f;
-            GUI.Label(new Rect(x, y, w, 40), UITheme.Colored("Клик по квадрату цвета перебирает палитру (основные цвета тела, волос и ваши сохранённые). Порядок в списке — порядок наложения.", UITheme.Dim), theme.Small);
-            y += 44;
             EndCreatorPage(y);
         }
 

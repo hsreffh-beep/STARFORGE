@@ -593,13 +593,8 @@ namespace Starforge
                 CrewMember c = game.CrewUnderMouse();
                 if (c != null && !c.IsPlayer)
                 {
-                    float op = c.OpinionOf(Sim.Player);
-                    t = "<b>" + c.Name + "</b>\n" + UITheme.Colored(c.JobName, CrewCatalog.Department(c.Department).Color) + (c.Dead ? UITheme.Colored("  мёртв(а)", UITheme.Red) : "") +
-                        "\nСейчас: " + (string.IsNullOrEmpty(c.ActivityText) ? "свободен" : c.ActivityText) +
-                        "\nХарактер: " + c.Traits.Describe() +
-                        "\nОтношение к вам: " + Relation(op) + (c.RomanceWith(Sim.Player) > 20f ? UITheme.Colored("  ♥ " + Mathf.RoundToInt(c.RomanceWith(Sim.Player)), new Color(1f, 0.5f, 0.7f)) : "") +
-                        (c.IsSilicon ? "\nЗаряд " + Mathf.RoundToInt(c.Charge) + "%  Износ " + Mathf.RoundToInt(100f - c.Integrity) + "%" : "") +
-                        UITheme.Colored("\nЛКМ/ПКМ — колесо взаимодействия", UITheme.Dim);
+                    // WhiteMoon screentips: who it is as seen (no read on their mind, no control lessons)
+                    t = "<b>" + Sim.VisibleName(c) + "</b>" + (c.Dead ? UITheme.Colored("  мёртв(а)", UITheme.Red) : "");
                 }
                 else
                 {
@@ -610,7 +605,7 @@ namespace Starforge
                     StationGame.PickResult hp = game.Pick(w);
                     Machine m = hp.Machine ?? (hp.Object < 0 && hp.Door == null ? Sim.FloorMachineAt(cell) : null);
                     StationTask task = Sim.Tasks.Find(x => !x.Done && x.Cell == cell);
-                    if (it != null) t = "<b>" + it.Def.name + "</b>" + UITheme.Colored("\nЛКМ — поднять", UITheme.Dim);
+                    if (it != null) t = "<b>" + it.Def.name + "</b>";
                     else if (m != null && m.Cls != "camera" && m.Cls != "vent" && m.Cls != "scrubber")
                         t = "<b>" + m.Name + "</b>" + (m.Broken ? UITheme.Colored("\nнеисправен", UITheme.Red) : "") + (Sim.AreaPowered(m.Area) ? "" : UITheme.Colored("\nнет питания", UITheme.Amber)) + UITheme.Colored("\nЛКМ рядом — использовать", UITheme.Dim);
                     else if (task != null) t = "<b>" + StationSim.TaskName(task.Kind) + "</b>\n" + task.Text;
