@@ -235,6 +235,7 @@ namespace Starforge
             if (c.Hurt > 0f) c.Hurt -= dt;
             if (c.Telegraph > 0f) c.Telegraph -= dt;
             if (IsMegafauna(c.Type) && TickMegafauna(c, d, dt)) return;   // bosses (StationSim.Megafauna)
+            if (TickPet(c, d, dt)) return;   // a tamed animal follows its owner (StationSim.Taming)
             CrewMember foe = PickFoe(c, d);
             if (foe != null)
             {
@@ -442,6 +443,7 @@ namespace Starforge
             {
                 if (p.Dead || p.InTransit || p.IsSilicon && d.space) continue;
                 if (c.Type == AshWalkerType && p.Faction == "ashwalker") continue;   // one of the tribe
+                if (SparedByTrust(c, p)) continue;   // won over by feeding (StationSim.Taming)
                 float dist = (p.Position - c.Position).magnitude;
                 if (dist > d.vision || dist >= bd || !CanSee(c.Position, p.Position, d.vision + 0.5f)) continue;
                 best = p;
@@ -483,6 +485,7 @@ namespace Starforge
             if (d == null) return;
             c.Hurt = 6f;
             if (a != null && (d.role == "hostile" || d.role == "retaliate")) faunaGrudge[c] = a;
+            if (a != null && c.Trust > 0f) { c.Trust = Mathf.Max(0f, c.Trust - (c.Owner == a ? 30f : 10f)); if (c.Owner == a && c.Trust < TrustTamed) c.Owner = null; }
             if (c.Health <= 0f) FaunaDies(c, d);
         }
 

@@ -1049,6 +1049,12 @@ namespace Starforge
             if (cr == null || !left) return false;
             ItemEntity h = p.HeldItem;
             if (h != null && h.Def.type.StartsWith("/obj/item/slime_scanner")) { UI.Toast(DescribeCreature(cr)); Sound.Click(); return true; }
+            if (h != null && h.Def.kind == "food" && p.Intent != StationSim.IntentHarm && cr.Kind == "fauna")   // SierraBay12 taming: feed by hand
+            {
+                string fr = Sim.FeedCreature(p, cr, h);
+                if (fr != null) { UI.Toast(fr); return true; }
+            }
+            if (h == null && p.Intent != StationSim.IntentHarm && cr.Owner == p) { UI.Toast(Sim.CommandPet(p, cr)); return true; }
             if (p.Intent == StationSim.IntentHarm || (h != null && h.Def.force >= 5))
             {
                 if (attackCooldown > 0f) return true;

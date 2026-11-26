@@ -36,6 +36,9 @@ namespace Starforge
         public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
+        public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
+        public CrewMember Feeder, Owner;
+        public bool Stay;
         public string Name { get { return Kind == "fauna" ? Label : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
