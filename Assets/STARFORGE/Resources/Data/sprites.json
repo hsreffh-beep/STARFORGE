@@ -22735,6 +22735,38 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "wm_ammobench",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_loaded",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_process",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 14.29,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_t",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

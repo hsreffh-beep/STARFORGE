@@ -1656,7 +1656,8 @@ namespace Starforge
                 if (rb != null) UI.Toast(rb);
                 return;
             }
-            if (m.Cls == "mirror") { UI.OpenMachine(m); return; }   // BM mirror: grooming
+            if (m.Cls == "mirror") { UI.OpenMachine(m); return; }
+            if (m.Cls == "ammo_workbench") { UI.Toast(Sim.UseAmmoBench(p, m, p.HeldItem)); return; }   // WhiteMoon ammo workbench   // BM mirror: grooming
             if (m.Cls == "loot_pile")   // BM trash pile: scavenge it (12 s, a shovel 7.2 s)
             {
                 ItemEntity tool = p.HeldItem != null && p.HeldItem.Def.tool == "shovel" ? p.HeldItem : null;

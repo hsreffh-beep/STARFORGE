@@ -1251,6 +1251,23 @@
     0
    ],
    "force": 3
+  },
+  {
+   "type": "/obj/item/circuitboard/machine/ammo_workbench",
+   "name": "Ammunition Workbench (Machine Board)",
+   "desc": "Плата верстака боеприпасов (WhiteMoon): 2 манипулятора, 2 бункера материи, 2 микролазера.",
+   "icon": "",
+   "s": 1445,
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
   }
  ]
 }

@@ -62,6 +62,10 @@ namespace Starforge
             // BM boards the station's data lacks: the All-In-One Grinder and the bluespace miner
             ConstructionDB.AddBoard(new BoardDef { type = GrinderBoard, build = "/obj/machinery/reagentgrinder", frame = "machine", name = "Machine Design (All-In-One Grinder)",
                 parts = new List<PartReq> { new PartReq { type = "/obj/item/stock_parts/manipulator", count = 1 } } });
+            // WhiteMoon ammunitions workbench: 2 servos, 2 matter bins, 2 micro-lasers
+            ConstructionDB.AddBoard(new BoardDef { type = AmmoBenchBoard, build = AmmoBenchType, frame = "machine", name = "Ammunition Workbench (Machine Board)",
+                parts = new List<PartReq> { new PartReq { type = "/obj/item/stock_parts/manipulator", count = 2 }, new PartReq { type = "/obj/item/stock_parts/matter_bin", count = 2 },
+                    new PartReq { type = "/obj/item/stock_parts/micro_laser", count = 2 } } });
             // WhiteMoon multi-cell charger: req_components = capacitor x 6
             ConstructionDB.AddBoard(new BoardDef { type = MultiChargerBoard, build = MultiChargerType, frame = "machine", name = "Multi-Cell Charger (Machine Board)",
                 parts = new List<PartReq> { new PartReq { type = "/obj/item/stock_parts/capacitor", count = 6 } } });

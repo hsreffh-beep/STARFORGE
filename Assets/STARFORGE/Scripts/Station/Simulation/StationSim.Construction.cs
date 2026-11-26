@@ -430,6 +430,12 @@ namespace Starforge
                         Info = new StationMachine { cls = "cell_charger_multi", type = type, name = "Стойка зарядки батарей", dir = dir }, Cls = "cell_charger_multi", Name = "Стойка зарядки батарей", Type = type,
                     };
             }
+            if (type == AmmoBenchType)   // WhiteMoon ammunitions workbench: drawn by MoldView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Верстак боеприпасов", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "ammo_workbench", type = type, name = "Верстак боеприпасов", dir = dir }, Cls = "ammo_workbench", Name = "Верстак боеприпасов", Type = type,
+                };
             if (type == BsMinerType)   // BM modular_sand bluespace miner: no map copy; drawn by BsMinerView
                 return new MachineTemplate
                 {

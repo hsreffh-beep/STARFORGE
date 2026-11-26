@@ -77,6 +77,14 @@ namespace Starforge
                 r.transform.position = new Vector3(gp.Target.Position.x, gp.Target.Position.y + 0.15f, -0.02f);
                 r.transform.rotation = Quaternion.identity;
             }
+            // WhiteMoon ammunitions workbenches (no map sprite): idle, loaded, working
+            foreach (Machine ab in sim.MachinesOf("ammo_workbench"))
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
+                r.sprite = ab.Active > 0f ? SpriteLibrary.Frame("wm_ammobench_process", Time.time) : SpriteLibrary.Get(ab.Contents.Count > 0 ? "wm_ammobench_loaded" : "wm_ammobench");
+                r.color = Color.white;
+                r.transform.position = new Vector3(ab.X + 0.5f, ab.Y + 0.5f, -0.01f);
+            }
             // WhiteMoon cargo marks
             foreach (CargoMark mk in sim.CargoMarks)
             {
