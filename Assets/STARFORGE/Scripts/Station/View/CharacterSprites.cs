@@ -473,7 +473,7 @@ namespace Starforge
     {
         public CrewMember Member;
         public StationSim Sim;
-        SpriteRenderer body, shadow, status, wanted, alert, cuffs, flames, flameGlow;
+        SpriteRenderer body, shadow, status, wanted, alert, cuffs, flames, flameGlow, eyeGlow;
         readonly SpriteRenderer[] hands = new SpriteRenderer[2];   // left, right
         static Sprite cuffSprite;
         Sprite[] frames;
@@ -713,6 +713,31 @@ namespace Starforge
                 flameGlow.transform.localScale = Vector3.one * (2.6f + fl);
             }
             else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
+            // BM eye glow (the creator's "glowing eyes"): a faint shine at the face, brighter the darker it is; not from behind
+            CharacterProfile ep = Member.Profile;
+            bool glowEyes = ep != null && ep.eyeGlow && !Member.Dead && Member.Facing != 1 && !StationSim.Blind(Member) && Member.BodySprite == null;
+            if (glowEyes && eyeGlow == null)
+            {
+                eyeGlow = StationRenderer.NewSprite(transform, "EyeGlow", Vector3.zero, StationRenderer.OrderGlow);
+                Shader ea = Resources.Load<Shader>("Shaders/Additive");
+                if (ea != null) eyeGlow.sharedMaterial = new Material(ea);
+                eyeGlow.sprite = SpriteLibrary.Get("glow");
+            }
+            if (eyeGlow != null)
+            {
+                eyeGlow.enabled = glowEyes;
+                if (glowEyes)
+                {
+                    float lit = StationRenderer.Current != null ? StationRenderer.Current.BrightnessAt(transform.position) : 1f;
+                    float dk = Mathf.Clamp01(1f - lit * 1.3f);
+                    float side = Member.Facing == 2 ? 0.07f : Member.Facing == 3 ? -0.07f : 0f;
+                    float bsz = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) * Mathf.Clamp(Member.Profile.height, 0.9f, 1.1f) : 1f;
+                    eyeGlow.transform.localPosition = new Vector3(side + offset.x, (0.66f + offset.y) * bsz, 0f);
+                    eyeGlow.transform.localScale = Vector3.one * 0.22f;
+                    Color ec = ep.eyes; ec.a = 0.25f + 0.65f * dk;
+                    eyeGlow.color = ec;
+                }
+            }
             UpdateEyeGlow();
             UpdateFace();
             cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
