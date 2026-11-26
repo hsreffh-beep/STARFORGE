@@ -1297,6 +1297,7 @@ namespace Starforge
         void BuildClosets()
         {
             closetViews.Clear();
+            closetLamps.Clear();
             mechViews.Clear();
             Transform parent = new GameObject("Closets").transform;
             parent.SetParent(root, false);
@@ -1313,8 +1314,19 @@ namespace Starforge
                     sh.color = ShadowColor;
                 }
                 closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
+                // BM secure closets: the lock lamp on the door, red locked / green open (seen in the dark too)
+                if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
+                {
+                    SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", new Vector3(24.5f / 32f, 17.5f / 32f, 0f), OrderGlow);
+                    lamp.sprite = SpriteLibrary.Get("glow");
+                    if (additive != null) lamp.sharedMaterial = additive;
+                    lamp.transform.localScale = Vector3.one * 0.09f;
+                    closetLamps[m] = lamp;
+                }
             }
         }
+
+        readonly Dictionary<Machine, SpriteRenderer> closetLamps = new Dictionary<Machine, SpriteRenderer>();
 
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
@@ -1384,6 +1396,12 @@ namespace Starforge
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
+                SpriteRenderer lamp;
+                if (closetLamps.TryGetValue(m, out lamp))
+                {
+                    lamp.enabled = !m.Opened && !swinging && !m.Broken;
+                    lamp.color = m.Locked ? new Color(1f, 0.15f, 0.1f, 0.95f) : new Color(0.25f, 1f, 0.35f, 0.9f);
+                }
                 kv.Value.enabled = !map.Removed[m.ObjIndex];   // taken apart, or gone with a shuttle
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps
@@ -1695,6 +1713,15 @@ namespace Starforge
                 if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.12f : 1f));
                 else if (!gone && !powered && l.On && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);   // BM emergency lights need their tube
             }
+            // Sierra-style: every lit screen and status lamp throws a little light of its own colour around it
+            for (int g = 0; g < machGlows.Count; g++)
+            {
+                Machine gm = machGlowMach[g];
+                bool lit = gm != null ? !gm.Broken && (gm.Cls == "apc" || !sim.MachineUnpowered(gm)) : machGlowObj[g] >= 0 && !map.Removed[machGlowObj[g]] && sim.AreaPowered(map.File.area[map.File.objects[machGlowObj[g]].x + map.File.objects[machGlowObj[g]].y * map.Width]);
+                if (!lit) continue;
+                Vector3 gp = machGlows[g].transform.position;
+                Spread(Mathf.FloorToInt(gp.x), Mathf.FloorToInt(gp.y), gm != null && gm.Cls == "apc" ? 1.4f : 2.1f, machGlowColor[g], gm != null && gm.Cls == "apc" ? 0.16f : 0.24f);
+            }
             for (int i = 0; i < n; i++)
             {
                 if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.5f; lg[i] += 0.25f; lb[i] += 0.05f; if (fireLights++ < 160) Spread(i % w, i / w, 3.5f, new Color(1f, 0.55f, 0.2f), 0.7f); }
@@ -1713,10 +1740,14 @@ namespace Starforge
 
         /// <summary>The tile's 2 x 2 texels: a floor is one colour; a wall shows its south face lit by what reaches it and
         /// its north half by the room behind it (no light passes from one side to the other).</summary>
+        /// <summary>One look for every player, no slider: the lit world a touch under full (lamps warm, shadows deep).</summary>
+        const float Brightness = 0.82f;
+
         void WriteTile(int i)
         {
             int w = map.Width, x = i % w, y = i / w, W2 = w * 2;
             Color32 c = ToneTile(i);
+            if (!Mathf.Approximately(Brightness, 1f)) c = new Color32((byte)Mathf.Min(255f, c.r * Brightness), (byte)Mathf.Min(255f, c.g * Brightness), (byte)Mathf.Min(255f, c.b * Brightness), 255);   // the player's world brightness (settings)
             Color32 north = c;
             if (opaque[i])
             {
@@ -2047,6 +2078,7 @@ namespace Starforge
         }
 
         static readonly int[] VisibleGases = { AtmosGrid.GPlasma, AtmosGrid.GN2O, AtmosGrid.GH2O, AtmosGrid.GTrit };
+        static readonly float[] VisibleAt = { 1f, 4f, 20f, 1f };   // moles before a gas shows (vapour only as real fog)
 
         void RecomputeGas()
         {
@@ -2061,12 +2093,13 @@ namespace Starforge
                     if (p < 70f) c = new Color32(120, 170, 255, (byte)Mathf.Min(110f, (70f - p) * 1.6f));
                     // BM gas_overlay: plasma, N2O, water vapour and tritium are seen once there is enough of them
                     // (MOLES_GAS_VISIBLE 0.25 mol, thicker with every MOLES_GAS_VISIBLE_STEP); the thickest gas tints the tile
-                    float best = 0.25f; int bg = -1;
-                    foreach (int vg in VisibleGases) if (a.Gas[vg][i] > best) { best = a.Gas[vg][i]; bg = vg; }
+                    // (the overlay is not darkened by the lighting, so it stays faint: only a real cloud shows, never normal air)
+                    float best = 0f; int bg = -1;
+                    for (int v = 0; v < VisibleGases.Length; v++) { float mol = a.Gas[VisibleGases[v]][i]; if (mol >= VisibleAt[v] && mol / VisibleAt[v] > best) { best = mol / VisibleAt[v]; bg = VisibleGases[v]; } }
                     if (bg >= 0)
                     {
-                        Color32 gc = bg == AtmosGrid.GPlasma ? new Color32(236, 110, 214, 0) : bg == AtmosGrid.GN2O ? new Color32(235, 235, 245, 0) : bg == AtmosGrid.GH2O ? new Color32(190, 220, 255, 0) : new Color32(120, 255, 140, 0);
-                        gc.a = (byte)Mathf.Clamp(36f + best * 6f, 36f, 150f);
+                        Color32 gc = bg == AtmosGrid.GPlasma ? new Color32(200, 80, 180, 0) : bg == AtmosGrid.GN2O ? new Color32(200, 200, 215, 0) : bg == AtmosGrid.GH2O ? new Color32(160, 190, 230, 0) : new Color32(90, 220, 110, 0);
+                        gc.a = (byte)Mathf.Clamp(14f + best * 10f, 14f, 70f);
                         c = gc;
                     }
                 }
@@ -2117,6 +2150,9 @@ namespace Starforge
                     Color c;
                     if (m.Cls == "apc") c = new Color(0.3f, 1f, 0.45f);
                     else if (m.Cls == "vending") c = new Color(1f, 0.8f, 0.45f);
+                    else if (m.Cls == "smes" || m.Cls == "rd_server" || (m.Type != null && (m.Type.Contains("telecomms") || m.Type.Contains("/server")))) c = new Color(0.35f, 1f, 0.5f);
+                    else if (m.Cls == "airalarm" || m.Cls == "firealarm" || (m.Type != null && (m.Type.Contains("airalarm") || m.Type.Contains("firealarm")))) c = new Color(0.4f, 1f, 0.6f);
+                    else if (m.Type != null && (m.Type.Contains("sleeper") || m.Type.Contains("cryo_cell") || m.Type.Contains("chem_dispenser") || m.Type.Contains("chem_master") || m.Type.Contains("operating_computer") || m.Type.Contains("dna_scanner") || m.Type.Contains("smartfridge") || m.Type.Contains("microwave") || m.Type.Contains("recharger"))) c = new Color(0.45f, 0.85f, 1f);
                     else if (m.Type != null && (m.Type.Contains("protolathe") || m.Type.Contains("autolathe") || m.Type.Contains("mecha_part_fabricator") || m.Type.Contains("circuit_imprinter"))) c = new Color(1f, 0.6f, 0.25f);
                     else continue;
                     AddMachGlow(glow, -1, m, c, new Vector3(m.X + 0.5f, m.Y + (m.Cls == "apc" ? 0.5f : 0.7f), 0f));
@@ -2146,7 +2182,10 @@ namespace Starforge
                 }
                 if (!MachineGlow || !on || !FogOfWar.Visible(at)) { g.enabled = false; continue; }
                 float dark = Mathf.Clamp01(1f - BrightnessAt(at) * 1.4f);
-                float a = (0.06f + 0.34f * dark) * (0.85f + 0.15f * Mathf.Sin(t * 1.7f + at.x * 0.9f + at.y * 0.4f));
+                float a = (0.1f + 0.5f * dark) * (0.85f + 0.15f * Mathf.Sin(t * 1.7f + at.x * 0.9f + at.y * 0.4f));
+                Machine bm = machGlowMach[i];
+                if (bm != null && (bm.Cls == "smes" || bm.Cls == "rd_server" || (bm.Type != null && (bm.Type.Contains("telecomms") || bm.Type.Contains("/server")))))
+                    a *= ((int)(t * 2.5f + at.x * 1.7f + at.y * 2.3f)) % 3 == 0 ? 0.25f : 1f;   // activity LEDs blink
                 g.enabled = a > 0.01f;
                 c.a = a;
                 g.color = c;

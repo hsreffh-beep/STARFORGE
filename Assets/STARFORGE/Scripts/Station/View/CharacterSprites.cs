@@ -659,6 +659,7 @@ namespace Starforge
                 offset += new Vector2(Mathf.Sin(Time.time * 90f), 0f) * 0.025f * hit;
             }
 
+            offset += Member.PixelShift / 32f;   // WhiteMoon pixel shift
             if (Member.DodgeAnim > 0f) offset += Member.DodgeDir * 0.19f * Mathf.Sin(Mathf.Clamp01(1f - Member.DodgeAnim / 0.5f) * Mathf.PI);
             if (Member.JumpAnim > 0f) offset.y += Mathf.Sin(Mathf.Clamp01(1f - Member.JumpAnim / 0.4f) * Mathf.PI) * 0.32f;
             if (Member.Blocking) offset += StationSim.FacingVec(Member.Facing) * 0.04f;

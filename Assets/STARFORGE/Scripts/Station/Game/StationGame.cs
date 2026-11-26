@@ -433,6 +433,8 @@ namespace Starforge
         }
 
         /// <summary>The walking direction from the movement keys (Ctrl turns on the spot instead).</summary>
+        float pixelShiftAt;
+
         Vector2 ReadMoveInput()
         {
             Vector2 input = Vector2.zero;
@@ -447,6 +449,18 @@ namespace Starforge
                 if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
                 input = Vector2.zero;
             }
+            // WhiteMoon pixel shifting: hold the key and step to nudge the sprite a pixel at a time instead of walking
+            if (Keybinds.Held("pixelshift"))
+            {
+                if (input != Vector2.zero && Sim.Player.CanAct && Time.time >= pixelShiftAt)
+                {
+                    pixelShiftAt = Time.time + 0.08f;
+                    Vector2 ps = Sim.Player.PixelShift + new Vector2(Mathf.Sign(input.x) * (input.x != 0f ? 1f : 0f), Mathf.Sign(input.y) * (input.y != 0f ? 1f : 0f));
+                    Sim.Player.PixelShift = new Vector2(Mathf.Clamp(ps.x, -16f, 16f), Mathf.Clamp(ps.y, -16f, 16f));
+                }
+                return Vector2.zero;
+            }
+            if (input != Vector2.zero) Sim.Player.PixelShift = Vector2.zero;   // walking off takes the nudge back
             return input;
         }
 
@@ -1935,7 +1949,8 @@ namespace Starforge
             Vector2 mw = MouseWorld();
             PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)), Held = Sim.Player.HeldItem, HeldSet = true };
             if (CurrentAction == null) { CurrentAction = a; return a; }
-            if (a.Cell == CurrentAction.Cell && ParallelActions.Count < MaxParallel && label != CurrentAction.Label) { ParallelActions.Add(a); return a; }
+            // different jobs run side by side (two hands, two things within reach); the same job twice waits its turn
+            if (ParallelActions.Count < MaxParallel && label != CurrentAction.Label && !ParallelActions.Exists(x => x.Label == label)) { ParallelActions.Add(a); return a; }
             if (QueuedActions.Count >= MaxQueued) { UI.Toast("Очередь действий полна."); return a; }
             QueuedActions.Add(a);
             UI.Toast("В очереди: " + label + " (" + QueuedActions.Count + ").");

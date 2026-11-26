@@ -12,7 +12,7 @@ namespace Starforge
         const int Version = 2;
 
         public static readonly string[] Actions = {
-            "up", "down", "left", "right", "jump",
+            "up", "down", "left", "right", "jump", "pixelshift",
             "use", "drop", "swap", "throw", "rest", "resist", "combat", "equip", "belt", "suitstore", "bag", "give", "show", "stoppull",
             "block", "parry",
             "say", "whisper", "emote",
@@ -20,7 +20,7 @@ namespace Starforge
             "manifest", "tasks", "inventory", "orders", "blueprints",
             "help", "screenshot", "console", "aghost", "playerpanel", "buildmode", "invisimin", "tags", "fullscreen", "minhud" };
         public static readonly string[] Names = {
-            "Вверх", "Вниз", "Влево", "Вправо", "Прыжок",
+            "Вверх", "Вниз", "Влево", "Вправо", "Прыжок", "Сдвиг на пиксель (удерживать + движение)",
             "Использовать предмет", "Бросить / отпустить", "Сменить руку", "Кинуть", "Лечь / встать", "Сопротивляться", "Боевой режим",
             "Быстро надеть / действие рядом", "Пояс", "Хранилище костюма", "Рюкзак", "Передать предмет", "Показать предмет", "Перестать тащить",
             "Блок (удерживать)", "Парирование",
@@ -29,7 +29,7 @@ namespace Starforge
             "Экипаж", "Задачи", "Инвентарь", "Приказы (глава)", "Чертежи стройки",
             "Подсказка по клавишам", "Скриншот", "Консоль", "Админ-призрак", "Панель игроков", "Режим строительства", "Невидимость админа", "Метки (теги)", "Полный экран", "Минимальный HUD" };
         public static readonly string[] Groups = {
-            "Движение", "", "", "", "",
+            "Движение", "", "", "", "", "",
             "Действия", "", "", "", "", "", "", "", "", "", "", "", "", "",
             "Бой", "",
             "Речь", "", "",
@@ -37,7 +37,7 @@ namespace Starforge
             "Окна", "", "", "", "",
             "Клиент и админка", "", "", "", "", "", "", "", "", "" };
         static readonly KeyCode[] DefKeys = {
-            KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Space,
+            KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D, KeyCode.Space, KeyCode.V,
             KeyCode.Z, KeyCode.Q, KeyCode.X, KeyCode.G, KeyCode.B, KeyCode.R, KeyCode.C, KeyCode.E, KeyCode.E, KeyCode.Q, KeyCode.B, KeyCode.G, KeyCode.G, KeyCode.H,
             KeyCode.F, KeyCode.Insert,
             KeyCode.T, KeyCode.Y, KeyCode.M,
@@ -45,7 +45,7 @@ namespace Starforge
             KeyCode.Tab, KeyCode.J, KeyCode.I, KeyCode.O, KeyCode.K,
             KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F5, KeyCode.F6, KeyCode.F7, KeyCode.F8, KeyCode.F9, KeyCode.F11, KeyCode.F12 };
         static readonly int[] DefMods = {
-            0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 0, 0, 0, 0, Shift, Shift, Shift, Ctrl, Shift, 0,
             0, 0,
             0, 0, 0,

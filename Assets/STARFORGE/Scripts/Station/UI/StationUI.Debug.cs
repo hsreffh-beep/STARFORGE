@@ -235,7 +235,7 @@ namespace Starforge
             const float cell = 44f;
             int cols = Mathf.Min(7, Mathf.Max(1, box.Def.storage));
             int rows = Mathf.CeilToInt(box.Def.storage / (float)cols);
-            Rect r = UIKit.Movable("storage", new Rect((W - (cols * (cell + 4) + 24)) * 0.5f, H - 230 - rows * (cell + 4), cols * (cell + 4) + 24, rows * (cell + 4) + 74), 26f, 36f, W, H);
+            Rect r = UIKit.Movable("storage", new Rect((W - (cols * (cell + 4) + 24)) * 0.5f, H - 230 - rows * (cell + 4), cols * (cell + 4) + 24, rows * (cell + 4) + 40), 26f, 36f, W, H);
             UIKit.Panel9(r);
             Block(r);
             GUI.Label(new Rect(r.x + 10, r.y + 6, r.width - 50, 20), "<b>" + box.Def.name + "</b> " + UITheme.Colored(box.Contents.Count + "/" + box.Def.storage, UITheme.Dim), theme.Small);
@@ -244,15 +244,20 @@ namespace Starforge
             {
                 Rect c = new Rect(r.x + 12 + (i % cols) * (cell + 4), r.y + 30 + (i / cols) * (cell + 4), cell, cell);
                 theme.BoxLight(c);
-                if (i >= box.Contents.Count) continue;
+                if (i >= box.Contents.Count)
+                {
+                    // BM storage: an empty slot takes what is in the hand
+                    bool canPut = me.HeldItem != null && me.HeldItem != box;
+                    if (canPut && c.Contains(Event.current.mousePosition)) theme.Fill(new Rect(c.x + 2, c.y + 2, c.width - 4, c.height - 4), new Color(UITheme.Teal.r, UITheme.Teal.g, UITheme.Teal.b, 0.18f));
+                    if (canPut && GUI.Button(c, "", GUIStyle.none)) { string pr = Sim.PutInStorage(me, box); if (pr != null) Toast(pr); return; }
+                    continue;
+                }
                 ItemEntity e = box.Contents[i];
                 theme.Sprite(new Rect(c.x + 4, c.y + 4, cell - 8, cell - 8), ContentDB.Instance.ItemSprite(e.Def));
                 if (e.Amount > 1) GUI.Label(new Rect(c.x, c.yMax - 16, c.width - 3, 14), e.Amount.ToString(), Mini(theme.Right));
                 if (c.Contains(Event.current.mousePosition)) tip = e.Def.name;
-                if (GUI.Button(c, "", GUIStyle.none)) { string res = Sim.TakeFromStorage(me, box, e); if (res != null) Toast(res); return; }
+                if (GUI.Button(c, "", GUIStyle.none)) { string res = me.HeldItem != null && me.HeldItem != box ? Sim.PutInStorage(me, box) : Sim.TakeFromStorage(me, box, e); if (res != null) Toast(res); return; }
             }
-            if (me.HeldItem != null && me.HeldItem != box)
-                if (GUI.Button(new Rect(r.x + 12, r.yMax - 36, r.width - 24, 28), "Положить: " + me.HeldItem.Def.name, theme.ButtonPrimary)) Toast(Sim.PutInStorage(me, box));
         }
 
         // ------------------------------------------------------------ welding visor
