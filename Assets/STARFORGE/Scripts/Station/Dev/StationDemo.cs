@@ -351,6 +351,57 @@ namespace Starforge
                 Application.Quit();
                 yield break;
             }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvisual") >= 0)
+            {
+                // -sfvisual: the visual benchmark: every planet type close up (the landed shuttle, a shore, a meadow edge)
+                // and from above, at noon, at dusk and at night, then Lavaland and the station; one picture each, then quit
+                string[] vsTypes = { "beach", "jungle", "snow", "sand", "rock", "lava" };
+                foreach (string vsType in vsTypes)
+                {
+                    StationSim.NextPlanet = vsType;
+                    game.StartShift();
+                    StationSim.NextPlanet = null;
+                    game.UI.SkipArrival();
+                    StationSim vs = game.Sim;
+                    StationNamedPoint vsHome = Array.Find(vs.Map.File.levelPoints, q => q.name == "ghostrole_hermit");
+                    if (vsHome == null) break;
+                    vs.SetWeather("clear", 0f);
+                    vs.DayTime = 0.5f;
+                    vs.Teleport(vs.Player, new Vector2(vsHome.x + 0.5f, vsHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 2f;
+                    yield return Wait(3f);
+                    yield return Shot("vis_" + vsType + "_shuttle");
+                    // a shore or a ground edge near the home: the nearest tile where two grounds meet
+                    Int2 vsEdge = new Int2(-1, -1);
+                    float vsBest = float.MaxValue;
+                    StationSector vsS = vs.PlanetSector;
+                    for (int y = vsS.y + 4; y < vsS.y + vsS.h - 4; y++)
+                        for (int x = vsS.x + 4; x < vsS.x + vsS.w - 4; x++)
+                        {
+                            int i = vs.Map.Index(x, y);
+                            if (vs.Map.File.turfKind[i] != StationFile.TurfFloor || vs.Map.File.turfKind[i + 1] != StationFile.TurfFloor) continue;
+                            if (vs.Map.File.turfSprite[i] == vs.Map.File.turfSprite[i + 1]) continue;
+                            float d = (new Vector2(x, y) - new Vector2(vsHome.x, vsHome.y - 18)).sqrMagnitude;
+                            if (d < vsBest) { vsBest = d; vsEdge = new Int2(x, y); }
+                        }
+                    if (vsEdge.x >= 0)
+                    {
+                        vs.Teleport(vs.Player, new Vector2(vsEdge.x + 0.5f, vsEdge.y + 0.5f));
+                        yield return Wait(2.5f);
+                        yield return Shot("vis_" + vsType + "_edge");
+                    }
+                    vs.Teleport(vs.Player, new Vector2(vsHome.x + 0.5f, vsHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 1f;
+                    yield return Wait(2.5f);
+                    yield return Shot("vis_" + vsType + "_day");
+                    vs.DayTime = 0.02f;
+                    yield return Wait(3f);
+                    yield return Shot("vis_" + vsType + "_night");
+                    game.CameraRig.PixelScale = 2f;
+                }
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvfx") >= 0)
             {
                 // -sfvfx: the effects (VfxView): a burst of gunfire, an explosion and a fire, in frames over time, then quit

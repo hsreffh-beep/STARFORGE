@@ -65,6 +65,19 @@ Shader "Starforge/SurfaceDetail"
                 float fine = hash(artPixel + 13.7);
                 float grain = vnoise(p * 8.0 + 3.1) * 0.65 + vnoise(p * 2.1 + 19.4) * 0.35;
 
+                if (_Mode > 1.5)
+                {
+                    // Natural ground: no tile seams; broad patches of lighter and darker ground, a fine grain on the art's
+                    // own pixel grid, and on snow and ice a glitter that comes and goes (lit pixels catching the light).
+                    float patchN = vnoise(w * 0.09 + 41.0) * 0.6 + vnoise(w * 0.27 + 7.0) * 0.4;
+                    c.rgb *= lerp(0.93, 1.06, patchN) * lerp(0.985, 1.015, fine);
+                    float icy = smoothstep(0.62, 0.86, lum) * (1.0 - smoothstep(0.10, 0.30, sat));
+                    float tw = step(0.9965, hash(artPixel + floor(_Time.y * 1.7 + hash(artPixel) * 7.0)));
+                    float3 l = Light(w);
+                    c.rgb += icy * tw * (0.35 + 0.4 * saturate(dot(l, float3(0.33, 0.33, 0.33))));
+                    c.rgb = lerp(c.rgb, c.rgb * float3(0.94, 0.97, 1.05), icy * 0.35);
+                    return c;
+                }
                 if (_Mode < 0.5)
                 {
                     // Floors: tile-edge shading, scuffed walk paths, patches of dust and soft lamp reflection.

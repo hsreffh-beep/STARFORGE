@@ -29,6 +29,10 @@ namespace Starforge
         public readonly HashSet<int> PlanetRock = new HashSet<int>();
         readonly HashSet<int> planetWater = new HashSet<int>();
 
+        /// <summary>The planet's own BM edge decals between grounds; off where the renderer draws its own ground
+        /// transitions (Unity 7: TileArt blends every pair of grounds, these would square off the border tiles).</summary>
+        public static bool BmGroundEdges = false;
+
         public bool IsPlanetWater(Int2 c) { return Map.InBounds(c.x, c.y) && planetWater.Contains(c.x + c.y * Map.Width); }   // the planetoid's ground: its footsteps
 
         /// <summary>Forces the next shift's planet type (admin panel, tests); null rolls it.</summary>
@@ -238,7 +242,7 @@ namespace Starforge
             }
             // ground meeting ground: a smoothing ground's border tile shows the neighbour's ground under its own edge
             // (Celadon grass over sand, snow over ice...), the edge drawn as a decal over the neighbour's ground
-            if (P.edges != null && P.edges.Length > 0)
+            if (BmGroundEdges && P.edges != null && P.edges.Length > 0)
             {
                 Dictionary<int, StationEdgeSet> edgeOf = new Dictionary<int, StationEdgeSet>();
                 foreach (StationEdgeSet es in P.edges) edgeOf[es.full] = es;
@@ -278,7 +282,9 @@ namespace Starforge
                         int pu;
                         if (prio.TryGetValue(under, out pu) && pu >= es.prio) continue;   // the lower ground keeps its square; the higher one draws its edge over it
                         f.turfSprite[i] = under;
-                        planetFlora.Add(new StationObject { x = x, y = y, s = edge, layer = 2.05f, kind = "decal", type = "/turf/edge", name = "", dir = 2 });
+                        // a tg smoothing state is 70x70 with its edges hanging 19 pixels over the neighbours: centred on the tile
+                        float hang = edge < f.sprites.Length ? -(f.sprites[edge].w - 32) * 0.5f : 0f;
+                        planetFlora.Add(new StationObject { x = x, y = y, s = edge, px = hang, py = hang, layer = 2.05f, kind = "decal", type = "/turf/edge", name = "", dir = 2 });
                     }
             }
             // the world's own rock, smoothed by its neighbours (tg SMOOTH_BITMASK | SMOOTH_BORDER: the map's edge joins)

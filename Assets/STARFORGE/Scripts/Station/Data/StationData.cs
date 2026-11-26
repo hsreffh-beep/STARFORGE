@@ -296,7 +296,21 @@ namespace Starforge
                 t.wrapMode = TextureWrapMode.Clamp;
                 list.Add(t);
             }
+            // runtime art (TileArt: ground blends, scattered details, re-smoothed shuttle hulls): sheets of its own after the
+            // station's, made empty here so the renderer's materials exist for them from the start
+            firstRuntimeSheet = list.Count;
+            for (int i = 0; i < RuntimeSheets; i++)
+            {
+                Texture2D rt = new Texture2D(RuntimeSize, RuntimeSize, TextureFormat.RGBA32, false);
+                rt.name = "runtime_art_" + i;
+                rt.filterMode = FilterMode.Point;
+                rt.wrapMode = TextureWrapMode.Clamp;
+                rt.SetPixels32(new Color32[RuntimeSize * RuntimeSize]);
+                rt.Apply(false);
+                list.Add(rt);
+            }
             sheets = list.ToArray();
+            runtimeBase = file.sprites.Length;
             // HD versions rendered in Blender from these sprites (Tools/doors_hd.py): doors, machines, closets, furniture
             TextAsset hdj = Resources.Load<TextAsset>("Stations/" + stationId + "/hd");
             if (hdj != null)
@@ -354,18 +368,103 @@ namespace Starforge
             return true;
         }
 
+        // ------------------------------------------------------------ runtime art
+
+        const int RuntimeSheets = 2, RuntimeSize = 2048, Cell = 32;
+        readonly int firstRuntimeSheet, runtimeBase;
+        int runtimeUsed;
+        bool runtimeDirty;
+        readonly List<StationSprite> runtimeSprites = new List<StationSprite>();
+        readonly Dictionary<int, Color32[]> pixelCache = new Dictionary<int, Color32[]>();
+        public readonly Dictionary<long, int> RuntimeKeys = new Dictionary<long, int>();
+        /// <summary>The art made while the game runs (TileArt); kept with the atlas across shifts.</summary>
+        public object Art;
+
+        /// <summary>A 32x32 sprite made at run time (bottom row first): its id, or -1 when the runtime sheets are full.</summary>
+        public int AddRuntime(Color32[] px)
+        {
+            int perRow = RuntimeSize / Cell, perSheet = perRow * perRow;
+            if (runtimeUsed >= perSheet * RuntimeSheets) return -1;
+            int sheet = firstRuntimeSheet + runtimeUsed / perSheet, k = runtimeUsed % perSheet;
+            int x = (k % perRow) * Cell, y = (k / perRow) * Cell;
+            sheets[sheet].SetPixels32(x, y, Cell, Cell, px);
+            runtimeUsed++;
+            runtimeDirty = true;
+            StationSprite r = new StationSprite { sheet = sheet, x = x, y = y, w = Cell, h = Cell };
+            runtimeSprites.Add(r);
+            int id = runtimeBase + runtimeSprites.Count - 1;
+            pixelCache[id] = px;
+            return id;
+        }
+
+        /// <summary>Sends the runtime art made since the last call to the GPU.</summary>
+        public void ApplyRuntime()
+        {
+            if (!runtimeDirty) return;
+            runtimeDirty = false;
+            for (int i = firstRuntimeSheet; i < sheets.Length; i++) sheets[i].Apply(false);
+        }
+
+        /// <summary>The one-tile part of a sprite: a tg smoothing ground's 70x70 state (its edges hanging 19 pixels over
+        /// the neighbours) gives its middle 32x32, any other sprite its own rect.</summary>
+        public StationSprite TileRect(int id)
+        {
+            StationSprite r = Rect(id);
+            if (r.w <= Cell && r.h <= Cell) return r;
+            return new StationSprite { sheet = r.sheet, x = r.x + (r.w - Cell) / 2, y = r.y + (r.h - Cell) / 2, w = Mathf.Min(Cell, r.w), h = Mathf.Min(Cell, r.h) };
+        }
+
+        /// <summary>The pixels of a sprite's one-tile part (TileRect), 32x32 bottom row first.</summary>
+        public Color32[] TilePixels(int id)
+        {
+            if (!Valid(id)) return null;
+            StationSprite r = Rect(id);
+            if (r.w == Cell && r.h == Cell) return Pixels(id);
+            Color32[] px;
+            if (tilePixelCache.TryGetValue(id, out px)) return px;
+            StationSprite t = TileRect(id);
+            Texture2D tex = sheets[t.sheet];
+            if (!tex.isReadable || t.w != Cell || t.h != Cell) return null;
+            Color[] c = tex.GetPixels(t.x, t.y, Cell, Cell);
+            px = new Color32[c.Length];
+            for (int i = 0; i < c.Length; i++) px[i] = c[i];
+            tilePixelCache[id] = px;
+            return px;
+        }
+        readonly Dictionary<int, Color32[]> tilePixelCache = new Dictionary<int, Color32[]>();
+
+        /// <summary>A sprite's pixels (bottom row first), read once from its sheet.</summary>
+        public Color32[] Pixels(int id)
+        {
+            Color32[] px;
+            if (pixelCache.TryGetValue(id, out px)) return px;
+            if (!Valid(id)) return null;
+            StationSprite r = Rect(id);
+            Texture2D t = sheets[r.sheet];
+            if (!t.isReadable) return null;
+            Color[] c = t.GetPixels(r.x, r.y, r.w, r.h);
+            px = new Color32[c.Length];
+            for (int i = 0; i < c.Length; i++) px[i] = c[i];
+            pixelCache[id] = px;
+            return px;
+        }
+
         public int SheetCount { get { return sheets.Length; } }
         public Texture2D Sheet(int i) { return sheets[i]; }
 
-        public bool Valid(int id) { return id >= 0 && id < file.sprites.Length && file.sprites[id].sheet < sheets.Length; }
-        public StationSprite Rect(int id) { return file.sprites[id]; }
+        public bool Valid(int id)
+        {
+            if (id >= runtimeBase && runtimeBase > 0) return id - runtimeBase < runtimeSprites.Count;
+            return id >= 0 && id < file.sprites.Length && file.sprites[id].sheet < sheets.Length;
+        }
+        public StationSprite Rect(int id) { return id >= runtimeBase && runtimeBase > 0 ? runtimeSprites[id - runtimeBase] : file.sprites[id]; }
 
         public Sprite Get(int id)
         {
             if (!Valid(id)) return null;
             Sprite s;
             if (cache.TryGetValue(id, out s)) return s;
-            StationSprite r = file.sprites[id];
+            StationSprite r = Rect(id);
             s = Sprite.Create(sheets[r.sheet], new Rect(r.x, r.y, r.w, r.h), Vector2.zero, 32f, 0, SpriteMeshType.FullRect);
             cache[id] = s;
             return s;

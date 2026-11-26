@@ -78,7 +78,213 @@ namespace Starforge
 
         public const int HdKey = 1000;   // batches of HD sheets: HdKey + sheet
         public static bool SurfaceDetailOn = PlayerPrefs.GetInt("sf.surface", 1) == 1;
-        Material[] floorMaterials, structMaterials;
+        Material[] floorMaterials, structMaterials, groundMaterials;
+        TileArt art;
+        /// <summary>Sprites of natural ground (the planetoid's biomes, the asteroid, Lavaland's surface): drawn as one
+        /// continuous ground (TileArt blends, details, no tile seams), not as station tiles.</summary>
+        readonly HashSet<int> naturalSprites = new HashSet<int>();
+        readonly HashSet<int> edgeDecalCells = new HashSet<int>();
+
+        void FindNaturalGround()
+        {
+            naturalSprites.Clear();
+            edgeDecalCells.Clear();
+            StationFile f = map.File;
+            if (f.planets != null && f.planets.biomes != null)
+                foreach (StationBiome b in f.planets.biomes) foreach (int t in b.turfs) naturalSprites.Add(t);
+            if (f.asteroid != null && f.asteroid.floorSprites != null) foreach (int t in f.asteroid.floorSprites) naturalSprites.Add(t);
+            // Lavaland's and the caves' bare ground: the grounds most common out of doors there
+            Dictionary<int, int> count = new Dictionary<int, int>();
+            for (int i = 0; i < f.turfKind.Length; i++)
+            {
+                if (f.turfKind[i] != StationFile.TurfFloor || f.area[i] < 0 || f.area[i] >= f.areas.Length) continue;
+                string p = f.areas[f.area[i]].path ?? "";
+                if (!p.StartsWith("/area/lavaland/surface") && !p.StartsWith("/area/mine/xenoarch_area") && !p.StartsWith("/area/ruin/lavaland/unpowered")) continue;
+                int n; count.TryGetValue(f.turfSprite[i], out n); count[f.turfSprite[i]] = n + 1;
+            }
+            foreach (KeyValuePair<int, int> kv in count) if (kv.Value >= 40 && atlas.Valid(kv.Key) && art.Category(kv.Key) != TileArt.Rock) naturalSprites.Add(kv.Key);
+            foreach (StationObject o in f.objects) if (o.kind == "decal" && o.type == "/turf/edge") edgeDecalCells.Add(o.x + o.y * f.width);
+        }
+
+        bool NaturalAt(int x, int y)
+        {
+            if (!map.InBounds(x, y)) return false;
+            int i = x + y * map.Width;
+            return map.File.turfKind[i] == StationFile.TurfFloor && naturalSprites.Contains(map.File.turfSprite[i]);
+        }
+
+        bool LiquidAt(int x, int y) { Int2 c = new Int2(x, y); return sim.IsLava(c) || sim.IsPlanetWater(c); }
+
+        /// <summary>Which ground runs over which at an edge: water and lava lowest, then by kind (TileArt.Category).</summary>
+        int GroundRank(int x, int y, int sprite) { return LiquidAt(x, y) ? -1 : art.Category(sprite); }
+
+        // ------------------------------------------------------------ shuttle hulls (TileArt.Hull)
+
+        /// <summary>The hull family of a wall from its smoothing icon (titanium, plastitanium, survival pod), or null.</summary>
+        string HullWallFamily(int i)
+        {
+            StationFile f = map.File;
+            if (f.turfKind[i] != StationFile.TurfWall || f.turfSmooth.Length != f.turfKind.Length) return null;
+            int set = f.turfSmooth[i];
+            if (set < 0 || set >= f.smoothSets.Length) return null;
+            string icon = f.smoothSets[set].icon ?? "";
+            if (icon.Contains("/shuttle_wall")) return "shuttle";
+            if (icon.Contains("/plastitanium_wall")) return "plastitanium";
+            if (icon.Contains("/survival_pod_walls")) return "survival";
+            return null;
+        }
+
+        static string HullWindowFamily(string type)
+        {
+            if (type == null || !type.StartsWith("/obj/structure/window/")) return null;
+            if (type.StartsWith("/obj/structure/window/shuttle/survival_pod")) return "survival";
+            if (type.StartsWith("/obj/structure/window/shuttle")) return "shuttle";
+            if (type == "/obj/structure/window/plastitanium" || type.StartsWith("/obj/structure/window/plasma/reinforced/plastitanium")) return "plastitanium";
+            return null;
+        }
+
+        /// <summary>BM canSmoothWith of the hull: its own walls and windows, airlocks and engine heaters.</summary>
+        bool HullJoins(int x, int y, string family)
+        {
+            if (!map.InBounds(x, y)) return false;
+            int i = x + y * map.Width;
+            if (HullWallFamily(i) == family) return true;
+            if (map.DoorAt(x, y) != null) return true;
+            List<int> objs = map.ObjectsAt(x, y);
+            if (objs != null)
+                foreach (int k in objs)
+                {
+                    if (map.Removed[k]) continue;
+                    string t = map.File.objects[k].type;
+                    if (HullWindowFamily(t) == family || (t != null && t.StartsWith("/obj/structure/shuttle/engine/heater"))) return true;
+                }
+            return false;
+        }
+
+        int HullPiece(int x, int y, string piece, string family, bool diagonal)
+        {
+            if (!art.HasHull(piece)) return -1;
+            bool n = HullJoins(x, y + 1, family), s = HullJoins(x, y - 1, family), e = HullJoins(x + 1, y, family), w = HullJoins(x - 1, y, family);
+            bool ne = HullJoins(x + 1, y + 1, family), se = HullJoins(x + 1, y - 1, family), sw = HullJoins(x - 1, y - 1, family), nw = HullJoins(x - 1, y + 1, family);
+            int under = -1;
+            if (diagonal && n != s && e != w)
+            {
+                // the floor on the open side shows under the slant (BM get_smooth_underlay_icon): the far corner, then its sides
+                int fx = w ? 1 : -1, fy = n ? -1 : 1;
+                int[] tx = { x + fx, x + fx, x }, ty = { y + fy, y, y + fy };
+                for (int t = 0; t < 3 && under < 0; t++)
+                {
+                    if (!map.InBounds(tx[t], ty[t])) continue;
+                    int j = tx[t] + ty[t] * map.Width;
+                    if (map.File.turfKind[j] == StationFile.TurfFloor && atlas.Valid(map.File.turfSprite[j])) under = map.File.turfSprite[j];
+                    else if (map.File.turfKind[j] == StationFile.TurfSpace) break;
+                }
+            }
+            return art.Hull(piece, n, s, e, w, ne, se, sw, nw, diagonal, under);
+        }
+
+        int HullWall(int x, int y, int s)
+        {
+            string fam = HullWallFamily(x + y * map.Width);
+            if (fam == null) return s;
+            int h = HullPiece(x, y, fam + "_wall", fam, true);
+            return h >= 0 ? h : s;
+        }
+
+        /// <summary>Wear on station floors, by department: the maintenance tunnels grimy, engineering and cargo worn,
+        /// medbay and the bridge kept clean (TileArt.Grime). Deterministic: a hash of the tile.</summary>
+        void StationGrime(Dictionary<int, Batch> batches, int x, int y)
+        {
+            StationFile f = map.File;
+            int i = x + y * f.width;
+            if (f.area[i] < 0 || f.area[i] >= f.areas.Length) return;
+            string dept = f.areas[f.area[i]].department ?? "";
+            float chance = dept == "maintenance" ? 0.32f : dept == "engineering" || dept == "supply" ? 0.12f : dept == "medical" || dept == "command" ? 0.025f
+                         : dept == "space" || dept == "shuttle" ? 0f : 0.06f;
+            if (TileArt.Hash01(x, y, 61) >= chance) return;
+            uint h = TileArt.Hash(x, y, 62);
+            int kind = (int)(h % TileArt.GrimeKinds);
+            if (dept != "maintenance" && dept != "engineering" && kind == TileArt.GrimeRust) kind = TileArt.GrimeScuff;
+            int g = art.Grime(kind, (int)((h >> 8) % 6));
+            if (g >= 0) Quad(batches, atlas.Rect(g), atlas.Sheet(atlas.Rect(g).sheet), x, y, 0f, 0f);
+        }
+
+        static readonly int[] BlendDx = { 0, 0, 1, -1, 1, 1, -1, -1 }, BlendDy = { 1, -1, 0, 0, 1, -1, -1, 1 };
+
+        /// <summary>A natural ground tile: its sprite mirrored by a hash of the tile (mirrored tiles still meet
+        /// seamlessly) and shaded by a slow noise at its corners, so a field of one ground has no repeating grid.</summary>
+        void GroundQuad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, int x, int y, bool mirror)
+        {
+            Batch b;
+            if (!batches.TryGetValue(r.sheet, out b)) { b = new Batch(); batches.Add(r.sheet, b); }
+            uint h = mirror ? TileArt.Hash(x, y, 5) : 0u;
+            float u0 = r.x / (float)sheet.width, v0 = r.y / (float)sheet.height;
+            float u1 = (r.x + r.w) / (float)sheet.width, v1 = (r.y + r.h) / (float)sheet.height;
+            if ((h & 1) != 0) { float t = u0; u0 = u1; u1 = t; }
+            if ((h & 2) != 0) { float t = v0; v0 = v1; v1 = t; }
+            int i = b.v.Count;
+            b.v.Add(new Vector3(x, y)); b.v.Add(new Vector3(x, y + 1)); b.v.Add(new Vector3(x + 1, y + 1)); b.v.Add(new Vector3(x + 1, y));
+            b.uv.Add(new Vector2(u0, v0)); b.uv.Add(new Vector2(u0, v1)); b.uv.Add(new Vector2(u1, v1)); b.uv.Add(new Vector2(u1, v0));
+            b.tri.Add(i); b.tri.Add(i + 1); b.tri.Add(i + 2);
+            b.tri.Add(i); b.tri.Add(i + 2); b.tri.Add(i + 3);
+            b.col.Add(GroundTint(x, y)); b.col.Add(GroundTint(x, y + 1)); b.col.Add(GroundTint(x + 1, y + 1)); b.col.Add(GroundTint(x + 1, y));
+        }
+
+        static Color GroundTint(int x, int y)
+        {
+            float n = Mathf.PerlinNoise(x * 0.11f + 31.7f, y * 0.11f + 7.3f) - 0.5f;
+            float m = Mathf.PerlinNoise(x * 0.37f + 3.1f, y * 0.37f + 91.4f) - 0.5f;
+            float k = 1f + n * 0.16f + m * 0.05f;
+            return new Color(k, k * (1f + n * 0.02f), k * (1f - n * 0.03f), 1f);
+        }
+
+        /// <summary>The edges of higher grounds running onto this tile, and the small things lying on it.</summary>
+        void GroundDressing(Dictionary<int, Batch> batches, int x, int y, int me)
+        {
+            int i = x + y * map.Width;
+            bool liquid = LiquidAt(x, y);
+            int myRank = GroundRank(x, y, me);
+            if (!liquid && myRank != TileArt.Rock)
+            {
+                float density = myRank == TileArt.Grass ? 0.22f : myRank == TileArt.Snow ? 0.12f : 0.14f;
+                if (TileArt.Hash01(x, y, 7) < density)
+                {
+                    int d = art.Detail(me, (int)(TileArt.Hash(x, y, 8) % 9));
+                    if (d >= 0) Quad(batches, atlas.Rect(d), atlas.Sheet(atlas.Rect(d).sheet), x, y, 0f, 0f, GroundTint(x, y));
+                }
+            }
+            if (edgeDecalCells.Contains(i)) return;   // a BM edge already drawn here (grass over sand...)
+            List<int> grounds = null;
+            int[] masks = null;
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = x + BlendDx[k], ny = y + BlendDy[k];
+                if (!NaturalAt(nx, ny)) continue;
+                int s = map.File.turfSprite[nx + ny * map.Width];
+                bool nLiquid = LiquidAt(nx, ny);
+                if (liquid && nLiquid) continue;   // water beside water, lava beside lava
+                if (!nLiquid && !liquid && !art.Differ(me, s)) continue;
+                int r = GroundRank(nx, ny, s);
+                if (r < myRank || (r == myRank && s < me)) continue;
+                if (grounds == null) { grounds = new List<int>(4); masks = new int[8]; }
+                int g = grounds.IndexOf(s);
+                if (g < 0) { if (grounds.Count >= 8) continue; grounds.Add(s); g = grounds.Count - 1; }
+                masks[g] |= 1 << k;
+            }
+            if (grounds == null) return;
+            // the lower ones first, so the highest ground lies on top
+            int[] order = new int[grounds.Count];
+            for (int k = 0; k < order.Length; k++) order[k] = k;
+            System.Array.Sort(order, (a, b) => art.Category(grounds[a]).CompareTo(art.Category(grounds[b])));
+            int variant = (int)(TileArt.Hash(x, y, 3) % 4);
+            bool water = liquid && !sim.IsLava(new Int2(x, y));
+            foreach (int k in order)
+            {
+                int bl = art.Blend(grounds[k], masks[k], variant, water);
+                if (bl < 0) continue;
+                Quad(batches, atlas.Rect(bl), atlas.Sheet(atlas.Rect(bl).sheet), x, y, 0f, 0f, GroundTint(x, y));
+            }
+        }
         static Material[] structHdMaterials = new Material[0];
 
         static Material[] Variant(Material[] src, Shader sh, float mode)
@@ -163,6 +369,9 @@ namespace Starforge
             // surface detail: floors get wear, seams and lamp reflections, structures a metal glint (SurfaceDetail.shader)
             Shader surf = SurfaceDetailOn ? Resources.Load<Shader>("Shaders/SurfaceDetail") : null;
             floorMaterials = Variant(materials, surf, 0f);
+            groundMaterials = Variant(materials, surf, 2f);   // natural ground: no tile seams, broad patches, snow and ice glitter
+            art = TileArt.For(atlas);
+            FindNaturalGround();
             structMaterials = Variant(materials, surf, 1f);
             structHdMaterials = Variant(hdMaterials, surf, 1f);
             Shader lightShader = Resources.Load<Shader>("Shaders/LightOverlay");
@@ -193,6 +402,7 @@ namespace Starforge
             vehicles = new VehicleView(sim, root);
             itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
             ambient = new AmbientFxView(sim, root);
+            wildlife = new WildlifeView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -242,6 +452,7 @@ namespace Starforge
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
+            if (wildlife != null) { wildlife.Clear(); wildlife = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -320,11 +531,20 @@ namespace Starforge
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             SortedDictionary<int, Dictionary<int, Batch>> bands = new SortedDictionary<int, Dictionary<int, Batch>>();
             Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> ground = new Dictionary<int, Batch>(), dressing = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
                     int s = f.turfSprite[x + y * f.width];
+                    if (atlas.Valid(s) && NaturalAt(x, y))
+                    {
+                        GroundQuad(ground, atlas.TileRect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, !art.Seamless(s));
+                        GroundDressing(dressing, x, y, s);
+                        continue;
+                    }
                     bool wallTile = f.turfKind[x + y * f.width] == StationFile.TurfWall || f.turfKind[x + y * f.width] == StationFile.TurfSpace;   // walls and space: plain
+                    if (wallTile && f.turfKind[x + y * f.width] == StationFile.TurfWall) s = HullWall(x, y, s);
+                    if (!wallTile && f.turfKind[x + y * f.width] == StationFile.TurfFloor) StationGrime(decals, x, y);
                     if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
                     if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
                         Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
@@ -343,6 +563,19 @@ namespace Starforge
                     Color paint;
                     if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
                     if (IsDecal(o)) { ObjQuad(decals, o.s, o.x, o.y, o.px, o.py, paint); continue; }
+                    string hw = HullWindowFamily(o.type);
+                    if (hw != null)
+                    {
+                        int hs = HullPiece(o.x, o.y, hw + "_window", hw, false);
+                        if (hs >= 0)
+                        {
+                            int hband = Mathf.RoundToInt(o.layer * 100f);
+                            Dictionary<int, Batch> hb;
+                            if (!bands.TryGetValue(hband, out hb)) { hb = new Dictionary<int, Batch>(); bands.Add(hband, hb); }
+                            Quad(hb, atlas.Rect(hs), atlas.Sheet(atlas.Rect(hs).sheet), o.x, o.y, 0f, 0f, paint);
+                            continue;
+                        }
+                    }
                     // one mesh per BM layer (and atlas sheet): a cell charger (2.9) is always drawn over its table (2.8)
                     // even when they sit on different sheets or one of them has an HD render
                     int band = Mathf.RoundToInt(o.layer * 100f);
@@ -353,6 +586,11 @@ namespace Starforge
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c], floorMaterials, hdMaterials);
             EmitAll(wallTurf, "Walls", cx, cy, OrderTurf, chunkViews[c]);
+            atlas.ApplyRuntime();
+            EmitAll(ground, "Ground", cx, cy, OrderTurf, chunkViews[c], groundMaterials);
+            int beforeDress = chunkViews[c].Count;
+            EmitAll(dressing, "GroundEdges", cx, cy, OrderDecals + 1, chunkViews[c], groundMaterials);
+            for (int i = beforeDress; i < chunkViews[c].Count; i++) { Vector3 q = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(q.x, q.y, q.z - 0.01f); }
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             // layer by layer, each a little nearer the camera than the one below (same sorting order: drawn after it)
@@ -1156,6 +1394,7 @@ namespace Starforge
         readonly HashSet<ItemEntity> moving = new HashSet<ItemEntity>();
         ItemMotionView itemMotion;
         AmbientFxView ambient;
+        WildlifeView wildlife;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -1931,6 +2170,7 @@ namespace Starforge
             RefreshEffects();
             if (itemMotion != null) itemMotion.Update(Time.deltaTime);
             if (ambient != null) ambient.Update(Time.deltaTime);
+            if (wildlife != null) wildlife.Update(Time.deltaTime);
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();
