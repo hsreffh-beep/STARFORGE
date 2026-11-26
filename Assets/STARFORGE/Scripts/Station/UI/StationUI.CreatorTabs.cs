@@ -379,6 +379,8 @@ namespace Starforge
             p.accent = OptionRow(x, y, w, "Акцент", Choices("Нет", "Шипящий", "Рычащий", "Мурлыкающий", "Жужжащий", "Щёлкающий", "Скандинавский", "Южный"), string.IsNullOrEmpty(p.accent) ? "Нет" : p.accent, false, v => sp.accent = v); y += 38;
             if (p.accent == "Нет") p.accent = "";
             p.laugh = OptionRow(x, y, w, "Смех", Choices("Обычный", "Хихиканье", "Гоготание", "Мурлыканье", "Шипение", "Писк"), string.IsNullOrEmpty(p.laugh) ? "Обычный" : p.laugh, false, v => sp.laugh = v); y += 38;
+            p.scream = OptionRow(x, y, w, "Крик", Choices(StationSim.ScreamTypes), string.IsNullOrEmpty(p.scream) ? "По умолчанию" : p.scream, false, v => sp.scream = v); y += 38;   // WhiteMoon scream_types
+            if (p.scream == "По умолчанию") p.scream = "";
             y = CtToggle(x, y, w, "Свой цвет руначата", ref p.runechatCustom);
             if (p.runechatCustom) p.runechatColor = ColorRow("rune", x, ref y, w, "Цвет руначата", PdaColors, p.runechatColor);
             y += 6;

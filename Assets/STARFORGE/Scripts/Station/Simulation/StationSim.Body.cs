@@ -122,7 +122,7 @@ namespace Starforge
                     if (e[0] != key) continue;
                     text = e[1];
                     string snd = e[2];
-                    if (key == "scream") snd = c.Profile != null && c.Profile.female ? "wm_scream_f1" : "wm_scream_m";
+                    if (key == "scream") snd = ScreamSound(c) ?? (c.Profile != null && c.Profile.female ? "wm_scream_f1" : "wm_scream_m");
                     if (!string.IsNullOrEmpty(snd)) Sfx(snd, c.Position);
                     AdrenalineTrigger(c, key);
                     if (key == "blush") FaceEmote(c, "blush");

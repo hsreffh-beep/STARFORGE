@@ -47,12 +47,35 @@ namespace Starforge
             if (EffectAdded != null) EffectAdded(fx);
         }
 
+        /// <summary>WhiteMoon scream_types chosen in the character editor: the sound, or null for the sex's default.</summary>
+        public static readonly string[] ScreamTypes = { "По умолчанию", "Человеческий", "Человеческий 2", "Нет", "Роботизированный", "Классический (Вильгельм)", "Ящеричий", "Кошачий", "Мотылька", "Обезьяний", "Слаймовый" };
+
+        string ScreamSound(CrewMember c)
+        {
+            string s = c.Profile != null ? c.Profile.scream : "";
+            bool f = c.Profile != null && c.Profile.female;
+            switch (s)
+            {
+                case "Человеческий": return f ? "scream_f" : "scream_m";
+                case "Человеческий 2": return f ? "wm_scream_f1" : "wm_scream_m";
+                case "Нет": return "";
+                case "Роботизированный": return "wmscr_robot";
+                case "Классический (Вильгельм)": return "wmscr_wilhelm";
+                case "Ящеричий": return "wmscr_lizard";
+                case "Кошачий": return "wmscr_cat";
+                case "Мотылька": return "wmscr_moth";
+                case "Обезьяний": return "wmscr_monkey";
+                case "Слаймовый": return "wmscr_jelly";
+                default: return null;
+            }
+        }
+
         string Voice(CrewMember c, string what)
         {
             bool f = c.Profile != null && c.Profile.female;
             switch (what)
             {
-                case "scream": return f ? "scream_f" : "scream_m";
+                case "scream": { string sc = ScreamSound(c); return sc ?? (f ? "scream_f" : "scream_m"); }
                 case "gasp": return f ? "gasp_f" : "gasp_m";
                 default: return what;
             }

@@ -74,6 +74,7 @@ namespace Starforge
         public string[] organs = { "", "", "", "", "", "" };   // eyes, ears, heart, lungs, liver, stomach
         // speech and voice
         public string sayVerb = "", accent = "", laugh = "", voice = "", deathSound = "";
+        public string scream = "";          // WhiteMoon scream_types: whose scream the *scream emote and pain use ("" = by sex)
         public bool russianVerbs = true, runechatCustom;
         public Color runechatColor = new Color(0f, 1f, 1f);
         public int voiceSpeed = 8;
