@@ -4,9 +4,9 @@ using UnityEngine;
 /// <summary>Builds a Windows player of the Station scene. Batch: -executeMethod StarforgeBuild.BuildWindows</summary>
 public static class StarforgeBuild
 {
-    [MenuItem("STARFORGE/Собрать Windows-версию")]
     /// <summary>Where the player goes: Build, or STARFORGE_BUILD_DIR (a second folder while the first one is running).</summary>
     static string Dir { get { string d = System.Environment.GetEnvironmentVariable("STARFORGE_BUILD_DIR"); return string.IsNullOrEmpty(d) ? "Build" : d; } }
+    [MenuItem("STARFORGE/Собрать Windows-версию")]
 
     public static void BuildWindows()
     {
