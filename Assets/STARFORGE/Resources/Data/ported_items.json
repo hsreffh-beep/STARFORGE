@@ -924,6 +924,175 @@
     0,
     0
    ]
+  },
+  {
+   "type": "/obj/item/stack/clay",
+   "name": "глина",
+   "desc": "Сырая глина (WhiteMoon ceramics): песок, размоченный в воде. На гончарный круг.",
+   "icon": "prim_clay",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 50,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/ceramic/plate",
+   "name": "необожжённая глина: тарелку",
+   "desc": "Вылепленная, но не обожжённая: в горн.",
+   "icon": "prim_clay_plate",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/ceramic/bowl",
+   "name": "необожжённая глина: миску",
+   "desc": "Вылепленная, но не обожжённая: в горн.",
+   "icon": "prim_clay_bowl",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/ceramic/cup",
+   "name": "необожжённая глина: чашку",
+   "desc": "Вылепленная, но не обожжённая: в горн.",
+   "icon": "prim_clay_cup",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/ceramic/tray",
+   "name": "необожжённая глина: поднос",
+   "desc": "Вылепленная, но не обожжённая: в горн.",
+   "icon": "prim_clay_tray",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/ceramic/brick",
+   "name": "необожжённые кирпичи",
+   "desc": "Сырые кирпичи: в горн.",
+   "icon": "prim_claybricks",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/plate/ceramic",
+   "name": "керамическая тарелка",
+   "desc": "Обожжённая тарелка ручной работы. Ценится у скупщиков.",
+   "icon": "prim_clay_plate",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/plate/oven_tray/ceramic",
+   "name": "керамический поднос",
+   "desc": "Обожжённый поднос ручной работы.",
+   "icon": "prim_clay_tray",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/reagent_containers/glass/bowl/ceramic",
+   "name": "керамическая миска",
+   "desc": "Обожжённая миска: в неё можно наливать.",
+   "icon": "prim_clay_bowl",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 10.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/glass/beaker/ceramic",
+   "name": "керамическая чашка",
+   "desc": "Обожжённая чашка: держит до 100 ед.",
+   "icon": "prim_clay_cup",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 100.0,
+   "transfer": 10.0
+  },
+  {
+   "type": "/obj/item/stack/sheet/ceramic_brick",
+   "name": "керамические кирпичи",
+   "desc": "Обожжённые кирпичи.",
+   "icon": "prim_claybricks",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 50,
+   "armor": [
+    0,
+    0,
+    0
+   ]
   }
  ]
 }

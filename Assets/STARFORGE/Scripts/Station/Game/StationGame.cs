@@ -698,6 +698,13 @@ namespace Starforge
             ForgeStation smith = left ? Sim.SmithyAt(cell) : null;
             if (smith != null)
             {
+                if (smith.Kind == "wheel" && p.HeldItem != null && p.HeldItem.Def.type == "/obj/item/stack/clay")
+                {
+                    List<KeyValuePair<string, Action>> wo = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] ws in StationSim.WheelShapes) { string shape = ws[0]; wo.Add(new KeyValuePair<string, Action>(ws[1], () => StartAction("Вытягиваете глину на круге", 4f, () => UI.Toast(Sim.ThrowClay(p, smith, p.HeldItem, shape))))); }
+                    UI.OpenChoices(cell, "Что вылепить?", wo);
+                    return;
+                }
                 if (smith.Kind == "anvil" && smith.OnAnvil != null && smith.Making == null && p.HeldItem != null && p.HeldItem.Def.tool == "hammer")
                 {
                     List<KeyValuePair<string, Action>> fo = new List<KeyValuePair<string, Action>>();
@@ -716,6 +723,12 @@ namespace Starforge
                 if (vc != null) { UI.Toast(StationSim.VeinName(vein.Kind) + ". " + vc); return; }
                 StartAction("Добываете руду", StationSim.VeinMineSeconds, () => UI.Toast(Sim.MineVein(p, vein)));
                 return;
+            }
+            // WhiteMoon ceramics: sand worked into water becomes clay (StationSim.Forging)
+            if (left && p.HeldItem != null && p.HeldItem.Def.type == "/obj/item/stack/ore/glass")
+            {
+                string cl = Sim.MakeClay(p, p.HeldItem, cell);
+                if (cl != null) { UI.Toast(cl); return; }
             }
             // Celadon fishing: a rod casts into water, strikes when it bites (StationSim.Fishing)
             if (left && StationSim.IsRod(p.HeldItem)) { UI.Toast(Sim.UseRod(p, p.HeldItem, cell)); return; }
@@ -1949,6 +1962,7 @@ namespace Starforge
                 so.Add(new KeyValuePair<string, Action>("Наковальня (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "anvil"))));
                 so.Add(new KeyValuePair<string, Action>("Чан с водой (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "basin"))));
                 so.Add(new KeyValuePair<string, Action>("Печь для сауны (10)", () => UI.Toast(Sim.BuildSmithy(p, h, "sauna"))));
+                so.Add(new KeyValuePair<string, Action>("Гончарный круг (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "wheel"))));
                 UI.OpenChoices(p.Cell, "Построить из камня", so);
                 return;
             }

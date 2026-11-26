@@ -22183,6 +22183,94 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "prim_clay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_throw_wheel_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_throw_wheel_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_tray",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_bowl",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_cup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_claybricks",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_bowl",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_cup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

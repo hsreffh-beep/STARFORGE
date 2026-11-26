@@ -46,7 +46,7 @@ namespace Starforge
         /// <summary>Stone blocks in hand build a forge (10), an anvil (5) or a water basin (5) in front of you.</summary>
         public string BuildSmithy(CrewMember c, ItemEntity stone, string kind)
         {
-            int cost = kind == "forge" || kind == "sauna" ? 10 : 5;
+            int cost = kind == "forge" || kind == "sauna" ? 10 : 5;   // a throwing wheel: 5
             if (stone == null || stone.Def.type != "/obj/item/stack/sheet/mineral/stone" || stone.Amount < cost) return "Нужно " + cost + " каменных блоков.";
             Int2 at = Cell(c.Position + FacingVec(c.Facing));
             if (PlaceSmithy(kind, at) == null) return "Здесь не построить: место занято.";
@@ -74,6 +74,8 @@ namespace Starforge
                     return "Вы подкладываете дрова (" + n + "). Топлива на " + Mathf.RoundToInt(s.Fuel) + " с.";
                 }
                 if (s.Temp < 50f) return "Горн холодный (" + Mathf.RoundToInt(s.Temp) + "): подкиньте дров и дайте разгореться до 50.";
+                string fired = FireCeramic(c, h);
+                if (fired != null) return fired;
                 if (t == "/obj/item/stack/sheet/metal" || t == "/obj/item/forging/billet")
                 {
                     if (t == "/obj/item/stack/sheet/metal") UseStack(c, h, 1); else Destroy(h);
@@ -102,6 +104,7 @@ namespace Starforge
                 return "Горн: " + Mathf.RoundToInt(s.Temp) + "°, топлива на " + Mathf.RoundToInt(s.Fuel) + " с. Дрова — разжечь, лист металла — заготовка.";
             }
             if (s.Kind == "sauna") return UseSauna(c, s, h, at);
+            if (s.Kind == "wheel") return "Гончарный круг: положите на него глину.";
             if (s.Kind == "anvil")
             {
                 if (s.OnAnvil == null)
@@ -235,6 +238,53 @@ namespace Starforge
             if (s.Boost > 0f) s.Boost -= 1f;
             s.Fuel -= 1f;
             if (s.Fuel <= 0f) { s.Fuel = 0f; s.Lit = false; }
+        }
+
+        // ------------------------------------------------------------ WhiteMoon ceramics (primitive_production/ceramics.dm)
+
+        static readonly Dictionary<string, string> Fired = new Dictionary<string, string>
+        {
+            { "/obj/item/ceramic/plate", "/obj/item/plate/ceramic" }, { "/obj/item/ceramic/tray", "/obj/item/plate/oven_tray/ceramic" },
+            { "/obj/item/ceramic/bowl", "/obj/item/reagent_containers/glass/bowl/ceramic" }, { "/obj/item/ceramic/cup", "/obj/item/reagent_containers/glass/beaker/ceramic" },
+            { "/obj/item/ceramic/brick", "/obj/item/stack/sheet/ceramic_brick" },
+        };
+        public static readonly string[][] WheelShapes = { new[] { "plate", "Тарелка" }, new[] { "bowl", "Миска" }, new[] { "cup", "Чашка" }, new[] { "tray", "Поднос" }, new[] { "brick", "Кирпичи" } };
+
+        /// <summary>Sand worked into water (the sea, a pool, a flood, a sink) becomes clay, a piece of sand a piece of clay.</summary>
+        public string MakeClay(CrewMember c, ItemEntity sand, Int2 cell)
+        {
+            if (sand == null || sand.Def.type != "/obj/item/stack/ore/glass") return null;
+            bool water = IsPlanetWater(cell) || IsPool(cell) || LiquidHeightAt(cell) >= LiquidAnkles;
+            if (!water) foreach (Machine m in Machines) if (m.X == cell.x && m.Y == cell.y && m.Type != null && m.Type.Contains("/sink")) water = true;
+            if (!water || (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.7f) return null;
+            int n = sand.Amount;
+            UseStack(c, sand, n);
+            ItemEntity clay = SpawnItem("/obj/item/stack/clay", c.Position);
+            if (clay != null) { clay.Amount = n; Give(c, clay); }
+            Sfx("splat", c.Position);
+            return "Вы размачиваете песок в воде: глина ×" + n + ".";
+        }
+
+        /// <summary>The throwing wheel: a piece of clay thrown into the chosen shape (StationGame runs the spinning).</summary>
+        public string ThrowClay(CrewMember c, ForgeStation s, ItemEntity clay, string shape)
+        {
+            if (clay == null || clay.Def.type != "/obj/item/stack/clay") return "На круг кладут глину.";
+            UseStack(c, clay, 1);
+            ItemEntity made = SpawnItem("/obj/item/ceramic/" + shape, new Vector2(s.Cell.x + 0.5f, s.Cell.y - 0.3f));
+            Sfx("splat", c.Position);
+            return made != null ? "Вы вытягиваете на круге: " + made.Def.name + ". Теперь обжечь в горне." : "Глина разваливается.";
+        }
+
+        /// <summary>A shaped piece of clay fired in a working forge.</summary>
+        string FireCeramic(CrewMember c, ItemEntity h)
+        {
+            string to;
+            if (h == null || !Fired.TryGetValue(h.Def.type, out to)) return null;
+            Destroy(h);
+            ItemEntity done = SpawnItem(to, c.Position);
+            if (done != null) { if (to.StartsWith("/obj/item/stack")) done.Amount = 5; Give(c, done); }
+            Sfx("firelight", c.Position);
+            return "Вы обжигаете изделие: " + (done != null ? done.Def.name : to) + ".";
         }
 
         void TickSmithy(float dt)
