@@ -32,7 +32,7 @@ namespace Starforge
             {
                 case "window": return o.type.Contains("plasma") ? 200f : o.type.Contains("reinforced") ? 100f : 50f;
                 case "grille": return 50f;
-                case "object": return IsBarricade(o) ? (o.type.Contains("wooden") ? 120f : 220f) : 0f;
+                case "object": return IsBarricade(o) ? (o.type.Contains("wooden") ? 120f : o.type.Contains("plasteel") ? 400f : 220f) : 0f;
                 case "table": return o.type.Contains("reinforced") ? 200f : 100f;
                 default: return 0f;
             }

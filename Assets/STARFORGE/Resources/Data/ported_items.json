@@ -1268,6 +1268,38 @@
     0
    ],
    "force": 0
+  },
+  {
+   "type": "/obj/item/quickdeploy/barricade",
+   "name": "C.U.C.K.S. (металл)",
+   "desc": "Компактная самораскладывающаяся баррикада (WhiteMoon): в руке за 3 с разворачивается впереди. Гаечный ключ складывает обратно.",
+   "icon": "wm_cade_metal",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 5
+  },
+  {
+   "type": "/obj/item/quickdeploy/barricade/plasteel",
+   "name": "C.U.C.K.S. (пласталь)",
+   "desc": "Пласталевая самораскладывающаяся баррикада (WhiteMoon): прочнее металлической почти вдвое.",
+   "icon": "wm_cade_plasteel",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 5
   }
  ]
 }

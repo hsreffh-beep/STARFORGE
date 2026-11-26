@@ -714,6 +714,9 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon quick-deploy barricades: a wrench folds one back
+            int qck = left && p.HeldItem != null && p.HeldItem.Def.tool == "wrench" ? Sim.QuickCadeAt(cell) : -1;
+            if (qck >= 0) { StartAction("Складываете баррикаду", 5f, () => UI.Toast(Sim.FoldQuickCade(p, qck))); return; }
             // WhiteMoon cargo teleporter: on a mark it takes it up, on a tile next to you it sends what lies there to a mark
             if (left && p.HeldItem != null && p.HeldItem.Def.type == StationSim.CargoTeleporter)
             {
@@ -2032,6 +2035,13 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
             if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }
+            if (StationSim.IsQuickCade(h.Def))   // WhiteMoon C.U.C.K.S. quick-deploy barricade
+            {
+                string qc = Sim.QuickCadeCheck(p);
+                if (qc != null) { UI.Toast(qc); return; }
+                StartAction("Разворачиваете баррикаду", 3f, () => UI.Toast(Sim.DeployQuickCade(p, h) ?? "Баррикада развёрнута."));
+                return;
+            }
             if (h.Def.type == StationSim.CargoTeleporter) { UI.Toast(Sim.PlaceCargoMark(p, h)); return; }   // WhiteMoon cargo teleporter   // WhiteMoon conveyor sorter
             if (h.Def.type == StationSim.MinePlate)   // SierraBay12 chemical mine: plant it with a ready grenade in the other hand
             {

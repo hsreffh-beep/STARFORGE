@@ -85,6 +85,17 @@ namespace Starforge
                 r.color = Color.white;
                 r.transform.position = new Vector3(ab.X + 0.5f, ab.Y + 0.5f, -0.01f);
             }
+            // WhiteMoon quick-deploy barricades, turned the way they were set
+            foreach (int qk in sim.DeployedCades)
+            {
+                if (sim.Map.Removed[qk]) continue;
+                StationObject qo = sim.Map.File.objects[qk];
+                Sprite[] fr = SpriteLibrary.Frames(qo.type == StationSim.CadePlasteel ? "wm_cade_plasteel_0" : "wm_cade_metal_0");
+                SpriteRenderer r = Get(n++, StationRenderer.OrderObjects + 1);
+                r.sprite = fr[Mathf.Clamp(qo.dir, 0, fr.Length - 1)];
+                r.color = Color.white;
+                r.transform.position = new Vector3(qo.x + 0.5f, qo.y + 0.5f, -0.01f);
+            }
             // WhiteMoon cargo marks
             foreach (CargoMark mk in sim.CargoMarks)
             {
