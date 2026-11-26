@@ -22271,6 +22271,38 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "prim_molten_glass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_lens",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_globe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_blow_pipe_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

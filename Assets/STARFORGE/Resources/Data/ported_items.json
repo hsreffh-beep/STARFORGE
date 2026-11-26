@@ -1093,6 +1093,100 @@
     0,
     0
    ]
+  },
+  {
+   "type": "/obj/item/glassblowing/molten_glass",
+   "name": "расплавленное стекло",
+   "desc": "Тягучее раскалённое стекло на трубке (WhiteMoon glassblowing): в руке — выдуть форму, пока не остыло.",
+   "icon": "prim_molten_glass",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/glassblowing/glass_globe",
+   "name": "стеклянный шар",
+   "desc": "Выдутый стеклянный шар. Ценится у скупщиков.",
+   "icon": "prim_glass_globe",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/glassblowing/glass_lens",
+   "name": "стеклянная линза",
+   "desc": "Отшлифованная линза ручной работы.",
+   "icon": "prim_glass_lens",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/plate/glass",
+   "name": "стеклянная тарелка",
+   "desc": "Выдутая стеклянная тарелка.",
+   "icon": "prim_glass_plate",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/reagent_containers/glass/bowl/blown",
+   "name": "стеклянная миска",
+   "desc": "Выдутая стеклянная миска: в неё можно наливать.",
+   "icon": "prim_glass_bowl",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 50.0,
+   "transfer": 10.0
+  },
+  {
+   "type": "/obj/item/reagent_containers/glass/beaker/blown",
+   "name": "стеклянная чашка",
+   "desc": "Выдутая стеклянная чашка: держит до 100 ед.",
+   "icon": "prim_glass_cup",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "volume": 100.0,
+   "transfer": 10.0
   }
  ]
 }

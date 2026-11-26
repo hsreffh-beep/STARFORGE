@@ -1955,6 +1955,13 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
+            if (h.Def.type == "/obj/item/glassblowing/molten_glass")   // WhiteMoon glassblowing: blow it into a shape
+            {
+                List<KeyValuePair<string, Action>> go = new List<KeyValuePair<string, Action>>();
+                foreach (string[] gs in StationSim.GlassShapes) { string shape = gs[0]; go.Add(new KeyValuePair<string, Action>(gs[1], () => StartAction("Выдуваете стекло", 3f, () => UI.Toast(Sim.BlowGlass(p, h, shape))))); }
+                UI.OpenChoices(p.Cell, "Выдуть", go);
+                return;
+            }
             if (h.Def.type == "/obj/item/stack/sheet/mineral/stone")   // WhiteMoon stone: a forge, an anvil, a basin (StationSim.Forging)
             {
                 List<KeyValuePair<string, Action>> so = new List<KeyValuePair<string, Action>>();

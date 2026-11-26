@@ -76,6 +76,17 @@ namespace Starforge
                 if (s.Temp < 50f) return "Горн холодный (" + Mathf.RoundToInt(s.Temp) + "): подкиньте дров и дайте разгореться до 50.";
                 string fired = FireCeramic(c, h);
                 if (fired != null) return fired;
+                if (t == "/obj/item/stack/sheet/glass")
+                {
+                    // WhiteMoon glassblowing: a glass sheet melted into a gather on the blowpipe
+                    UseStack(c, h, 1);
+                    ItemEntity mg = SpawnItem("/obj/item/glassblowing/molten_glass", c.Position);
+                    if (mg == null) return "Не выходит.";
+                    HotUntil[mg.Id] = Elapsed + 25f;   // BASELINE_HEATING_DURATION
+                    Give(c, mg);
+                    Sfx("firelight", at);
+                    return "Стекло плавится в тягучий ком: выдувайте форму (в руке), пока не остыло — 25 секунд.";
+                }
                 if (t == "/obj/item/stack/sheet/metal" || t == "/obj/item/forging/billet")
                 {
                     if (t == "/obj/item/stack/sheet/metal") UseStack(c, h, 1); else Destroy(h);
@@ -285,6 +296,22 @@ namespace Starforge
             if (done != null) { if (to.StartsWith("/obj/item/stack")) done.Amount = 5; Give(c, done); }
             Sfx("firelight", c.Position);
             return "Вы обжигаете изделие: " + (done != null ? done.Def.name : to) + ".";
+        }
+
+        public static readonly string[][] GlassShapes = { new[] { "globe", "Шар" }, new[] { "lens", "Линза" }, new[] { "plate", "Тарелка" }, new[] { "bowl", "Миска" }, new[] { "cup", "Чашка" } };
+
+        /// <summary>Molten glass blown into a shape while it is still hot (WhiteMoon glassblowing).</summary>
+        public string BlowGlass(CrewMember c, ItemEntity molten, string shape)
+        {
+            if (molten == null || molten.Def.type != "/obj/item/glassblowing/molten_glass") return null;
+            if (!IsHot(molten)) { Destroy(molten); ItemEntity back = SpawnItem("/obj/item/stack/sheet/glass", c.Position); if (back != null) Give(c, back); return "Стекло остыло и потрескалось: снова в горн."; }
+            Destroy(molten);
+            string to = shape == "globe" ? "/obj/item/glassblowing/glass_globe" : shape == "lens" ? "/obj/item/glassblowing/glass_lens" : shape == "plate" ? "/obj/item/plate/glass"
+                      : shape == "bowl" ? "/obj/item/reagent_containers/glass/bowl/blown" : "/obj/item/reagent_containers/glass/beaker/blown";
+            ItemEntity made = SpawnItem(to, c.Position);
+            if (made != null) Give(c, made);
+            Sfx("hiss", c.Position);
+            return made != null ? "Вы выдуваете: " + made.Def.name + "." : "Не вышло.";
         }
 
         void TickSmithy(float dt)
