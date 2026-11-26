@@ -373,6 +373,24 @@ namespace Starforge
                 else { weather = "world_ash"; power = 0.35f; }
             }
             Sound.SetWorld(world, weather, power, cp);
+            // BM area ambience: the buzz and the ambientsounds of the area the camera is in
+            string amb = null, buzz = null;
+            int ax = Mathf.FloorToInt(cp.x), ay = Mathf.FloorToInt(cp.y);
+            if (Sim.Map.InBounds(ax, ay))
+            {
+                StationArea ar = Sim.Map.AreaAt(ax, ay);
+                string ap = ar != null && ar.path != null ? ar.path : "";
+                if (world != null) amb = Sim.OnStation(ax, ay) ? null : "amb_mine";
+                else if (ap.Length == 0 || ap.StartsWith("/area/space")) amb = "amb_space";
+                else
+                {
+                    amb = ap.Contains("maintenance") ? "amb_maint" : ap.Contains("engine") || ap.Contains("atmos") || ap.Contains("tcom") ? "amb_eng"
+                        : ap.Contains("medical") ? "amb_med" : ap.Contains("chapel") ? "amb_holy" : ap.Contains("ai_monitored") || ap.Contains("vault") ? "amb_highsec"
+                        : ap.Contains("mine") || ap.Contains("lavaland") || ap.Contains("ruin") ? "amb_mine" : "amb_gen";
+                    buzz = amb == "amb_maint" ? "buzz_maint" : Sim.OnStation(ax, ay) ? "buzz_ship" : null;
+                }
+            }
+            Sound.SetArea(amb, buzz);
         }
 
         void LateUpdate()

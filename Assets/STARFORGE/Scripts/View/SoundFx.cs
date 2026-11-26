@@ -58,6 +58,7 @@ namespace Starforge
             if (ambient != null) ambient.volume = Mathf.MoveTowards(ambient.volume, AmbientVolume * (InMenu ? 0.25f : 0.6f), Time.unscaledDeltaTime * 0.3f);
             TickWorld(worldSrc, ref worldId, worldNext, worldWant);
             TickWorld(weatherSrc, ref weatherId, weatherNext, weatherWant);
+            TickWorld(buzzSrc, ref buzzId, buzzNext, buzzNext == "buzz_maint" ? 0.4f : 0.22f);
         }
 
         static AudioClip Sweep(string name, float f0, float f1, float len, float vol)
@@ -222,6 +223,25 @@ namespace Starforge
                 gullAt = Time.time + 9f + Random.value * 16f;
                 PlayAt("world_gull", at + Random.insideUnitCircle * 6f, at);
             }
+        }
+
+        AudioSource buzzSrc;
+        string buzzId, buzzNext, ambGroup;
+        float ambAt = 20f;
+
+        /// <summary>BM area ambience (code/game/area/areas.dm): indoors, the ship's own buzz loops on CHANNEL_BUZZ
+        /// (shipambience; maintenance has its own, louder hum), and every 30-60 s (maintenance 12-20 s) one of the area's
+        /// ambientsounds plays (GENERIC, ENGINEERING, MAINTENANCE, MEDICAL, HOLY, HIGHSEC, MINING, SPACE). Null: none.</summary>
+        public void SetArea(string group, string buzz)
+        {
+            if (buzzSrc == null) { buzzSrc = gameObject.AddComponent<AudioSource>(); buzzSrc.loop = true; buzzSrc.playOnAwake = false; buzzSrc.volume = 0f; buzzSrc.spatialBlend = 0f; }
+            buzzNext = buzz;
+            if (group != ambGroup) { ambGroup = group; if (ambAt < Time.time + 8f) ambAt = Time.time + 8f; }
+            if (group == null || InMenu || Suppress || Time.time < ambAt) return;
+            bool maint = group == "amb_maint";
+            ambAt = Time.time + (maint ? 12f + Random.value * 8f : 30f + Random.value * 30f);
+            AudioClip[] g = Group(group);
+            if (g.Length > 0 && source != null) source.PlayOneShot(g[Random.Range(0, g.Length)], 0.35f * AmbientVolume);
         }
 
         void TickWorld(AudioSource src, ref string cur, string next, float want)
