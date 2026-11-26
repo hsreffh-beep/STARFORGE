@@ -89,7 +89,7 @@ namespace Starforge
         // ------------------------------------------------------------ medicine: pills, patches, pens, syringes
 
         public static bool IsPill(ItemEntity e) { return e.Def.type.StartsWith("/obj/item/reagent_containers/pill"); }
-        public static bool IsInjector(ItemEntity e) { string t = e.Def.type; return t.StartsWith("/obj/item/reagent_containers/hypospray") || t.StartsWith("/obj/item/reagent_containers/syringe"); }
+        public static bool IsInjector(ItemEntity e) { string t = e.Def.type; return t.StartsWith("/obj/item/reagent_containers/hypospray") || t.StartsWith("/obj/item/reagent_containers/syringe") || t.StartsWith(HypoMk2); }
 
         /// <summary>Pill swallowed, patch stuck on, medipen or hypospray jabbed, syringe pushed (on yourself or someone next to you).</summary>
         public string Medicate(CrewMember user, CrewMember patient, ItemEntity e)
@@ -99,7 +99,7 @@ namespace Starforge
             if (patient != user && (user.Position - patient.Position).magnitude > 1.8f) return "Слишком далеко.";
             ReagentHolder blood = Blood(patient);
             string t = e.Def.type;
-            float amount = IsPill(e) || t.Contains("medipen") ? h.Total : Mathf.Max(1f, e.Def.transfer);
+            float amount = IsPill(e) || t.Contains("medipen") ? h.Total : IsHypoMk2(e.Def) ? HypoMk2Dose(e) : Mathf.Max(1f, e.Def.transfer);
             float blood0 = blood.Amount(Chem.Blood);
             string revive = null;
             if (patient.Dead && IsPill(e) && h.Amount(StrangeReagent) > 0f) revive = StrangeReagentDose(patient, h.Amount(StrangeReagent));   // BM: a carbon takes it by INGEST

@@ -2035,6 +2035,7 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
             if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }
+            if (StationSim.IsHypoMk2(h.Def)) { UI.Toast(Sim.UseHypoMk2(p, h)); return; }   // BM hypospray Mk.II: load / unload a vial
             if (StationSim.IsQuickCade(h.Def))   // WhiteMoon C.U.C.K.S. quick-deploy barricade
             {
                 string qc = Sim.QuickCadeCheck(p);
