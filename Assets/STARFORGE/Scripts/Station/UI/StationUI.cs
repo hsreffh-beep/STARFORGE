@@ -555,6 +555,7 @@ namespace Starforge
                 input = new Rect(box.x + 8, box.yMax - 32, w - 16, 26);
             }
             DrawChatMessages(sim, view);
+            DrawEmoteMenu(sim, box, send);   // WhiteMoon emote panel with your own saved emotes
 
             if (art && GUI.Button(send, "", GUIStyle.none))
             {

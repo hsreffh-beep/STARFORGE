@@ -110,6 +110,8 @@ namespace Starforge
             new[] { "wave", "машет рукой.", "" }, new[] { "nod", "кивает.", "" }, new[] { "shrug", "пожимает плечами.", "" }, new[] { "smile", "улыбается.", "" },
         };
 
+        public static string[][] EmoteList { get { return EmoteTable; } }
+        public static string[][] GestureList { get { return Gestures; } }
         public static string[] EmoteKeys { get { string[] k = new string[EmoteTable.Length]; for (int i = 0; i < k.Length; i++) k[i] = EmoteTable[i][0]; return k; } }
 
         public void Emote(CrewMember c, string text)
