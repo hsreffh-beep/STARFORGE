@@ -176,7 +176,8 @@ namespace Starforge
         // Animation cues for the view (set by the simulation, counted down by PawnView).
         public float AttackAnim, HitAnim;
         public float DodgeAnim; public Vector2 DodgeDir;
-        public Vector2 PixelShift;   // WhiteMoon pixel_shift: the sprite nudged in whole pixels (±16), until the next step   // SierraBay12 dodge_animation: a 6 px sidestep on a miss
+        public Vector2 PixelShift;
+        public float Tilt;           // WhiteMoon pixel_shift tilt: the body leaned, degrees (±45), until the next step   // WhiteMoon pixel_shift: the sprite nudged in whole pixels (±16), until the next step   // SierraBay12 dodge_animation: a 6 px sidestep on a miss
         public Vector2 AttackDir, HitDir;
         public bool AttackRanged;
         public int SwingCount;          // alternates the arc of a melee swing (fore- and backhand)

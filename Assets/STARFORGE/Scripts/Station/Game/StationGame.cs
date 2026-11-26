@@ -449,6 +449,16 @@ namespace Starforge
                 if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
                 input = Vector2.zero;
             }
+            // WhiteMoon tilt: hold the key, left/right lean the body 5° a press
+            if (Keybinds.Held("tilt"))
+            {
+                if (input.x != 0f && Sim.Player.CanAct && Time.time >= pixelShiftAt)
+                {
+                    pixelShiftAt = Time.time + 0.08f;
+                    Sim.Player.Tilt = Mathf.Clamp(Sim.Player.Tilt - Mathf.Sign(input.x) * 5f, -45f, 45f);
+                }
+                return Vector2.zero;
+            }
             // WhiteMoon pixel shifting: hold the key and step to nudge the sprite a pixel at a time instead of walking
             if (Keybinds.Held("pixelshift"))
             {
@@ -460,7 +470,7 @@ namespace Starforge
                 }
                 return Vector2.zero;
             }
-            if (input != Vector2.zero) Sim.Player.PixelShift = Vector2.zero;   // walking off takes the nudge back
+            if (input != Vector2.zero) { Sim.Player.PixelShift = Vector2.zero; Sim.Player.Tilt = 0f; }   // walking off takes the nudge and lean back
             return input;
         }
 

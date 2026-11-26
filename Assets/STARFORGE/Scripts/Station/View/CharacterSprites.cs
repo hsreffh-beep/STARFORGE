@@ -639,7 +639,7 @@ namespace Starforge
             float eased = down ? 1f - (1f - fall) * (1f - fall) : fall * fall;
             body.sprite = frames[fall > 0.5f ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
             float bounce = down && fall >= 1f ? 0f : Mathf.Sin(fall * Mathf.PI) * 0.04f;
-            body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
+            body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide + (eased < 0.01f ? Member.Tilt : 0f));   // + the WhiteMoon tilt while standing
             // BM body size: the person drawn larger or smaller, feet on the floor (the sprite's pivot is at the feet)
             float bs = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) : 1f;
             if (Member.BodySprite != null && Member.BodySprite.StartsWith("mech_")) bs = CharacterSprites.MechScale;   // an exosuit towers over people whatever the pilot's size
