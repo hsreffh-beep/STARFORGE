@@ -939,6 +939,7 @@ namespace Starforge
                 c.Riding = -1;
                 c.Path.Clear();
                 c.PathIndex = 0;
+                RideAboard(s, c);   // on the approaching hull with everyone else, not waiting invisible at the dock
                 k++;
             }
         }
@@ -953,7 +954,20 @@ namespace Starforge
             c.Position = new Vector2(seat.x + 0.5f, seat.y + 0.5f);
             c.Velocity = Vector2.zero;
             c.InTransit = seconds > 0f;
-            if (seconds > 0f) ShuttleArrive(s, seconds);
+            if (seconds > 0f) { ShuttleArrive(s, seconds); RideAboard(s, c); }
+        }
+
+        /// <summary>Puts someone standing on an approaching shuttle's tiles among its passengers: drawn on the flying hull
+        /// (RideView) and set down in the same spot when it docks, so nobody pops out of thin air at the dock.</summary>
+        void RideAboard(ShuttleCraft s, CrewMember c)
+        {
+            if (s == null || s.Mode != ShuttleMode.Arriving) return;
+            int j = System.Array.IndexOf(s.Cells, Map.Index(c.Cell.x, c.Cell.y));
+            if (j < 0) return;
+            s.incoming.RemoveAll(kv => kv.Key == c);
+            s.incoming.Add(new KeyValuePair<CrewMember, Vector3>(c, new Vector3(c.Position.x - c.Cell.x, c.Position.y - c.Cell.y, j)));
+            c.Riding = Shuttles.IndexOf(s);
+            c.InTransit = true;
         }
     }
 }
