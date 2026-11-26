@@ -64,8 +64,51 @@ namespace Starforge
                     faunaData = t != null ? JsonUtility.FromJson<FaunaFile>(t.text) : new FaunaFile();
                     faunaByType = new Dictionary<string, FaunaDef>();
                     foreach (FaunaDef d in faunaData.defs) faunaByType[d.type] = d;
+                    foreach (FaunaDef d in ZooDefs()) if (!faunaByType.ContainsKey(d.type)) faunaByType[d.type] = d;   // SierraBay12 petting zoo
                 }
                 return faunaData;
+            }
+        }
+
+        /// <summary>SierraBay12 mods/petting_zoo animals (fox.dm, koala.dm, rabbit.dm, beasts.dm), with their art.</summary>
+        static FaunaDef[] ZooDefs()
+        {
+            System.Func<string, string, string, string, float, float, float, float, FaunaDef> z = (type, name, sprite, role, hp, lo, hi, speed) =>
+                new FaunaDef { type = type, name = name, bmName = name, role = role, health = hp, damageLow = lo, damageHigh = hi, speed = speed, vision = 7f,
+                               sprite = "zoo_" + sprite, deadSprite = "zoo_" + sprite + "_dead", dirs = 4, frames = 0, pixelW = 32, pixelH = 32, special = "", loot = "/obj/item/reagent_containers/food/snacks/meat/slab" };
+            return new[]
+            {
+                z("/mob/living/simple_animal/fox", "лиса", "fox", "critter", 30f, 0f, 0f, 3.5f),
+                z("/mob/living/simple_animal/koala", "коала", "koala", "critter", 25f, 0f, 0f, 1.5f),
+                z("/mob/living/simple_animal/friendly/rabbit/white", "белый кролик", "rabbit_white", "critter", 15f, 0f, 0f, 4f),
+                z("/mob/living/simple_animal/friendly/rabbit/brown", "бурый кролик", "rabbit_brown", "critter", 15f, 0f, 0f, 4f),
+                z("/mob/living/simple_animal/penguin", "пингвин", "penguin", "critter", 30f, 0f, 0f, 2f),
+                z("/mob/living/simple_animal/hostile/gorilla", "горилла", "gorilla", "retaliate", 150f, 15f, 25f, 3f),
+                z("/mob/living/simple_animal/friendly/sloth/wild", "ленивец", "sloth", "critter", 40f, 0f, 0f, 0.8f),
+                z("/mob/living/simple_animal/turkey", "индейка", "turkey", "critter", 25f, 0f, 0f, 2.5f),
+                z("/mob/living/simple_animal/friendly/frog", "лягушка", "frog", "critter", 8f, 0f, 0f, 3f),
+                z("/mob/living/simple_animal/friendly/dogs/shiba_inu", "сиба-ину", "shiba_inu", "pet", 40f, 0f, 0f, 3.5f),
+            };
+        }
+
+        /// <summary>The petting zoo's animals on the planetoid, by its climate.</summary>
+        void SpawnZooAnimals()
+        {
+            if (Planet == null || planetGround.Count == 0) return;
+            string[] pool;
+            switch (Planet.air)
+            {
+                case "earth": pool = new[] { "/mob/living/simple_animal/friendly/rabbit/white", "/mob/living/simple_animal/friendly/rabbit/brown", "/mob/living/simple_animal/turkey", "/mob/living/simple_animal/fox", "/mob/living/simple_animal/friendly/frog" }; break;
+                case "jungle": pool = new[] { "/mob/living/simple_animal/hostile/gorilla", "/mob/living/simple_animal/friendly/sloth/wild", "/mob/living/simple_animal/koala", "/mob/living/simple_animal/friendly/frog" }; break;
+                case "cold": pool = new[] { "/mob/living/simple_animal/penguin", "/mob/living/simple_animal/penguin", "/mob/living/simple_animal/fox", "/mob/living/simple_animal/friendly/rabbit/white" }; break;
+                default: return;
+            }
+            System.Random r = new System.Random(Seed * 13 + 77);
+            for (int k = 0; k < 14; k++)
+            {
+                Int2 c = Map.FromIndex(planetGround[r.Next(planetGround.Count)]);
+                if (Map.IsSolid(c.x, c.y) || IsPlanetWater(c)) continue;
+                if (SpawnFauna(pool[r.Next(pool.Length)], new Vector2(c.x + 0.5f, c.y + 0.5f)) != null) PlanetFaunaCount++;
             }
         }
 

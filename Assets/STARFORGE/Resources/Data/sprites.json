@@ -22303,6 +22303,166 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "zoo_fox",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_fox_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_koala",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_koala_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_white_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_brown",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_brown_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_penguin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_penguin_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_gorilla",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_sloth",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_sloth_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_turkey",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_turkey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_shiba_inu",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_shiba_inu_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_gorilla_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_frog",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_frog_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

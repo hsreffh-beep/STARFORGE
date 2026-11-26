@@ -26,10 +26,26 @@ def main():
         picks = [(s["name"], 0) for s in states]
     for wnt in wanted:
         st, _, d = wnt.partition(":")
-        picks.append((st, int(d) if d else 0))
+        picks.append((st, -1 if d == "dirs" else int(d) if d else 0))
     for st, d in picks:
         s = dmi.find_state(states, st)
         dirs, n = s["dirs"], s["frames"]
+        if d < 0:
+            # state:dirs -> one strip of its directions (frame 0 of each, S N E W): SpriteLibrary frames by facing
+            strip = Image.new("RGBA", (w * dirs, h), (0, 0, 0, 0))
+            for k in range(dirs):
+                strip.paste(dmi.frame(im, w, h, s["index"] + k), (w * k, 0))
+            n, d = dirs, 0
+            name = prefix + re.sub(r"[^A-Za-z0-9_]", "_", st)
+            out = os.path.join(RES, "Sprites", name + ".png")
+            strip.save(out)
+            if not os.path.isfile(out + ".meta"):
+                open(out + ".meta", "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, meta, count=1))
+            e = {"name": name, "frameWidth": w, "frameHeight": h, "frames": n, "fps": 0, "source": os.path.basename(os.path.dirname(path))}
+            if name in have: have[name].update(e)
+            else: man["sprites"].append(e)
+            print(name, n)
+            continue
         d = min(d, dirs - 1)
         strip = Image.new("RGBA", (w * n, h), (0, 0, 0, 0))
         for f in range(n):

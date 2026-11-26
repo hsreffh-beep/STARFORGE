@@ -344,6 +344,7 @@ namespace Starforge
             foreach (KeyValuePair<Vector2, string> m in planetMobs)
                 if (SpawnFauna(m.Value, m.Key) != null) PlanetFaunaCount++;
             planetMobs.Clear();
+            SpawnZooAnimals();   // SierraBay12 petting zoo animals by climate (StationSim.Fauna)
             float o2 = 21.3f, n2 = 80f, co2 = 0f, t = 293f;
             switch (Planet.air)
             {
