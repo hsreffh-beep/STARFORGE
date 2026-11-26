@@ -144,6 +144,10 @@ namespace Starforge
             Rect bar = new Rect(0, H - 64, W, 64);
             theme.Fill(bar, new Color(0.01f, 0.025f, 0.06f, 0.85f));
             if (HoloButton("jobs.back", new Rect(28, H - 54, 180, 44), "◂  Назад", new Color(0.4f, 0.6f, 0.9f))) StartTransition(() => game.Phase = GamePhase.MainMenu);
+            // the station map for the shift (reloads onto it)
+            int si = System.Array.IndexOf(StationGame.Stations, StationGame.StationId);
+            if (HoloButton("jobs.map", new Rect(220, H - 54, 300, 44), "Станция: " + StationGame.StationNames[Mathf.Max(0, si)] + "  ▸", new Color(0.4f, 0.8f, 0.7f)))
+                game.SetStation(StationGame.Stations[(si + 1) % StationGame.Stations.Length]);
             GUI.Label(new Rect(240, H - 54, W - 480, 44), UITheme.Colored("ⓘ  Выберите класс, чтобы увидеть доступные должности. Двойной клик — сразу к должностям.", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleCenter });
             if (HoloButton("jobs.next", new Rect(W - 236, H - 54, 208, 44), "Далее  ▸", new Color(0.4f, 0.55f, 1f))) SetJobStage(1);
         }

@@ -26,7 +26,30 @@ namespace Starforge
     /// </summary>
     public partial class StationGame : MonoBehaviour
     {
-        public const string StationId = "BoxStation";
+        /// <summary>The station map: BoxStation, or MetaStation (bigger: every department, the bridge, lavaland and ruins);
+        /// -sfmap NAME on the command line, else the player's last choice.</summary>
+        public static readonly string[] Stations = { "BoxStation", "MetaStation" };
+        public static readonly string[] StationNames = { "Box Station (Эрида)", "MetaStation" };
+        public static string StationId
+        {
+            get
+            {
+                string[] a = System.Environment.GetCommandLineArgs();
+                int i = System.Array.IndexOf(a, "-sfmap");
+                if (i >= 0 && i + 1 < a.Length) return a[i + 1];
+                string s = PlayerPrefs.GetString("sf.station", "BoxStation");
+                return System.Array.IndexOf(Stations, s) >= 0 ? s : "BoxStation";
+            }
+        }
+
+        /// <summary>Switches the station map: remembered, and the game reloads onto it.</summary>
+        public void SetStation(string id)
+        {
+            if (id == StationId) return;
+            PlayerPrefs.SetString("sf.station", id);
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
 
         public GamePhase Phase = GamePhase.MainMenu;
         [NonSerialized] public CrewMember DragPerson;
