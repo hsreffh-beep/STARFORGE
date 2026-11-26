@@ -688,6 +688,15 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon ore veins: a pick works one for 10 s (StationSim.OreVeins)
+            OreVeinNode vein = left ? Sim.VeinAt(cell) : null;
+            if (vein != null)
+            {
+                string vc = Sim.VeinCheck(p, vein, p.HeldItem);
+                if (vc != null) { UI.Toast(StationSim.VeinName(vein.Kind) + ". " + vc); return; }
+                StartAction("Добываете руду", StationSim.VeinMineSeconds, () => UI.Toast(Sim.MineVein(p, vein)));
+                return;
+            }
             // Celadon fishing: a rod casts into water, strikes when it bites (StationSim.Fishing)
             if (left && StationSim.IsRod(p.HeldItem)) { UI.Toast(Sim.UseRod(p, p.HeldItem, cell)); return; }
             // WhiteMoon mold: a weapon or a welder cuts and burns it (StationSim.Mold)

@@ -350,6 +350,39 @@
     }
    ],
    "bite": 2.0
+  },
+  {
+   "type": "/obj/item/stack/stone",
+   "name": "камень",
+   "desc": "Неотёсанный камень (WhiteMoon stone): из него тешут каменные блоки.",
+   "icon": "vein_stone_ore",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 50,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "throwforce": 6,
+   "force": 4
+  },
+  {
+   "type": "/obj/item/stack/sheet/mineral/stone",
+   "name": "каменные блоки",
+   "desc": "Тёсаные каменные блоки (WhiteMoon stone).",
+   "icon": "vein_sheet_stone",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 50,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "material": "stone"
   }
  ]
 }

@@ -55,6 +55,14 @@ namespace Starforge
                     r.transform.position = new Vector3(p.Cell.x + 0.5f, p.Cell.y + 0.5f, -0.02f);
                 }
             }
+            // WhiteMoon ore veins on the planet (StationSim.OreVeins)
+            foreach (OreVeinNode v in sim.OreVeins)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
+                r.sprite = SpriteLibrary.Get("vein_" + v.Kind + v.Variant + (v.Depleted ? "_depleted" : ""));
+                r.color = Color.white;
+                r.transform.position = new Vector3(v.Cell.x + 0.5f, v.Cell.y + 0.5f, -0.02f);
+            }
             for (int k = n; k < pool.Count; k++) pool[k].enabled = false;
         }
 
