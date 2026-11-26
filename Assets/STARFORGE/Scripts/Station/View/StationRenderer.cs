@@ -406,7 +406,8 @@ namespace Starforge
             bsMinerView = new BsMinerView(sim, root);
             floorLiquids = new FloorLiquidView(sim, root, OrderDecals + 2);
             moldView = new MoldView(sim, root);
-            shieldView = new ShieldView(sim, root);   // butterflies, fireflies, fish, birds' shadows, embers on the planets
+            shieldView = new ShieldView(sim, root);
+            footprints = new FootprintView(sim, root, (x, y) => { if (!NaturalAt(x, y)) return -1; return LiquidAt(x, y) ? TileArt.Liquid : art.Category(map.File.turfSprite[x + y * map.Width]); });   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -461,6 +462,7 @@ namespace Starforge
             if (floorLiquids != null) { floorLiquids.Clear(); floorLiquids = null; }
             if (moldView != null) { moldView.Clear(); moldView = null; }
             if (shieldView != null) { shieldView.Clear(); shieldView = null; }
+            if (footprints != null) { footprints.Clear(); footprints = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -1409,6 +1411,7 @@ namespace Starforge
         FloorLiquidView floorLiquids;
         MoldView moldView;
         ShieldView shieldView;
+        FootprintView footprints;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -2189,6 +2192,7 @@ namespace Starforge
             if (floorLiquids != null) floorLiquids.Update();
             if (moldView != null) moldView.Update();
             if (shieldView != null) shieldView.Update();
+            if (footprints != null) footprints.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();
