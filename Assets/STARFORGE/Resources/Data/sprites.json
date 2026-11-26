@@ -22655,6 +22655,30 @@
    "frames": 4,
    "fps": 0,
    "source": "turf"
+  },
+  {
+   "name": "sierra_mine",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "sierra_mine_act",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "obj"
+  },
+  {
+   "name": "sierra_mine_not_act",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
   }
  ]
 }

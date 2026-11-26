@@ -107,6 +107,7 @@ namespace Starforge
             SetupHermitShelter();  // cryo bay, ore silo and kit in the hermit's home
             PlaceShieldGenerator(); // the hull shield generator in engineering (StationSim.Shield)
             PlacePointDefense();    // anti-meteor batteries on the hull (StationSim.PointDefense)
+            SeedMinePlates();       // chemical mine plates in chemistry (StationSim.ChemMines)
             InitGhostRoles();      // the sleepers ghosts can wake up in (StationSim.GhostRoles)
             InitAshWalkers();
             AddAshWalkerRoles();   // the nests' eggs a ghost can hatch from (StationSim.GhostRoles)
@@ -282,6 +283,7 @@ namespace Starforge
             TickHallucinations(dt);
             TickWeatherFx(dt);
             TickDrift(dt);
+            TickChemMines(dt);
             TickHermitGoals(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);

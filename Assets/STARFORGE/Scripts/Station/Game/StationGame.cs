@@ -688,6 +688,9 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // SierraBay12 chemical mine: a screwdriver disarms a planted one
+            ChemMine cm = left && p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver" ? Sim.MineAt(cell) : null;
+            if (cm != null) { StartAction("Обезвреживаете мину", 5f, () => UI.Toast(Sim.DisarmMine(p, cm))); return; }
             // WhiteMoon polarized windows: a capacitor installs, a multitool darkens the room's windows (StationSim.Spray)
             if (left && p.HeldItem != null && (p.HeldItem.Def.tool == "multitool" || p.HeldItem.Def.type.StartsWith("/obj/item/stock_parts/capacitor")))
             {
@@ -1981,6 +1984,14 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
+            if (h.Def.type == StationSim.MinePlate)   // SierraBay12 chemical mine: plant it with a ready grenade in the other hand
+            {
+                ItemEntity charge;
+                string mc = Sim.MineCheck(p, h, out charge);
+                if (mc != null) { UI.Toast(mc); return; }
+                StartAction("Устанавливаете мину", 4f, () => UI.Toast(Sim.PlantMine(p, h, charge)));
+                return;
+            }
             if (h.Def.type == "/obj/item/glassblowing/molten_glass")   // WhiteMoon glassblowing: blow it into a shape
             {
                 List<KeyValuePair<string, Action>> go = new List<KeyValuePair<string, Action>>();

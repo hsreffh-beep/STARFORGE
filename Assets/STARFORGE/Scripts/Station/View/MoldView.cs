@@ -67,6 +67,14 @@ namespace Starforge
                 r.color = new Color(1f, 1f, 1f, active ? 1f : shown ? 0.85f : shimmer);
                 r.transform.position = new Vector3(z.Cell.x + 0.5f, z.Cell.y + 0.5f, -0.02f);
             }
+            // SierraBay12 chemical mines: flat, with a faint blinking light
+            foreach (ChemMine cmn in sim.ChemMines)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderDecals + 1);
+                r.sprite = SpriteLibrary.Frame("sierra_mine_act", Time.time);
+                r.color = new Color(1f, 1f, 1f, cmn.Planter == sim.Player ? 0.9f : 0.35f);
+                r.transform.position = new Vector3(cmn.Cell.x + 0.5f, cmn.Cell.y + 0.5f, -0.01f);
+            }
             // BM decal painter's decals (StationSim.AirlockPainter)
             foreach (StationSim.PaintedDecal pd in sim.PaintedDecals)
             {
