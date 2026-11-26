@@ -225,6 +225,40 @@ namespace Starforge
             }
         }
 
+        readonly System.Collections.Generic.Dictionary<string, AudioSource> loops = new System.Collections.Generic.Dictionary<string, AudioSource>();
+        readonly System.Collections.Generic.HashSet<string> loopsUsed = new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>BM looping_sound datums (the supermatter's hum, a running generator): a loop at a place in the world,
+        /// quieter with distance, panned; call every frame between BeginLoops and EndLoops, a loop not asked for fades out.</summary>
+        readonly System.Collections.Generic.Dictionary<string, string> loopClip = new System.Collections.Generic.Dictionary<string, string>();
+        public void BeginLoops() { loopsUsed.Clear(); }
+
+        public void Loop(string key, string clip, Vector2 pos, Vector2 listener, float vol, float range)
+        {
+            loopsUsed.Add(key);
+            AudioSource s;
+            if (!loops.TryGetValue(key, out s)) { s = gameObject.AddComponent<AudioSource>(); s.loop = true; s.playOnAwake = false; s.volume = 0f; s.spatialBlend = 0f; loops[key] = s; }
+            string lc;
+            if (!loopClip.TryGetValue(key, out lc) || lc != clip)
+            {
+                loopClip[key] = clip;
+                AudioClip[] g = Group(clip);
+                if (g.Length == 0) return;
+                s.clip = g[Random.Range(0, g.Length)];
+                s.Play();
+            }
+            float d = (pos - listener).magnitude;
+            float want = InMenu || Suppress ? 0f : Volume * vol * Mathf.Clamp01(1f - d / range);
+            s.volume = Mathf.MoveTowards(s.volume, want, Time.unscaledDeltaTime * 0.8f);
+            s.panStereo = Mathf.Clamp((pos.x - listener.x) / range, -0.6f, 0.6f);
+        }
+
+        public void EndLoops()
+        {
+            foreach (System.Collections.Generic.KeyValuePair<string, AudioSource> kv in loops)
+                if (!loopsUsed.Contains(kv.Key)) kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, 0f, Time.unscaledDeltaTime * 0.8f);
+        }
+
         AudioSource buzzSrc;
         string buzzId, buzzNext, ambGroup;
         float ambAt = 20f;

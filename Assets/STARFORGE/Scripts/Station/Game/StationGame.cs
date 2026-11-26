@@ -391,6 +391,14 @@ namespace Starforge
                 }
             }
             Sound.SetArea(amb, buzz);
+            // BM machine loops: the supermatter hums (louder with power, the delam loop past 300 damage), PACMANs drone
+            Sound.BeginLoops();
+            Machine smc = Sim.Supermatter;
+            if (smc != null && !smc.Broken)
+                Sound.Loop("sm", Sim.SmDamage >= 300f ? "sm_loop_delam" : "sm_loop_calm", smc.Center, cp, Mathf.Clamp(0.5f + Sim.SmPower / 5000f, 0.5f, 1f), 14f);
+            foreach (Machine gm in Sim.MachinesOf("generator"))
+                if (gm.On && gm.Sheets > 0 && (gm.Center - cp).sqrMagnitude < 144f) Sound.Loop("gen" + gm.Id, "gen_hum", gm.Center, cp, 0.45f, 9f);
+            Sound.EndLoops();
         }
 
         void LateUpdate()

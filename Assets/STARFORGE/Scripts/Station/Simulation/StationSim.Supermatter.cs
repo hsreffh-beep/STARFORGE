@@ -54,8 +54,17 @@ namespace Starforge
         }
 
         /// <summary>One process_atmos of the crystal.</summary>
+        float smAccentAt;
+
         public void SupermatterCycle(Machine sm)
         {
+            // BM accent sounds: smcalm / smdelam, sooner the angrier the crystal (aggression = damage x power)
+            if (SmPower > 0f && Elapsed >= smAccentAt && Random01 < 0.2f)
+            {
+                float aggr = Mathf.Min(SmDamage / 800f * (SmPower / 2500f), 1f) * 100f;
+                Sfx(SmDamage >= 300f ? "sm_delam" : "sm_calm", sm.Center);
+                smAccentAt = Elapsed + Mathf.Max(3f, (100f - aggr) * 0.5f);
+            }
             int i = Map.Index(sm.X, sm.Y);
             // emitter hits add their power as the beams land (StationSim.Emitters, bullet_act)
             SmEmitters = RecentSmEmitters();
