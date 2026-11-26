@@ -293,6 +293,7 @@ namespace Starforge
             s += SpeciesSlowdown(c);
             s += c.LiquidSlow;
             s += SlowdownFromArtefacts(c);
+            s += c.WeatherSlow;
             s += ModSlowdown(c);
             s += DamageSlowdown(c);
             s += ColdSlowdown(c);
