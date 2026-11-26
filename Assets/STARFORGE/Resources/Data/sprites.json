@@ -22695,6 +22695,30 @@
    "frames": 4,
    "fps": 10.0,
    "source": "icons"
+  },
+  {
+   "name": "wm_gp_locked",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_gp_locking",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_gp_",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

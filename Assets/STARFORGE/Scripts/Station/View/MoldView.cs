@@ -24,6 +24,7 @@ namespace Starforge
             SpriteRenderer r = pool[n];
             r.sortingOrder = order;
             r.enabled = true;
+            r.transform.rotation = Quaternion.identity;   // pooled: a sorter mark may have turned it
             return r;
         }
 
@@ -66,6 +67,15 @@ namespace Starforge
                 r.sprite = active ? SpriteLibrary.Frame(z.Kind == "electra" ? "zone_electra_activation" : z.Kind == "zharka" ? "zone_zharka_active" : idle, sim.Elapsed - (z.ActiveUntil - 1.2f)) : SpriteLibrary.Frame(idle, Time.time);
                 r.color = new Color(1f, 1f, 1f, active ? 1f : shown ? 0.85f : shimmer);
                 r.transform.position = new Vector3(z.Cell.x + 0.5f, z.Cell.y + 0.5f, -0.02f);
+            }
+            // WhiteMoon gunpoint: the crosshair over whoever is held up (locking, then locked)
+            foreach (GunpointState gp in sim.Gunpoints)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderAboveMob);
+                r.sprite = SpriteLibrary.Frame(gp.Locked ? "wm_gp_locked" : "wm_gp_locking", Time.time);
+                r.color = Color.white;
+                r.transform.position = new Vector3(gp.Target.Position.x, gp.Target.Position.y + 0.15f, -0.02f);
+                r.transform.rotation = Quaternion.identity;
             }
             // WhiteMoon conveyor sorter marks, turned the way they shove
             foreach (ConveyorSorter cs in sim.Sorters)

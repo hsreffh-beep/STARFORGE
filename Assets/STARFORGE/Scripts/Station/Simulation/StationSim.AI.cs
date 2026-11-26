@@ -176,6 +176,7 @@ namespace Starforge
 
         void Think(CrewMember c, float dt)
         {
+            if (FrozenAtGunpoint(c)) return;   // WhiteMoon gunpoint: hands up, not moving
             Objective o = c.Obj;
             if (o.Kind != ObjKind.None)
             {
