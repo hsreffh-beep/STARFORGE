@@ -549,7 +549,9 @@ namespace Starforge
                     bool wallTile = f.turfKind[x + y * f.width] == StationFile.TurfWall || f.turfKind[x + y * f.width] == StationFile.TurfSpace;   // walls and space: plain
                     if (wallTile && f.turfKind[x + y * f.width] == StationFile.TurfWall) s = HullWall(x, y, s);
                     if (!wallTile && f.turfKind[x + y * f.width] == StationFile.TurfFloor) StationGrime(decals, x, y);
-                    if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
+                    Color wp;
+                    if (!wallTile || !sim.WallPaint.TryGetValue(x + y * f.width, out wp)) wp = Color.white;
+                    if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f, wp);
                     if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
                         Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
                 }

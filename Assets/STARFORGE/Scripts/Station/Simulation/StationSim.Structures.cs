@@ -290,6 +290,7 @@ namespace Starforge
                 int n = o.type.Contains("fulltile") ? 2 : 1;
                 for (int i = 0; i < n; i++) SpawnItem("/obj/item/shard", at + new Vector2((Random01 - 0.5f) * 0.6f, (Random01 - 0.5f) * 0.6f));
                 if (by != null) Notice(by.FirstName + " разбивает окно!", by);
+                if (o.type.Contains("fulltile")) WindowAirbag(new Int2(o.x, o.y));
             }
             else if (IsBarricade(o))
             {
@@ -321,7 +322,7 @@ namespace Starforge
             {
                 if (Map.Removed[j]) continue;
                 string kd = Map.File.objects[j].kind;
-                if ((kd == "window" && Map.File.objects[j].dense) || kd == "fan" || kd == "flaps") blocked = true;
+                if ((kd == "window" && Map.File.objects[j].dense) || kd == "fan" || kd == "flaps" || kd == "inflatable") blocked = true;
             }
             DoorState d = Map.DoorAt(o.x, o.y);
             if (d != null && !d.Open && !d.Info.windoor) blocked = true;

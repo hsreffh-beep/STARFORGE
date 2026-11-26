@@ -141,6 +141,8 @@ namespace Starforge
         public readonly HashSet<string> Researched = new HashSet<string>();
         public readonly HashSet<string> KnownDesigns = new HashSet<string>();
         public readonly Dictionary<string, int> Silo = new Dictionary<string, int>();
+        /// <summary>Walls painted a colour (Celadon wall painter, a spray can with no stencil): tile -> tint.</summary>
+        public readonly Dictionary<int, Color> WallPaint = new Dictionary<int, Color>();
         public float ResearchRate;
 
         // Cargo

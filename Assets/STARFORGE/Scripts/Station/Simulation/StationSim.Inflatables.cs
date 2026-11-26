@@ -47,6 +47,35 @@ namespace Starforge
             }
         }
 
+        /// <summary>WhiteMoon window_airbags: a full-tile window that breaks onto vacuum blows an airbag once — an inflatable
+        /// wall fills the frame and holds the air until someone deals with it.</summary>
+        public readonly HashSet<int> AirbagsUsed = new HashSet<int>();
+        void WindowAirbag(Int2 at)
+        {
+            int i = Map.Index(at.x, at.y);
+            if (AirbagsUsed.Contains(i) || InflatableAt(at) != null) return;
+            bool vacuum = false;
+            for (int d = 0; d < 4; d++)
+            {
+                int nx = at.x + (d == 0 ? 1 : d == 1 ? -1 : 0), ny = at.y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                if (!Map.InBounds(nx, ny)) continue;
+                int j = Map.Index(nx, ny);
+                if (Map.File.turfKind[j] == StationFile.TurfSpace || Atmos.Pressure(j) < 20f) vacuum = true;
+            }
+            if (!vacuum) return;
+            AirbagsUsed.Add(i);
+            Inflatable f = new Inflatable { Cell = at, Door = false, ChangedAt = Elapsed, CheckAt = Elapsed + 2f };
+            StationObject io = new StationObject { x = at.x, y = at.y, s = -1, kind = "inflatable", type = "/obj/structure/inflatable/wall", name = "оконная подушка", dense = true, layer = 3.3f, dir = 2 };
+            f.Obj = Map.AddObject(io);
+            if (objIntegrity != null && objIntegrity.Length <= f.Obj) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+            Inflatables.Add(f);
+            Atmos.SetBlocked(i, true);
+            Map.RecomputeCell(at.x, at.y);
+            Sfx("hiss", new Vector2(at.x + 0.5f, at.y + 0.5f));
+            Notice("Из рамы с хлопком раскрывается подушка и затыкает пробоину!");
+            if (ObjectsChanged != null) ObjectsChanged(at);
+        }
+
         public string Inflate(CrewMember c, ItemEntity item, Int2 at)
         {
             if (item == null || !IsInflatable(item.Def)) return "Это не надувной барьер.";

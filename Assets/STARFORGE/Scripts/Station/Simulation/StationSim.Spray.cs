@@ -159,6 +159,17 @@ namespace Starforge
             bool wall = Map.File.turfKind[ti] == StationFile.TurfWall;
             if (!wall && Map.File.turfKind[ti] != StationFile.TurfFloor) return "Тут не на чем рисовать.";
             GraffitiStencil st = GraffitiDB.Get(s.Stencil);
+            if (st == null && wall)
+            {
+                // Celadon wall painter (mod_celadon/wall_painter): no stencil chosen, the whole wall takes the colour
+                if (v < 0.2f) return "Слишком тёмный цвет: выберите светлее.";
+                string ew = UseCharges(s, 1);
+                if (ew != null) return ew;
+                WallPaint[ti] = Color.Lerp(Color.white, s.Color, 0.7f);
+                if (ObjectsChanged != null) ObjectsChanged(cell);
+                Sfx("spray", c.Position); Effect("mist", c.Position, at, s.Color, 0.45f);
+                return "Вы красите стену.";
+            }
             if (st == null) return "Выберите трафарет (баллончик в руке: Z).";
             string e3 = UseCharges(s, 1);
             if (e3 != null) return e3;
