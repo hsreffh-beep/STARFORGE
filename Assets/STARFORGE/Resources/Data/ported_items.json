@@ -1203,6 +1203,38 @@
     0
    ],
    "force": 2
+  },
+  {
+   "type": "/obj/item/conveyor_sorter",
+   "name": "листер сортировщика",
+   "desc": "Ставит на пол метки сортировщика (до 4) и хранит список сортировки (до 5 видов). С предметом во второй руке — добавить его вид; с пустой — поставить метку (WhiteMoon).",
+   "icon": "wm_lister",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 1
+  },
+  {
+   "type": "/obj/item/conveyor_sorter/improved",
+   "name": "улучшенный листер сортировщика",
+   "desc": "До 8 меток и 10 видов в списке (WhiteMoon).",
+   "icon": "wm_lister",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 1
   }
  ]
 }

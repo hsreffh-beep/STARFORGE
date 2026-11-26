@@ -67,6 +67,15 @@ namespace Starforge
                 r.color = new Color(1f, 1f, 1f, active ? 1f : shown ? 0.85f : shimmer);
                 r.transform.position = new Vector3(z.Cell.x + 0.5f, z.Cell.y + 0.5f, -0.02f);
             }
+            // WhiteMoon conveyor sorter marks, turned the way they shove
+            foreach (ConveyorSorter cs in sim.Sorters)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderDecals + 1);
+                r.sprite = SpriteLibrary.Frame("wm_sorter", Time.time);
+                r.color = Color.white;
+                r.transform.position = new Vector3(cs.Cell.x + 0.5f, cs.Cell.y + 0.5f, -0.01f);
+                r.transform.rotation = Quaternion.Euler(0f, 0f, cs.Dir == 1 ? 0f : cs.Dir == 0 ? 180f : cs.Dir == 2 ? -90f : 90f);
+            }
             // SierraBay12 chemical mines: flat, with a faint blinking light
             foreach (ChemMine cmn in sim.ChemMines)
             {

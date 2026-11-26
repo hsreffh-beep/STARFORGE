@@ -714,6 +714,13 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon conveyor sorter marks: the lister sets the list, an empty hand turns it, a wrench takes it up
+            ConveyorSorter srt = left ? Sim.SorterAt(cell) : null;
+            if (srt != null && (p.HeldItem == null || StationSim.IsSorterLister(p.HeldItem.Def) || p.HeldItem.Def.tool == "wrench"))
+            {
+                string sm = Sim.UseOnSorter(p, srt);
+                if (sm != null) { UI.Toast(sm); return; }
+            }
             // SierraBay12 chemical mine: a screwdriver disarms a planted one
             ChemMine cm = left && p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver" ? Sim.MineAt(cell) : null;
             if (cm != null) { StartAction("Обезвреживаете мину", 5f, () => UI.Toast(Sim.DisarmMine(p, cm))); return; }
@@ -2010,6 +2017,7 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
+            if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }   // WhiteMoon conveyor sorter
             if (h.Def.type == StationSim.MinePlate)   // SierraBay12 chemical mine: plant it with a ready grenade in the other hand
             {
                 ItemEntity charge;

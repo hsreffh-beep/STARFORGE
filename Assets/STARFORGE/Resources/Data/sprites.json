@@ -22679,6 +22679,22 @@
    "frames": 1,
    "fps": 0,
    "source": "obj"
+  },
+  {
+   "name": "wm_lister",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_sorter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "icons"
   }
  ]
 }
