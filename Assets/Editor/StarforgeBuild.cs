@@ -5,6 +5,9 @@ using UnityEngine;
 public static class StarforgeBuild
 {
     [MenuItem("STARFORGE/Собрать Windows-версию")]
+    /// <summary>Where the player goes: Build, or STARFORGE_BUILD_DIR (a second folder while the first one is running).</summary>
+    static string Dir { get { string d = System.Environment.GetEnvironmentVariable("STARFORGE_BUILD_DIR"); return string.IsNullOrEmpty(d) ? "Build" : d; } }
+
     public static void BuildWindows()
     {
         StarforgeStationTools.CreateScene();
@@ -21,11 +24,11 @@ public static class StarforgeBuild
         PlayerSettings.SplashScreen.overlayOpacity = 0f;
         string[] scenes = { StarforgeStationTools.ScenePath };
         System.DateTime started = System.DateTime.Now.AddSeconds(-1);
-        UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(scenes, "Build/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(scenes, Dir + "/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
         string error = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? null : report.summary.result + ", " + report.summary.totalErrors + " errors";
         // the player data being written is what decides success (editor messages can be counted as build errors)
-        bool written = System.IO.File.Exists("Build/STARFORGE_Data/level0") && System.IO.File.GetLastWriteTime("Build/STARFORGE_Data/level0") >= started;
-        if (string.IsNullOrEmpty(error)) Debug.Log("STARFORGE: build finished: Build/STARFORGE.exe");
+        bool written = System.IO.File.Exists(Dir + "/STARFORGE_Data/level0") && System.IO.File.GetLastWriteTime(Dir + "/STARFORGE_Data/level0") >= started;
+        if (string.IsNullOrEmpty(error)) Debug.Log("STARFORGE: build finished: " + Dir + "/STARFORGE.exe");
         else if (written) Debug.LogWarning("STARFORGE: build finished, Unity reported: " + error);
         else Debug.LogError("STARFORGE: build failed: " + error);
         if (UnityEditorInternal.InternalEditorUtility.inBatchMode) EditorApplication.Exit(written ? 0 : 1);

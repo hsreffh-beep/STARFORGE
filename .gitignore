@@ -47,3 +47,4 @@ preview*.png
 # Unity 7 editor files
 *.slnx
 .vsconfig
+Build_test/
