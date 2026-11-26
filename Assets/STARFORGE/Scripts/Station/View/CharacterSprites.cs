@@ -482,6 +482,49 @@ namespace Starforge
         /// it is; none from behind, with eyes shut (lying down) or gone.</summary>
         public static bool EyeGlow = true;
         SpriteRenderer eyeL, eyeR;
+        SpriteRenderer lidL, lidR, faceFx;
+        float nextBlink = -1f, blinkEnd;
+        static Sprite pixel;
+
+        /// <summary>WhiteMoon: the eyes blink (tg eyelid animation: a blink every few seconds, both lids at once) and the
+        /// face shows its emote overlays (emote_visuals.dmi: blush, tears, sigh) facing the way the person faces.</summary>
+        void UpdateFace()
+        {
+            CrewMember m = Member;
+            bool face = m.Profile != null && m.BodySprite == null && !m.IsSilicon && !m.Dead && !m.Lying && m.Facing != 1;
+            if (lidL == null)
+            {
+                if (pixel == null) { Texture2D t = new Texture2D(1, 1); t.SetPixel(0, 0, Color.white); t.filterMode = FilterMode.Point; t.Apply(); pixel = Sprite.Create(t, new Rect(0, 0, 1, 1), new Vector2(0f, 0f), 32f); }
+                lidL = StationRenderer.NewSprite(body.transform, "LidL", Vector3.zero, StationRenderer.OrderPawns + 1);
+                lidR = StationRenderer.NewSprite(body.transform, "LidR", Vector3.zero, StationRenderer.OrderPawns + 1);
+                lidL.sprite = lidR.sprite = pixel;
+                faceFx = StationRenderer.NewSprite(body.transform, "FaceFx", new Vector3(0f, 0.2f, -0.003f), StationRenderer.OrderPawns + 1);
+            }
+            float now = Time.time;
+            if (nextBlink < 0f) nextBlink = now + 1f + Random.value * 4f;
+            if (now >= nextBlink) { blinkEnd = now + 0.13f; nextBlink = now + 2.5f + Random.value * 4.5f; }
+            bool shut = face && now < blinkEnd && !m.OrganMissing[StationSim.Eyes];
+            lidL.enabled = shut;
+            lidR.enabled = shut && m.Facing == 0;
+            if (shut)
+            {
+                Color skin = m.Profile.skin * 0.92f;
+                skin.a = 1f;
+                lidL.color = lidR.color = skin;
+                // the eye pixels of a 32 px body (pivot 0.5, 0.3): row 22, columns 14 and 17 from the front
+                float y = 22f / 32f - 0.3f;
+                if (m.Facing == 0) { lidL.transform.localPosition = new Vector3(-2f / 32f, y, -0.005f); lidR.transform.localPosition = new Vector3(1f / 32f, y, -0.005f); }
+                else lidL.transform.localPosition = new Vector3((m.Facing == 2 ? 2f : -3f) / 32f, y, -0.005f);
+            }
+            float sim = Sim != null ? Sim.Elapsed : 0f;
+            string fx = !face ? null : sim < m.TearsUntil ? "tears" : sim < m.BlushUntil ? "blush" : sim < m.SighUntil ? "sigh" : null;
+            faceFx.enabled = fx != null;
+            if (fx != null)
+            {
+                faceFx.sprite = SpriteLibrary.Frame("emote_" + fx + "_" + Mathf.Clamp(m.Facing, 0, 3), now);
+                faceFx.color = fx == "blush" ? new Color(1f, 0.55f, 0.65f, 0.85f) : fx == "tears" ? new Color(0.45f, 0.8f, 0.95f, 0.95f) : new Color(1f, 1f, 1f, 0.8f);
+            }
+        }
 
         void UpdateEyeGlow()
         {
@@ -658,6 +701,7 @@ namespace Starforge
             }
             else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
             UpdateEyeGlow();
+            UpdateFace();
             cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
             if (cuffs.enabled)
             {

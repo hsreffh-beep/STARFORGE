@@ -44,11 +44,22 @@ namespace Starforge
         public void Emote(CrewMember c, string text)
         {
             if (string.IsNullOrEmpty(text)) return;
+            FaceEmote(c, text);
             PushLine(c, text, true);
             ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), "<i>" + text + "</i>");
             m.Verb = "";
             m.HearingRange = 9f;
             Radio.Post(m);
+        }
+
+        /// <summary>WhiteMoon emote visuals (emote_bodypart_overlay.dm): a blush, tears, a sigh's breath on the face, read
+        /// from what the emote says (*blush, *cry, *sigh and their Russian words).</summary>
+        public void FaceEmote(CrewMember c, string text)
+        {
+            string t = text.ToLowerInvariant();
+            if (t.Contains("красне") || t.Contains("смущ") || t.Contains("зарде") || t.Contains("blush")) c.BlushUntil = Elapsed + 8f;
+            if (t.Contains("плач") || t.Contains("рыда") || t.Contains("слез") || t.Contains("слёз") || t.Contains("всхлип") || t.Contains("cry")) c.TearsUntil = Elapsed + 8f;
+            if (t.Contains("вздых") || t.Contains("sigh")) c.SighUntil = Elapsed + 1.5f;
         }
 
         /// <summary>Speech further than a few tiles away comes through broken: "Пр-***т".</summary>

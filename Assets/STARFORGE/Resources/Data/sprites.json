@@ -21031,6 +21031,102 @@
    "frames": 9,
    "fps": 10.0,
    "source": "bluemoon"
+  },
+  {
+   "name": "emote_blush_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
   }
  ]
 }
