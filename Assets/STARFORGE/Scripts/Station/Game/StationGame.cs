@@ -714,6 +714,19 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon cargo teleporter: on a mark it takes it up, on a tile next to you it sends what lies there to a mark
+            if (left && p.HeldItem != null && p.HeldItem.Def.type == StationSim.CargoTeleporter)
+            {
+                ItemEntity tele = p.HeldItem;
+                CargoMark cmk = Sim.CargoMarkAt(cell);
+                if (cmk != null) { UI.Toast(Sim.RemoveCargoMark(p, cmk)); return; }
+                string why = Sim.CargoTeleCheck(p, tele, cell);
+                if (why != null) { UI.Toast(why); return; }
+                List<KeyValuePair<string, Action>> to = new List<KeyValuePair<string, Action>>();
+                foreach (CargoMark mk in Sim.CargoMarks) { CargoMark dest = mk; to.Add(new KeyValuePair<string, Action>(mk.Name, () => UI.Toast(Sim.CargoTeleport(p, tele, cell, dest)))); }
+                UI.OpenChoices(cell, "На какую метку отправить?", to);
+                return;
+            }
             // WhiteMoon conveyor sorter marks: the lister sets the list, an empty hand turns it, a wrench takes it up
             ConveyorSorter srt = left ? Sim.SorterAt(cell) : null;
             if (srt != null && (p.HeldItem == null || StationSim.IsSorterLister(p.HeldItem.Def) || p.HeldItem.Def.tool == "wrench"))
@@ -2017,7 +2030,8 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
-            if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }   // WhiteMoon conveyor sorter
+            if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }
+            if (h.Def.type == StationSim.CargoTeleporter) { UI.Toast(Sim.PlaceCargoMark(p, h)); return; }   // WhiteMoon cargo teleporter   // WhiteMoon conveyor sorter
             if (h.Def.type == StationSim.MinePlate)   // SierraBay12 chemical mine: plant it with a ready grenade in the other hand
             {
                 ItemEntity charge;

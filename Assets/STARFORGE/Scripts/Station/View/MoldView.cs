@@ -77,6 +77,14 @@ namespace Starforge
                 r.transform.position = new Vector3(gp.Target.Position.x, gp.Target.Position.y + 0.15f, -0.02f);
                 r.transform.rotation = Quaternion.identity;
             }
+            // WhiteMoon cargo marks
+            foreach (CargoMark mk in sim.CargoMarks)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderDecals + 1);
+                r.sprite = SpriteLibrary.Get("wm_marker");
+                r.color = new Color(1f, 1f, 1f, 0.85f + 0.15f * Mathf.Sin(Time.time * 3f));
+                r.transform.position = new Vector3(mk.Cell.x + 0.5f, mk.Cell.y + 0.5f, -0.01f);
+            }
             // WhiteMoon conveyor sorter marks, turned the way they shove
             foreach (ConveyorSorter cs in sim.Sorters)
             {

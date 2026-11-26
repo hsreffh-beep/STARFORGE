@@ -22719,6 +22719,22 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "wm_cargo_tele",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_marker",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }
