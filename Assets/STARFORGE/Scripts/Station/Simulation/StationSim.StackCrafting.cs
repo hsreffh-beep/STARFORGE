@@ -102,6 +102,7 @@ namespace Starforge
                 RegisterMachine(m);
             }
             UseStack(c, sheet, r.Cost);
+            if (n.kind == "table") ResmoothTables(at);   // BM smoothing: joins the tables around it
             if (t.dense) Atmos.ActivateAround(Map.Index(at.x, at.y));
             Sfx("ratchet", c.Position);
             if (ObjectsChanged != null) ObjectsChanged(at);

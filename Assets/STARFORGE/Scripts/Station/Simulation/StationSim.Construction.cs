@@ -663,14 +663,23 @@ namespace Starforge
                 });
                 return null;
             }
+            if (o.type.StartsWith(TableFrame)) return PlanTableFrame(c, k, h);
             if (o.kind == "table" && Tool(h, "wrench") && c.Intent == IntentHelp)
                 return Step("Разбираете стол", 2f, () =>
                 {
                     if (Map.Removed[k]) return null;
                     Map.RemoveObject(k);
-                    string sheet = o.type.Contains("wood") ? "/obj/item/stack/sheet/mineral/wood" : o.type.Contains("reinforced") ? Plasteel : o.type.Contains("glass") ? Glass : Metal;
+                    string sheet = o.type.Contains("wood") ? "/obj/item/stack/sheet/mineral/wood" : o.type.Contains("reinforced") ? Plasteel : o.type.Contains("plasmaglass") ? "/obj/item/stack/sheet/plasmaglass" : o.type.Contains("glass") ? Glass : Metal;
                     if (!o.type.Contains("rack")) DropStack(sheet, 1, cell);
-                    DropStack(Rods, o.type.Contains("rack") ? 1 : 2, cell);
+                    // BM deconstruct: the top comes off, the frame stays (a wrench on it gives the rods)
+                    StructureTemplate ft = o.type.Contains("rack") ? null : TemplateFor(o.type.Contains("wood") ? TableFrame + "/wood" : TableFrame) ?? TemplateFor(TableFrame);
+                    if (ft != null)
+                    {
+                        int fi = Map.AddObject(new StationObject { type = ft.type, kind = ft.kind, name = ft.name, s = ft.s, layer = ft.layer, dense = false, dir = 2, x = cell.x, y = cell.y });
+                        if (objIntegrity != null && objIntegrity.Length <= fi) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+                    }
+                    else DropStack(Rods, o.type.Contains("rack") ? 1 : 2, cell);
+                    ResmoothTables(cell);
                     Sfx("ratchet", c.Position);
                     Changed(cell);
                     return "Стол разобран.";
