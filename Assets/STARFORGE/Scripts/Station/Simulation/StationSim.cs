@@ -103,6 +103,7 @@ namespace Starforge
             InitPlanetoidLife();   // the planetoid's flora, animals and air (StationSim.Planetoid)
             SeedPlanetRareOres();  // diamond and bluespace veins for the hermits (StationSim.HermitChain)
             SpawnOreVeins();       // WhiteMoon surface ore veins (StationSim.OreVeins)
+            SpawnZone();           // SierraBay12 STALKER anomalies and artefacts on the planetoid (StationSim.Zone)
             SetupHermitShelter();  // cryo bay, ore silo and kit in the hermit's home
             PlaceShieldGenerator(); // the hull shield generator in engineering (StationSim.Shield)
             PlacePointDefense();    // anti-meteor batteries on the hull (StationSim.PointDefense)
@@ -277,6 +278,7 @@ namespace Starforge
             TickPointDefense(dt);
             TickOreVeins(dt);
             TickSmithy(dt);
+            TickZone(dt);
             TickHermitGoals(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);

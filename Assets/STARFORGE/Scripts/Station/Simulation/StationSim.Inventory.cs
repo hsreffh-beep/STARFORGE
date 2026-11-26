@@ -236,6 +236,7 @@ namespace Starforge
             }
             e.Pos = p;
             AddToCell(e);
+            ZoneItemLanded(e, p);   // a bolt onto an anomaly sets it off (StationSim.Zone)
             Splash(e, p);
             if (ItemsChanged != null) ItemsChanged(Cell(p));
             Notice(c.FirstName + " бросает " + e.Def.name + (hit != null ? " в " + hit.FirstName + "!" : "."), c);

@@ -22031,6 +22031,158 @@
    "frames": 3,
    "fps": 3.08,
    "source": "obj"
+  },
+  {
+   "name": "zone_zharka_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 18,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_electra_activation",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_electra_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_zharka_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_rvach_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_trampline_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_vspishka_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_teleport",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 11.36,
+   "source": "icons"
+  },
+  {
+   "name": "art_pruzhina",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_svetlyak",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 13,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_fire_ball",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_flyer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_gravi",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_zjemchug",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_crystal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "zone_detector_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_detector_scanning_and_peak",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 18,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_bolt",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_bolt_bag",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
   }
  ]
 }

@@ -55,6 +55,18 @@ namespace Starforge
                     r.transform.position = new Vector3(p.Cell.x + 0.5f, p.Cell.y + 0.5f, -0.02f);
                 }
             }
+            // SierraBay12 Zone anomalies: a faint shimmer, plain under a detector, the effect when one goes off
+            foreach (ZoneTrap z in sim.ZoneTraps)
+            {
+                bool active = sim.Elapsed < z.ActiveUntil;
+                bool shown = sim.DetectorShows(z);
+                float shimmer = 0.10f + 0.08f * Mathf.Sin(Time.time * 2.3f + z.Cell.x * 1.7f + z.Cell.y);
+                SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
+                string idle = z.Kind == "teleport" ? "zone_teleport" : "zone_" + z.Kind + "_idle";
+                r.sprite = active ? SpriteLibrary.Frame(z.Kind == "electra" ? "zone_electra_activation" : z.Kind == "zharka" ? "zone_zharka_active" : idle, sim.Elapsed - (z.ActiveUntil - 1.2f)) : SpriteLibrary.Frame(idle, Time.time);
+                r.color = new Color(1f, 1f, 1f, active ? 1f : shown ? 0.85f : shimmer);
+                r.transform.position = new Vector3(z.Cell.x + 0.5f, z.Cell.y + 0.5f, -0.02f);
+            }
             // WhiteMoon smithy (StationSim.Forging)
             foreach (ForgeStation f in sim.Smithy)
             {

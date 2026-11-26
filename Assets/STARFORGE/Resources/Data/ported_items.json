@@ -788,6 +788,142 @@
    "throwforce": 10,
    "sharp": false,
    "slot": "back"
+  },
+  {
+   "type": "/obj/item/anomaly_detector",
+   "name": "детектор аномалий",
+   "desc": "Детектор аномалий (SierraBay12): в руке пищит тем чаще, чем ближе аномалия, и показывает те, что в трёх шагах.",
+   "icon": "zone_detector_idle",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/stack/anomaly_bolt",
+   "name": "болты",
+   "desc": "Болты: бросьте на подозрительное место — аномалия сработает впустую.",
+   "icon": "zone_bolt",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 20,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "throwforce": 2
+  },
+  {
+   "type": "/obj/item/artefact/zjemchug",
+   "name": "артефакт «Жемчуг»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе затягивает раны. Ценится у скупщиков.",
+   "icon": "art_zjemchug",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/svetlyak",
+   "name": "артефакт «Дух-светляк»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе залечивает ожоги. Ценится у скупщиков.",
+   "icon": "art_svetlyak",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/crystal",
+   "name": "артефакт «Кристалл»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе вытягивает яды. Ценится у скупщиков.",
+   "icon": "art_crystal",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/fire_ball",
+   "name": "артефакт «Жар»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе греет и гасит жар «Жарки». Ценится у скупщиков.",
+   "icon": "art_fire_ball",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/pruzhina",
+   "name": "артефакт «Пружина-батарейка»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе отводит разряд «Электры». Ценится у скупщиков.",
+   "icon": "art_pruzhina",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/gravi",
+   "name": "артефакт «Грави-блокер»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе держит на ногах у «Трамплина». Ценится у скупщиков.",
+   "icon": "art_gravi",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/artefact/flyer",
+   "name": "артефакт «Грави-летун»",
+   "desc": "Артефакт Зоны (SierraBay12 anomaly): при себе облегчает шаг. Ценится у скупщиков.",
+   "icon": "art_flyer",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 2,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
   }
  ]
 }
