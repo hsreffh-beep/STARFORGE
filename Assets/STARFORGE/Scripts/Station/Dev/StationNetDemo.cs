@@ -34,23 +34,25 @@ namespace Starforge
         }
 
         static void Log(string s) { Debug.Log("STARFORGE NETDEMO: " + s); }
+        void OnDisable() { Log(role + " demo disabled (active " + gameObject.activeInHierarchy + ")"); }
+        void OnDestroy() { Log(role + " demo destroyed"); }
 
         IEnumerator Shot(string name)
         {
             if (shotDir == null) yield break;
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, name + ".png"));
-            yield return new WaitForSecondsRealtime(0.5f);
+            { float tw = Time.realtimeSinceStartup + (0.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
         }
 
         IEnumerator Run()
         {
-            yield return new WaitForSecondsRealtime(1f);
+            { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             game.SelectedJob = game.Catalog.Job(role == "host" ? "captain" : "engineer") ?? game.Catalog.Job("assistant");
             game.Profile.name = role == "host" ? "Хост Хостов" : "Клиент Клиентов";
             if (role == "host") { game.NetHostPending = true; game.StartShift(); }
             else { game.NetJoinPending = true; game.NetJoinAddress = address; game.StartShift(); }
-            float until = Time.realtimeSinceStartup + 30f;
+            float until = Time.realtimeSinceStartup + 120f;   // a client loads the whole map first
             while (game.Phase != GamePhase.Playing && Time.realtimeSinceStartup < until) yield return null;
             Log(role + " playing=" + (game.Phase == GamePhase.Playing) + " role=" + game.NetRole + " status=" + game.NetStatus);
             if (game.Phase != GamePhase.Playing) { Application.Quit(); yield break; }
@@ -65,7 +67,7 @@ namespace Starforge
             int seen = 0;
             while (Time.realtimeSinceStartup < end)
             {
-                yield return new WaitForSecondsRealtime(2f);
+                { float tw = Time.realtimeSinceStartup + (2f); while (Time.realtimeSinceStartup < tw) yield return null; }
                 foreach (RemotePlayer rp in game.Remotes)
                     Log("host sees " + rp.Name + " crew " + rp.Crew.Id + " intent " + rp.Crew.Intent + " at " + rp.Crew.Position.ToString("F2") + " hands " + (rp.Crew.Hands[0] != null ? rp.Crew.Hands[0].Def.name : "-") + "/" + (rp.Crew.Hands[1] != null ? rp.Crew.Hands[1].Def.name : "-")
                         + " sent " + rp.Peer.BytesOut + " recv " + rp.Peer.BytesIn);
@@ -90,26 +92,26 @@ namespace Starforge
             StationSim sim = game.Sim;
             CrewMember me = sim.Player;
             Log("client crew " + me.Id + " " + me.Name + " at " + me.Position.ToString("F2") + " crew " + sim.Crew.Count + " items " + sim.Items.Count + " hands " + (me.Hands[0] != null ? me.Hands[0].Def.name : "-"));
-            yield return new WaitForSecondsRealtime(1.5f);
+            { float tw = Time.realtimeSinceStartup + (1.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
             yield return Shot("net_client_start");
             // walk: a few seconds to the right, then up, as held keys
             Vector2 p0 = me.Position;
             yield return Walk("right", 1.2f);
             yield return Walk("down", 0.8f);
-            yield return new WaitForSecondsRealtime(1f);
+            { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             Log("client walked " + p0.ToString("F2") + " -> " + me.Position.ToString("F2"));
             // say something
             game.NetSendChat("Привет со второго компьютера!");
-            yield return new WaitForSecondsRealtime(1f);
+            { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             // pick up the wrench the host puts at this player's feet
             ItemEntity it = null;
             float wait = Time.realtimeSinceStartup + 15f;
-            while (it == null && Time.realtimeSinceStartup < wait) { it = sim.NearestFloorItem(me.Position, 1.6f, d => d.type == "/obj/item/wrench"); yield return new WaitForSecondsRealtime(0.3f); }
+            while (it == null && Time.realtimeSinceStartup < wait) { it = sim.NearestFloorItem(me.Position, 1.6f, d => d.type == "/obj/item/wrench"); { float tw = Time.realtimeSinceStartup + (0.3f); while (Time.realtimeSinceStartup < tw) yield return null; } }
             if (it != null)
             {
                 Log("client goes for " + it.Def.name + " #" + it.Id + " at " + it.Pos.ToString("F2"));
                 game.NetDemoClick(it.Pos, 0);
-                yield return new WaitForSecondsRealtime(1.5f);
+                { float tw = Time.realtimeSinceStartup + (1.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
                 Log("client hands after click: " + (me.Hands[0] != null ? me.Hands[0].Def.name + "#" + me.Hands[0].Id : "-") + " / " + (me.Hands[1] != null ? me.Hands[1].Def.name + "#" + me.Hands[1].Id : "-") + " item holder " + (it.Holder != null ? it.Holder.Name : "none"));
             }
             yield return Shot("net_client_mid");
@@ -117,10 +119,10 @@ namespace Starforge
             Vector2 ic = game.UI.IntentCenter(3);
             game.NetSendGui(game.UI.NetDemoEvent(EventType.MouseDown, ic), game.UI);
             game.NetSendGui(game.UI.NetDemoEvent(EventType.MouseUp, ic), game.UI);
-            yield return new WaitForSecondsRealtime(1.5f);
+            { float tw = Time.realtimeSinceStartup + (1.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
             Log("client intent after HUD click: " + me.Intent);
             float end = Time.realtimeSinceStartup + Mathf.Max(5f, stay - 20f);
-            while (Time.realtimeSinceStartup < end) yield return new WaitForSecondsRealtime(1f);
+            while (Time.realtimeSinceStartup < end) { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             int local = 0, sys = 0;
             foreach (ChatMessage m in sim.Radio.Log) { if (m.Local) local++; if (m.System) sys++; }
             Log("client log: local " + local + " system " + sys + " last: " + (sim.Radio.Log.Count > 0 ? sim.Radio.Log[sim.Radio.Log.Count - 1].Text : "-"));
