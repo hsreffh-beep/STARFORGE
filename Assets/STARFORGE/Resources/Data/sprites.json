@@ -21311,6 +21311,22 @@
    "frames": 8,
    "fps": 10.0,
    "source": "machines"
+  },
+  {
+   "name": "sierra_pointdefense_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_pointdefense",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
   }
  ]
 }

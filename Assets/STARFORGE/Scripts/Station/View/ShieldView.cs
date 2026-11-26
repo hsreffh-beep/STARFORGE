@@ -12,6 +12,7 @@ namespace Starforge
         readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
         Material additive;
         SpriteRenderer gen;
+        readonly List<SpriteRenderer> turrets = new List<SpriteRenderer>();
 
         public ShieldView(StationSim sim, Transform parent)
         {
@@ -26,6 +27,8 @@ namespace Starforge
         {
             while (pool.Count <= n) { SpriteRenderer r = StationRenderer.NewSprite(root, "Shield", Vector3.zero, StationRenderer.OrderGlow); if (additive != null) r.sharedMaterial = additive; pool.Add(r); }
             pool[n].enabled = true;
+            pool[n].transform.rotation = Quaternion.identity;
+            pool[n].transform.localScale = Vector3.one;
             return pool[n];
         }
 
@@ -39,6 +42,29 @@ namespace Starforge
                 if (gen == null) gen = StationRenderer.NewSprite(root, "ShieldGen", Vector3.zero, StationRenderer.OrderObjects);
                 gen.sprite = SpriteLibrary.Get(sim.ShieldUp ? "sierra_generator1" : "sierra_generator0");
                 gen.transform.position = new Vector3(g.X + 0.5f, g.Y + 0.5f, -0.01f);
+            }
+            // point defense batteries, turned toward their target, and their salvos (StationSim.PointDefense)
+            while (turrets.Count < sim.PdTurrets.Count) turrets.Add(StationRenderer.NewSprite(root, "PointDefense", Vector3.zero, StationRenderer.OrderObjects));
+            for (int i = 0; i < turrets.Count; i++)
+            {
+                bool on = i < sim.PdTurrets.Count;
+                turrets[i].enabled = on;
+                if (!on) continue;
+                PdTurret pd = sim.PdTurrets[i];
+                turrets[i].sprite = SpriteLibrary.Get("sierra_pointdefense");
+                turrets[i].transform.position = new Vector3(pd.Cell.x + 0.5f, pd.Cell.y + 0.5f, -0.01f);
+                turrets[i].transform.rotation = Quaternion.Euler(0f, 0f, pd.Angle - 90f);
+            }
+            foreach (KeyValuePair<Vector2, Vector2> shot in sim.PdShots)
+            {
+                SpriteRenderer r = Get(n++);
+                if (additive != null) r.sharedMaterial = additive;
+                r.sprite = SpriteLibrary.Get("glow");
+                Vector2 d = shot.Value - shot.Key;
+                r.color = new Color(1f, 0.85f, 0.5f, 0.9f);
+                r.transform.position = new Vector3((shot.Key.x + shot.Value.x) * 0.5f, (shot.Key.y + shot.Value.y) * 0.5f, -0.03f);
+                r.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+                r.transform.localScale = new Vector3(d.magnitude, 0.08f, 1f);
             }
             foreach (KeyValuePair<Vector2, float> hit in sim.ShieldImpacts)
             {
