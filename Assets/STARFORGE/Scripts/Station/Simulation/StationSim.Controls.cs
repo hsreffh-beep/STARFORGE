@@ -220,6 +220,17 @@ namespace Starforge
         static bool Faces(CrewMember c, Vector2 from) { return Vector2.Dot(FacingVec(c.Facing), from - c.Position) > 0f; }
 
         /// <summary>A melee blow against a blocking or parrying target facing the attacker. True when it was stopped.</summary>
+        /// <summary>SierraBay12 dodge_animation: the one missed steps aside (never towards the attacker), 0.5 s out and back.</summary>
+        public void Dodge(CrewMember t, Vector2 from)
+        {
+            Vector2 away = t.Position - from;
+            Vector2[] dirs = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+            Vector2 d;
+            do d = dirs[rng.Next(4)]; while (away.sqrMagnitude > 0.01f && Vector2.Dot(d, away.normalized) < -0.7f);
+            t.DodgeDir = d;
+            t.DodgeAnim = 0.5f;
+        }
+
         bool Deflect(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
             if (!target.CanAct || !Faces(target, attacker.Position)) return false;

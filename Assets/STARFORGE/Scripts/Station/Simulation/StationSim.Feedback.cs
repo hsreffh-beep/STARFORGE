@@ -101,6 +101,7 @@ namespace Starforge
             Footsteps(c);
             if (c.AttackAnim > 0f) c.AttackAnim -= dt;
             if (c.HitAnim > 0f) c.HitAnim -= dt;
+            if (c.DodgeAnim > 0f) c.DodgeAnim -= dt;
             if (c.PainCooldown > 0f) c.PainCooldown -= dt;
             bool lying = c.Lying && !c.Resting;
             if (lying && !c.WasLying && !c.IsSilicon && c.BodySprite == null) Sfx("bodyfall", c.Position);

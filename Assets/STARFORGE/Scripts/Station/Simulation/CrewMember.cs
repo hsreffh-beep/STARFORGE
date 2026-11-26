@@ -175,6 +175,7 @@ namespace Starforge
 
         // Animation cues for the view (set by the simulation, counted down by PawnView).
         public float AttackAnim, HitAnim;
+        public float DodgeAnim; public Vector2 DodgeDir;   // SierraBay12 dodge_animation: a 6 px sidestep on a miss
         public Vector2 AttackDir, HitDir;
         public bool AttackRanged;
         public int SwingCount;          // alternates the arc of a melee swing (fore- and backhand)

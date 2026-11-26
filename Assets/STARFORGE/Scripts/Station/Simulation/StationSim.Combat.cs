@@ -89,6 +89,7 @@ namespace Starforge
             if (!stamina && !shot && Random01 < (zone == "head" ? 0.2f : 0.08f) && !target.Lying)
             {
                 Sfx("punchmiss", attacker.Position);
+                Dodge(target, attacker.Position);
                 Notice(attacker.FirstName + " промахивается по " + target.FirstName + ".", attacker);
                 return;
             }
