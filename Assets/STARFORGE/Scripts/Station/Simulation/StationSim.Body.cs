@@ -41,9 +41,44 @@ namespace Starforge
             if (c.Lines.Count > 3) c.Lines.RemoveAt(0);
         }
 
+        /// <summary>WhiteMoon emotes (modular_skyrat/modules/emotes): *key -> the action and its sound.</summary>
+        static readonly string[][] EmoteTable =
+        {
+            new[] { "blush", "краснеет.", "wm_blush" }, new[] { "clap", "хлопает в ладоши.", "wm_clap" }, new[] { "snap", "щёлкает пальцами.", "wm_snap" },
+            new[] { "snore", "храпит.", "wm_snore" }, new[] { "yawn", "зевает.", "wm_yawn_m1" }, new[] { "sweatdrop", "покрывается испариной.", "wm_sweatdrop" },
+            new[] { "realize", "вдруг всё понимает!", "wm_realize" }, new[] { "question", "озадаченно склоняет голову?", "wm_question" },
+            new[] { "annoyed", "раздражённо вздыхает.", "wm_annoyed" }, new[] { "purr", "мурлычет.", "wm_feline_purr" }, new[] { "meow", "мяукает.", "wm_meow" },
+            new[] { "hiss", "шипит.", "wm_hiss" }, new[] { "bark", "лает.", "wm_bark2" }, new[] { "howl", "воет.", "wm_howl" }, new[] { "growl", "рычит.", "wm_growl" },
+            new[] { "awoo", "тянет: «Ау-у-у!»", "wm_awoo" }, new[] { "nya", "мяукает: «Ня!»", "wm_nya" }, new[] { "weh", "выдаёт: «Вех!»", "wm_weh" },
+            new[] { "squish", "хлюпает.", "wm_slime_squish" }, new[] { "peep", "пищит.", "wm_peep_once" }, new[] { "hoot", "ухает.", "wm_hoot" },
+            new[] { "caw", "каркает.", "wm_caw" }, new[] { "moo", "мычит.", "wm_moo" }, new[] { "baa", "блеет.", "wm_baa" }, new[] { "honk", "гогочет.", "wm_goose_honk" },
+            new[] { "yes", "утвердительно пищит.", "wm_synth_yes" }, new[] { "no", "отрицательно пищит.", "wm_synth_no" },
+            new[] { "scream", "кричит!", "" }, new[] { "cry", "плачет.", "" }, new[] { "sigh", "вздыхает.", "" },
+            new[] { "smirk", "ухмыляется.", "" }, new[] { "eyeroll", "закатывает глаза.", "" }, new[] { "squint", "щурится.", "" },
+            new[] { "blep", "показывает кончик языка.", "" }, new[] { "tilt", "склоняет голову набок.", "" }, new[] { "huff", "фыркает.", "" },
+            new[] { "wave", "машет рукой.", "" }, new[] { "nod", "кивает.", "" }, new[] { "shrug", "пожимает плечами.", "" }, new[] { "smile", "улыбается.", "" },
+        };
+
+        public static string[] EmoteKeys { get { string[] k = new string[EmoteTable.Length]; for (int i = 0; i < k.Length; i++) k[i] = EmoteTable[i][0]; return k; } }
+
         public void Emote(CrewMember c, string text)
         {
             if (string.IsNullOrEmpty(text)) return;
+            {
+                string key = (text.StartsWith("*") ? text.Substring(1) : text).Trim().ToLowerInvariant();
+                foreach (string[] e in EmoteTable)
+                {
+                    if (e[0] != key) continue;
+                    text = e[1];
+                    string snd = e[2];
+                    if (key == "scream") snd = c.Profile != null && c.Profile.female ? "wm_scream_f1" : "wm_scream_m";
+                    if (!string.IsNullOrEmpty(snd)) Sfx(snd, c.Position);
+                    if (key == "blush") FaceEmote(c, "blush");
+                    if (key == "cry") FaceEmote(c, "cry");
+                    if (key == "sigh") FaceEmote(c, "sigh");
+                    break;
+                }
+            }
             FaceEmote(c, text);
             PushLine(c, text, true);
             ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), "<i>" + text + "</i>");
