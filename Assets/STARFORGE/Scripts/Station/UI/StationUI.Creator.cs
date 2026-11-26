@@ -29,8 +29,12 @@ namespace Starforge
             else pickerOptions = null;
         }
 
+        float previewTilt;
+        string pickerHover;   // the option being tried on the doll while the mouse is over it
+
         void OpenPicker(string title, List<KeyValuePair<string, string>> options, string current, Action<string> apply)
         {
+            pickerHover = null;
             pickerTitle = title;
             pickerOptions = options;
             pickerCurrent = current;
@@ -46,15 +50,18 @@ namespace Starforge
         void DrawPicker()
         {
             if (pickerOptions == null) return;
-            theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.03f, 0.55f));
-            Rect r = new Rect((W - 460) * 0.5f, Mathf.Max(40f, (H - 560) * 0.5f), 460, Mathf.Min(560, H - 80));
+            theme.Fill(new Rect(0, 0, W - 320, H), new Color(0f, 0.01f, 0.03f, 0.4f));   // the doll on the right stays clear: you see what you try
+            Rect r = new Rect(Mathf.Max(240f, W - 320 - 470), Mathf.Max(40f, (H - 560) * 0.5f), 460, Mathf.Min(560, H - 80));
             r = Movable("creator0", r);   // drag it by its title out of the way (StationUI.Movable)
             Matrix4x4 keep = GUI.matrix;
             PopIn(pickerOpenedAt, r.center);
             theme.CyberPanel(r, pickerTitle, UITheme.NeonCyan, pickerOptions.Count + " ВАРИАНТОВ");
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button) || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape))
-            { pickerOptions = null; GUI.matrix = keep; return; }
+            {
+                if (pickerHover != null && !string.IsNullOrEmpty(pickerCurrent) && pickerApply != null) pickerApply(pickerCurrent);   // closed without choosing: back as it was
+                pickerOptions = null; pickerHover = null; GUI.matrix = keep; return;
+            }
             GUI.Label(new Rect(r.x + 16, r.y + 48, 60, 24), UITheme.Colored("ПОИСК", UITheme.Dim), theme.CyberMono);
             GUI.SetNextControlName("pickerSearch");
             pickerSearch = GUI.TextField(new Rect(r.x + 72, r.y + 46, r.width - 88, 26), pickerSearch, 40, theme.Field);
@@ -72,11 +79,15 @@ namespace Starforge
                 if (cur || over) theme.Fill(row, new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, cur ? 0.18f : 0.08f));
                 if (cur) theme.Fill(new Rect(row.x, row.y, 3, row.height), UITheme.NeonCyan);
                 GUI.Label(new Rect(row.x + 10, row.y + 5, row.width - 20, 20), shown[i].Value, theme.Small);
+                // try it on: the doll wears the option under the mouse (replacing pickers only, not "add another")
+                if (over && Event.current.type == EventType.Repaint && !string.IsNullOrEmpty(pickerCurrent) && pickerApply != null && pickerHover != shown[i].Key)
+                { pickerHover = shown[i].Key; pickerApply(pickerHover); }
                 if (GUI.Button(row, "", GUIStyle.none))
                 {
                     Action<string> apply = pickerApply;
                     string id = shown[i].Key;
                     pickerOptions = null;
+                    pickerHover = null;
                     apply(id);
                     game.Sound.Click();
                     break;

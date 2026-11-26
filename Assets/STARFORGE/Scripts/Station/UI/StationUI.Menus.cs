@@ -152,7 +152,15 @@ namespace Starforge
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
             // the underwear tab shows the person without the outfit
             Sprite[] frames = creatorTab == 6 || creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform);
-            theme.Sprite(new Rect(stage.x + 15, stage.y + 20, 240, 240), frames[previewDir]);
+            // the doll leans with the tilt buttons (WhiteMoon tilt), turned around its feet
+            Rect dollRect = new Rect(stage.x + 15, stage.y + 20, 240, 240);
+            Matrix4x4 dollKeep = GUI.matrix;
+            if (Mathf.Abs(previewTilt) > 0.1f) GUIUtility.RotateAroundPivot(previewTilt, new Vector2(dollRect.center.x, dollRect.yMax - 20f));
+            theme.Sprite(dollRect, frames[previewDir]);
+            GUI.matrix = dollKeep;
+            if (GUI.Button(new Rect(stage.x + 4, stage.y + 4, 30, 24), "↶", theme.Button)) previewTilt = Mathf.Clamp(previewTilt - 15f, -45f, 45f);
+            if (GUI.Button(new Rect(stage.x + 38, stage.y + 4, 30, 24), "↷", theme.Button)) previewTilt = Mathf.Clamp(previewTilt + 15f, -45f, 45f);
+            if (Mathf.Abs(previewTilt) > 0.1f && GUI.Button(new Rect(stage.x + 72, stage.y + 4, 30, 24), "0", theme.Button)) previewTilt = 0f;
             string[] dirs = { "Спереди", "Сзади", "Справа", "Слева" };
             if (GUI.Button(new Rect(pv.x + 8, stage.yMax + 8, 40, 28), "◄", theme.Button)) previewDir = (previewDir + 3) % 4;
             GUI.Label(new Rect(pv.x + 50, stage.yMax + 12, 190, 20), dirs[previewDir], theme.Center);
