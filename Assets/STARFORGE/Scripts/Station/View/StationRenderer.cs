@@ -407,6 +407,7 @@ namespace Starforge
             floorLiquids = new FloorLiquidView(sim, root, OrderDecals + 2);
             moldView = new MoldView(sim, root);
             shieldView = new ShieldView(sim, root);
+            jukeboxView = new JukeboxView(sim, root);
             footprints = new FootprintView(sim, root, (x, y) => { if (!NaturalAt(x, y)) return -1; return LiquidAt(x, y) ? TileArt.Liquid : art.Category(map.File.turfSprite[x + y * map.Width]); });   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
@@ -463,6 +464,7 @@ namespace Starforge
             if (moldView != null) { moldView.Clear(); moldView = null; }
             if (shieldView != null) { shieldView.Clear(); shieldView = null; }
             if (footprints != null) { footprints.Clear(); footprints = null; }
+            if (jukeboxView != null) { jukeboxView.Clear(); jukeboxView = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
@@ -1412,6 +1414,7 @@ namespace Starforge
         MoldView moldView;
         ShieldView shieldView;
         FootprintView footprints;
+        JukeboxView jukeboxView;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -2193,6 +2196,7 @@ namespace Starforge
             if (moldView != null) moldView.Update();
             if (shieldView != null) shieldView.Update();
             if (footprints != null) footprints.Update();
+            if (jukeboxView != null) jukeboxView.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();

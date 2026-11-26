@@ -738,6 +738,16 @@ namespace Starforge
                 string mo = Sim.AttackMold(p, cell, p.HeldItem);
                 if (mo != null) { UI.Toast(mo); return; }
             }
+            // the jukebox: its track list (StationSim.Jukebox)
+            int jb = left && p.HeldItem == null ? Sim.JukeboxAt(cell) : -1;
+            if (jb >= 0)
+            {
+                List<KeyValuePair<string, Action>> jo = new List<KeyValuePair<string, Action>>();
+                foreach (string[] tr in StationSim.JukeboxTracks) { string track = tr[0]; jo.Add(new KeyValuePair<string, Action>(tr[1], () => UI.Toast(Sim.PlayJukebox(p, jb, track)))); }
+                jo.Add(new KeyValuePair<string, Action>("Стоп", () => UI.Toast(Sim.PlayJukebox(p, jb, null))));
+                UI.OpenChoices(cell, "Музыкальный автомат", jo);
+                return;
+            }
             // BM decal painter on a floor: a menu of decals (and the colour), turned the way you face
             if (left && p.HeldItem != null && StationSim.IsDecalPainter(p.HeldItem.Def) && Sim.Map.DoorAt(cell.x, cell.y) == null)
             {
