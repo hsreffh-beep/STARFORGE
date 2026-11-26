@@ -2790,3 +2790,10 @@
 - Celadon: wall painting with a spray can; fishing (rods, worms, 10 fish) and a ported-items loader (Resources/Data/ported_items.json).
 - SierraBay12: vision cone under helmets; cardiac rhythms, heart attacks, defib on V-fib.
 - Tools: import_hull_smooth.py, import_bsminer.py, import_emote_visuals.py, import_dmi_strips.py (any DMI state into SpriteLibrary).
+
+## Unity 7 ports, part 2 (2026-11-26, build v0.88 u7)
+- SierraBay12: hull shield generator and point defense batteries; STALKER Zone anomalies with detector, bolts and 7 artefacts; hallucinations; taming; petting zoo animals by climate; weather with effects (blizzard, sand, ash, rain, lightning); jukebox with the Europa library.
+- WhiteMoon: ore veins on the planetoid, stone, reagent forging (forge, anvil, basin, 7 weapons, imbuing), ceramics (clay, throwing wheel, firing), glassblowing, polarized windows, 40 emotes with sounds.
+- Celadon: sauna oven, outpost missions as cargo bounties.
+- BM: decal painter. Footprints on soft ground, zero-g drift of thrown items.
+- Build: D:/STARFORGE_work/STARFORGE_v0.88_u7_win64.zip (132 MB), -sfvisual run on all six planets without exceptions.
