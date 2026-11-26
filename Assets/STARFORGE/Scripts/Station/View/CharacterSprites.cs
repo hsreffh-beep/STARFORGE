@@ -411,6 +411,41 @@ namespace Starforge
         }
 
         public static void ClearCache() { cache.Clear(); }
+
+        /// <summary>The emissive pixels of a person: glowing eyes, and the markings when "allow glow" is on; null when none.</summary>
+        public static Sprite[] Glow(CharacterProfile p)
+        {
+            if (p == null || (!p.eyeGlow && !p.allowGlow)) return null;
+            string key = "glow|" + p.AppearanceKey + (p.eyeGlow ? "|e" : "") + (p.allowGlow ? "|m" : "");
+            Sprite[] s;
+            if (cache.TryGetValue(key, out s)) return s;
+            Color32[] px = new Color32[W * H];
+            if (p.allowGlow)
+            {
+                string sp = CrewCatalog.BodyOf(p.species);
+                string g = p.female ? "f" : "m";
+                AppearanceDef mk = AppearanceDB.Find(AppearanceDB.Markings, p.marking);
+                if (mk != null) BlendMatrix(px, Part(p.female && !string.IsNullOrEmpty(mk.spriteF) ? mk.spriteF : mk.sprite), p.mutant1, p.mutant2, p.mutant3);
+                if (p.markings != null)
+                    foreach (MarkingEntry me in p.markings)
+                    {
+                        AppearanceDef md = AppearanceDB.Find(AppearanceDB.Markings, me.id);
+                        int mz = System.Array.IndexOf(StationSim.Zones, me.zone);
+                        if (md == null || mz < 0) continue;
+                        BlendMatrixMasked(px, Part(p.female && !string.IsNullOrEmpty(md.spriteF) ? md.spriteF : md.sprite), ZoneMask(sp, g, mz), me.color, me.color2, me.color3);
+                    }
+            }
+            if (p.eyeGlow)
+            {
+                if (p.heterochromia) BlendEyes(px, Part("eyes"), p.eyes, p.eyesRight);
+                else Blend(px, Part("eyes"), p.eyes);
+            }
+            bool any = false;
+            for (int i = 0; i < px.Length && !any; i++) any = px[i].a > 0;
+            s = any ? Make(px) : null;
+            cache[key] = s;
+            return s;
+        }
     }
 
     /// <summary>BM in-hand sprites (Tools/import_inhands.py): per item, a 4-direction strip for each hand.</summary>
@@ -713,32 +748,27 @@ namespace Starforge
                 flameGlow.transform.localScale = Vector3.one * (2.6f + fl);
             }
             else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
-            // BM eye glow (the creator's "glowing eyes"): a faint shine at the face, brighter the darker it is; not from behind
-            CharacterProfile ep = Member.Profile;
-            bool glowEyes = ep != null && ep.eyeGlow && !Member.Dead && Member.Facing != 1 && !StationSim.Blind(Member) && Member.BodySprite == null;
-            if (glowEyes && eyeGlow == null)
+            // BM emissive layer: glowing eyes (their own pixels in their own colour) and, with "allow glow", the markings'
+            // shapes and colours — drawn over the body on its frame, so it turns, leans and scales with it, brighter in the dark
+            Sprite[] glowFrames = Member.Dead || Member.BodySprite != null || StationSim.Blind(Member) ? null : CharacterSprites.Glow(Member.Profile);
+            if (glowFrames != null && eyeGlow == null)
             {
-                eyeGlow = StationRenderer.NewSprite(transform, "EyeGlow", Vector3.zero, StationRenderer.OrderGlow);
+                eyeGlow = StationRenderer.NewSprite(body.transform, "Emissive", new Vector3(0f, 0f, -0.002f), StationRenderer.OrderGlow);
                 Shader ea = Resources.Load<Shader>("Shaders/Additive");
                 if (ea != null) eyeGlow.sharedMaterial = new Material(ea);
-                eyeGlow.sprite = SpriteLibrary.Get("glow");
             }
             if (eyeGlow != null)
             {
-                eyeGlow.enabled = glowEyes;
-                if (glowEyes)
+                eyeGlow.enabled = glowFrames != null;
+                if (glowFrames != null)
                 {
+                    eyeGlow.sprite = glowFrames[Mathf.Clamp(Member.Facing, 0, 3)];
                     float lit = StationRenderer.Current != null ? StationRenderer.Current.BrightnessAt(transform.position) : 1f;
                     float dk = Mathf.Clamp01(1f - lit * 1.3f);
-                    float side = Member.Facing == 2 ? 0.07f : Member.Facing == 3 ? -0.07f : 0f;
-                    float bsz = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) * Mathf.Clamp(Member.Profile.height, 0.9f, 1.1f) : 1f;
-                    eyeGlow.transform.localPosition = new Vector3(side + offset.x, (0.66f + offset.y) * bsz, 0f);
-                    eyeGlow.transform.localScale = Vector3.one * 0.22f;
-                    Color ec = ep.eyes; ec.a = 0.25f + 0.65f * dk;
-                    eyeGlow.color = ec;
+                    eyeGlow.color = new Color(1f, 1f, 1f, 0.35f + 0.6f * dk);
                 }
             }
-            UpdateEyeGlow();
+            // (the old round eye blobs, UpdateEyeGlow, are replaced by the emissive layer above)
             UpdateFace();
             cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
             if (cuffs.enabled)
