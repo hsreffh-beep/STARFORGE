@@ -9,6 +9,8 @@ namespace Starforge
     /// </summary>
     public static class CharacterSprites
     {
+        /// <summary>Exosuits (Ripley...) are drawn this much bigger than a person: a 32 px mech beside a 32 px human reads as a toy.</summary>
+        public const float MechScale = 1.3f;
         static readonly Dictionary<string, Sprite[]> cache = new Dictionary<string, Sprite[]>();
         static readonly Dictionary<string, Color32[]> parts = new Dictionary<string, Color32[]>();
         const int W = 128, H = 32;
@@ -640,6 +642,7 @@ namespace Starforge
             body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
             // BM body size: the person drawn larger or smaller, feet on the floor (the sprite's pivot is at the feet)
             float bs = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) : 1f;
+            if (Member.BodySprite != null && Member.BodySprite.StartsWith("mech_")) bs = CharacterSprites.MechScale;   // an exosuit towers over people whatever the pilot's size
             if (Mathf.Abs(body.transform.localScale.x - bs) > 0.001f) body.transform.localScale = new Vector3(bs, bs, 1f);
 
             // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.

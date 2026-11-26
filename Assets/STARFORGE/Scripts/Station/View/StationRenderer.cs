@@ -1398,6 +1398,7 @@ namespace Starforge
                 if (e.Def.kind != "mech" || e.Holder != null || e.Container != null || body == null) continue;
                 if (n >= mechViews.Count) mechViews.Add(NewSprite(root, "Mech", Vector3.zero, OrderPawns - 1));
                 mechViews[n].sprite = body[0];
+                mechViews[n].transform.localScale = new Vector3(CharacterSprites.MechScale, CharacterSprites.MechScale, 1f);
                 mechViews[n].transform.position = new Vector3(e.Pos.x, e.Pos.y, e.Pos.y * 0.01f);
                 mechViews[n].enabled = true;
                 n++;
