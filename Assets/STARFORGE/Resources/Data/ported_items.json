@@ -383,6 +383,411 @@
     0
    ],
    "material": "stone"
+  },
+  {
+   "type": "/obj/item/forging/hammer",
+   "name": "кузнечный молот",
+   "desc": "Молот кузнеца (WhiteMoon reagent forging): кует раскалённый металл на наковальне.",
+   "icon": "forge_hammer",
+   "kind": "item",
+   "tool": "hammer",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 10
+  },
+  {
+   "type": "/obj/item/forging/tongs",
+   "name": "клещи",
+   "desc": "Кузнечные клещи.",
+   "icon": "forge_tong_empty",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 6
+  },
+  {
+   "type": "/obj/item/forging/hot_billet",
+   "name": "раскалённая заготовка",
+   "desc": "Добела раскалённый металл: на наковальню, пока не остыл.",
+   "icon": "forge_hot_plate",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/billet",
+   "name": "остывшая заготовка",
+   "desc": "Остывший металл: снова в горн.",
+   "icon": "forge_plate",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/blade",
+   "name": "раскалённый клинок меча",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_blade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/blade",
+   "name": "клинок меча",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_blade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/katanablade",
+   "name": "раскалённый клинок катаны",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_katanablade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/katanablade",
+   "name": "клинок катаны",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_katanablade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/daggerblade",
+   "name": "раскалённый клинок кинжала",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_daggerblade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/daggerblade",
+   "name": "клинок кинжала",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_daggerblade",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/spearhead",
+   "name": "раскалённый наконечник копья",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_spearhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/spearhead",
+   "name": "наконечник копья",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_spearhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/axehead",
+   "name": "раскалённый топорище",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_axehead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/axehead",
+   "name": "топорище",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_axehead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/hammerhead",
+   "name": "раскалённый навершие молота",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_hammerhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/hammerhead",
+   "name": "навершие молота",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_hammerhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/hot/staffhead",
+   "name": "раскалённый навершие посоха",
+   "desc": "Горячая поковка: остудите её в чане с водой.",
+   "icon": "forge_hot_staffhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/head/staffhead",
+   "name": "навершие посоха",
+   "desc": "Готовая поковка: с деревянными досками во второй руке станет оружием.",
+   "icon": "forge_staffhead",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/sword",
+   "name": "кованый меч",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_sword",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 10,
+   "throwforce": 10,
+   "sharp": true,
+   "slot": "back"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/katana",
+   "name": "кованая катана",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_katana",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 10,
+   "throwforce": 10,
+   "sharp": true,
+   "slot": "back"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/dagger",
+   "name": "кованый кинжал",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_dagger",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 8,
+   "throwforce": 10,
+   "sharp": true,
+   "slot": "belt"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/spear",
+   "name": "кованое копьё",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_spear",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 4,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 8,
+   "throwforce": 15,
+   "sharp": true,
+   "slot": "back"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/axe",
+   "name": "кованый топор",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_axe",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 10,
+   "throwforce": 22,
+   "sharp": true,
+   "slot": "belt"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/hammer",
+   "name": "кованый боевой молот",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_crush_hammer",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 4,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 12,
+   "throwforce": 10,
+   "sharp": false,
+   "slot": "back"
+  },
+  {
+   "type": "/obj/item/forging/reagent_weapon/staff",
+   "name": "кованый посох",
+   "desc": "Оружие кузнеца (WhiteMoon reagent forging). В горне с мензуркой реагента (от 100 ед.) пропитывается им и впрыскивает его при ударе.",
+   "icon": "forge_staff",
+   "kind": "item",
+   "tool": "none",
+   "wclass": 4,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 9,
+   "throwforce": 10,
+   "sharp": false,
+   "slot": "back"
   }
  ]
 }

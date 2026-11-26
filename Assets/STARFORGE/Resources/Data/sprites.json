@@ -21647,6 +21647,366 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "forge_tong_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_tong_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_billow",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hammer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_chain",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_blade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_katanablade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_daggerblade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_staffhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_spearhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_axehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_hammerhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_arrowhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_chain",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_coil",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_blade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_katanablade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_daggerblade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_staffhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_spearhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_axehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hammerhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_arrowhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_sword",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_bokken",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_katana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_dagger",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_staff",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_spear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_axe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_crush_hammer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_circuit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_buckler",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_pavise",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_pickaxehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_pickaxehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_shovelhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_shovelhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_nostring_bow",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_water_basin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_anvil_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_forge_inactive",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_forge_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "obj"
   }
  ]
 }

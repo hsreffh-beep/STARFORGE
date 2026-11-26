@@ -55,6 +55,21 @@ namespace Starforge
                     r.transform.position = new Vector3(p.Cell.x + 0.5f, p.Cell.y + 0.5f, -0.02f);
                 }
             }
+            // WhiteMoon smithy (StationSim.Forging)
+            foreach (ForgeStation f in sim.Smithy)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderObjects);
+                r.sprite = f.Kind == "forge" ? (f.Temp >= 50f ? SpriteLibrary.Frame("forge_forge_active", Time.time) : SpriteLibrary.Get("forge_forge_inactive")) : SpriteLibrary.Get(f.Kind == "anvil" ? "forge_anvil_empty" : "forge_water_basin");
+                r.color = Color.white;
+                r.transform.position = new Vector3(f.Cell.x + 0.5f, f.Cell.y + 0.5f, -0.02f);
+                if (f.Kind == "anvil" && f.OnAnvil != null)
+                {
+                    SpriteRenderer b = Get(n++, StationRenderer.OrderObjects + 1);
+                    b.sprite = SpriteLibrary.Get("forge_hot_plate");
+                    b.color = Color.white;
+                    b.transform.position = new Vector3(f.Cell.x + 0.5f, f.Cell.y + 0.6f, -0.03f);
+                }
+            }
             // WhiteMoon ore veins on the planet (StationSim.OreVeins)
             foreach (OreVeinNode v in sim.OreVeins)
             {

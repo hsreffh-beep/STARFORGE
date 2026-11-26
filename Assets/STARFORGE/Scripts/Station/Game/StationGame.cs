@@ -688,6 +688,20 @@ namespace Starforge
             if (left && ClickAshNest(cell)) return;
             if (left && ClickReflector(cell)) return;
             if (ClickInflatable(cell, left)) return;
+            // WhiteMoon smithing: forge, anvil, water basin (StationSim.Forging)
+            ForgeStation smith = left ? Sim.SmithyAt(cell) : null;
+            if (smith != null)
+            {
+                if (smith.Kind == "anvil" && smith.OnAnvil != null && smith.Making == null && p.HeldItem != null && p.HeldItem.Def.tool == "hammer")
+                {
+                    List<KeyValuePair<string, Action>> fo = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] fh in StationSim.ForgeChoices) { string head = fh[0]; fo.Add(new KeyValuePair<string, Action>(fh[1], () => UI.Toast(Sim.UseSmithy(p, smith, p.HeldItem, head)))); }
+                    UI.OpenChoices(cell, "Что ковать?", fo);
+                    return;
+                }
+                UI.Toast(Sim.UseSmithy(p, smith, p.HeldItem, null));
+                return;
+            }
             // WhiteMoon ore veins: a pick works one for 10 s (StationSim.OreVeins)
             OreVeinNode vein = left ? Sim.VeinAt(cell) : null;
             if (vein != null)
@@ -1922,6 +1936,15 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
+            if (h.Def.type == "/obj/item/stack/sheet/mineral/stone")   // WhiteMoon stone: a forge, an anvil, a basin (StationSim.Forging)
+            {
+                List<KeyValuePair<string, Action>> so = new List<KeyValuePair<string, Action>>();
+                so.Add(new KeyValuePair<string, Action>("Горн (10 блоков)", () => UI.Toast(Sim.BuildSmithy(p, h, "forge"))));
+                so.Add(new KeyValuePair<string, Action>("Наковальня (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "anvil"))));
+                so.Add(new KeyValuePair<string, Action>("Чан с водой (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "basin"))));
+                UI.OpenChoices(p.Cell, "Построить из камня", so);
+                return;
+            }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
             if (StationSim.IsPaper(h.Def) || StationSim.IsBook(h.Def)) { UI.OpenPaper(h); return; }
             if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }

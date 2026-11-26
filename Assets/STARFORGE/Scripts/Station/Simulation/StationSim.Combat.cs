@@ -147,6 +147,7 @@ namespace Starforge
                 if (attacker.BodySprite == "mech_ripley") dmg = 25f;
                 dmg *= 1f - ArmorOf(target, zone, 0) / 100f;   // armour (BM MELEE)
                 target.Brute += dmg;
+                ImbuedHit(weapon, target);   // a reagent-forged weapon injects its reagent (StationSim.Forging)
                 DamageStamina(target, dmg * 0.6f);
                 pain = dmg;
                 Sfx(weapon != null ? "genhit" : "punch", target.Position);

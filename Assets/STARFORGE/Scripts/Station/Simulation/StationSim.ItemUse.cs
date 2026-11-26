@@ -196,6 +196,17 @@ namespace Starforge
             string asm = AssemblyInHand(c, e);   // timers, sensors, igniters, holders (StationSim.Assemblies)
             if (asm != null) return asm;
             if (IsRadio(e.Def)) return ToggleRadioMic(c, e);
+            string forged = AssembleForged(c, e);   // a forged head + planks: the weapon (StationSim.Forging)
+            if (forged != null) return forged;
+            if (e.Def.type == "/obj/item/stack/stone")
+            {
+                // WhiteMoon stone: rough stone dressed into blocks, one at a time
+                UseStack(c, e, 1);
+                ItemEntity blk = SpawnItem("/obj/item/stack/sheet/mineral/stone", c.Position);
+                if (blk != null) Give(c, blk);
+                Sfx("picaxe", c.Position);
+                return "Вы обтёсываете камень в блок.";
+            }
             string heat = HeatInHand(c, e);   // a beaker over a lit welder or lighter (StationSim.HermitChain)
             if (heat != null) return heat;
             string smoke = SmokingInHand(c, e);   // light a cigarette, tread one out (StationSim.Smoking)

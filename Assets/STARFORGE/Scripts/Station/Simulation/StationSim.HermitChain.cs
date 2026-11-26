@@ -277,6 +277,7 @@ namespace Starforge
             }
             Int2 st = HomeTile(at, used);
             if (st.x >= 0) { Machine silo = PlaceTemplateMachineForTest("/obj/machinery/ore_silo", st); if (silo != null) Map.RecomputeCell(st.x, st.y); }
+            SetupHermitSmithy(at, used);   // a forge, an anvil and a water basin (StationSim.Forging)
             Int2 kit = HomeTile(at, used);
             if (kit.x < 0) return;
             Vector2 kp = new Vector2(kit.x + 0.5f, kit.y + 0.5f);
@@ -284,7 +285,7 @@ namespace Starforge
             {
                 GrinderBoard, BsMinerBoard, "/obj/item/stock_parts/manipulator",
                 "/obj/item/reagent_containers/glass/beaker/large", "/obj/item/assembly/signaler", "/obj/item/analyzer", "/obj/item/multitool",
-                "/obj/item/weldingtool", "/obj/item/pickaxe", "/obj/item/fishing_rod", "/obj/item/bait/worm", "/obj/item/bait/worm", "/obj/item/t_scanner/adv_mining_scanner/lesser",
+                "/obj/item/weldingtool", "/obj/item/pickaxe", "/obj/item/fishing_rod", "/obj/item/bait/worm", "/obj/item/bait/worm", "/obj/item/forging/hammer", "/obj/item/t_scanner/adv_mining_scanner/lesser",
             };
             foreach (string t in items) SpawnItem(t, kp);
             foreach (string p in new[] { "/obj/item/stock_parts/matter_bin", "/obj/item/stock_parts/micro_laser", "/obj/item/stock_parts/manipulator", "/obj/item/stock_parts/scanning_module" })
