@@ -738,6 +738,16 @@ namespace Starforge
                 string mo = Sim.AttackMold(p, cell, p.HeldItem);
                 if (mo != null) { UI.Toast(mo); return; }
             }
+            // BM decal painter on a floor: a menu of decals (and the colour), turned the way you face
+            if (left && p.HeldItem != null && StationSim.IsDecalPainter(p.HeldItem.Def) && Sim.Map.DoorAt(cell.x, cell.y) == null)
+            {
+                ItemEntity dp = p.HeldItem;
+                List<KeyValuePair<string, Action>> dopts = new List<KeyValuePair<string, Action>>();
+                foreach (string[] dj in StationSim.DecalJobs) { string decal = dj[0]; dopts.Add(new KeyValuePair<string, Action>(dj[1], () => UI.Toast(Sim.PaintDecal(p, dp, cell, decal) ?? "Разметка нанесена. Тонер: " + Sim.PainterInk(dp) + "."))); }
+                dopts.Add(new KeyValuePair<string, Action>("Сменить цвет", () => UI.Toast(Sim.CycleDecalColor(dp))));
+                UI.OpenChoices(cell, "Разметка пола (" + Sim.DecalColorOf(dp) + ")", dopts);
+                return;
+            }
             // the airlock painter on an airlock: a menu of BM's paint jobs (StationSim.AirlockPainter)
             if (left && p.HeldItem != null && StationSim.IsAirlockPainter(p.HeldItem.Def))
             {

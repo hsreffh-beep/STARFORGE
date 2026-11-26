@@ -67,6 +67,15 @@ namespace Starforge
                 r.color = new Color(1f, 1f, 1f, active ? 1f : shown ? 0.85f : shimmer);
                 r.transform.position = new Vector3(z.Cell.x + 0.5f, z.Cell.y + 0.5f, -0.02f);
             }
+            // BM decal painter's decals (StationSim.AirlockPainter)
+            foreach (StationSim.PaintedDecal pd in sim.PaintedDecals)
+            {
+                SpriteRenderer r = Get(n++, StationRenderer.OrderDecals);
+                Sprite[] fr = SpriteLibrary.Frames(pd.Sprite);
+                r.sprite = fr[Mathf.Clamp(pd.Dir, 0, fr.Length - 1)];
+                r.color = Color.white;
+                r.transform.position = new Vector3(pd.Cell.x + 0.5f, pd.Cell.y + 0.5f, -0.005f);
+            }
             // WhiteMoon smithy (StationSim.Forging)
             foreach (ForgeStation f in sim.Smithy)
             {

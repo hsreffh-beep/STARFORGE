@@ -22463,6 +22463,198 @@
    "frames": 1,
    "fps": 0,
    "source": "icons"
+  },
+  {
+   "name": "decal_warningline",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warningline_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warningline_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
   }
  ]
 }

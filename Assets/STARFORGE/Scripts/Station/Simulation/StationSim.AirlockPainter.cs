@@ -71,6 +71,56 @@ namespace Starforge
             return r;
         }
 
+        // ------------------------------------------------------------ the decal painter (BM /obj/item/airlock_painter/decal)
+
+        public class PaintedDecal { public Int2 Cell; public string Sprite; public int Dir; }
+        public readonly List<PaintedDecal> PaintedDecals = new List<PaintedDecal>();
+        readonly Dictionary<int, string> decalColor = new Dictionary<int, string>();
+        public const string DecalPainter = "/obj/item/airlock_painter/decal";
+        public static bool IsDecalPainter(ItemDef d) { return d != null && d.type.StartsWith(DecalPainter); }
+
+        /// <summary>BM decal_list, in its order, with their names in Russian.</summary>
+        public static readonly string[][] DecalJobs =
+        {
+            new[] { "warningline", "Предупредительная линия" }, new[] { "warninglinecorner", "Угол линии" }, new[] { "caution", "Надпись «Осторожно»" },
+            new[] { "arrows", "Стрелки" }, new[] { "stand_clear", "Надпись «Не стоять»" }, new[] { "bot", "Рамка для бота" },
+            new[] { "box", "Квадрат" }, new[] { "box_corners", "Уголки квадрата" },
+        };
+
+        public string DecalColorOf(ItemEntity painter) { string c; return painter != null && decalColor.TryGetValue(painter.Id, out c) ? c : "yellow"; }
+
+        /// <summary>BM color_list: yellow, red, white in turn.</summary>
+        public string CycleDecalColor(ItemEntity painter)
+        {
+            string c = DecalColorOf(painter);
+            c = c == "yellow" ? "red" : c == "red" ? "white" : "yellow";
+            decalColor[painter.Id] = c;
+            return "Цвет разметки: " + (c == "yellow" ? "жёлтый" : c == "red" ? "красный" : "белый") + ".";
+        }
+
+        /// <summary>A decal on the floor, turned the way the painter faces (BM stored_dir), one toner charge.</summary>
+        public string PaintDecal(CrewMember c, ItemEntity painter, Int2 cell, string decal)
+        {
+            if (painter == null || !IsDecalPainter(painter.Def)) return "Нужен краскопульт для разметки.";
+            if (!Map.InBounds(cell.x, cell.y) || Map.File.turfKind[Map.Index(cell.x, cell.y)] != StationFile.TurfFloor) return "Разметку наносят на пол.";
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.6f) return "Слишком далеко.";
+            int ink = PainterInk(painter);
+            if (ink < 1)
+            {
+                ItemEntity toner = Items.Find(e => e.Holder == c && e.Def.type.StartsWith("/obj/item/toner"));
+                if (toner == null) return "Краскопульт пуст: нужен картридж с тонером.";
+                Destroy(toner);
+                ink = toner.Def.type == "/obj/item/toner/large" ? 15 : PainterCharges;
+            }
+            painterInk[painter.Id] = ink - 1;
+            string col = DecalColorOf(painter);
+            PaintedDecals.RemoveAll(d => d.Cell == cell && d.Sprite.StartsWith("decal_" + decal + (col == "yellow" ? "" : "_" + col)) );
+            PaintedDecals.Add(new PaintedDecal { Cell = cell, Sprite = "decal_" + decal + (col == "yellow" ? "" : "_" + col), Dir = Mathf.Clamp(c.Facing, 0, 3) });
+            Sfx("spray", c.Position);
+            Effect("mist", c.Position, new Vector2(cell.x + 0.5f, cell.y + 0.5f), new Color(0.9f, 0.85f, 0.3f), 0.4f);
+            return null;
+        }
+
         public string PaintAirlock(CrewMember c, ItemEntity painter, DoorState door, string job)
         {
             if (painter == null || !IsAirlockPainter(painter.Def)) return "Нужен краскопульт для шлюзов.";
