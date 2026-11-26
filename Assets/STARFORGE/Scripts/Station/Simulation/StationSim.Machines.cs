@@ -194,6 +194,11 @@ namespace Starforge
                 m.Info = sm;
                 m.Locked = sm.locked;
                 if (sm.products != null) foreach (VendProduct vp in sm.products) m.Stock.Add(new VendProduct { type = vp.type, amount = vp.amount });
+                // the ClothesMate / AutoDrobe also stock the WhiteMoon wardrobe (Tools/import_wm_clothing.py), two of each
+                if (m.Type != null && (m.Type.Contains("vending/clothing") || m.Type.Contains("vending/autodrobe")) && Content != null)
+                    foreach (ItemDef wd in Content.Items)
+                        if (wd.kind == "clothing" && wd.desc != null && wd.desc.EndsWith("(WhiteMoon)") && !m.Stock.Exists(x => x.type == wd.type))
+                            m.Stock.Add(new VendProduct { type = wd.type, amount = 2 });
                 Machines.Add(m);
                 List<Machine> l;
                 if (!byClass.TryGetValue(m.Cls, out l)) { l = new List<Machine>(); byClass[m.Cls] = l; }
