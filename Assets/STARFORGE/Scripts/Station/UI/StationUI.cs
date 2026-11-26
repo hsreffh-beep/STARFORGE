@@ -34,7 +34,15 @@ namespace Starforge
         string tip;
 
         /// <summary>The HUD is laid out for 1080 lines and scaled to the window, times the player's interface size.</summary>
-        float Scale { get { return netScale > 0f ? netScale : game.Settings.UiScale * Mathf.Clamp(Screen.height / 1080f, 0.55f, 2.2f); } }
+        float Scale { get { return netScale > 0f ? netScale : CrispScale(game.Settings.UiScale * Mathf.Clamp(Screen.height / 1080f, 0.55f, 2.2f)); } }
+
+        /// <summary>IMGUI text drawn through a scaled GUI.matrix is rasterised at its own size and then stretched: an odd
+        /// factor (0.83, 1.07) smears and warps the letters. The factor snaps to quarter steps, and to exactly 1 near it.</summary>
+        static float CrispScale(float s)
+        {
+            if (Mathf.Abs(s - 1f) < 0.15f) return 1f;
+            return Mathf.Max(0.5f, Mathf.Round(s * 4f) / 4f);
+        }
         float W { get { return netScale > 0f ? netW : Screen.width / Scale; } }
         float H { get { return netScale > 0f ? netH : Screen.height / Scale; } }
         StationSim Sim { get { return game.Sim; } }

@@ -34,6 +34,7 @@ namespace Starforge
         public Vector2 Home, TentacleAt;
         public int Facing;
         public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
+        public float Windup, Recover;   // a melee swing: the wind-up you can see and step out of, then the recovery
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
         public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)

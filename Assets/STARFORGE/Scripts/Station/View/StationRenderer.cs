@@ -2045,6 +2045,8 @@ namespace Starforge
             RecomputeLights();
         }
 
+        static readonly int[] VisibleGases = { AtmosGrid.GPlasma, AtmosGrid.GN2O, AtmosGrid.GH2O, AtmosGrid.GTrit };
+
         void RecomputeGas()
         {
             AtmosGrid a = sim.Atmos;
@@ -2056,6 +2058,16 @@ namespace Starforge
                 {
                     float p = a.Pressure(i);
                     if (p < 70f) c = new Color32(120, 170, 255, (byte)Mathf.Min(110f, (70f - p) * 1.6f));
+                    // BM gas_overlay: plasma, N2O, water vapour and tritium are seen once there is enough of them
+                    // (MOLES_GAS_VISIBLE 0.25 mol, thicker with every MOLES_GAS_VISIBLE_STEP); the thickest gas tints the tile
+                    float best = 0.25f; int bg = -1;
+                    foreach (int vg in VisibleGases) if (a.Gas[vg][i] > best) { best = a.Gas[vg][i]; bg = vg; }
+                    if (bg >= 0)
+                    {
+                        Color32 gc = bg == AtmosGrid.GPlasma ? new Color32(236, 110, 214, 0) : bg == AtmosGrid.GN2O ? new Color32(235, 235, 245, 0) : bg == AtmosGrid.GH2O ? new Color32(190, 220, 255, 0) : new Color32(120, 255, 140, 0);
+                        gc.a = (byte)Mathf.Clamp(36f + best * 6f, 36f, 150f);
+                        c = gc;
+                    }
                 }
                 gasPx[i] = c;
             }

@@ -318,14 +318,31 @@ namespace Starforge
                     c.Velocity = Vector2.zero;   // a shooter holds its range (BM minimum_distance)
                     return;
                 }
+                // melee in three beats: a wind-up (it stops and flashes: step back and it whiffs), the strike, a recovery
+                if (c.Windup > 0f)
+                {
+                    c.Velocity = Vector2.zero;
+                    FaceCreature(c, foe.Position - c.Position);
+                    c.Windup -= dt;
+                    if (c.Windup > 0f) return;
+                    if (dist <= 1.35f)
+                    {
+                        float dmg = d.damageLow + (float)rng.NextDouble() * (d.damageHigh - d.damageLow);
+                        FaunaHurt(c, d, foe, dmg, false);
+                    }
+                    else { c.AttackAnim = 0.25f; Sfx("punchmiss", c.Position); }
+                    c.Recover = 0.45f + (float)rng.NextDouble() * 0.3f;
+                    return;
+                }
+                if (c.Recover > 0f) { c.Recover -= dt; ChaseCreature(c, foe.Position, d.speed * 0.35f, dt); return; }
                 if (dist <= 1.1f)
                 {
                     c.Velocity = Vector2.zero;
                     if (c.AttackTimer <= 0f && d.damageHigh > 0f)
                     {
                         c.AttackTimer = 1.2f;
-                        float dmg = d.damageLow + (float)rng.NextDouble() * (d.damageHigh - d.damageLow);
-                        FaunaHurt(c, d, foe, dmg, false);
+                        c.Windup = Mathf.Clamp(0.25f + d.damageHigh * 0.008f, 0.25f, 0.6f);   // the harder it hits, the longer the swing
+                        c.Telegraph = c.Windup;
                     }
                 }
                 else if (d.special != "beam" || dist > 4f) ChaseCreature(c, foe.Position, d.speed, dt);
