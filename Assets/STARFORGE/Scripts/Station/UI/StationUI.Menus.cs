@@ -151,7 +151,10 @@ namespace Starforge
                     theme.Fill(new Rect(stage.x + tx * 90 + 1, stage.y + ty * 75 + 1, 88, 73), (tx + ty) % 2 == 0 ? new Color(0.22f, 0.24f, 0.27f) : new Color(0.25f, 0.27f, 0.3f));
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
             // the underwear tab shows the person without the outfit
-            Sprite[] frames = creatorTab == 6 || creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform);
+            // the loadout is worn on the doll, and the item under the mouse in the loadout list is tried on over it
+            List<string> wear = new List<string>(p.loadout);
+            if (loadoutHover != null) wear.Add(loadoutHover);
+            Sprite[] frames = creatorTab == 6 || creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform, wear);
             // the doll leans with the tilt buttons (WhiteMoon tilt), turned around its feet
             Rect dollRect = new Rect(stage.x + 15, stage.y + 20, 240, 240);
             Matrix4x4 dollKeep = GUI.matrix;
@@ -171,7 +174,7 @@ namespace Starforge
             Rect content = new Rect(slots.xMax + 10, r.y + 46, pv.x - slots.xMax - 20, r.height - 104);
             float tw = Mathf.Min(122f, content.width / CreatorTabs.Length);   // markings and underwear show the body without the outfit
             for (int i = 0; i < CreatorTabs.Length; i++)
-                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; creatorScroll = Vector2.zero; }
+                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; loadoutHover = null; creatorScroll = Vector2.zero; }
             Rect body = new Rect(content.x, content.y + 34, content.width, content.height - 34);
             theme.BoxLight(body);
             switch (creatorTab)

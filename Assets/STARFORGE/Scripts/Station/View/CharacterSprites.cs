@@ -169,7 +169,10 @@ namespace Starforge
         static readonly string[] OverHair = { "mask", "head", "blood_head" };
 
         /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
-        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true)
+        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true) { return Get(p, job, uniform, null); }
+
+        /// <summary>The outfit, then these items (the loadout, the one being tried on) over it in their own slots.</summary>
+        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform, IEnumerable<string> over)
         {
             JobDef outfit = uniform ? job : CrewCatalog.Instance.Job("assistant");
             Dictionary<string, string> worn = new Dictionary<string, string>();
@@ -178,6 +181,12 @@ namespace Starforge
                 {
                     ItemDef d = ContentDB.Instance.Item(o.type);
                     if (d != null && !string.IsNullOrEmpty(d.worn)) worn[o.slot] = d.worn;
+                }
+            if (over != null)
+                foreach (string t in over)
+                {
+                    ItemDef d = t != null ? ContentDB.Instance.Item(t) : null;
+                    if (d != null && !string.IsNullOrEmpty(d.worn) && !string.IsNullOrEmpty(d.slot)) worn[d.slot] = d.worn;
                 }
             return Compose(p, worn);
         }

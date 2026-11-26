@@ -460,6 +460,7 @@ namespace Starforge
             "reactive", "xeno", "changeling", "thermal", "night", "meson", "chronos", "plasmaman", "envirosuit", "emergency", "yellow", "insulated", "tackler", "krav", "sneakers/marisa", "gas/syndicate" };
         const int LoadoutPoints = 10;
         int loadoutCat;
+        string loadoutHover;
         string loadoutSearch = "";
         Vector2 loadoutScroll;
         Dictionary<int, List<ItemDef>> loadoutLists;
@@ -518,6 +519,7 @@ namespace Starforge
             if (q.Length > 0) list = list.FindAll(d => d.name.ToLowerInvariant().Contains(q) || (d.desc ?? "").ToLowerInvariant().Contains(q));
             Rect view = new Rect(b.x + 4, y, b.width - 8, b.yMax - y - 6);
             loadoutScroll = GUI.BeginScrollView(view, loadoutScroll, new Rect(0, 0, view.width - 20, list.Count * 48));
+            if (Event.current.type == EventType.Repaint) loadoutHover = null;
             float ry = 0;
             int first = Mathf.Max(0, Mathf.FloorToInt(loadoutScroll.y / 48f) - 1), last = Mathf.Min(list.Count, first + Mathf.CeilToInt(view.height / 48f) + 3);
             ry = first * 48f;
@@ -526,6 +528,7 @@ namespace Starforge
                 ItemDef d = list[i];
                 bool on = p.loadout.Contains(d.type);
                 Rect row = new Rect(4, ry, view.width - 28, 44);
+                if (Event.current.type == EventType.Repaint && row.Contains(Event.current.mousePosition)) loadoutHover = d.type;   // tried on the doll
                 theme.Fill(row, on ? new Color(Enamel.Teal.r, Enamel.Teal.g, Enamel.Teal.b, 0.16f) : new Color(1f, 1f, 1f, 0.02f));
                 theme.Sprite(new Rect(row.x + 4, row.y + 6, 32, 32), ContentDB.Instance.ItemSprite(d));
                 GUI.Label(new Rect(row.x + 44, row.y + 4, row.width - 160, 18), "<b>" + d.name + "</b>", theme.Small);
