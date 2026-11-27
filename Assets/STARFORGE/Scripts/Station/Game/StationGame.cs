@@ -740,7 +740,9 @@ namespace Starforge
                 return;
             }
             if (left && !replay && p.HeldItem != null && StationSim.IsCamera(p.HeldItem.Def)) { string ph = Sim.TakePhoto(p, w); if (ph != null) UI.Toast(ph); return; }   // BM camera afterattack: any tile in view
-            if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftControl) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
+            // a press on a loose item: moved, it is dragged to the cursor (also with Ctrl held); let go without moving, it is a
+            // plain click — replayed, so Ctrl + click still pulls it along
+            if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
             {
                 PickResult dpk = Pick(w);
                 if (dpk.Item != null && dpk.Item.Holder == null && Sim.Adjacent(p, dpk.Item.Pos) && !dpk.Item.Def.anchored)
