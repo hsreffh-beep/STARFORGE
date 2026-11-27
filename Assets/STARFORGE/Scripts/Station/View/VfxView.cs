@@ -402,6 +402,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "VfxView.LateUpdate";
             if (sim == null) return;
             if (Enabled) { EmitFire(); EmitWeather(Time.deltaTime); EmitCloudShadows(); }
             float dt = Time.deltaTime;

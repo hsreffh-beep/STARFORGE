@@ -763,7 +763,18 @@ namespace Starforge
                 if (chunkObjects[ch] == null) chunkObjects[ch] = new List<int>();
                 chunkObjects[ch].Add(knownObjects);
             }
-            if (map.InBounds(cell.x, cell.y)) BuildStaticChunk(cell.x / Chunk + cell.y / Chunk * ChunksX);
+            // the chunk is rebuilt once at the next refresh, however many of its tiles changed (a client's first map
+            // touches thousands of tiles: rebuilding a chunk for each one froze the window for minutes)
+            if (map.InBounds(cell.x, cell.y)) dirtyChunks.Add(cell.x / Chunk + cell.y / Chunk * ChunksX);
+        }
+
+        readonly HashSet<int> dirtyChunks = new HashSet<int>();
+
+        void RebuildDirtyChunks()
+        {
+            if (dirtyChunks.Count == 0) return;
+            foreach (int c in dirtyChunks) BuildStaticChunk(c);
+            dirtyChunks.Clear();
         }
 
         // ------------------------------------------------------------ effects
@@ -2237,6 +2248,7 @@ namespace Starforge
         {
             Current = this;
             if (sim == null) return;
+            HangWatch.Stage = "Render.RebuildDirtyChunks"; RebuildDirtyChunks();
             if (walls != null) walls.Tick(Time.deltaTime);
             if (fog != null) fog.Refresh(Time.deltaTime, false);
             // doors built during the shift (an airlock assembly finished)

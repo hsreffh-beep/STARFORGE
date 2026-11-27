@@ -43,6 +43,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "GhostView.LateUpdate";
             if (Member == null || At == null) return;
             string key = (Member.BodySprite ?? "") + Member.Profile.AppearanceKey + Member.WornHash;
             if (key != appearance)

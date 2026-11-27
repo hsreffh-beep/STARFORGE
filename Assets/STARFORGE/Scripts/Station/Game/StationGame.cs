@@ -163,7 +163,7 @@ namespace Starforge
                         case 2: ContentDB db = ContentDB.Instance; break;
                         case 3: Chem.Get(Chem.Water); break;
                         case 4: EnsureStation(); break;
-                        case 5: BuildMenuBackground(); break;
+                        case 5: if (NetRole == NetRole.None && Phase == GamePhase.Boot) BuildMenuBackground(); break;   // a join already brought its own station
                     }
                 }
                 catch (Exception e) { Debug.LogException(e); }
@@ -330,11 +330,14 @@ namespace Starforge
                 menuPan += dt * 0.6f;
                 if (Sim.Player == null) CameraRig.FreeFocus = MenuFocus(file) + new Vector2(Mathf.Sin(menuPan * 0.05f) * 30f, Mathf.Sin(menuPan * 0.035f) * 18f);
                 Renderer.Refresh(CameraRig.Cam);
+                HangWatch.Stage = "Update.AddPawns (not playing)";
                 foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
+                HangWatch.Stage = "Frame after Update (not playing)";
                 return;
             }
             // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
-            bool blocked = UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
+            // a host with no body of its own (a dedicated host, the network self-test) only runs the station
+            bool blocked = Sim.Player == null || UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
             if ((AGhost || Observer) && !blocked)
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
@@ -347,7 +350,7 @@ namespace Starforge
                 ghostPos += g * Time.unscaledDeltaTime * ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 ? 30f : 14f);
                 if (ghostWatch != null) ghostPos = ghostWatch.Position;
                 if (Observer && !AGhost) SteerObserver(g);
-                Sim.Player.Velocity = Vector2.zero;
+                if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
                 if (!UI.PointerOverUI) { if (Observer && !AGhost) HandleObserverMouse(); else HandleGhostMouse(); }
                 blocked = true;
             }
@@ -378,7 +381,9 @@ namespace Starforge
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
             TickGhosts();
             Renderer.Refresh(CameraRig.Cam);
+            HangWatch.Stage = "Update.WorldSound";
             UpdateWorldSound();
+            HangWatch.Stage = "Frame after Update (rendering, OnGUI)";
         }
 
         /// <summary>The ambience of the open ground under the camera (SoundFx.SetWorld): the world's own sound by its type

@@ -49,6 +49,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "PostFX.LateUpdate";
             if (cam == null) return;
             bool on = mat != null && Quality > 0 && UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline != null;
             if (!on) { cam.targetTexture = null; return; }
