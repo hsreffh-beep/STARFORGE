@@ -186,6 +186,9 @@ namespace Starforge
             why = null;
             if (r == null || r.Taken) { why = "Эту роль уже заняли."; return null; }
             JobDef job = new JobDef { id = "ghostrole", title = "Ghost role", name = r.Name, department = "civilian", slots = 99, access = new int[0], color = "#9c8a6a" };
+            // BM: the off-station Syndicate crews' IDs open their own base (DS-1 'Dune', the listening post): ACCESS_SYNDICATE 150, ACCESS_SYNDICATE_LEADER 151
+            string rn = (r.Name ?? "").ToLowerInvariant();
+            if (rn.Contains("syndicate") || rn.Contains("синдикат")) job.access = new[] { 150, 151 };
             List<OutfitItem> outfit = new List<OutfitItem>();
             string past = "";
             if (r.Hermit)
@@ -217,6 +220,17 @@ namespace Starforge
             }
             CrewMember c = AddMember(p, job, false);
             c.Faction = r.Faction;
+            if (job.access.Length > 0)
+            {
+                // their ID (or a Syndicate one when the outfit has none) carries the base's access
+                ItemEntity card = c.IdCard;
+                if (card == null)
+                {
+                    card = SpawnItem("/obj/item/card/id/syndicate", r.At);
+                    if (card != null) { RemoveFromCell(card); c.Worn["id"] = card; card.Holder = c; }
+                }
+                if (card != null) { card.Access = new AccessSet(job.access); card.Registered = p.name; }
+            }
             c.Position = r.At;
             c.Path.Clear();
             c.Credits = 0;
