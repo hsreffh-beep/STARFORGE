@@ -3695,19 +3695,22 @@ public static class StarforgeStationTools
         ItemEntity rope = sim.SpawnItem(AdultCatalog.Rope, a.Position);
         if (a.HeldItem != null) sim.Drop(a, a.HeldItem);
         sim.Give(a, rope);
-        sim.RequestLewd(a, b, StationSim.LewdAction.Restraint);
+        bool requested = sim.RequestLewd(a, b, StationSim.LewdAction.Restraint, AdultCatalog.TieLegs).StartsWith("Приглашение отправлено");
+        bool freeBeforeConsent = b.CanMove && b.LewdTies == 0;
         sim.AnswerLewd(b, 3, true);
-        bool bound = b.LewdBound && !b.CanMove;
+        bool bound = b.LewdBound && !b.CanMove && b.LewdTies == AdultCatalog.TieLegs;
         sim.StopLewd(b);
-        Check(bound && !b.LewdBound && b.CanMove, "ERP restraints require consent and release when the target stops");
+        Check(requested && freeBeforeConsent && bound && !b.LewdBound && b.CanMove && b.LewdTies == 0,
+            "ERP restraints require consent and release when the target stops");
         sim.Elapsed = 12f;
-        sim.RequestLewd(a, b, StationSim.LewdAction.NegotiatedScene);
+        bool invitationInRange = sim.RequestLewd(a, b, StationSim.LewdAction.NegotiatedScene).StartsWith("Приглашение отправлено");
         b.Position += new Vector2(4f, 0f);
-        Check(sim.AnswerLewd(b, 4, true).Contains("недоступно"), "ERP rechecks proximity on acceptance");
+        Check(invitationInRange && sim.AnswerLewd(b, 4, true) == "Действие больше недоступно.",
+            "ERP rechecks proximity on acceptance");
         b.Position = a.Position;
         a.Profile.requireLewdBarrier = true;
         sim.Elapsed = 16f;
-        bool rejected = sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).Contains("недоступно");
+        bool rejected = !sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).StartsWith("Приглашение отправлено");
         sim.Drop(a, rope);
         var barrier = sim.SpawnItem(AdultCatalog.Barrier, a.Position);
         sim.Give(a, barrier);
@@ -3727,13 +3730,14 @@ public static class StarforgeStationTools
                 ["/obj/item/clothing/under/dress/corset"] = 4, ["/obj/item/clothing/under/latex"] = 4,
                 ["/obj/item/clothing/shoes/highheels"] = 4
             };
-            bool stockMatches = shop.Stock.Count == expectedStock.Count;
+            var uniqueStock = new HashSet<string>();
+            bool stockMatches = shop.Stock.TrueForAll(product => uniqueStock.Add(product.type));
             foreach (var expected in expectedStock)
                 stockMatches &= shop.Stock.Exists(p => p.type == expected.Key && p.amount == expected.Value)
                     && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(expected.Key)) != null;
             Check(shop.Name == "LustWish" && shopSim.Machines.FindAll(m => m.Type == AdultCatalog.Vendor).Count == 1
                 && !shopSim.Machines.Exists(m => m.Name == "KinkMate") && stockMatches,
-                "LustWish preserves all eight products, stock counts and icons on " + mapId);
+                "LustWish keeps the original products and has unique stock on " + mapId);
             CharacterProfile shopper = profile.Clone();
             shopper.erpPreference = LewdPreference.No;
             var customer = shopSim.AddMember(shopper, cat.Job("assistant"), true);

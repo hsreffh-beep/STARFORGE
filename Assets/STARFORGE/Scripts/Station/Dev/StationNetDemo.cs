@@ -49,9 +49,10 @@ namespace Starforge
         {
             { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             game.SelectedJob = game.Catalog.Job(role == "host" ? "captain" : "engineer") ?? game.Catalog.Job("assistant");
+            game.Profile = game.Profile.Clone();
             game.Profile.name = role == "host" ? "Хост Хостов" : "Клиент Клиентов";
-            if (role == "host") { game.NetHostPending = true; game.StartShift(); }
-            else { game.NetJoinPending = true; game.NetJoinAddress = address; game.StartShift(); }
+            if (role == "host") { game.BotCount = 0; game.NetHostPending = true; game.StartShift(saveProfile: false); }
+            else { game.NetJoinPending = true; game.NetJoinAddress = address; game.StartShift(saveProfile: false); }
             float until = Time.realtimeSinceStartup + 120f;   // a client loads the whole map first
             while (game.Phase != GamePhase.Playing && Time.realtimeSinceStartup < until) yield return null;
             Log(role + " playing=" + (game.Phase == GamePhase.Playing) + " role=" + game.NetRole + " status=" + game.NetStatus);
@@ -125,6 +126,7 @@ namespace Starforge
             while (Time.realtimeSinceStartup < end) { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             int local = 0, sys = 0;
             foreach (ChatMessage m in sim.Radio.Log) { if (m.Local) local++; if (m.System) sys++; }
+            Log("client network: " + game.NetStatus);
             Log("client log: local " + local + " system " + sys + " last: " + (sim.Radio.Log.Count > 0 ? sim.Radio.Log[sim.Radio.Log.Count - 1].Text : "-"));
             Log("client crew " + sim.Crew.Count + " items " + sim.Items.Count + " at " + me.Position.ToString("F2"));
             yield return Shot("net_client_end");

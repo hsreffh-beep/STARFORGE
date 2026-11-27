@@ -13,7 +13,7 @@ namespace Starforge
         public Vector2 World;            // the cursor in world space (the client's camera)
         public Vector2 Screen;           // the cursor in screen pixels
         public bool OverUI;
-        public Vector2 Move;
+        public int Sequence;
         public int Mods;
         public bool AnyDown { get { return Down.Count > 0; } }
 

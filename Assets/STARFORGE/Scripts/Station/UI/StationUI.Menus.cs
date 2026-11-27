@@ -68,8 +68,8 @@ namespace Starforge
 
         void MenuShade()
         {
-            theme.Fill(new Rect(0, 0, W, H), new Color(0.01f, 0.015f, 0.03f, 0.45f));
-            theme.Fill(new Rect(0, 0, W * 0.42f, H), new Color(0.01f, 0.015f, 0.03f, 0.55f));
+            theme.Fill(new Rect(0, 0, W, H), new Color(0.02f, 0.018f, 0.015f, 0.5f));
+            theme.Fill(new Rect(0, 0, W * 0.42f, H), new Color(0.02f, 0.018f, 0.015f, 0.5f));
         }
 
         string SpeciesName(string id)
@@ -95,73 +95,110 @@ namespace Starforge
 
         // ------------------------------------------------------------ character editor
 
-        static readonly string[] CreatorTabs = { "Личность", "Прошлое", "Внешность", "Маркинги", "Модификации", "Речь", "Бельё", "Особенности", "Экипировка", "Тело 18+", "ERP" };
+        static readonly string[] CreatorTabs = { "Личность", "Прошлое", "Внешность", "Маркинги", "Модификации", "Речь", "Бельё", "Особенности", "Экипировка", "ERP" };
+
+        GUIStyle creatorName, creatorTabText;
+
+        /// <summary>A tab written as a word: the open one bright with a short accent line under it. True when clicked.</summary>
+        bool WordTab(Rect r, string label, bool on)
+        {
+            bool over = r.Contains(Event.current.mousePosition) && GUI.enabled;
+            Color ink = on ? Enamel.Ivory : over ? Color.Lerp(UITheme.Dim, Enamel.Ivory, 0.6f) : UITheme.Dim;
+            GUI.Label(r, UITheme.Colored(label, ink), creatorTabText);
+            if (on) theme.Fill(new Rect(r.x + 10, r.yMax - 3, r.width - 20, 2), UITheme.Amber);
+            return GUI.Button(r, "", GUIStyle.none);
+        }
 
         void DrawCreator()
         {
+            EnsureHoloTextures();
             MenuShade();
+            if (creatorName == null || creatorName.font != theme.FontHead)
+            {
+                creatorName = new GUIStyle(theme.Title) { font = theme.FontHead, fontSize = Mathf.RoundToInt(28 * UITheme.FontScale), alignment = TextAnchor.MiddleLeft, wordWrap = false };
+                creatorTabText = new GUIStyle(theme.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = Mathf.RoundToInt(14 * UITheme.FontScale) };
+            }
             CharacterProfile p = game.Profile;
             Rect r = new Rect(16, 16, W - 32, H - 32);
-            theme.BeginCyber();
-            theme.CyberPanel(r, "Настройка персонажа · " + p.name, UITheme.NeonCyan, "BIO-ID :: " + SpeciesName(p.species).ToUpperInvariant() + " :: " + p.age);
+            theme.Box(r);
             Block(r);
             bool modal = PickerOpen;
             if (modal) GUI.enabled = false;
+            JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
+            Color line = Color.Lerp(Enamel.Body, Color.white, 0.09f), well = Color.Lerp(Enamel.Body, Color.black, 0.22f);
 
-            // Slots
-            float slotWidth = Mathf.Clamp(r.width * 0.14f, 146f, 204f);
-            Rect slots = new Rect(r.x + 10, r.y + 46, slotWidth, r.height - 56);
-            theme.BoxLight(slots);
-            GUI.Label(new Rect(slots.x + 10, slots.y + 6, slots.width - 20, 20), "<b>Персонажи</b>", theme.H2);
+            // the header: the name large, who they are under it
+            string shownName = p.name.Trim().Length > 0 ? p.name : "Без имени";
+            GUI.Label(new Rect(r.x + 24, r.y + 12, r.width * 0.6f, 36), UITheme.Colored(shownName, Enamel.Ivory), creatorName);
+            GUI.Label(new Rect(r.x + 25, r.y + 48, r.width * 0.7f, 20), UITheme.Colored(SpeciesName(p.species) + ", " + p.age + " " + YearsWord(p.age)
+                + (p.female ? ", женщина" : ", мужчина") + " · " + (job != null ? job.name : "ассистент"), UITheme.Dim), theme.Small);
+            theme.Fill(new Rect(r.x + 16, r.y + 76, r.width - 32, 1), line);
+            float top = r.y + 90, bottom = r.yMax - 16;
+
+            // the characters: small cards with their face, name and species
+            float slotWidth = Mathf.Clamp(r.width * 0.15f, 156f, 214f);
+            Rect slots = new Rect(r.x + 16, top, slotWidth, bottom - top);
+            GUI.Label(new Rect(slots.x + 2, slots.y, slots.width, 18), UITheme.Colored("Персонажи", UITheme.Dim), theme.Small);
             List<CharacterProfile> all = CharacterSlots.All();
-            float sy = slots.y + 30;
-            for (int i = 0; i < all.Count; i++)
+            float sy = slots.y + 24, cardH = 48f;
+            for (int i = 0; i < all.Count && sy + cardH <= slots.yMax - 112; i++)
             {
-                if (GUI.Button(new Rect(slots.x + 6, sy, slots.width - 12, 26), (i + 1) + "  " + all[i].name, i == editingSlot ? theme.TabActive : theme.Tab))
+                Rect card = new Rect(slots.x, sy, slots.width, cardH);
+                bool on = i == editingSlot, over = card.Contains(Event.current.mousePosition) && GUI.enabled;
+                theme.Fill(card, on ? Color.Lerp(Enamel.Body, UITheme.Amber, 0.16f) : over ? Color.Lerp(Enamel.Body, Color.white, 0.06f) : well);
+                if (on) theme.Fill(new Rect(card.x, card.y, 3, card.height), UITheme.Amber);
+                Sprite[] face = CharacterSprites.Get(all[i], game.Catalog.Job(all[i].jobId));
+                if (face != null && face.Length > 0) theme.Sprite(new Rect(card.x + 6, card.y + 4, 40, 40), face[0]);
+                GUI.Label(new Rect(card.x + 52, card.y + 6, card.width - 58, 20), UITheme.Colored(all[i].name, on ? Enamel.Ivory : Color.Lerp(Enamel.Ivory, Enamel.Muted, 0.2f)), new GUIStyle(theme.Label) { wordWrap = false });
+                GUI.Label(new Rect(card.x + 52, card.y + 26, card.width - 58, 18), UITheme.Colored(SpeciesName(all[i].species), UITheme.Dim), new GUIStyle(theme.Small) { wordWrap = false });
+                if (GUI.Button(card, "", GUIStyle.none))
                 {
                     editingSlot = i;
                     game.Profile = all[i].Clone();
                     CharacterSlots.Select(i);
                 }
-                sy += 28;
+                sy += cardH + 4;
             }
-            if (all.Count < CharacterSlots.Count && GUI.Button(new Rect(slots.x + 6, sy + 4, slots.width - 12, 26), "+ Новый персонаж", theme.Button))
+            if (all.Count < CharacterSlots.Count && GUI.Button(new Rect(slots.x, sy + 4, slots.width, 30), "Новый персонаж", theme.Button))
             {
                 editingSlot = all.Count;
                 game.Profile = game.NewRandomProfile();
             }
-            if (GUI.Button(new Rect(slots.x + 6, slots.yMax - 66, slots.width - 12, 28), "Случайная внешность", theme.Button)) game.RandomizeProfile();
-            if (all.Count > 0 && GUI.Button(new Rect(slots.x + 6, slots.yMax - 34, slots.width - 12, 28), "Удалить персонажа", theme.ButtonDanger))
+            if (GUI.Button(new Rect(slots.x, slots.yMax - 68, slots.width, 30), "Случайная внешность", theme.Button)) game.RandomizeProfile();
+            if (all.Count > 0 && GUI.Button(new Rect(slots.x, slots.yMax - 34, slots.width, 30), "Удалить", theme.ButtonDanger))
             {
                 CharacterSlots.Delete(editingSlot);
                 editingSlot = 0;
                 game.Profile = CharacterSlots.LoadCurrent() ?? game.NewRandomProfile();
             }
 
-            // Preview
-            float previewWidth = Mathf.Clamp(r.width * 0.22f, 212f, 310f);
-            Rect pv = new Rect(slots.xMax + 10, r.y + 46, previewWidth, r.height - 56);
-            theme.BoxLight(pv);
-            GUI.Label(new Rect(pv.x + 10, pv.y + 6, pv.width - 20, 20), "<b>Предпросмотр</b>", theme.H2);
+            // the preview: the character standing on a warm floor, lit from above, turned with the four small views
+            float previewWidth = Mathf.Clamp(r.width * 0.25f, 230f, 340f);
+            Rect pv = new Rect(slots.xMax + 16, top, previewWidth, bottom - top);
             bool canPreviewAdult = p.age >= 18;
             if (!canPreviewAdult && creatorPreviewMode >= 2) creatorPreviewMode = 0;
             bool previewButtonsEnabled = GUI.enabled;
-            float modeWidth = (pv.width - 20) / 2f;
+            float modeWidth = pv.width / 2f;
             for (int i = 0; i < PreviewModes.Length; i++)
             {
                 GUI.enabled = previewButtonsEnabled && (i < 2 || canPreviewAdult);
-                if (GUI.Button(new Rect(pv.x + 10 + i % 2 * modeWidth, pv.y + 30 + i / 2 * 27, modeWidth - 4, 24), PreviewModes[i],
-                               i == creatorPreviewMode ? theme.TabActive : theme.Tab))
+                if (WordTab(new Rect(pv.x + i % 2 * modeWidth, pv.y + i / 2 * 26, modeWidth, 26), PreviewModes[i], i == creatorPreviewMode))
                 {
                     creatorPreviewMode = i;
                     creatorPreviewChosen = true;
                 }
             }
             GUI.enabled = previewButtonsEnabled;
-            Rect stage = new Rect(pv.x + 10, pv.y + 90, pv.width - 20, Mathf.Clamp(pv.height - 192, 132f, 324f));
-            theme.Fill(stage, new Color(0.09f, 0.12f, 0.17f));
-            theme.Fill(new Rect(stage.x + 10, stage.yMax - 18, stage.width - 20, 1), new Color(0.32f, 0.43f, 0.55f, 0.5f));
-            JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
+            Rect stage = new Rect(pv.x, pv.y + 60, pv.width, Mathf.Max(150f, pv.height - 60 - 70));
+            // a soft vertical light: lighter above, the floor darker, the horizon a faint line
+            const int bands = 24;
+            for (int k = 0; k < bands; k++)
+            {
+                float f0 = k / (float)bands;
+                Color c = Color.Lerp(Color.Lerp(Enamel.Body, Color.white, 0.07f), Color.Lerp(Enamel.Body, Color.black, 0.35f), f0 * f0);
+                theme.Fill(new Rect(stage.x, stage.y + stage.height * f0, stage.width, stage.height / bands + 1f), c);
+            }
+            JobDef jobLook = job;
             bool casual = creatorPreviewMode == 1;
             bool showUnderlayers = !creatorPreviewChosen && (creatorTab == 6 || creatorTab == 3);
             List<string> wear = new List<string>();
@@ -175,10 +212,10 @@ namespace Starforge
             if (loadoutHover != null) wear.Add(loadoutHover);
             Sprite[] frames = creatorPreviewMode >= 2 ? CharacterSprites.AnatomyPreview(p, creatorPreviewMode == 3)
                 : showUnderlayers ? CharacterSprites.Get(p, null, true)
-                : CharacterSprites.Get(p, casual ? null : job, true, wear);
-            // the doll leans with the tilt buttons (WhiteMoon tilt), turned around its feet
-            float side = Mathf.Max(64f, Mathf.Floor(Mathf.Min(stage.width - 24f, stage.height - 48f) / 32f) * 32f);
-            Rect dollRect = new Rect(Mathf.Round(stage.center.x - side / 2f), stage.yMax - 18f - side, side, side);
+                : CharacterSprites.Get(p, casual ? null : jobLook, true, wear);
+            float side = Mathf.Max(64f, Mathf.Floor(Mathf.Min(stage.width - 24f, stage.height - 40f) / 32f) * 32f);
+            Rect dollRect = new Rect(Mathf.Round(stage.center.x - side / 2f), stage.yMax - 22f - side, side, side);
+            Tex(new Rect(dollRect.center.x - side * 0.24f, dollRect.yMax - side * 0.07f, side * 0.48f, side * 0.09f), radialTex, new Color(0f, 0f, 0f, 0.55f));   // the shadow at the feet
             Matrix4x4 dollKeep = GUI.matrix;
             GUIUtility.ScaleAroundPivot(new Vector2(Mathf.Clamp(p.build, 0.9f, 1.12f), Mathf.Clamp(p.height, 0.9f, 1.1f)),
                 new Vector2(dollRect.center.x, dollRect.yMax));
@@ -186,40 +223,45 @@ namespace Starforge
                 GUIUtility.RotateAroundPivot(previewTilt, new Vector2(dollRect.center.x, dollRect.yMax));
             theme.Sprite(dollRect, frames[previewDir]);
             GUI.matrix = dollKeep;
-            if (GUI.Button(new Rect(stage.x + 4, stage.y + 4, 30, 24), "↶", theme.Button)) previewTilt = Mathf.Clamp(previewTilt - 15f, -45f, 45f);
-            if (GUI.Button(new Rect(stage.x + 38, stage.y + 4, 30, 24), "↷", theme.Button)) previewTilt = Mathf.Clamp(previewTilt + 15f, -45f, 45f);
-            if (Mathf.Abs(previewTilt) > 0.1f && GUI.Button(new Rect(stage.x + 72, stage.y + 4, 30, 24), "0", theme.Button)) previewTilt = 0f;
+            if (GUI.Button(new Rect(stage.x + 6, stage.y + 6, 28, 24), new GUIContent("↶", "Наклонить влево"), theme.ButtonGhost)) previewTilt = Mathf.Clamp(previewTilt - 15f, -45f, 45f);
+            if (GUI.Button(new Rect(stage.x + 36, stage.y + 6, 28, 24), new GUIContent("↷", "Наклонить вправо"), theme.ButtonGhost)) previewTilt = Mathf.Clamp(previewTilt + 15f, -45f, 45f);
+            if (Mathf.Abs(previewTilt) > 0.1f && GUI.Button(new Rect(stage.x + 66, stage.y + 6, 28, 24), new GUIContent("0", "Ровно"), theme.ButtonGhost)) previewTilt = 0f;
             string[] dirs = { "Спереди", "Сзади", "Справа", "Слева" };
-            if (GUI.Button(new Rect(pv.x + 8, stage.yMax + 8, 40, 28), "◄", theme.Button)) previewDir = (previewDir + 3) % 4;
-            GUI.Label(new Rect(pv.x + 50, stage.yMax + 12, pv.width - 100, 20), dirs[previewDir], theme.Center);
-            if (GUI.Button(new Rect(pv.xMax - 48, stage.yMax + 8, 40, 28), "►", theme.Button)) previewDir = (previewDir + 1) % 4;
-            float facingWidth = (pv.width - 20) / 4f;
+            float facingWidth = pv.width / 4f;
             for (int d = 0; d < 4; d++)
             {
-                Rect facing = new Rect(pv.x + 10 + d * facingWidth, stage.yMax + 44, facingWidth - 4, 50);
-                if (GUI.Button(facing, new GUIContent("", dirs[d]), previewDir == d ? theme.TabActive : theme.Tab)) previewDir = d;
-                theme.Sprite(new Rect(facing.center.x - 16f, facing.y + 9f, 32f, 32f), frames[d]);
+                Rect facing = new Rect(pv.x + d * facingWidth, stage.yMax + 8, facingWidth - 4, 58);
+                bool on = previewDir == d, over = facing.Contains(Event.current.mousePosition) && GUI.enabled;
+                theme.Fill(facing, on ? Color.Lerp(Enamel.Body, UITheme.Amber, 0.16f) : over ? Color.Lerp(Enamel.Body, Color.white, 0.06f) : well);
+                if (on) theme.Fill(new Rect(facing.x, facing.yMax - 2, facing.width, 2), UITheme.Amber);
+                theme.Sprite(new Rect(facing.center.x - 16f, facing.y + 4f, 32f, 32f), frames[d]);
+                GUI.Label(new Rect(facing.x, facing.y + 38, facing.width, 16), UITheme.Colored(dirs[d], on ? Enamel.Ivory : UITheme.Dim), new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleCenter, wordWrap = false });
+                if (GUI.Button(facing, "", GUIStyle.none)) previewDir = d;
             }
 
-            // Tabs and content
-            Rect content = new Rect(pv.xMax + 10, r.y + 46, r.xMax - pv.xMax - 20, r.height - 104);
-            int columns = Mathf.Clamp(Mathf.FloorToInt(content.width / 96f), 1, CreatorTabs.Length);
-            float tw = content.width / columns;
-            float tabsHeight = 32 * Mathf.CeilToInt((float)CreatorTabs.Length / columns) + 2;
+            // the tabs, written as words, and the open page under them
+            Rect content = new Rect(pv.xMax + 20, top, r.xMax - pv.xMax - 36, bottom - top - 50);
+            float tx = content.x, ty = content.y;
             for (int i = 0; i < CreatorTabs.Length; i++)
-                if (GUI.Button(new Rect(content.x + i % columns * tw, content.y + i / columns * 32, tw - 4, 28),
-                               CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab))
+            {
+                float lw = creatorTabText.CalcSize(new GUIContent(CreatorTabs[i])).x + 24f;
+                if (tx + lw > content.xMax && tx > content.x) { tx = content.x; ty += 30f; }
+                if (WordTab(new Rect(tx, ty, lw, 28), CreatorTabs[i], creatorTab == i))
                 {
                     creatorTab = i;
                     colorOpen = null;
                     loadoutHover = null;
                     creatorScroll = Vector2.zero;
                     creatorPreviewChosen = false;
-                    if (i == AnatomyTab && canPreviewAdult && creatorPreviewMode < 2) creatorPreviewMode = 2;
-                    else if (i != AnatomyTab && creatorPreviewMode >= 2) creatorPreviewMode = 0;
+                    bool intimate = i == 2 && appearancePage == 1 && canPreviewAdult;
+                    if (intimate && creatorPreviewMode < 2) creatorPreviewMode = 2;
+                    else if (!intimate && creatorPreviewMode >= 2) creatorPreviewMode = 0;
                 }
-            Rect body = new Rect(content.x, content.y + tabsHeight, content.width, content.height - tabsHeight);
-            theme.BoxLight(body);
+                tx += lw;
+            }
+            float tabsHeight = ty - content.y + 34f;
+            theme.Fill(new Rect(content.x, content.y + tabsHeight - 4f, content.width, 1), line);
+            Rect body = new Rect(content.x, content.y + tabsHeight + 4f, content.width, content.height - tabsHeight - 4f);
             switch (creatorTab)
             {
                 case 0: CreatorIdentity(p, body); break;
@@ -231,18 +273,20 @@ namespace Starforge
                 case 6: CreatorUnder(p, body); break;
                 case 7: CreatorQuirks(p, body); break;
                 case 8: CreatorLoadoutFull(p, body); break;
-                case AnatomyTab: CreatorAnatomy(p, body); break;
                 case ConsentTab: CreatorConsent(p, body); break;
             }
 
-            float footerWidth = Mathf.Min(224f, (content.width - 16f) / 3f);
-            if (GUI.Button(new Rect(content.x, r.yMax - 48, footerWidth, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
-            GUI.enabled = p.name.Trim().Length >= 2;
-            if (GUI.Button(new Rect(content.x + footerWidth + 8, r.yMax - 48, footerWidth, 34), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Персонаж сохранён."); }
-            if (GUI.Button(new Rect(content.xMax - footerWidth, r.yMax - 48, footerWidth, 34), "Выбрать профессию ►", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
+            // the foot: back to the menu, save, and on to the job
+            theme.Fill(new Rect(content.x, bottom - 46, content.width, 1), line);
+            float footerWidth = Mathf.Min(220f, (content.width - 16f) / 3f);
+            if (GUI.Button(new Rect(content.x, bottom - 36, footerWidth, 36), "В меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
+            GUI.enabled = p.name.Trim().Length >= 2 && !modal;
+            if (GUI.Button(new Rect(content.x + footerWidth + 8, bottom - 36, footerWidth, 36), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Сохранено."); }
+            if (GUI.Button(new Rect(content.xMax - footerWidth, bottom - 36, footerWidth, 36), "Дальше: должность", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
+            if (p.name.Trim().Length < 2)
+                GUI.Label(new Rect(content.x + 2 * footerWidth + 16, bottom - 36, content.width - 3 * footerWidth - 24, 36), UITheme.Colored("Нужно имя хотя бы из двух букв.", UITheme.Dim), new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleCenter });
             GUI.enabled = true;
             if (modal) DrawPicker();
-            theme.EndCyber();
             if (toast != null && Time.unscaledTime < toastUntil) GUI.Label(new Rect((W - 300) * 0.5f, 60, 300, 30), toast, theme.Toast);
         }
 
@@ -440,7 +484,7 @@ namespace Starforge
             {
                 Rect c = new Rect(x + 130 + i * 34, y, 30, 30);
                 bool sel = Mathf.Abs(colors[i].r - current.r) + Mathf.Abs(colors[i].g - current.g) + Mathf.Abs(colors[i].b - current.b) < 0.02f;
-                theme.Fill(c, sel ? UITheme.Teal : new Color(0.1f, 0.15f, 0.2f));
+                theme.Fill(c, sel ? UITheme.Amber : Color.Lerp(Enamel.Body, Color.black, 0.35f));
                 theme.Fill(new Rect(c.x + 3, c.y + 3, c.width - 6, c.height - 6), colors[i]);
                 if (GUI.Button(c, "", GUIStyle.none)) return colors[i];
             }
@@ -497,7 +541,7 @@ namespace Starforge
                 if (d == null) continue;
                 bool on = p.loadout.Contains(t);
                 Rect row = new Rect(b.x + 10, y, b.width - 20, 40);
-                theme.Fill(row, on ? new Color(0.1f, 0.5f, 0.55f, 0.18f) : new Color(1f, 1f, 1f, 0.02f));
+                theme.Fill(row, on ? new Color(UITheme.Amber.r, UITheme.Amber.g, UITheme.Amber.b, 0.16f) : new Color(1f, 1f, 1f, 0.02f));
                 theme.Sprite(new Rect(row.x + 4, row.y + 4, 32, 32), ContentDB.Instance.ItemSprite(d));
                 GUI.Label(new Rect(row.x + 44, row.y + 4, row.width - 150, 18), "<b>" + d.name + "</b>", theme.Small);
                 GUI.Label(new Rect(row.x + 44, row.y + 21, row.width - 150, 18), UITheme.Colored(d.desc, UITheme.Dim), theme.Small);

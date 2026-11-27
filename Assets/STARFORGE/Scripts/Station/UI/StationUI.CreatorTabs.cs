@@ -128,6 +128,8 @@ namespace Starforge
 
         void CreatorAppearance(CharacterProfile p, Rect b)
         {
+            b = AppearancePages(p, b);
+            if (appearancePage == 1) { CreatorAnatomy(p, b); return; }
             float x, y, w;
             BeginCreatorPage(b, out x, out y, out w);
             CharacterProfile ap = p;
@@ -266,7 +268,7 @@ namespace Starforge
                     if (GUI.Button(new Rect(row.xMax - 28, row.y + 2, 24, 22), "×", theme.ButtonDanger)) { p.markings.Remove(me); break; }
                     AppearanceDef d = AppearanceDB.Find(AppearanceDB.Markings, me.id);
                     Rect nm = new Rect(row.x + 92, row.y + 2, row.width - 126, 22);
-                    theme.Fill(nm, new Color(0.02f, 0.05f, 0.08f, 0.8f));
+                    theme.Fill(nm, Color.Lerp(Enamel.Body, Color.black, 0.25f));
                     GUI.Label(new Rect(nm.x + 6, nm.y + 2, nm.width - 8, 20), d != null ? AppearanceDB.Ru(d.name) : me.id, theme.Small);
                     MarkingEntry pick = me;
                     if (GUI.Button(nm, "", GUIStyle.none)) OpenPicker("Маркинг", AppOptions(AppearanceDB.Markings), me.id, id => pick.id = id);
@@ -481,7 +483,7 @@ namespace Starforge
                 string t = d.type.ToLowerInvariant();
                 bool banned = false;
                 foreach (string bad in LoadoutBanned) if (t.Contains(bad)) { banned = true; break; }
-                if (banned || ContentFilter.IsAdult(d.type, d.name) || ContentFilter.IsAdult(null, d.desc)) continue;
+                if (banned || AdultCatalog.IsAdult(d.type) || ContentFilter.IsAdult(d.type, d.name) || ContentFilter.IsAdult(null, d.desc)) continue;
                 if (!names.Add(d.name)) continue;   // one of each look
                 l.Add(d);
             }

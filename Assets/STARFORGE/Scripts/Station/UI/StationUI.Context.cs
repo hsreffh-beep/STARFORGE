@@ -60,11 +60,10 @@ namespace Starforge
                 CrewMember t = c;
                 TileEntry e = new TileEntry { Label = t == me ? "Вы (" + t.Name + ")" : t.Name + " · " + t.JobName };
                 e.Add("Осмотреть", () => ExamineToChat(sim.Examine(t)));
+                if (t == me && StationSim.LewdEnabled(me)) e.Add("Меню взаимодействия (ERP)…", () => OpenErpPanel(null));
                 if (t != me)
                 {
-                    e.Add("Взаимодействовать…", () => OpenWheel(t));
-                    if (StationSim.LewdEnabled(me) && t.IsPlayer)
-                        e.Add("ERP…", () => OpenLewdChoices(sim, t));
+                    e.Add(StationSim.LewdEnabled(me) && StationSim.LewdEnabled(t) ? "Меню взаимодействия (ERP)…" : "Меню взаимодействия…", () => OpenInteraction(t));
                     if (t.Critical || t.Dead) e.Add("Сердечно-лёгочная реанимация", () => { if (Near(t.Position, 1.7f)) game.StartAction("СЛР", 3f, () => sim.HelpPerson(me, t)); });
                     else if (t.Lying) e.Add("Помочь подняться", () => { if (Near(t.Position, 1.7f)) sim.HelpPerson(me, t); });
                     if (t.HasFracture && me.FindItem(d => d.tool == "boneset") != null)

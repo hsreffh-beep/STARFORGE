@@ -740,6 +740,7 @@ namespace Starforge
             if (lang == null) lang = c.IsPlayer ? SpokenLanguage(c) : BotLanguage(c);
             text = SlurSpeech(c, text);
             text = MutationSpeech(c, text);
+            text = GagSpeech(c, text);
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);
@@ -765,6 +766,7 @@ namespace Starforge
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
             if (lang == null) lang = SpokenLanguage(c);
+            text = GagSpeech(c, text);
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);

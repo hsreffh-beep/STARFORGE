@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>
     /// Scripted smoke test for built players:
     ///   STARFORGE.exe -sfstation -sfshotdir C:\shots [-sfjob scientist] [-sfquit]
-    /// Walks through menus and station systems (R&D, protolathe, cyborg assembly, security, atmos, wheel, admin, blackout),
+    /// Walks through menus and station systems (R&D, protolathe, cyborg assembly, security, atmos, interaction menu, admin, blackout),
     /// takes a screenshot per step and logs what the simulation did. Inactive in normal play.
     /// </summary>
     public class StationDemo : MonoBehaviour
@@ -241,10 +241,10 @@ namespace Starforge
             {
                 near.Position = p.Position + new Vector2(1f, 0f);
                 near.Obj = new Objective();
-                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                game.UI.OpenInteraction(near);
                 yield return Wait(0.6f);
-                yield return Shot("37_wheel");
-                game.UI.CloseWheel();
+                yield return Shot("37_interaction");
+                game.UI.CloseInteraction();
                 game.UI.DemoCommand(near);
                 yield return Wait(0.6f);
                 yield return Shot("38_command");
@@ -329,6 +329,26 @@ namespace Starforge
             if (!visible) Debug.LogError("STARFORGE cargo check: delivered crate has no live sprite");
             else Debug.Log("STARFORGE cargo check: blocked unloading resumed, crate is locked, stocked and visible");
             yield return Shot("cargo_crate");
+
+            Vector2 lens = corner + new Vector2(21f / 32f, 7.5f / 32f);
+            SpriteRenderer lamp = Array.Find(game.Renderer.GetComponentsInChildren<SpriteRenderer>(),
+                v => v.name == "LockLamp" && ((Vector2)v.transform.position - lens).sqrMagnitude < 0.00001f);
+            bool red = lamp != null && lamp.enabled && lamp.color.r > lamp.color.g
+                && Mathf.Abs(lamp.bounds.size.x - 6f / 32f) < 0.001f && Mathf.Abs(lamp.bounds.size.y - 1f / 32f) < 0.001f;
+            var access = new List<int>(crate.Info.access);
+            if (crate.Info.oneAccess.Length > 0) access.Add(crate.Info.oneAccess[0]);
+            player.Access = new AccessSet(access);
+            string lockError = sim.ToggleLock(player, crate);
+            player.Access = originalAccess;
+            yield return Wait(0.3f);
+            bool green = lockError == null && lamp != null && lamp.enabled && lamp.color.g > lamp.color.r;
+            yield return Shot("cargo_crate_unlocked");
+            string openError = sim.ToggleCloset(player, crate);
+            yield return Wait(0.3f);
+            if (red && green && openError == null && !lamp.enabled)
+                Log("crate lamp check: aligned with the lens, red locked / green unlocked / off open");
+            else Debug.LogError("STARFORGE crate lamp check: position, size or lock state is incorrect");
+            yield return Shot("cargo_crate_open");
         }
 
         IEnumerator CheckResearchAnalyzer()
@@ -440,13 +460,32 @@ namespace Starforge
                 game.Phase = GamePhase.Creator;
                 for (int mode = 0; mode < 4; mode++)
                 {
-                    game.UI.DemoCreator(9, null, false, mode);
+                    game.UI.DemoAnatomy(mode);   // Внешность → Интимное 18+
                     yield return Wait(0.5f);
                     yield return Shot("creator_body_" + mode);
                 }
-                game.UI.DemoCreator(10, null, false);
+                game.UI.DemoCreator(StationUI.ConsentTabIndex, null, false);
                 yield return Wait(0.5f);
                 yield return Shot("creator_preferences");
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sferppanel") >= 0)
+            {
+                // the ERP panel on yourself with the rope ties drawn on the body
+                game.Profile = new CharacterProfile { name = "Тест ERP", erpPreference = LewdPreference.Yes, restraintPreference = LewdPreference.Yes };
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.StartShift(saveProfile: false);
+                if (game.Phase == GamePhase.Playing)
+                {
+                    game.UI.SkipArrival();
+                    game.Sim.Player.LewdTies = AdultCatalog.TieBody | AdultCatalog.TieGroin;
+                    game.CameraRig.SnapTo(game.Sim.Player.Position);
+                    game.UI.OpenErpPanel(null);
+                    yield return Wait(1.2f);
+                    yield return Shot("erp_panel");
+                }
+                else Debug.LogError("ERP panel preview failed: the shift did not start");
                 Application.Quit();
                 yield break;
             }
@@ -1114,16 +1153,16 @@ namespace Starforge
             Log("breach: pressure at player " + p0.ToString("0") + " -> " + sim.Atmos.Pressure(pi).ToString("0") + " kPa, active tiles=" + sim.Atmos.ActiveCount + ", tasks=" + sim.Tasks.FindAll(x => !x.Done && x.Kind == TaskKind.SealBreach).Count);
             sim.SealBreach(hole);
 
-            // Interaction wheel on the nearest bot
+            // Interaction menu on the nearest bot
             CrewMember near = sim.Nearest(sim.Player, 30f, false);
             if (near != null)
             {
                 near.Position = sim.Player.Position + new Vector2(1f, 0f);
                 yield return Wait(0.3f);
-                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                game.UI.OpenInteraction(near);
                 yield return Wait(0.4f);
-                yield return Shot("11_wheel");
-                game.UI.CloseWheel();
+                yield return Shot("11_interaction");
+                game.UI.CloseInteraction();
 
                 // A fist fight up close: swings, flinches, the fall into crit and the darker body.
                 CrewMember victim = sim.Nearest(near, 40f, false);

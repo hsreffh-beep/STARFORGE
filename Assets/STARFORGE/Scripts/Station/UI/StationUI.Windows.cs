@@ -26,7 +26,9 @@ namespace Starforge
         {
             if ((m.Center - Sim.Player.Position).magnitude > 2.6f) { openMachine = null; return; }
             if (Sim.MachineUnpowered(m)) { openMachine = null; Toast(m.Name + ": питание пропало."); return; }   // the APC went off while it was open
-            Rect r = UIKit.Movable("machine", new Rect((W - 780) * 0.5f, 70, 780, Mathf.Min(H - 150, 600)), 40f, 56f, W, H);   // drag the title bar
+            // a little roomier than it was (never narrower than 800: the pages place their keys up to x + 730)
+            float mw = Mathf.Min(W - 40f, Mathf.Clamp(W * 0.5f, 800f, 920f)), mh = Mathf.Min(H - 110f, Mathf.Clamp(H * 0.72f, 600f, 700f));
+            Rect r = UIKit.Movable("machine", new Rect((W - mw) * 0.5f, Mathf.Max(56f, (H - mh) * 0.42f), mw, mh), 46f, 56f, W, H);   // drag the title bar
             if (m != lastShownMachine) { UIKit.Reset("machine_open"); lastShownMachine = m; }
             float fly = UIKit.Ease("machine_open", true, 7f);
             r.y += (1f - fly) * 22f;
@@ -41,10 +43,13 @@ namespace Starforge
         {
             DepartmentInfo dep = CrewCatalog.Department(string.IsNullOrEmpty(m.Dept) ? "science" : m.Dept);
             StationArea mArea = Sim.Map.AreaAt(m.X, m.Y);
-            theme.CyberPanel(r, m.Name, Color.Lerp(dep.Color, UITheme.NeonCyan, 0.55f), "NT-" + m.Id.ToString("X4") + " :: " + (mArea != null ? mArea.name.ToUpperInvariant() : "") + " :: " + Sim.TimeText);
+            theme.CyberPanel(r, m.Name, Color.Lerp(dep.Color, UITheme.NeonCyan, 0.55f), null);
             Block(r);
-            if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { openMachine = null; return; }
-            Rect b = new Rect(r.x + 12, r.y + 44, r.width - 24, r.height - 56);
+            // the department's colour as a thin line under the title, and a close key that reddens under the pointer
+            theme.Fill(new Rect(r.x + 18, r.y + 39, 36, 2), dep.Color);
+            if (CloseKey(new Rect(r.xMax - 42, r.y + 10, 30, 28))) { openMachine = null; return; }
+            GUI.Label(new Rect(r.xMax - 260, r.y + 14, 210, 20), UITheme.Colored("Esc — закрыть", UITheme.Dim), new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleRight, wordWrap = false });
+            Rect b = new Rect(r.x + 18, r.y + 54, r.width - 36, r.height - 66);
             DrawConsoleStrip(m, ref b);
             if (!Sim.AreaPowered(m.Area) && m.Cls != "apc" && m.Cls != "smes" && m.Cls != "supermatter" && m.Cls != "emitter" && m.Cls != "heater" && m.Cls != "generator" && m.Cls != "phone" && m.Cls != "pscrubber" && m.Cls != "ppump" && m.Cls != "filing" && m.Cls != "bookcase" && m.Cls != "plumbing")
             {
@@ -535,19 +540,42 @@ namespace Starforge
             return (s / 60) + ":" + (s % 60).ToString("00");
         }
 
-        /// <summary>Top strip of every machine window: its sprite, area, power and whose card is in the reader.</summary>
+        /// <summary>The window's close key: a plain ×, washed red under the pointer. True when clicked.</summary>
+        bool CloseKey(Rect r)
+        {
+            bool over = r.Contains(Event.current.mousePosition);
+            if (over) theme.Fill(r, new Color(UITheme.Red.r, UITheme.Red.g, UITheme.Red.b, 0.35f));
+            GUI.Label(r, UITheme.Colored("<size=18>×</size>", over ? Color.white : UITheme.Dim), new GUIStyle(theme.Center) { richText = true });
+            return GUI.Button(r, new GUIContent("", "Закрыть (Esc)"), GUIStyle.none);
+        }
+
+        /// <summary>A small rounded-looking label with a dot: the state of something at a glance.</summary>
+        float Chip(float x, float y, string text, Color c)
+        {
+            float w = theme.Small.CalcSize(new GUIContent(text)).x + 26f;
+            Rect r = new Rect(x, y, w, 22);
+            theme.Fill(r, new Color(c.r, c.g, c.b, 0.14f));
+            theme.Fill(new Rect(r.x + 9, r.y + 8, 6, 6), c);
+            GUI.Label(new Rect(r.x + 19, r.y + 1, w - 19, 20), UITheme.Colored(text, Color.Lerp(c, Color.white, 0.45f)), new GUIStyle(theme.Small) { wordWrap = false, alignment = TextAnchor.MiddleLeft });
+            return x + w + 6f;
+        }
+
+        /// <summary>Top strip of every machine window: its sprite, where it stands, its state as chips, and who is using it.</summary>
         void DrawConsoleStrip(Machine m, ref Rect b)
         {
             Rect strip = new Rect(b.x, b.y, b.width, 30);
-            theme.Fill(strip, new Color(0.03f, 0.06f, 0.1f, 0.85f));
             Sprite icon = game.Atlas != null && m.ObjIndex >= 0 && m.ObjIndex < Sim.Map.File.objects.Length ? game.Atlas.Get(Sim.Map.File.objects[m.ObjIndex].s) : null;
-            if (icon != null) theme.Sprite(new Rect(strip.x + 4, strip.y + 3, 24, 24), icon);
+            float x = strip.x;
+            if (icon != null) { theme.Sprite(new Rect(x, strip.y + 1, 28, 28), icon); x += 34f; }
             StationArea a = m.Area >= 0 && m.Area < Sim.Map.File.areas.Length ? Sim.Map.File.areas[m.Area] : null;
             bool powered = Sim.AreaPowered(m.Area);
-            GUI.Label(new Rect(strip.x + 34, strip.y + 6, strip.width * 0.5f, 20),
-                      UITheme.Colored(a != null ? a.name : "—", UITheme.Dim) + "   " + (powered ? UITheme.Colored("● питание", UITheme.Green) : UITheme.Colored("● нет питания", UITheme.Red)) + (m.Broken ? UITheme.Colored("   ● неисправно", UITheme.Amber) : ""), theme.Small);
-            GUI.Label(new Rect(strip.x, strip.y + 6, strip.width - 8, 20), UITheme.Colored("Карта: " + Sim.Player.Name + " · " + Sim.Player.JobName + " · " + Sim.TimeText, UITheme.Dim), theme.Right);
-            b = new Rect(b.x, b.y + 38, b.width, b.height - 38);
+            GUI.Label(new Rect(x, strip.y + 5, 260, 20), UITheme.Colored(a != null ? a.name : "—", Enamel.Ivory), new GUIStyle(theme.Label) { wordWrap = false });
+            x += Mathf.Min(260f, theme.Label.CalcSize(new GUIContent(a != null ? a.name : "—")).x) + 12f;
+            x = Chip(x, strip.y + 4, powered ? "питание есть" : "нет питания", powered ? UITheme.Green : UITheme.Red);
+            if (m.Broken) Chip(x, strip.y + 4, "неисправно", UITheme.Amber);
+            GUI.Label(new Rect(strip.x, strip.y + 5, strip.width, 20), UITheme.Colored(Sim.Player.Name + " · " + Sim.Player.JobName + " · " + Sim.TimeText, UITheme.Dim), theme.Right);
+            theme.Fill(new Rect(strip.x, strip.yMax + 6, strip.width, 1), Color.Lerp(Enamel.Body, Color.white, 0.08f));
+            b = new Rect(b.x, b.y + 44, b.width, b.height - 44);
         }
 
         void DrawEngine(Machine m, Rect b)
@@ -874,7 +902,7 @@ namespace Starforge
             GUI.EndScrollView();
         }
 
-        static readonly string[] LustWishTabs = { "Все", "Одежда", "Аксессуары", "Защита" };
+        static readonly string[] LustWishTabs = { "Все", "Одежда", "Бондаж", "Игрушки", "Защита" };
         int lustWishTab;
         Vector2 lustWishScroll;
 
@@ -896,7 +924,7 @@ namespace Starforge
             {
                 ItemDef item = Sim.Content.Item(product.type);
                 if (item == null) continue;
-                int tab = item.kind == "clothing" ? 1 : item.type == AdultCatalog.Barrier ? 3 : 2;
+                int tab = AdultCatalog.ShopTab(item);
                 if (lustWishTab == 0 || lustWishTab == tab) stock.Add(product);
             }
             if (stock.Count == 0)

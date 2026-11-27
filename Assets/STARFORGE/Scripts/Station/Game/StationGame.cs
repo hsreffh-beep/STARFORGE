@@ -194,11 +194,15 @@ namespace Starforge
             PlayerPrefs.Save();
         }
 
-        void EnsureStation()
+        string loadedStationId;
+
+        void EnsureStation(string station = null)
         {
-            if (file != null) return;
-            file = StationFile.Load(StationId);
-            atlas = new StationAtlas(file, StationId);
+            station = station ?? StationId;
+            if (file != null && loadedStationId == station) return;
+            file = StationFile.Load(station);
+            atlas = new StationAtlas(file, station);
+            loadedStationId = station;
         }
 
         /// <summary>A small crew wandering the real station behind the main menu.</summary>
@@ -285,8 +289,13 @@ namespace Starforge
         /// <summary>The radio beep and positional sounds, heard where the local player stands.</summary>
         void HookLocalSound()
         {
-            Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && LocalPlayer != null && m.Speaker != LocalPlayer.Name && (m.ForCrew == 0 || m.ForCrew == LocalPlayer.Id)) Sound.RadioBeep(); };
-            Sim.SoundAt += (id, pos) => { if (Sim != null && LocalPlayer != null) Sound.PlayAt(id, pos, LocalPlayer.Position); };
+            Sim.Radio.Received += m => { if (m.Channel != null && m.Channel != "ERP" && Sim != null && LocalPlayer != null && m.Speaker != LocalPlayer.Name && (m.ForCrew == 0 || m.ForCrew == LocalPlayer.Id)) Sound.RadioBeep(); };
+            Sim.SoundAt += (id, pos) =>
+            {
+                if (Sim == null || LocalPlayer == null) return;
+                if (id.StartsWith("lewd_", StringComparison.Ordinal) && !StationSim.LewdEnabled(LocalPlayer)) return;   // ERP sounds: ERP players only
+                Sound.PlayAt(id, pos, LocalPlayer.Position);
+            };
         }
 
         /// <summary>This computer's player (on a network host Sim.Player is briefly another player's while their input runs).</summary>
@@ -315,7 +324,22 @@ namespace Starforge
             return new Vector2(file.width * 0.45f, file.height * 0.55f);
         }
 
+        float netErrorLogAt;
+
         void Update()
+        {
+            if (NetRole != NetRole.Host) { UpdateGame(); return; }
+            try { UpdateGame(); }
+            catch (Exception error)
+            {
+                if (Time.realtimeSinceStartup < netErrorLogAt) return;
+                netErrorLogAt = Time.realtimeSinceStartup + 3f;
+                Debug.LogError("STARFORGE NET frame failed at " + HangWatch.Stage + ", player=" + (Sim?.Player != null)
+                    + ", UI=" + (UI != null) + ": " + error);
+            }
+        }
+
+        void UpdateGame()
         {
             HangWatch.Beat();
             HangWatch.Stage = "Update.NetPoll";
@@ -335,6 +359,7 @@ namespace Starforge
                 HangWatch.Stage = "Frame after Update (not playing)";
                 return;
             }
+            HangWatch.Stage = "Update.PlayerInput";
             // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
             // a host with no body of its own (a dedicated host, the network self-test) only runs the station
             bool blocked = Sim.Player == null || UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
@@ -368,16 +393,20 @@ namespace Starforge
             }
             else if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
 
+            HangWatch.Stage = "Update.TickAction";
             TickAction(dt);
+            HangWatch.Stage = "Update.NetHostFrame";
             if (NetRole == NetRole.Host) NetHostFrame(dt);
             HangWatch.Stage = "Update.client frame";
             if (NetRole == NetRole.Client) { NetClientFrame(dt, blocked); HangWatch.Stage = "Update.MirrorTick"; Sim.MirrorTick(dt); }
-            else if (!UI.PauseOpen || NetRole == NetRole.Host)   // a network game does not pause
+            else if (NetRole == NetRole.Host || !UI.PauseOpen)   // a network game does not pause
             {
                 float t = dt * (NetRole == NetRole.Host ? 1f : TimeScale);
                 while (t > 0f) { float step = Mathf.Min(t, 0.1f); Sim.Tick(step); t -= step; }
             }
+            HangWatch.Stage = "Update.NetHostSnapshots";
             if (NetRole == NetRole.Host) NetHostSnapshots(dt);
+            HangWatch.Stage = "Update.Pawns";
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
             TickGhosts();
             Renderer.Refresh(CameraRig.Cam);
@@ -746,6 +775,9 @@ namespace Starforge
                 if (pr != null) UI.Toast(pr);
                 return;
             }
+            // Ctrl+Shift+LMB on a person or yourself: the interaction menu (social actions + ERP)
+            if (left && who != null && (Keybinds.CurrentMods() & (Keybinds.Ctrl | Keybinds.Shift)) == (Keybinds.Ctrl | Keybinds.Shift))
+            { MarkShiftUsed(); UI.OpenInteraction(who == p ? null : who); return; }
             if (left && !replay && p.HeldItem != null && StationSim.IsCamera(p.HeldItem.Def)) { string ph = Sim.TakePhoto(p, w); if (ph != null) UI.Toast(ph); return; }   // BM camera afterattack: any tile in view
             // a press on a loose item: moved, it is dragged to the cursor (also with Ctrl held); let go without moving, it is a
             // plain click — replayed, so Ctrl + click still pulls it along
@@ -1553,7 +1585,8 @@ namespace Starforge
                 case StationSim.IntentHelp:
                     if (!left) { UI.Toast(Sim.Examine(t)); return; }
                     if (held != null && StationSim.IsForensicScanner(held.Def) && dist <= 8.5f) { UI.Toast(Sim.ForensicScan(p, held, null, t)); return; }   // BM detective_scanner, range 8
-                    if (dist > 1.7f) { UI.OpenWheel(t); return; }
+                    if (dist > 1.7f) { UI.Toast("Ctrl+Shift+ЛКМ или ПКМ → «Меню взаимодействия»."); return; }
+                    if (held != null && LewdItemOnPartner(t, held)) return;
                     if (held != null && held.Def.kind == "cuffs" && !t.Cuffed)
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
                     if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
@@ -1573,7 +1606,7 @@ namespace Starforge
                     { StartAction("Чините протез " + t.FirstName, 3f, () => UI.Toast(Sim.RepairProsthesis(p, t, p.HeldItem))); return; }
                     if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
                     if (t.Lying) { Sim.HelpPerson(p, t); return; }
-                    UI.OpenWheel(t);
+                    UI.Toast("Ctrl+Shift+ЛКМ или ПКМ → «Меню взаимодействия».");
                     return;
                 case StationSim.IntentDisarm:
                     if (dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
@@ -1599,6 +1632,25 @@ namespace Starforge
                     AttackAt(t);
                     return;
             }
+        }
+
+        /// <summary>LMB on a partner (help intent, in reach) with an ERP item: a toy, the paddle, the feather or a restraint is
+        /// offered to them (at once inside a scene with them); the rope opens the ERP panel on them for the tie choice.</summary>
+        bool LewdItemOnPartner(CrewMember t, ItemEntity held)
+        {
+            CrewMember p = Sim.Player;
+            string type = held.Def.type;
+            if (!StationSim.LewdEnabled(p) || !AdultCatalog.IsAdult(type) || type == AdultCatalog.Barrier) return false;
+            if (type == AdultCatalog.Rope) { UI.OpenErpPanel(t); return true; }
+            StationSim.LewdAction a;
+            if (AdultCatalog.IsToy(type)) a = StationSim.LewdAction.Toy;
+            else if (type == AdultCatalog.Paddle) a = StationSim.LewdAction.Spank;
+            else if (type == AdultCatalog.Feather) a = StationSim.LewdAction.Tickle;
+            else if (AdultCatalog.IsRestraint(type)) a = StationSim.LewdAction.Dress;
+            else return false;
+            string r = Sim.RequestLewd(p, t, a);
+            if (r != null) UI.Toast(r);
+            return true;
         }
 
         void AttackAt(CrewMember who)
@@ -1967,7 +2019,7 @@ namespace Starforge
             if (t == null && Sim.Breaches.Contains(bi))
                 t = Sim.CreateTask(TaskKind.SealBreach, "engineering", cell, null, "пробоина", 3);
             if (t == null) return;
-            if (t.Kind == TaskKind.Medical) { UI.Toast("Используйте аптечку на пострадавшем (колесо взаимодействия)."); return; }
+            if (t.Kind == TaskKind.Medical) { UI.Toast("Используйте аптечку на пострадавшем (меню взаимодействия: Ctrl+Shift+ЛКМ)."); return; }
             string tool = ToolFor(t.Kind);
             // by hand, as in BM: the tool must be in the active hand (a welder lit), not just somewhere on the belt
             if (tool != null && (p.HeldItem == null || p.HeldItem.Def.tool != tool)) { UI.Toast("Возьмите в руку: " + ToolName(tool) + "."); return; }
@@ -2065,7 +2117,10 @@ namespace Starforge
             CrewMember p = Sim.Player;
             ItemEntity h = p.HeldItem;
             if (h == null) return;
-            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }
+            if (StationSim.LewdHandsBound(p)) { UI.Toast("Руки связаны. /lewd untie или стоп-слово в ERP-панели."); return; }
+            if (h.Def.type == AdultCatalog.Rope || h.Def.type == AdultCatalog.Paddle) { UI.OpenErpPanel(null); return; }
+            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }   // a toy clicked on yourself
+            if (AdultCatalog.IsRestraint(h.Def.type) && StationSim.LewdEnabled(p)) { UI.Toast(Sim.LewdSelf(p, "wear", 0)); return; }
             if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
             if (h.Def.kind == "food" || h.Fried > 0 || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
             if (h.Def.kind == "medical") { StartAction("Обрабатываете свои раны", 2f, () => { if (p.HeldItem == null) return; Sim.UseMedical(p, p, p.HeldItem); UI.Toast("Вы обработали раны."); }); return; }
@@ -2083,7 +2138,11 @@ namespace Starforge
                 if (p.Embedded.Count > 0) { ItemEntity stuck = p.Embedded[0]; StartAction("Выдёргиваете " + StationSim.ItemName(stuck), StationSim.PullOutSeconds(stuck), () => { string r = Sim.PullOutEmbedded(p); if (r != null) UI.Toast(r); }); }
                 return;
             }
-            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }
+            if (StationSim.LewdHandsBound(p)) { UI.Toast("Руки связаны. /lewd untie или стоп-слово в ERP-панели."); return; }
+            if (h.Def.type == AdultCatalog.Rope || h.Def.type == AdultCatalog.Paddle) { UI.OpenErpPanel(null); return; }
+            if (h.Def.type == AdultCatalog.Vibrator || h.Def.type == AdultCatalog.Wand) { UI.Toast(Sim.ToggleLewdToy(p, h)); return; }   // Z: on / off
+            if (h.Def.type == AdultCatalog.Barrier) { UI.Toast(Sim.UseLewdItem(p, h)); return; }
+            if (h.Def.kind == "adult_device") { UI.Toast(h.Def.name + ": ЛКМ по себе — использовать, ЛКМ по партнёру — предложить."); return; }
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant

@@ -144,6 +144,8 @@ namespace Starforge
         public bool LewdOptOut, LewdBound, LewdBarrier;
         public float LewdArousal;
         internal float LewdDeviceReadyAt;
+        public int LewdTies;                // rope ties drawn on the body (AdultCatalog.Tie* bits); tied legs set LewdBound
+        internal float LewdAfterglowUntil;  // no second climax before this
         public CrewMember EscortedBy;
         public CrewMember LastAttacker;
         public float LastAttackTime;
@@ -384,7 +386,7 @@ namespace Starforge
                     if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn))
                         h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0) + (kv.Value.Tinted ? kv.Value.Tint.GetHashCode() : 0);
                 for (int z = 0; z < 6; z++) h += (LimbMissing[z] ? 3001 : Limb[z] > 40f ? 701 : 0) * (z + 1);
-                return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0);
+                return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0) + LewdTies * 7919;
             }
         }
 

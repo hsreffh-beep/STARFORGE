@@ -41,7 +41,9 @@ namespace Starforge
         public VirtualInput Last = new VirtualInput();
         public readonly Queue<GuiEvt> Gui = new Queue<GuiEvt>();
         public int Hot;
-        public bool Ready;
+        public bool Ready, Loaded, SlowDue, AirDue;
+        public int AppliedInput;
+        public float LastInputAt;
         // what this client already has
         public readonly Dictionary<int, object[]> CrewLast = new Dictionary<int, object[]>();
         public readonly Dictionary<int, string> InvLast = new Dictionary<int, string>();
@@ -86,6 +88,10 @@ namespace Starforge
         bool clientWelcomed;
         VirtualInput clientFrame = new VirtualInput();
         bool clientFrameDirty;
+        int nextInput;
+        readonly Queue<(int seq, Vector2 pos)> predictedInput = new Queue<(int, Vector2)>();
+        Vector2 predictionBias;
+        float nextPingAt, rttMs, joinDeadline;
 
         public IList<RemotePlayer> Remotes { get { return remotes; } }
 
@@ -148,7 +154,7 @@ namespace Starforge
         public void NetShutdown()
         {
             if (NetRole == NetRole.Client && netServer != null) { MemoryStream ms; BinaryWriter w = NetIO.Begin(NetMsg.Bye, out ms); netServer.Send(NetIO.End(w, ms)); netServer.Close(); }
-            foreach (RemotePlayer rp in remotes) { rp.Peer.Close(); if (rp.UI != null) Destroy(rp.UI); }
+            foreach (RemotePlayer rp in remotes) { rp.Peer.Close(); if (rp.UI != null) Destroy(rp.UI.gameObject); }
             remotes.Clear();
             foreach (NetPeer p in netPending) p.Close();
             netPending.Clear();
@@ -157,6 +163,15 @@ namespace Starforge
             netServer = null;
             NetRole = NetRole.None;
             clientWelcomed = false;
+            if (UI != null) UI.ToastSink = null;
+            clientFrame = new VirtualInput();
+            clientFrameDirty = false;
+            sendTimer = 0f;
+            demoHold = null;
+            nextInput = 0;
+            predictedInput.Clear();
+            predictionBias = Vector2.zero;
+            nextPingAt = rttMs = 0f;
             localPlayerOverride = null;
             GIn.V = null;
         }
@@ -169,7 +184,8 @@ namespace Starforge
             try
             {
                 NetStatus = "Подключение к " + address + ":" + port + "…";
-                netServer = NetPeer.Connect(address, port, 4000);
+                netServer = NetPeer.Connect(address, port, 8000);
+                joinDeadline = Time.realtimeSinceStartup + 120f;
                 NetRole = NetRole.Client;
                 clientWelcomed = false;
                 MemoryStream ms;
@@ -220,7 +236,7 @@ namespace Starforge
                 RemotePlayer rp = remotes[i];
                 byte[] b;
                 int guard = 0;
-                while (rp.Peer.TryReceive(out b) && guard++ < 400)
+                while (guard++ < 400 && rp.Peer.TryReceive(out b))
                 {
                     try { NetHostMessage(rp, b); }
                     catch (Exception e) { Debug.LogException(e); }
@@ -250,8 +266,10 @@ namespace Starforge
             CrewMember c = Sim.AddMember(prof, job, false);
             c.IsPlayer = true;
             RemotePlayer rp = new RemotePlayer { Peer = p, Name = prof.name, Crew = c };
-            rp.UI = gameObject.AddComponent<StationUI>();
-            rp.UI.enabled = false;
+            GameObject relay = new GameObject("Remote HUD");
+            relay.transform.SetParent(transform, false);
+            relay.SetActive(false);
+            rp.UI = relay.AddComponent<StationUI>();
             rp.UI.Setup(this);
             RemotePlayer captured = rp;
             rp.UI.ToastSink = t => NetSendToast(captured, t);
@@ -267,6 +285,7 @@ namespace Starforge
             w.Write(Sim.Seed);
             w.Write(c.Id);
             w.Write(Sim.StationName ?? "");
+            w.Write(loadedStationId ?? StationId);
             p.Send(NetIO.End(w, ms));
             Sim.Announce(c.Name + ", " + c.JobName.ToLower() + ", прибыл(а) на станцию (" + p.Address + ").");
             Debug.Log("STARFORGE NET player joined: " + c.Name + " from " + p.Address);
@@ -274,9 +293,9 @@ namespace Starforge
 
         void NetDrop(RemotePlayer rp, string why)
         {
-            remotes.Remove(rp);
+            if (!remotes.Remove(rp)) return;
             rp.Peer.Close();
-            if (rp.UI != null) Destroy(rp.UI);
+            if (rp.UI != null) Destroy(rp.UI.gameObject);
             if (rp.Crew != null && Sim != null)
             {
                 Sim.StopLewd(rp.Crew);
@@ -292,13 +311,26 @@ namespace Starforge
             byte kind = r.ReadByte();
             switch (kind)
             {
-                case NetMsg.Input:
+                case NetMsg.Ready:
+                    rp.Loaded = true;
+                    rp.LastInputAt = Time.realtimeSinceStartup;
+                    break;
+                case NetMsg.Ping:
                     {
-                        VirtualInput v = ReadInput(r);
-                        rp.Frames.Enqueue(v);
-                        rp.Last = v;
+                        float sent = r.ReadSingle();
+                        MemoryStream ms;
+                        BinaryWriter w = NetIO.Begin(NetMsg.Pong, out ms);
+                        w.Write(sent);
+                        rp.Peer.Send(NetIO.End(w, ms));
                         break;
                     }
+                case NetMsg.Input:
+                    if (rp.Ready)
+                    {
+                        rp.Frames.Enqueue(ReadInput(r));
+                        rp.LastInputAt = Time.realtimeSinceStartup;
+                    }
+                    break;
                 case NetMsg.Gui:
                     {
                         GuiEvt e = new GuiEvt();
@@ -329,7 +361,7 @@ namespace Starforge
 
         static VirtualInput ReadInput(BinaryReader r)
         {
-            VirtualInput v = new VirtualInput();
+            VirtualInput v = new VirtualInput { Sequence = r.ReadInt32() };
             int n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Held.Add(r.ReadInt32());
             n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Down.Add(r.ReadInt32());
             n = r.ReadInt32(); for (int i = 0; i < n; i++) v.Up.Add(r.ReadInt32());
@@ -340,12 +372,12 @@ namespace Starforge
             v.Screen = NetIO.ReadVec(r);
             v.OverUI = r.ReadBoolean();
             v.Mods = r.ReadInt32();
-            v.Move = NetIO.ReadVec(r);
             return v;
         }
 
         static void WriteInput(BinaryWriter w, VirtualInput v)
         {
+            w.Write(v.Sequence);
             w.Write(v.Held.Count); foreach (int k in v.Held) w.Write(k);
             w.Write(v.Down.Count); foreach (int k in v.Down) w.Write(k);
             w.Write(v.Up.Count); foreach (int k in v.Up) w.Write(k);
@@ -356,7 +388,6 @@ namespace Starforge
             NetIO.WriteVec(w, v.Screen);
             w.Write(v.OverUI);
             w.Write(v.Mods);
-            NetIO.WriteVec(w, v.Move);
         }
 
         // ------------------------------------------------------------ host: running a remote player's input
@@ -415,21 +446,25 @@ namespace Starforge
         {
             foreach (RemotePlayer rp in remotes.ToArray())
             {
-                if (rp.Crew == null) continue;
-                int frames = Mathf.Clamp(rp.Frames.Count, 1, 6);
+                if (rp.Crew == null || !rp.Ready) continue;
+                int frames = Mathf.Clamp(rp.Frames.Count, 1, 32);
                 for (int f = 0; f < frames; f++)
                 {
                     VirtualInput v = rp.Frames.Count > 0 ? rp.Frames.Dequeue() : null;
                     BeginRemote(rp);
                     try
                     {
-                        if (v != null) GIn.V = v;
-                        else { GIn.V = rp.Last; rp.Last.ClearEdges(); }
-                        if (f == 0)
+                        if (v != null)
                         {
-                            Vector2 move = rp.Crew.Dead ? Vector2.zero : ReadMoveInput();
-                            if (rp.Crew.InMachine != null && move != Vector2.zero) { Sim.Resist(rp.Crew); move = Vector2.zero; }
-                            Sim.MoveCrew(rp.Crew, move, dt, msg => UI.Toast(msg));
+                            GIn.V = v;
+                            rp.Last = v;
+                            rp.AppliedInput = v.Sequence;
+                        }
+                        else
+                        {
+                            if (Time.realtimeSinceStartup - rp.LastInputAt > 1.5f) rp.Last = new VirtualInput();
+                            rp.Last.ClearEdges();
+                            GIn.V = rp.Last;
                         }
                         if (v != null && !rp.Crew.Dead)
                         {
@@ -440,7 +475,13 @@ namespace Starforge
                             // a press that turned out to be a plain click (no drag) is replayed at once, where it was made
                             if (replayLeft && !v.OverUI) { v.ClearEdges(); HandleMouse(); }
                         }
-                        if (f == 0) TickAction(dt);
+                        if (f == frames - 1)
+                        {
+                            Vector2 move = rp.Crew.Dead || rp.Crew.InTransit ? Vector2.zero : ReadMoveInput();
+                            if (rp.Crew.InMachine != null && move != Vector2.zero) { Sim.Resist(rp.Crew); move = Vector2.zero; }
+                            Sim.MoveCrew(rp.Crew, move, dt, msg => UI.Toast(msg));
+                            TickAction(dt);
+                        }
                     }
                     catch (Exception e) { Debug.LogException(e); }
                     finally { EndRemote(rp); }
@@ -455,7 +496,7 @@ namespace Starforge
             if (NetRole != NetRole.Host || Phase != GamePhase.Playing) return;
             foreach (RemotePlayer rp in remotes.ToArray())
             {
-                if (rp.Gui.Count == 0 || rp.Crew == null) continue;
+                if (!rp.Ready || rp.Gui.Count == 0 || rp.Crew == null) continue;
                 GuiEvt e = rp.Gui.Dequeue();
                 int hot = GUIUtility.hotControl, kb = GUIUtility.keyboardControl;
                 BeginRemote(rp);
@@ -512,6 +553,7 @@ namespace Starforge
             foreach (RemotePlayer rp in remotes)
             {
                 if (rp.Crew == null || (rp.Crew.Position - pos).sqrMagnitude > 24f * 24f) continue;
+                if (id.StartsWith("lewd_", StringComparison.Ordinal) && !StationSim.LewdEnabled(rp.Crew)) continue;   // ERP sounds: ERP players only
                 MemoryStream ms;
                 BinaryWriter w = NetIO.Begin(NetMsg.Sound, out ms);
                 w.Write(id); NetIO.WriteVec(w, pos);
@@ -541,15 +583,26 @@ namespace Starforge
             if (!snap && !slow && !air) return;
             foreach (RemotePlayer rp in remotes)
             {
-                if (rp.Peer.Pending > 30) continue;   // a slow link: let it catch up
+                if (!rp.Loaded) continue;
+                rp.SlowDue |= slow;
+                rp.AirDue |= air;
+                if (rp.Ready && (rp.Peer.PendingBytes >= 128 * 1024 || rp.Peer.Pending >= 12)) continue;
                 try
                 {
-                    if (slow || !rp.Ready) NetSendMap(rp);
-                    if (snap || !rp.Ready) NetSendSnap(rp, slow || !rp.Ready);
-                    if (air || !rp.Ready) NetSendAir(rp);
+                    bool full = !rp.Ready;
+                    if (rp.SlowDue || full) NetSendMap(rp);
+                    if (snap || rp.SlowDue || full) NetSendSnap(rp, rp.SlowDue || full);
+                    if (rp.AirDue || full) NetSendAir(rp);
+                    if (full) Debug.Log("STARFORGE NET initial state sent to crew " + rp.Crew.Id);
+                    rp.SlowDue = rp.AirDue = false;
                     rp.Ready = true;
                 }
-                catch (Exception e) { Debug.LogException(e); }
+                catch (Exception e)
+                {
+                    // A partial delta makes subsequent packets impossible to apply safely.
+                    Debug.LogException(e);
+                    rp.Peer.Close();
+                }
             }
         }
 
@@ -626,6 +679,7 @@ namespace Starforge
             BinaryWriter w = NetIO.Begin(NetMsg.Snap, out ms);
             w.Write(Sim.Elapsed);
             w.Write(Sim.Clock);
+            w.Write(rp.AppliedInput);
             // crew
             w.Write(Sim.Crew.Count);
             foreach (CrewMember c in Sim.Crew)
@@ -910,10 +964,7 @@ namespace Starforge
             if (!clientFrameDirty && sendTimer > 0f) return;
             sendTimer = 0.05f;
             clientFrameDirty = false;
-            MemoryStream ms;
-            BinaryWriter w = NetIO.Begin(NetMsg.Input, out ms);
-            WriteInput(w, v);
-            netServer.Send(NetIO.End(w, ms));
+            SendInput(v);
             v.ClearEdges();
         }
 
@@ -929,14 +980,18 @@ namespace Starforge
             VirtualInput v = new VirtualInput();
             v.MouseDown[button] = true;
             v.World = world;
+            SendInput(v);
+            SendInput(new VirtualInput { World = world });
+        }
+
+        void SendInput(VirtualInput input)
+        {
+            input.Sequence = ++nextInput;
+            predictedInput.Enqueue((input.Sequence, Sim.Player.Position - predictionBias));
+            if (predictedInput.Count > 256) predictedInput.Dequeue();
             MemoryStream ms;
             BinaryWriter w = NetIO.Begin(NetMsg.Input, out ms);
-            WriteInput(w, v);
-            netServer.Send(NetIO.End(w, ms));
-            VirtualInput up = new VirtualInput();
-            up.World = world;
-            w = NetIO.Begin(NetMsg.Input, out ms);
-            WriteInput(w, up);
+            WriteInput(w, input);
             netServer.Send(NetIO.End(w, ms));
         }
 
@@ -963,19 +1018,50 @@ namespace Starforge
             if (netServer == null) return;
             byte[] b;
             int guard = 0;
-            while (netServer.TryReceive(out b) && guard++ < 200)
+            // a frame spends at most ~60 ms on the host's messages (the rest wait for the next frame), so applying a
+            // heavy snapshot never freezes the window; a slow message is logged with its kind
+            System.Diagnostics.Stopwatch frameWatch = System.Diagnostics.Stopwatch.StartNew();
+            while (netServer != null && guard++ < 200 && (guard == 1 || frameWatch.ElapsedMilliseconds < 60) && netServer.TryReceive(out b))
             {
-                try { NetClientMessage(b); }
-                catch (Exception e) { Debug.LogException(e); }
+                long msgStart = frameWatch.ElapsedMilliseconds;
+                try
+                {
+                    NetClientMessage(b);
+                    long took = frameWatch.ElapsedMilliseconds - msgStart;
+                    if (took > 250 && slowMsgLogs++ < 40) Debug.LogWarning("STARFORGE NET slow message " + (b.Length > 0 ? b[0] : -1) + " (" + b.Length + " bytes): " + took + " ms");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    NetClientFailed("Ошибка синхронизации с хостом: " + e.Message);
+                    return;
+                }
             }
-            if (!netServer.Alive)
+            if (netServer == null) return;
+            if (!netServer.Alive) { NetClientFailed("Связь с хостом потеряна: " + netServer.Error); return; }
+            float now = Time.realtimeSinceStartup;
+            if (Phase == GamePhase.Loading && now > joinDeadline)
             {
-                string why = netServer.Error ?? "соединение потеряно";
-                NetShutdown();
-                LoadError = "Связь с хостом потеряна: " + why;
-                NetStatus = LoadError;
-                QuitToMenu();
+                NetClientFailed("Хост не передал начальное состояние смены вовремя.");
+                return;
             }
+            if (Phase == GamePhase.Playing && now >= nextPingAt)
+            {
+                nextPingAt = now + 2f;
+                MemoryStream ms;
+                BinaryWriter w = NetIO.Begin(NetMsg.Ping, out ms);
+                w.Write(now);
+                netServer.Send(NetIO.End(w, ms));
+            }
+        }
+
+        int slowMsgLogs;
+
+        void NetClientFailed(string error)
+        {
+            NetShutdown();
+            QuitToMenu();
+            LoadError = NetStatus = error;
         }
 
         void NetClientMessage(byte[] b)
@@ -987,12 +1073,14 @@ namespace Starforge
                 case NetMsg.Refuse:
                     {
                         string why = r.ReadString();
-                        NetShutdown();
-                        LoadError = "Хост отказал: " + why;
-                        NetStatus = LoadError;
-                        QuitToMenu();
+                        NetClientFailed("Хост отказал: " + why);
                         return;
                     }
+                case NetMsg.Pong:
+                    float sample = Mathf.Max(0f, (Time.realtimeSinceStartup - r.ReadSingle()) * 1000f);
+                    rttMs = rttMs > 0f ? Mathf.Lerp(rttMs, sample, 0.3f) : sample;
+                    NetStatus = "Подключено к хосту · " + Mathf.RoundToInt(rttMs) + " мс";
+                    return;
                 case NetMsg.Welcome: NetClientWelcome(r); return;
                 case NetMsg.Snap: if (clientWelcomed) NetClientSnap(r); return;
                 case NetMsg.Map: if (clientWelcomed) NetClientMap(r); return;
@@ -1029,7 +1117,9 @@ namespace Starforge
             int seed = r.ReadInt32();
             clientCrewId = r.ReadInt32();
             string stationName = r.ReadString();
-            EnsureStation();
+            string station = r.ReadString();
+            if (Array.IndexOf(Stations, station) < 0) throw new IOException("Неизвестная карта: " + station);
+            EnsureStation(station);
             Sim = new StationSim(file, Catalog, seed);
             Sim.MirrorBegin();
             Sim.StationName = stationName;
@@ -1042,14 +1132,19 @@ namespace Starforge
             clientOpenVals = null;
             clientWelcomed = true;
             UI.ToastSink = t => { };   // the host answers with its own messages
-            NetStatus = "Подключено к хосту.";
-            Debug.Log("STARFORGE NET welcome: crew " + clientCrewId + " seed " + seed);
+            NetStatus = "Ожидание состояния смены…";
+            joinDeadline = Time.realtimeSinceStartup + 120f;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Ready, out ms);
+            netServer.Send(NetIO.End(w, ms));
+            Debug.Log("STARFORGE NET welcome: crew " + clientCrewId + " seed " + seed + " map " + station);
         }
 
         void NetClientSnap(BinaryReader r)
         {
             Sim.Elapsed = r.ReadSingle();
             Sim.Clock = r.ReadSingle();
+            int ack = r.ReadInt32();
             CrewMember me = Sim.Player;
             Vector2 myPos = me != null ? me.Position : Vector2.zero, myVel = me != null ? me.Velocity : Vector2.zero;
             int myFacing = me != null ? me.Facing : 0;
@@ -1091,13 +1186,31 @@ namespace Starforge
             if (Sim.Player == null || Sim.Player.Id != clientCrewId)
             {
                 Sim.Player = Sim.Crew.Find(x => x.Id == clientCrewId);
-                if (Sim.Player != null) { Sim.Player.IsPlayer = true; CameraRig.Target = Sim.Player; CameraRig.SnapTo(Sim.Player.Position); Phase = GamePhase.Playing; Sound.InMenu = false; }
+                if (Sim.Player != null)
+                {
+                    Sim.Player.IsPlayer = true;
+                    CameraRig.Target = Sim.Player;
+                    CameraRig.SnapTo(Sim.Player.Position);
+                }
             }
             else if (me != null)
             {
-                // the player's own walking is predicted here: keep it unless the host disagrees by more than a tile
-                // or something else moves them (pulled, carried, knocked down, buckled)
-                if (me.CanMove && (me.Position - myPos).magnitude < 1.2f) { me.Position = Vector2.Lerp(myPos, me.Position, 0.08f); me.Velocity = myVel; me.Facing = myFacing; }
+                Vector2 target = me.Position;
+                while (ack != 0 && predictedInput.Count > 1 && predictedInput.Peek().seq < ack) predictedInput.Dequeue();
+                if (me.CanMove && ack != 0 && predictedInput.Count > 0 && predictedInput.Peek().seq == ack
+                    && Vector2.SqrMagnitude(target - myPos) < 64f)
+                {
+                    // Restore the local movement that occurred after the last input acknowledged by the host.
+                    Vector2 ahead = myPos - predictionBias - predictedInput.Peek().pos;
+                    Vector2 candidate = target + Vector2.ClampMagnitude(ahead, 6f);
+                    if (!Sim.Map.IsSolid(Mathf.FloorToInt(candidate.x), Mathf.FloorToInt(candidate.y)))
+                    {
+                        me.Position = Vector2.Lerp(myPos, candidate, 0.35f);
+                        me.Velocity = myVel;
+                        me.Facing = myFacing;
+                    }
+                }
+                predictionBias += me.Position - myPos;
             }
             // inventories
             int nv = r.ReadInt32();
@@ -1217,6 +1330,13 @@ namespace Starforge
             Sim.Tentacles.Clear();
             for (int i = 0; i < ntn; i++) Sim.Tentacles.Add(new Tentacle { Pos = NetIO.ReadVec(r), Stage = r.ReadInt32(), Timer = r.ReadSingle() });
             RebuildContainers();
+            if (Phase == GamePhase.Loading && Sim.Player != null)
+            {
+                Phase = GamePhase.Playing;
+                Sound.InMenu = false;
+                NetStatus = "Подключено к хосту.";
+                Debug.Log("STARFORGE NET initial state applied: crew " + Sim.Player.Id);
+            }
         }
 
         readonly Dictionary<int, object[]> clientCreatures = new Dictionary<int, object[]>();
@@ -1301,22 +1421,32 @@ namespace Starforge
         void NetClientMap(BinaryReader r)
         {
             StationFile f = Sim.Map.File;
+            // every changed tile is announced once at the end (the first map carries thousands of objects: the planetoid's
+            // flora, built things), and new objects go in as one batch, not one array copy each
+            HashSet<int> touched = new HashSet<int>();
             int nt = r.ReadInt32();
             for (int k = 0; k < nt; k++)
             {
                 int i = r.ReadInt32(), kind = r.ReadInt32(), spr = r.ReadInt32();
                 f.turfKind[i] = kind; f.turfSprite[i] = spr;
                 Sim.Map.RecomputeCell(i % Sim.Map.Width, i / Sim.Map.Width);
-                Sim.RaiseObjectsChanged(new Int2(i % Sim.Map.Width, i / Sim.Map.Width));
+                touched.Add(i);
             }
             int no = r.ReadInt32();
+            List<StationObject> added = new List<StationObject>(no);
+            List<bool> addedGone = new List<bool>(no);
             for (int k = 0; k < no; k++)
             {
-                StationObject o = JsonUtility.FromJson<StationObject>(r.ReadString());
-                bool removed = r.ReadBoolean();
-                int idx = Sim.Map.AddObject(o);
-                if (removed) Sim.Map.RemoveObject(idx);
-                Sim.RaiseObjectsChanged(new Int2(o.x, o.y));
+                added.Add(JsonUtility.FromJson<StationObject>(r.ReadString()));
+                addedGone.Add(r.ReadBoolean());
+            }
+            int first = f.objects.Length;
+            Sim.Map.AddObjects(added);
+            f = Sim.Map.File;
+            for (int k = 0; k < added.Count; k++)
+            {
+                if (addedGone[k]) Sim.Map.RemoveObject(first + k);
+                touched.Add(Sim.Map.Index(added[k].x, added[k].y));
             }
             int nc = r.ReadInt32();
             for (int k = 0; k < nc; k++)
@@ -1333,9 +1463,10 @@ namespace Starforge
                 Sim.Map.SetDense(idx, dense);
                 if (removed && !Sim.Map.Removed[idx]) Sim.Map.RemoveObject(idx);
                 Sim.Map.RecomputeCell(x, y);
-                Sim.RaiseObjectsChanged(old);
-                Sim.RaiseObjectsChanged(new Int2(x, y));
+                touched.Add(Sim.Map.Index(old.x, old.y));
+                touched.Add(Sim.Map.Index(x, y));
             }
+            foreach (int i in touched) Sim.RaiseObjectsChanged(new Int2(i % Sim.Map.Width, i / Sim.Map.Width));
             int nm = r.ReadInt32();
             for (int k = 0; k < nm; k++)
             {

@@ -24,6 +24,10 @@ namespace Starforge
         public int genitalStyle, genitalSize = 2, chestSize, bellySize, hipsSize;
         public bool customAnatomyColor;
         public Color anatomyColor = new Color(0.72f, 0.43f, 0.38f);
+        // anatomy variants (ids in AdultCatalog.PenisTypes / VulvaTypes / BreastShapes); old saves get the defaults
+        public string penisType = "human", vulvaType = "human", breastShape = "pair";
+        public bool testicles = true;
+        public int testicleSize = 2;
         public string bio = "";
         public string ears = "", tail = "", snout = "", horns = "", frills = "", wings = "";
         public Color mutant1 = new Color(0.85f, 0.45f, 0.2f);

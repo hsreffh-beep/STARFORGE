@@ -1336,14 +1336,17 @@ namespace Starforge
             closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
             if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
             {
-                SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", ClosetLampAnchor, OrderGlow + 1);
+                bool crate = m.Type.StartsWith("/obj/structure/closet/crate", System.StringComparison.Ordinal);
+                Vector3 anchor = crate ? CrateLampAnchor : ClosetLampAnchor;
+                Vector2 lens = crate ? new Vector2(6f, 1f) : new Vector2(2f, 3f);
+                SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", anchor, OrderGlow + 1);
                 lamp.sprite = SpriteLibrary.Get("white");
                 if (lamp.sprite != null)
                 {
                     Vector3 size = lamp.sprite.bounds.size;
-                    lamp.transform.localScale = new Vector3(2f / (32f * size.x), 3f / (32f * size.y), 1f);
+                    lamp.transform.localScale = new Vector3(lens.x / (32f * size.x), lens.y / (32f * size.y), 1f);
                 }
-                SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", ClosetLampAnchor, OrderGlow);
+                SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", anchor, OrderGlow);
                 halo.sprite = SpriteLibrary.Get("glow");
                 if (additive != null) halo.sharedMaterial = additive;
                 if (halo.sprite != null) halo.transform.localScale = Vector3.one * (0.21f / halo.sprite.bounds.size.x);
@@ -1355,6 +1358,8 @@ namespace Starforge
         // The lens covers x=19..20 and y=32..34 (top-down) in the 32×48 closet cell.
         // StationAtlas sprites pivot at the lower-left of their full cell, including transparent margins.
         public static readonly Vector3 ClosetLampAnchor = new Vector3(20f / 32f, 14.5f / 32f, 0f);
+        // crates.dmi securecrater/securecrateg occupy x=18..23 and y=24 in a 32×32 cell.
+        static readonly Vector3 CrateLampAnchor = new Vector3(21f / 32f, 7.5f / 32f, 0f);
         readonly Dictionary<Machine, (SpriteRenderer lamp, SpriteRenderer halo)> closetLamps =
             new Dictionary<Machine, (SpriteRenderer, SpriteRenderer)>();
         readonly Dictionary<Machine, SpriteRenderer> closetShadows = new Dictionary<Machine, SpriteRenderer>();

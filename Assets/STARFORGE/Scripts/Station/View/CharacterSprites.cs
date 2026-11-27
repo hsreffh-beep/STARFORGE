@@ -167,7 +167,7 @@ namespace Starforge
         }
 
         /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
-        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "neck", "back" };   // BM NECK_LAYER: over the belt, under the back
+        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "neck", "back", "lewd_tie_body", "lewd_tie_groin", "lewd_tie_legs", "lewd_tie_arms" };   // BM NECK_LAYER: over the belt, under the back
         static readonly string[] OverHair = { "mask", "head", "blood_head" };
 
         /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
@@ -260,6 +260,9 @@ namespace Starforge
             }
             if (slot != null && item != null && !string.IsNullOrEmpty(item.Def.worn)) worn[slot] = item.Def.worn;
             if (c.BloodyHands) worn["blood_hands"] = "fx_bloodyhands";
+            // ERP rope ties (WhiteMoon shibari), tinted with the rope colour
+            for (int i = 0; i < AdultCatalog.TieBits.Length; i++)
+                if ((c.LewdTies & AdultCatalog.TieBits[i]) != 0) worn[AdultCatalog.TieSlots[i]] = AdultCatalog.ArtFolder + AdultCatalog.TieSprites[i] + AdultCatalog.RopeTint;
             int missing = 0, battered = 0;
             for (int z = 0; z < 6; z++)
             {
@@ -301,7 +304,8 @@ namespace Starforge
             if (anatomyPreview > 0)
                 kb.Append("|anatomy:").Append(anatomyPreview).Append(':').Append(p.genitalStyle).Append(':')
                     .Append(p.genitalSize).Append(':').Append(p.chestSize).Append(':').Append(p.bellySize)
-                    .Append(':').Append(p.hipsSize).Append(':')
+                    .Append(':').Append(p.hipsSize).Append(':').Append(p.penisType).Append(':').Append(p.vulvaType)
+                    .Append(':').Append(p.breastShape).Append(':').Append(p.testicles ? p.testicleSize : -1).Append(':')
                     .Append(ColorUtility.ToHtmlStringRGB(p.customAnatomyColor ? p.anatomyColor : p.skin));
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
@@ -384,63 +388,74 @@ namespace Starforge
         {
             int chest = Mathf.Clamp(p.chestSize, 0, 4), belly = Mathf.Clamp(p.bellySize, 0, 4);
             int hips = Mathf.Clamp(p.hipsSize, 0, 4), size = Mathf.Clamp(p.genitalSize, 0, 4);
-            Color shadow = p.skin * 0.76f;
-            Color intimate = p.customAnatomyColor ? p.anatomyColor : shadow;
+            Color intimate = p.customAnatomyColor ? p.anatomyColor : p.skin;
+            string breasts = AdultCatalog.Pick(AdultCatalog.BreastShapes, p.breastShape);
+            string penis = AdultCatalog.Pick(AdultCatalog.PenisTypes, p.penisType);
+            string vulva = AdultCatalog.Pick(AdultCatalog.VulvaTypes, p.vulvaType);
 
-            if (chest > 0 && !PreviewLayer(px, "chest/" + chest, p.skin))
-            {
-                AnatomyOval(px, 0, 13, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
-                AnatomyOval(px, 0, 18, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
-                AnatomySidePair(px, 18, 2.5f + chest * 0.35f, 1.3f, p.skin, shadow);
-            }
-            if (belly > 0 && !PreviewLayer(px, "belly/" + belly, p.skin))
-            {
-                AnatomyOval(px, 0, 15, 14, 3.2f + belly * 0.4f, 1.5f + belly * 0.23f, p.skin, shadow);
-                AnatomySidePair(px, 14, 2.7f + belly * 0.45f, 1.8f, p.skin, shadow);
-            }
-            if (hips > 0 && !PreviewLayer(px, "hips/" + hips, p.skin))
-            {
-                AnatomyOval(px, 1, 13, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
-                AnatomyOval(px, 1, 18, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
-                AnatomySidePair(px, 11, 2.7f + hips * 0.4f, 1.4f, p.skin, shadow);
-            }
+            if (chest > 0) PreviewLayer(px, Variant("chest", breasts, "pair") + "/" + chest, "breasts_" + breasts, chest - 1, p.skin);
+            if (belly > 0) PreviewLayer(px, "belly/" + belly, "belly", belly - 1, p.skin);
+            if (hips > 0) PreviewLayer(px, "hips/" + hips, "butt", hips - 1, p.skin);
             string state = aroused ? "/aroused/" : "/neutral/";
-            if ((p.genitalStyle == 2 || p.genitalStyle == 3) && !PreviewLayer(px, "vulva" + state + size, intimate))
-                AnatomyOval(px, 0, 15, 10, 0.8f + size * 0.2f, aroused ? 1.45f : 1.0f,
-                    aroused ? Color.Lerp(intimate, new Color(0.66f, 0.28f, 0.32f), 0.25f) : intimate, shadow);
-            if ((p.genitalStyle == 1 || p.genitalStyle == 3) && !PreviewLayer(px, "penis" + state + size, intimate))
+            if (p.genitalStyle == 2 || p.genitalStyle == 3)
+                PreviewLayer(px, Variant("vulva", vulva, "human") + state + size, "vulva_" + vulva, aroused ? 1 : 0,
+                    aroused ? Color.Lerp(intimate, new Color(0.66f, 0.28f, 0.32f), 0.25f) : intimate);
+            if (p.genitalStyle == 1 || p.genitalStyle == 3)
             {
-                float length = 1.1f + size * 0.3f + (aroused ? 1.3f : 0f);
-                AnatomyOval(px, 0, 15, aroused ? 11 : 9, 0.9f, length, intimate, shadow);
-                if (aroused) AnatomySidePair(px, 10, length + 1.5f, 0.85f, intimate, shadow);
+                if (p.testicles)
+                {
+                    int balls = Mathf.Clamp(p.testicleSize, 0, 4);
+                    PreviewLayer(px, "testicles/" + balls, "testicles", balls, intimate);
+                }
+                PreviewLayer(px, Variant("penis", penis, "human") + state + size, "penis_" + penis, (aroused ? 5 : 0) + size, intimate);
             }
         }
 
-        static bool PreviewLayer(Color32[] px, string id, Color tint)
+        /// <summary>Texture pack key prefix: "penis" for the default variant (the old keys), "penis/knotted" for the others.</summary>
+        static string Variant(string part, string id, string standard)
         {
-            Texture2D texture = TexturePack.Texture("preview", id);
-            if (texture == null) return false;
-            Blend(px, texture.GetPixels32(), tint);
-            return true;
+            return id == standard ? part : part + "/" + id;
         }
 
-        static void AnatomySidePair(Color32[] px, int y, float rx, float ry, Color fill, Color edge)
+        /// <summary>
+        /// One anatomy layer (S, N, E, W; greyscale, tinted): the texture pack's "preview" binding if there is one,
+        /// otherwise row <paramref name="row"/> of the WhiteMoon sheet Characters/adult_wm/&lt;sheet&gt;.
+        /// </summary>
+        static void PreviewLayer(Color32[] px, string packId, string sheet, int row, Color tint)
         {
-            AnatomyOval(px, 2, 16, y, rx, ry, fill, edge);
-            AnatomyOval(px, 3, 15, y, rx, ry, fill, edge);
+            Texture2D texture = TexturePack.Texture("preview", packId);
+            Blend(px, texture != null ? texture.GetPixels32() : SheetRow(sheet, row), tint);
         }
 
-        static void AnatomyOval(Color32[] px, int facing, int cx, int cy, float rx, float ry, Color fill, Color edge)
+        static readonly Dictionary<string, Color32[][]> sheets = new Dictionary<string, Color32[][]>();
+
+        /// <summary>One 128×32 row of a sheet (rows counted from the top of the PNG), or null.</summary>
+        static Color32[] SheetRow(string sheet, int row)
         {
-            for (int y = Mathf.Max(0, Mathf.FloorToInt(cy - ry)); y <= Mathf.Min(31, Mathf.CeilToInt(cy + ry)); y++)
-                for (int x = Mathf.Max(0, Mathf.FloorToInt(cx - rx)); x <= Mathf.Min(31, Mathf.CeilToInt(cx + rx)); x++)
+            Color32[][] rows;
+            if (!sheets.TryGetValue(sheet, out rows))
+            {
+                rows = null;
+                Texture2D t = Resources.Load<Texture2D>("Characters/" + AdultCatalog.ArtFolder + sheet);
+                if (t != null && t.width == W && t.height >= H && t.height % H == 0)
                 {
-                    float dx = (x - cx) / rx, dy = (y - cy) / ry;
-                    float dist = dx * dx + dy * dy;
-                    if (dist > 1f) continue;
-                    Color c = Color.Lerp(fill, edge, dist * 0.8f);
-                    Over(px, facing * 32 + x + y * W, c.r * 255f, c.g * 255f, c.b * 255f, 1f);
+                    try
+                    {
+                        Color32[] all = t.GetPixels32();
+                        int n = t.height / H;
+                        rows = new Color32[n][];
+                        for (int r = 0; r < n; r++)
+                        {
+                            rows[r] = new Color32[W * H];
+                            System.Array.Copy(all, (t.height - H * (r + 1)) * W, rows[r], 0, W * H);   // GetPixels32 starts at the bottom row
+                        }
+                    }
+                    catch (UnityException) { rows = null; Debug.LogWarning("STARFORGE: Characters/" + AdultCatalog.ArtFolder + sheet + " is not readable"); }
                 }
+                else if (t == null) Debug.LogWarning("STARFORGE: Characters/" + AdultCatalog.ArtFolder + sheet + " is missing");
+                sheets[sheet] = rows;
+            }
+            return rows != null && row >= 0 && row < rows.Length ? rows[row] : null;
         }
 
         static void CutLimbs(Color32[] px, string sp, string g, int missing)
@@ -734,6 +749,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "CharacterSprites.LateUpdate";
             if (Member == null) return;
             Refresh();
             float dt = Time.deltaTime;
@@ -866,7 +882,7 @@ namespace Starforge
             }
             // (the old round eye blobs, UpdateEyeGlow, are replaced by the emissive layer above)
             UpdateFace();
-            cuffs.enabled = (Member.Cuffed || cuffAnim || Member.LewdBound) && Member.BodySprite == null && !Member.IsSilicon;
+            cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;   // ERP ties are drawn on the body
             if (cuffs.enabled)
             {
                 if (cuffSprite == null)
@@ -874,7 +890,7 @@ namespace Starforge
                     ItemDef cd = ContentDB.Instance.Items.Find(x => x.type == "/obj/item/restraints/handcuffs");
                     cuffSprite = cd != null ? ContentDB.Instance.ItemSprite(cd) : null;
                 }
-                cuffs.sprite = Member.LewdBound && !Member.Cuffed ? AdultCatalog.Icon(AdultCatalog.Rope) : cuffSprite;
+                cuffs.sprite = cuffSprite;
                 float k = cuffAnim ? Mathf.Clamp01(Member.CuffAnim / 0.6f) : 0f;   // 1 at the start of the snap
                 float s = Member.CuffAnimOff ? 0.42f + (1f - k) * 0.3f : 0.42f + k * k * 0.45f;
                 cuffs.transform.localScale = new Vector3(s, s, 1f);
