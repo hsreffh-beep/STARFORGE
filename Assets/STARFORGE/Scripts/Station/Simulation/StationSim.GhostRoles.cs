@@ -179,12 +179,21 @@ namespace Starforge
             }
         }
 
+        public string GhostRoleUnavailable(GhostRole role)
+        {
+            if (role == null || !GhostRoles.Contains(role)) return "Роль больше не существует.";
+            if (role.Taken) return "Все места уже заняты.";
+            int x = Mathf.FloorToInt(role.At.x), y = Mathf.FloorToInt(role.At.y);
+            if (!Map.InBounds(x, y) || Map.Away(x, y)) return "Место пробуждения недоступно.";
+            return null;
+        }
+
         /// <summary>A ghost wakes in the spawner: a new person with the player's character's looks, the old body left
         /// where it lies. Returns the new crew member (null with an error in why).</summary>
         public CrewMember TakeGhostRole(GhostRole r, CharacterProfile looks, out string why)
         {
-            why = null;
-            if (r == null || r.Taken) { why = "Эту роль уже заняли."; return null; }
+            why = GhostRoleUnavailable(r);
+            if (why != null) return null;
             JobDef job = new JobDef { id = "ghostrole", title = "Ghost role", name = r.Name, department = "civilian", slots = 99, access = new int[0], color = "#9c8a6a" };
             // BM: the off-station Syndicate crews' IDs open their own base (DS-1 'Dune', the listening post): ACCESS_SYNDICATE 150, ACCESS_SYNDICATE_LEADER 151
             string rn = (r.Name ?? "").ToLowerInvariant();

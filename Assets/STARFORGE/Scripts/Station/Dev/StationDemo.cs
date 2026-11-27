@@ -255,6 +255,48 @@ namespace Starforge
         IEnumerator Run()
         {
             yield return Wait(2.5f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfpolishcheck") >= 0)
+            {
+                yield return Shot("menu");
+                game.UI.DemoOpenPanel(0);
+                yield return Wait(0.7f);
+                yield return Shot("menu_round");
+                game.UI.DemoOpenPanel(-1);
+                game.Profile = new CharacterProfile { name = "Тест станции" };
+                game.Phase = GamePhase.Creator;
+                yield return Wait(0.5f);
+                yield return Shot("creator");
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.BotCount = 0;
+                game.StartShift(saveProfile: false);
+                if (game.Phase == GamePhase.Playing)
+                {
+                    game.UI.SkipArrival();
+                    StationSim polishSim = game.Sim;
+                    Machine locker = polishSim.Machines.Find(m => m.Cls == "closet" && m.Locked && !m.Broken
+                        && m.ObjIndex >= 0 && !polishSim.Map.Removed[m.ObjIndex] && !polishSim.Map.Away(m.X, m.Y)
+                        && m.Info.spriteOpen >= 0);
+                    if (locker != null)
+                    {
+                        Near(locker);
+                        game.CameraRig.SnapTo(locker.Center);
+                        game.UI.MinimalHud = true;
+                        yield return Wait(1.0f);
+                        yield return Shot("locker_locked");
+                        locker.Locked = false;
+                        yield return Wait(0.3f);
+                        yield return Shot("locker_unlocked");
+                        string error = polishSim.ToggleCloset(polishSim.Player, locker);
+                        if (error != null) Debug.LogError("STARFORGE polish check: " + error);
+                        yield return Wait(0.6f);
+                        yield return Shot("locker_open");
+                    }
+                    else Debug.LogError("STARFORGE polish check: no suitable secure locker");
+                }
+                else Debug.LogError("STARFORGE polish check: failed to start the shift");
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sferpcreator") >= 0)
             {
                 game.Profile = game.Profile.Clone();

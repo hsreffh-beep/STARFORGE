@@ -86,7 +86,10 @@ namespace Starforge
         readonly List<object> vvHistory = new List<object>();
         Vector2 vvScroll;
         string vvEditField;
-        string vvEditText = "";
+        string vvEditText = "", vvFilter = "";
+        int vvPage;
+        const int VvPageSize = 80;
+        readonly Dictionary<Type, List<MemberInfo>> vvMembers = new Dictionary<Type, List<MemberInfo>>();
         public bool VVPicking;
 
         public void ViewVariables(object o)
@@ -94,10 +97,23 @@ namespace Starforge
             if (o == null) return;
             if (vvTarget != null && vvTarget != o) vvHistory.Add(vvTarget);
             vvTarget = o;
-            vvScroll = Vector2.zero;
-            vvEditField = null;
+            ResetVariableView();
             showAdmin = true;
             adminTab = Array.IndexOf(AdminTabs, "VV");
+        }
+
+        void ResetVariableView()
+        {
+            vvScroll = Vector2.zero;
+            vvEditField = null;
+            vvFilter = "";
+            vvPage = 0;
+        }
+
+        static bool EditableScalar(Type type)
+        {
+            return type.IsEnum || type == typeof(string) || (type.IsPrimitive && type != typeof(char)
+                && type != typeof(IntPtr) && type != typeof(UIntPtr));
         }
 
         static bool Simple(Type t)
@@ -112,32 +128,63 @@ namespace Starforge
             if (GUI.Button(new Rect(b.x + 104, y, 150, 24), VVPicking ? "● Кликните в мире" : "Выбрать кликом", VVPicking ? theme.ButtonDanger : theme.Button)) VVPicking = !VVPicking;
             if (GUI.Button(new Rect(b.x + 258, y, 100, 24), "Симуляция", theme.Button)) ViewVariables(Sim);
             GUI.enabled = vvHistory.Count > 0;
-            if (GUI.Button(new Rect(b.x + 362, y, 80, 24), "← Назад", theme.Button)) { vvTarget = vvHistory[vvHistory.Count - 1]; vvHistory.RemoveAt(vvHistory.Count - 1); vvEditField = null; }
+            if (GUI.Button(new Rect(b.x + 362, y, 80, 24), "← Назад", theme.Button)) { vvTarget = vvHistory[vvHistory.Count - 1]; vvHistory.RemoveAt(vvHistory.Count - 1); ResetVariableView(); }
             GUI.enabled = true;
             y += 30;
             if (vvTarget == null) { GUI.Label(new Rect(b.x, y, b.width, 40), UITheme.Colored("Выберите объект: себя, «кликом» человека, предмет, машину, дверь или трубу.", UITheme.Dim), theme.Small); return; }
             Type type = vvTarget.GetType();
             GUI.Label(new Rect(b.x, y, b.width, 20), "<b>" + type.Name + "</b>  " + UITheme.Colored(VVTitle(vvTarget), UITheme.Dim), theme.Small);
             y += 24;
-            List<MemberInfo> members = new List<MemberInfo>();
-            foreach (FieldInfo f in type.GetFields(BindingFlags.Public | BindingFlags.Instance)) members.Add(f);
-            foreach (PropertyInfo pr in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)) if (pr.CanRead && pr.GetIndexParameters().Length == 0) members.Add(pr);
+            if (vvTarget is System.Collections.IList collection)
+            {
+                DrawVariableList(collection, new Rect(b.x, y, b.width, b.yMax - y));
+                return;
+            }
+
+            GUI.Label(new Rect(b.x, y + 4f, 85f, 20f), "Поиск поля", theme.Small);
+            string filter = GUI.TextField(new Rect(b.x + 86f, y, b.width - 87f, 24f), vvFilter, 80, theme.Field);
+            if (filter != vvFilter)
+            {
+                vvFilter = filter;
+                vvEditField = null;
+                vvScroll = Vector2.zero;
+            }
+            y += 31f;
+            if (!vvMembers.TryGetValue(type, out List<MemberInfo> members))
+            {
+                members = new List<MemberInfo>();
+                members.AddRange(type.GetFields(BindingFlags.Public | BindingFlags.Instance));
+                foreach (PropertyInfo pr in type.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                    if (pr.GetGetMethod() != null && pr.GetIndexParameters().Length == 0) members.Add(pr);
+                members.Sort((a, z) => string.CompareOrdinal(a.Name, z.Name));
+                vvMembers.Add(type, members);
+            }
+            string query = vvFilter.Trim();
+            List<MemberInfo> visible = query.Length == 0 ? members
+                : members.FindAll(member => member.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+            if (visible.Count == 0)
+            {
+                GUI.Label(new Rect(b.x, y, b.width, 22f), "Нет полей по этому запросу.", theme.Dimmed);
+                return;
+            }
             Rect view = new Rect(b.x, y, b.width, b.yMax - y);
-            vvScroll = GUI.BeginScrollView(view, vvScroll, new Rect(0, 0, view.width - 20, members.Count * 22));
+            vvScroll = GUI.BeginScrollView(view, vvScroll, new Rect(0, 0, view.width - 20, visible.Count * 22));
             float ry = 0f;
-            foreach (MemberInfo mi in members)
+            foreach (MemberInfo mi in visible)
             {
                 Type mt = mi is FieldInfo ? ((FieldInfo)mi).FieldType : ((PropertyInfo)mi).PropertyType;
                 object val = null;
                 try { val = mi is FieldInfo ? ((FieldInfo)mi).GetValue(vvTarget) : ((PropertyInfo)mi).GetValue(vvTarget, null); }
                 catch (Exception) { val = "<ошибка>"; }
-                bool editable = mi is FieldInfo ? !((FieldInfo)mi).IsInitOnly : ((PropertyInfo)mi).CanWrite;
+                bool editable = EditableScalar(mt) && (val == null || mt.IsInstanceOfType(val))
+                    && (mi is FieldInfo field ? !field.IsInitOnly : ((PropertyInfo)mi).GetSetMethod() != null);
                 GUI.Label(new Rect(0, ry, 190, 20), UITheme.Colored(mi.Name, UITheme.Teal), theme.Small);
                 Rect vr = new Rect(194, ry, view.width - 220, 20);
                 if (vvEditField == mi.Name)
                 {
                     vvEditText = GUI.TextField(new Rect(vr.x, vr.y, vr.width - 70, 20), vvEditText, theme.Field);
-                    if (GUI.Button(new Rect(vr.xMax - 66, vr.y, 66, 20), "OK", theme.ButtonPrimary)) { SetMember(mi, mt, vvEditText); vvEditField = null; }
+                    if (GUI.Button(new Rect(vr.xMax - 66, vr.y, 66, 20), "OK", theme.ButtonPrimary)
+                        && SetMember(mi, mt, vvEditText)) vvEditField = null;
                 }
                 else if (Simple(mt))
                 {
@@ -157,6 +204,46 @@ namespace Starforge
             GUI.EndScrollView();
         }
 
+        void DrawVariableList(System.Collections.IList list, Rect area)
+        {
+            int pages = Mathf.Max(1, (list.Count + VvPageSize - 1) / VvPageSize);
+            vvPage = Mathf.Clamp(vvPage, 0, pages - 1);
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && vvPage > 0;
+            if (GUI.Button(new Rect(area.x, area.y, 50f, 24f), "◄", theme.Button))
+            {
+                vvPage--;
+                vvScroll = Vector2.zero;
+            }
+            GUI.enabled = enabled && vvPage + 1 < pages;
+            if (GUI.Button(new Rect(area.x + 56f, area.y, 50f, 24f), "►", theme.Button))
+            {
+                vvPage++;
+                vvScroll = Vector2.zero;
+            }
+            GUI.enabled = enabled;
+            GUI.Label(new Rect(area.x + 118f, area.y + 2f, area.width - 118f, 22f),
+                "Элементов: " + list.Count + "   ·   " + (vvPage + 1) + " / " + pages, theme.Small);
+            Rect view = new Rect(area.x, area.y + 29f, area.width, area.height - 29f);
+            int first = vvPage * VvPageSize, last = Mathf.Min(list.Count, first + VvPageSize);
+            vvScroll = GUI.BeginScrollView(view, vvScroll, new Rect(0f, 0f, view.width - 20f, (last - first) * 23f));
+            for (int i = first; i < last; i++)
+            {
+                float y = (i - first) * 23f;
+                object item = list[i];
+                Rect name = new Rect(60f, y, view.width - 82f, 22f);
+                GUI.Label(new Rect(0f, y, 56f, 22f), "[" + i + "]", theme.Dimmed);
+                if (item == null || Simple(item.GetType())) GUI.Label(name, item == null ? "null" : item.ToString(), theme.Small);
+                else if (GUI.Button(name, VVTitle(item) + "  →", theme.ButtonGhost))
+                {
+                    ViewVariables(item);
+                    GUI.EndScrollView();
+                    return;
+                }
+            }
+            GUI.EndScrollView();
+        }
+
         static string VVTitle(object o)
         {
             if (o is CrewMember) return ((CrewMember)o).Name + " · " + ((CrewMember)o).JobName;
@@ -172,22 +259,27 @@ namespace Starforge
             return o.ToString();
         }
 
-        void SetMember(MemberInfo mi, Type t, string text)
+        bool SetMember(MemberInfo mi, Type t, string text)
         {
-            object v = null;
             try
             {
-                if (t == typeof(string)) v = text;
-                else if (t == typeof(float)) v = float.Parse(text.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture);
-                else if (t == typeof(int)) v = int.Parse(text);
-                else if (t == typeof(bool)) v = bool.Parse(text);
-                else if (t.IsEnum) v = Enum.Parse(t, text);
-                else { Toast("Этот тип не редактируется."); return; }
-                if (mi is FieldInfo) ((FieldInfo)mi).SetValue(vvTarget, v); else ((PropertyInfo)mi).SetValue(vvTarget, v, null);
+                if (!EditableScalar(t)) return false;
+                string value = t == typeof(float) || t == typeof(double) ? text.Replace(',', '.') : text;
+                object parsed = t.IsEnum ? Enum.Parse(t, value, true)
+                    : Convert.ChangeType(value, t, System.Globalization.CultureInfo.InvariantCulture);
+                if ((parsed is float f && !float.IsFinite(f)) || (parsed is double d && !double.IsFinite(d)))
+                    throw new FormatException("Введите конечное число.");
+                if (mi is FieldInfo field) field.SetValue(vvTarget, parsed);
+                else ((PropertyInfo)mi).SetValue(vvTarget, parsed, null);
                 Sim.UpdateAreaPower();
-                Toast(mi.Name + " = " + v);
+                Toast(mi.Name + " = " + parsed);
+                return true;
             }
-            catch (Exception e) { Toast("Не получилось: " + e.Message); }
+            catch (Exception e)
+            {
+                Toast("Не получилось: " + e.Message);
+                return false;
+            }
         }
 
         /// <summary>The world click that picks a VV target (when "Выбрать кликом" is on).</summary>

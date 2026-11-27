@@ -169,33 +169,91 @@ namespace Starforge
             GUI.EndScrollView();
         }
 
+        GhostRole selectedGhostRole;
+        Vector2 roleListScroll, roleDetailScroll;
+        string roleSearch = "";
+        bool showUnavailableRoles;
+
         void DrawGhostRoles(StationSim sim)
         {
             List<GhostRole> roles = sim.GhostRoles;
-            Rect r = new Rect(W - 470f, 90f, 460f, Mathf.Min(H - 220f, 70f + Mathf.Max(1, roles.Count) * 74f));
-            theme.Panel(r, "Роли призраков", UITheme.Teal);
+            float width = Mathf.Min(640f, W - 28f);
+            Rect r = new Rect(W - width - 14f, 84f, width, Mathf.Min(H - 110f, 600f));
+            theme.Panel(r, "Гостевые роли", UITheme.Teal);
             Block(r);
-            if (roles.Count == 0)
+            float y = r.y + 42f;
+            string next = GUI.TextField(new Rect(r.x + 12f, y, width - 184f, 28f), roleSearch, 80, theme.Field);
+            bool showAll = theme.Toggle(new Rect(r.xMax - 164f, y + 2f, 152f, 25f), "Показать занятые", showUnavailableRoles);
+            if (next != roleSearch || showAll != showUnavailableRoles) roleListScroll = Vector2.zero;
+            roleSearch = next;
+            showUnavailableRoles = showAll;
+
+            string filter = roleSearch.Trim();
+            var matches = new List<GhostRole>();
+            foreach (GhostRole role in roles)
             {
-                GUI.Label(new Rect(r.x + 16f, r.y + 50f, r.width - 32f, 60f), UITheme.Colored("Свободных ролей нет.", UITheme.Dim), theme.Small);
+                if (!showUnavailableRoles && sim.GhostRoleUnavailable(role) != null) continue;
+                if (filter.Length > 0 && (role.Name ?? "").IndexOf(filter, System.StringComparison.OrdinalIgnoreCase) < 0
+                    && (role.Where ?? "").IndexOf(filter, System.StringComparison.OrdinalIgnoreCase) < 0) continue;
+                matches.Add(role);
+            }
+            if (!matches.Contains(selectedGhostRole))
+            {
+                selectedGhostRole = matches.Count > 0 ? matches[0] : null;
+                roleDetailScroll = Vector2.zero;
+            }
+            if (selectedGhostRole == null)
+            {
+                GUI.Label(new Rect(r.x + 12f, y + 42f, width - 24f, 32f),
+                    filter.Length > 0 ? "По этому запросу ролей нет." : "Доступных ролей нет.", theme.Dimmed);
                 return;
             }
-            Rect view = new Rect(r.x + 6f, r.y + 46f, r.width - 12f, r.height - 54f);
-            ghostScroll = GUI.BeginScrollView(view, ghostScroll, new Rect(0, 0, view.width - 20f, roles.Count * 74f));
-            float y = 0f;
-            foreach (GhostRole g in roles)
+
+            float listWidth = Mathf.Clamp(width * 0.40f, 120f, 246f);
+            Rect list = new Rect(r.x + 12f, y + 40f, listWidth, r.yMax - y - 52f);
+            roleListScroll = GUI.BeginScrollView(list, roleListScroll, new Rect(0f, 0f, list.width - 18f, matches.Count * 48f));
+            for (int i = 0; i < matches.Count; i++)
             {
-                Rect row = new Rect(4f, y, view.width - 26f, 66f);
-                UIKit.Draw9(row, UIKit.Slot, 9f);
-                GUI.Label(new Rect(row.x + 10f, row.y + 6f, row.width - 140f, 22f), "<b>" + g.Name + "</b>  " + UITheme.Colored(g.Where, UITheme.Dim), theme.Label);
-                GUI.Label(new Rect(row.x + 10f, row.y + 30f, row.width - 140f, 34f), UITheme.Colored(g.Short, UITheme.Dim), theme.Small);
-                GUI.enabled = !g.Taken;
-                if (GUI.Button(new Rect(row.xMax - 124f, row.y + 8f, 114f, 24f), g.Taken ? "Занято" : "Проснуться", theme.ButtonPrimary)) { game.TakeGhostRole(g); ghostRoles = false; }
-                GUI.enabled = true;
-                if (GUI.Button(new Rect(row.xMax - 124f, row.y + 36f, 114f, 22f), "Посмотреть", theme.Button)) game.ObserverJump(g.At);
-                y += 74f;
+                GhostRole entry = matches[i];
+                Rect row = new Rect(0f, i * 48f, list.width - 20f, 44f);
+                if (GUI.Button(row, "", entry == selectedGhostRole ? theme.TabActive : theme.Tab))
+                {
+                    selectedGhostRole = entry;
+                    roleDetailScroll = Vector2.zero;
+                }
+                GUI.Label(new Rect(row.x + 8f, row.y + 3f, row.width - 16f, 19f), entry.Name, theme.Small);
+                string remaining = entry.Uses < 0 ? "Без ограничения" : entry.Uses == 0 ? "Занято" : "Мест: " + entry.Uses;
+                GUI.Label(new Rect(row.x + 8f, row.y + 23f, row.width - 16f, 17f), remaining, theme.Dimmed);
             }
             GUI.EndScrollView();
+
+            GhostRole chosen = selectedGhostRole;
+            Rect details = new Rect(list.xMax + 12f, list.y, r.xMax - list.xMax - 24f, list.height);
+            theme.BoxLight(details);
+            GUI.Label(new Rect(details.x + 10f, details.y + 6f, details.width - 20f, 25f), chosen.Name, theme.H2);
+            GUI.Label(new Rect(details.x + 10f, details.y + 33f, details.width - 20f, 23f), (chosen.Where ?? "").TrimStart(',', ' '), theme.Dimmed);
+            string problem = sim.GhostRoleUnavailable(chosen);
+            string story = string.Join("\n\n", new[] { chosen.Short, chosen.Flavour, chosen.Important }).Trim();
+            GUIStyle wrap = new GUIStyle(theme.Label) { wordWrap = true };
+            Rect scroll = new Rect(details.x + 10f, details.y + 62f, details.width - 20f, Mathf.Max(1f, details.height - 118f));
+            float textWidth = scroll.width - 19f;
+            float textHeight = wrap.CalcHeight(new GUIContent(story), textWidth);
+            roleDetailScroll = GUI.BeginScrollView(scroll, roleDetailScroll, new Rect(0f, 0f, textWidth, textHeight));
+            GUI.Label(new Rect(0f, 0f, textWidth, textHeight), story, wrap);
+            GUI.EndScrollView();
+
+            if (problem != null) GUI.Label(new Rect(details.x + 10f, details.yMax - 57f, details.width - 20f, 20f), problem, theme.Dimmed);
+            float bw = (details.width - 26f) * 0.5f;
+            bool enabled = GUI.enabled;
+            GUI.enabled = enabled && problem == null;
+            if (GUI.Button(new Rect(details.x + 10f, details.yMax - 34f, bw, 26f), "Посмотреть", theme.Button))
+                game.ObserverJump(chosen.At);
+            if (GUI.Button(new Rect(details.x + 16f + bw, details.yMax - 34f, bw, 26f), "Проснуться", theme.ButtonPrimary))
+            {
+                game.TakeGhostRole(chosen);
+                if (!game.Observer) ghostRoles = false;
+            }
+            GUI.enabled = enabled;
         }
 
         string roleIntroTitle, roleIntroText;

@@ -87,7 +87,7 @@ namespace Starforge
         {
             if (!Observer || Sim == null) return;
             string why;
-            CrewMember c = Sim.TakeGhostRole(r, Sim.Player.Profile, out why);
+            CrewMember c = Sim.TakeGhostRole(r, Sim.Player?.Profile, out why);
             if (c == null) { UI.Toast(why); return; }
             Sim.Possess(c);
             Observer = false;

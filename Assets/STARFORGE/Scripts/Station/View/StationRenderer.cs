@@ -1298,6 +1298,7 @@ namespace Starforge
         {
             closetViews.Clear();
             closetLamps.Clear();
+            closetShadows.Clear();
             mechViews.Clear();
             Transform parent = new GameObject("Closets").transform;
             parent.SetParent(root, false);
@@ -1312,21 +1313,34 @@ namespace Starforge
                     SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
                     sh.sprite = sr.sprite;
                     sh.color = ShadowColor;
+                    closetShadows[m] = sh;
                 }
                 closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
                 // BM secure closets: the lock lamp on the door, red locked / green open (seen in the dark too)
                 if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
                 {
-                    SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", new Vector3(24.5f / 32f, 17.5f / 32f, 0f), OrderGlow);
-                    lamp.sprite = SpriteLibrary.Get("glow");
-                    if (additive != null) lamp.sharedMaterial = additive;
-                    lamp.transform.localScale = Vector3.one * 0.09f;
-                    closetLamps[m] = lamp;
+                    SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", ClosetLampAnchor, OrderGlow + 1);
+                    lamp.sprite = SpriteLibrary.Get("white");
+                    if (lamp.sprite != null)
+                    {
+                        Vector3 size = lamp.sprite.bounds.size;
+                        lamp.transform.localScale = new Vector3(2f / (32f * size.x), 3f / (32f * size.y), 1f);
+                    }
+                    SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", ClosetLampAnchor, OrderGlow);
+                    halo.sprite = SpriteLibrary.Get("glow");
+                    if (additive != null) halo.sharedMaterial = additive;
+                    if (halo.sprite != null) halo.transform.localScale = Vector3.one * (0.21f / halo.sprite.bounds.size.x);
+                    closetLamps[m] = (lamp, halo);
                 }
             }
         }
 
-        readonly Dictionary<Machine, SpriteRenderer> closetLamps = new Dictionary<Machine, SpriteRenderer>();
+        // The lens covers x=19..20 and y=32..34 (top-down) in the 32×48 closet cell.
+        // StationAtlas sprites pivot at the lower-left of their full cell, including transparent margins.
+        public static readonly Vector3 ClosetLampAnchor = new Vector3(20f / 32f, 14.5f / 32f, 0f);
+        readonly Dictionary<Machine, (SpriteRenderer lamp, SpriteRenderer halo)> closetLamps =
+            new Dictionary<Machine, (SpriteRenderer, SpriteRenderer)>();
+        readonly Dictionary<Machine, SpriteRenderer> closetShadows = new Dictionary<Machine, SpriteRenderer>();
 
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
@@ -1396,13 +1410,23 @@ namespace Starforge
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
                 Sprite sp = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
-                SpriteRenderer lamp;
-                if (closetLamps.TryGetValue(m, out lamp))
+                bool visible = !map.Removed[m.ObjIndex] && !map.Away(o.x, o.y);
+                kv.Value.enabled = visible;
+                if (closetShadows.TryGetValue(m, out SpriteRenderer shadow))
                 {
-                    lamp.enabled = !m.Opened && !swinging && !m.Broken;
-                    lamp.color = m.Locked ? new Color(1f, 0.15f, 0.1f, 0.95f) : new Color(0.25f, 1f, 0.35f, 0.9f);
+                    shadow.sprite = sp;
+                    shadow.enabled = visible;
                 }
-                kv.Value.enabled = !map.Removed[m.ObjIndex];   // taken apart, or gone with a shuttle
+                if (closetLamps.TryGetValue(m, out var lights))
+                {
+                    bool lit = visible && !m.Opened && !swinging && !m.Broken;
+                    lights.lamp.enabled = lit;
+                    lights.halo.enabled = lit;
+                    Color color = m.Locked ? new Color(1f, 0.24f, 0.15f) : new Color(0.26f, 1f, 0.44f);
+                    lights.lamp.color = color;
+                    color.a = 0.32f;
+                    lights.halo.color = color;
+                }
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
                 if (m.Type == AdultCatalog.Vendor) want += new Vector3(0.5f, 0.5f, 0f);
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps

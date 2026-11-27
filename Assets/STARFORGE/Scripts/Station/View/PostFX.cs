@@ -64,7 +64,7 @@ namespace Starforge
 
         void OnEndContext(UnityEngine.Rendering.ScriptableRenderContext ctx, System.Collections.Generic.List<Camera> cams)
         {
-            if (cam == null || cam.targetTexture == null || target == null) return;
+            if (cam == null || cam.targetTexture != target || target == null || !cams.Contains(cam)) return;
             Process(target, null);
         }
 #else
@@ -95,7 +95,7 @@ namespace Starforge
                 mat.SetTexture("_BloomTex", b1);
             }
             else mat.SetTexture("_BloomTex", Texture2D.blackTexture);
-            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.34f : 0.29f) : 0f);
+            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.64f : 0.50f) : 0f);
             mat.SetFloat("_Relief", Quality >= 3 ? 0.95f : Quality >= 2 ? 0.62f : 0f);
             mat.SetFloat("_Cavity", Quality >= 2 ? 1.15f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
@@ -110,9 +110,9 @@ namespace Starforge
             mat.SetVector("_Highlights", new Vector4(0.035f + Pulse * 0.25f, 0.015f - Pulse * 0.05f, -0.02f - Pulse * 0.05f, 0f));
             mat.SetFloat("_Vignette", (Mood ? 0.22f : 0.18f) + Pulse * 0.28f);
             mat.SetVector("_VigColor", new Vector4(0.08f, 0.11f, 0.2f, 1f));
-            mat.SetFloat("_Fringe", Quality >= 3 ? 0.0045f : 0f);
-            mat.SetFloat("_Grain", Quality >= 3 ? 0.009f : Quality >= 2 ? 0.004f : 0f);
-            mat.SetFloat("_Time2", Mathf.Repeat(Time.unscaledTime * 13.7f, 100f));
+            mat.SetFloat("_Fringe", Quality >= 3 ? 0.0012f : 0f);
+            mat.SetFloat("_Grain", Quality >= 3 ? 0.005f : Quality >= 2 ? 0.0025f : 0f);
+            mat.SetFloat("_Time2", Mathf.Floor(Mathf.Repeat(Time.unscaledTime * 6f, 99f)));
             Graphics.Blit(src, dst, mat, 2);
             if (b1 != null) RenderTexture.ReleaseTemporary(b1);
         }

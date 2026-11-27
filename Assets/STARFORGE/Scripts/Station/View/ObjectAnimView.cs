@@ -24,7 +24,8 @@ namespace Starforge
             public bool LastOpen;
             public float Swing = -1f;     // seconds since the door started moving, -1 when still
             public bool Hidden;            // covered by a higher object on its tile
-            public int Cell = -1;          // its tile (a shuttle that is away takes it along)
+            public int Cell = -1;
+            public int ObjectIndex = -1;
             public SpriteRenderer Glow;    // screens: the light they spill on the floor in front; workshops: the work glow
             public SpriteRenderer[] Sparks;
             public Vector3 Home;
@@ -158,6 +159,7 @@ namespace Starforge
                     if (o != null && CoveredAbove(sim, o)) ov.Hidden = true;
                 }
                 ov.Machine = m;
+                ov.ObjectIndex = m.ObjIndex;
                 ov.LastOpen = m.Opened;
                 if (b.kind == "closet") { closetDoors[m] = ov; ov.View.enabled = false; }
             }
@@ -169,6 +171,7 @@ namespace Starforge
                 AnimBinding b = Find(d, o.type, o.dir, "idle") ?? Find(d, o.type, o.dir, "screen");
                 if (b == null) continue;
                 Overlay ov2 = Add(root, b, o, o.x, o.y);
+                ov2.ObjectIndex = k;
                 if (b.kind == "screen") AddGlow(root, ov2, o, o.x, o.y);
             }
         }
@@ -206,15 +209,41 @@ namespace Starforge
             return closetDoors.TryGetValue(m, out ov) && ov.Swing >= 0f;
         }
 
+        static bool AdvanceDoor(Overlay overlay, bool open, float dt, out float position)
+        {
+            if (open != overlay.LastOpen)
+            {
+                overlay.LastOpen = open;
+                overlay.Swing = overlay.Swing < 0f ? 0f : DoorTime - overlay.Swing;
+            }
+            position = open ? 1f : 0f;
+            if (overlay.Swing < 0f) return false;
+            overlay.Swing += dt;
+            if (overlay.Swing >= DoorTime)
+            {
+                overlay.Swing = -1f;
+                return false;
+            }
+            float progress = overlay.Swing / DoorTime;
+            position = open ? progress : 1f - progress;
+            return true;
+        }
+
         public void Refresh(float dt)
         {
             float t = Time.time;
             foreach (Overlay ov in overlays)
             {
                 Machine m = ov.Machine;
-                if (ov.Cell >= 0 && sim.Map.Away(ov.Cell))
+                bool hasObject = ov.ObjectIndex >= 0 && ov.ObjectIndex < sim.Map.File.objects.Length;
+                StationObject source = hasObject ? sim.Map.File.objects[ov.ObjectIndex] : null;
+                bool absent = source != null ? sim.Map.Removed[ov.ObjectIndex] || sim.Map.Away(source.x, source.y)
+                    : ov.Cell >= 0 && sim.Map.Away(ov.Cell);
+                if (absent)
                 {
-                    // gone with its shuttle (StationSim.Shuttles): nothing of it shows over open space
+                    // Detached, dismantled or gone with its shuttle.
+                    if (m != null) ov.LastOpen = m.Opened;
+                    ov.Swing = -1f;
                     ov.View.enabled = false;
                     if (ov.Glow != null) ov.Glow.enabled = false;
                     if (ov.Sparks != null) foreach (SpriteRenderer sp in ov.Sparks) sp.enabled = false;
@@ -224,12 +253,8 @@ namespace Starforge
                 {
                     case "closet":
                     {
-                        if (m.Opened != ov.LastOpen) { ov.LastOpen = m.Opened; ov.Swing = 0f; }
-                        if (ov.Swing < 0f) { ov.View.enabled = false; break; }
-                        ov.Swing += dt;
+                        if (!AdvanceDoor(ov, m.Opened, dt, out float k)) { ov.View.enabled = false; break; }
                         Sprite[] fr = SpriteLibrary.Frames(ov.Bind.sprite);
-                        float k = Mathf.Clamp01(ov.Swing / DoorTime);
-                        if (!m.Opened) k = 1f - k;
                         ov.View.sprite = fr[Mathf.Clamp(Mathf.RoundToInt(k * (fr.Length - 1)), 0, fr.Length - 1)];
                         ov.View.enabled = true;
                         // Over people while the front of the door swings out, behind the body once it shows its back.
@@ -237,7 +262,6 @@ namespace Starforge
                         Vector3 p = ov.View.transform.position;
                         StationObject o = sim.Map.File.objects[m.ObjIndex];
                         ov.View.transform.position = new Vector3(o.x + o.px / 32f + ov.Bind.w / 64f, o.y + o.py / 32f + ov.Bind.h / 64f, p.z);
-                        if (ov.Swing >= DoorTime) ov.Swing = -1f;
                         break;
                     }
                     case "extcab":
@@ -245,15 +269,10 @@ namespace Starforge
                         bool full = m.Contents.Count > 0;
                         ov.View.enabled = true;
                         string baseName = ov.Bind.sprite.Replace("anim_extcab_", "");
-                        if (m.Opened != ov.LastOpen) { ov.LastOpen = m.Opened; ov.Swing = 0f; }
-                        if (ov.Swing >= 0f)
+                        if (AdvanceDoor(ov, m.Opened, dt, out float k))
                         {
-                            ov.Swing += dt;
                             Sprite[] fr = SpriteLibrary.Frames("anim_extcab_swing_" + baseName);
-                            float k = Mathf.Clamp01(ov.Swing / DoorTime);
-                            if (!m.Opened) k = 1f - k;
                             ov.View.sprite = fr[Mathf.Clamp(Mathf.RoundToInt(k * (fr.Length - 1)), 0, fr.Length - 1)];
-                            if (ov.Swing >= DoorTime) ov.Swing = -1f;
                             break;
                         }
                         string state = m.Opened ? (full ? "open" : "empty_open") : (full ? "closed" : "empty_closed");
@@ -264,7 +283,8 @@ namespace Starforge
                     {
                         // BM update_icon: "_ear" while the handset is off the hook, "_ring" while a call comes in
                         PhoneLine p = m.Phone;
-                        ov.View.enabled = true;
+                        ov.View.enabled = p != null;
+                        if (p == null) break;
                         if (p.Holder != null) ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite + "_ear");
                         else if (p.Inbound != null) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite + "_ring", t);
                         else ov.View.sprite = SpriteLibrary.Get(ov.Bind.sprite);
@@ -301,7 +321,7 @@ namespace Starforge
                     }
                     default:
                     {
-                        bool live = !ov.Hidden && (m == null || ((m.Cls == "generator" || sim.Powered(m)) && m.On));
+                        bool live = !ov.Hidden && (m == null || (!m.Broken && (m.Cls == "generator" || sim.Powered(m)) && m.On));
                         ov.View.enabled = live;
                         if (live) ov.View.sprite = SpriteLibrary.Frame(ov.Bind.sprite, t + ov.Phase);
                         ScreenLight(ov, live, t);

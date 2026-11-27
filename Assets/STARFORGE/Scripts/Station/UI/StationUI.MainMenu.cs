@@ -229,10 +229,10 @@ namespace Starforge
         /// A holographic plate: hover lights the frame, slides it out and sweeps a light band across; a click sinks it
         /// with a short white pulse and an expanding ring. Returns true on click.
         /// </summary>
-        bool HoloPlate(string id, Rect r, string icon, string label, string sub, Color accent, bool selected, float appear = 1f)
+        bool HoloPlate(string id, Rect r, string icon, string label, string sub, Color accent, bool selected, float appear = 1f, bool interactive = true)
         {
             Vector2 m = Event.current.mousePosition;
-            bool over = r.Contains(m) && appear > 0.95f;
+            bool over = interactive && r.Contains(m) && appear > 0.95f;
             float h = Anim(id + ".h", over || selected ? 1f : 0f, 6f);
             float p = Anim(id + ".p", 0f, 4f);
             if (over && !anims.ContainsKey(id + ".was")) { anims[id + ".was"] = 1f; game.Sound.Hover(); }
@@ -251,8 +251,12 @@ namespace Starforge
             Rect ib = new Rect(pr.x + 20, pr.y + (pr.height - 34) * 0.5f, 34, 34);
             UIKit.Draw9(ib, UIKit.Field, 6f);
             GUI.Label(ib, UITheme.Colored("<size=17>" + icon + "</size>", Color.Lerp(Enamel.Muted, accent, 0.4f + 0.6f * h)), holoCenter);
-            GUI.Label(new Rect(ib.xMax + 14, pr.y + 7, pr.xMax - ib.xMax - 40, 26), UITheme.Colored(label, Color.Lerp(new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, a), Color.white, h * 0.4f)), holoHead);
-            GUI.Label(new Rect(ib.xMax + 14, pr.y + 31, pr.xMax - ib.xMax - 40, 18), UITheme.Colored(sub, new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, a)), holoSmall);
+            bool showDescription = pr.height >= 49;
+            GUI.Label(new Rect(ib.xMax + 14, showDescription ? pr.y + 5 : pr.center.y - 13, pr.xMax - ib.xMax - 40, 26),
+                UITheme.Colored(label, Color.Lerp(new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, a), Color.white, h * 0.4f)), holoHead);
+            if (showDescription)
+                GUI.Label(new Rect(ib.xMax + 14, pr.y + 29, pr.xMax - ib.xMax - 40, 17),
+                    UITheme.Colored(sub, new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, a)), holoSmall);
             if (h > 0.05f) GUI.Label(new Rect(pr.xMax - 34, pr.y, 24, pr.height), UITheme.Colored("<size=20>›</size>", new Color(accent.r, accent.g, accent.b, h)), holoHead);
             if (p > 0f)
             {
@@ -545,11 +549,31 @@ namespace Starforge
         {
             Event e = Event.current;
             if (e.type != EventType.KeyDown || transitionT >= 0f) return;
-            int n = MenuLabels.Length;
-            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.S) { menuFocusIndex = (menuFocusIndex + 1 + n) % n; game.Sound.Hover(); e.Use(); }
-            else if (e.keyCode == KeyCode.UpArrow || e.keyCode == KeyCode.W) { menuFocusIndex = (menuFocusIndex - 1 + n) % n; game.Sound.Hover(); e.Use(); }
-            else if ((e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) && menuFocusIndex >= 0) { Kick("menu" + menuFocusIndex + ".p", 1f); game.Sound.Click(); OpenMenuPanel(menuFocusIndex); e.Use(); }
-            else if (e.keyCode == KeyCode.Escape && menuPanel >= 0 && !panelClosing) { panelClosing = true; menuNext = -1; game.Sound.Whoosh(); e.Use(); }
+            if (menuPanel >= 0)
+            {
+                if (e.keyCode == KeyCode.Escape && !panelClosing)
+                {
+                    panelClosing = true; menuNext = -1; game.Sound.Whoosh(); e.Use();
+                }
+                return;
+            }
+            int count = MenuLabels.Length;
+            if (e.keyCode == KeyCode.DownArrow || e.keyCode == KeyCode.UpArrow)
+            {
+                bool up = e.keyCode == KeyCode.UpArrow;
+                menuFocusIndex = menuFocusIndex < 0 ? (up ? count - 1 : 0)
+                    : (menuFocusIndex + (up ? -1 : 1) + count) % count;
+                game.Sound.Hover();
+                e.Use();
+            }
+            else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter)
+            {
+                if (menuFocusIndex < 0) menuFocusIndex = 0;
+                Kick("menu" + menuFocusIndex + ".p", 1f);
+                game.Sound.Click();
+                OpenMenuPanel(menuFocusIndex);
+                e.Use();
+            }
         }
 
         /// <summary>Slow aurora: soft coloured light blobs drifting behind the menu column, like a modern landing page hero.</summary>
@@ -602,57 +626,60 @@ namespace Starforge
                 Vector2 m = Event.current.mousePosition;
                 Vector2 rel = new Vector2(m.x / Mathf.Max(1f, W) - 0.5f, 0.5f - m.y / Mathf.Max(1f, H));
                 if (!anims.ContainsKey("menu.focus")) { anims["menu.focus"] = 1f; menuFocus = game.CameraRig.FreeFocus; }
-                game.CameraRig.FreeFocus = menuFocus + rel * 3f;
+                Vector2 target = menuFocus + rel * 3f;
+                if (Event.current.type == EventType.Repaint)
+                    game.CameraRig.FreeFocus = Vector2.Lerp(game.CameraRig.FreeFocus, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 7f));
             }
 
             // The name stamped on the plate: ivory, an amber rule under it that draws out once
-            float x = 72, y = H * 0.1f;
+            float x = Mathf.Clamp(W * 0.044f, 28f, 76f), y = Mathf.Clamp(H * 0.095f, 16f, 90f);
             float ta = Ease(menuIntro * 1.5f);
             GUI.Label(new Rect(x + 2, y + 3, 900, 80), UITheme.Colored("STARFORGE", new Color(0f, 0f, 0f, 0.5f * ta)), holoTitle);
             GUI.Label(new Rect(x, y, 900, 80), UITheme.Colored("STARFORGE", new Color(Enamel.Ivory.r, Enamel.Ivory.g, Enamel.Ivory.b, ta)), holoTitle);
             theme.Fill(new Rect(x + 4, y + 74, 300f * Ease(menuIntro * 1.2f - 0.2f), 3), Enamel.Amber);
-            string subFull = "Станция NTSS Box, сектор Эрида, цикл 2563";
-            int chars = Mathf.Clamp(Mathf.FloorToInt((menuIntro - 0.3f) * 40f), 0, subFull.Length);
-            GUI.Label(new Rect(x + 4, y + 82, 700, 22), UITheme.Colored(subFull.Substring(0, chars), UITheme.Dim), holoSmall);
+            string station = game.Sim != null ? game.Sim.StationName : StationGame.StationId;
+            GUI.Label(new Rect(x + 4, y + 82, Mathf.Min(700f, W - 2f * x), 22),
+                UITheme.Colored(station, new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, ta)), holoSmall);
 
             // The column of plates with a spine and a node at the hovered one.
-            float bw = Mathf.Min(410f, W * 0.34f), bh = 56f, gap = 10f;
-            y = Mathf.Max(y + 120, H * 0.27f);
-            theme.Fill(new Rect(x - 16, y - 6, 2, MenuLabels.Length * (bh + gap)), new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, 0.25f));
+            bool narrow = W < 900f;
+            float bw = Mathf.Clamp(W * (narrow ? 0.48f : 0.34f), 240f, 410f), gap = 6f;
+            y += 112f;
+            float bh = Mathf.Clamp((H - y - 44f) / MenuLabels.Length - gap, 35f, 54f);
+            float listHeight = MenuLabels.Length * (bh + gap) - gap;
+            bool panelCoversMenu = narrow && menuPanel >= 0;
+            theme.Fill(new Rect(x - 13, y, 2, listHeight), new Color(Enamel.Muted.r, Enamel.Muted.g, Enamel.Muted.b, 0.25f));
             for (int i = 0; i < MenuLabels.Length; i++)
             {
                 Rect r = new Rect(x, y + i * (bh + gap), bw, bh);
                 float appear = Mathf.Clamp01((menuIntro - 0.25f - i * 0.07f) * 3f);
-                if (r.Contains(Event.current.mousePosition) && Event.current.type == EventType.MouseMove) menuFocusIndex = i;
+                if (!panelCoversMenu && r.Contains(Event.current.mousePosition) && Event.current.type == EventType.MouseMove) menuFocusIndex = i;
                 bool sel = (menuPanel == i && !panelClosing) || menuFocusIndex == i;
                 if (r.Contains(Event.current.mousePosition) || sel)
                 {
                     theme.Fill(new Rect(x - 20, r.center.y - 5, 10, 10), MenuColors[i]);
                     theme.Fill(new Rect(x - 10, r.center.y - 1, 10, 2), MenuColors[i]);
                 }
-                if (HoloPlate("menu" + i, r, MenuIcons[i], MenuLabels[i], MenuSubs[i], MenuColors[i], sel, appear))
+                if (HoloPlate("menu" + i, r, MenuIcons[i], MenuLabels[i], MenuSubs[i], MenuColors[i], sel, appear, !panelCoversMenu))
                 {
                     if (i == 3 && menuPanel == 3 && !panelClosing) { editingSlot = CharacterSlots.Current; StartTransition(() => game.Phase = GamePhase.Creator); }
                     else OpenMenuPanel(i);
                 }
             }
 
-            DrawMenuPanel(new Rect(x + bw + 70, y - 10, Mathf.Min(620f, W - (x + bw + 70) - 60), MenuLabels.Length * (bh + gap) + 10));
+            if (panelCoversMenu) theme.Fill(new Rect(0, 0, W, H - 34f), new Color(0f, 0f, 0f, 0.54f));
+            float panelX = narrow ? x : x + bw + 42f;
+            DrawMenuPanel(new Rect(panelX, narrow ? 62f : y, Mathf.Min(640f, W - panelX - x),
+                Mathf.Max(180f, H - (narrow ? 62f : y) - 44f)));
 
-            // Ticker along the bottom.
-            Rect tick = new Rect(0, H - 34, W, 34);
-            theme.Fill(tick, Enamel.Hex(0x1A1E22, 0.92f));
-            theme.Fill(new Rect(0, tick.y, W, 1), Enamel.Outline);
-            theme.Fill(new Rect(0, tick.y + 1, W, 1), Enamel.Hex(0x3A4148));
-            string sep = "      " + UITheme.Colored("▪", Enamel.Amber) + "      ";
-            string ticker = "Связь с ЦентКомом установлена" + sep + "Код угрозы зелёный" + sep + "На борту " + (game.Sim != null ? game.Sim.Crew.Count : 0) + " человек" + sep + "Двигатель в норме" + sep + "Медотсек и инженерия набирают людей" + sep;
-            float tw = holoSmall.CalcSize(new GUIContent(ticker)).x;
-            float off = Mathf.Repeat(Time.unscaledTime * 60f, tw);
-            GUI.BeginGroup(new Rect(0, tick.y, W - 360, tick.height));
-            for (float tx = -off; tx < W; tx += tw) GUI.Label(new Rect(tx + 20, 0, tw, tick.height), UITheme.Colored(ticker, UITheme.Dim), holoSmall);
-            GUI.EndGroup();
-            GUI.Label(new Rect(W - 350, tick.y, 340, tick.height), UITheme.Colored(Version + "  ·  ↑↓ Enter Esc", UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
-            GUI.Label(new Rect(W - 260, 30, 230, 20), UITheme.Colored("Станционное время " + DateTime.Now.ToString("HH:mm:ss"), UITheme.Dim), new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
+            Rect footer = new Rect(0, H - 34f, W, 34f);
+            theme.Fill(footer, Enamel.Hex(0x1A1E22, 0.94f));
+            theme.Fill(new Rect(0, footer.y, W, 1), Enamel.Outline);
+            string profile = game.Profile == null ? "" : game.Profile.name;
+            GUI.Label(new Rect(x, footer.y, Mathf.Max(1f, W - x - 174f), footer.height),
+                UITheme.Colored(profile, Enamel.Ivory), holoSmall);
+            GUI.Label(new Rect(W - 172f, footer.y, 160f, footer.height), UITheme.Colored(Version + "   ↑↓ Enter Esc", UITheme.Dim),
+                new GUIStyle(holoSmall) { alignment = TextAnchor.MiddleRight });
             DrawChangelogButton();
             DrawChangelog();
         }

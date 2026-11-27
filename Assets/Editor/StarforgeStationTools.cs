@@ -3421,6 +3421,14 @@ public static class StarforgeStationTools
             az.Die(azMe);
             string azWhy = null;
             CrewMember azWalker = azRole != null ? az.TakeGhostRole(azRole, azMe.Profile, out azWhy) : null;
+            var limited = new GhostRole { Name = "Тестовая роль", At = azMe.Position, Uses = 1 };
+            int beforeClaim = az.Crew.Count;
+            bool staleRejected = az.TakeGhostRole(limited, azMe.Profile, out _) == null;
+            az.GhostRoles.Add(limited);
+            CrewMember claimed = az.TakeGhostRole(limited, azMe.Profile, out _);
+            Check(staleRejected && claimed != null && limited.Uses == 0
+                && az.TakeGhostRole(limited, azMe.Profile, out _) == null && az.Crew.Count == beforeClaim + 1,
+                "limited ghost roles reject a second claim and stale spawner references");
             bool azLizard = azWalker != null && azWalker.Profile.species == "lizard" && azWalker.Faction == "ashwalker";
             bool azGear = azWalker != null && azWalker.Worn.ContainsKey("uniform") && azWalker.Worn["uniform"].Def.type.Contains("ash_walker");
             Check(az.AshNests.Count == 0 || (azRole != null && azLizard && azGear),
