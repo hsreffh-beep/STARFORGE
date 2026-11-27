@@ -185,7 +185,7 @@ namespace Starforge
             if (lewdActReady.TryGetValue(c, out float ready) && ready > Elapsed) return null;
             lewdActReady[c] = Elapsed + 1.2f;
             string msg = LewdPick(rng, d.messages_ru, d.messages);
-            if (msg != null) LewdEmote(c.Position, "<b>" + VisibleName(c) + "</b> " + LewdFill(msg, c, c, d), c);
+            if (msg != null) LewdEmote(c.Position, LewdLine(msg, c, c, d), c);
             string um = LewdPick(rng, d.userMessages_ru, d.userMessages);
             if (um != null) LewdPinkTo(c, "<i>" + LewdFill(um, c, c, d) + "</i>");
             string[] snd = LewdArr(d.sounds);
@@ -247,9 +247,20 @@ namespace Starforge
         string LewdFill(string text, CrewMember user, CrewMember target, LewdInteractionDef d)
         {
             CrewMember feetOf = LewdIn(d.requires, "target:feet") ? target : user;
-            string feet = feetOf.Worn.TryGetValue("feet", out ItemEntity shoes) && shoes != null ? shoes.Def.name : (rng.Next(2) == 0 ? "bare feet" : "soles");
+            bool shod = feetOf.Worn.TryGetValue("feet", out ItemEntity shoes) && shoes != null;
+            string feet = shod ? shoes.Def.name : (rng.Next(2) == 0 ? "bare feet" : "soles");
             return text.Replace("%TARGET%", VisibleName(target)).Replace("%USER%", VisibleName(user))
+                .Replace("%FOOT_ACC%", shod ? "ступню в обуви" : "босую ступню").Replace("%FOOT%", shod ? "ступнёй в обуви" : "босой ступнёй")
                 .Replace("%FEET%", feet).Replace("%MILK%", "milk");
+        }
+
+        /// <summary>The act's line for the chat: a Russian line names %USER% itself (names in bold, nowhere declined);
+        /// an English one starts after the actor's name.</summary>
+        string LewdLine(string msg, CrewMember user, CrewMember target, LewdInteractionDef d)
+        {
+            if (msg.Contains("%USER%"))
+                return LewdFill(msg.Replace("%USER%", "<b>%USER%</b>").Replace("%TARGET%", "<b>%TARGET%</b>"), user, target, d);
+            return "<b>" + VisibleName(user) + "</b> " + LewdFill(msg, user, target, d);
         }
 
         /// <summary>A pink line to every ERP player who sees the spot (and to the two in it).</summary>
@@ -288,7 +299,7 @@ namespace Starforge
         {
             lewdActReady[user] = Elapsed + 1.2f;
             string msg = LewdPick(rng, d.messages_ru, d.messages);
-            if (msg != null) LewdEmote(target.Position, "<b>" + VisibleName(user) + "</b> " + LewdFill(msg, user, target, d), user, target);
+            if (msg != null) LewdEmote(target.Position, LewdLine(msg, user, target, d), user, target);
             string um = LewdPick(rng, d.userMessages_ru, d.userMessages);
             if (um != null) LewdPinkTo(user, "<i>" + LewdFill(um, user, target, d) + "</i>");
             string tm = LewdPick(rng, d.targetMessages_ru, d.targetMessages);
