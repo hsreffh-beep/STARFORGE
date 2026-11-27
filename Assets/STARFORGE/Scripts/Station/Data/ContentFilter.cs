@@ -3,8 +3,8 @@
 namespace Starforge
 {
     /// <summary>
-    /// The last line against BlueMoon's 18+ content: map objects and item types whose type path or name match are dropped
-    /// when the data loads, whatever an importer let through (the converters filter too; this catches what slipped).
+    /// Restricts legacy bulk imports. The intentional STARFORGE ERP catalogue lives in AdultCatalog
+    /// and is registered separately through its own availability and consent checks.
     /// Short stems are whole words, so "cum" in "documents" or "член" in "членов экипажа" are not caught.
     /// </summary>
     public static class ContentFilter

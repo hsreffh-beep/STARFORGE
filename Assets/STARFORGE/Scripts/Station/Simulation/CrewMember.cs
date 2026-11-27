@@ -141,6 +141,9 @@ namespace Starforge
         public int Riding = -1;   // the shuttle (StationSim.Shuttles index) carrying them to the other end of its run
         public float Stun;
         public bool Cuffed;
+        public bool LewdOptOut, LewdBound, LewdBarrier;
+        public float LewdArousal;
+        internal float LewdDeviceReadyAt;
         public CrewMember EscortedBy;
         public CrewMember LastAttacker;
         public float LastAttackTime;
@@ -355,7 +358,7 @@ namespace Starforge
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f && !NoCrit; } }
         public bool CanAct { get { return !Dead && !Torpor && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && Sleeping <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
-        public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
+        public bool CanMove { get { return CanAct && !LewdBound && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
         public bool Lying { get { return Dead || Torpor || Critical || StamCrit > 0f || Knockdown > 0f || Sleeping > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood

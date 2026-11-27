@@ -151,7 +151,7 @@ namespace Starforge
             {
                 foreach (ItemDef i in items.items)
                 {
-                    if (ContentFilter.IsAdult(i.type, i.name)) continue;   // 18+ is never in the game
+                    if (ContentFilter.IsAdult(i.type, i.name)) continue;   // adult content from the legacy bulk import is not registered here
                     db.Items.Add(i);
                     db.itemByType[i.type] = i;
                 }
@@ -167,6 +167,11 @@ namespace Starforge
             }
             db.itemSheets = sheets.ToArray();
             db.LoadPorted();
+            foreach (ItemDef adult in AdultCatalog.CreateItems())
+            {
+                db.Items.Add(adult);
+                db.itemByType.Add(adult.type, adult);
+            }
             ResearchFile r = Read<ResearchFile>("Data/research");
             if (r != null)
             {
@@ -248,7 +253,9 @@ namespace Starforge
 
         public Sprite ItemSprite(ItemDef def)
         {
-            if (def == null || def.s < 0 || def.s >= itemRects.Length) return null;
+            if (def == null) return null;
+            if (def.s < 0) return AdultCatalog.Icon(def.type);
+            if (def.s >= itemRects.Length) return null;
             return SpriteAt(Animated(def) ? ItemFrame(def, Time.time) : def.s);
         }
 

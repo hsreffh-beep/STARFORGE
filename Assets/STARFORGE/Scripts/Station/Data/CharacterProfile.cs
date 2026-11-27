@@ -17,6 +17,12 @@ namespace Starforge
         public Color eyes = new Color(0.25f, 0.45f, 0.75f);
         public string jobId = "assistant";
         public int age = 25;
+        // The adult module is intentional. Old characters and generated crew default to No.
+        public LewdPreference erpPreference, restraintPreference, nonConPreference;
+        public bool requireLewdBarrier;
+        public int genitalStyle, genitalSize = 2, chestSize, bellySize, hipsSize;
+        public bool customAnatomyColor;
+        public Color anatomyColor = new Color(0.72f, 0.43f, 0.38f);
         public string bio = "";
         public string ears = "", tail = "", snout = "", horns = "", frills = "", wings = "";
         public Color mutant1 = new Color(0.85f, 0.45f, 0.2f);

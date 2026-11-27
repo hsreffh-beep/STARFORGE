@@ -255,6 +255,27 @@ namespace Starforge
         IEnumerator Run()
         {
             yield return Wait(2.5f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sferpcreator") >= 0)
+            {
+                game.Profile = game.Profile.Clone();
+                game.Profile.age = 25;
+                game.Profile.genitalStyle = 1;
+                game.Profile.chestSize = 2;
+                game.Profile.bellySize = 2;
+                game.Profile.hipsSize = 2;
+                game.Phase = GamePhase.Creator;
+                for (int mode = 0; mode < 4; mode++)
+                {
+                    game.UI.DemoCreator(9, null, false, mode);
+                    yield return Wait(0.5f);
+                    yield return Shot("creator_body_" + mode);
+                }
+                game.UI.DemoCreator(10, null, false);
+                yield return Wait(0.5f);
+                yield return Shot("creator_preferences");
+                Application.Quit();
+                yield break;
+            }
             yield return Shot("01_menu");
             // The holographic menu: panels, settings tabs, the docking screen.
             int[] menuPanels = { 0, 2, 3, 4, 5 };

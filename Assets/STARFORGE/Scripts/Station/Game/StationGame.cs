@@ -2058,6 +2058,7 @@ namespace Starforge
             CrewMember p = Sim.Player;
             ItemEntity h = p.HeldItem;
             if (h == null) return;
+            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }
             if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
             if (h.Def.kind == "food" || h.Fried > 0 || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
             if (h.Def.kind == "medical") { StartAction("Обрабатываете свои раны", 2f, () => { if (p.HeldItem == null) return; Sim.UseMedical(p, p, p.HeldItem); UI.Toast("Вы обработали раны."); }); return; }
@@ -2075,6 +2076,7 @@ namespace Starforge
                 if (p.Embedded.Count > 0) { ItemEntity stuck = p.Embedded[0]; StartAction("Выдёргиваете " + StationSim.ItemName(stuck), StationSim.PullOutSeconds(stuck), () => { string r = Sim.PullOutEmbedded(p); if (r != null) UI.Toast(r); }); }
                 return;
             }
+            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant

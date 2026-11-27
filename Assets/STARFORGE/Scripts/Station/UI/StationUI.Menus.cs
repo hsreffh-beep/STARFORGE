@@ -59,7 +59,7 @@ namespace Starforge
     {
         GamePhase settingsReturn = GamePhase.MainMenu;
         int settingsTab, creatorTab, previewDir;
-        bool previewUniform = true;
+        static readonly string[] PreviewModes = { "Рабочая", "Повседневная", "Без одежды", "Возбуждение" };
         Vector2 creatorScroll, jobScroll, quirkScroll;
         string quirkSearch = "";
         int editingSlot;
@@ -95,7 +95,7 @@ namespace Starforge
 
         // ------------------------------------------------------------ character editor
 
-        static readonly string[] CreatorTabs = { "Личность", "Прошлое", "Внешность", "Маркинги", "Модификации", "Речь", "Бельё", "Особенности", "Экипировка" };
+        static readonly string[] CreatorTabs = { "Личность", "Прошлое", "Внешность", "Маркинги", "Модификации", "Речь", "Бельё", "Особенности", "Экипировка", "Тело 18+", "ERP" };
 
         void DrawCreator()
         {
@@ -143,18 +143,39 @@ namespace Starforge
             // a holo pad under the preview, slowly pulsing
             theme.Fill(new Rect(pv.x + 30, pv.y + 352, 230, 2), new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.2f)));
             GUI.Label(new Rect(pv.x + 10, pv.y + 6, 270, 20), "<b>Внешний вид</b>", theme.H2);
-            if (GUI.Button(new Rect(pv.x + 8, pv.y + 30, 134, 26), "По профессии", previewUniform ? theme.TabActive : theme.Tab)) previewUniform = true;
-            if (GUI.Button(new Rect(pv.x + 148, pv.y + 30, 134, 26), "Повседневное", !previewUniform ? theme.TabActive : theme.Tab)) previewUniform = false;
-            Rect stage = new Rect(pv.x + 10, pv.y + 64, 270, 300);
+            bool canPreviewAdult = p.age >= 18;
+            if (!canPreviewAdult && creatorPreviewMode >= 2) creatorPreviewMode = 0;
+            bool previewButtonsEnabled = GUI.enabled;
+            for (int i = 0; i < PreviewModes.Length; i++)
+            {
+                GUI.enabled = previewButtonsEnabled && (i < 2 || canPreviewAdult);
+                if (GUI.Button(new Rect(pv.x + 8 + i % 2 * 140, pv.y + 30 + i / 2 * 27, 134, 24), PreviewModes[i],
+                               i == creatorPreviewMode ? theme.TabActive : theme.Tab))
+                {
+                    creatorPreviewMode = i;
+                    creatorPreviewChosen = true;
+                }
+            }
+            GUI.enabled = previewButtonsEnabled;
+            Rect stage = new Rect(pv.x + 10, pv.y + 90, 270, 274);
             for (int ty = 0; ty < 4; ty++)
                 for (int tx = 0; tx < 3; tx++)
                     theme.Fill(new Rect(stage.x + tx * 90 + 1, stage.y + ty * 75 + 1, 88, 73), (tx + ty) % 2 == 0 ? new Color(0.22f, 0.24f, 0.27f) : new Color(0.25f, 0.27f, 0.3f));
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
-            // the underwear tab shows the person without the outfit
-            // the loadout is worn on the doll, and the item under the mouse in the loadout list is tried on over it
-            List<string> wear = new List<string>(p.loadout);
+            bool casual = creatorPreviewMode == 1;
+            bool showUnderlayers = !creatorPreviewChosen && (creatorTab == 6 || creatorTab == 3);
+            List<string> wear = new List<string>();
+            if (casual)
+            {
+                // Outfit fallback is preview-only. Any uniform from the loadout takes its place.
+                wear.Add("/obj/item/clothing/under/sweater");
+                wear.AddRange(p.loadout);
+            }
+            else if (creatorTab == 8) wear.AddRange(p.loadout);
             if (loadoutHover != null) wear.Add(loadoutHover);
-            Sprite[] frames = creatorTab == 6 || creatorTab == 3 ? CharacterSprites.Get(p, null, true) : CharacterSprites.Get(p, job, previewUniform, wear);
+            Sprite[] frames = creatorPreviewMode >= 2 ? CharacterSprites.AnatomyPreview(p, creatorPreviewMode == 3)
+                : showUnderlayers ? CharacterSprites.Get(p, null, true)
+                : CharacterSprites.Get(p, casual ? null : job, true, wear);
             // the doll leans with the tilt buttons (WhiteMoon tilt), turned around its feet
             Rect dollRect = new Rect(stage.x + 15, stage.y + 20, 240, 240);
             Matrix4x4 dollKeep = GUI.matrix;
@@ -172,10 +193,22 @@ namespace Starforge
 
             // Tabs and content
             Rect content = new Rect(slots.xMax + 10, r.y + 46, pv.x - slots.xMax - 20, r.height - 104);
-            float tw = Mathf.Min(122f, content.width / CreatorTabs.Length);   // markings and underwear show the body without the outfit
+            int columns = Mathf.Clamp(Mathf.FloorToInt(content.width / 96f), 1, CreatorTabs.Length);
+            float tw = content.width / columns;
+            float tabsHeight = 32 * Mathf.CeilToInt((float)CreatorTabs.Length / columns) + 2;
             for (int i = 0; i < CreatorTabs.Length; i++)
-                if (GUI.Button(new Rect(content.x + i * tw, content.y, tw - 4, 28), CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab)) { creatorTab = i; colorOpen = null; loadoutHover = null; creatorScroll = Vector2.zero; }
-            Rect body = new Rect(content.x, content.y + 34, content.width, content.height - 34);
+                if (GUI.Button(new Rect(content.x + i % columns * tw, content.y + i / columns * 32, tw - 4, 28),
+                               CreatorTabs[i], creatorTab == i ? theme.TabActive : theme.Tab))
+                {
+                    creatorTab = i;
+                    colorOpen = null;
+                    loadoutHover = null;
+                    creatorScroll = Vector2.zero;
+                    creatorPreviewChosen = false;
+                    if (i == AnatomyTab && canPreviewAdult && creatorPreviewMode < 2) creatorPreviewMode = 2;
+                    else if (i != AnatomyTab && creatorPreviewMode >= 2) creatorPreviewMode = 0;
+                }
+            Rect body = new Rect(content.x, content.y + tabsHeight, content.width, content.height - tabsHeight);
             theme.BoxLight(body);
             switch (creatorTab)
             {
@@ -188,6 +221,8 @@ namespace Starforge
                 case 6: CreatorUnder(p, body); break;
                 case 7: CreatorQuirks(p, body); break;
                 case 8: CreatorLoadoutFull(p, body); break;
+                case AnatomyTab: CreatorAnatomy(p, body); break;
+                case ConsentTab: CreatorConsent(p, body); break;
             }
 
             if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }

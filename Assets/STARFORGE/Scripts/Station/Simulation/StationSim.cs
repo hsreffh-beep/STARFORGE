@@ -74,6 +74,7 @@ namespace Starforge
             InitItems();
             InitSprayCans();
             InitMachines();
+            AddKinkMate();
             InitContainers();
             InitPower();
             TickPower(0.01f);
@@ -285,6 +286,7 @@ namespace Starforge
             TickHallucinations(dt);
             TickWeatherFx(dt);
             TickDrift(dt);
+            TickLewd(dt);
             TickScram(dt);
             TickSorters(dt);
             TickGunpoints(dt);
@@ -863,6 +865,7 @@ namespace Starforge
         {
             if (Player == null || string.IsNullOrEmpty(input.Trim())) return;
             string trimmed = input.Trim();
+            if (TryLewdCommand(Player, trimmed)) return;
             // BM: "*" or "me" — an emote, "#" — a whisper.
             if (trimmed.StartsWith("*") || trimmed.ToLowerInvariant().StartsWith("me ")) { Emote(Player, trimmed.StartsWith("*") ? trimmed.Substring(1).Trim() : trimmed.Substring(3).Trim()); return; }
             if (trimmed.StartsWith("#")) { Whisper(Player, trimmed.Substring(1).Trim()); return; }

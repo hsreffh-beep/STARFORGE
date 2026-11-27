@@ -3515,9 +3515,78 @@ public static class StarforgeStationTools
         StationSim.InstantBlasts = true;
         StationFile file = StationFile.Load(StationGame.StationId);
         CrewCatalog cat = CrewCatalog.Instance;
+        RunLewdChecks(file, cat);
         RunNewMechanics(file, cat, cat.Job("engineer"));
         Debug.Log("STARFORGE QUICK TEST RESULT: " + (failures.Count == 0 ? "OK" : "FAIL (" + failures.Count + ")"));
         EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
+    }
+
+    static void RunLewdChecks(StationFile file, CrewCatalog cat)
+    {
+        var sim = new StationSim(file, cat, 741);
+        var profile = new CharacterProfile
+        {
+            erpPreference = LewdPreference.Ask, restraintPreference = LewdPreference.Ask,
+            nonConPreference = LewdPreference.Ask, genitalStyle = 1, bellySize = 3
+        };
+        var restored = JsonUtility.FromJson<CharacterProfile>(JsonUtility.ToJson(profile));
+        CrewMember a = sim.AddMember(profile, cat.Job("assistant"), true);
+        CrewMember b = sim.AddMember(restored, cat.Job("assistant"), true);
+        CrewMember bystander = sim.AddMember(new CharacterProfile(), cat.Job("assistant"), true);
+        b.Position = a.Position;
+        Check(restored.genitalStyle == 1 && restored.bellySize == 3 && restored.erpPreference == LewdPreference.Ask
+            && !StationSim.LewdEnabled(bystander), "ERP profile serialization and default disabled");
+        var neutral = CharacterSprites.AnatomyPreview(restored, false);
+        var aroused = CharacterSprites.AnatomyPreview(restored, true);
+        Check(neutral.Length == 4 && aroused.Length == 4 && neutral[0] != aroused[0],
+            "ERP preview renders both anatomy states in four directions");
+        string invitation = sim.RequestLewd(a, b, StationSim.LewdAction.Kiss);
+        Check(invitation.StartsWith("Приглашение отправлено") && a.LewdArousal == 0 && b.LewdArousal == 0
+            && sim.Radio.Log.Exists(m => m.ForCrew == b.Id && m.Text.Contains("/lewd accept 1"))
+            && sim.AnswerLewd(bystander, 1, true).Contains("недоступно"), "ERP Ask waits for the addressed player");
+        sim.AnswerLewd(b, 1, true);
+        a.Profile.erpPreference = b.Profile.erpPreference = LewdPreference.Yes;
+        sim.Elapsed = 4f;
+        sim.RequestLewd(a, b, StationSim.LewdAction.Kiss);
+        Check(a.LewdArousal > 8 && b.LewdArousal > 8, "ERP mutual Yes permits ordinary gestures");
+        sim.Elapsed = 8f;
+        ItemEntity rope = sim.SpawnItem(AdultCatalog.Rope, a.Position);
+        if (a.HeldItem != null) sim.Drop(a, a.HeldItem);
+        sim.Give(a, rope);
+        sim.RequestLewd(a, b, StationSim.LewdAction.Restraint);
+        sim.AnswerLewd(b, 3, true);
+        bool bound = b.LewdBound && !b.CanMove;
+        sim.StopLewd(b);
+        Check(bound && !b.LewdBound && b.CanMove, "ERP restraints require consent and release when the target stops");
+        sim.Elapsed = 12f;
+        sim.RequestLewd(a, b, StationSim.LewdAction.NegotiatedScene);
+        b.Position += new Vector2(4f, 0f);
+        Check(sim.AnswerLewd(b, 4, true).Contains("недоступно"), "ERP rechecks proximity on acceptance");
+        b.Position = a.Position;
+        a.Profile.requireLewdBarrier = true;
+        sim.Elapsed = 16f;
+        bool rejected = sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).Contains("недоступно");
+        sim.Drop(a, rope);
+        var barrier = sim.SpawnItem(AdultCatalog.Barrier, a.Position);
+        sim.Give(a, barrier);
+        sim.UseLewdItem(a, barrier);
+        Check(rejected && a.LewdBarrier && sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).StartsWith("Приглашение отправлено"),
+            "ERP optional barrier requirement applies before sending an invitation");
+        sim.StopLewd(a);
+        foreach (string mapId in new[] { "BoxStation", "MetaStation" })
+        {
+            var shopSim = new StationSim(StationFile.Load(mapId), cat, 742);
+            var shop = shopSim.Machines.Find(m => m.Type == AdultCatalog.Vendor);
+            if (shop == null) { Check(false, "KinkMate on " + mapId); continue; }
+            var customer = shopSim.AddMember(profile.Clone(), cat.Job("assistant"), true);
+            customer.Position = shop.Center + Vector2.down;
+            shopSim.AreaPower[shop.Area] = true;
+            var stock = shop.Stock.Find(p => p.type == AdultCatalog.Wand);
+            int credits = customer.Credits;
+            Check(stock != null && shopSim.Vend(customer, shop, stock) == null
+                && customer.Credits == credits - StationSim.PriceOf(shop)
+                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "KinkMate sells stock on " + mapId);
+        }
     }
 
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)

@@ -80,6 +80,7 @@ namespace Starforge
         readonly List<RemotePlayer> remotes = new List<RemotePlayer>();
         readonly List<NetPeer> netPending = new List<NetPeer>();
         CrewMember localPlayerOverride;
+        public bool ReplayingRemotePlayer { get { return remoteDepth > 0; } }
         float snapTimer, slowSnapTimer, airTimer, sendTimer;
         int clientCrewId;
         bool clientWelcomed;
@@ -95,7 +96,8 @@ namespace Starforge
             if (crewTable != null) return;
             crewTable = new FieldTable(typeof(CrewMember), BindingFlags.Public | BindingFlags.Instance,
                 new HashSet<string> { "Profile", "Job", "Traits", "Obj", "Order", "Path", "Chem", "Antag", "AntagGoal", "Surgery", "Talk", "Vehicle",
-                                      "ThinkTimer", "StayTimer", "PathIndex", "TalkStep", "TalkTimer", "RadioCooldown", "MischiefCooldown", "Travelling" }, null);
+                                      "ThinkTimer", "StayTimer", "PathIndex", "TalkStep", "TalkTimer", "RadioCooldown", "MischiefCooldown", "Travelling",
+                                      "LewdArousal", "LewdBarrier" }, null);
             simTable = new FieldTable(typeof(StationSim), BindingFlags.Public | BindingFlags.Instance,
                 new HashSet<string> { "Player", "GodMode", "NoClip", "MirrorMode", "CrewAiDisabled", "Seed", "LogEvents", "PendingShake", "ArmedPower" }, null);
             machTable = new FieldTable(typeof(Machine), BindingFlags.Public | BindingFlags.Instance, new HashSet<string> { "Id", "Cls", "Type", "X", "Y", "ObjIndex", "Info" }, null);
@@ -277,6 +279,7 @@ namespace Starforge
             if (rp.UI != null) Destroy(rp.UI);
             if (rp.Crew != null && Sim != null)
             {
+                Sim.StopLewd(rp.Crew);
                 rp.Crew.IsPlayer = false;   // the crew member stays on as a bot, like a ghosted player's body in BM… but walking
                 Sim.Announce(rp.Crew.Name + " покидает смену (" + why + ").");
             }
@@ -633,7 +636,18 @@ namespace Starforge
                 w.Write(!known);
                 if (!known)
                 {
-                    w.Write(JsonUtility.ToJson(c.Profile));
+                    CharacterProfile profile = c.Profile;
+                    if (c != rp.Crew)
+                    {
+                        // ERP preferences and anatomy are private to the owner and the authoritative host.
+                        profile = c.Profile.Clone();
+                        profile.erpPreference = profile.restraintPreference = profile.nonConPreference = LewdPreference.No;
+                        profile.genitalStyle = profile.chestSize = profile.bellySize = profile.hipsSize = 0;
+                        profile.genitalSize = 2;
+                        profile.customAnatomyColor = profile.requireLewdBarrier = false;
+                        profile.anatomyColor = default;
+                    }
+                    w.Write(JsonUtility.ToJson(profile));
                     w.Write(c.Job != null ? c.Job.id : "");
                 }
                 crewTable.WriteDelta(w, c, ref last);

@@ -21,9 +21,11 @@ namespace Starforge
         public bool PickerOpen { get { return pickerOptions != null; } }
 
         /// <summary>Demo / screenshots: a creator tab, optionally with a colour editor unfolded or the species picker open.</summary>
-        public void DemoCreator(int tab, string openColor, bool speciesPicker)
+        public void DemoCreator(int tab, string openColor, bool speciesPicker, int previewMode = 0)
         {
             creatorTab = tab;
+            creatorPreviewMode = previewMode;
+            creatorPreviewChosen = true;
             colorOpen = openColor;
             if (speciesPicker) OpenPicker("Вид", SpeciesOptions(), game.Profile.species, id => { });
             else pickerOptions = null;

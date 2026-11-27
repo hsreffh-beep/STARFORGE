@@ -1303,10 +1303,10 @@ namespace Starforge
             parent.SetParent(root, false);
             foreach (Machine m in sim.Machines)
             {
-                if ((m.Cls != "closet" && !IsToggleView(m)) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
+                if ((m.Cls != "closet" && !IsToggleView(m) && m.Type != AdultCatalog.Vendor) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
                 StationObject o = map.File.objects[m.ObjIndex];
                 SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
-                sr.sprite = atlas.GetHD(o.s);
+                sr.sprite = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(o.s);
                 if (m.Cls == "closet" || m.Cls == "filing")
                 {
                     SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
@@ -1394,7 +1394,7 @@ namespace Starforge
                 // the open or closed door must not show at the same time.
                 bool swinging = objectAnims != null && objectAnims.ClosetSwinging(m);
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
-                Sprite sp = atlas.GetHD(s);
+                Sprite sp = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
                 SpriteRenderer lamp;
                 if (closetLamps.TryGetValue(m, out lamp))
@@ -1404,6 +1404,7 @@ namespace Starforge
                 }
                 kv.Value.enabled = !map.Removed[m.ObjIndex];   // taken apart, or gone with a shuttle
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
+                if (m.Type == AdultCatalog.Vendor) want += new Vector3(0.5f, 0.5f, 0f);
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps
                 float lag = Vector3.Distance(kv.Value.transform.position, want);
                 kv.Value.transform.position = lag > 2.5f ? want : Vector3.MoveTowards(kv.Value.transform.position, want, Time.deltaTime * Mathf.Max(4.5f, lag * 9f));

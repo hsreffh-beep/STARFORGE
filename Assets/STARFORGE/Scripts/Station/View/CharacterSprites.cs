@@ -286,10 +286,20 @@ namespace Starforge
             return 1;
         }
 
-        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn, int missing = 0, int battered = 0, bool disfigured = false)
+        public static Sprite[] AnatomyPreview(CharacterProfile p, bool aroused)
+        {
+            return Compose(p, new Dictionary<string, string>(), anatomyPreview: p.age >= 18 ? (aroused ? 2 : 1) : 0);
+        }
+
+        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn, int missing = 0, int battered = 0, bool disfigured = false, int anatomyPreview = 0)
         {
             System.Text.StringBuilder kb = new System.Text.StringBuilder(p.AppearanceKey);
             kb.Append("|m").Append(missing).Append("|b").Append(battered).Append(disfigured ? "|d" : "");
+            if (anatomyPreview > 0)
+                kb.Append("|anatomy:").Append(anatomyPreview).Append(':').Append(p.genitalStyle).Append(':')
+                    .Append(p.genitalSize).Append(':').Append(p.chestSize).Append(':').Append(p.bellySize)
+                    .Append(':').Append(p.hipsSize).Append(':')
+                    .Append(ColorUtility.ToHtmlStringRGB(p.customAnatomyColor ? p.anatomyColor : p.skin));
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             string key = kb.ToString();
@@ -338,9 +348,13 @@ namespace Starforge
                 if (p.heterochromia) BlendEyes(px, Part("eyes"), p.eyes, p.eyesRight);
                 else Blend(px, Part("eyes"), p.eyes);
             }
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
+            if (anatomyPreview > 0) DrawPreviewAnatomy(px, p, anatomyPreview == 2);
+            else
+            {
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
+            }
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) BlendWorn(px, w); }
             foreach (string a in new[] { p.wings, p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             AppearanceDef fh = AppearanceDB.Find(AppearanceDB.Facial, p.facial);
@@ -363,6 +377,60 @@ namespace Starforge
         /// Clears everything drawn where a lost limb was (clothes included), but not where it overlaps the chest,
         /// and leaves a dark red stump along the cut.
         /// </summary>
+        static void DrawPreviewAnatomy(Color32[] px, CharacterProfile p, bool aroused)
+        {
+            int chest = Mathf.Clamp(p.chestSize, 0, 4), belly = Mathf.Clamp(p.bellySize, 0, 4);
+            int hips = Mathf.Clamp(p.hipsSize, 0, 4), size = Mathf.Clamp(p.genitalSize, 0, 4);
+            Color shadow = p.skin * 0.76f;
+            Color intimate = p.customAnatomyColor ? p.anatomyColor : shadow;
+
+            if (chest > 0)
+            {
+                AnatomyOval(px, 0, 13, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
+                AnatomyOval(px, 0, 18, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
+                AnatomySidePair(px, 18, 2.5f + chest * 0.35f, 1.3f, p.skin, shadow);
+            }
+            if (belly > 0)
+            {
+                AnatomyOval(px, 0, 15, 14, 3.2f + belly * 0.4f, 1.5f + belly * 0.23f, p.skin, shadow);
+                AnatomySidePair(px, 14, 2.7f + belly * 0.45f, 1.8f, p.skin, shadow);
+            }
+            if (hips > 0)
+            {
+                AnatomyOval(px, 1, 13, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
+                AnatomyOval(px, 1, 18, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
+                AnatomySidePair(px, 11, 2.7f + hips * 0.4f, 1.4f, p.skin, shadow);
+            }
+            if (p.genitalStyle == 2 || p.genitalStyle == 3)
+                AnatomyOval(px, 0, 15, 10, 0.8f + size * 0.2f, aroused ? 1.45f : 1.0f,
+                    aroused ? Color.Lerp(intimate, new Color(0.66f, 0.28f, 0.32f), 0.25f) : intimate, shadow);
+            if (p.genitalStyle == 1 || p.genitalStyle == 3)
+            {
+                float length = 1.1f + size * 0.3f + (aroused ? 1.3f : 0f);
+                AnatomyOval(px, 0, 15, aroused ? 11 : 9, 0.9f, length, intimate, shadow);
+                if (aroused) AnatomySidePair(px, 10, length + 1.5f, 0.85f, intimate, shadow);
+            }
+        }
+
+        static void AnatomySidePair(Color32[] px, int y, float rx, float ry, Color fill, Color edge)
+        {
+            AnatomyOval(px, 2, 16, y, rx, ry, fill, edge);
+            AnatomyOval(px, 3, 15, y, rx, ry, fill, edge);
+        }
+
+        static void AnatomyOval(Color32[] px, int facing, int cx, int cy, float rx, float ry, Color fill, Color edge)
+        {
+            for (int y = Mathf.Max(0, Mathf.FloorToInt(cy - ry)); y <= Mathf.Min(31, Mathf.CeilToInt(cy + ry)); y++)
+                for (int x = Mathf.Max(0, Mathf.FloorToInt(cx - rx)); x <= Mathf.Min(31, Mathf.CeilToInt(cx + rx)); x++)
+                {
+                    float dx = (x - cx) / rx, dy = (y - cy) / ry;
+                    float dist = dx * dx + dy * dy;
+                    if (dist > 1f) continue;
+                    Color c = Color.Lerp(fill, edge, dist * 0.8f);
+                    Over(px, facing * 32 + x + y * W, c.r * 255f, c.g * 255f, c.b * 255f, 1f);
+                }
+        }
+
         static void CutLimbs(Color32[] px, string sp, string g, int missing)
         {
             bool[] mask = new bool[px.Length];
@@ -779,7 +847,7 @@ namespace Starforge
             }
             // (the old round eye blobs, UpdateEyeGlow, are replaced by the emissive layer above)
             UpdateFace();
-            cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
+            cuffs.enabled = (Member.Cuffed || cuffAnim || Member.LewdBound) && Member.BodySprite == null && !Member.IsSilicon;
             if (cuffs.enabled)
             {
                 if (cuffSprite == null)
@@ -787,7 +855,7 @@ namespace Starforge
                     ItemDef cd = ContentDB.Instance.Items.Find(x => x.type == "/obj/item/restraints/handcuffs");
                     cuffSprite = cd != null ? ContentDB.Instance.ItemSprite(cd) : null;
                 }
-                cuffs.sprite = cuffSprite;
+                cuffs.sprite = Member.LewdBound && !Member.Cuffed ? AdultCatalog.Icon(AdultCatalog.Rope) : cuffSprite;
                 float k = cuffAnim ? Mathf.Clamp01(Member.CuffAnim / 0.6f) : 0f;   // 1 at the start of the snap
                 float s = Member.CuffAnimOff ? 0.42f + (1f - k) * 0.3f : 0.42f + k * k * 0.45f;
                 cuffs.transform.localScale = new Vector3(s, s, 1f);

@@ -858,6 +858,11 @@ namespace Starforge
         /// <summary>Vending machine with the stock BlueMoon gives it (products + premium), counted down as it sells.</summary>
         void DrawVending(Machine m, Rect b)
         {
+            if (m.Type == AdultCatalog.Vendor && !StationSim.LewdEnabled(Sim.Player))
+            {
+                GUI.Label(new Rect(b.x, b.y, b.width, 36), "Включите ERP в настройках персонажа.", theme.Label);
+                return;
+            }
             int price = StationSim.PriceOf(m);
             GUI.Label(new Rect(b.x, b.y, b.width, 20), "Ваш баланс: <b>" + Sim.Player.Credits + " кр.</b>" + (price == 0 ? UITheme.Colored("   · отдел: бесплатно по доступу", UITheme.Dim) : ""), theme.Label);
             List<VendProduct> stock = m.Stock.FindAll(v => ContentDB.Instance.Item(v.type) != null);

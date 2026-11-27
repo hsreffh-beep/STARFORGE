@@ -63,6 +63,8 @@ namespace Starforge
                 if (t != me)
                 {
                     e.Add("Взаимодействовать…", () => OpenWheel(t));
+                    if (StationSim.LewdEnabled(me) && t.IsPlayer)
+                        e.Add("ERP…", () => OpenLewdChoices(sim, t));
                     if (t.Critical || t.Dead) e.Add("Сердечно-лёгочная реанимация", () => { if (Near(t.Position, 1.7f)) game.StartAction("СЛР", 3f, () => sim.HelpPerson(me, t)); });
                     else if (t.Lying) e.Add("Помочь подняться", () => { if (Near(t.Position, 1.7f)) sim.HelpPerson(me, t); });
                     if (t.HasFracture && me.FindItem(d => d.tool == "boneset") != null)
@@ -107,7 +109,7 @@ namespace Starforge
             if (m != null)
             {
                 Machine mm = m;
-                TileEntry e = new TileEntry { Label = m.Name + (m.Broken ? " (неисправен)" : ""), Icon = AtlasSprite(m.ObjIndex) };
+                TileEntry e = new TileEntry { Label = m.Name + (m.Broken ? " (неисправен)" : ""), Icon = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : AtlasSprite(m.ObjIndex) };
                 e.Add("Осмотреть", () => ExamineToChat(sim.DescribeMachine(mm)));
                 if (m.Cls == "closet")
                 {
