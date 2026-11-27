@@ -20,7 +20,7 @@ namespace Starforge
         readonly Dictionary<CrewMember, float> lastLewdRequest = new Dictionary<CrewMember, float>();
         int nextLewdRequest;
 
-        internal void AddKinkMate()
+        internal void AddLustWish()
         {
             StationFile file = Map.File;
             // One machine in each station's commons. Leave other layouts to their maps.
@@ -31,7 +31,7 @@ namespace Starforge
             int area = file.area[Map.Index(cell.x, cell.y)];
             var obj = new StationObject
             {
-                x = cell.x, y = cell.y, type = AdultCatalog.Vendor, name = "KinkMate",
+                x = cell.x, y = cell.y, type = AdultCatalog.Vendor, name = "LustWish",
                 kind = "machine", dense = true, s = -1, layer = 2.9f, dir = 2
             };
             int idx = Map.AddObject(obj);

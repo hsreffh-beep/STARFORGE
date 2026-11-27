@@ -276,6 +276,25 @@ namespace Starforge
                 Application.Quit();
                 yield break;
             }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sflustwish") >= 0)
+            {
+                game.Profile = new CharacterProfile { name = "Тест LustWish", erpPreference = LewdPreference.Ask };
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.StartShift(saveProfile: false);
+                Machine shop = game.Sim?.Machines.Find(m => m.Type == AdultCatalog.Vendor);
+                if (game.Phase == GamePhase.Playing && shop != null)
+                {
+                    game.UI.SkipArrival();
+                    Near(shop);
+                    game.CameraRig.SnapTo(game.Sim.Player.Position);
+                    game.UI.OpenMachine(shop);
+                    yield return Wait(1.2f);
+                    yield return Shot("lustwish");
+                }
+                else Debug.LogError("LustWish preview failed to open");
+                Application.Quit();
+                yield break;
+            }
             yield return Shot("01_menu");
             // The holographic menu: panels, settings tabs, the docking screen.
             int[] menuPanels = { 0, 2, 3, 4, 5 };

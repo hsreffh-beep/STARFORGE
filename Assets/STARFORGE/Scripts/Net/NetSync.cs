@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>Message kinds of the STARFORGE network protocol.</summary>
     public static class NetMsg
     {
-        public const int Version = 6;   // v6: voluntary scene and opt-out snapshots
+        public const int Version = 7;   // v7: same LustWish interface on both sides of IMGUI replay
         // client → host
         public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Bye = 9;
         // host → client

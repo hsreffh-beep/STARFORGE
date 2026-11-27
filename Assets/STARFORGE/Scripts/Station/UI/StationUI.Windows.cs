@@ -858,9 +858,9 @@ namespace Starforge
         /// <summary>Vending machine with the stock BlueMoon gives it (products + premium), counted down as it sells.</summary>
         void DrawVending(Machine m, Rect b)
         {
-            if (m.Type == AdultCatalog.Vendor && !StationSim.LewdEnabled(Sim.Player))
+            if (m.Type == AdultCatalog.Vendor)
             {
-                GUI.Label(new Rect(b.x, b.y, b.width, 36), "Включите ERP в настройках персонажа.", theme.Label);
+                DrawLustWish(m, b);
                 return;
             }
             int price = StationSim.PriceOf(m);
@@ -886,6 +886,81 @@ namespace Starforge
                 }
                 GUI.enabled = true;
                 y += 44;
+            }
+            GUI.EndScrollView();
+        }
+
+        static readonly string[] LustWishTabs = { "Все", "Одежда", "Аксессуары", "Защита" };
+        int lustWishTab;
+        Vector2 lustWishScroll;
+
+        void DrawLustWish(Machine m, Rect b)
+        {
+            CrewMember customer = Sim.Player;
+            if (!StationSim.LewdEnabled(customer))
+            {
+                GUI.Label(new Rect(b.x, b.y, b.width, 36), "Включите ERP в настройках персонажа.", theme.Label);
+                return;
+            }
+
+            GUI.Label(new Rect(b.x, b.y, b.width, 24), "Баланс: <b>" + customer.Credits + " кр.</b>", theme.Right);
+            float tabWidth = Mathf.Min(118f, b.width / LustWishTabs.Length);
+            for (int i = 0; i < LustWishTabs.Length; i++)
+                if (GUI.Button(new Rect(b.x + i * tabWidth, b.y + 28, tabWidth - 4, 30), LustWishTabs[i],
+                    i == lustWishTab ? theme.TabActive : theme.Tab))
+                {
+                    lustWishTab = i;
+                    lustWishScroll = Vector2.zero;
+                }
+
+            var stock = new List<VendProduct>();
+            foreach (VendProduct product in m.Stock)
+            {
+                ItemDef item = Sim.Content.Item(product.type);
+                if (item == null) continue;
+                int tab = item.kind == "clothing" ? 1 : item.type == AdultCatalog.Barrier ? 3 : 2;
+                if (lustWishTab == 0 || lustWishTab == tab) stock.Add(product);
+            }
+            if (stock.Count == 0)
+            {
+                GUI.Label(new Rect(b.x + 8, b.y + 70, b.width - 16, 24), "В этой категории пока нет товаров.", theme.Dimmed);
+                return;
+            }
+
+            Rect view = new Rect(b.x, b.y + 70, b.width, Mathf.Max(1f, b.height - 70));
+            const float gap = 10f, height = 124f;
+            float contentWidth = view.width - 20f;
+            int columns = Mathf.Max(1, Mathf.FloorToInt((contentWidth + gap) / (164f + gap)));
+            int rows = (stock.Count + columns - 1) / columns;
+            float width = (contentWidth - (columns - 1) * gap) / columns;
+            lustWishScroll = GUI.BeginScrollView(view, lustWishScroll, new Rect(0, 0, contentWidth, rows * (height + gap) - gap));
+
+            int price = StationSim.PriceOf(m);
+            bool panelEnabled = GUI.enabled;
+            GUIStyle titleStyle = new GUIStyle(theme.Center) { wordWrap = true, alignment = TextAnchor.UpperCenter };
+            for (int i = 0; i < stock.Count; i++)
+            {
+                VendProduct product = stock[i];
+                ItemDef item = Sim.Content.Item(product.type);
+                Rect card = new Rect(i % columns * (width + gap), i / columns * (height + gap), width, height);
+                GUI.enabled = panelEnabled && product.amount > 0 && customer.Credits >= price;
+                bool buy = GUI.Button(card, new GUIContent("", item.desc), theme.Button);
+                GUI.enabled = panelEnabled;
+
+                Rect priceTag = new Rect(card.xMax - 67, card.y + 7, 59, 22);
+                theme.Fill(priceTag, new Color(0.04f, 0.12f, 0.16f));
+                GUI.Label(priceTag, UITheme.Colored(price > 0 ? price + " кр." : "Бесплатно", UITheme.NeonCyan), theme.Center);
+                if (product.amount <= 0)
+                    GUI.Label(new Rect(card.x + 8, card.y + 8, 82, 20), UITheme.Colored("Распродано", UITheme.Red), theme.Small);
+                theme.Sprite(new Rect(card.center.x - 32, card.y + 25, 64, 64), Sim.Content.ItemSprite(item));
+                GUI.Label(new Rect(card.x + 8, card.y + 92, card.width - 16, 30), item.name, titleStyle);
+
+                if (buy)
+                {
+                    string error = Sim.Vend(customer, m, product);
+                    if (error != null) Toast(error);
+                    else { game.Sound.Click(); Toast("Куплено: " + item.name); }
+                }
             }
             GUI.EndScrollView();
         }

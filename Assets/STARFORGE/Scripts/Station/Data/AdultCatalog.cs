@@ -8,7 +8,7 @@ namespace Starforge
     /// <summary>Explicitly authored STARFORGE content. Legacy imported station data still passes through ContentFilter.</summary>
     public static class AdultCatalog
     {
-        public const string Vendor = "/obj/machinery/vending/kinkmate";
+        public const string Vendor = "/obj/machinery/vending/lustwish";
         public const string Wand = "/obj/item/starforge_adult/wand";
         public const string Rope = "/obj/item/starforge_adult/silk_rope";
         public const string Barrier = "/obj/item/starforge_adult/barrier";

@@ -235,7 +235,9 @@ namespace Starforge
         }
 
         /// <summary>Loads the station, spawns the player in the chosen job and fills the crew.</summary>
-        public void StartShift()
+        public void StartShift() { StartShift(saveProfile: true); }
+
+        internal void StartShift(bool saveProfile)
         {
             LoadError = null;
             if (NetBeforeShift()) return;   // joining someone else's shift: the host sends the station
@@ -269,7 +271,7 @@ namespace Starforge
                 Phase = GamePhase.Playing;
                 if (StartAsObserver) { UI.SkipArrival(); ObserveFromStart(); }
                 else UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
-                CharacterSlots.SaveCurrent(Profile);
+                if (saveProfile) CharacterSlots.SaveCurrent(Profile);
                 NetAfterShift();
             }
             catch (Exception e)

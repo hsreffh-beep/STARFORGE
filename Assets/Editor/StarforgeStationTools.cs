@@ -3577,7 +3577,21 @@ public static class StarforgeStationTools
         {
             var shopSim = new StationSim(StationFile.Load(mapId), cat, 742);
             var shop = shopSim.Machines.Find(m => m.Type == AdultCatalog.Vendor);
-            if (shop == null) { Check(false, "KinkMate on " + mapId); continue; }
+            if (shop == null) { Check(false, "LustWish on " + mapId); continue; }
+            var expectedStock = new Dictionary<string, int>
+            {
+                [AdultCatalog.Wand] = 5, [AdultCatalog.Rope] = 5, [AdultCatalog.Barrier] = 12,
+                ["/obj/item/clothing/head/maid"] = 4, ["/obj/item/clothing/under/costume/maid"] = 4,
+                ["/obj/item/clothing/under/dress/corset"] = 4, ["/obj/item/clothing/under/latex"] = 4,
+                ["/obj/item/clothing/shoes/highheels"] = 4
+            };
+            bool stockMatches = shop.Stock.Count == expectedStock.Count;
+            foreach (var expected in expectedStock)
+                stockMatches &= shop.Stock.Exists(p => p.type == expected.Key && p.amount == expected.Value)
+                    && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(expected.Key)) != null;
+            Check(shop.Name == "LustWish" && shopSim.Machines.FindAll(m => m.Type == AdultCatalog.Vendor).Count == 1
+                && !shopSim.Machines.Exists(m => m.Name == "KinkMate") && stockMatches,
+                "LustWish preserves all eight products, stock counts and icons on " + mapId);
             var customer = shopSim.AddMember(profile.Clone(), cat.Job("assistant"), true);
             customer.Position = shop.Center + Vector2.down;
             shopSim.AreaPower[shop.Area] = true;
@@ -3585,7 +3599,7 @@ public static class StarforgeStationTools
             int credits = customer.Credits;
             Check(stock != null && shopSim.Vend(customer, shop, stock) == null
                 && customer.Credits == credits - StationSim.PriceOf(shop)
-                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "KinkMate sells stock on " + mapId);
+                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "LustWish sells stock on " + mapId);
         }
     }
 

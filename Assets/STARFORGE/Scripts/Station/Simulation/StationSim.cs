@@ -74,7 +74,7 @@ namespace Starforge
             InitItems();
             InitSprayCans();
             InitMachines();
-            AddKinkMate();
+            AddLustWish();
             InitContainers();
             InitPower();
             TickPower(0.01f);
