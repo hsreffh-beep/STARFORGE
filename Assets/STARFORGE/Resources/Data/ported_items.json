@@ -5710,6 +5710,4776 @@
     0
    ],
    "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie",
+   "name": "beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_0",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_0",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/black",
+   "name": "black beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_1",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_1",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/black/dboy",
+   "name": "test subject beanie",
+   "desc": "A dingy and torn black beanie. Is that slime or grease? (WhiteMoon)",
+   "icon": "wmg_2",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_2",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/christmas",
+   "name": "christmas beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_3",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_3",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/darkblue",
+   "name": "dark blue beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_4",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_4",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/durathread",
+   "name": "durathread beanie",
+   "desc": "A beanie made from durathread, its resilient fibres provide some protection to the wearer. (WhiteMoon)",
+   "icon": "wmg_5",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_5",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/orange",
+   "name": "orange beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_6",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_6",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/red",
+   "name": "red beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_7",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_7",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beanie/yellow",
+   "name": "yellow beanie",
+   "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
+   "icon": "wmg_8",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_8",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/atmos",
+   "name": "atmospheric beret",
+   "desc": "While \\\"pipes\\\" and \\\"style\\\" might not rhyme, this beret sure makes you feel like they should! (WhiteMoon)",
+   "icon": "wmg_9",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_9",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/badge",
+   "name": "badged beret",
+   "desc": "A beret. With a badge. What do you want, a dissertation? It's a hat. (WhiteMoon)",
+   "icon": "wmg_10",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_10",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/cargo/qm",
+   "name": "quartermaster's beret",
+   "desc": "A beret that helps the QM keep telling themselves that they're an official head of staff. (WhiteMoon)",
+   "icon": "wmg_11",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_11",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/cargo/qm/alt",
+   "name": "quartermaster's beret",
+   "desc": "A beret that helps the QM keep telling themselves that they're an official head of staff. This one is made out of white fabric. Fancy (WhiteMoon)",
+   "icon": "wmg_12",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_12",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/centcom_formal",
+   "name": "CentCom Formal Beret",
+   "desc": "Sometimes, a compromise between fashion and defense needs to be made. Thanks to Nanotrasen's most recent nano-fabric durability enhancements, this time, it's not the case. (WhiteMoon)",
+   "icon": "wmg_13",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_13",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/centcom_formal/nt_consultant",
+   "name": "CentCom Formal Beret",
+   "desc": "Sometimes, a compromise between fashion and defense needs to be made. Thanks to Nanotrasen's most recent nano-fabric durability enhancements, this time, it's not the case. (WhiteMoon)",
+   "icon": "wmg_14",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_14",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/durathread",
+   "name": "durathread beret",
+   "desc": "A beret made from durathread, its resilient fibers provide some protection to the wearer. (WhiteMoon)",
+   "icon": "wmg_15",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_15",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/militia",
+   "name": "Militia General's Beret",
+   "desc": "A rallying cry for the inhabitants of the Spinward Sector, the heroes that wear this keep the horrors of the galaxy at bay. Call them, and they'll be there in a minute! (WhiteMoon)",
+   "icon": "wmg_16",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_16",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/science/fancy",
+   "name": "science beret",
+   "desc": "A science-themed beret for our hardworking scientists. This one comes with a fancy badge! (WhiteMoon)",
+   "icon": "wmg_17",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_17",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/science/fancy/robo",
+   "name": "robotics beret",
+   "desc": "A sleek black beret designed with high-durability nano-mesh fiber - or so the roboticists claim. (WhiteMoon)",
+   "icon": "wmg_18",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_18",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/science/rd",
+   "name": "science beret",
+   "desc": "A purple badge with the insignia of the Research Director attached. For the paper-shuffler in you! (WhiteMoon)",
+   "icon": "wmg_19",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_19",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/science/rd/alt",
+   "name": "research director's beret",
+   "desc": "A custom-tailored beret for the Research Director. Lamarr thinks it looks great. This one is made out of white fabric. Fancy. (WhiteMoon)",
+   "icon": "wmg_20",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_20",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec",
+   "name": "security beret",
+   "desc": "A robust beret with the security insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_21",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_21",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/cargo",
+   "name": "cargo officer beret",
+   "desc": "A robust beret with a Crate emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_22",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_22",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/engineering",
+   "name": "engineer officer beret",
+   "desc": "A robust beret with a hazard symbol emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_23",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_23",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/medical",
+   "name": "medical officer beret",
+   "desc": "A robust beret with a Medical insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_24",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_24",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/navywarden/syndicate",
+   "name": "master at arms' beret",
+   "desc": "Surprisingly stylish, if you lived in a silent impressionist film. (WhiteMoon)",
+   "icon": "wmg_25",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_25",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/nri",
+   "name": "commander's beret",
+   "desc": "Za rodinu!! (WhiteMoon)",
+   "icon": "wmg_26",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_26",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/peacekeeper",
+   "name": "peacekeeper beret",
+   "desc": "A robust beret with the peacekeeper insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_27",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_27",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/science",
+   "name": "science guard beret",
+   "desc": "A robust beret with an Erlenmeyer flask emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_28",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_28",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/service",
+   "name": "bouncer beret",
+   "desc": "A robust beret with a simple badge emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
+   "icon": "wmg_29",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_29",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/beret/sec/syndicate",
+   "name": "brig officer's beret",
+   "desc": "A stylish and protective beret, produced and manufactured by Interdyne Pharmaceuticals with help from the Gorlex Marauders. (WhiteMoon)",
+   "icon": "wmg_30",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_30",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/caphat/beret",
+   "name": "captain's beret",
+   "desc": "For the Captains known for their sense of fashion. (WhiteMoon)",
+   "icon": "wmg_31",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_31",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/caphat/beret/alt",
+   "name": "captain's beret",
+   "desc": "For the Captains known for their sense of fashion. This one is made out of white fabric. Fancy (WhiteMoon)",
+   "icon": "wmg_32",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_32",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/fancy",
+   "name": "fancy hat",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_33",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_33",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/football_helmet",
+   "name": "football helmet",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_34",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_34",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/jester",
+   "name": "jester hat",
+   "desc": "A hat with bells, to add some merriness to the suit. (WhiteMoon)",
+   "icon": "wmg_35",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_35",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/costume/sombrero/shamebrero",
+   "name": "shamebrero",
+   "desc": "Once it's on, it never comes off. (WhiteMoon)",
+   "icon": "wmg_36",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_36",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/fedora/greyscale",
+   "name": "fedora",
+   "desc": "A really cool hat if you're a mobster. A really lame hat if you're not. (WhiteMoon)",
+   "icon": "wmg_37",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_37",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/beret",
+   "name": "head of security's beret",
+   "desc": "A robust beret for the Head of Security, for looking stylish while not sacrificing protection. (WhiteMoon)",
+   "icon": "wmg_38",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_38",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/beret/faction",
+   "name": "faction beret",
+   "desc": "A black beret with thick armor padding inside. Stylish and robust. There's an unknown insignia emblazoned on it. (WhiteMoon)",
+   "icon": "wmg_39",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_39",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/beret/navyhos",
+   "name": "head of security's formal beret",
+   "desc": "A special beret with the Head of Security's insignia emblazoned on it. A symbol of excellence, a badge of courage, a mark of distinction. (WhiteMoon)",
+   "icon": "wmg_40",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_40",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/beret/peacekeeper",
+   "name": "head of security's peacekeeper beret",
+   "desc": "A special beret with the Head of Security's insignia emblazoned on it. A symbol of excellence, a badge of courage, a mark of distinction. (WhiteMoon)",
+   "icon": "wmg_41",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_41",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hats/hos/beret/syndicate",
+   "name": "syndicate beret",
+   "desc": "A black beret with thick armor padding inside. Stylish and robust. (WhiteMoon)",
+   "icon": "wmg_42",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_42",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/helmet/space/beret",
+   "name": "CentCom officer's beret",
+   "desc": "An armored beret commonly used by special operations officers. Uses advanced force field technology to protect the head from space. (WhiteMoon)",
+   "icon": "wmg_43",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_43",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hooded/hostile_environment",
+   "name": "H.E.C.K. helmet",
+   "desc": "Hostile Environment Cross-Kinetic Helmet: A helmet designed to withstand the wide variety of hazards from Lavaland. It wasn't enough for its last owner. (WhiteMoon)",
+   "icon": "wmg_44",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_44",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hopcap/beret",
+   "name": "head of personnel's beret",
+   "desc": "A fancy beret designed by NT's Personnel division for their favorite head's head. (WhiteMoon)",
+   "icon": "wmg_45",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_45",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/hopcap/beret/alt",
+   "name": "head of personnel's beret",
+   "desc": "A fancy beret designed by NT's Personnel division for their favorite head's head. This one is made out of white fabric. Fancy (WhiteMoon)",
+   "icon": "wmg_46",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_46",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/nanotrasen_consultant/beret",
+   "name": "nanotrasen consultant's beret",
+   "desc": "A beret made from durathread, it has an insignia on the front denoting the rank of \\\"Nanotrasen Consultant\\\". (WhiteMoon)",
+   "icon": "wmg_47",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_47",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/nanotrasen_consultant/beret/officer",
+   "name": "nanotrasen officer's beret",
+   "desc": "A beret made from durathread, it has an insignia on the front denoting the rank of \\\"Nanotrasen Consultant\\\". (WhiteMoon)",
+   "icon": "wmg_48",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_48",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/wizard/marisa",
+   "name": "witch hat",
+   "desc": "Strange-looking hat-wear. Makes you want to cast fireballs. (WhiteMoon)",
+   "icon": "wmg_49",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_49",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/head/wizard/marisa/fake",
+   "name": "witch hat",
+   "desc": "Strange-looking hat-wear. Makes you want to cast fireballs. (WhiteMoon)",
+   "icon": "wmg_50",
+   "kind": "clothing",
+   "slot": "head",
+   "worn": "wmg_50",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana",
+   "name": "bandana",
+   "desc": "A fine bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_51",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_51",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/black",
+   "name": "black bandana",
+   "desc": "A fine black bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_52",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_52",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/blue",
+   "name": "blue bandana",
+   "desc": "A fine blue bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_53",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_53",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/durathread",
+   "name": "durathread bandana",
+   "desc": "A bandana made from durathread, you wish it would provide some protection to its wearer, but it's far too thin... (WhiteMoon)",
+   "icon": "wmg_54",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_54",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/gold",
+   "name": "gold bandana",
+   "desc": "A fine gold bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_55",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_55",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/green",
+   "name": "green bandana",
+   "desc": "A fine green bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_56",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_56",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/orange",
+   "name": "orange bandana",
+   "desc": "A fine orange bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_57",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_57",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/purple",
+   "name": "purple bandana",
+   "desc": "A fine purple bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_58",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_58",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/red",
+   "name": "red bandana",
+   "desc": "A fine red bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_59",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_59",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/skull",
+   "name": "skull bandana",
+   "desc": "A fine bandana with nanotech lining and a skull emblem. (WhiteMoon)",
+   "icon": "wmg_60",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_60",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/skull/black",
+   "name": "skull bandana",
+   "desc": "A fine black bandana with nanotech lining and a skull emblem. (WhiteMoon)",
+   "icon": "wmg_61",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_61",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped",
+   "name": "striped bandana",
+   "desc": "A fine bandana with nanotech lining and a stripe across. (WhiteMoon)",
+   "icon": "wmg_62",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_62",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/black",
+   "name": "striped bandana",
+   "desc": "A fine black and white bandana with nanotech lining and a stripe across. (WhiteMoon)",
+   "icon": "wmg_63",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_63",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/botany",
+   "name": "striped botany bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and botany colors. (WhiteMoon)",
+   "icon": "wmg_64",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_64",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/cargo",
+   "name": "striped cargo bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and cargo colors. (WhiteMoon)",
+   "icon": "wmg_65",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_65",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/engineering",
+   "name": "striped engineering bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and engineering colors. (WhiteMoon)",
+   "icon": "wmg_66",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_66",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/medical",
+   "name": "striped medical bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and medical colors. (WhiteMoon)",
+   "icon": "wmg_67",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_67",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/science",
+   "name": "striped science bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and science colors. (WhiteMoon)",
+   "icon": "wmg_68",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_68",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/striped/security",
+   "name": "striped security bandana",
+   "desc": "A fine bandana with nanotech lining, a stripe across and security colors. (WhiteMoon)",
+   "icon": "wmg_69",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_69",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/bandana/white",
+   "name": "white bandana",
+   "desc": "A fine white bandana with nanotech lining. (WhiteMoon)",
+   "icon": "wmg_70",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_70",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/facescarf",
+   "name": "facescarf",
+   "desc": "Cover your face like in the cowboy movies. It also has breathtube so you can wear it everywhere! (WhiteMoon)",
+   "icon": "wmg_71",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_71",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/facescarf/rogue",
+   "name": "cloth of DOOM",
+   "desc": "Cover your face like in the cowboy movies. It also has breathtube so you can wear it everywhere! (WhiteMoon)",
+   "icon": "wmg_72",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_72",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/kitsune",
+   "name": "kitsune mask",
+   "desc": "Porcelain mask made in the style of the Sol-3 region. It is painted to look like a kitsune. (WhiteMoon)",
+   "icon": "wmg_73",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_73",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/tape",
+   "name": "tape piece",
+   "desc": "A piece of tape that can be put over someone's mouth. (WhiteMoon)",
+   "icon": "wmg_74",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_74",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/tape/pointy",
+   "name": "pointy tape piece",
+   "desc": "A piece of tape that can be put over someone's mouth. Looks like it will hurt if this is ripped off. (WhiteMoon)",
+   "icon": "wmg_75",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_75",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/tape/pointy/super",
+   "name": "super pointy tape piece",
+   "desc": "A piece of tape that can be put over someone's mouth. This thing could rip your face into a thousand pieces if ripped off. (WhiteMoon)",
+   "icon": "wmg_76",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_76",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/tape/super",
+   "name": "super tape piece",
+   "desc": "A piece of tape that can be put over someone's mouth. This one has extra strength. (WhiteMoon)",
+   "icon": "wmg_77",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_77",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/mask/muzzle/tape/surgical",
+   "name": "surgical tape piece",
+   "desc": "A piece of tape that can be put over someone's mouth. As long as you apply this to your patient, you won't hear their screams of pain! (WhiteMoon)",
+   "icon": "wmg_78",
+   "kind": "clothing",
+   "slot": "mask",
+   "worn": "wmg_78",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/bowtie",
+   "name": "bow tie",
+   "desc": "A small neosilk bowtie. (WhiteMoon)",
+   "icon": "wmg_79",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_79",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/infinity_scarf/primitive_catgirl_blue",
+   "name": "infinity scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_80",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_80",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf",
+   "name": "large scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_81",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_81",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf/blue",
+   "name": "large blue scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_82",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_82",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf/green",
+   "name": "large green scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_83",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_83",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf/primitive_catgirl_off_white",
+   "name": "large scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_84",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_84",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf/red",
+   "name": "large red scarf",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_85",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_85",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/large_scarf/syndie",
+   "name": "suspicious looking striped scarf",
+   "desc": "Ready to operate. (WhiteMoon)",
+   "icon": "wmg_86",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_86",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf",
+   "name": "scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_87",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_87",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/black",
+   "name": "black scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_88",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_88",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/christmas",
+   "name": "christmas scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_89",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_89",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/cyan",
+   "name": "cyan scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_90",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_90",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/darkblue",
+   "name": "dark blue scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_91",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_91",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/green",
+   "name": "green scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_92",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_92",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/orange",
+   "name": "orange scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_93",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_93",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/pink",
+   "name": "pink scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_94",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_94",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/primitive_catgirl_scarf",
+   "name": "scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_95",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_95",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/purple",
+   "name": "purple scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_96",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_96",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/red",
+   "name": "red scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_97",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_97",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/scarf/yellow",
+   "name": "yellow scarf",
+   "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
+   "icon": "wmg_98",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_98",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie",
+   "name": "slick tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_99",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_99",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/black",
+   "name": "black tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_100",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_100",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/black/tied",
+   "name": "black tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_101",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_101",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/blue",
+   "name": "blue tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_102",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_102",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/red",
+   "name": "red tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_103",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_103",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/red/hitman",
+   "name": "red tie",
+   "desc": "This is a $47,000 custom-tailored Référence Du Tueur À Gages tie. The clot is from neosilkworms raised at a tie microfarm in Cookwell, from a secret pattern passed down by monk tailors since the twenty-first century! (WhiteMoon)",
+   "icon": "wmg_104",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_104",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/red/hitman/tied",
+   "name": "red tie",
+   "desc": "This is a $47,000 custom-tailored Référence Du Tueur À Gages tie. The clot is from neosilkworms raised at a tie microfarm in Cookwell, from a secret pattern passed down by monk tailors since the twenty-first century! (WhiteMoon)",
+   "icon": "wmg_105",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_105",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/neck/tie/red/tied",
+   "name": "red tie",
+   "desc": "A neosilk tie. (WhiteMoon)",
+   "icon": "wmg_106",
+   "kind": "clothing",
+   "slot": "neck",
+   "worn": "wmg_106",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/chameleon",
+   "name": "black shoes",
+   "desc": "A pair of black shoes. (WhiteMoon)",
+   "icon": "wmg_107",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_107",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/chameleon/broken",
+   "name": "black shoes",
+   "desc": "A pair of black shoes. (WhiteMoon)",
+   "icon": "wmg_108",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_108",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/chameleon/noslip",
+   "name": "black shoes",
+   "desc": "A pair of black shoes. (WhiteMoon)",
+   "icon": "wmg_109",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_109",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/chameleon/noslip/broken",
+   "name": "black shoes",
+   "desc": "A pair of black shoes. (WhiteMoon)",
+   "icon": "wmg_110",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_110",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/glow",
+   "name": "glow shoes",
+   "desc": "t3h c00L3st sh03z j00'LL 3v3r f1nd. (WhiteMoon)",
+   "icon": "wmg_111",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_111",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/jester_shoes",
+   "name": "jester shoes",
+   "desc": "Shoes that jingle with every step!! (WhiteMoon)",
+   "icon": "wmg_112",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_112",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers",
+   "name": "shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_113",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_113",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/black",
+   "name": "sneaker of SNEAKING",
+   "desc": "A pair of black shoes. (WhiteMoon)",
+   "icon": "wmg_114",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_114",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/blue",
+   "name": "blue shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_115",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_115",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/brown",
+   "name": "brown shoes",
+   "desc": "A pair of brown shoes. (WhiteMoon)",
+   "icon": "wmg_116",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_116",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/crimson",
+   "name": "dark red shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_117",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_117",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/cyborg",
+   "name": "cyborg boots",
+   "desc": "Shoes for a cyborg costume. (WhiteMoon)",
+   "icon": "wmg_118",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_118",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/green",
+   "name": "green shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_119",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_119",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/marisa",
+   "name": "magic shoes",
+   "desc": "A pair of magic black shoes. (WhiteMoon)",
+   "icon": "wmg_120",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_120",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/mime",
+   "name": "mime shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_121",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_121",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/orange",
+   "name": "orange shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_122",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_122",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/purple",
+   "name": "purple shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_123",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_123",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/random",
+   "name": "shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_124",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_124",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/red",
+   "name": "red shoes",
+   "desc": "Stylish red shoes. (WhiteMoon)",
+   "icon": "wmg_125",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_125",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/white",
+   "name": "white shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_126",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_126",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/shoes/sneakers/yellow",
+   "name": "yellow shoes",
+   "desc": "Comfortable-looking shoes. (WhiteMoon)",
+   "icon": "wmg_127",
+   "kind": "clothing",
+   "slot": "feet",
+   "worn": "wmg_127",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/apron/overalls",
+   "name": "coveralls",
+   "desc": "A set of overalls, good for protecting thinner clothes from the elements. (WhiteMoon)",
+   "icon": "wmg_128",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_128",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/armor/vest/ctf",
+   "name": "white shielded vest",
+   "desc": "Standard issue vest for playing capture the flag. (WhiteMoon)",
+   "icon": "wmg_129",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_129",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/armor/vest/ctf/light",
+   "name": "light white shielded vest",
+   "desc": "Lightweight vest for playing capture the flag. (WhiteMoon)",
+   "icon": "wmg_130",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_130",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/football_armor",
+   "name": "football protective gear",
+   "desc": "Given to members of the football team! (WhiteMoon)",
+   "icon": "wmg_131",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_131",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/hawaiian",
+   "name": "hawaiian overshirt",
+   "desc": "A cool shirt for chilling on the beach. (WhiteMoon)",
+   "icon": "wmg_132",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_132",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/graphic",
+   "name": "well-worn graphic shirt",
+   "desc": "A worn out, curiously comfortable t-shirt with a character from Phanic the Weasel on the front. It adds some charm points to itself and the wearer, and reminds you of when the series was still good; way back in 2500. (WhiteMoon)",
+   "icon": "wmg_133",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_133",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/graphic/ian",
+   "name": "well-worn ian shirt",
+   "desc": "A worn out, curiously comfortable t-shirt with a picture of Ian the Corgi. You wouldn't go so far as to say it feels like being hugged when you wear it, but it's pretty close. Good for sleeping in. (WhiteMoon)",
+   "icon": "wmg_134",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_134",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic",
+   "name": "messy graphic shirt",
+   "desc": "This worn-out, somehow comfortable t-shirt has reached a more thorough understanding of grime. Normies will never understand that this is a collector's item, and your sense of fashion absolutely mogs theirs. Phanic Phorever. (WhiteMoon)",
+   "icon": "wmg_135",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_135",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic/gamer",
+   "name": "gamer shirt",
+   "desc": "A baggy, extremely well-used shirt with vintage game character Phanic the Weasel far-too-boldly displayed on the chest. Your mind cannot hope to withstand the assault of remembering the Phanic Phanart you've seen; let alone the stench of this top. (WhiteMoon)",
+   "icon": "wmg_136",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_136",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic/ian",
+   "name": "messy ian shirt",
+   "desc": "This worn-out, somehow comfortable t-shirt has reached a more thorough understanding of grime. You get the feeling like you understand how it's like to be a stray dog, yet Ian's face still comforts you. (WhiteMoon)",
+   "icon": "wmg_137",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_137",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/skub",
+   "name": "pro-skub shirt",
+   "desc": "A worn out, curiously comfortable t-shirt proclaiming your pro-skub stance. Fuck those anti-skubbies. (WhiteMoon)",
+   "icon": "wmg_138",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_138",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/skub/anti",
+   "name": "anti-skub shirt",
+   "desc": "A worn out, curiously comfortable t-shirt proclaiming your anti-skub stance. Fuck those pro-skubbies. (WhiteMoon)",
+   "icon": "wmg_139",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_139",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/wornout/graphic",
+   "name": "worn-out graphic shirt",
+   "desc": "A pretty grubby, yet still comfortable t-shirt with a character from Phanic the Weasel on the front. The slightly raggedy nature recalls that one horrid title where they made him a vampire. You should get cheevos for sleeping in it this many days straight. (WhiteMoon)",
+   "icon": "wmg_140",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_140",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/costume/wellworn_shirt/wornout/graphic/ian",
+   "name": "worn-out ian shirt",
+   "desc": "A pretty grubby, yet still comfortable t-shirt with a picture of Ian the Corgi. It's gone past 'a bit worn' to 'well-loved;' excellent for use as pajamas. (WhiteMoon)",
+   "icon": "wmg_141",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_141",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/ethereal_raincoat",
+   "name": "ethereal raincoat",
+   "desc": " A raincoat commonly worn by travelers or tourists not too fond of Sprout's rainy weather. (WhiteMoon)",
+   "icon": "wmg_142",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_142",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/ethereal_raincoat/trailwarden",
+   "name": "trailwarden oilcoat",
+   "desc": "A masterfully handcrafted oilslick coat, supposedly makes for excellent camouflage among Sprout's vegetation. You can hear a faint electrical buzz emanating from the luminescent pattern. (WhiteMoon)",
+   "icon": "wmg_143",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_143",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/hostile_environment",
+   "name": "H.E.C.K. suit",
+   "desc": "Hostile Environment Cross-Kinetic Suit: A suit designed to withstand the wide variety of hazards from Lavaland. It wasn't enough for its last owner. (WhiteMoon)",
+   "icon": "wmg_144",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_144",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/hooded/wintercoat/custom",
+   "name": "tailored winter coat",
+   "desc": "A heavy jacket made from 'synthetic' animal furs, with custom colors. (WhiteMoon)",
+   "icon": "wmg_145",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_145",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/jacket/blazer",
+   "name": "blazer jacket",
+   "desc": "A blazer jacket. (WhiteMoon)",
+   "icon": "wmg_146",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_146",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/jacket/fancy",
+   "name": "fancy fur coat",
+   "desc": "Rated 10 out of 10 in Cosmo for best coat brand. (WhiteMoon)",
+   "icon": "wmg_147",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_147",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/jacket/oversized",
+   "name": "oversized jacket",
+   "desc": "An oversized jacket. (WhiteMoon)",
+   "icon": "wmg_148",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_148",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/mothcoat",
+   "name": "mothic flightsuit",
+   "desc": "This peculiar utility harness is a common sight among the moth fleet's crews due to its ability to fasten the wings to the body without impacting mobility inside cramped ship interiors. It looks somewhat crude yet it's surprisingly comfortable. (WhiteMoon)",
+   "icon": "wmg_149",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_149",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/mothcoat/original",
+   "name": "mothic flightsuit",
+   "desc": "An old-school flightsuit from the moth fleet. A perfect token of mothic survivalistic and adaptable attitude, yet a bitter reminder that with the loss of their home planet and institution of the fleet, their beloved wings remain as a burden to bear, condemned to never fly again. (WhiteMoon)",
+   "icon": "wmg_150",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_150",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/mothcoat/winter",
+   "name": "mothic mantella",
+   "desc": "A thick garment that keeps warm and protects those precious wings from harsh weather, also commonly used during festivities. Feels much heavier than it looks. (WhiteMoon)",
+   "icon": "wmg_151",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_151",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/jacket/sweater",
+   "name": "sweater jacket",
+   "desc": "A sweater jacket. (WhiteMoon)",
+   "icon": "wmg_152",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_152",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/jacket/trenchcoat",
+   "name": "trenchcoat",
+   "desc": "A multi-purpose trenchcoat. (WhiteMoon)",
+   "icon": "wmg_153",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_153",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/chemist",
+   "name": "chemist labcoat",
+   "desc": "A suit that protects against minor chemical spills. Has an orange stripe on the shoulder. (WhiteMoon)",
+   "icon": "wmg_154",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_154",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/coroner",
+   "name": "coroner labcoat",
+   "desc": "A suit that protects against minor chemical spills. Has a black stripe on the shoulder. (WhiteMoon)",
+   "icon": "wmg_155",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_155",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/genetics",
+   "name": "geneticist labcoat",
+   "desc": "A suit that protects against minor chemical spills. Has a blue stripe on the shoulder. (WhiteMoon)",
+   "icon": "wmg_156",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_156",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/interdyne",
+   "name": "interdyne labcoat",
+   "desc": "More like an eccentric coat than a labcoat. Helps pass off bloodstains as part of the aesthetic. Comes with red shoulder pads. (WhiteMoon)",
+   "icon": "wmg_157",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_157",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/roboticist",
+   "name": "roboticist labcoat",
+   "desc": "More like an eccentric coat than a labcoat. Helps pass off bloodstains as part of the aesthetic. Comes with red shoulder pads. (WhiteMoon)",
+   "icon": "wmg_158",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_158",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/science",
+   "name": "scientist labcoat",
+   "desc": "A suit that protects against minor chemical spills. Has a purple stripe on the shoulder. (WhiteMoon)",
+   "icon": "wmg_159",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_159",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/labcoat/virologist",
+   "name": "virologist labcoat",
+   "desc": "A suit that protects against minor chemical spills. Has a green stripe on the shoulder. (WhiteMoon)",
+   "icon": "wmg_160",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_160",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/lawyer/greyscale",
+   "name": "formal suit jacket",
+   "desc": "A professional suit jacket. (WhiteMoon)",
+   "icon": "wmg_161",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_161",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/suit/toggle/suspenders",
+   "name": "suspenders",
+   "desc": "They suspend the illusion of the mime's play. (WhiteMoon)",
+   "icon": "wmg_162",
+   "kind": "clothing",
+   "slot": "suit",
+   "worn": "wmg_162",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/chameleon",
+   "name": "black jumpsuit",
+   "desc": "It's a plain jumpsuit. It has a small dial on the wrist. (WhiteMoon)",
+   "icon": "wmg_163",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_163",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/chameleon/broken",
+   "name": "black jumpsuit",
+   "desc": "It's a plain jumpsuit. It has a small dial on the wrist. (WhiteMoon)",
+   "icon": "wmg_164",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_164",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color",
+   "name": "jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_165",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_165",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/black",
+   "name": "black jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_166",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_166",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/black/ghost",
+   "name": "black jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_167",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_167",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/blue",
+   "name": "blue jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_168",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_168",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/brown",
+   "name": "brown jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_169",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_169",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/darkblue",
+   "name": "dark blue jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_170",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_170",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/darkgreen",
+   "name": "dark green jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_171",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_171",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/green",
+   "name": "green jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_172",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_172",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/grey",
+   "name": "grey jumpsuit",
+   "desc": "A tasteful grey jumpsuit that reminds you of the good old days. (WhiteMoon)",
+   "icon": "wmg_173",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_173",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt",
+   "name": "jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_174",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_174",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/black",
+   "name": "black jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_175",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_175",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/blue",
+   "name": "blue jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_176",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_176",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/brown",
+   "name": "brown jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_177",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_177",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/darkblue",
+   "name": "dark blue jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_178",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_178",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/darkgreen",
+   "name": "dark green jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_179",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_179",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/green",
+   "name": "green jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_180",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_180",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/grey",
+   "name": "grey jumpskirt",
+   "desc": "A tasteful grey jumpskirt that reminds you of the good old days. (WhiteMoon)",
+   "icon": "wmg_181",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_181",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/lightbrown",
+   "name": "light brown jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_182",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_182",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/lightpurple",
+   "name": "light purple jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_183",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_183",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/maroon",
+   "name": "maroon jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_184",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_184",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/orange",
+   "name": "orange jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_185",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_185",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/pink",
+   "name": "pink jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_186",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_186",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/random",
+   "name": "jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_187",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_187",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/red",
+   "name": "red jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_188",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_188",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/teal",
+   "name": "teal jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_189",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_189",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/white",
+   "name": "white jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_190",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_190",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/jumpskirt/yellow",
+   "name": "yellow jumpskirt",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_191",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_191",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/lightbrown",
+   "name": "light brown jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_192",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_192",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/lightpurple",
+   "name": "light purple jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_193",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_193",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/maroon",
+   "name": "maroon jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_194",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_194",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/orange",
+   "name": "orange jumpsuit",
+   "desc": "Don't wear this near paranoid security officers. (WhiteMoon)",
+   "icon": "wmg_195",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_195",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/pink",
+   "name": "pink jumpsuit",
+   "desc": "Just looking at this makes you feel <i>fabulous</i>. (WhiteMoon)",
+   "icon": "wmg_196",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_196",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/random",
+   "name": "jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_197",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_197",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/red",
+   "name": "red jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_198",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_198",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/teal",
+   "name": "teal jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_199",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_199",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/white",
+   "name": "white jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_200",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_200",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/color/yellow",
+   "name": "yellow jumpsuit",
+   "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
+   "icon": "wmg_201",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_201",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/buttondown/shorts",
+   "name": "button-down shirt with shorts",
+   "desc": "A fancy button-down shirt with shorts. (WhiteMoon)",
+   "icon": "wmg_202",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_202",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/buttondown/skirt",
+   "name": "button-down shirt with skirt",
+   "desc": "A fancy button-down shirt with skirt. (WhiteMoon)",
+   "icon": "wmg_203",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_203",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/buttondown/slacks",
+   "name": "button-down shirt with slacks",
+   "desc": "A fancy button-down shirt with slacks. (WhiteMoon)",
+   "icon": "wmg_204",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_204",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/football_suit",
+   "name": "football uniform",
+   "desc": " (WhiteMoon)",
+   "icon": "wmg_205",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_205",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/gi",
+   "name": "martial gi",
+   "desc": "Assistant, nukie, whatever. You can beat anyone; it's called hard work! (WhiteMoon)",
+   "icon": "wmg_206",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_206",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/costume/gi/goku",
+   "name": "sacred gi",
+   "desc": "Created by a man who touched the hearts and lives of many. (WhiteMoon)",
+   "icon": "wmg_207",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_207",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/eveninggown",
+   "name": "evening gown",
+   "desc": "Fancy dress for space bar singers. (WhiteMoon)",
+   "icon": "wmg_208",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_208",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/sailor",
+   "name": "sailor dress",
+   "desc": "Formal wear for a leading lady. (WhiteMoon)",
+   "icon": "wmg_209",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_209",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt",
+   "name": "cardigan skirt",
+   "desc": "A nice skirt with a cute cardigan, very fancy! (WhiteMoon)",
+   "icon": "wmg_210",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_210",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/plaid",
+   "name": "plaid skirt",
+   "desc": "A preppy plaid skirt with a white blouse. (WhiteMoon)",
+   "icon": "wmg_211",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_211",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/skyrat/black_skirt",
+   "name": "Black Skirt",
+   "desc": "A black side-slit skirt with a golden-yellow trim. Screams 'affluent goth'. Comes with a funky-looking matching bra. (WhiteMoon)",
+   "icon": "wmg_212",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_212",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/skyrat/red_skirt",
+   "name": "Red Skirt",
+   "desc": "An eye-catching knee-length red skirt, with a golden-yellow trim. Comes with a matching two-tone bra. (WhiteMoon)",
+   "icon": "wmg_213",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_213",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/skyrat/striped_skirt",
+   "name": "Striped Skirt",
+   "desc": "A red side-slit skirt with stripes! Comes with a matching two-tone bra. (WhiteMoon)",
+   "icon": "wmg_214",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_214",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/skyrat/swept",
+   "name": "swept skirt",
+   "desc": "Formal skirt. (WhiteMoon)",
+   "icon": "wmg_215",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_215",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/skirt/turtleskirt",
+   "name": "turtleneck skirt",
+   "desc": "A casual turtleneck skirt. (WhiteMoon)",
+   "icon": "wmg_216",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_216",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/striped",
+   "name": "striped dress",
+   "desc": "Fashion in space. (WhiteMoon)",
+   "icon": "wmg_217",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_217",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/sundress",
+   "name": "sundress",
+   "desc": "Makes you want to frolic in a field of daisies. (WhiteMoon)",
+   "icon": "wmg_218",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_218",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/dress/tango",
+   "name": "tango dress",
+   "desc": "Filled with Latin fire. (WhiteMoon)",
+   "icon": "wmg_219",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_219",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/ethereal_tunic",
+   "name": "ethereal tunic",
+   "desc": "A simple sleeveless tunic worn over an undersuit, it glows in the dark! (WhiteMoon)",
+   "icon": "wmg_220",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_220",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/ethereal_tunic/trailwarden",
+   "name": "trailwarden tunic",
+   "desc": "Farmers and pilgrims would commonly find their clothes permanently stained from years of wading through the mud and bioluminescent flora of Sprout, eventually it became customary to dye clothes to replicate this effect purposefully. (WhiteMoon)",
+   "icon": "wmg_221",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_221",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/pants/jeans",
+   "name": "jeans",
+   "desc": "A nondescript pair of tough jeans. (WhiteMoon)",
+   "icon": "wmg_222",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_222",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/pants/slacks",
+   "name": "slacks",
+   "desc": "A pair of comfy slacks. (WhiteMoon)",
+   "icon": "wmg_223",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_223",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/pants/slacks/altar",
+   "name": "strange pants",
+   "desc": "A pair of pants. They do not look or feel natural, and smell like fresh blood. (WhiteMoon)",
+   "icon": "wmg_224",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_224",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/clown/jester",
+   "name": "jester suit",
+   "desc": "A jolly dress, well suited to entertain your master, nuncle. (WhiteMoon)",
+   "icon": "wmg_225",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_225",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/curator/nasa",
+   "name": "NASA jumpsuit",
+   "desc": "It has a NASA logo on it and is made of space-proofed materials. (WhiteMoon)",
+   "icon": "wmg_226",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_226",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit",
+   "name": "blue buttondown suit",
+   "desc": "Slick threads. (WhiteMoon)",
+   "icon": "wmg_227",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_227",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit/skirt",
+   "name": "blue buttondown suitskirt",
+   "desc": "Slick threads. (WhiteMoon)",
+   "icon": "wmg_228",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_228",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner",
+   "name": "prison jumpsuit",
+   "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_229",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_229",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/highsec",
+   "name": "high risk prisoner jumpsuit",
+   "desc": "A bright red prison jumpsuit, depending on who sees it, either a badge of honour or a sign to avoid. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_230",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_230",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/lowsec",
+   "name": "low security prisoner jumpsuit",
+   "desc": "A pale, almost creamy prison jumpsuit, this one denotes a low security prisoner, things like fraud and anything white collar. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_231",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_231",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/nosensor",
+   "name": "prison jumpsuit",
+   "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"OFF\\\" position. (WhiteMoon)",
+   "icon": "wmg_232",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_232",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/protcust",
+   "name": "protective custody prisoner jumpsuit",
+   "desc": "A mustard coloured prison jumpsuit, often worn by former Security members, informants and former CentCom employees. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_233",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_233",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt",
+   "name": "prison jumpskirt",
+   "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_234",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_234",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/highsec",
+   "name": "high risk prisoner jumpskirt",
+   "desc": "A bright red prison jumpskirt, depending on who sees it, either a badge of honour or a sign to avoid. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_235",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_235",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/lowsec",
+   "name": "low security prisoner jumpskirt",
+   "desc": "A pale, almost creamy prison jumpskirt, this one denotes a low security prisoner, things like fraud and anything white collar. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_236",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_236",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/protcust",
+   "name": "protective custody prisoner jumpskirt",
+   "desc": "A mustard coloured prison jumpskirt, often worn by former Security members, informants and former CentCom employees. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_237",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_237",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/supermax",
+   "name": "supermax prisoner jumpskirt",
+   "desc": "A dark crimson red prison jumpskirt, for the worst of the worst, or the Clown. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_238",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_238",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/skirt/syndicate",
+   "name": "syndicate prisoner jumpskirt",
+   "desc": "A crimson red jumpskirt worn by syndicate captives. Its sensors have been shorted out. (WhiteMoon)",
+   "icon": "wmg_239",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_239",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/supermax",
+   "name": "supermax prisoner jumpsuit",
+   "desc": "A dark crimson red prison jumpsuit, for the worst of the worst, or the Clown. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_240",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_240",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/syndicate",
+   "name": "syndicate prisoner jumpsuit",
+   "desc": "A crimson red jumpsuit worn by syndicate captives. Its sensors have been shorted out. (WhiteMoon)",
+   "icon": "wmg_241",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_241",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/prisoner/syndicate/station",
+   "name": "syndicate prisoner jumpsuit",
+   "desc": "A dark blood red prison jumpsuit, for the known Syndicate captives, valuable targets to CentCom and interrogation. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
+   "icon": "wmg_242",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_242",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/alt",
+   "name": "research director's tan suit",
+   "desc": "Maybe you'll engineer your own half-man, half-pig creature some day. Its fabric provides minor protection from biological contaminants. (WhiteMoon)",
+   "icon": "wmg_243",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_243",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/rank/rnd/research_director/alt/skirt",
+   "name": "research director's tan suitskirt",
+   "desc": "Maybe you'll engineer your own half-man, half-pig creature some day. Its fabric provides minor protection from biological contaminants. (WhiteMoon)",
+   "icon": "wmg_244",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_244",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts",
+   "name": "shorts",
+   "desc": "A pair of comfy shorts. (WhiteMoon)",
+   "icon": "wmg_245",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_245",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/black",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_246",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_246",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/blue",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_247",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_247",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/green",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_248",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_248",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/grey",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_249",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_249",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/jeanshorts",
+   "name": "jean shorts",
+   "desc": "A nondescript pair of tough jean shorts. (WhiteMoon)",
+   "icon": "wmg_250",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_250",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/purple",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_251",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_251",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/shorts/red",
+   "name": "athletic shorts",
+   "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
+   "icon": "wmg_252",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_252",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/command",
+   "name": "command uniform",
+   "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
+   "icon": "wmg_253",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_253",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/command/ent",
+   "name": "command uniform",
+   "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
+   "icon": "wmg_254",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_254",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/command/next",
+   "name": "command uniform",
+   "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
+   "icon": "wmg_255",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_255",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/command/voy",
+   "name": "command uniform",
+   "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
+   "icon": "wmg_256",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_256",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/engsec",
+   "name": "engsec uniform",
+   "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
+   "icon": "wmg_257",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_257",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/engsec/ent",
+   "name": "engsec uniform",
+   "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
+   "icon": "wmg_258",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_258",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/engsec/next",
+   "name": "engsec uniform",
+   "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
+   "icon": "wmg_259",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_259",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/engsec/voy",
+   "name": "engsec uniform",
+   "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
+   "icon": "wmg_260",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_260",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/medsci",
+   "name": "medsci uniform",
+   "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
+   "icon": "wmg_261",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_261",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/medsci/ent",
+   "name": "medsci uniform",
+   "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
+   "icon": "wmg_262",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_262",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/medsci/next",
+   "name": "medsci uniform",
+   "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
+   "icon": "wmg_263",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_263",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/clothing/under/trek/medsci/voy",
+   "name": "medsci uniform",
+   "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
+   "icon": "wmg_264",
+   "kind": "clothing",
+   "slot": "uniform",
+   "worn": "wmg_264",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
   }
  ]
 }
