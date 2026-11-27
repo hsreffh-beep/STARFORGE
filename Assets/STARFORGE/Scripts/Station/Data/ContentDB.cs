@@ -172,6 +172,7 @@ namespace Starforge
                 db.Items.Add(adult);
                 db.itemByType.Add(adult.type, adult);
             }
+            db.ApplyTexturePack();
             ResearchFile r = Read<ResearchFile>("Data/research");
             if (r != null)
             {
@@ -230,6 +231,42 @@ namespace Starforge
             List<Texture2D> sh = new List<Texture2D>(itemSheets);
             sh.Add(sheet);
             itemSheets = sh.ToArray();
+            itemRects = rects.ToArray();
+        }
+
+        void ApplyTexturePack()
+        {
+            List<Texture2D> sheets = null;
+            List<StationSprite> rects = null;
+            Texture2D page = null;
+            const int size = 512, cell = 32, columns = size / cell, capacity = columns * columns;
+            foreach (ItemDef item in Items)
+            {
+                if (TexturePack.Texture("worn", item.type) != null) item.worn = TexturePack.WornPrefix + item.type;
+                Texture2D icon = TexturePack.Texture("icon", item.type);
+                if (icon == null) continue;
+                if (sheets == null)
+                {
+                    sheets = new List<Texture2D>(itemSheets);
+                    rects = new List<StationSprite>(itemRects);
+                }
+                int position = (rects.Count - itemRects.Length) % capacity;
+                if (position == 0)
+                {
+                    if (page != null) page.Apply(false);
+                    page = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                    sheets.Add(page);
+                }
+                int x = position % columns * cell, y = position / columns * cell;
+                page.SetPixels32(x, y, cell, cell, icon.GetPixels32());
+                item.s = rects.Count;
+                item.sOn = -1;
+                item.anim = Array.Empty<int>();
+                rects.Add(new StationSprite { sheet = sheets.Count - 1, x = x, y = y, w = cell, h = cell });
+            }
+            if (page == null) return;
+            page.Apply(false);
+            itemSheets = sheets.ToArray();
             itemRects = rects.ToArray();
         }
 

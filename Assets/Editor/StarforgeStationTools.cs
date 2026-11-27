@@ -3515,10 +3515,33 @@ public static class StarforgeStationTools
         StationSim.InstantBlasts = true;
         StationFile file = StationFile.Load(StationGame.StationId);
         CrewCatalog cat = CrewCatalog.Instance;
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sftexturepackcheck") >= 0)
+            RunTexturePackChecks();
         RunLewdChecks(file, cat);
         RunNewMechanics(file, cat, cat.Job("engineer"));
         Debug.Log("STARFORGE QUICK TEST RESULT: " + (failures.Count == 0 ? "OK" : "FAIL (" + failures.Count + ")"));
         EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
+    }
+
+    static void RunTexturePackChecks()
+    {
+        const string itemId = "/obj/item/clothing/under/sweater";
+        ContentDB db = ContentDB.Instance;
+        ItemDef item = db.Item(itemId);
+        Texture2D icon = TexturePack.Texture("icon", itemId);
+        StationSprite rect = db.ItemRect(item);
+        Check(icon != null && rect != null && db.ItemSprite(item) != null
+            && db.ItemSheet(rect.sheet).GetPixel(rect.x + 15, rect.y + 15) == icon.GetPixel(15, 15),
+            "texture pack icon is used in the inventory and ground atlas");
+        Sprite[] hand = Inhands.Get(item, false);
+        Check(item != null && item.worn == TexturePack.WornPrefix + itemId
+            && hand != null && hand.Length == 4 && hand[3].texture == TexturePack.Texture("right", itemId),
+            "texture pack overrides worn and held layers");
+        var profile = new CharacterProfile { bellySize = 3 };
+        Check(TexturePack.Texture("part", "body_human_m_chest") != null
+            && TexturePack.Texture("preview", "belly/3") != null
+            && CharacterSprites.AnatomyPreview(profile, false).Length == 4,
+            "texture pack body and appearance preview layers load");
     }
 
     static void RunLewdChecks(StationFile file, CrewCatalog cat)

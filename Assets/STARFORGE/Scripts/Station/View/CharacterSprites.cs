@@ -20,7 +20,9 @@ namespace Starforge
             if (string.IsNullOrEmpty(name)) return null;
             Color32[] px;
             if (parts.TryGetValue(name, out px)) return px;
-            Texture2D t = Resources.Load<Texture2D>("Characters/" + name);
+            Texture2D t = name.StartsWith(TexturePack.WornPrefix, System.StringComparison.Ordinal)
+                ? TexturePack.Texture("worn", name.Substring(TexturePack.WornPrefix.Length))
+                : TexturePack.Texture("part", name) ?? Resources.Load<Texture2D>("Characters/" + name);
             px = null;
             if (t != null && t.width == W && t.height == H)
             {
@@ -201,7 +203,8 @@ namespace Starforge
                 if (d == null || string.IsNullOrEmpty(d.worn)) continue;
                 string w = d.worn;
                 int slash = w.LastIndexOf('/'), us = w.LastIndexOf('_');
-                string slot = slash >= 0 && us > slash ? w.Substring(slash + 1, us - slash - 1) : "uniform";
+                string slot = w.StartsWith(TexturePack.WornPrefix, System.StringComparison.Ordinal) && !string.IsNullOrEmpty(d.slot)
+                    ? d.slot : slash >= 0 && us > slash ? w.Substring(slash + 1, us - slash - 1) : "uniform";
                 worn[slot] = w;
             }
             return Compose(p, worn);
@@ -384,32 +387,41 @@ namespace Starforge
             Color shadow = p.skin * 0.76f;
             Color intimate = p.customAnatomyColor ? p.anatomyColor : shadow;
 
-            if (chest > 0)
+            if (chest > 0 && !PreviewLayer(px, "chest/" + chest, p.skin))
             {
                 AnatomyOval(px, 0, 13, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
                 AnatomyOval(px, 0, 18, 18, 1f + chest * 0.25f, 1f + chest * 0.2f, p.skin, shadow);
                 AnatomySidePair(px, 18, 2.5f + chest * 0.35f, 1.3f, p.skin, shadow);
             }
-            if (belly > 0)
+            if (belly > 0 && !PreviewLayer(px, "belly/" + belly, p.skin))
             {
                 AnatomyOval(px, 0, 15, 14, 3.2f + belly * 0.4f, 1.5f + belly * 0.23f, p.skin, shadow);
                 AnatomySidePair(px, 14, 2.7f + belly * 0.45f, 1.8f, p.skin, shadow);
             }
-            if (hips > 0)
+            if (hips > 0 && !PreviewLayer(px, "hips/" + hips, p.skin))
             {
                 AnatomyOval(px, 1, 13, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
                 AnatomyOval(px, 1, 18, 11, 1.5f + hips * 0.37f, 1.1f + hips * 0.25f, p.skin, shadow);
                 AnatomySidePair(px, 11, 2.7f + hips * 0.4f, 1.4f, p.skin, shadow);
             }
-            if (p.genitalStyle == 2 || p.genitalStyle == 3)
+            string state = aroused ? "/aroused/" : "/neutral/";
+            if ((p.genitalStyle == 2 || p.genitalStyle == 3) && !PreviewLayer(px, "vulva" + state + size, intimate))
                 AnatomyOval(px, 0, 15, 10, 0.8f + size * 0.2f, aroused ? 1.45f : 1.0f,
                     aroused ? Color.Lerp(intimate, new Color(0.66f, 0.28f, 0.32f), 0.25f) : intimate, shadow);
-            if (p.genitalStyle == 1 || p.genitalStyle == 3)
+            if ((p.genitalStyle == 1 || p.genitalStyle == 3) && !PreviewLayer(px, "penis" + state + size, intimate))
             {
                 float length = 1.1f + size * 0.3f + (aroused ? 1.3f : 0f);
                 AnatomyOval(px, 0, 15, aroused ? 11 : 9, 0.9f, length, intimate, shadow);
                 if (aroused) AnatomySidePair(px, 10, length + 1.5f, 0.85f, intimate, shadow);
             }
+        }
+
+        static bool PreviewLayer(Color32[] px, string id, Color tint)
+        {
+            Texture2D texture = TexturePack.Texture("preview", id);
+            if (texture == null) return false;
+            Blend(px, texture.GetPixels32(), tint);
+            return true;
         }
 
         static void AnatomySidePair(Color32[] px, int y, float rx, float ry, Color fill, Color edge)
@@ -554,7 +566,12 @@ namespace Starforge
             foreach (Entry e in d.items) byType[e.type] = e;
         }
 
-        public static bool Has(ItemDef d) { if (byType == null) Load(); return d != null && byType.ContainsKey(d.type); }
+        public static bool Has(ItemDef d)
+        {
+            if (byType == null) Load();
+            return d != null && (byType.ContainsKey(d.type) || TexturePack.Has("left", d.type) || TexturePack.Has("right", d.type)
+                || TexturePack.Has("left_on", d.type) || TexturePack.Has("right_on", d.type));
+        }
 
         /// <summary>S, N, E, W sprites of the item in the left or right hand; null when BM has none.</summary>
         public static Sprite[] Get(ItemDef d, bool left) { return Get(d, left, false); }
@@ -563,8 +580,10 @@ namespace Starforge
         public static Sprite[] Get(ItemDef d, bool left, bool on)
         {
             if (byType == null) Load();
-            Entry e;
-            if (d == null || !byType.TryGetValue(d.type, out e)) return null;
+            if (d == null) return null;
+            Sprite[] overrideSprites = TexturePack.InHand(d.type, left, on);
+            if (overrideSprites != null) return overrideSprites;
+            if (!byType.TryGetValue(d.type, out Entry e)) return null;
             int id = on && e.lOn >= 0 && e.rOn >= 0 ? (left ? e.lOn : e.rOn) : left ? e.l : e.r;
             Sprite[] s;
             if (cache.TryGetValue(id, out s)) return s;
