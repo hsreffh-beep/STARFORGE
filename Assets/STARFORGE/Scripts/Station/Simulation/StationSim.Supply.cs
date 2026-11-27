@@ -66,7 +66,7 @@ namespace Starforge
             crate.Area = Map.File.area[Map.Index(cell.x, cell.y)];
             RegisterMachine(crate);
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
-            foreach (string it in p.Items)
+            foreach (string it in p.Items ?? Array.Empty<string>())
             {
                 ItemEntity e = SpawnItem(it, at);
                 if (e != null) StoreIn(crate, e);
@@ -97,11 +97,18 @@ namespace Starforge
         /// <summary>A free floor cell of the cargo bay for a crate.</summary>
         Int2 FreeBayCell()
         {
-            List<Int2> bay = Map.RoleSpots("cargo") ?? Map.Hallway;
-            for (int tries = 0; tries < 40; tries++)
+            List<Int2> bay = Map.RoleSpots("cargo");
+            if (bay == null || bay.Count == 0) bay = Map.Hallway;
+            if (bay == null || bay.Count == 0) return new Int2(-1, -1);
+            int start = rng.Next(bay.Count);
+            for (int i = 0; i < bay.Count; i++)
             {
-                Int2 c = bay[rng.Next(bay.Count)];
-                if (!Map.IsSolid(c.x, c.y) && MachineAt(c) == null && Map.DoorAt(c.x, c.y) == null && !Crew.Exists(o => o.Cell == c)) return c;
+                Int2 cell = bay[(start + i) % bay.Count];
+                if (!Map.InBounds(cell.x, cell.y) || Map.Away(cell.x, cell.y) || Map.IsSolid(cell.x, cell.y)
+                    || Map.File.turfKind[Map.Index(cell.x, cell.y)] != StationFile.TurfFloor
+                    || MachineAt(cell) != null || Map.DoorAt(cell.x, cell.y) != null
+                    || Crew.Exists(member => member.Cell == cell)) continue;
+                return cell;
             }
             return new Int2(-1, -1);
         }

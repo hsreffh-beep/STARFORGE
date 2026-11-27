@@ -379,7 +379,10 @@ namespace Starforge
 
         void DrawCargo(Rect b)
         {
-            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Бюджет карго: <b>" + Sim.CargoBudget + " кр.</b>   В пути: " + Sim.PendingDeliveries, theme.Label);
+            int blocked = Sim.BlockedCargoDeliveries;
+            string waiting = blocked > 0 ? "   " + UITheme.Colored("Ждут свободного места: " + blocked, UITheme.Amber) : "";
+            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Бюджет карго: <b>" + Sim.CargoBudget + " кр.</b>   В пути: "
+                + (Sim.PendingDeliveries - blocked) + waiting, theme.Label);
             // BM supply console: the catalogue by group
             List<string> groups = new List<string>();
             foreach (CargoPack p in Sim.CargoPacks) if (!groups.Contains(p.Group)) groups.Add(p.Group);

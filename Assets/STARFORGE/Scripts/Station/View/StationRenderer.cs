@@ -758,6 +758,7 @@ namespace Starforge
             {
                 // Objects built during the shift (barricades) join their chunk.
                 StationObject o = f.objects[knownObjects];
+                if (o.kind == "closet" && AddClosetView(sim.MachineOfObject(knownObjects))) continue;
                 int ch = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[ch] == null) chunkObjects[ch] = new List<int>();
                 chunkObjects[ch].Add(knownObjects);
@@ -1300,39 +1301,44 @@ namespace Starforge
             closetLamps.Clear();
             closetShadows.Clear();
             mechViews.Clear();
-            Transform parent = new GameObject("Closets").transform;
-            parent.SetParent(root, false);
-            foreach (Machine m in sim.Machines)
+            closetRoot = new GameObject("Closets").transform;
+            closetRoot.SetParent(root, false);
+            foreach (Machine m in sim.Machines) AddClosetView(m);
+        }
+
+        Transform closetRoot;
+
+        bool AddClosetView(Machine m)
+        {
+            if (m == null || (m.Cls != "closet" && !IsToggleView(m) && m.Type != AdultCatalog.Vendor)
+                || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) return false;
+            StationObject o = map.File.objects[m.ObjIndex];
+            SpriteRenderer sr = NewSprite(closetRoot, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
+            sr.sprite = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(o.s);
+            if (m.Cls == "closet" || m.Cls == "filing")
             {
-                if ((m.Cls != "closet" && !IsToggleView(m) && m.Type != AdultCatalog.Vendor) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
-                StationObject o = map.File.objects[m.ObjIndex];
-                SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
-                sr.sprite = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(o.s);
-                if (m.Cls == "closet" || m.Cls == "filing")
-                {
-                    SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
-                    sh.sprite = sr.sprite;
-                    sh.color = ShadowColor;
-                    closetShadows[m] = sh;
-                }
-                closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
-                // BM secure closets: the lock lamp on the door, red locked / green open (seen in the dark too)
-                if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
-                {
-                    SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", ClosetLampAnchor, OrderGlow + 1);
-                    lamp.sprite = SpriteLibrary.Get("white");
-                    if (lamp.sprite != null)
-                    {
-                        Vector3 size = lamp.sprite.bounds.size;
-                        lamp.transform.localScale = new Vector3(2f / (32f * size.x), 3f / (32f * size.y), 1f);
-                    }
-                    SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", ClosetLampAnchor, OrderGlow);
-                    halo.sprite = SpriteLibrary.Get("glow");
-                    if (additive != null) halo.sharedMaterial = additive;
-                    if (halo.sprite != null) halo.transform.localScale = Vector3.one * (0.21f / halo.sprite.bounds.size.x);
-                    closetLamps[m] = (lamp, halo);
-                }
+                SpriteRenderer shadow = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
+                shadow.sprite = sr.sprite;
+                shadow.color = ShadowColor;
+                closetShadows[m] = shadow;
             }
+            closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
+            if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
+            {
+                SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", ClosetLampAnchor, OrderGlow + 1);
+                lamp.sprite = SpriteLibrary.Get("white");
+                if (lamp.sprite != null)
+                {
+                    Vector3 size = lamp.sprite.bounds.size;
+                    lamp.transform.localScale = new Vector3(2f / (32f * size.x), 3f / (32f * size.y), 1f);
+                }
+                SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", ClosetLampAnchor, OrderGlow);
+                halo.sprite = SpriteLibrary.Get("glow");
+                if (additive != null) halo.sharedMaterial = additive;
+                if (halo.sprite != null) halo.transform.localScale = Vector3.one * (0.21f / halo.sprite.bounds.size.x);
+                closetLamps[m] = (lamp, halo);
+            }
+            return true;
         }
 
         // The lens covers x=19..20 and y=32..34 (top-down) in the 32×48 closet cell.

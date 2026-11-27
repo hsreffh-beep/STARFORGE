@@ -252,6 +252,54 @@ namespace Starforge
             }
         }
 
+        IEnumerator CheckCargoDelivery()
+        {
+            StationSim sim = game.Sim;
+            CargoPack pack = sim.CargoPacks.Find(p => p.Cost <= sim.CargoBudget && p.Items != null && p.Items.Length > 0
+                && p.Structures.Length == 0 && p.Access != null && p.Access.Length > 0 && p.Crate != null && p.Crate.Contains("/secure"));
+            List<Int2> bay = sim.Map.RoleSpots("cargo");
+            int free = bay == null ? -1 : bay.FindIndex(cell => !sim.Map.Away(cell.x, cell.y) && !sim.Map.IsSolid(cell.x, cell.y)
+                && sim.Map.File.turfKind[sim.Map.Index(cell.x, cell.y)] == StationFile.TurfFloor
+                && sim.MachineAt(cell) == null && sim.Map.DoorAt(cell.x, cell.y) == null);
+            if (pack == null || free < 0)
+            {
+                Debug.LogError("STARFORGE cargo check: no test crate or unloading tile");
+                yield break;
+            }
+
+            // Keep the only unloading tile occupied long enough for the shuttle to arrive.
+            Int2 tile = bay[free];
+            bay.Clear();
+            bay.Add(tile);
+            CrewMember player = sim.Player;
+            Vector2 previous = player.Position;
+            player.Position = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
+            int balance = sim.CargoBudget;
+            string error = sim.OrderCargo(pack, player);
+            for (int i = 0; i < 100 && sim.BlockedCargoDeliveries == 0; i++) sim.Tick(0.5f);
+            bool blocked = error == null && sim.BlockedCargoDeliveries == 1 && sim.MachineAt(tile) == null;
+            player.Position = previous;
+            for (int i = 0; i < 8 && sim.PendingDeliveries > 0; i++) sim.Tick(0.5f);
+            Machine crate = sim.MachineAt(tile);
+            if (!blocked || sim.PendingDeliveries != 0 || sim.CargoBudget != balance - pack.Cost
+                || crate == null || !crate.Locked || crate.Contents.Count == 0)
+            {
+                Debug.LogError("STARFORGE cargo check: order did not wait and unload as a locked crate");
+                yield break;
+            }
+
+            Near(crate);
+            game.CameraRig.SnapTo(crate.Center);
+            yield return Wait(0.8f);
+            Vector2 corner = new Vector2(tile.x, tile.y);
+            bool visible = Array.Exists(game.Renderer.GetComponentsInChildren<SpriteRenderer>(),
+                view => view.enabled && view.sprite != null && view.transform.parent != null && view.transform.parent.name == "Closets"
+                && ((Vector2)view.transform.position - corner).sqrMagnitude < 0.01f);
+            if (!visible) Debug.LogError("STARFORGE cargo check: delivered crate has no live sprite");
+            else Debug.Log("STARFORGE cargo check: blocked unloading resumed, crate is locked, stocked and visible");
+            yield return Shot("cargo_crate");
+        }
+
         IEnumerator Run()
         {
             yield return Wait(2.5f);
@@ -292,6 +340,22 @@ namespace Starforge
                         yield return Shot("locker_open");
                     }
                     else Debug.LogError("STARFORGE polish check: no suitable secure locker");
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfcargocheck") >= 0)
+                    {
+                        yield return CheckCargoDelivery();
+                        CrewMember oldBody = polishSim.Player;
+                        oldBody.Dead = true;
+                        game.BecomeObserver();
+                        game.UI.MinimalHud = false;
+                        game.UI.DemoShowGuestRoles();
+                        yield return Wait(0.7f);
+                        yield return Shot("guest_roles");
+                        GhostRole role = polishSim.GhostRoles.Find(r => r.Uses == 1 && polishSim.GhostRoleUnavailable(r) == null);
+                        if (role != null) game.TakeGhostRole(role);
+                        if (role == null || role.Uses != 0 || game.Observer || polishSim.Player == oldBody)
+                            Debug.LogError("STARFORGE guest check: failed to claim and inhabit a limited role");
+                        else Debug.Log("STARFORGE guest check: claimed limited role and entered a new body");
+                    }
                 }
                 else Debug.LogError("STARFORGE polish check: failed to start the shift");
                 Application.Quit();

@@ -169,6 +169,12 @@ namespace Starforge
             GUI.EndScrollView();
         }
 
+        internal void DemoShowGuestRoles()
+        {
+            ghostManifest = ghostTeleport = false;
+            ghostRoles = true;
+        }
+
         GhostRole selectedGhostRole;
         Vector2 roleListScroll, roleDetailScroll;
         string roleSearch = "";

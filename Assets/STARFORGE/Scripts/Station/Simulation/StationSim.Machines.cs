@@ -148,7 +148,15 @@ namespace Starforge
         // Cargo
         public int CargoBudget = 6000;
         public readonly List<CargoPack> CargoPacks = new List<CargoPack>();
-        readonly List<KeyValuePair<CargoPack, float>> deliveries = new List<KeyValuePair<CargoPack, float>>();
+        sealed class CargoOrder
+        {
+            public CargoPack Pack;
+            public float Arrival = 45f;
+            public float UnloadRetry;
+            public bool Blocked;
+        }
+
+        readonly List<CargoOrder> deliveries = new List<CargoOrder>();
 
         static readonly string[] SiloStart = { "iron", "200000", "glass", "100000", "silver", "30000", "gold", "30000", "plasma", "30000",
                                                "titanium", "30000", "uranium", "15000", "diamond", "6000", "bluespace", "3000", "plastic", "30000" };
@@ -332,14 +340,7 @@ namespace Starforge
                     else if (job.For != null && (job.For.Position - e.Pos).magnitude < 3f) Give(job.For, e);
                 }
 
-            for (int i = deliveries.Count - 1; i >= 0; i--)
-            {
-                float t = deliveries[i].Value - dt;
-                if (t > 0f) { deliveries[i] = new KeyValuePair<CargoPack, float>(deliveries[i].Key, t); CargoShuttleComing(t); continue; }
-                CargoShuttleComing(0f);
-                Deliver(deliveries[i].Key);
-                deliveries.RemoveAt(i);
-            }
+            TickCargoOrders(dt);
 
             foreach (Machine st in machinesByClass("recharge_station"))
                 foreach (CrewMember c in Crew)
@@ -606,32 +607,77 @@ namespace Starforge
 
         public string OrderCargo(CargoPack p, CrewMember who)
         {
+            if (p == null || p.Cost < 0 || !CargoPacks.Contains(p)) return "Такого груза нет в каталоге.";
             if (CargoBudget < p.Cost) return "Недостаточно средств на счёте карго.";
             CargoBudget -= p.Cost;
-            deliveries.Add(new KeyValuePair<CargoPack, float>(p, 45f));
+            deliveries.Add(new CargoOrder { Pack = p });
             CrewMember qm = Crew.Find(c => c.Department == "supply" && !c.Dead && !c.IsPlayer);
             if (qm != null) TransmitDept(qm, "Заказ «" + p.Name + "» принят, шаттл снабжения прибудет через минуту.");
             return null;
         }
 
         public int PendingDeliveries { get { return deliveries.Count; } }
-
-        void Deliver(CargoPack p)
+        public int BlockedCargoDeliveries
         {
-            List<Int2> bay = Map.RoleSpots("cargo") ?? Map.Hallway;
-            Int2 cell = bay[rng.Next(bay.Count)];
-            Vector2 pos = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
-            if (p.Material != null)
+            get
             {
-                int have;
-                Silo.TryGetValue(p.Material, out have);
-                Silo[p.Material] = have + p.MaterialAmount;
+                int count = 0;
+                foreach (CargoOrder order in deliveries) if (order.Blocked) count++;
+                return count;
             }
-            Int2 bayCell = p.Items != null || p.Structures.Length > 0 ? FreeBayCell() : new Int2(-1, -1);
-            Machine crate = bayCell.x >= 0 ? SpawnSupplyCrate(p, bayCell) : null;
-            if (crate == null && p.Items != null) foreach (string t in p.Items) SpawnItem(t, pos + new Vector2(Random01 - 0.5f, Random01 - 0.5f) * 0.6f);
-            Announce("Карго: груз «" + p.Name + "» доставлен на склад снабжения.");
-            if (MailWaiting > 0) DeliverMailCrate();   // BM request_mail: the waiting mail rides the same supply run
+        }
+
+        void TickCargoOrders(float dt)
+        {
+            for (int i = 0; i < deliveries.Count;)
+            {
+                CargoOrder order = deliveries[i];
+                order.Arrival -= dt;
+                if (order.Arrival > 0f)
+                {
+                    CargoShuttleComing(order.Arrival);
+                    i++;
+                    continue;
+                }
+                order.UnloadRetry -= dt;
+                if (order.UnloadRetry <= 0f)
+                {
+                    CargoShuttleComing(0f);
+                    if (TryDeliver(order.Pack))
+                    {
+                        deliveries.RemoveAt(i);
+                        continue;
+                    }
+                    if (!order.Blocked) Announce("Карго: освободите место для груза «" + order.Pack.Name + "».");
+                    order.Blocked = true;
+                    order.UnloadRetry = 1f;
+                }
+                i++;
+            }
+        }
+
+        bool TryDeliver(CargoPack pack)
+        {
+            bool needsCrate = (pack.Items != null && pack.Items.Length > 0) || pack.Structures.Length > 0;
+            if (needsCrate)
+            {
+                Int2 cell = FreeBayCell();
+                if (cell.x < 0) return false;
+                if (SpawnSupplyCrate(pack, cell) == null)
+                {
+                    CargoBudget += pack.Cost;
+                    Announce("Карго: для груза «" + pack.Name + "» нет подходящего ящика. Кредиты возвращены.");
+                    return true;
+                }
+            }
+            if (pack.Material != null)
+            {
+                Silo.TryGetValue(pack.Material, out int have);
+                Silo[pack.Material] = have + pack.MaterialAmount;
+            }
+            Announce("Карго: груз «" + pack.Name + "» доставлен на склад снабжения.");
+            if (MailWaiting > 0) DeliverMailCrate();
+            return true;
         }
 
         // ------------------------------------------------------------ command
