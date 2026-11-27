@@ -222,8 +222,7 @@ namespace Starforge
                 if (h.Mode == 1 && door != null)
                 {
                     Map.RemoveDoor(door);
-                    Atmos.SetBlocked(i, false);
-                    Atmos.ActivateAround(i);
+                    RefreshDoorSeals(door);
                     Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
                     if (ObjectsChanged != null) ObjectsChanged(cell);
                     return "RCD: шлюз разобран (материи " + h.Matter + "/" + RcdMaxMatter + ").";

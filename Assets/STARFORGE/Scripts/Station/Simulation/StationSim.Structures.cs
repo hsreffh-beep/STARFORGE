@@ -319,16 +319,7 @@ namespace Starforge
             }
             // The tile holds air only while a pane, fan or flaps is still there; a bare grille lets it through.
             int idx = Map.Index(o.x, o.y);
-            bool blocked = Map.File.turfKind[idx] == StationFile.TurfWall;
-            foreach (int j in Map.ObjectsAt(o.x, o.y))
-            {
-                if (Map.Removed[j]) continue;
-                string kd = Map.File.objects[j].kind;
-                if ((kd == "window" && Map.File.objects[j].dense) || kd == "fan" || kd == "flaps" || kd == "inflatable") blocked = true;
-            }
-            DoorState d = Map.DoorAt(o.x, o.y);
-            if (d != null && !d.Open && !d.Info.windoor) blocked = true;
-            Atmos.SetBlocked(idx, blocked);
+            Atmos.SetBlocked(idx, Map.File.turfKind[idx] == StationFile.TurfWall || DoorTileSealed(idx));
             if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
         }
     }

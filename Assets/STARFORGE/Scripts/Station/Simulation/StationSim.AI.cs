@@ -718,14 +718,20 @@ namespace Starforge
                 if (pick != null)
                 {
                     Machine console = NearestMachine(c, "rnd_console");
-                    if (console != null && Research(pick, c)) { c.Remember("изучил " + pick.name); return false; }
+                    if (console != null && Powered(console) && !Map.Away(console.X, console.Y) && Research(pick, c)) { c.Remember("изучил " + pick.name); return false; }
                 }
             }
             if (id == "roboticist" && BorgCount() < 3 && Random01 < 0.15f && TryBuildBorg(c)) return true;
             if ((id == "qm" || id == "cargo_tech") && SealedMail.Count > 0 && Random01 < 0.35f && TryDeliverMail(c)) return true;   // the mail run
-            if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f)
+            if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f && CanOrderCargo(c))
             {
                 cargoTimer = 120f;
+                CargoRequest request = cargoRequests.Find(r => r.Pack.Cost <= CargoBudget);
+                if (request != null)
+                {
+                    ResolveCargoRequest(request, c, true);
+                    return false;
+                }
                 int iron;
                 Silo.TryGetValue("iron", out iron);
                 if (iron < 60000 && CargoBudget >= 800) OrderCargo(CargoPacks[0], c);

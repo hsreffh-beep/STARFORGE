@@ -371,16 +371,13 @@ namespace Starforge
                 Int2 c = Map.FromIndex(i);
                 Map.RecomputeCell(c.x, c.y);
                 // its own air, as at round start (InitAtmos)
-                Atmos.InitTile(i, f.turfKind[i] == StationFile.TurfSpace, f.turfKind[i] == StationFile.TurfWall || denseWindows.Contains(i));
+                Atmos.InitTile(i, f.turfKind[i] == StationFile.TurfSpace, f.turfKind[i] == StationFile.TurfWall || PaneAt(i));
             }
             foreach (int d in s.Doors)
             {
                 DoorState ds = Map.Doors[d];
                 foreach (int di in DoorTiles(ds))
-                {
-                    Atmos.InitTile(di, false, PaneAt(di));
-                    if (!ds.Info.windoor && !ds.Open) Atmos.SetBlocked(di, true);
-                }
+                    Atmos.InitTile(di, false, DoorTileSealed(di));
                 if (doorWasOpen != null && d < doorWasOpen.Length) doorWasOpen[d] = ds.Open;
             }
             foreach (int i in s.Cells) Atmos.ActivateAround(i);
@@ -868,10 +865,14 @@ namespace Starforge
         Vector2 MiningShuttleFlies(CrewMember pilot, bool toCave, Vector2 to)
         {
             ShuttleCraft home = ShuttleOfKind("mining");
-            ShuttleCraft away = home != null ? Route(home).Find(o => !o.Info.home) : null;
-            if (home == null || away == null) return to;
-            ShuttleCraft from = toCave ? home : away, dst = toCave ? away : home;
-            if (!RouteBusy(home) && from.Present && from.Mode == ShuttleMode.Docked)
+            if (home == null) return to;
+            List<ShuttleCraft> route = Route(home);
+            // Xenoarchaeology adds another dock for this shuttle. The mining work trip goes to the ore outpost.
+            ShuttleCraft away = route.Find(o => o.Id == "mining_away") ?? route.Find(o => !o.Info.home);
+            if (away == null) return to;
+            ShuttleCraft from = toCave ? home : RouteHere(home), dst = toCave ? away : home;
+            if (from == null) return to;
+            if (from != dst && !RouteBusy(home) && from.Present && from.Mode == ShuttleMode.Docked)
             {
                 // a quick hop for the bots (the player flies it from the console, through bluespace): everyone aboard comes along
                 foreach (CrewMember c in Passengers(from))

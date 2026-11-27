@@ -138,12 +138,12 @@ namespace Starforge
                 fireReclose = 10f;
                 for (int a = 0; a < AreaFire.Length; a++) if (AreaFire[a]) ModifyFirelocks(a, false);
             }
-            // consider_firelocks: air rushing across an open firelock shuts it (decompression)
+            // consider_firelocks: air rushing across an open firelock shuts it (decompression). BM compares the turfs on
+            // either side of the door, not the door's own tile (that one has no air of its own yet at round start).
             foreach (DoorState d in Map.Doors)
             {
                 if (!d.Firelock || !d.Open || d.Welded || Elapsed < d.EmergencyUntil) continue;
-                int i = Map.Index(d.Info.x, d.Info.y);
-                float p = Atmos.IsSpace(i) ? 0f : Atmos.Pressure(i);
+                float lo = float.MaxValue, hi = 0f;
                 foreach (Int2 v in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
                 {
                     int x = d.Info.x + v.x, y = d.Info.y + v.y;
@@ -151,8 +151,10 @@ namespace Starforge
                     int j = Map.Index(x, y);
                     if (Atmos.IsBlocked(j)) continue;
                     float q = Atmos.IsSpace(j) ? 0f : Atmos.Pressure(j);
-                    if (Mathf.Abs(p - q) > 30f && Mathf.Min(p, q) < 50f) { d.Open = false; Sfx("airlock_close", new Vector2(d.Info.x + 0.5f, d.Info.y + 0.5f)); break; }
+                    lo = Mathf.Min(lo, q);
+                    hi = Mathf.Max(hi, q);
                 }
+                if (hi - lo > 30f && lo < 50f) { d.Open = false; Sfx("airlock_close", new Vector2(d.Info.x + 0.5f, d.Info.y + 0.5f)); }
             }
         }
 

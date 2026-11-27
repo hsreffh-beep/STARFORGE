@@ -13,6 +13,7 @@ namespace Starforge
         public string[] Slots = new string[0], Items = new string[0], Backpack = new string[0];
         public bool Hermit;
         public string Faction;
+        public StationSim.AshNest Nest;
     }
 
     /// <summary>
@@ -168,7 +169,7 @@ namespace Starforge
                 if (n.Broken) continue;
                 GhostRoles.Add(new GhostRole
                 {
-                    Id = "/obj/effect/mob_spawn/human/ash_walker", Name = "Пеплоход", At = n.At + new Vector2(1.5f, -1f), Uses = 2, Faction = "ashwalker",
+                    Id = "/obj/effect/mob_spawn/human/ash_walker", Name = "Пеплоход", At = n.At + new Vector2(1.5f, -1f), Uses = 2, Faction = "ashwalker", Nest = n,
                     Where = "Лаваленд, гнездо (" + (n.Side == "west" ? "запад" : n.Side == "east" ? "восток" : "племя") + ")",
                     Short = "Вы Пеплоход.",
                     Flavour = "Ваше племя поклоняется матери Некрополю, как вашей Спасительнице и Наставнице. Священные стены дворца Некрополя дали вашему Тендрилу и вашему Роду защиту. Однако на ваши земли спустились скитальцы с далёких Звёзд: их рудокопы накладывают руки на Некрополь. Охота должна быть здравой, цикл должен продолжаться, грядущие поколения должны жить!",
@@ -183,6 +184,7 @@ namespace Starforge
         {
             if (role == null || !GhostRoles.Contains(role)) return "Роль больше не существует.";
             if (role.Taken) return "Все места уже заняты.";
+            if (role.Nest != null && role.Nest.Broken) return "Гнездо разрушено.";
             int x = Mathf.FloorToInt(role.At.x), y = Mathf.FloorToInt(role.At.y);
             if (!Map.InBounds(x, y) || Map.Away(x, y)) return "Место пробуждения недоступно.";
             return null;

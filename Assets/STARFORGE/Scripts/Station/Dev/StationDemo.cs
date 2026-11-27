@@ -267,15 +267,46 @@ namespace Starforge
                 yield break;
             }
 
+            CrewMember player = sim.Player;
+            int balance = sim.CargoBudget;
+            string requestError = sim.RequestCargo(pack, player, "Для пополнения аварийных запасов отдела");
+            var request = sim.CargoRequests.Count > 0 ? sim.CargoRequests[0] : null;
+            Machine console = sim.Machines.Find(m => m.Cls == "cargo" && !sim.Map.Away(m.X, m.Y)
+                && !sim.MachineUnpowered(m) && (m.Type == null || !m.Type.Contains("/request")));
+            if (requestError != null || request == null || console == null || sim.CargoBudget != balance
+                || sim.ResolveCargoRequest(request, player, true, console) == null)
+            {
+                Debug.LogError("STARFORGE cargo check: requisition or ID check failed");
+                yield break;
+            }
+            Near(console);
+            game.CameraRig.SnapTo(console.Center);
+            game.UI.MinimalHud = false;
+            game.UI.OpenMachine(console);
+            game.UI.DemoCargoRequests();
+            yield return Wait(0.8f);
+            yield return Shot("cargo_request");
+
+            AccessSet originalAccess = player.Access;
+            player.Access = new AccessSet(new[] { 31 });
+            yield return Shot("cargo_approve");
+            string error = sim.ResolveCargoRequest(request, player, true, console);
+            player.Access = originalAccess;
+            game.UI.CloseMachine();
+            game.UI.MinimalHud = true;
+            if (error != null || sim.CargoRequests.Count != 0 || sim.PendingDeliveries != 1)
+            {
+                Debug.LogError("STARFORGE cargo check: approved requisition did not queue the order");
+                yield break;
+            }
+            Log("cargo check: requisition queued unpaid, assistant refused, Cargo ID approved");
+
             // Keep the only unloading tile occupied long enough for the shuttle to arrive.
             Int2 tile = bay[free];
             bay.Clear();
             bay.Add(tile);
-            CrewMember player = sim.Player;
             Vector2 previous = player.Position;
             player.Position = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
-            int balance = sim.CargoBudget;
-            string error = sim.OrderCargo(pack, player);
             for (int i = 0; i < 100 && sim.BlockedCargoDeliveries == 0; i++) sim.Tick(0.5f);
             bool blocked = error == null && sim.BlockedCargoDeliveries == 1 && sim.MachineAt(tile) == null;
             player.Position = previous;
@@ -298,6 +329,38 @@ namespace Starforge
             if (!visible) Debug.LogError("STARFORGE cargo check: delivered crate has no live sprite");
             else Debug.Log("STARFORGE cargo check: blocked unloading resumed, crate is locked, stocked and visible");
             yield return Shot("cargo_crate");
+        }
+
+        IEnumerator CheckResearchAnalyzer()
+        {
+            StationSim sim = game.Sim;
+            Machine analyzer = sim.MachinesOf("analyzer").Find(m => !sim.Map.Away(m.X, m.Y) && sim.Powered(m));
+            Machine console = sim.MachinesOf("rnd_console").Find(m => !sim.Map.Away(m.X, m.Y) && sim.Powered(m));
+            CrewMember player = sim.Player;
+            if (analyzer == null || console == null)
+            {
+                Debug.LogError("STARFORGE research check: no active analyst equipment");
+                yield break;
+            }
+            Near(analyzer);
+            game.CameraRig.SnapTo(analyzer.Center);
+            ItemEntity sample = sim.SpawnItem("/obj/item/pen", player.Position);
+            if (sample == null || !sim.Give(player, sample) || player.HeldItem != sample)
+            {
+                Debug.LogError("STARFORGE research check: could not hold sample");
+                yield break;
+            }
+            game.UI.MinimalHud = false;
+            game.UI.OpenMachine(analyzer);
+            yield return Wait(0.8f);
+            yield return Shot("research_analyzer");
+            float before = sim.ResearchPoints;
+            string wrongDevice = sim.AnalyzeHeldItem(console, player, out _);
+            string result = sim.AnalyzeHeldItem(analyzer, player, out int gained);
+            if (wrongDevice != null && result == null && player.HeldItem == null && sim.ResearchPoints == before + gained)
+                Log("research check: console refused, analyzer consumed sample and awarded points");
+            else Debug.LogError("STARFORGE research check: analysis did not award points on the right device");
+            game.UI.CloseMachine();
         }
 
         IEnumerator Run()
@@ -343,6 +406,7 @@ namespace Starforge
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfcargocheck") >= 0)
                     {
                         yield return CheckCargoDelivery();
+                        yield return CheckResearchAnalyzer();
                         CrewMember oldBody = polishSim.Player;
                         oldBody.Dead = true;
                         game.BecomeObserver();
@@ -354,7 +418,11 @@ namespace Starforge
                         if (role != null) game.TakeGhostRole(role);
                         if (role == null || role.Uses != 0 || game.Observer || polishSim.Player == oldBody)
                             Debug.LogError("STARFORGE guest check: failed to claim and inhabit a limited role");
-                        else Debug.Log("STARFORGE guest check: claimed limited role and entered a new body");
+                        else
+                        {
+                            Debug.Log("STARFORGE guest check: claimed limited role and entered a new body");
+                            yield return Shot("guest_intro");
+                        }
                     }
                 }
                 else Debug.LogError("STARFORGE polish check: failed to start the shift");

@@ -103,6 +103,7 @@ namespace Starforge
             if (why != null) return why;
             Int2 cell = new Int2(d.Info.x, d.Info.y);
             Map.RemoveDoor(d);
+            RefreshDoorSeals(d);
             Frame f = NewFrame("airlock", 2, cell, d.Info.dir == 0 ? 2 : d.Info.dir);   // AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS, anchored
             frameDoor[f] = d.Info;
             frameAssembly[f] = AssemblyOf(d.Info.type);

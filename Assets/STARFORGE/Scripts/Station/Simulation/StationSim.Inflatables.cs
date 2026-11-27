@@ -103,7 +103,8 @@ namespace Starforge
             f.ChangedAt = Elapsed;
             Map.File.objects[f.Obj].dense = !f.Open;
             Map.RecomputeCell(f.Cell.x, f.Cell.y);
-            Atmos.SetBlocked(Map.Index(f.Cell.x, f.Cell.y), !f.Open);
+            int cell = Map.Index(f.Cell.x, f.Cell.y);
+            Atmos.SetBlocked(cell, DoorTileSealed(cell));
             Sfx(f.Open ? "door_open" : "door_close", new Vector2(f.Cell.x + 0.5f, f.Cell.y + 0.5f));
             if (ObjectsChanged != null) ObjectsChanged(f.Cell);
         }
@@ -115,7 +116,8 @@ namespace Starforge
             Inflatables.Remove(f);
             Map.RemoveObject(f.Obj);
             Map.RecomputeCell(f.Cell.x, f.Cell.y);
-            Atmos.SetBlocked(Map.Index(f.Cell.x, f.Cell.y), false);
+            int cell = Map.Index(f.Cell.x, f.Cell.y);
+            Atmos.SetBlocked(cell, DoorTileSealed(cell));
             Vector2 at = new Vector2(f.Cell.x + 0.5f, f.Cell.y + 0.5f);
             Sfx("hiss", at);
             string t = violent ? (f.Door ? "/obj/item/inflatable/door/torn" : "/obj/item/inflatable/torn") : (f.Door ? InflatableDoor : InflatableWall);

@@ -390,12 +390,22 @@ namespace Starforge
             return true;
         }
 
-        public int AnalyzeItem(ItemEntity e, CrewMember who)
+        public string AnalyzeHeldItem(Machine analyzer, CrewMember who, out int points)
         {
-            int points = 250 + e.Def.rating * 400 + e.Def.force * 10 + (e.Def.kind == "robotics" ? 400 : 0);
+            points = 0;
+            if (analyzer == null || analyzer.Cls != "analyzer" || !Machines.Contains(analyzer))
+                return "Для анализа нужен деструктивный анализатор.";
+            if (analyzer.ObjIndex < 0 || Map.Removed[analyzer.ObjIndex] || Map.Away(analyzer.X, analyzer.Y) || !Powered(analyzer))
+                return "Анализатор недоступен.";
+            if (who == null || !who.CanAct || Vector2.Distance(who.Position, analyzer.Center) > 2.6f)
+                return "Подойдите к анализатору.";
+            ItemEntity item = who.HeldItem;
+            if (item == null || !Items.Contains(item)) return "Возьмите предмет в активную руку.";
+
+            points = 250 + item.Def.rating * 400 + item.Def.force * 10 + (item.Def.kind == "robotics" ? 400 : 0);
+            Destroy(item);
             ResearchPoints += points;
-            Destroy(e);
-            return points;
+            return null;
         }
 
         // ------------------------------------------------------------ fabrication
@@ -607,6 +617,7 @@ namespace Starforge
 
         public string OrderCargo(CargoPack p, CrewMember who)
         {
+            if (!CanOrderCargo(who)) return "Нужен доступ снабжения.";
             if (p == null || p.Cost < 0 || !CargoPacks.Contains(p)) return "Такого груза нет в каталоге.";
             if (CargoBudget < p.Cost) return "Недостаточно средств на счёте карго.";
             CargoBudget -= p.Cost;

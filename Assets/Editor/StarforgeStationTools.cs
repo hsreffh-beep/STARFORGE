@@ -168,7 +168,8 @@ public static class StarforgeStationTools
             // past the warning point (50 damage) the crystal reported on the engineering channel
             ChatMessage smMsg = ds.Radio.Log.Count > smRadio ? ds.Radio.Log.FindLast(x => x.Speaker == "Кристалл суперматерии") : null;
             Check(smMsg != null && smMsg.Text.Contains("Целостность"), "damage past 50: the crystal reports on the radio (" + (smMsg != null ? smMsg.Channel + ": " + smMsg.Text : "nothing") + ")");
-            // past 900 damage: a 30 s countdown on the common channel, then the delamination
+            // With SCRAM already spent, zero integrity goes to delamination after the countdown.
+            ds.ScramUsed = true;
             ds.SmDamage = StationSim.SmExplosionPoint + 50f;   // cold gas heals ~1 a cycle: well past the point
             foreach (Machine m in ds.Machines) if ((m.Cls == "thermo" || m.Cls == "pump") && Mathf.Abs(m.X - dsm.X) <= 12 && Mathf.Abs(m.Y - dsm.Y) <= 10) m.On = false;
             ds.Tick(0.6f);
@@ -2655,6 +2656,7 @@ public static class StarforgeStationTools
                   + "; set alight it burns " + chHurts + ", spreads to the one beside " + chSpread + ", rolling puts it out " + chRolled);
             StationSim.InstantBlasts = true;
         }
+        RunDepartmentChecks(file, cat);
         RunNewMechanics(file, cat, engineer);   // bosses, tendrils, bioware, home fixtures (also run alone by RunQuick)
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {
@@ -3526,9 +3528,112 @@ public static class StarforgeStationTools
         if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sftexturepackcheck") >= 0)
             RunTexturePackChecks();
         RunLewdChecks(file, cat);
+        RunDepartmentChecks(file, cat);
         RunNewMechanics(file, cat, cat.Job("engineer"));
         Debug.Log("STARFORGE QUICK TEST RESULT: " + (failures.Count == 0 ? "OK" : "FAIL (" + failures.Count + ")"));
         EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
+    }
+
+    static void RunDepartmentChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim sim = new StationSim(file, cat, 1818);
+        CrewMember requester = sim.AddMember(new CharacterProfile { name = "Заявитель" }, cat.Job("assistant"), true);
+        CrewMember approver = sim.AddMember(new CharacterProfile { name = "Грузчик" }, cat.Job("cargo_tech"), false);
+        CargoPack pack = sim.CargoPacks[0];
+        int balance = sim.CargoBudget;
+        bool requested = sim.RequestCargo(pack, requester, "Ремонт") == null && sim.CargoRequests.Count == 1
+            && sim.CargoBudget == balance && sim.PendingDeliveries == 0;
+        StationSim.CargoRequest request = sim.CargoRequests.Count == 1 ? sim.CargoRequests[0] : null;
+        bool denied = sim.ResolveCargoRequest(request, requester, true) != null && sim.OrderCargo(pack, requester) != null;
+        sim.CargoBudget = 0;
+        bool held = sim.ResolveCargoRequest(request, approver, true) != null && sim.CargoRequests.Count == 1;
+        sim.CargoBudget = balance;
+        bool approved = sim.ResolveCargoRequest(request, approver, true) == null
+            && sim.CargoBudget == balance - pack.Cost && sim.PendingDeliveries == 1 && sim.CargoRequests.Count == 0;
+        bool unique = sim.ResolveCargoRequest(request, approver, true) != null && sim.PendingDeliveries == 1;
+        Check(requested && denied && held && approved && unique,
+            "cargo requisitions: unpaid request, ID required, insufficient funds preserve request, approved once");
+
+        bool queued = sim.RequestCargo(pack, requester, null) == null && sim.CargoRequests.Count == 1;
+        bool withdrawn = queued && sim.ResolveCargoRequest(sim.CargoRequests[0], requester, false) == null
+            && sim.PendingDeliveries == 1 && sim.CargoBudget == balance - pack.Cost;
+        Check(withdrawn, "cargo requisitions: requester can withdraw without charging or dispatching");
+
+        Machine analyzer = sim.MachinesOf("analyzer").Find(m => !sim.Map.Away(m.X, m.Y));
+        Machine console = sim.MachinesOf("rnd_console").Find(m => !sim.Map.Away(m.X, m.Y));
+        ItemEntity sample = sim.SpawnItem("/obj/item/pen", requester.Position);
+        bool scanned = false;
+        if (analyzer != null && console != null && sample != null)
+        {
+            requester.Position = analyzer.Center;
+            sim.Give(requester, sample);
+            int area = analyzer.Area;
+            sim.AreaPower[area] = true;
+            float before = sim.ResearchPoints;
+            bool noConsole = sim.AnalyzeHeldItem(console, requester, out _) != null;
+            analyzer.Broken = true;
+            bool noBroken = sim.AnalyzeHeldItem(analyzer, requester, out _) != null;
+            analyzer.Broken = false;
+            scanned = noConsole && noBroken && requester.HeldItem == sample && sim.ResearchPoints == before
+                && sim.AnalyzeHeldItem(analyzer, requester, out int points) == null && points > 0
+                && requester.HeldItem == null && sim.ResearchPoints == before + points;
+        }
+        Check(scanned, "research analyzer: rejects a console and a broken analyzer, powered analyzer consumes sample once");
+
+        DoorState shutter = null;
+        DoorState airlock = System.Array.Find(sim.Map.Doors, d =>
+        {
+            if (d.ButtonOnly || d.Firelock || d.Info.windoor || sim.Map.Away(d.Info.x, d.Info.y)) return false;
+            if (sim.Map.ObjectsAt(d.Info.x, d.Info.y).Exists(k =>
+                sim.Map.File.objects[k].kind == "window" || sim.Map.File.objects[k].kind == "fan" || sim.Map.File.objects[k].kind == "flaps"))
+                return false;
+            DoorState otherDoor = null;
+            foreach (DoorState other in sim.Map.DoorsOn(d.Info.x, d.Info.y))
+            {
+                if (other == d) continue;
+                if (otherDoor != null || !other.ButtonOnly || other.Firelock || other.Info.windoor) return false;
+                otherDoor = other;
+            }
+            shutter = otherDoor;
+            return shutter != null;
+        });
+        bool sealedByEachDoor = false;
+        if (airlock != null)
+        {
+            sim.CrewAiDisabled = true;
+            sim.Threats = false;
+            int tile = sim.Map.Index(airlock.Info.x, airlock.Info.y);
+            airlock.Open = false;
+            shutter.Open = true;
+            sim.Tick(0.5f);
+            bool airlockSeals = sim.Atmos.IsBlocked(tile);
+            airlock.Open = true;
+            airlock.CloseTimer = 5f;
+            shutter.Open = false;
+            sim.Tick(0.5f);
+            bool shutterSeals = sim.Atmos.IsBlocked(tile);
+            shutter.Open = true;
+            sim.Tick(0.5f);
+            sealedByEachDoor = airlockSeals && shutterSeals && !sim.Atmos.IsBlocked(tile);
+        }
+        Check(sealedByEachDoor, "engineering: a stacked airlock and shutter both seal the tile until both are open");
+
+        ShuttleCraft miningHome = sim.ShuttleOfKind("mining");
+        ShuttleCraft lavaland = sim.Shuttles.Find(s => s.Id == "mining_away");
+        requester.Position = sim.MiningDock;
+        sim.FlyMiningShuttle(requester);
+        bool landed = sim.InCave(requester.Position) && sim.Aboard(requester, lavaland);
+        sim.FlyMiningShuttle(requester);
+        Check(landed && sim.Aboard(requester, miningHome), "mining: the Lavaland trip uses its named dock and returns");
+
+        var nest = new StationSim.AshNest();
+        var role = new GhostRole { Name = "Пеплоход", At = requester.Position, Nest = nest, Uses = 2 };
+        sim.GhostRoles.Add(role);
+        bool initiallyAllowed = sim.GhostRoleUnavailable(role) == null;
+        nest.Broken = true;
+        CrewMember result = sim.TakeGhostRole(role, requester.Profile, out string reason);
+        Check(initiallyAllowed && result == null && reason != null && role.Uses == 2,
+            "guest roles: destroyed nest rejects claims and preserves remaining uses");
     }
 
     static void RunTexturePackChecks()
@@ -7998,7 +8103,15 @@ public static class StarforgeStationTools
             int punches = 0;
             while (!sim.Map.Removed[win] && punches < 60) { boxer.ActiveHand = boxer.BrokenArm[0] ? 1 : 0; boxer.BrokenArm[1] = false; sim.HitObject(boxer, win, null); punches++; }
             Check(sim.Map.Removed[win] && sim.Items.FindAll(i => i.Def.type == "/obj/item/shard").Count > shards, "fists break a window into shards (" + punches + " punches)");
-            Check(!sim.Atmos.IsBlocked(sim.Map.Index(wo.x, wo.y)) || sim.Map.ObjectsAt(wo.x, wo.y).Exists(k => !sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "window"), "a broken window lets the air through");
+            int windowCell = sim.Map.Index(wo.x, wo.y);
+            Inflatable airbag = sim.InflatableAt(new Int2(wo.x, wo.y));
+            bool airbagSealed = airbag == null || sim.AirbagsUsed.Contains(windowCell) && sim.Atmos.IsBlocked(windowCell);
+            if (airbag != null) sim.Deflate(airbag, false);
+            bool anotherPane = sim.Map.ObjectsAt(wo.x, wo.y).Exists(k => !sim.Map.Removed[k]
+                && (sim.Map.File.objects[k].kind == "window" && sim.Map.File.objects[k].dense
+                    || sim.Map.File.objects[k].kind == "fan" || sim.Map.File.objects[k].kind == "flaps"));
+            Check(airbagSealed && (anotherPane || !sim.Atmos.IsBlocked(windowCell)),
+                "a broken pane releases air unless another pane or its WhiteMoon airbag seals the tile");
             boxer.BrokenArm[0] = true;
             ItemEntity setter = sim.SpawnItem(ContentDB.Instance.Item("/obj/item/bonesetter"), boxer.Position, false);
             sim.Give(dummy, setter);

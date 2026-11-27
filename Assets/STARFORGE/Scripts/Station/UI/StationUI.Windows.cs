@@ -61,7 +61,7 @@ namespace Starforge
                 case "newscaster": DrawNewscaster(b); break;
                 case "status_display": DrawStatusWindow(m, b); break;
                 case "crew_monitor": case "med_records": DrawCrewMonitor(b); break;
-                case "cargo": DrawCargo(b); break;
+                case "cargo": DrawCargo(m, b); break;
                 case "comms": DrawComms(b); break;
                 case "supermatter": case "emitter": DrawEngine(m, b); break;
                 case "generator": DrawPacman(m, b); break;
@@ -287,23 +287,45 @@ namespace Starforge
         {
             GUI.Label(new Rect(b.x, b.y, b.width, 20), "Очки исследований: <b>" + Mathf.FloorToInt(Sim.ResearchPoints) + "</b>  " +
                       UITheme.Colored("(+" + Sim.ResearchRate.ToString("0") + "/с от серверов и учёных)", UITheme.Dim) + "   Изучено: " + Sim.Researched.Count + "/" + ContentDB.Instance.Nodes.Count, theme.Label);
-            string[] tabs = { "Карта технологий", "Анализатор" };
-            if (machineTab > 1) machineTab = 0;
-            for (int i = 0; i < tabs.Length; i++)
-                if (GUI.Button(new Rect(b.x + i * 150, b.y + 26, 144, 26), tabs[i], machineTab == i ? theme.TabActive : theme.Tab)) machineTab = i;
-            bool canUse = HasAccess(7) || HasAccess(29) || Sim.Player.Department == "science" || Sim.Player.Department == "robotics";
-            // the access note gets its own line under the board
-            Rect view = new Rect(b.x, b.y + 58, b.width, b.height - 58 - (canUse ? 0 : 24));
-            if (machineTab == 1)
+            if (m.Cls == "analyzer")
             {
-                ItemEntity h = Sim.Player.HeldItem;
-                GUI.Label(new Rect(view.x, view.y, view.width, 40), UITheme.Colored("Деструктивный анализатор разбирает предмет в руке и даёт очки. Детали робототехники и редкие предметы ценнее.", UITheme.Dim), theme.Small);
-                if (h != null && GUI.Button(new Rect(view.x, view.y + 46, 320, 30), "Анализировать: " + h.Def.name, theme.ButtonPrimary))
-                    Toast("+" + Sim.AnalyzeItem(h, Sim.Player) + " очков исследований.");
+                DrawAnalyzer(m, new Rect(b.x, b.y + 32f, b.width, b.height - 32f));
                 return;
             }
+
+            bool canUse = PoweredResearch(m) && (HasAccess(7) || HasAccess(29) || Sim.Player.Department == "science" || Sim.Player.Department == "robotics");
+            Rect view = new Rect(b.x, b.y + 32f, b.width, b.height - 32f - (canUse ? 0f : 24f));
             DrawResearchTree(m, view, canUse);
-            if (!canUse) GUI.Label(new Rect(b.x, b.yMax - 20, b.width, 18), UITheme.Colored("Нужен доступ научного отдела.", UITheme.Amber), theme.Small);
+            if (!canUse)
+            {
+                string hint = m.Cls == "rd_server" ? "Откройте консоль РнД, чтобы изучать узлы."
+                    : m.Broken ? "Консоль повреждена." : "Нужен доступ научного отдела.";
+                GUI.Label(new Rect(b.x, b.yMax - 20f, b.width, 18f), UITheme.Colored(hint, UITheme.Amber), theme.Small);
+            }
+        }
+
+        bool PoweredResearch(Machine console) =>
+            console.Cls == "rnd_console" && Sim.Powered(console) && !Sim.Map.Away(console.X, console.Y);
+
+        void DrawAnalyzer(Machine analyzer, Rect view)
+        {
+            GUI.Label(new Rect(view.x, view.y, view.width, 34f),
+                "Анализатор уничтожает предмет в активной руке и начисляет очки исследований.", theme.Small);
+            ItemEntity item = Sim.Player.HeldItem;
+            if (item == null)
+            {
+                GUI.Label(new Rect(view.x, view.y + 40f, view.width, 28f), "Возьмите предмет для анализа.", theme.Dimmed);
+                return;
+            }
+
+            GUIStyle wrap = WrappingLabel(theme.H2);
+            float h = wrap.CalcHeight(new GUIContent(item.Def.name), view.width);
+            GUI.Label(new Rect(view.x, view.y + 42f, view.width, h), item.Def.name, wrap);
+            if (GUI.Button(new Rect(view.x, view.y + 52f + h, 260f, 30f), "Уничтожить и изучить", theme.ButtonPrimary))
+            {
+                string problem = Sim.AnalyzeHeldItem(analyzer, Sim.Player, out int points);
+                Toast(problem ?? ("+" + points + " очков исследований."));
+            }
         }
 
         // ------------------------------------------------------------ security
@@ -376,47 +398,6 @@ namespace Starforge
             }
             GUI.EndScrollView();
         }
-
-        void DrawCargo(Rect b)
-        {
-            int blocked = Sim.BlockedCargoDeliveries;
-            string waiting = blocked > 0 ? "   " + UITheme.Colored("Ждут свободного места: " + blocked, UITheme.Amber) : "";
-            GUI.Label(new Rect(b.x, b.y, b.width, 20), "Бюджет карго: <b>" + Sim.CargoBudget + " кр.</b>   В пути: "
-                + (Sim.PendingDeliveries - blocked) + waiting, theme.Label);
-            // BM supply console: the catalogue by group
-            List<string> groups = new List<string>();
-            foreach (CargoPack p in Sim.CargoPacks) if (!groups.Contains(p.Group)) groups.Add(p.Group);
-            if (cargoGroup == null || !groups.Contains(cargoGroup)) cargoGroup = groups.Count > 0 ? groups[0] : "";
-            float gx = b.x, gy = b.y + 26;
-            foreach (string g in groups)
-            {
-                float w = Mathf.Max(70f, g.Length * 7f + 16f);
-                if (gx + w > b.xMax) { gx = b.x; gy += 26; }
-                if (GUI.Toggle(new Rect(gx, gy, w, 24), cargoGroup == g, g, theme.Button) && cargoGroup != g) { cargoGroup = g; cargoScroll = Vector2.zero; }
-                gx += w + 4;
-            }
-            List<CargoPack> shown = Sim.CargoPacks.FindAll(p => p.Group == cargoGroup);
-            Rect view = new Rect(b.x, gy + 30, b.width, b.yMax - gy - 30);
-            cargoScroll = GUI.BeginScrollView(view, cargoScroll, new Rect(0, 0, view.width - 20, shown.Count * 38));
-            float y = 0;
-            foreach (CargoPack p in shown)
-            {
-                Rect row = new Rect(0, y, view.width - 20, 34);
-                theme.BoxLight(row);
-                bool locked = (p.Access != null && p.Access.Length > 0) || (p.AccessAny != null && p.AccessAny.Length > 0);
-                GUI.Label(new Rect(row.x + 10, row.y + 8, row.width - 290, 18), (locked ? UITheme.Colored("[замок] ", UITheme.Amber) : "") + p.Name, theme.Small);
-                if (p.Desc.Length > 0 && row.Contains(Event.current.mousePosition)) GUI.tooltip = p.Desc;
-                GUI.Label(new Rect(row.xMax - 260, row.y + 8, 120, 18), p.Cost + " кр.", theme.Right);
-                GUI.enabled = Sim.CargoBudget >= p.Cost;
-                if (GUI.Button(new Rect(row.xMax - 128, row.y + 4, 120, 26), "Заказать", theme.Button)) Toast(Sim.OrderCargo(p, Sim.Player) ?? "Заказ принят, доставка ~45 с.");
-                GUI.enabled = true;
-                y += 38;
-            }
-            GUI.EndScrollView();
-        }
-
-        string cargoGroup;
-        Vector2 cargoScroll;
 
         string announcement = "";
 

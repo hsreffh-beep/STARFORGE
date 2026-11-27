@@ -180,6 +180,15 @@ namespace Starforge
         string roleSearch = "";
         bool showUnavailableRoles;
 
+        static GUIStyle WrappingLabel(GUIStyle style)
+        {
+            return new GUIStyle(style)
+            {
+                wordWrap = true, alignment = TextAnchor.UpperLeft, fixedHeight = 0f,
+                clipping = TextClipping.Clip, richText = false,
+            };
+        }
+
         void DrawGhostRoles(StationSim sim)
         {
             List<GhostRole> roles = sim.GhostRoles;
@@ -189,7 +198,7 @@ namespace Starforge
             Block(r);
             float y = r.y + 42f;
             string next = GUI.TextField(new Rect(r.x + 12f, y, width - 184f, 28f), roleSearch, 80, theme.Field);
-            bool showAll = theme.Toggle(new Rect(r.xMax - 164f, y + 2f, 152f, 25f), "Показать занятые", showUnavailableRoles);
+            bool showAll = theme.Toggle(new Rect(r.xMax - 164f, y + 2f, 152f, 25f), "Все роли", showUnavailableRoles);
             if (next != roleSearch || showAll != showUnavailableRoles) roleListScroll = Vector2.zero;
             roleSearch = next;
             showUnavailableRoles = showAll;
@@ -217,43 +226,62 @@ namespace Starforge
 
             float listWidth = Mathf.Clamp(width * 0.40f, 120f, 246f);
             Rect list = new Rect(r.x + 12f, y + 40f, listWidth, r.yMax - y - 52f);
-            roleListScroll = GUI.BeginScrollView(list, roleListScroll, new Rect(0f, 0f, list.width - 18f, matches.Count * 48f));
+            GUIStyle rowTitle = WrappingLabel(theme.Small);
+            float rowWidth = list.width - 20f;
+            float[] heights = new float[matches.Count];
+            float listHeight = 0f;
+            for (int i = 0; i < matches.Count; i++)
+            {
+                heights[i] = rowTitle.CalcHeight(new GUIContent(matches[i].Name), rowWidth - 16f);
+                listHeight += heights[i] + 30f;
+            }
+            roleListScroll = GUI.BeginScrollView(list, roleListScroll, new Rect(0f, 0f, rowWidth, listHeight));
+            float top = 0f;
             for (int i = 0; i < matches.Count; i++)
             {
                 GhostRole entry = matches[i];
-                Rect row = new Rect(0f, i * 48f, list.width - 20f, 44f);
+                Rect row = new Rect(0f, top, rowWidth, heights[i] + 26f);
                 if (GUI.Button(row, "", entry == selectedGhostRole ? theme.TabActive : theme.Tab))
                 {
                     selectedGhostRole = entry;
                     roleDetailScroll = Vector2.zero;
                 }
-                GUI.Label(new Rect(row.x + 8f, row.y + 3f, row.width - 16f, 19f), entry.Name, theme.Small);
-                string remaining = entry.Uses < 0 ? "Без ограничения" : entry.Uses == 0 ? "Занято" : "Мест: " + entry.Uses;
-                GUI.Label(new Rect(row.x + 8f, row.y + 23f, row.width - 16f, 17f), remaining, theme.Dimmed);
+                GUI.Label(new Rect(row.x + 8f, row.y + 4f, row.width - 16f, heights[i]), entry.Name, rowTitle);
+                string remaining = entry.Taken ? "Занято" : sim.GhostRoleUnavailable(entry) != null ? "Недоступно"
+                    : entry.Uses < 0 ? "Без ограничения" : "Мест: " + entry.Uses;
+                GUI.Label(new Rect(row.x + 8f, row.y + heights[i] + 5f, row.width - 16f, 18f), remaining, theme.Dimmed);
+                top += row.height + 4f;
             }
             GUI.EndScrollView();
 
             GhostRole chosen = selectedGhostRole;
             Rect details = new Rect(list.xMax + 12f, list.y, r.xMax - list.xMax - 24f, list.height);
             theme.BoxLight(details);
-            GUI.Label(new Rect(details.x + 10f, details.y + 6f, details.width - 20f, 25f), chosen.Name, theme.H2);
-            GUI.Label(new Rect(details.x + 10f, details.y + 33f, details.width - 20f, 23f), (chosen.Where ?? "").TrimStart(',', ' '), theme.Dimmed);
             string problem = sim.GhostRoleUnavailable(chosen);
             string story = string.Join("\n\n", new[] { chosen.Short, chosen.Flavour, chosen.Important }).Trim();
-            GUIStyle wrap = new GUIStyle(theme.Label) { wordWrap = true };
-            Rect scroll = new Rect(details.x + 10f, details.y + 62f, details.width - 20f, Mathf.Max(1f, details.height - 118f));
+            GUIStyle title = WrappingLabel(theme.H2), location = WrappingLabel(theme.Dimmed), wrap = WrappingLabel(theme.Label);
+            string place = (chosen.Where ?? "").TrimStart(',', ' ');
+            Rect scroll = new Rect(details.x + 10f, details.y + 8f, details.width - 20f, Mathf.Max(1f, details.height - 50f));
             float textWidth = scroll.width - 19f;
-            float textHeight = wrap.CalcHeight(new GUIContent(story), textWidth);
-            roleDetailScroll = GUI.BeginScrollView(scroll, roleDetailScroll, new Rect(0f, 0f, textWidth, textHeight));
-            GUI.Label(new Rect(0f, 0f, textWidth, textHeight), story, wrap);
+            float titleHeight = title.CalcHeight(new GUIContent(chosen.Name), textWidth);
+            float placeHeight = location.CalcHeight(new GUIContent(place), textWidth);
+            float problemHeight = problem == null ? 0f : location.CalcHeight(new GUIContent(problem), textWidth) + 6f;
+            float bodyTop = titleHeight + placeHeight + problemHeight + 14f;
+            float bodyHeight = wrap.CalcHeight(new GUIContent(story), textWidth);
+            roleDetailScroll = GUI.BeginScrollView(scroll, roleDetailScroll, new Rect(0f, 0f, textWidth, bodyTop + bodyHeight));
+            GUI.Label(new Rect(0f, 0f, textWidth, titleHeight), chosen.Name, title);
+            GUI.Label(new Rect(0f, titleHeight + 4f, textWidth, placeHeight), place, location);
+            if (problem != null) GUI.Label(new Rect(0f, titleHeight + placeHeight + 8f, textWidth, problemHeight), problem, location);
+            GUI.Label(new Rect(0f, bodyTop, textWidth, bodyHeight), story, wrap);
             GUI.EndScrollView();
 
-            if (problem != null) GUI.Label(new Rect(details.x + 10f, details.yMax - 57f, details.width - 20f, 20f), problem, theme.Dimmed);
             float bw = (details.width - 26f) * 0.5f;
             bool enabled = GUI.enabled;
-            GUI.enabled = enabled && problem == null;
+            int x = Mathf.FloorToInt(chosen.At.x), cellY = Mathf.FloorToInt(chosen.At.y);
+            GUI.enabled = enabled && sim.Map.InBounds(x, cellY) && !sim.Map.Away(x, cellY);
             if (GUI.Button(new Rect(details.x + 10f, details.yMax - 34f, bw, 26f), "Посмотреть", theme.Button))
                 game.ObserverJump(chosen.At);
+            GUI.enabled = enabled && problem == null;
             if (GUI.Button(new Rect(details.x + 16f + bw, details.yMax - 34f, bw, 26f), "Проснуться", theme.ButtonPrimary))
             {
                 game.TakeGhostRole(chosen);
@@ -264,9 +292,16 @@ namespace Starforge
 
         string roleIntroTitle, roleIntroText;
         float roleIntroAt;
+        Vector2 roleIntroScroll;
 
         /// <summary>A ghost role's story when the ghost wakes up in it (BM flavour_text + important_info).</summary>
-        public void ShowRoleIntro(string title, string text) { roleIntroTitle = title; roleIntroText = text; roleIntroAt = Time.unscaledTime; }
+        public void ShowRoleIntro(string title, string text)
+        {
+            roleIntroTitle = title;
+            roleIntroText = text;
+            roleIntroAt = Time.unscaledTime;
+            roleIntroScroll = Vector2.zero;
+        }
 
         void DrawRoleIntro()
         {
@@ -277,13 +312,19 @@ namespace Starforge
             Color keep = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, a);
             float pw = Mathf.Min(640f, W - 40f);
-            GUIStyle st = new GUIStyle(theme.Small) { wordWrap = true };
-            float th = st.CalcHeight(new GUIContent(roleIntroText), pw - 40f);
-            Rect r = new Rect((W - pw) * 0.5f, 70f, pw, th + 90f);
+            GUIStyle title = WrappingLabel(theme.H2), body = WrappingLabel(theme.Small);
+            float textWidth = pw - 59f;
+            float titleHeight = title.CalcHeight(new GUIContent(roleIntroTitle), textWidth);
+            float bodyHeight = body.CalcHeight(new GUIContent(roleIntroText), textWidth);
+            float contentHeight = titleHeight + bodyHeight + 10f;
+            Rect r = new Rect((W - pw) * 0.5f, 70f, pw, Mathf.Min(H - 140f, contentHeight + 60f));
             UIKit.Panel9(r);
             Block(r);
-            PixelFont.Draw(new Vector2(r.x + 20f, r.y + 18f), roleIntroTitle.ToUpperInvariant(), 3f, new Color(0.75f, 0.88f, 1f, a));
-            GUI.Label(new Rect(r.x + 20f, r.y + 54f, pw - 40f, th + 4f), roleIntroText, st);
+            Rect scroll = new Rect(r.x + 20f, r.y + 40f, pw - 40f, r.height - 50f);
+            roleIntroScroll = GUI.BeginScrollView(scroll, roleIntroScroll, new Rect(0f, 0f, textWidth, contentHeight));
+            GUI.Label(new Rect(0f, 0f, textWidth, titleHeight), roleIntroTitle, title);
+            GUI.Label(new Rect(0f, titleHeight + 10f, textWidth, bodyHeight), roleIntroText, body);
+            GUI.EndScrollView();
             if (GUI.Button(new Rect(r.xMax - 36f, r.y + 10f, 26f, 24f), "×", theme.ButtonGhost)) roleIntroText = null;
             GUI.color = keep;
         }
