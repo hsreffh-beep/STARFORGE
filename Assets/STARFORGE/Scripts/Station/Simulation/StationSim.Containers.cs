@@ -140,7 +140,7 @@ namespace Starforge
         {
             if (m.Type == AdultCatalog.Vendor)
             {
-                if (!LewdEnabled(c)) return "LustWish доступен персонажам с включённым ERP.";
+                if (c.Profile == null || c.Profile.age < 18) return "Товары LustWish доступны взрослым персонажам.";
                 if (!c.CanAct || c.Cuffed || (c.Position - m.Center).sqrMagnitude > 1.9f * 1.9f
                     || MachineUnpowered(m) || m.Broken || Map.Removed[m.ObjIndex]) return "Автомат недоступен.";
                 if (!m.Stock.Contains(p)) return "Этот товар недоступен.";

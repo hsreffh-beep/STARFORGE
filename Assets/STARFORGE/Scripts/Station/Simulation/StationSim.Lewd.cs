@@ -56,7 +56,23 @@ namespace Starforge
         public static bool LewdEnabled(CrewMember c)
         {
             return c != null && c.IsPlayer && !c.IsSilicon && c.Profile != null && c.Profile.age >= 18
-                && !c.LewdOptOut && PermitsLewd(c.Profile.erpPreference);
+                && !c.LewdOptOut && !c.Profile.textOnlyLewd && PermitsLewd(c.Profile.erpPreference);
+        }
+
+        static float LewdArousalLimit(CrewMember c)
+        {
+            float tolerance = c.Profile.lewdTolerance;
+            return 100f * (tolerance > 0f ? Mathf.Clamp(tolerance, 0.5f, 2f) : 1f);
+        }
+
+        public static int LewdArousalPercent(CrewMember c)
+        {
+            return Mathf.RoundToInt(Mathf.Clamp01(c.LewdArousal / LewdArousalLimit(c)) * 100f);
+        }
+
+        static void AddLewdArousal(CrewMember c, float amount)
+        {
+            c.LewdArousal = Mathf.Min(LewdArousalLimit(c), c.LewdArousal + amount);
         }
 
         static bool PermitsLewd(LewdPreference p) { return p == LewdPreference.Ask || p == LewdPreference.Yes; }
@@ -160,8 +176,8 @@ namespace Starforge
                 return "Сцена началась. /lewd stop — завершить.";
             }
             float increase = action == LewdAction.Kiss ? 8f : 15f;
-            from.LewdArousal = Mathf.Min(100f, from.LewdArousal + increase);
-            to.LewdArousal = Mathf.Min(100f, to.LewdArousal + increase);
+            AddLewdArousal(from, increase);
+            AddLewdArousal(to, increase);
             LewdNotice(from, LewdActionLabel(action) + " — подтверждено.");
             return LewdActionLabel(action) + " — подтверждено.";
         }
@@ -198,8 +214,8 @@ namespace Starforge
                     continue;
                 }
                 if (scene.Action == LewdAction.Restraint) continue;
-                scene.From.LewdArousal = Mathf.Min(100f, scene.From.LewdArousal + 2f * dt);
-                scene.To.LewdArousal = Mathf.Min(100f, scene.To.LewdArousal + 2f * dt);
+                AddLewdArousal(scene.From, 2f * dt);
+                AddLewdArousal(scene.To, 2f * dt);
             }
         }
 
@@ -211,8 +227,8 @@ namespace Starforge
                 case AdultCatalog.Wand:
                     if (user.LewdDeviceReadyAt > Elapsed) return "Устройству нужно несколько секунд.";
                     user.LewdDeviceReadyAt = Elapsed + 4f;
-                    user.LewdArousal = Mathf.Min(100f, user.LewdArousal + 15f);
-                    return "Вибратор использован. Возбуждение: " + Mathf.RoundToInt(user.LewdArousal) + "%.";
+                    AddLewdArousal(user, 15f);
+                    return "Вибратор использован. Возбуждение: " + LewdArousalPercent(user) + "%.";
                 case AdultCatalog.Rope:
                     return "Откройте меню другого игрока и предложите действие «Мягкие путы».";
                 case AdultCatalog.Barrier:
@@ -233,10 +249,11 @@ namespace Starforge
             if (args.Length == 2)
                 switch (args[1])
                 {
-                    case "status": response = LewdEnabled(c) ? "Возбуждение: " + Mathf.RoundToInt(c.LewdArousal) + "%. Защита: " + (c.LewdBarrier ? "надета." : "снята.") : "ERP выключено."; break;
+                    case "status": response = LewdEnabled(c) ? "Возбуждение: " + LewdArousalPercent(c) + "%. Защита: " + (c.LewdBarrier ? "надета." : "снята.") : c.Profile.textOnlyLewd ? "Включён только текстовый отыгрыш." : "ERP выключено."; break;
                     case "stop": StopLewd(c); response = "Приглашения отменены. Текущая сцена остановлена."; break;
                     case "off": c.LewdOptOut = true; StopLewd(c); c.LewdArousal = 0f; response = "ERP выключено до конца смены или команды /lewd on."; break;
-                    case "on": c.LewdOptOut = false; response = LewdEnabled(c) ? "ERP включено." : "В профиле персонажа ERP выключено."; break;
+                    case "on": c.LewdOptOut = false; response = LewdEnabled(c) ? "ERP включено." : c.Profile.textOnlyLewd
+                        ? "В профиле выбран только текстовый отыгрыш." : "В профиле персонажа ERP выключено."; break;
                     case "unprotect": c.LewdBarrier = false; response = "Барьерная защита снята."; break;
                 }
             if (args.Length == 3 && (args[1] == "accept" || args[1] == "decline") && int.TryParse(args[2], out int number))

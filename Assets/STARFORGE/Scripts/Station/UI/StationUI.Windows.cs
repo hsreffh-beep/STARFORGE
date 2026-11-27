@@ -897,12 +897,6 @@ namespace Starforge
         void DrawLustWish(Machine m, Rect b)
         {
             CrewMember customer = Sim.Player;
-            if (!StationSim.LewdEnabled(customer))
-            {
-                GUI.Label(new Rect(b.x, b.y, b.width, 36), "Включите ERP в настройках персонажа.", theme.Label);
-                return;
-            }
-
             GUI.Label(new Rect(b.x, b.y, b.width, 24), "Баланс: <b>" + customer.Credits + " кр.</b>", theme.Right);
             float tabWidth = Mathf.Min(118f, b.width / LustWishTabs.Length);
             for (int i = 0; i < LustWishTabs.Length; i++)

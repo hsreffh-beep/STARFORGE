@@ -644,7 +644,8 @@ namespace Starforge
                         profile.erpPreference = profile.restraintPreference = profile.nonConPreference = LewdPreference.No;
                         profile.genitalStyle = profile.chestSize = profile.bellySize = profile.hipsSize = 0;
                         profile.genitalSize = 2;
-                        profile.customAnatomyColor = profile.requireLewdBarrier = false;
+                        profile.customAnatomyColor = profile.requireLewdBarrier = profile.textOnlyLewd = false;
+                        profile.lewdTolerance = 1f;
                         profile.anatomyColor = default;
                     }
                     w.Write(JsonUtility.ToJson(profile));

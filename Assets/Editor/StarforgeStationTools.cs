@@ -3549,6 +3549,12 @@ public static class StarforgeStationTools
         sim.Elapsed = 4f;
         sim.RequestLewd(a, b, StationSim.LewdAction.Kiss);
         Check(a.LewdArousal > 8 && b.LewdArousal > 8, "ERP mutual Yes permits ordinary gestures");
+        b.Profile.lewdTolerance = 2f;
+        Check(StationSim.LewdArousalPercent(a) == 16 && StationSim.LewdArousalPercent(b) == 8,
+            "ERP tolerance changes how much stimulus fills the meter");
+        b.Profile.textOnlyLewd = true;
+        Check(!StationSim.LewdEnabled(b), "ERP text-only preference disables mechanical interaction");
+        b.Profile.textOnlyLewd = false;
         sim.Elapsed = 8f;
         ItemEntity rope = sim.SpawnItem(AdultCatalog.Rope, a.Position);
         if (a.HeldItem != null) sim.Drop(a, a.HeldItem);
@@ -3592,14 +3598,16 @@ public static class StarforgeStationTools
             Check(shop.Name == "LustWish" && shopSim.Machines.FindAll(m => m.Type == AdultCatalog.Vendor).Count == 1
                 && !shopSim.Machines.Exists(m => m.Name == "KinkMate") && stockMatches,
                 "LustWish preserves all eight products, stock counts and icons on " + mapId);
-            var customer = shopSim.AddMember(profile.Clone(), cat.Job("assistant"), true);
+            CharacterProfile shopper = profile.Clone();
+            shopper.erpPreference = LewdPreference.No;
+            var customer = shopSim.AddMember(shopper, cat.Job("assistant"), true);
             customer.Position = shop.Center + Vector2.down;
             shopSim.AreaPower[shop.Area] = true;
             var stock = shop.Stock.Find(p => p.type == AdultCatalog.Wand);
             int credits = customer.Credits;
             Check(stock != null && shopSim.Vend(customer, shop, stock) == null
                 && customer.Credits == credits - StationSim.PriceOf(shop)
-                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "LustWish sells stock on " + mapId);
+                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "LustWish sells stock with ERP disabled on " + mapId);
         }
     }
 

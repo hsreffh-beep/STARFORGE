@@ -109,14 +109,15 @@ namespace Starforge
             if (modal) GUI.enabled = false;
 
             // Slots
-            Rect slots = new Rect(r.x + 10, r.y + 46, 210, r.height - 56);
+            float slotWidth = Mathf.Clamp(r.width * 0.14f, 146f, 204f);
+            Rect slots = new Rect(r.x + 10, r.y + 46, slotWidth, r.height - 56);
             theme.BoxLight(slots);
-            GUI.Label(new Rect(slots.x + 10, slots.y + 6, 190, 20), "<b>Персонажи</b>", theme.H2);
+            GUI.Label(new Rect(slots.x + 10, slots.y + 6, slots.width - 20, 20), "<b>Персонажи</b>", theme.H2);
             List<CharacterProfile> all = CharacterSlots.All();
             float sy = slots.y + 30;
             for (int i = 0; i < all.Count; i++)
             {
-                if (GUI.Button(new Rect(slots.x + 6, sy, 198, 26), (i + 1) + "  " + all[i].name, i == editingSlot ? theme.TabActive : theme.Tab))
+                if (GUI.Button(new Rect(slots.x + 6, sy, slots.width - 12, 26), (i + 1) + "  " + all[i].name, i == editingSlot ? theme.TabActive : theme.Tab))
                 {
                     editingSlot = i;
                     game.Profile = all[i].Clone();
@@ -124,13 +125,13 @@ namespace Starforge
                 }
                 sy += 28;
             }
-            if (all.Count < CharacterSlots.Count && GUI.Button(new Rect(slots.x + 6, sy + 4, 198, 26), "+ Новый персонаж", theme.Button))
+            if (all.Count < CharacterSlots.Count && GUI.Button(new Rect(slots.x + 6, sy + 4, slots.width - 12, 26), "+ Новый персонаж", theme.Button))
             {
                 editingSlot = all.Count;
                 game.Profile = game.NewRandomProfile();
             }
-            if (GUI.Button(new Rect(slots.x + 6, slots.yMax - 66, 198, 28), "Случайная внешность", theme.Button)) game.RandomizeProfile();
-            if (all.Count > 0 && GUI.Button(new Rect(slots.x + 6, slots.yMax - 34, 198, 28), "Удалить персонажа", theme.ButtonDanger))
+            if (GUI.Button(new Rect(slots.x + 6, slots.yMax - 66, slots.width - 12, 28), "Случайная внешность", theme.Button)) game.RandomizeProfile();
+            if (all.Count > 0 && GUI.Button(new Rect(slots.x + 6, slots.yMax - 34, slots.width - 12, 28), "Удалить персонажа", theme.ButtonDanger))
             {
                 CharacterSlots.Delete(editingSlot);
                 editingSlot = 0;
@@ -138,18 +139,18 @@ namespace Starforge
             }
 
             // Preview
-            Rect pv = new Rect(r.xMax - 300, r.y + 46, 290, r.height - 56);
+            float previewWidth = Mathf.Clamp(r.width * 0.22f, 212f, 310f);
+            Rect pv = new Rect(slots.xMax + 10, r.y + 46, previewWidth, r.height - 56);
             theme.BoxLight(pv);
-            // a holo pad under the preview, slowly pulsing
-            theme.Fill(new Rect(pv.x + 30, pv.y + 352, 230, 2), new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, 0.35f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.2f)));
-            GUI.Label(new Rect(pv.x + 10, pv.y + 6, 270, 20), "<b>Внешний вид</b>", theme.H2);
+            GUI.Label(new Rect(pv.x + 10, pv.y + 6, pv.width - 20, 20), "<b>Предпросмотр</b>", theme.H2);
             bool canPreviewAdult = p.age >= 18;
             if (!canPreviewAdult && creatorPreviewMode >= 2) creatorPreviewMode = 0;
             bool previewButtonsEnabled = GUI.enabled;
+            float modeWidth = (pv.width - 20) / 2f;
             for (int i = 0; i < PreviewModes.Length; i++)
             {
                 GUI.enabled = previewButtonsEnabled && (i < 2 || canPreviewAdult);
-                if (GUI.Button(new Rect(pv.x + 8 + i % 2 * 140, pv.y + 30 + i / 2 * 27, 134, 24), PreviewModes[i],
+                if (GUI.Button(new Rect(pv.x + 10 + i % 2 * modeWidth, pv.y + 30 + i / 2 * 27, modeWidth - 4, 24), PreviewModes[i],
                                i == creatorPreviewMode ? theme.TabActive : theme.Tab))
                 {
                     creatorPreviewMode = i;
@@ -157,10 +158,9 @@ namespace Starforge
                 }
             }
             GUI.enabled = previewButtonsEnabled;
-            Rect stage = new Rect(pv.x + 10, pv.y + 90, 270, 274);
-            for (int ty = 0; ty < 4; ty++)
-                for (int tx = 0; tx < 3; tx++)
-                    theme.Fill(new Rect(stage.x + tx * 90 + 1, stage.y + ty * 75 + 1, 88, 73), (tx + ty) % 2 == 0 ? new Color(0.22f, 0.24f, 0.27f) : new Color(0.25f, 0.27f, 0.3f));
+            Rect stage = new Rect(pv.x + 10, pv.y + 90, pv.width - 20, Mathf.Clamp(pv.height - 192, 132f, 324f));
+            theme.Fill(stage, new Color(0.09f, 0.12f, 0.17f));
+            theme.Fill(new Rect(stage.x + 10, stage.yMax - 18, stage.width - 20, 1), new Color(0.32f, 0.43f, 0.55f, 0.5f));
             JobDef job = game.SelectedJob ?? game.Catalog.Job(p.jobId) ?? game.Catalog.Job("assistant");
             bool casual = creatorPreviewMode == 1;
             bool showUnderlayers = !creatorPreviewChosen && (creatorTab == 6 || creatorTab == 3);
@@ -177,9 +177,13 @@ namespace Starforge
                 : showUnderlayers ? CharacterSprites.Get(p, null, true)
                 : CharacterSprites.Get(p, casual ? null : job, true, wear);
             // the doll leans with the tilt buttons (WhiteMoon tilt), turned around its feet
-            Rect dollRect = new Rect(stage.x + 15, stage.y + 20, 240, 240);
+            float side = Mathf.Max(64f, Mathf.Floor(Mathf.Min(stage.width - 24f, stage.height - 48f) / 32f) * 32f);
+            Rect dollRect = new Rect(Mathf.Round(stage.center.x - side / 2f), stage.yMax - 18f - side, side, side);
             Matrix4x4 dollKeep = GUI.matrix;
-            if (Mathf.Abs(previewTilt) > 0.1f) GUIUtility.RotateAroundPivot(previewTilt, new Vector2(dollRect.center.x, dollRect.yMax - 20f));
+            GUIUtility.ScaleAroundPivot(new Vector2(Mathf.Clamp(p.build, 0.9f, 1.12f), Mathf.Clamp(p.height, 0.9f, 1.1f)),
+                new Vector2(dollRect.center.x, dollRect.yMax));
+            if (Mathf.Abs(previewTilt) > 0.1f)
+                GUIUtility.RotateAroundPivot(previewTilt, new Vector2(dollRect.center.x, dollRect.yMax));
             theme.Sprite(dollRect, frames[previewDir]);
             GUI.matrix = dollKeep;
             if (GUI.Button(new Rect(stage.x + 4, stage.y + 4, 30, 24), "↶", theme.Button)) previewTilt = Mathf.Clamp(previewTilt - 15f, -45f, 45f);
@@ -187,12 +191,18 @@ namespace Starforge
             if (Mathf.Abs(previewTilt) > 0.1f && GUI.Button(new Rect(stage.x + 72, stage.y + 4, 30, 24), "0", theme.Button)) previewTilt = 0f;
             string[] dirs = { "Спереди", "Сзади", "Справа", "Слева" };
             if (GUI.Button(new Rect(pv.x + 8, stage.yMax + 8, 40, 28), "◄", theme.Button)) previewDir = (previewDir + 3) % 4;
-            GUI.Label(new Rect(pv.x + 50, stage.yMax + 12, 190, 20), dirs[previewDir], theme.Center);
+            GUI.Label(new Rect(pv.x + 50, stage.yMax + 12, pv.width - 100, 20), dirs[previewDir], theme.Center);
             if (GUI.Button(new Rect(pv.xMax - 48, stage.yMax + 8, 40, 28), "►", theme.Button)) previewDir = (previewDir + 1) % 4;
-            for (int d = 0; d < 4; d++) theme.Sprite(new Rect(pv.x + 12 + d * 68, stage.yMax + 46, 60, 60), frames[d]);
+            float facingWidth = (pv.width - 20) / 4f;
+            for (int d = 0; d < 4; d++)
+            {
+                Rect facing = new Rect(pv.x + 10 + d * facingWidth, stage.yMax + 44, facingWidth - 4, 50);
+                if (GUI.Button(facing, new GUIContent("", dirs[d]), previewDir == d ? theme.TabActive : theme.Tab)) previewDir = d;
+                theme.Sprite(new Rect(facing.center.x - 16f, facing.y + 9f, 32f, 32f), frames[d]);
+            }
 
             // Tabs and content
-            Rect content = new Rect(slots.xMax + 10, r.y + 46, pv.x - slots.xMax - 20, r.height - 104);
+            Rect content = new Rect(pv.xMax + 10, r.y + 46, r.xMax - pv.xMax - 20, r.height - 104);
             int columns = Mathf.Clamp(Mathf.FloorToInt(content.width / 96f), 1, CreatorTabs.Length);
             float tw = content.width / columns;
             float tabsHeight = 32 * Mathf.CeilToInt((float)CreatorTabs.Length / columns) + 2;
@@ -225,10 +235,11 @@ namespace Starforge
                 case ConsentTab: CreatorConsent(p, body); break;
             }
 
-            if (GUI.Button(new Rect(content.x, r.yMax - 48, 160, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
+            float footerWidth = Mathf.Min(224f, (content.width - 16f) / 3f);
+            if (GUI.Button(new Rect(content.x, r.yMax - 48, footerWidth, 34), "◄ Меню", theme.Button)) { CharacterSlots.Save(editingSlot, p); StartTransition(() => game.Phase = GamePhase.MainMenu); }
             GUI.enabled = p.name.Trim().Length >= 2;
-            if (GUI.Button(new Rect(content.x + 170, r.yMax - 48, 200, 34), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Персонаж сохранён."); }
-            if (GUI.Button(new Rect(content.xMax - 240, r.yMax - 48, 240, 34), "Выбрать профессию ►", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
+            if (GUI.Button(new Rect(content.x + footerWidth + 8, r.yMax - 48, footerWidth, 34), "Сохранить", theme.Button)) { CharacterSlots.Save(editingSlot, p); Toast("Персонаж сохранён."); }
+            if (GUI.Button(new Rect(content.xMax - footerWidth, r.yMax - 48, footerWidth, 34), "Выбрать профессию ►", theme.ButtonPrimary)) { CharacterSlots.Save(editingSlot, p); game.Phase = GamePhase.Jobs; }
             GUI.enabled = true;
             if (modal) DrawPicker();
             theme.EndCyber();

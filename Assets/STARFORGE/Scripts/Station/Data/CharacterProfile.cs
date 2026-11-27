@@ -19,7 +19,8 @@ namespace Starforge
         public int age = 25;
         // The adult module is intentional. Old characters and generated crew default to No.
         public LewdPreference erpPreference, restraintPreference, nonConPreference;
-        public bool requireLewdBarrier;
+        public bool requireLewdBarrier, textOnlyLewd;
+        public float lewdTolerance = 1f;
         public int genitalStyle, genitalSize = 2, chestSize, bellySize, hipsSize;
         public bool customAnatomyColor;
         public Color anatomyColor = new Color(0.72f, 0.43f, 0.38f);
