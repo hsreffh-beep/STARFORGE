@@ -100,15 +100,7 @@ namespace Starforge
             c.LastStepPos = c.Position;
             if (c.Walking || c.Lying || c.IsSilicon || c.BodySprite != null || Player == null || (c.Position - Player.Position).sqrMagnitude > 64f) return;
             if (!Gravity && !Magboots(c)) return;
-            if (platingTiles == null)
-            {
-                platingTiles = new bool[Map.Width * Map.Height];
-                foreach (int i in Map.File.plating) if (i >= 0 && i < platingTiles.Length) platingTiles[i] = true;
-                stepKind = new string[Map.Width * Map.Height];
-                if (Map.File.steps != null)
-                    foreach (StationStepSet st in Map.File.steps)
-                        foreach (int i in st.cells) if (i >= 0 && i < stepKind.Length) stepKind[i] = st.kind;
-            }
+            EnsureStepKinds();
             Int2 cell = c.Cell;
             if (!Map.InBounds(cell.x, cell.y)) return;
             int ci = Map.Index(cell.x, cell.y);
@@ -117,6 +109,73 @@ namespace Starforge
             if (!planetStep.TryGetValue(ci, out kind)) kind = stepKind[ci];
             if (kind == null) kind = platingTiles[ci] ? "plating" : "floor";
             Sfx("step_" + kind, c.Position);
+        }
+
+        void EnsureStepKinds()
+        {
+            if (platingTiles == null)
+            {
+                platingTiles = new bool[Map.Width * Map.Height];
+                foreach (int i in Map.File.plating) if (i >= 0 && i < platingTiles.Length) platingTiles[i] = true;
+                if (stepKind != null) return;   // kept across plating changes: pried and laid tiles edit it
+                stepKind = new string[Map.Width * Map.Height];
+                if (Map.File.steps != null)
+                    foreach (StationStepSet st in Map.File.steps)
+                        foreach (int i in st.cells) if (i >= 0 && i < stepKind.Length) stepKind[i] = st.kind;
+            }
+        }
+
+        // ------------------------------------------------------------ floor tiles (BM floor_tile)
+
+        static readonly string[][] TileOfStep = { new[] { "wood", "/obj/item/stack/tile/wood" }, new[] { "carpet", "/obj/item/stack/tile/carpet" }, new[] { "grass", "/obj/item/stack/tile/grass" } };
+        Dictionary<string, int> tileSprite;
+
+        /// <summary>A stack type without its amount suffix (/fifty, /ten...): the tile itself.</summary>
+        static string BaseTile(string type)
+        {
+            foreach (string s in new[] { "/fifty", "/sixty", "/thirty", "/twenty", "/ten", "/four", "/loaded", "/cyborg" })
+                if (type.EndsWith(s)) return type.Substring(0, type.Length - s.Length);
+            return type;
+        }
+
+        void LearnTileSprites()
+        {
+            if (tileSprite != null) return;
+            EnsureStepKinds();
+            tileSprite = new Dictionary<string, int>();
+            for (int i = 0; i < stepKind.Length; i++)
+            {
+                if (stepKind[i] == null || platingTiles[i] || Map.File.turfKind[i] != StationFile.TurfFloor) continue;
+                foreach (string[] t in TileOfStep) if (t[0] == stepKind[i] && !tileSprite.ContainsKey(t[1])) tileSprite[t[1]] = Map.File.turfSprite[i];
+            }
+        }
+
+        /// <summary>The tile a crowbar pries off this floor (BM floor_tile): wood, carpet, grass, else a steel tile.</summary>
+        string PryTile(int i)
+        {
+            EnsureStepKinds();
+            foreach (string[] t in TileOfStep) if (t[0] == stepKind[i]) return t[1];
+            return "/obj/item/stack/tile/plasteel";
+        }
+
+        /// <summary>Prying: the tile keeps the look of the floor it came from, so it goes back down the same.</summary>
+        void RememberTile(int i, string tile)
+        {
+            LearnTileSprites();
+            if (tile != "/obj/item/stack/tile/plasteel" || !tileSprite.ContainsKey(tile)) tileSprite[tile] = Map.File.turfSprite[i];
+            stepKind[i] = null;
+        }
+
+        /// <summary>The floor sprite for a tile put down (null: the plain floor) and its footsteps.</summary>
+        int TileLook(int i, string type, int plain)
+        {
+            LearnTileSprites();
+            string b = BaseTile(type);
+            foreach (string[] t in TileOfStep) if (b.StartsWith(t[1])) stepKind[i] = t[0];
+            int s;
+            if (tileSprite.TryGetValue(b, out s)) return s;
+            foreach (string[] t in TileOfStep) if (b.StartsWith(t[1]) && tileSprite.TryGetValue(t[1], out s)) return s;
+            return plain;
         }
 
         void TickFeedback(CrewMember c, float dt)

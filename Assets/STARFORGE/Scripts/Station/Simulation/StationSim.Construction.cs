@@ -635,7 +635,8 @@ namespace Starforge
             Int2 cell = new Int2(o.x, o.y);
             if (o.kind == "grille")
             {
-                if (Tool(h, "wirecutter")) return Step("Перекусываете решётку", 1.5f, () => { if (Map.Removed[k]) return null; Map.RemoveObject(k); DropStack(Rods, 2, cell); Sfx("wirecut", c.Position); Changed(cell); return "Решётка разобрана: два прута."; });
+                BuildStep gs = PlanGrille(c, k, h);
+                if (gs != null) return gs;
                 bool hasWindow = false;
                 foreach (int j in Map.ObjectsAt(o.x, o.y)) if (!Map.Removed[j] && Map.File.objects[j].kind == "window") hasWindow = true;
                 if (!hasWindow && (Is(h, Glass) || Is(h, RGlass)))
@@ -646,24 +647,7 @@ namespace Starforge
                 }
                 return null;
             }
-            if (o.kind == "window")
-            {
-                bool loose = looseWindows.Contains(k);
-                if (Tool(h, "screwdriver")) return Step(loose ? "Закрепляете окно" : "Откручиваете окно", 2f, () => { if (Map.Removed[k]) return null; if (!looseWindows.Remove(k)) looseWindows.Add(k); Sfx("screwdriver", c.Position); return looseWindows.Contains(k) ? "Окно откреплено: гаечный ключ его разберёт." : "Окно закреплено."; });
-                if (loose && Tool(h, "wrench")) return Step("Разбираете окно", 2f, () =>
-                {
-                    if (Map.Removed[k]) return null;
-                    Map.RemoveObject(k);
-                    looseWindows.Remove(k);
-                    bool full = o.type.Contains("fulltile") || Mathf.Abs(o.px) < 1f && Mathf.Abs(o.py) < 1f;
-                    DropStack(o.type.Contains("plasma") ? "/obj/item/stack/sheet/plasmaglass" : o.type.Contains("reinforced") ? RGlass : Glass, full ? 2 : 1, cell);
-                    Atmos.ActivateAround(Map.Index(cell.x, cell.y));
-                    Sfx("ratchet", c.Position);
-                    Changed(cell);
-                    return "Окно разобрано на стекло.";
-                });
-                return null;
-            }
+            if (o.kind == "window") return PlanWindow(c, k, h);
             if (o.type.StartsWith(TableFrame)) return PlanTableFrame(c, k, h);
             if (o.kind == "table" && Tool(h, "wrench") && c.Intent == IntentHelp)
                 return Step("Разбираете стол", 2f, () =>

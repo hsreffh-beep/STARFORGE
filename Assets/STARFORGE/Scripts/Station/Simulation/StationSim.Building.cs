@@ -184,7 +184,7 @@ namespace Starforge
             }
             else if (IsFloorTile(h.Def))
             {
-                f.turfSprite[i] = floorSprite;
+                f.turfSprite[i] = TileLook(i, h.Def.type, floorSprite);
                 SetPlating(i, false);
                 UseStack(c, h, 1);
                 Sfx("step_floor", c.Position);
@@ -192,9 +192,11 @@ namespace Starforge
             }
             else if (h.Def.tool == "crowbar")
             {
+                string tile = PryTile(i);
+                RememberTile(i, tile);
                 f.turfSprite[i] = platingSprite;
                 SetPlating(i, true);
-                SpawnItem("/obj/item/stack/tile/plasteel", new Vector2(cell.x + 0.5f, cell.y + 0.4f));
+                SpawnItem(tile, new Vector2(cell.x + 0.5f, cell.y + 0.4f));
                 Sfx("crowbar", c.Position);
                 msg = "Плитка снята: под ней голое покрытие и кабели.";
             }

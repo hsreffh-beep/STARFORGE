@@ -2965,6 +2965,55 @@ public static class StarforgeStationTools
     /// whole suite) for changes that do not touch the crew bots.</summary>
     static void RunNewMechanics(StationFile file, CrewCatalog cat, JobDef engineer)
     {
+        // BM window states: a reinforced pane comes out screwdriver, crowbar, screwdriver, wrench; a pried wood floor
+        // gives a wood tile that goes back down looking the same
+        {
+            StationSim wfz = new StationSim(file, cat, 5252);
+            CrewMember wfMe = wfz.AddMember(new CharacterProfile { name = "Стекольщик" }, engineer, true);
+            wfz.Threats = false;
+            wfz.CrewAiDisabled = true;
+            int wfK = -1;
+            for (int wfI = 0; wfI < wfz.Map.File.objects.Length && wfK < 0; wfI++)
+            {
+                StationObject wfO = wfz.Map.File.objects[wfI];
+                if (!wfz.Map.Removed[wfI] && wfO.kind == "window" && wfO.type.Contains("reinforced") && !wfO.type.Contains("plasma") && wfO.type.Contains("fulltile")) wfK = wfI;
+            }
+            string wfLog = "";
+            bool wfEarly = false, wfGone = false;
+            if (wfK >= 0)
+            {
+                Int2 wfCell = new Int2(wfz.Map.File.objects[wfK].x, wfz.Map.File.objects[wfK].y);
+                wfMe.Position = wfCell.ToCenter();
+                wfMe.Intent = StationSim.IntentHelp;
+                ItemEntity wfW = Hold(wfz, wfMe, "/obj/item/wrench", 1);
+                wfEarly = wfz.PlanBuild(wfMe, wfCell, wfW, wfK, null, null) == null;   // a wrench does nothing to a fastened pane
+                foreach (string wfT in new[] { "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/screwdriver", "/obj/item/wrench" })
+                    wfLog += DoStep(wfz, wfMe, wfCell, Hold(wfz, wfMe, wfT, 1), wfK, null) + " | ";
+                wfGone = wfz.Map.Removed[wfK];
+            }
+            int wfTile = -1;
+            if (wfz.Map.File.steps != null)
+                foreach (StationStepSet wfS in wfz.Map.File.steps)
+                    if (wfS.kind == "wood")
+                        foreach (int wfC in wfS.cells)
+                            if (wfTile < 0 && wfz.Map.File.turfKind[wfC] == StationFile.TurfFloor && System.Array.IndexOf(wfz.Map.File.plating, wfC) < 0 && !wfz.Map.IsSolid(wfC % wfz.Map.Width, wfC / wfz.Map.Width)
+                                && wfz.Map.DoorAt(wfC % wfz.Map.Width, wfC / wfz.Map.Width) == null && wfz.MachineAt(new Int2(wfC % wfz.Map.Width, wfC / wfz.Map.Width)) == null) wfTile = wfC;
+            bool wfWood = false, wfSame = false;
+            if (wfTile >= 0)
+            {
+                Int2 wfFc = new Int2(wfTile % wfz.Map.Width, wfTile / wfz.Map.Width);
+                int wfSprite = wfz.Map.File.turfSprite[wfTile];
+                wfMe.Position = wfFc.ToCenter();
+                wfLog += wfz.Build(wfMe, wfFc, Hold(wfz, wfMe, "/obj/item/crowbar", 1)) + " | ";
+                ItemEntity wfPried = wfz.Items.Find(e => e.Def.type == "/obj/item/stack/tile/wood" && (e.Pos - wfFc.ToCenter()).magnitude < 1f);
+                wfWood = wfPried != null;
+                wfLog += wfz.Build(wfMe, wfFc, Hold(wfz, wfMe, "/obj/item/stack/tile/wood", 4));
+                wfSame = wfz.Map.File.turfSprite[wfTile] == wfSprite;
+            }
+            Check(wfK >= 0 && wfEarly && wfGone && wfTile >= 0 && wfWood && wfSame,
+                  "BM windows: a reinforced pane (" + wfK + ") ignores a wrench while fastened (" + wfEarly + ") and comes out screwdriver, crowbar, screwdriver, wrench (" + wfGone + "); a crowbar on a wood floor gives a wood tile ("
+                  + wfWood + ") that goes back down looking the same (" + wfSame + "): " + wfLog);
+        }
         // megafauna (StationSim.Megafauna): the drake's swoop is untouchable and slams, the colossus shoots six death
         // bolts, the hierophant marks crosses of tiles that strike late, bubblegum charges to its mark
         {

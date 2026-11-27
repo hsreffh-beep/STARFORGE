@@ -145,6 +145,8 @@ namespace Starforge
             if (purpose.Length > 0) s += "\n" + purpose;
             string bm = TypeDesc(o.type);
             if (bm.Length > 0) s += "\n<i>" + bm + "</i>";
+            string stage = WindowStateText(k);
+            if (stage.Length > 0) s += "\n" + stage;
             float max = MaxIntegrity(o);
             if (max > 0f)
             {
