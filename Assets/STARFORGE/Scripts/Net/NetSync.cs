@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>Message kinds of the STARFORGE network protocol.</summary>
     public static class NetMsg
     {
-        public const int Version = 8;
+        public const int Version = 9;
         // client → host
         public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Ready = 5, Ping = 6, Bye = 9;
         // host → client

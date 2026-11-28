@@ -339,6 +339,11 @@ namespace Starforge
 
         public void Build(StationSim s, StationAtlas stationAtlas)
         {
+            foreach (var step in BuildSteps(s, stationAtlas)) { }
+        }
+
+        internal System.Collections.IEnumerable BuildSteps(StationSim s, StationAtlas stationAtlas)
+        {
             Clear();
             sim = s;
             map = s.Map;
@@ -384,10 +389,13 @@ namespace Starforge
             vfx.Bind(s, this, additive, template);
 
             seatOver.Clear();
-            BuildStatic();
+            foreach (var step in BuildStatic()) yield return null;
             BuildDoors();
+            yield return null;
             BuildClosets();
+            yield return null;
             walls = PostFX.Mood ? new WallDepth(sim, atlas, root) : null;
+            yield return null;
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
@@ -507,7 +515,7 @@ namespace Starforge
         List<int>[] chunkObjects;
         List<GameObject>[] chunkViews;
 
-        void BuildStatic()
+        System.Collections.IEnumerable BuildStatic()
         {
             StationFile f = map.File;
             chunkObjects = new List<int>[ChunksX * ChunksY];
@@ -528,7 +536,7 @@ namespace Starforge
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
                 chunkObjects[c].Add(k);
             }
-            for (int c = 0; c < ChunksX * ChunksY; c++) BuildStaticChunk(c);
+            for (int c = 0; c < ChunksX * ChunksY; c++) { BuildStaticChunk(c); yield return null; }
         }
 
         /// <summary>Turf and the objects still standing in one chunk (rebuilt when a window breaks).</summary>

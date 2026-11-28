@@ -175,6 +175,7 @@ namespace Starforge
             netListener = null;
             netServer = null;
             NetRole = NetRole.None;
+            joinSteps = null;
             clientWelcomed = false;
             if (UI != null) UI.ToastSink = null;
             clientFrame = new VirtualInput();
@@ -288,9 +289,10 @@ namespace Starforge
             rp.UI.ToastSink = t => NetSendToast(captured, t);
             rp.TurfKind = (int[])file.turfKind.Clone();
             rp.TurfSprite = (int[])file.turfSprite.Clone();
-            rp.Objects = file.objects.Length;
+            rp.Objects = Sim.InitialObjectCount;
             rp.Machines = file.machines.Length;
-            rp.ObjLast = new long[file.objects.Length];
+            rp.ObjLast = new long[rp.Objects];
+            for (int k = file.objects.Length; k < rp.Objects; k++) rp.ObjLast[k] = long.MinValue;
             for (int k = 0; k < file.objects.Length; k++) rp.ObjLast[k] = ObjKey(file.objects[k], false);
             remotes.Add(rp);
             MemoryStream ms;
@@ -1035,7 +1037,22 @@ namespace Starforge
             // a frame spends at most ~60 ms on the host's messages (the rest wait for the next frame), so applying a
             // heavy snapshot never freezes the window; a slow message is logged with its kind
             System.Diagnostics.Stopwatch frameWatch = System.Diagnostics.Stopwatch.StartNew();
-            while (netServer != null && guard++ < 200 && (guard == 1 || frameWatch.ElapsedMilliseconds < 60) && netServer.TryReceive(out b))
+            if (joinSteps != null)
+            {
+                try
+                {
+                    while (joinSteps.MoveNext())
+                        if (frameWatch.ElapsedMilliseconds >= 8) return;
+                    joinSteps = null;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    NetClientFailed("Ошибка загрузки станции: " + e.Message);
+                    return;
+                }
+            }
+            while (joinSteps == null && netServer != null && guard++ < 200 && (guard == 1 || frameWatch.ElapsedMilliseconds < 60) && netServer.TryReceive(out b))
             {
                 long msgStart = frameWatch.ElapsedMilliseconds;
                 try
@@ -1126,6 +1143,8 @@ namespace Starforge
             }
         }
 
+        System.Collections.IEnumerator joinSteps;
+
         void NetClientWelcome(BinaryReader r)
         {
             int seed = r.ReadInt32();
@@ -1133,12 +1152,20 @@ namespace Starforge
             string stationName = r.ReadString();
             string station = r.ReadString();
             if (Array.IndexOf(Stations, station) < 0) throw new IOException("Неизвестная карта: " + station);
+            joinSteps = InitializeClient(station, seed, stationName);
+        }
+
+        System.Collections.IEnumerator InitializeClient(string station, int seed, string stationName)
+        {
             EnsureStation(station);
-            Sim = new StationSim(file, Catalog, seed);
+            yield return null;
+            Sim = new StationSim(file, Catalog, seed, true);
+            yield return null;
+            foreach (var step in Sim.InitializeSystems()) yield return null;
             Sim.MirrorBegin();
             Sim.StationName = stationName;
             HookLocalSound();
-            Renderer.Build(Sim, atlas);
+            foreach (var step in Renderer.BuildSteps(Sim, atlas)) yield return null;
             SpawnPawns();
             clientCrewVals.Clear();
             clientItems.Clear(); clientInv.Clear(); clientMach.Clear(); clientDoors = null; clientCreatures.Clear();

@@ -13,7 +13,7 @@ namespace Starforge
     public class StationNetDemo : MonoBehaviour
     {
         StationGame game;
-        string role, address, shotDir;
+        string role, address, shotDir, probeDir;
         float stay = 40f;
 
         public static void AttachIfRequested(StationGame game)
@@ -30,6 +30,8 @@ namespace Starforge
             d.shotDir = s >= 0 && s + 1 < a.Length ? a[s + 1] : null;
             int t = Array.IndexOf(a, "-sfnettime");
             if (t >= 0 && t + 1 < a.Length) float.TryParse(a[t + 1], out d.stay);
+            int probe = Array.IndexOf(a, "-sfnetprobe");
+            if (probe >= 0 && probe + 1 < a.Length) d.probeDir = a[probe + 1];
             d.StartCoroutine(d.Run());
         }
 
@@ -72,6 +74,11 @@ namespace Starforge
                 foreach (RemotePlayer rp in game.Remotes)
                     Log("host sees " + rp.Name + " crew " + rp.Crew.Id + " intent " + rp.Crew.Intent + " at " + rp.Crew.Position.ToString("F2") + " hands " + (rp.Crew.Hands[0] != null ? rp.Crew.Hands[0].Def.name : "-") + "/" + (rp.Crew.Hands[1] != null ? rp.Crew.Hands[1].Def.name : "-")
                         + " sent " + rp.Peer.BytesOut + " recv " + rp.Peer.BytesIn);
+                if (probeDir != null && game.Remotes.Count > 0 && File.Exists(Path.Combine(probeDir, "client-ready")))
+                {
+                    yield return ProbeHost(game.Remotes[0]);
+                    yield break;
+                }
                 if (game.Remotes.Count > 0 && seen == 0) { seen = 1; yield return Shot("net_host"); }
                 else if (game.Remotes.Count > 0 && seen == 1 && game.Sim.Radio.Log.Exists(m => m.Text != null && m.Text.Contains("Привет со второго компьютера!")))
                 {
@@ -123,6 +130,7 @@ namespace Starforge
             game.NetSendGui(game.UI.NetDemoEvent(EventType.MouseUp, ic), game.UI);
             { float tw = Time.realtimeSinceStartup + (1.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
             Log("client intent after HUD click: " + me.Intent);
+            if (probeDir != null) { yield return ProbeClient(); yield break; }
             float end = Time.realtimeSinceStartup + Mathf.Max(5f, stay - 20f);
             while (Time.realtimeSinceStartup < end) { float tw = Time.realtimeSinceStartup + (1f); while (Time.realtimeSinceStartup < tw) yield return null; }
             int local = 0, sys = 0;
@@ -131,6 +139,97 @@ namespace Starforge
             Log("client log: local " + local + " system " + sys + " last: " + (sim.Radio.Log.Count > 0 ? sim.Radio.Log[sim.Radio.Log.Count - 1].Text : "-"));
             Log("client crew " + sim.Crew.Count + " items " + sim.Items.Count + " at " + me.Position.ToString("F2"));
             yield return Shot("net_client_end");
+        }
+
+        [Serializable]
+        class ProbeState
+        {
+            public int door, closet, chair, shoes, wornBy, x, y;
+            public bool doorOpen, closetOpen;
+            public string builtType;
+        }
+
+        IEnumerator ProbeHost(RemotePlayer remote)
+        {
+            StationSim sim = game.Sim;
+            CrewMember c = remote.Crew;
+            DoorState door = Array.Find(sim.Map.Doors, d => d.Firelock && !d.Welded);
+            Machine box = sim.Machines.Find(m => m.Cls == "closet" && !m.Locked && !m.Broken && m.ObjIndex >= 0 && !sim.Map.Removed[m.ObjIndex] && m.Occupant == null);
+            ItemEntity shoes = StationSim.StripItemIn(c, "feet");
+            if (door == null || box == null || shoes == null) throw new InvalidOperationException("network probe fixture missing");
+            sim.Unequip(c, "feet");
+            Int2 cell = c.Cell;
+            ItemEntity sheet = sim.SpawnItem("/obj/item/stack/sheet/metal", c.Position);
+            CraftRecipe recipe = sim.RecipesFor(sheet).Find(r => r.Structure && r.Result.StartsWith("/obj/structure/chair") && sim.CanBuildStructure(r));
+            if (recipe == null) throw new InvalidOperationException("Metal chair recipe missing");
+            sheet.Amount = recipe.Cost + 1;
+            int chair = sim.Map.File.objects.Length;
+            string built = null;
+            try
+            {
+                for (int y = -1; y <= 1 && sim.Map.File.objects.Length == chair; y++)
+                    for (int x = -1; x <= 1 && sim.Map.File.objects.Length == chair; x++)
+                    {
+                        sim.BuildTarget = new Int2(cell.x + x, cell.y + y);
+                        built = sim.BuildStructure(c, sheet, recipe);
+                    }
+            }
+            finally { sim.BuildTarget = null; }
+            if (sim.Map.File.objects.Length <= chair) throw new InvalidOperationException("network probe chair: " + built);
+            StationObject obj = sim.Map.File.objects[chair];
+            var expected = new ProbeState { door = Array.IndexOf(sim.Map.Doors, door), closet = box.Id, chair = chair,
+                x = obj.x, y = obj.y, builtType = obj.type, shoes = shoes.Id, wornBy = c.Id };
+            for (int n = 0; n < 60; n++)
+            {
+                float next = Time.realtimeSinceStartup + 30f;
+                sim.PryFirelock(c, door);
+                sim.ToggleCloset(c, box);
+                expected.doorOpen = door.Open;
+                expected.closetOpen = box.Opened;
+                string path = Path.Combine(probeDir, "state" + n);
+                File.WriteAllText(path + ".tmp", JsonUtility.ToJson(expected));
+                File.Move(path + ".tmp", path);
+                while (!File.Exists(path + ".ok") && Time.realtimeSinceStartup < next) yield return null;
+                if (!File.Exists(path + ".ok")) throw new TimeoutException("No agreement at sample " + n);
+                while (Time.realtimeSinceStartup < next) yield return null;
+            }
+        }
+
+        IEnumerator ProbeClient()
+        {
+            File.WriteAllText(Path.Combine(probeDir, "client-ready"), "");
+            for (int n = 0; n < 60; n++)
+            {
+                string path = Path.Combine(probeDir, "state" + n);
+                float deadline = Time.realtimeSinceStartup + 55f;
+                while (!File.Exists(path) && Time.realtimeSinceStartup < deadline) yield return null;
+                ProbeState state = JsonUtility.FromJson<ProbeState>(File.ReadAllText(path));
+                bool agreed = false;
+                while (!agreed && Time.realtimeSinceStartup < deadline)
+                {
+                    StationSim sim = game.Sim;
+                    Machine box = sim.MirrorMachine(state.closet);
+                    StationObject[] objects = sim.Map.File.objects;
+                    ItemEntity shoes = sim.MirrorItemById(state.shoes);
+                    agreed = sim.Player != null && sim.Player.Id == state.wornBy && shoes != null
+                        && Array.IndexOf(sim.Player.Hands, shoes) >= 0 && StationSim.StripItemIn(sim.Player, "feet") == null
+                        && sim.Map.Doors[state.door].Open == state.doorOpen && box != null && box.Opened == state.closetOpen
+                        && state.chair < objects.Length && !sim.Map.Removed[state.chair] && objects[state.chair].type == state.builtType
+                        && objects[state.chair].x == state.x && objects[state.chair].y == state.y;
+                    if (!agreed) yield return null;
+                }
+                if (!agreed)
+                {
+                    StationSim sim = game.Sim;
+                    string actual = state.chair < sim.Map.File.objects.Length ? sim.Map.File.objects[state.chair].type : "missing";
+                    throw new InvalidOperationException("Sample " + n + " expected " + JsonUtility.ToJson(state)
+                        + " actual door=" + sim.Map.Doors[state.door].Open + " closet=" + sim.MirrorMachine(state.closet)?.Opened
+                        + " structure=" + actual + " footwear=" + StationSim.StripItemIn(sim.Player, "feet")?.Id
+                        + " hands=" + sim.Player.Hands[0]?.Id + "/" + sim.Player.Hands[1]?.Id);
+                }
+                File.WriteAllText(path + ".ok", "");
+                Log("agreed sample " + n + " " + game.NetStatus);
+            }
         }
 
         IEnumerator Walk(string dir, float seconds)

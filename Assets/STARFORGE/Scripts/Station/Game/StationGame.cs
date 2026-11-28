@@ -351,7 +351,7 @@ namespace Starforge
             if (FadeTimer > 0f) FadeTimer -= Time.unscaledDeltaTime;
             NetPoll();
             HangWatch.Stage = "Update.after NetPoll";
-            if (Sim == null) return;
+            if (Sim == null || (Phase == GamePhase.Loading && NetRole == NetRole.Client)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (Phase != GamePhase.Playing)
             {
@@ -475,7 +475,7 @@ namespace Starforge
         void LateUpdate()
         {
             HangWatch.Stage = "LateUpdate";
-            if (CameraRig == null) return;
+            if (CameraRig == null || (Phase == GamePhase.Loading && NetRole == NetRole.Client)) return;
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
             if (AGhost || Observer) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
