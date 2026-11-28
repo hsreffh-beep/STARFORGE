@@ -73,15 +73,15 @@ namespace Starforge
                     Log("host sees " + rp.Name + " crew " + rp.Crew.Id + " intent " + rp.Crew.Intent + " at " + rp.Crew.Position.ToString("F2") + " hands " + (rp.Crew.Hands[0] != null ? rp.Crew.Hands[0].Def.name : "-") + "/" + (rp.Crew.Hands[1] != null ? rp.Crew.Hands[1].Def.name : "-")
                         + " sent " + rp.Peer.BytesOut + " recv " + rp.Peer.BytesIn);
                 if (game.Remotes.Count > 0 && seen == 0) { seen = 1; yield return Shot("net_host"); }
-                else if (game.Remotes.Count > 0 && seen < 5 && ++seen == 5)
+                else if (game.Remotes.Count > 0 && seen == 1 && game.Sim.Radio.Log.Exists(m => m.Text != null && m.Text.Contains("Привет со второго компьютера!")))
                 {
-                    // a wrench at the remote player's feet, to pick up
+                    seen = 2;  // the client has finished walking and sent its chat message
                     CrewMember rc = game.Remotes[0].Crew;
                     Vector2 at = rc.Position;
                     foreach (Vector2 dv in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
                         if (game.Sim.Map.Passable(Mathf.FloorToInt(rc.Position.x + dv.x), Mathf.FloorToInt(rc.Position.y + dv.y), null)) { at = rc.Position + dv; break; }
                     ItemEntity wr = game.Sim.SpawnItem("/obj/item/wrench", at);
-                    Log("host put a wrench #" + (wr != null ? wr.Id : 0) + " at " + rc.Position.ToString("F2"));
+                    Log("host put a wrench #" + (wr != null ? wr.Id : 0) + " at " + at.ToString("F2"));
                 }
             }
             foreach (ChatMessage m in game.Sim.Radio.Log) if (m.Local) Log("host chat: " + m.Speaker + ": " + m.Text);
@@ -115,6 +115,7 @@ namespace Starforge
                 { float tw = Time.realtimeSinceStartup + (1.5f); while (Time.realtimeSinceStartup < tw) yield return null; }
                 Log("client hands after click: " + (me.Hands[0] != null ? me.Hands[0].Def.name + "#" + me.Hands[0].Id : "-") + " / " + (me.Hands[1] != null ? me.Hands[1].Def.name + "#" + me.Hands[1].Id : "-") + " item holder " + (it.Holder != null ? it.Holder.Name : "none"));
             }
+            else Debug.LogError("STARFORGE NETDEMO: expected wrench not found");
             yield return Shot("net_client_mid");
             // an interface click: the «harm» intent button of the HUD, replayed in the host's copy of this HUD
             Vector2 ic = game.UI.IntentCenter(3);

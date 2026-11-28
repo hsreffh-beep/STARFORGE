@@ -280,6 +280,11 @@ namespace Starforge
             }
             catch (Exception e)
             {
+                if (NetHostPending)
+                {
+                    NetHostPending = false;
+                    NetShutdown();
+                }
                 LoadError = e.Message;
                 Debug.LogException(e);
                 Phase = GamePhase.Jobs;

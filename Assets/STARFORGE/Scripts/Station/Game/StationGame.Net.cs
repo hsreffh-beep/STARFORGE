@@ -123,6 +123,20 @@ namespace Starforge
                 NetStartClient(NetJoinAddress, NetPortNumber);
                 return true;
             }
+            if (NetHostPending)
+            {
+                try
+                {
+                    netListener = new NetListener(NetPortNumber, Array.IndexOf(Environment.GetCommandLineArgs(), "-sfnetlocal") >= 0);
+                }
+                catch (Exception e)
+                {
+                    NetHostPending = false;
+                    LoadError = NetStatus = "Не удалось открыть порт " + NetPortNumber + ": " + e.Message;
+                    Debug.LogWarning("STARFORGE NET " + NetStatus);
+                    return true;
+                }
+            }
             return false;
         }
 
@@ -133,7 +147,6 @@ namespace Starforge
             try
             {
                 EnsureTables();
-                netListener = new NetListener(NetPortNumber, Array.IndexOf(Environment.GetCommandLineArgs(), "-sfnetlocal") >= 0);
                 NetRole = NetRole.Host;
                 Sim.Radio.Received += NetOnChat;
                 Sim.SoundAt += NetOnSound;
@@ -145,8 +158,8 @@ namespace Starforge
             }
             catch (Exception e)
             {
-                NetStatus = "Не удалось открыть порт " + NetPortNumber + ": " + e.Message;
-                Sim.Notice(NetStatus);
+                QuitToMenu();
+                LoadError = NetStatus = "Не удалось запустить сетевую смену: " + e.Message;
                 Debug.LogWarning("STARFORGE NET " + NetStatus);
             }
         }
@@ -986,6 +999,7 @@ namespace Starforge
 
         void SendInput(VirtualInput input)
         {
+            if (netServer == null || !netServer.Alive || Phase != GamePhase.Playing || Sim?.Player == null) return;
             input.Sequence = ++nextInput;
             predictedInput.Enqueue((input.Sequence, Sim.Player.Position - predictionBias));
             if (predictedInput.Count > 256) predictedInput.Dequeue();
