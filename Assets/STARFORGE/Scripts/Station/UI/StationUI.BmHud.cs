@@ -92,6 +92,7 @@ namespace Starforge
             GUI.Label(new Rect(tab.x + 12f, tab.y + 5f, 90f, 20f), UITheme.Colored("Одежда", tabInk), theme.Small);
             GUI.Label(new Rect(tab.xMax - 24f, tab.y + 5f, 18f, 20f), UITheme.Colored(showWardrobe ? "▾" : "▴", tabInk), theme.Center);
             Block(tab);
+            StationNetDemo.Control("wardrobe", tab);
             if (tab.Contains(Event.current.mousePosition)) tip = showWardrobe ? "Свернуть одежду" : "Одежда (бельё — кнопкой внизу панели)";
             if (GUI.Button(tab, "", GUIStyle.none)) { showWardrobe = !showWardrobe; game.Sound.Click(); }
 
@@ -149,6 +150,7 @@ namespace Starforge
         void EquipSlotInput(StationSim sim, CrewMember me, string slot, Rect r, ItemEntity e)
         {
             slotRects[slot] = r;
+            if (slot == "feet") StationNetDemo.Control("feet", r);
             if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 3, r.width - 5, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), MiniR());
             if (r.Contains(Event.current.mousePosition)) tip = e != null ? e.Def.name : StationSim.SlotName(slot);
             if (!GUI.Button(r, "", GUIStyle.none)) return;
@@ -162,8 +164,17 @@ namespace Starforge
                 else if (e.Mod != null) ShowMod = !ShowMod;
                 else showPack = !showPack;
             }
-            else if (me.HeldItem != null) res = e == null ? sim.PutInSlot(me, slot) : "Слот занят.";
-            else if (e != null) res = sim.TakeFromSlot(me, slot);
+            else if (me.HeldItem != null)
+            {
+                if (e != null) res = "Слот занят.";
+                else if (game.NetRole == NetRole.Client) game.RequestGear(me, slot, me.HeldItem, true);
+                else if (GIn.V == null) res = sim.PutInSlot(me, slot);
+            }
+            else if (e != null)
+            {
+                if (game.NetRole == NetRole.Client) game.RequestGear(me, slot, e);
+                else if (GIn.V == null) res = sim.TakeFromSlot(me, slot);
+            }
             if (res != null) Toast(res); else game.Sound.Click();
         }
 

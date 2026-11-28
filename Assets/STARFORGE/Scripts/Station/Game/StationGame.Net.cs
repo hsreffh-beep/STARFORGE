@@ -326,6 +326,41 @@ namespace Starforge
             byte kind = r.ReadByte();
             switch (kind)
             {
+                case NetMsg.Gear:
+                case NetMsg.BuildAt:
+                    if (!rp.Ready || rp.Crew == null || !rp.Crew.CanAct) break;
+                    BeginRemote(rp);
+                    try
+                    {
+                        if (kind == NetMsg.Gear)
+                        {
+                            int targetId = r.ReadInt32(), itemId = r.ReadInt32();
+                            string slot = r.ReadString();
+                            if (r.ReadBoolean())
+                            {
+                                if (targetId == rp.Crew.Id && rp.Crew.HeldItem?.Id == itemId && !rp.Crew.Worn.ContainsKey(slot))
+                                    UI.Toast(Sim.PutInSlot(rp.Crew, slot));
+                                break;
+                            }
+                            CrewMember target = Sim.Crew.Find(c => c.Id == targetId);
+                            ItemEntity item = target == null ? null : StationSim.StripItemIn(target, slot);
+                            if (item == null || item.Id != itemId || rp.Crew.HeldItem != null) break;
+                            if (target == rp.Crew) UI.Toast(Sim.TakeFromSlot(rp.Crew, slot));
+                            else UI.BeginStrip(rp.Crew, target, slot, item);
+                        }
+                        else
+                        {
+                            int id = r.ReadInt32();
+                            string result = r.ReadString();
+                            Int2 cell = new Int2(r.ReadInt32(), r.ReadInt32());
+                            ItemEntity sheet = rp.Crew.HeldItem;
+                            if (sheet == null || sheet.Id != id || !Sim.Map.InBounds(cell.x, cell.y)) break;
+                            CraftRecipe recipe = Sim.RecipesFor(sheet).Find(x => x.Structure && x.Result == result);
+                            if (recipe != null) UI.BeginPlacement(rp.Crew, sheet, recipe, cell);
+                        }
+                    }
+                    finally { EndRemote(rp); }
+                    break;
                 case NetMsg.Ready:
                     rp.Loaded = true;
                     rp.LastInputAt = Time.realtimeSinceStartup;
@@ -923,6 +958,24 @@ namespace Starforge
         }
 
         // ------------------------------------------------------------ client
+
+        internal void RequestGear(CrewMember target, string slot, ItemEntity item, bool equip = false)
+        {
+            if (netServer == null) return;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.Gear, out ms);
+            w.Write(target.Id); w.Write(item.Id); w.Write(slot); w.Write(equip);
+            netServer.Send(NetIO.End(w, ms));
+        }
+
+        internal void RequestPlacement(ItemEntity sheet, CraftRecipe recipe, Int2 cell)
+        {
+            if (netServer == null) return;
+            MemoryStream ms;
+            BinaryWriter w = NetIO.Begin(NetMsg.BuildAt, out ms);
+            w.Write(sheet.Id); w.Write(recipe.Result); w.Write(cell.x); w.Write(cell.y);
+            netServer.Send(NetIO.End(w, ms));
+        }
 
         public void NetSendChat(string text)
         {

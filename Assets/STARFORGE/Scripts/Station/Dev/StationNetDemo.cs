@@ -59,9 +59,97 @@ namespace Starforge
             while (game.Phase != GamePhase.Playing && Time.realtimeSinceStartup < until) yield return null;
             Log(role + " playing=" + (game.Phase == GamePhase.Playing) + " role=" + game.NetRole + " status=" + game.NetStatus);
             if (game.Phase != GamePhase.Playing) { Application.Quit(); yield break; }
-            if (role == "host") yield return HostRun();
+            string[] args = Environment.GetCommandLineArgs();
+            int uiTest = Array.IndexOf(args, "-sfnetuicheck");
+            if (uiTest >= 0 && uiTest + 1 < args.Length) yield return ClientUiCheck(args[uiTest + 1]);
+            else if (role == "host") yield return HostRun();
             else yield return ClientRun();
             Application.Quit();
+        }
+
+        static bool trackControls;
+        static readonly System.Collections.Generic.Dictionary<string, Vector2> controls = new System.Collections.Generic.Dictionary<string, Vector2>();
+        internal static void Control(string key, Rect rect)
+        {
+            if (trackControls && Event.current.type == EventType.Repaint)
+                controls[key] = GUIUtility.GUIToScreenPoint(rect.center);
+        }
+
+        [Serializable]
+        class UiObservation
+        {
+            public int mine, theirs, hand, otherHand, pulled, material, quantity, structures, builtIndex, target, peer;
+            public Vector2 me, other, buildWorld, minePixel, otherPixel, tilePixel, wardrobe, feet, strip, build;
+            public string itemType;
+        }
+
+        IEnumerator ClientUiCheck(string directory)
+        {
+            bool server = role == "host", prepared = false, supplied = false;
+            trackControls = !server;
+            var sim = game.Sim;
+            int first = -1;
+            Int2 tile = new Int2();
+            int material = 0;
+            while (!File.Exists(Path.Combine(directory, "done")))
+            {
+                if (sim.Crew.Count == 2 && (!server || game.Remotes.Count == 1 && game.Remotes[0].Ready))
+                {
+                    CrewMember me = server ? game.Remotes[0].Crew : sim.Player;
+                    CrewMember other = sim.Crew.Find(c => c != me);
+                    if (!prepared && server)
+                    {
+                        // An empty run of floor gives both people room to walk and the sheet a legal placement target.
+                        bool found = false;
+                        for (int y = 4; y < sim.Map.Height - 4 && !found; y++)
+                            for (int x = 4; x < sim.Map.Width - 8 && !found; x++)
+                            {
+                                if (sim.Map.Away(x,y) || (new Vector2(x,y) - me.Position).sqrMagnitude > 400) continue;
+                                bool clear = true;
+                                for (int dx = 0; dx < 6; dx++)
+                                    if (sim.Map.IsSolid(x+dx,y) || sim.Map.DoorAt(x+dx,y) != null || sim.MachineAt(new Int2(x+dx,y)) != null ||
+                                        sim.Map.File.turfKind[sim.Map.Index(x+dx,y)] != StationFile.TurfFloor || sim.ShuttleAt(new Int2(x+dx,y)) != null) clear = false;
+                                if (!clear) continue;
+                                me.Position = new Vector2(x+1.5f,y+.5f);
+                                other.Position = new Vector2(x+.5f,y+.5f);
+                                found = true;
+                            }
+                        if (!found) throw new InvalidOperationException("No clear test corridor");
+                        prepared = true;
+                    }
+                    if (server && !supplied && File.Exists(Path.Combine(directory,"supply")))
+                    {
+                        foreach (ItemEntity item in (ItemEntity[])me.Hands.Clone()) if (item != null) sim.Drop(me,item);
+                        ItemEntity metal = sim.SpawnItem("/obj/item/stack/sheet/metal",me.Position);
+                        metal.Amount = 10; sim.Give(me,metal); material = metal.Id; supplied = true;
+                    }
+                    if (first < 0) first = sim.Map.File.objects.Length;
+                    var obs = new UiObservation();
+                    obs.mine = StationSim.StripItemIn(me,"feet")?.Id ?? 0;
+                    obs.theirs = StationSim.StripItemIn(other,"feet")?.Id ?? 0;
+                    obs.hand = me.HeldItem?.Id ?? 0; obs.otherHand = me.Hands[1-me.ActiveHand]?.Id ?? 0;
+                    obs.pulled = me.PullPerson?.Id ?? 0; obs.peer = other.Id;
+                    obs.target = game.UI.StripTarget?.Id ?? 0;
+                    obs.itemType = me.HeldItem?.Def.type; obs.quantity = me.HeldItem?.Amount ?? 0; obs.material = material;
+                    obs.me = me.Position; obs.other = other.Position;
+                    obs.minePixel = Pixel(me.Position); obs.otherPixel = Pixel(other.Position);
+                    tile = new Int2(me.Cell.x+1,me.Cell.y);
+                    obs.buildWorld = new Vector2(tile.x+.5f,tile.y+.5f);
+                    obs.tilePixel = Pixel(obs.buildWorld);
+                    for(int k=first;k<sim.Map.File.objects.Length;k++) if(!sim.Map.Removed[k] && sim.Map.File.objects[k].type=="/obj/structure/chair/stool") { obs.structures++; obs.builtIndex=k; }
+                    controls.TryGetValue("wardrobe",out obs.wardrobe); controls.TryGetValue("feet",out obs.feet);
+                    controls.TryGetValue("strip",out obs.strip); controls.TryGetValue("build",out obs.build);
+                    File.WriteAllText(Path.Combine(directory,role+".json"),JsonUtility.ToJson(obs));
+                    controls.Clear();
+                }
+                yield return new WaitForSecondsRealtime(.15f);
+            }
+        }
+
+        Vector2 Pixel(Vector2 point)
+        {
+            Vector3 screen = game.CameraRig.Cam.WorldToScreenPoint(point);
+            return new Vector2(screen.x,Screen.height-screen.y);
         }
 
         IEnumerator HostRun()

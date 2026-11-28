@@ -11,6 +11,15 @@ namespace Starforge
 
         public void OpenStrip(CrewMember t) { StripTarget = t; stripOpenedAt = Time.unscaledTime; game.Sound.Click(); }
 
+        internal void BeginStrip(CrewMember me, CrewMember target, string slot, ItemEntity item)
+        {
+            if (!game.CanQueueAction || !Sim.CanStrip(me, target) || me.HeldItem != null) return;
+            game.StartAction("Снимаете " + item.Def.name, StationSim.StripDelay(slot), () =>
+            {
+                if (StationSim.StripItemIn(target, slot) == item) Toast(Sim.StripItem(me, target, slot));
+            });
+        }
+
         void DrawStrip(StationSim sim)
         {
             CrewMember me = sim.Player, t = StripTarget;
@@ -37,8 +46,12 @@ namespace Starforge
                     GUI.Label(new Rect(row.x + 156, row.y + 7, row.width - 260, 18), e.Def.name, theme.Small);
                     GUI.enabled = game.CanQueueAction && me.HeldItem == null;
                     string slot = s.Key;
+                    if (slot == "feet") StationNetDemo.Control("strip", new Rect(row.xMax - 96, row.y + 3, 92, 26));
                     if (GUI.Button(new Rect(row.xMax - 96, row.y + 3, 92, 26), "Снять", theme.Button))
-                        game.StartAction("Снимаете " + e.Def.name, StationSim.StripDelay(slot), () => Toast(Sim.StripItem(Sim.Player, StripTarget ?? t, slot)));
+                    {
+                        if (game.NetRole == NetRole.Client) game.RequestGear(t, slot, e);
+                        else if (GIn.V == null) BeginStrip(me, t, slot, e);
+                    }
                     GUI.enabled = true;
                 }
                 else GUI.Label(new Rect(row.x + 156, row.y + 7, row.width - 160, 18), UITheme.Colored("—", UITheme.Dim), theme.Small);

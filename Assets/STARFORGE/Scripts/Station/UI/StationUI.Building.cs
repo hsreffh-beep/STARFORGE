@@ -76,10 +76,13 @@ namespace Starforge
                 if (rec.Structure)
                 {
                     GUI.enabled = afford && buildable && game.CanQueueAction;
+                    if (rec.Result == "/obj/structure/chair/stool") StationNetDemo.Control("build", new Rect(row.xMax - 130, row.y + 12, 124, 30));
                     if (GUI.Button(new Rect(row.xMax - 130, row.y + 12, 124, 30), "Построить", theme.ButtonPrimary))
                     {
                         placeRecipe = rec; placeSheet = craftItem;   // BM-style placement: the ghost follows the cursor, a click sets it
                         craftItem = null;
+                        GUI.enabled = true;
+                        break;
                     }
                     GUI.enabled = true;
                     continue;
@@ -151,6 +154,19 @@ namespace Starforge
         }
 
         /// <summary>A click while placing: left sets the structure on that tile (if it can stand there), right puts it away.</summary>
+        internal void BeginPlacement(CrewMember me, ItemEntity sheet, CraftRecipe rec, Int2 at)
+        {
+            StationSim sim = Sim;
+            if (!game.CanQueueAction || sheet.Amount < rec.Cost || !sim.CanPlaceStructureAt(me, rec, at)) return;
+            game.StartAction("Собираете: " + rec.Name.ToLowerInvariant(), Mathf.Max(0.8f, rec.Time), () =>
+            {
+                if (sheet.Holder != me || !sim.CanPlaceStructureAt(me, rec, at)) return;
+                sim.BuildTarget = at;
+                try { string res = sim.Craft(me, sheet, rec, 1); if (res != null) Toast(res); }
+                finally { sim.BuildTarget = null; }
+            });
+        }
+
         public bool PlaceClick(bool left, bool right, Int2 cell)
         {
             if (placeRecipe == null) return false;
@@ -160,7 +176,8 @@ namespace Starforge
             CrewMember me = sim.Player;
             if (!sim.CanPlaceStructureAt(me, placeRecipe, cell)) { Toast("Здесь не поставить."); return true; }
             CraftRecipe rec = placeRecipe; ItemEntity sheet = placeSheet; Int2 at = cell;
-            game.StartAction("Собираете: " + rec.Name.ToLowerInvariant(), Mathf.Max(0.8f, rec.Time), () => { sim.BuildTarget = at; string res = sim.Craft(me, sheet, rec, 1); sim.BuildTarget = null; if (res != null) Toast(res); });
+            if (game.NetRole == NetRole.Client) game.RequestPlacement(sheet, rec, at);
+            else if (GIn.V == null) BeginPlacement(me, sheet, rec, at);
             if (sheet.Amount < rec.Cost * 2) placeRecipe = null;   // the last one: done placing
             return true;
         }
