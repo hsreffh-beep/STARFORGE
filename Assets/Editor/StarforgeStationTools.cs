@@ -3828,6 +3828,7 @@ public static class StarforgeStationTools
 
         RunCloningChecks(file, cat);
         RunMedbotChecks(file, cat);
+        RunBotChecks(file, cat);
         RunMedChecks(file, cat);
     }
 
@@ -3910,6 +3911,52 @@ public static class StarforgeStationTools
         bool off = !bot.MedOn && bot.Patient == null && (pat.Chem == null || pat.Chem.Amount(StationSim.MedbotToxChem) <= 0f);
         Check(bot != null && injected && healed && off,
               "medibot: jab " + injected + ", brute " + Mathf.RoundToInt(b0) + "→" + Mathf.RoundToInt(pat.Brute) + " (healed " + healed + "), off duty " + off);
+    }
+
+    /// <summary>BM department bots: the cleanbot scrubs a mess, the firebot puts a hotspot out, the securitron
+    /// stuns and cuffs a wanted suspect, and the robotics lock refuses a card without access.</summary>
+    static void RunBotChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim bb = new StationSim(file, cat, 8585);
+        bb.AddMember(new CharacterProfile { name = "Инженер" }, cat.Job("engineer"), true);
+        bb.CrewAiDisabled = true;
+        bb.Threats = false;
+        Repower(bb);
+        foreach (Creature other in bb.Creatures)
+            if (StationSim.IsBotKind(other.Kind)) { other.BotOn = false; other.MedOn = false; }
+        CrewMember me = bb.Player;
+
+        Creature clean = bb.SpawnBot("cleanbot", me.Position + new Vector2(2f, 0f), "service");
+        Vector2 messAt = clean.Position + new Vector2(0.6f, 0f);
+        Mess mess = new Mess { Cell = new Int2(Mathf.FloorToInt(messAt.x), Mathf.FloorToInt(messAt.y)), Pos = messAt, Sprite = "blood", Born = 0f };
+        bb.Messes.Add(mess);
+        for (int k = 0; k < 6 && bb.Messes.Contains(mess); k++) bb.Tick(1f);
+        bool cleaned = !bb.Messes.Contains(mess);
+
+        Creature fire = bb.SpawnBot("firebot", me.Position + new Vector2(0f, 2f), "engineering");
+        Int2 fireCell = new Int2(Mathf.FloorToInt(fire.Position.x), Mathf.FloorToInt(fire.Position.y));
+        int fi = bb.Map.Index(fireCell.x, fireCell.y);
+        bb.Atmos.Fire[fi] = 1f;
+        for (int k = 0; k < 6 && bb.Atmos.Fire[fi] > 0f; k++) bb.Tick(1f);
+        bool putOut = bb.Atmos.Fire[fi] <= 0f;
+
+        Creature sec = bb.SpawnBot("secbot", me.Position + new Vector2(-2f, 0f), "security");
+        CrewMember suspect = bb.AddMember(new CharacterProfile { name = "Подозреваемый" }, cat.Job("assistant"), false);
+        suspect.Position = sec.Position + new Vector2(1f, 0f);
+        bb.SetStatus(suspect, WantedStatus.Wanted, true, me);
+        for (int k = 0; k < 8 && !suspect.Cuffed; k++) bb.Tick(1f);
+        bool arrested = suspect.Cuffed && bb.RecordOf(suspect).Status == WantedStatus.Detained && sec.BotArrests > 0;
+
+        me.Position = sec.Position + new Vector2(1f, 0f);
+        me.Access = new AccessSet(new[] { StationSim.AccessRobotics });
+        bool locked = bb.BotCardSwipe(me, sec) != null && sec.BotLocked;
+        string denyMsg = bb.BotToggle(suspect, sec);
+        bool denied = denyMsg.Contains("заблокирована") && sec.BotOn;
+        bool allowed = bb.BotToggle(me, sec) != null && !sec.BotOn;
+
+        Check(cleaned && putOut && arrested && locked && denied && allowed,
+              "bots: clean " + cleaned + ", fire " + putOut + ", arrest " + arrested + " (" + sec.BotArrests + "), lock "
+              + locked + ", denied " + denied + ", allowed " + allowed);
     }
 
     /// <summary>BM sleeper (10 u a button, 20 u of one reagent in the blood at most) and cryo cell
