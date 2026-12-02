@@ -3828,6 +3828,7 @@ public static class StarforgeStationTools
 
         RunCloningChecks(file, cat);
         RunMedbotChecks(file, cat);
+        RunMedChecks(file, cat);
     }
 
     /// <summary>BM cloning: a scan of a dead body in the DNA scanner makes a record, Clone grows the same body
@@ -3909,6 +3910,59 @@ public static class StarforgeStationTools
         bool off = !bot.MedOn && bot.Patient == null && (pat.Chem == null || pat.Chem.Amount(StationSim.MedbotToxChem) <= 0f);
         Check(bot != null && injected && healed && off,
               "medibot: jab " + injected + ", brute " + Mathf.RoundToInt(b0) + "→" + Mathf.RoundToInt(pat.Brute) + " (healed " + healed + "), off duty " + off);
+    }
+
+    /// <summary>BM sleeper (10 u a button, 20 u of one reagent in the blood at most) and cryo cell
+    /// (the beaker dripped into the blood, cryoxadone healing under 270 K, a healthy patient released).</summary>
+    static void RunMedChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim md = new StationSim(file, cat, 8585);
+        md.AddMember(new CharacterProfile { name = "Врач" }, cat.Job("doctor"), true);
+        md.CrewAiDisabled = true;
+        md.Threats = false;
+        Repower(md);
+        Machine sl = md.MachinesOf("sleeper").Find(x => !md.Map.Away(x.X, x.Y));
+        Machine cy = md.MachinesOf("cryo").Find(x => !md.Map.Away(x.X, x.Y));
+        bool sleeperOk = false, capOk = false, fedOk = false, cryoOk = false;
+        float cold = 999f, b0 = 0f;
+        CrewMember pat = null;
+        if (sl != null && cy != null)
+        {
+            CrewMember doc = md.Player;
+            pat = md.AddMember(new CharacterProfile { name = "Пациент" }, cat.Job("assistant"), false);
+            pat.Brute = 30f;
+            pat.Position = sl.Center;
+            string put = md.PutPersonIn(pat, pat, sl);
+            string e1 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            string e2 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            string e3 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            sleeperOk = put == null && e1 == null && e2 == null && pat.Chem != null
+                        && Mathf.Abs(pat.Chem.Amount(StationSim.MedEpinephrine) - 20f) < 0.01f;
+            capOk = e3 != null;   // the third dose would pass the 20 u cap
+            md.EjectOccupant(sl, false);
+            pat.Position = cy.Center;
+            bool putCryo = md.PutPersonIn(pat, pat, cy) == null;
+            md.CryoToggle(doc, cy);   // BM: the cell starts off; the panel switch turns it on
+            putCryo = putCryo && cy.On;
+            ItemEntity beaker = md.SpawnItem("/obj/item/reagent_containers/glass/beaker", cy.Center);
+            if (beaker != null)
+            {
+                beaker.Chem = new ReagentHolder(beaker.Def.volume);
+                beaker.Chem.Add(StationSim.Cryoxadone, 30f, AtmosGrid.T20C);
+                md.InsertBeaker(doc, cy, beaker);
+            }
+            pat.Brute = 30f; pat.Burn = 10f; pat.Oxy = 20f; pat.Tox = 10f;
+            b0 = pat.Brute;
+            for (int k = 0; k < 21; k++) md.Tick(1f);
+            fedOk = putCryo && pat.Chem != null && pat.Chem.Amount(StationSim.Cryoxadone) > 0f;
+            cold = pat.BodyTemp;
+            for (int k = 0; k < 70 && cy.Occupant != null; k++) md.Tick(1f);
+            cryoOk = cold < 270f && pat.Brute < b0 - 10f && cy.Occupant == null && !cy.On;
+        }
+        Check(sl != null && cy != null && sleeperOk && capOk && fedOk && cryoOk,
+              "med: sleeper " + sleeperOk + " (2 x 10 u), cap " + capOk + ", beaker " + fedOk
+              + ", cryo " + Mathf.RoundToInt(cold) + " K brute " + Mathf.RoundToInt(b0) + "→" + (pat != null ? Mathf.RoundToInt(pat.Brute).ToString() : "-")
+              + " released " + (cy != null && cy.Occupant == null && !cy.On));
     }
 
     static void RunTexturePackChecks()

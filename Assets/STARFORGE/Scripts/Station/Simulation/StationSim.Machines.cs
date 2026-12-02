@@ -84,6 +84,7 @@ namespace Starforge
         // cloning (StationSim.Cloning)
         public CrewMember CloneOccupant;        // clonepod: the body growing back inside
         public float CloneTick;                 // clonepod: to the next 2 s machine tick
+        public float CryoTick;                  // cryo cell: to the next beaker drip (20 s)
         public string CloneMutation;            // clonepod: the bad mutation that manifests on the way out
         public readonly List<CloneRecord> CloneRecords = new List<CloneRecord>();   // cloning console: BM records
         public bool CloneAutoprocess;           // cloning console: BM autoprocess
