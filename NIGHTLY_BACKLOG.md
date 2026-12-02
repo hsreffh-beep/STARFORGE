@@ -33,3 +33,9 @@ Ordered by priority: crashes and broken visuals first, then what the user asked 
 - [x] Item physics in zero-g: thrown items keep drifting, bounce off walls.
 - [ ] Unity 7: the blueprint bot test is slower than on 5.6 (check the sim's timing under CoreCLR).
 - [ ] Unity 7 "trial version" watermark: the editor's licence (the user's Unity account), not the project.
+
+- [x] Falling-shuttle crash event (v0.86)
+- [x] Airlock painter (v0.87)
+- [ ] Decal painter / tile sprayer (BM airlock_painter/decal)
+- [ ] Lifts between decks; Celadon-style overmap
+- [ ] Non-human ghost roles (golems, drones)
