@@ -95,6 +95,8 @@ namespace Starforge
                 case "noticeboard": DrawNoticeBoard(m, b); break;
                 case "janicart": DrawJaniCart(m, b); break;
                 case "piano": DrawPiano(m, b); break;
+                case "sleeper": DrawSleeper(m, b); break;
+                case "cryo": DrawCryoCell(m, b); break;
                 case "cryo_console": DrawCryoConsole(m, b); break;
                 case "color_mate": DrawColorMate(m, b); break;
                 case "plumbing": DrawPlumbing(m, b); break;

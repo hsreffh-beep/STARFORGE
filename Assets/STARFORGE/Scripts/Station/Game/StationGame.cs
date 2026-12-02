@@ -1725,7 +1725,8 @@ namespace Starforge
                 string wr = Sim.WrenchPortable(p, m.Cell);   // a canister / portable pump / scrubber on or off its port
                 if (wr != null) { UI.Toast(wr); return; }
             }
-            if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && StationSim.HoldsPeople(m))
+            if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && m.Cls != "sleeper" && m.Cls != "cryo"
+                && StationSim.HoldsPeople(m))
             {
                 // Sleeper, cryo cell, morgue tray: open it and the person inside comes out.
                 string who = m.Occupant.FirstName;
@@ -1749,6 +1750,7 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "sleeper" || m.Cls == "cryo") { UI.OpenMachine(m); return; }   // BM sleeper panel / cryo cell controls
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
             if (m.Cls == "clone_console") { UI.OpenMachine(m); return; }   // BM cloning console

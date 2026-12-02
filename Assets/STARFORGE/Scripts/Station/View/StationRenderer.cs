@@ -388,6 +388,7 @@ namespace Starforge
             vfx.transform.SetParent(transform, false);
             vfx.Bind(s, this, additive, template);
 
+            med = new MedView(sim, root);   // sleepers and cryo cells: the base pass leaves them to this view
             seatOver.Clear();
             foreach (var step in BuildStatic()) yield return null;
             BuildDoors();
@@ -478,6 +479,7 @@ namespace Starforge
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
             containers = null;
+            med = null;
             power = null;
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
@@ -582,6 +584,7 @@ namespace Starforge
                     if (sim.IsReflectorObj(k)) continue;   // EngineBeamView draws the base and the turned mirror
                     if (sim.IsDragged(k)) continue;   // drawn on its own while it is being dragged (RefreshDragged)
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
+                    if (med != null && med.IsMed(k)) continue;   // sleeper / cryo cell: MedView draws the state and its animation
                     Color paint;
                     if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
                     if (IsDecal(o)) { ObjQuad(decals, o.s, o.x, o.y, o.px, o.py, paint); continue; }
@@ -1427,6 +1430,7 @@ namespace Starforge
             if (deviceNodes != null) deviceNodes.Refresh();
             if (construction != null) construction.Refresh();
             if (creatures != null) creatures.Refresh();
+            if (med != null) med.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
             if (vehicles != null) vehicles.Refresh();
@@ -1497,6 +1501,7 @@ namespace Starforge
         List<int> monitorObjects;   // computer consoles: their screens give a weak light
         MeteorView meteors;
         ContainerView containers;
+        MedView med;
         PowerView power;
         ShuttleView shuttleView;
         AreaOverlay areaOverlay;
