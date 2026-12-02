@@ -318,6 +318,7 @@ namespace Starforge
             TickMail(dt);
             TickChemMachines(dt);
             TickIvDrips(dt);
+            TickCloning(dt);
             TickMops(dt);
             TickSmoking(dt);
             TickAssemblies(dt);

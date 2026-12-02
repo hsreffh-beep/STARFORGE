@@ -81,6 +81,14 @@ namespace Starforge
         public bool IvInject = true;            // IV drip: BM mode, IV_INJECTING / IV_TAKING
         public float IvTimer;                   // IV drip: time to the next 2 s process
         public float StasisCooldown;            // stasis bed: BM 5 s between toggles
+        // cloning (StationSim.Cloning)
+        public CrewMember CloneOccupant;        // clonepod: the body growing back inside
+        public float CloneTick;                 // clonepod: to the next 2 s machine tick
+        public string CloneMutation;            // clonepod: the bad mutation that manifests on the way out
+        public readonly List<CloneRecord> CloneRecords = new List<CloneRecord>();   // cloning console: BM records
+        public bool CloneAutoprocess;           // cloning console: BM autoprocess
+        public string CloneMessage;             // cloning console: the last message on its screen
+        public float CloneMessageAt;
         public bool PortConnected;              // canister / portable pump / scrubber wrenched onto a port (BM connected_port)
         public Vector2 Center { get { return new Vector2(X + 0.5f, Y + 0.5f); } }
         public Int2 Cell { get { return new Int2(X, Y); } }
@@ -218,6 +226,7 @@ namespace Starforge
             }
             AdoptModularConsoles(ref id);
             AdoptMedicalMachines(ref id);
+            AdoptCloningMachines(ref id);
             foreach (StationLight l in f.lights)
             {
                 LightSource s = new LightSource();

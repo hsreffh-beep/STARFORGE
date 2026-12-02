@@ -3825,6 +3825,58 @@ public static class StarforgeStationTools
         CrewMember result = sim.TakeGhostRole(role, requester.Profile, out string reason);
         Check(initiallyAllowed && result == null && reason != null && role.Uses == 2,
             "guest roles: destroyed nest rejects claims and preserves remaining uses");
+
+        RunCloningChecks(file, cat);
+    }
+
+    /// <summary>BM cloning: a scan of a dead body in the DNA scanner makes a record, Clone grows the same body
+    /// back in the pod (cloneloss fades to the heal level), the eject turns what is left into brain damage and
+    /// manifests the hidden mutation, a power cut dumps an unfinished body.</summary>
+    static void RunCloningChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim cl = new StationSim(file, cat, 8585);
+        cl.AddMember(new CharacterProfile { name = "Клонёр" }, cat.Job("doctor"), true);
+        cl.CrewAiDisabled = true;
+        cl.Threats = false;
+        Repower(cl);
+        Machine pod = cl.MachinesOf("clonepod").Find(p => !cl.Map.Away(p.X, p.Y));
+        Machine con = pod != null ? cl.MachinesOf("clone_console").Find(c => cl.ClonePods(c).Contains(pod)) : null;
+        Machine scan = con != null ? cl.MachinesOf("dna_scanner").Find(s => Mathf.Abs(s.X - con.X) <= 1 && Mathf.Abs(s.Y - con.Y) <= 1) : null;
+        bool scanned = false, grown = false, ejected = false, mutated = false, unfinished = false;
+        string mutType = null, clMsg = "";
+        if (pod != null && con != null && scan != null)
+        {
+            CrewMember doc = cl.Player;
+            doc.Position = scan.Center + new Vector2(1.2f, 0f);
+            CrewMember body = cl.AddMember(new CharacterProfile { name = "Труп Тестов" }, cat.Job("assistant"), false);
+            body.Dead = true; body.Brute = 40f; body.Burn = 30f; body.Oxy = 80f;
+            body.Position = scan.Center;
+            doc.PullPerson = body;
+            scanned = cl.PutPersonIn(doc, body, scan) == null && cl.CloneScan(doc, con) == null && con.CloneRecords.Count == 1;
+            if (scanned)
+            {
+                grown = cl.CloneStart(doc, con, con.CloneRecords[0]) == null && pod.CloneOccupant == body
+                        && body.InMachine == pod && body.CloneLoss > 100f;
+                mutType = pod.CloneMutation;
+                for (int k = 0; k < 150 && body.Dead; k++) cl.Tick(1f);
+                ejected = !body.Dead && pod.CloneOccupant == null && body.InMachine == null
+                          && body.Organ[0] > 40f && body.Organ[0] < 80f;   // Brain: the cloneloss left became brain damage
+                mutated = mutType != null && cl.HasMutation(body, mutType);
+            }
+            // the second body grows into the freed pod, then a power cut (here: a broken pod) dumps it, still dead
+            CrewMember body2 = cl.AddMember(new CharacterProfile { name = "Второй Труп" }, cat.Job("assistant"), false);
+            body2.Dead = true; body2.Position = scan.Center;
+            doc.PullPerson = body2;
+            scanned = scanned && cl.PutPersonIn(doc, body2, scan) == null && cl.CloneScan(doc, con) == null;
+            grown = grown && cl.CloneStart(doc, con, con.CloneRecords[0]) == null && pod.CloneOccupant == body2;
+            pod.Broken = true;
+            cl.Tick(0.5f);
+            unfinished = pod.CloneOccupant == null && body2.Dead && body2.InMachine == null;
+            clMsg = cl.ClonePodStatus(pod);
+        }
+        Check(pod != null && con != null && scan != null && scanned && grown && ejected && mutated && unfinished,
+              "cloning: " + (pod != null ? cl.MachinesOf("clonepod").Count : 0) + " pods, " + (con != null ? cl.MachinesOf("clone_console").Count : 0) + " consoles; scanned " + scanned
+              + ", grown " + grown + ", eject brain " + (body != null && body.Dead == false ? body.Organ[0].ToString("0") : "-") + ", mutation " + (mutType ?? "none") + " active " + mutated + ", power cut " + unfinished + "; " + clMsg);
     }
 
     static void RunTexturePackChecks()

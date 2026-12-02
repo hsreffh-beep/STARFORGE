@@ -128,6 +128,7 @@ namespace Starforge
         public bool Cryo;
         public float Radiation;          // BM mob radiation (rads): DNA console pulses add to it
         public DnaState Dna;             // genetics (StationSim.Genetics), made the first time it is looked at
+        public float CloneLoss;          // BM cloneloss: cellular damage of a body growing back in a clonepod (StationSim.Cloning)
         public float Stutter;            // BM stuttering, Life ticks left
         public ItemEntity CavityItem;    // BM chest cavity_item (the cavity implant surgery)
         public ItemEntity DentalPill;    // BM dental implant: a pill wedged in a tooth, bitten to swallow it
