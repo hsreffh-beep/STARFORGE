@@ -10480,6 +10480,134 @@
     0
    ],
    "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/cleanbot",
+   "name": "каркас уборочного бота",
+   "desc": "Ведро с датчиком приближения. Не хватает роботизированной руки. (BlueMoon)",
+   "icon": "botasm_cleanbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/firebot",
+   "name": "каркас пожарного бота",
+   "desc": "Огнетушитель с роботизированной рукой. Нужен пожарный шлем. (BlueMoon)",
+   "icon": "botasm_firebot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/firebot/helmet",
+   "name": "каркас пожарного бота в шлеме",
+   "desc": "Огнетушитель с рукой и пожарным шлемом. Нужен датчик приближения. (BlueMoon)",
+   "icon": "botasm_firebot_helmet",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/medbot",
+   "name": "каркас медбота",
+   "desc": "Аптечка с роботизированной рукой. Нужен медицинский анализатор. (BlueMoon)",
+   "icon": "botasm_medbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/medbot/scanner",
+   "name": "каркас медбота со сканером",
+   "desc": "Аптечка с рукой и анализатором. Нужен датчик приближения. (BlueMoon)",
+   "icon": "botasm_medbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/secbot",
+   "name": "каркас секбота",
+   "desc": "Шлем службы безопасности с сигнальным устройством. Нужен датчик приближения. (BlueMoon)",
+   "icon": "botasm_secbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/secbot/prox",
+   "name": "каркас секбота с датчиком",
+   "desc": "Шлем с сигнальным устройством и датчиком. Нужна роботизированная рука. (BlueMoon)",
+   "icon": "botasm_secbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
+  },
+  {
+   "type": "/obj/item/bot_assembly/secbot/arm",
+   "name": "каркас секбота с рукой",
+   "desc": "Шлем с датчиком и рукой. Нужна дубинка-шокер. (BlueMoon)",
+   "icon": "botasm_secbot",
+   "kind": "robotics",
+   "tool": "none",
+   "wclass": 3,
+   "stack": 1,
+   "armor": [
+    0,
+    0,
+    0
+   ],
+   "force": 0
   }
  ]
 }

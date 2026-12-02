@@ -26,6 +26,12 @@ WANT = [
     ("icons/mob/aibots.dmi", "cleanbot0", "cleanbot_off"),
     ("icons/mob/aibots.dmi", "cleanbot1", "cleanbot_on"),
     ("icons/mob/aibots.dmi", "cleanbot-c", "cleanbot_clean"),
+    # BM bot construction frames (construction.dm)
+    ("icons/mob/aibots.dmi", "bucket_proxy", "botasm_cleanbot"),
+    ("icons/mob/aibots.dmi", "firebot_arm", "botasm_firebot"),
+    ("icons/mob/aibots.dmi", "firebot_helmet", "botasm_firebot_helmet"),
+    ("icons/mob/aibots.dmi", "firstaid_arm", "botasm_medbot"),
+    ("icons/mob/aibots.dmi", "helmet_signaler", "botasm_secbot"),
 ]
 
 data = json.load(open(json_path, encoding="utf-8-sig"))

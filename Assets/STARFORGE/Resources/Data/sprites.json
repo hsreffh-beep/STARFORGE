@@ -27047,6 +27047,46 @@
    "frames": 20,
    "fps": 10.0,
    "source": "BlueMoon icons/mob/aibots.dmi:cleanbot-c"
+  },
+  {
+   "name": "botasm_cleanbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:bucket_proxy"
+  },
+  {
+   "name": "botasm_firebot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot_arm"
+  },
+  {
+   "name": "botasm_firebot_helmet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot_helmet"
+  },
+  {
+   "name": "botasm_medbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firstaid_arm"
+  },
+  {
+   "name": "botasm_secbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:helmet_signaler"
   }
  ]
 }
