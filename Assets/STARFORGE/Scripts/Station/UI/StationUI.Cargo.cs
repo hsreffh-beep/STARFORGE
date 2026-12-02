@@ -8,6 +8,7 @@ namespace Starforge
         string cargoGroup;
         string cargoReason = "";
         bool showCargoRequests;
+        internal bool showCargoFlight;
         Vector2 cargoScroll;
 
         void DrawCargo(Machine console, Rect b)
@@ -18,18 +19,38 @@ namespace Starforge
             string waiting = blocked > 0 ? "   " + UITheme.Colored("Ждут разгрузки: " + blocked, UITheme.Amber) : "";
             GUI.Label(new Rect(b.x, b.y, b.width, 20), "Бюджет: <b>" + Sim.CargoBudget + " кр.</b>   В пути: "
                 + (Sim.PendingDeliveries - blocked) + waiting, theme.Label);
+            bool dispatch = console != null && console.Type != null && !console.Type.StartsWith("/obj/machinery/computer/cargo/request");
             for (int tab = 0; tab < 2; tab++)
             {
                 bool requests = tab == 1;
                 string title = requests ? "Заявки (" + Sim.CargoRequests.Count + ")" : "Каталог";
                 if (GUI.Button(new Rect(b.x + tab * 148f, b.y + 25f, 142f, 26f), title,
-                    requests == showCargoRequests ? theme.TabActive : theme.Tab) && requests != showCargoRequests)
+                    !showCargoFlight && requests == showCargoRequests ? theme.TabActive : theme.Tab) && (showCargoFlight || requests != showCargoRequests))
                 {
+                    showCargoFlight = false;
                     showCargoRequests = requests;
                     cargoScroll = Vector2.zero;
                 }
             }
+            if (dispatch && GUI.Button(new Rect(b.x + 296f, b.y + 25f, 142f, 26f), "Рейс", showCargoFlight ? theme.TabActive : theme.Tab))
+                showCargoFlight = true;
             b.yMin += 59f;
+            if (dispatch && showCargoFlight)
+            {
+                var ship = Sim.ShuttleOfKind("cargo");
+                if (ship == null) { GUI.Label(b, "На станции нет грузового шаттла.", theme.Label); return; }
+                bool away = ship.Mode == ShuttleMode.Away;
+                string status = ship.Mode == ShuttleMode.Docked ? "У причала" : away ? "На ЦентКоме" : "В пути";
+                GUI.Label(new Rect(b.x,b.y,b.width,30), "Шаттл снабжения · " + status, theme.H2);
+                GUI.Label(new Rect(b.x,b.y+38,b.width,28), "Груз на палубе: " + Sim.FreightOnDeck(ship) + "   Пассажиры: " + Sim.Passengers(ship).Count, theme.Label);
+                GUI.Label(new Rect(b.x,b.y+75,b.width,48), "ЦентКом заберёт весь груз на палубе, включая непродаваемые предметы.", WrappingLabel(theme.Small));
+                GUI.enabled = canOrder && game.NetRole != NetRole.Client && Sim.PendingDeliveries == 0 && (away || (ship.Mode == ShuttleMode.Docked && Sim.Passengers(ship).Count == 0));
+                if (GUI.Button(new Rect(b.x,b.y+130,210,32), away ? "Вызвать" : "Отправить", theme.ButtonPrimary))
+                    Toast(Sim.CargoFlight(player,console,away) ?? "Команда принята.");
+                GUI.enabled = true;
+                GUI.Label(new Rect(b.x,b.y+180,b.width,60), game.NetRole == NetRole.Client ? "Управление рейсом доступно на хосте." : Sim.CargoReceipt ?? "Квитанций рейса пока нет.", WrappingLabel(theme.Small));
+                return;
+            }
             if (showCargoRequests) DrawCargoRequests(console, b, player, canOrder);
             else DrawCargoCatalogue(b, player, canOrder);
         }
@@ -156,6 +177,7 @@ namespace Starforge
 
         internal void DemoCargoRequests()
         {
+            showCargoFlight = false;
             showCargoRequests = true;
             cargoScroll = Vector2.zero;
         }

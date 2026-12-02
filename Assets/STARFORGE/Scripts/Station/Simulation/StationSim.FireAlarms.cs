@@ -114,14 +114,16 @@ namespace Starforge
             }
         }
 
-        void TickFireAlarms(float dt)
+        void TickFireAlarmCooldowns(float dt)
         {
-            if (AreaFire == null) return;
             foreach (Machine m in machinesByClass("fire_alarm")) if (m.Timer > 0f) m.Timer -= dt;
-            fireTick -= dt;
-            if (fireTick > 0f) return;
-            fireTick = 0.5f;
-            // detection at the alarm's tile and around it
+        }
+
+        bool DetectFireAlarms()
+        {
+            if (AreaFire == null) return false;
+            bool triggered = false;
+            // Sample the exposed turf before this atmos cycle can disperse its hot or cold air.
             foreach (Machine m in machinesByClass("fire_alarm"))
             {
                 if (m.Broken || !Powered(m) || m.Timer > 0f || AreaFire[m.Area]) continue;
@@ -129,8 +131,17 @@ namespace Starforge
                 for (int dy = -1; dy <= 1 && !danger; dy++)
                     for (int dx = -1; dx <= 1 && !danger; dx++)
                         if (Map.InBounds(m.X + dx, m.Y + dy) && Map.File.area[Map.Index(m.X + dx, m.Y + dy)] == m.Area && FireDanger(Map.Index(m.X + dx, m.Y + dy))) danger = true;
-                if (danger) FireAlarmTrigger(m, null);
+                if (danger && FireAlarmTrigger(m, null)) triggered = true;
             }
+            return triggered;
+        }
+
+        void TickFirelocks(float dt)
+        {
+            if (AreaFire == null) return;
+            fireTick -= dt;
+            if (fireTick > 0f) return;
+            fireTick = 0.5f;
             // area/process: the firelocks of an area on alert are shut again every 10 s
             fireReclose -= 0.5f;
             if (fireReclose <= 0f)

@@ -26,6 +26,7 @@ namespace Starforge
         }
         bool DoorTileSealed(int i)
         {
+            if (Map.File.turfKind[i] == StationFile.TurfWall && !brokenWalls.Contains(i)) return true;
             foreach (DoorState d in Map.DoorsOn(i % Map.Width, i / Map.Width))
                 if (!d.Gone && !d.Open && !d.Info.windoor) return true;
             return PaneAt(i);
@@ -42,6 +43,15 @@ namespace Starforge
         readonly Dictionary<int, float> areaAlarm = new Dictionary<int, float>();   // area → seconds in alarm
         float alarmScan, distroCheck = 20f;
 
+        void InitTurfAtmos(int i, bool barrier)
+        {
+            int turf = Map.File.turfKind[i];
+            bool space = turf == StationFile.TurfSpace;
+            bool wall = turf == StationFile.TurfWall;
+            Atmos.InitTile(i, space, wall);
+            if (barrier) Atmos.MirrorFlags(i, space, true);
+        }
+
         void InitAtmos()
         {
             StationFile f = Map.File;
@@ -54,9 +64,7 @@ namespace Starforge
             }
             for (int i = 0; i < f.width * f.height; i++)
             {
-                bool space = f.turfKind[i] == StationFile.TurfSpace;
-                bool blocked = f.turfKind[i] == StationFile.TurfWall || denseWindows.Contains(i);
-                Atmos.InitTile(i, space, blocked);
+                InitTurfAtmos(i, denseWindows.Contains(i));
             }
             // Directional windows hold air across their edge only (BM CanAtmosPass by direction).
             Atmos.EdgeBlocked = (a, b) => { Int2 ca = Map.FromIndex(a), cb = Map.FromIndex(b); return Map.EdgeBlocked(ca.x, ca.y, cb.x, cb.y); };
@@ -66,8 +74,7 @@ namespace Starforge
                 // An airlock stands on an open turf that keeps its air; the door only stops it from flowing.
                 DoorState s = Map.Doors[d];
                 doorWasOpen[d] = s.Open;
-                foreach (int di in DoorTiles(s))
-                    Atmos.InitTile(di, false, DoorTileSealed(di));
+                RefreshDoorSeals(s);
             }
         }
 

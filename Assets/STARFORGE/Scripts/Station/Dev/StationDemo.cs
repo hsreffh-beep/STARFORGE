@@ -290,6 +290,10 @@ namespace Starforge
             AccessSet originalAccess = player.Access;
             player.Access = new AccessSet(new[] { 31 });
             yield return Shot("cargo_approve");
+            game.UI.showCargoFlight = true;
+            yield return Wait(0.5f);
+            yield return Shot("cargo_flight");
+            game.UI.showCargoFlight = false;
             string error = sim.ResolveCargoRequest(request, player, true, console);
             player.Access = originalAccess;
             game.UI.CloseMachine();
@@ -373,14 +377,96 @@ namespace Starforge
             game.UI.MinimalHud = false;
             game.UI.OpenMachine(analyzer);
             yield return Wait(0.8f);
+            if (sim.LoadSample(analyzer, player) != null) { Debug.LogError("Analyzer load failed"); yield break; }
+            yield return Wait(0.4f);
             yield return Shot("research_analyzer");
             float before = sim.ResearchPoints;
-            string wrongDevice = sim.AnalyzeHeldItem(console, player, out _);
-            string result = sim.AnalyzeHeldItem(analyzer, player, out int gained);
+            string wrongDevice = sim.AnalyzeSample(console, player, out _);
+            string result = sim.AnalyzeSample(analyzer, player, out int gained);
             if (wrongDevice != null && result == null && player.HeldItem == null && sim.ResearchPoints == before + gained)
                 Log("research check: console refused, analyzer consumed sample and awarded points");
             else Debug.LogError("STARFORGE research check: analysis did not award points on the right device");
             game.UI.CloseMachine();
+        }
+
+        IEnumerator HoverFrame(string name, Vector2 screen, string expected)
+        {
+            Log("hover pointer " + name + " " + Mathf.RoundToInt(screen.x) + " " + Mathf.RoundToInt(Screen.height - screen.y));
+            float deadline = Time.realtimeSinceStartup + 20f;
+            while (game.UI.DemoHoverText != expected && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            if (game.UI.DemoHoverText != expected)
+                Debug.LogError("STARFORGE hover mismatch " + name + " expected [" + expected + "] displayed [" + game.UI.DemoHoverText
+                    + "] cursor " + Input.mousePosition + " picked [" + game.Pick(game.MouseWorld()).Name + "] blocked " + game.UI.PointerOverUI);
+            yield return Shot("hover_" + name);
+        }
+
+        // Choose an interior sprite pixel so rounding to a physical mouse coordinate still hits the same object.
+        Vector2 HoverPixel(StationObject pane, Func<StationGame.PickResult, bool> matches)
+        {
+            Vector2 best = Vector2.zero;
+            float bestScore = float.MinValue;
+            Vector2 center = new Vector2(pane.x + 0.5f, pane.y + 0.5f);
+            for (int y = 0; y < 32; y += 2)
+                for (int x = 0; x < 32; x += 2)
+                {
+                    Vector2 p = new Vector2(pane.x + (x + 0.5f) / 32f, pane.y + (y + 0.5f) / 32f);
+                    if (!matches(game.Pick(p))) continue;
+                    float score = -(p - center).sqrMagnitude;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        Int2 dir = Dirs.Vec(d);
+                        if (matches(game.Pick(p + new Vector2(dir.x, dir.y) / 16f))) score += 1f;
+                    }
+                    if (score > bestScore) { bestScore = score; best = p; }
+                }
+            return best;
+        }
+
+        IEnumerator CheckWindowHover()
+        {
+            StationSim sim = game.Sim;
+            CrewMember player = sim.Player;
+            StationObject[] objects = sim.Map.File.objects;
+            int window = -1;
+            float best = float.MaxValue;
+            Vector2 stand = player.Position;
+            for (int i = 0; i < objects.Length; i++)
+            {
+                StationObject o = objects[i];
+                if (o.kind != "window" || sim.Map.Removed[i] || sim.Map.Away(o.x, o.y) || sim.ObjectTitle(i) != "Армированное окно") continue;
+                if (sim.ShuttleAt(new Int2(o.x, o.y)) != null) continue;
+                for (int d = 0; d < 4; d++)
+                {
+                    Int2 at = new Int2(o.x + Dirs.Vec(d).x, o.y + Dirs.Vec(d).y);
+                    Vector2 center = new Vector2(at.x + 0.5f, at.y + 0.5f);
+                    float distance = (center - player.Position).sqrMagnitude;
+                    if (distance >= best || !sim.Map.InBounds(at.x, at.y) || sim.Map.IsSolid(at.x, at.y)
+                        || sim.ShuttleAt(at) != null || sim.Map.File.turfKind[sim.Map.Index(at.x, at.y)] != StationFile.TurfFloor) continue;
+                    stand = center;
+                    best = distance;
+                    window = i;
+                }
+            }
+            if (window < 0) { Debug.LogError("STARFORGE hover check: missing reinforced window"); yield break; }
+            player.Position = stand;
+            game.CameraRig.PixelScale = 3f;
+            game.CameraRig.SnapTo(stand);
+            yield return Wait(1f);
+            StationObject pane = objects[window];
+            Vector2 point = HoverPixel(pane, hit => hit.Object == window);
+            if (point == Vector2.zero) { Debug.LogError("STARFORGE hover check: window has no visible hit"); yield break; }
+            yield return HoverFrame("window", game.CameraRig.Cam.WorldToScreenPoint(point), "Армированное окно");
+            Vector2 centerOfPane = new Vector2(pane.x + 0.5f, pane.y + 0.5f);
+            ItemEntity tool = sim.SpawnItem("/obj/item/crowbar", player.Position);
+            sim.HitObject(player, window, tool);
+            yield return Wait(0.5f);
+            yield return HoverFrame("cracked", game.CameraRig.Cam.WorldToScreenPoint(point), "Армированное окно (трещины)");
+            ItemEntity onWindow = sim.SpawnItem("/obj/item/crowbar", centerOfPane);
+            Vector2 item = HoverPixel(pane, hit => onWindow != null && hit.Item == onWindow);
+            if (item == Vector2.zero) { Debug.LogError("STARFORGE hover check: missing crowbar sprite"); yield break; }
+            yield return HoverFrame("item", game.CameraRig.Cam.WorldToScreenPoint(item), StationSim.ItemName(onWindow));
+            yield return HoverFrame("inventory", game.UI.DemoHandScreenPoint(), "Левая рука");
         }
 
         IEnumerator Run()
@@ -403,6 +489,12 @@ namespace Starforge
                 if (game.Phase == GamePhase.Playing)
                 {
                     game.UI.SkipArrival();
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfhovercheck") >= 0)
+                    {
+                        yield return CheckWindowHover();
+                        Application.Quit();
+                        yield break;
+                    }
                     StationSim polishSim = game.Sim;
                     Machine locker = polishSim.Machines.Find(m => m.Cls == "closet" && m.Locked && !m.Broken
                         && m.ObjIndex >= 0 && !polishSim.Map.Removed[m.ObjIndex] && !polishSim.Map.Away(m.X, m.Y)
@@ -427,6 +519,16 @@ namespace Starforge
                     {
                         yield return CheckCargoDelivery();
                         yield return CheckResearchAnalyzer();
+                        Machine alarm = polishSim.MachinesOf("air_alarm").Find(m => polishSim.Powered(m) && !polishSim.Map.Away(m.X,m.Y));
+                        if (alarm != null)
+                        {
+                            Near(alarm);
+                            game.CameraRig.SnapTo(alarm.Center);
+                            game.UI.OpenMachine(alarm);
+                            yield return Wait(0.7f);
+                            yield return Shot("engineering_diagnostics");
+                            game.UI.CloseMachine();
+                        }
                         CrewMember oldBody = polishSim.Player;
                         oldBody.Dead = true;
                         game.BecomeObserver();

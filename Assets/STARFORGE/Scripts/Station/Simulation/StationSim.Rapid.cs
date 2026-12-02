@@ -205,8 +205,9 @@ namespace Starforge
                 {
                     StationDoor look = DoorTemplate("/obj/machinery/door/airlock");
                     if (look == null) { h.Matter += cost; return "Нет образца шлюза."; }
-                    Map.AddDoor(CopyDoor(look, cell.x, cell.y), false).Info.access = new int[0];
-                    Atmos.SetBlocked(i, true);
+                    DoorState built = Map.AddDoor(CopyDoor(look, cell.x, cell.y), false);
+                    built.Info.access = new int[0];
+                    RefreshDoorSeals(built);
                     Sfx("clang", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
                     if (ObjectsChanged != null) ObjectsChanged(cell);
                     return "RCD: шлюз поставлен (материи " + h.Matter + "/" + RcdMaxMatter + ").";

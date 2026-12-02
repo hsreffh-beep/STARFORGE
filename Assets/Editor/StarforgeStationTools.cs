@@ -2967,6 +2967,34 @@ public static class StarforgeStationTools
     /// whole suite) for changes that do not touch the crew bots.</summary>
     static void RunNewMechanics(StationFile file, CrewCatalog cat, JobDef engineer)
     {
+        RunMiningFlightChecks(file, cat, engineer);
+        // The bot shortcut must wait while the same shuttle is in use by a console.
+        if (file.asteroid != null && file.asteroid.x >= 0)
+        {
+            StationSim msBusySim = new StationSim(file, cat, 5253);
+            CrewMember msBusyMiner = msBusySim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+            ShuttleCraft msBusyHome = msBusySim.ShuttleOfKind("mining");
+            ShuttleCraft msBusyAway = msBusySim.Shuttles.Find(s => s.Id == "mining_away");
+            bool msBusyWaits = false;
+            bool msBusyLands = false;
+            if (msBusyHome != null && msBusyAway != null)
+            {
+                msBusyMiner.Position = msBusySim.MiningDock;
+                Vector2 msBusyStart = msBusyMiner.Position;
+                msBusySim.FlyTo(msBusyMiner, msBusyAway);
+                bool msBusyStarted = msBusySim.RouteBusy(msBusyHome);
+                string msBusyReply = msBusySim.FlyMiningShuttle(msBusyMiner);
+                msBusyWaits = msBusyStarted && msBusyReply == "Шаттл в пути." && msBusyMiner.Position == msBusyStart && !msBusyAway.Present;
+                StationSim msIdleSim = new StationSim(file, cat, 5253);
+                CrewMember msIdleMiner = msIdleSim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+                msIdleMiner.Position = msIdleSim.MiningDock;
+                msIdleSim.FlyMiningShuttle(msIdleMiner);
+                ShuttleCraft msIdleAway = msIdleSim.Shuttles.Find(s => s.Id == "mining_away");
+                msBusyLands = msIdleAway != null && msIdleSim.Aboard(msIdleMiner, msIdleAway)
+                    && msIdleSim.InCave(msIdleMiner.Position);
+            }
+            Check(msBusyWaits && msBusyLands, "mining: the quick trip waits for a busy shuttle and lands aboard an idle one");
+        }
         // BM window states: a reinforced pane comes out screwdriver, crowbar, screwdriver, wrench; a pried wood floor
         // gives a wood tile that goes back down looking the same
         {
@@ -3322,12 +3350,13 @@ public static class StarforgeStationTools
             for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
             int pwOff = pwObj >= 0 ? pwz.Map.File.objects[pwObj].s : -1;
             bool pwDark = pwObj >= 0 && pwOff != pwOn;
+            bool pwIsolated = pwObj >= 0 && file.CloneForShift().objects[pwObj].s == pwOn;
             bool pwDead = pwMach == null || pwz.MachineUnpowered(pwMach);
             if (pwApc != null) { pwApc.On = true; pwz.UpdateAreaPower(); }
             for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
             bool pwBack = pwObj >= 0 && pwz.Map.File.objects[pwObj].s == pwOn;
-            Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwDead && pwBack,
-                  "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
+            Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwIsolated && pwDead && pwBack,
+                  "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", another shift starts lit " + pwIsolated + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
         }
 
         // the planetoid (StationSim.Planetoid) rolled with an ocean world, the hermit ghost role (StationSim.GhostRoles),
@@ -3378,6 +3407,17 @@ public static class StarforgeStationTools
                   "planetoid: " + (plz.Planet != null ? plz.Planet.id : "none") + " ground " + plGround + " rock " + plWalls + " flora " + plz.PlanetFloraCount + " fauna " + plz.PlanetFaunaCount
                   + "; ghost roles " + plRoles + " (own castaway and xenoarchaeologist " + plOwn + "); hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
                   + ", metal at home " + plMetal + ", autolathe " + plLathe + "; xenoarch docks: public " + (plX2 != null) + ", mining shuttle there " + plDocked1 + " (" + plFly + ") in " + (plXs != null ? plXs.kind : "-"));
+            bool plReturnedFromXeno = false;
+            if (plDocked1 && plHermit != null)
+            {
+                Int2 plSeat = plz.SeatAboard(plX1);
+                plHermit.Position = new Vector2(plSeat.x + 0.5f, plSeat.y + 0.5f);
+                bool plAboardXeno = plz.Aboard(plHermit, plX1) && !plz.InCave(plHermit.Position);
+                string plReturn = plz.FlyMiningShuttle(plHermit);
+                plReturnedFromXeno = plAboardXeno && plMine.Present && !plX1.Present
+                    && plz.Aboard(plHermit, plMine) && plReturn.Contains("пристыковывается");
+            }
+            Check(plReturnedFromXeno, "mining: a pilot outside Lavaland returns aboard the shuttle from the xenoarch dock");
         }
 
         // the Infinite Dormitories (StationSim.Hotel): every copy of a room taken, a fifth number still gets one (the room
@@ -3516,6 +3556,43 @@ public static class StarforgeStationTools
         }
     }
 
+    static void RunMiningFlightChecks(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        if (file.asteroid == null || file.asteroid.x < 0) return;
+        StationSim sim = new StationSim(file, cat, 5253);
+        CrewMember pilot = sim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+        sim.Teleport(pilot, sim.MiningDock);
+        string outbound = sim.FlyMiningShuttle(pilot);
+        ShuttleCraft away = sim.Shuttles.Find(s => s.Id == "mining_away");
+        bool landed = sim.InCave(pilot.Position) && sim.Aboard(pilot, away);
+        float cabinPressure = sim.Atmos.Pressure(sim.Map.Index(pilot.Cell.x, pilot.Cell.y));
+        Check(landed && sim.SafeAir(pilot.Cell), "mining: lands aboard on Lavaland " + landed
+              + ", cabin pressure " + cabinPressure.ToString("0.0") + " kPa (" + outbound + ")");
+
+        bool excavated = false;
+        float rockPressure = 0f;
+        string dug = "no ore vein";
+        foreach (KeyValuePair<int, OreVein> entry in sim.Minerals)
+        {
+            Int2 cell = sim.Map.FromIndex(entry.Key);
+            OreVein vein = entry.Value;
+            Vector2 center = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            int before = sim.Items.Count;
+            dug = sim.Dig(pilot, cell);
+            rockPressure = sim.Atmos.Pressure(entry.Key);
+            excavated = sim.Items.Count > before && sim.Items.Exists(e => e.Def.type == vein.Ore.type
+                && e.Amount == vein.Amount && (e.Pos - center).sqrMagnitude < 0.36f)
+                && !sim.IsMineralRock(cell) && sim.Map.File.turfKind[entry.Key] == StationFile.TurfFloor;
+            break;
+        }
+        Check(excavated && rockPressure > 20f, "mining: excavation drops ore and leaves basalt " + excavated
+              + ", exposed pressure " + rockPressure.ToString("0.0") + " kPa (" + dug + ")");
+
+        string inbound = sim.FlyMiningShuttle(pilot);
+        Check(!sim.InCave(pilot.Position) && sim.Aboard(pilot, sim.ShuttleOfKind("mining")),
+              "mining: returns to the station aboard the shuttle (" + inbound + ")");
+    }
+
     public static void RunQuickBatch()
     {
         failures.Clear();
@@ -3534,11 +3611,110 @@ public static class StarforgeStationTools
         EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
     }
 
+    static void CheckFreightFlight(StationSim sim, CrewMember passenger, CrewMember dispatcher)
+    {
+        var console = sim.MachinesOf("cargo").Find(m => sim.CanOrderCargo(dispatcher,m) && !sim.Map.Away(m.X,m.Y) && sim.Powered(m));
+        var ship = sim.ShuttleOfKind("cargo");
+        if (console == null || ship == null) { Check(false,"cargo: missing freight terminal or ship"); return; }
+        sim.ShuttleDock(ship);
+        dispatcher.Position = console.Center;
+        passenger.Position = console.Center;
+        bool denied = sim.CargoFlight(passenger,console,false) != null;
+        Int2 deck = sim.Map.FromIndex(ship.Cells[0]);
+        passenger.Position = new Vector2(deck.x + .5f,deck.y + .5f);
+        bool occupied = sim.CargoFlight(dispatcher,console,false) != null && ship.Present;
+        passenger.Position = console.Center;
+        var target = sim.Bounties.Find(b => b.Def.wanted.Length > 0 && !b.Def.wanted[0].StartsWith("/obj/item/stack") && sim.Content.Item(b.Def.wanted[0]) != null);
+        int shipped = target?.Shipped ?? 0;
+        var pos = new Vector2(deck.x+.5f,deck.y+.5f);
+        if (target != null) sim.SpawnItem(target.Def.wanted[0],pos);
+        sim.SpawnItem("/obj/item/stack/sheet/mineral/diamond",pos);
+        int balance = sim.CargoBudget;
+        bool sent = sim.CargoFlight(dispatcher,console,false) == null;
+        int paid = sim.CargoBudget;
+        bool once = sim.CargoFlight(dispatcher,console,false) != null && sim.CargoBudget == paid && target != null && target.Shipped == shipped+1;
+        Tick(sim, 15f);
+        int beforeRecall = sim.CargoBudget;
+        dispatcher.Position = console.Center;
+        string recallProblem = sim.CargoFlight(dispatcher,console,true);
+        bool recalled = recallProblem == null && sim.CargoBudget == beforeRecall;
+        Tick(sim,8f);
+        DoorState dockDoor = null;
+        foreach (int index in ship.Doors)
+        {
+            var door = sim.Map.Doors[index];
+            if (!door.Open && !door.Info.windoor && sim.Map.File.turfKind[sim.Map.Index(door.Info.x,door.Info.y)] == StationFile.TurfFloor) { dockDoor = door; break; }
+        }
+        Check(dockDoor != null && sim.Atmos.Pressure(sim.Map.Index(dockDoor.Info.x,dockDoor.Info.y)) > 95f,
+            "docking: closed shuttle airlock retained floor atmosphere");
+        DoorState fanDoor = System.Array.Find(sim.Map.Doors, d => !d.Open && !d.Info.windoor && !sim.Map.Away(d.Info.x,d.Info.y)
+            && sim.Map.ObjectsAt(d.Info.x,d.Info.y).Exists(k => !sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "fan"));
+        if (fanDoor != null) { fanDoor.Open = true; fanDoor.CloseTimer = 5f; sim.Tick(.5f); }
+        Check(fanDoor != null && sim.Atmos.IsBlocked(sim.Map.Index(fanDoor.Info.x,fanDoor.Info.y)), "engineering: fan holds air with its door open");
+        Check(denied && occupied && sent && paid > balance && once && recalled && ship.Present,
+            "cargo: access " + denied + ", passenger " + occupied + ", dispatched " + sent + ", export " + (paid-balance) + ", bounty once " + once + ", recall " + (recallProblem ?? recalled.ToString()));
+    }
+
+    static void CheckFirstAirlockOpening(StationSim sim)
+    {
+        foreach (DoorState d in sim.Map.Doors)
+        {
+            if (d.Open || d.Gone || d.Info.windoor) continue;
+            int x = d.Info.x, y = d.Info.y;
+            if (!sim.Map.InBounds(x - 1, y) || !sim.Map.InBounds(x + 1, y)) continue;
+            int i = sim.Map.Index(x, y), left = i - 1, right = i + 1;
+            if (sim.Map.File.turfKind[i] != StationFile.TurfFloor || sim.Map.Away(i)) continue;
+            if (sim.Atmos.IsBlocked(left) || sim.Atmos.IsBlocked(right) || sim.Atmos.Pressure(left) < 95f
+                || Mathf.Abs(sim.Atmos.Pressure(left) - sim.Atmos.Pressure(right)) > 0.01f) continue;
+            float before = sim.Atmos.Pressure(left);
+            if (sim.Map.ObjectsAt(x,y).Exists(k => sim.Map.File.objects[k].dense || sim.Map.File.objects[k].kind == "fan")) continue;
+            bool stacked = false;
+            foreach (var other in sim.Map.DoorsOn(x,y)) if (other != d && !other.Open) stacked = true;
+            if (stacked) continue;
+            d.Open = true; d.CloseTimer = 5f;
+            sim.Tick(0.5f);
+            float difference = Mathf.Abs(before - sim.Atmos.Pressure(i));
+            bool opened = !sim.Atmos.IsBlocked(i);
+            d.Open = false;
+            sim.Tick(0.5f);
+            bool closed = sim.Atmos.IsBlocked(i);
+            d.Open = true; d.CloseTimer = 5f;
+            sim.Tick(0.5f);
+            bool repeat = !sim.Atmos.IsBlocked(i) && sim.Atmos.FreshPressureDiff(i,out _) < .01f;
+            d.Open = false;
+            sim.Tick(0.5f);
+            Check(opened && closed && repeat && difference < 0.01f, "first opening between equal rooms: pressure step " + difference + " kPa");
+            return;
+        }
+        Check(false, "equal-room airlock fixture missing");
+    }
+
     static void RunDepartmentChecks(StationFile file, CrewCatalog cat)
     {
         StationSim sim = new StationSim(file, cat, 1818);
+        var leak = new AtmosGrid(3, 1);
+        leak.InitTile(0, false, false);
+        leak.InitTile(1, true, false);
+        leak.InitTile(2, false, true);
+        leak.SetBlocked(1, true);
+        leak.ActivateAround(0);
+        leak.Process();
+        float sealedPressure = leak.Pressure(0);
+        leak.SetBlocked(1, false);
+        leak.Process();
+        bool flowed = leak.Pressure(0) < sealedPressure && leak.FreshPressureDiff(0, out _) > 0;
+        leak.SetBlocked(1, true);
+        Check(flowed && leak.FreshPressureDiff(0, out _) == 0, "vacuum: opening leaks, closing immediately stops wind");
+        leak.SetBlocked(1, false);
+        leak.Process();
+        leak.EdgeBlocked = (from, to) => true;
+        Check(leak.FreshPressureDiff(0, out _) == 0, "edge seal stops residual wind");
         CrewMember requester = sim.AddMember(new CharacterProfile { name = "Заявитель" }, cat.Job("assistant"), true);
         CrewMember approver = sim.AddMember(new CharacterProfile { name = "Грузчик" }, cat.Job("cargo_tech"), false);
+        sim.CrewAiDisabled = true;
+        sim.Threats = false;
+        CheckFirstAirlockOpening(sim);
+        CheckFreightFlight(sim, requester, approver);
         CargoPack pack = sim.CargoPacks[0];
         int balance = sim.CargoBudget;
         bool requested = sim.RequestCargo(pack, requester, "Ремонт") == null && sim.CargoRequests.Count == 1
@@ -3561,7 +3737,7 @@ public static class StarforgeStationTools
 
         Machine analyzer = sim.MachinesOf("analyzer").Find(m => !sim.Map.Away(m.X, m.Y));
         Machine console = sim.MachinesOf("rnd_console").Find(m => !sim.Map.Away(m.X, m.Y));
-        ItemEntity sample = sim.SpawnItem("/obj/item/pen", requester.Position);
+        ItemEntity sample = sim.SpawnItem("/obj/item/stock_parts/capacitor", requester.Position);
         bool scanned = false;
         if (analyzer != null && console != null && sample != null)
         {
@@ -3569,16 +3745,31 @@ public static class StarforgeStationTools
             sim.Give(requester, sample);
             int area = analyzer.Area;
             sim.AreaPower[area] = true;
+            sim.ResearchPoints = 0;
             float before = sim.ResearchPoints;
-            bool noConsole = sim.AnalyzeHeldItem(console, requester, out _) != null;
+            bool noConsole = sim.LoadSample(console, requester) != null;
             analyzer.Broken = true;
-            bool noBroken = sim.AnalyzeHeldItem(analyzer, requester, out _) != null;
+            bool noBroken = sim.LoadSample(analyzer, requester) != null;
             analyzer.Broken = false;
             scanned = noConsole && noBroken && requester.HeldItem == sample && sim.ResearchPoints == before
-                && sim.AnalyzeHeldItem(analyzer, requester, out int points) == null && points > 0
+                && sim.LoadSample(analyzer, requester) == null && sim.EjectSample(analyzer, requester) == null && requester.HeldItem == sample
+                && sim.LoadSample(analyzer, requester) == null && sim.AnalyzeSample(analyzer, requester, out int points) == null && points > 0
+                && sim.AnalyzeSample(analyzer, requester, out _) != null
                 && requester.HeldItem == null && sim.ResearchPoints == before + points;
         }
         Check(scanned, "research analyzer: rejects a console and a broken analyzer, powered analyzer consumes sample once");
+
+        var toolsNode = sim.Content.Node("basic_tools");
+        var wrench = sim.Content.Design("wrench");
+        bool unlocked = scanned && sim.Research(toolsNode, requester);
+        Machine lathe = sim.MachinesOf("protolathe").Find(m => !sim.Map.Away(m.X,m.Y) && sim.DesignsFor(m).Contains(wrench));
+        int maxId = 0;
+        foreach (var item in sim.Items) maxId = Mathf.Max(maxId,item.Id);
+        bool ordered = unlocked && lathe != null && sim.Fabricate(lathe,wrench,requester) == null;
+        sim.CrewAiDisabled = true;
+        if (ordered) Tick(sim, 6f);
+        Check(ordered && sim.Items.Exists(e => e.Id > maxId && e.Def.type == wrench.path && Vector2.Distance(e.Pos,lathe.Center) < 2f),
+            "research: sample, basic tools, protolathe prints a new wrench");
 
         DoorState shutter = null;
         DoorState airlock = System.Array.Find(sim.Map.Doors, d =>
@@ -3705,7 +3896,8 @@ public static class StarforgeStationTools
         sim.Elapsed = 12f;
         bool invitationInRange = sim.RequestLewd(a, b, StationSim.LewdAction.NegotiatedScene).StartsWith("Приглашение отправлено");
         b.Position += new Vector2(4f, 0f);
-        Check(invitationInRange && sim.AnswerLewd(b, 4, true) == "Действие больше недоступно.",
+        Check(invitationInRange && sim.AnswerLewd(b, 4, true).Contains("Подойдите ближе.")
+            && sim.LewdSceneText(a) == null && sim.LewdSceneText(b) == null,
             "ERP rechecks proximity on acceptance");
         b.Position = a.Position;
         a.Profile.requireLewdBarrier = true;
@@ -6798,21 +6990,7 @@ public static class StarforgeStationTools
             Check(Mathf.Abs(StationSim.DigSeconds(miPick) - 4f) < 0.01f && Mathf.Abs(StationSim.DigSeconds(miDrill) - 1.6f) < 0.01f && StationSim.DigSeconds(null) < 0f,
                   "dig time 40 ds × toolspeed: pickaxe 4 s, diamond drill 1.6 s, bare hands can't");
             sim.Destroy(miPick); sim.Destroy(miDrill);
-            // the shuttle to the asteroid and back
-            sim.Rejuvenate(p);
-            p.Position = sim.MiningDock;
-            string miOut = sim.FlyMiningShuttle(p);
-            ShuttleCraft miAway = sim.Shuttles.Find(o => o.Id == "mining_away");
-            bool miThere = sim.InCave(p.Position) && sim.SafeAir(p.Cell) && miAway != null && sim.Aboard(p, miAway);
-            // dig an ore rock
-            int miKey = -1;
-            foreach (KeyValuePair<int, OreVein> kv in sim.Minerals) { miKey = kv.Key; break; }
-            OreVein miVein = sim.Minerals[miKey];
-            Int2 miCell = sim.Map.FromIndex(miKey);
-            string miDug = sim.Dig(p, miCell);
-            ItemEntity miOre = sim.Items.Find(e => e.Def.type == miVein.Ore.type && (e.Pos - new Vector2(miCell.x + 0.5f, miCell.y + 0.5f)).magnitude < 0.6f);
-            Check(miThere && miOre != null && miOre.Amount == miVein.Amount && !sim.IsMineralRock(miCell) && sim.Map.File.turfKind[miKey] == StationFile.TurfFloor && sim.Atmos.Pressure(miKey) > 20f,
-                  "the mining shuttle docks at Lavaland's mining station, air aboard; digging an ore rock drops its " + miVein.Amount + " " + miVein.Ore.name + " and leaves basalt with the planet's air (" + miOut + " / " + miDug + ")");
+            // Flight and excavation are tested on a fresh shift in RunMiningFlightChecks.
             // BM shaft miners: an explorer mask and an air tank, breathing from it on Lavaland (internals)
             CrewMember miMiner = sim.Crew.Find(c => c.Job != null && c.Job.id == "mining");
             Check(miMiner != null && StationSim.BreathesInternals(miMiner), "a shaft miner starts with an explorer mask and an oxygen tank and breathes from it");
@@ -6838,10 +7016,6 @@ public static class StarforgeStationTools
                 string miBuy = miCheap != null ? sim.BuyMiningPrize(p, miCheap, p.Position) : "-";
                 Check(miCard1 >= miCard0 + 60 && miCheap != null && miId.MiningPoints == miCard1 - miCheap.cost, "points go onto the ID card and buy from the mining vendor (" + miClaim + " / " + miBuy + ")");
             }
-            sim.FlyMiningShuttle(p);
-            ShuttleCraft miShuttle = sim.ShuttleOfKind("mining");
-            Check(!sim.InCave(p.Position) && (miShuttle != null ? sim.Aboard(p, miShuttle) : (p.Position - sim.MiningDock).magnitude < 0.1f),
-                  "the shuttle brings the miner back to its dock, in a seat aboard");
         }
         // Vehicles (BM ridden vehicles: riding vehicle_move_delay, keycheck, wheelchair relaymove, legs_required, handle_ride)
         {

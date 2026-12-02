@@ -371,13 +371,12 @@ namespace Starforge
                 Int2 c = Map.FromIndex(i);
                 Map.RecomputeCell(c.x, c.y);
                 // its own air, as at round start (InitAtmos)
-                Atmos.InitTile(i, f.turfKind[i] == StationFile.TurfSpace, f.turfKind[i] == StationFile.TurfWall || PaneAt(i));
+                InitTurfAtmos(i, PaneAt(i));
             }
             foreach (int d in s.Doors)
             {
                 DoorState ds = Map.Doors[d];
-                foreach (int di in DoorTiles(ds))
-                    Atmos.InitTile(di, false, DoorTileSealed(di));
+                RefreshDoorSeals(ds);
                 if (doorWasOpen != null && d < doorWasOpen.Length) doorWasOpen[d] = ds.Open;
             }
             foreach (int i in s.Cells) Atmos.ActivateAround(i);
@@ -784,6 +783,36 @@ namespace Starforge
 
         float cargoDocked;
         public int CargoExported;
+        public string CargoReceipt { get; private set; }
+
+        public int FreightOnDeck(ShuttleCraft ship)
+        {
+            int count = 0;
+            if (ship != null && ship.Present)
+                foreach (int i in ship.Cells) count += ItemsAt(Map.FromIndex(i))?.Count ?? 0;
+            return count;
+        }
+
+        public string CargoFlight(CrewMember who, Machine console, bool recall)
+        {
+            if (MirrorMode) return "Рейс оформляется на хосте.";
+            if (console == null || console.Cls != "cargo" || !Machines.Contains(console) || !CanOrderCargo(who, console))
+                return "Нужен терминал и доступ снабжения.";
+            if (!who.CanAct || !Powered(console) || Map.Away(console.X, console.Y)
+                || Vector2.Distance(who.Position, console.Center) > 2.6f) return "Терминал недоступен.";
+            ShuttleCraft ship = ShuttleOfKind("cargo");
+            if (ship == null || PendingDeliveries > 0) return "Маршрут недоступен или есть ожидающие поставки.";
+            if (recall)
+            {
+                if (ship.Mode != ShuttleMode.Away || ship.Present) return "Шаттл уже на станции или в пути.";
+                CargoShuttleComing(ShuttleFlight);
+                return null;
+            }
+            if (!ship.Present || ship.Mode != ShuttleMode.Docked) return "Дождитесь стыковки.";
+            if (Passengers(ship).Count > 0) return "На борту пассажиры.";
+            DispatchFreight(ship);
+            return null;
+        }
 
         /// <summary>BM supply shuttle: it brings each order from CentCom and docks at the cargo bay (StationSim.Machines).</summary>
         void CargoShuttleComing(float eta)
@@ -803,9 +832,14 @@ namespace Starforge
             if (s == null || s.Mode != ShuttleMode.Docked || PendingDeliveries > 0) return;
             cargoDocked += dt;
             if (cargoDocked < 90f || Passengers(s).Count > 0) return;
+            DispatchFreight(s);
+        }
+
+        void DispatchFreight(ShuttleCraft s)
+        {
             cargoDocked = 0f;
             ShuttleDepart(s, false);
-            if (s.stowed.Count == 0) return;
+            int total = s.stowed.Count;
             int bountied = ShipBounties(s.stowed);   // BM bounties take what they want first (StationSim.Bounties)
             if (bountied > 0) Notice("Карго: в зачёт заданий ЦентКома ушло вещей: " + bountied + ".");
             int sold;
@@ -813,6 +847,7 @@ namespace Starforge
             s.stowed.Clear();
             CargoBudget += credits;
             CargoExported += sold;
+            CargoReceipt = "Принято: " + total + " · В задания: " + bountied + " · Продано: " + sold + " · Выручка: " + credits + " кр.";
             Announce("Карго: шаттл снабжения ушёл на ЦентКом, продано: " + sold + " (+" + credits + " кр.)" + (LastExportReport.Length > 0 ? " — " + LastExportReport : "") + ".");
         }
 
@@ -862,9 +897,8 @@ namespace Starforge
 
         /// <summary>The mining shuttle goes with its pilot (StationSim.Mining): off its dock to the asteroid with whoever is
         /// aboard, and back to the dock with the pilot in a seat.</summary>
-        Vector2 MiningShuttleFlies(CrewMember pilot, bool toCave, Vector2 to)
+        Vector2 MiningShuttleFlies(ShuttleCraft home, CrewMember pilot, bool toCave, Vector2 to)
         {
-            ShuttleCraft home = ShuttleOfKind("mining");
             if (home == null) return to;
             List<ShuttleCraft> route = Route(home);
             // Xenoarchaeology adds another dock for this shuttle. The mining work trip goes to the ore outpost.
@@ -872,7 +906,7 @@ namespace Starforge
             if (away == null) return to;
             ShuttleCraft from = toCave ? home : RouteHere(home), dst = toCave ? away : home;
             if (from == null) return to;
-            if (from != dst && !RouteBusy(home) && from.Present && from.Mode == ShuttleMode.Docked)
+            if (from != dst && from.Present && from.Mode == ShuttleMode.Docked)
             {
                 // a quick hop for the bots (the player flies it from the console, through bluespace): everyone aboard comes along
                 foreach (CrewMember c in Passengers(from))

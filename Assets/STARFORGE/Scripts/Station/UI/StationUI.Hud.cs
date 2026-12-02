@@ -50,7 +50,6 @@ namespace Starforge
             DrawStatusPanel(sim, me);
             DrawStorage();
             DrawTileMenu();
-            DrawHoverLabel();
             DrawWires();
             DrawDragItemGhost(me);
             if (me.Dead && !game.AGhost) DrawDeathCard(sim);
@@ -69,6 +68,12 @@ namespace Starforge
         }
 
         // ------------------------------------------------------------ slots
+
+        internal Vector2 DemoHandScreenPoint()
+        {
+            Vector2 p = slotRects["hand0"].center * Scale;
+            return new Vector2(p.x, Screen.height - p.y);
+        }
 
         readonly Dictionary<string, Rect> slotRects = new Dictionary<string, Rect>();
         string hudDragFrom;

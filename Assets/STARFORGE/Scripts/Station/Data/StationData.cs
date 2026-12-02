@@ -139,6 +139,8 @@ namespace Starforge
         public string type;
         public string name;
         public int dir;
+
+        internal StationObject Copy() { return (StationObject)MemberwiseClone(); }
     }
 
     [Serializable]
@@ -254,13 +256,14 @@ namespace Starforge
 
         public const int TurfSpace = 0, TurfFloor = 1, TurfWall = 2;
 
-        /// <summary>A copy whose turfs a shift can change (building) without touching the cached station.</summary>
+        /// <summary>A copy whose turfs and objects a shift can change without touching the cached station.</summary>
         public StationFile CloneForShift()
         {
             StationFile f = (StationFile)MemberwiseClone();
             f.turfKind = (int[])turfKind.Clone();
             f.turfSprite = (int[])turfSprite.Clone();
             f.plating = (int[])plating.Clone();
+            f.objects = Array.ConvertAll(objects, o => o.Copy());
             return f;
         }
 

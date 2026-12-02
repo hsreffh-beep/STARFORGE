@@ -162,6 +162,7 @@ namespace Starforge
             HangWatch.Stage = "OnGUI " + Event.current.type;
             EnsureTheme();   // built, or rebuilt after the interface look changed (StationUI.Looks)
             NetGuiHook();
+            tip = null;
             Matrix4x4 old = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(Scale, Scale, 1f));
             if (Event.current.type == EventType.Layout) nextBlockers.Clear();
@@ -182,6 +183,7 @@ namespace Starforge
             GUI.matrix = old;
         }
 
+        internal string DemoHoverText { get; private set; }
         string tipText;
         float tipSince;
 
@@ -189,19 +191,32 @@ namespace Starforge
         /// pointer after it rests a moment on the control, kept inside the screen.</summary>
         void DrawTooltip()
         {
-            string t = GUI.tooltip;
             if (Event.current.type != EventType.Repaint) return;
-            if (string.IsNullOrEmpty(t)) { tipText = null; return; }
-            if (t != tipText) { tipText = t; tipSince = Time.unscaledTime; }
-            if (Time.unscaledTime - tipSince < 0.35f) return;
+            if (StationDemo.Active) DemoHoverText = null;
+            string t = GUI.tooltip;
+            if (string.IsNullOrEmpty(t))
+            {
+                tipText = null;
+                if (game.Phase != GamePhase.Playing || Sim == null || Sim.Player == null) return;
+                t = tip;
+                if (string.IsNullOrEmpty(t) && !PointerOverUI && game.CameraRig != null)
+                    t = WorldHoverText(game.MouseWorld());
+                if (string.IsNullOrEmpty(t)) return;
+            }
+            else
+            {
+                if (t != tipText) { tipText = t; tipSince = Time.unscaledTime; }
+                if (Time.unscaledTime - tipSince < 0.35f) return;
+            }
             GUIContent c = new GUIContent(t);
-            float w = Mathf.Min(360f, theme.Tooltip.CalcSize(c).x + 4f);
+            float w = Mathf.Min(360f, W - 16f, Mathf.Ceil(theme.Tooltip.CalcSize(c).x) + theme.Tooltip.padding.horizontal + 4f);
             float h = theme.Tooltip.CalcHeight(c, w);
             Vector2 m = Event.current.mousePosition;
             Rect r = new Rect(m.x + 16f, m.y + 20f, w, h);
             if (r.xMax > W - 8f) r.x = W - 8f - w;
             if (r.yMax > H - 8f) r.y = m.y - h - 8f;
             GUI.Label(r, c.text, theme.Tooltip);
+            if (StationDemo.Active) DemoHoverText = t;
         }
 
         void DrawFade()
@@ -235,7 +250,6 @@ namespace Starforge
             if (showManifest) DrawManifest(sim);
             if (showTasks) DrawTasks(sim);
             if (showInventory) DrawInventory(sim);
-            if (openMachine == null) DrawHover();
             if (game.Dragging && game.DragPerson != null) DrawDragGhost();
             if (game.DragItem != null && game.DragItemMoved) DrawItemDragGhost();
             if (placeRecipe != null) DrawPlaceGhost();
@@ -591,37 +605,22 @@ namespace Starforge
             }
         }
 
-        void DrawHover()
+        string WorldHoverText(Vector2 world)
         {
-            string t = tip;
-            tip = null;
-            if (t == null && !PointerOverUI && game.CameraRig != null)
-            {
-                CrewMember c = game.CrewUnderMouse();
-                if (c != null && !c.IsPlayer)
-                {
-                    // WhiteMoon screentips: who it is as seen (no read on their mind, no control lessons)
-                    t = "<b>" + Sim.VisibleName(c) + "</b>" + (c.Dead ? UITheme.Colored("  мёртв(а)", UITheme.Red) : "");
-                }
-                else
-                {
-                    Vector2 w = game.MouseWorld();
-                    Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
-                    if (!FogOfWar.Visible(w)) { tip = null; return; }   // nothing to tell about what the fog hides
-                    ItemEntity it = Sim.NearestFloorItem(w, 0.6f, null);
-                    StationGame.PickResult hp = game.Pick(w);
-                    Machine m = hp.Machine ?? (hp.Object < 0 && hp.Door == null ? Sim.FloorMachineAt(cell) : null);
-                    StationTask task = Sim.Tasks.Find(x => !x.Done && x.Cell == cell);
-                    if (it != null) t = "<b>" + it.Def.name + "</b>";
-                    else if (m != null && m.Cls != "camera" && m.Cls != "vent" && m.Cls != "scrubber")
-                        t = "<b>" + m.Name + "</b>" + (m.Broken ? UITheme.Colored("\nнеисправен", UITheme.Red) : "") + (Sim.AreaPowered(m.Area) ? "" : UITheme.Colored("\nнет питания", UITheme.Amber)) + UITheme.Colored("\nЛКМ рядом — использовать", UITheme.Dim);
-                    else if (task != null) t = "<b>" + StationSim.TaskName(task.Kind) + "</b>\n" + task.Text;
-                }
-            }
-            if (t == null) return;
-            Vector2 mp = Event.current.mousePosition;
-            float tw = 280, th = theme.Tooltip.CalcHeight(new GUIContent(t), tw);
-            GUI.Label(new Rect(Mathf.Min(mp.x + 18, W - tw - 4), Mathf.Min(mp.y + 18, H - th - 4), tw, th), t, theme.Tooltip);
+            Int2 cell = new Int2(Mathf.FloorToInt(world.x), Mathf.FloorToInt(world.y));
+            if (!Sim.Map.InBounds(cell.x, cell.y) || !FogOfWar.Visible(world)) return null;
+            StationGame.PickResult hit = game.Pick(world);
+            CrewMember crew = hit.Crew;
+            if (crew != null)
+                return Sim.VisibleName(crew) + (crew.Dead ? UITheme.Colored(" (мёртв)", UITheme.Red) : crew.Critical ? " (без сознания)" : "");
+            Machine machine = hit.Machine;
+            if (machine != null && machine.Cls != "camera" && machine.Cls != "vent" && machine.Cls != "scrubber")
+                return machine.Name + (machine.Broken ? UITheme.Colored("\nнеисправен", UITheme.Red) : "")
+                    + (Sim.AreaPowered(machine.Area) ? "" : UITheme.Colored("\nнет питания", UITheme.Amber))
+                    + UITheme.Colored("\nЛКМ рядом — использовать", UITheme.Dim);
+            if (!string.IsNullOrEmpty(hit.Name)) return hit.Name;
+            StationTask task = Sim.Tasks.Find(x => !x.Done && x.Cell == cell);
+            return task == null ? null : StationSim.TaskName(task.Kind) + "\n" + task.Text;
         }
 
         static string Relation(float op)

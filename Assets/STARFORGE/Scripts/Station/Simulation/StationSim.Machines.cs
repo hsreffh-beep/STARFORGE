@@ -390,19 +390,50 @@ namespace Starforge
             return true;
         }
 
-        public string AnalyzeHeldItem(Machine analyzer, CrewMember who, out int points)
+        public static int SamplePoints(ItemEntity item) => 250 + item.Def.rating * 400 + item.Def.force * 10 + (item.Def.kind == "robotics" ? 400 : 0);
+
+        string AnalyzerAvailable(Machine analyzer, CrewMember who)
         {
-            points = 0;
+            if (MirrorMode) return "Анализатором управляет хост.";
             if (analyzer == null || analyzer.Cls != "analyzer" || !Machines.Contains(analyzer))
                 return "Для анализа нужен деструктивный анализатор.";
             if (analyzer.ObjIndex < 0 || Map.Removed[analyzer.ObjIndex] || Map.Away(analyzer.X, analyzer.Y) || !Powered(analyzer))
                 return "Анализатор недоступен.";
             if (who == null || !who.CanAct || Vector2.Distance(who.Position, analyzer.Center) > 2.6f)
                 return "Подойдите к анализатору.";
-            ItemEntity item = who.HeldItem;
-            if (item == null || !Items.Contains(item)) return "Возьмите предмет в активную руку.";
+            return null;
+        }
 
-            points = 250 + item.Def.rating * 400 + item.Def.force * 10 + (item.Def.kind == "robotics" ? 400 : 0);
+        public string LoadSample(Machine analyzer, CrewMember who)
+        {
+            string problem = AnalyzerAvailable(analyzer, who);
+            if (problem != null) return problem;
+            ItemEntity item = who.HeldItem;
+            if (analyzer.Contents.Count != 0) return "Камера занята.";
+            if (item == null || item.Holder != who || !Items.Contains(item)) return "Возьмите образец.";
+            Unhold(who, item);
+            item.Container = analyzer;
+            analyzer.Contents.Add(item);
+            return null;
+        }
+
+        public string EjectSample(Machine analyzer, CrewMember who)
+        {
+            string problem = AnalyzerAvailable(analyzer, who);
+            if (problem != null) return problem;
+            if (analyzer.Contents.Count != 1) return "Камера пуста.";
+            return Give(who, analyzer.Contents[0]) ? null : "Образец выгружен на пол.";
+        }
+
+        public string AnalyzeSample(Machine analyzer, CrewMember who, out int points)
+        {
+            points = 0;
+            string problem = AnalyzerAvailable(analyzer, who);
+            if (problem != null) return problem;
+            if (analyzer.Contents.Count != 1) return "Загрузите образец.";
+            ItemEntity item = analyzer.Contents[0];
+            if (item.Container != analyzer || !Items.Contains(item)) return "Образец недоступен.";
+            points = SamplePoints(item);
             Destroy(item);
             ResearchPoints += points;
             return null;

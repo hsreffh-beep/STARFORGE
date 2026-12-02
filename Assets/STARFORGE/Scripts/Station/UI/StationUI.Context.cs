@@ -290,25 +290,6 @@ namespace Starforge
             Sim.Radio.Post(m);
         }
 
-        /// <summary>Name of the topmost thing under the cursor, next to it (like the SS13 status bar).</summary>
-        void DrawHoverLabel()
-        {
-            if (tileMenu != null || ModalOpen || Sim == null || Sim.Player == null || game.CameraRig == null) return;
-            if (PointerOverUI) return;
-            Vector2 w = game.MouseWorld();
-            Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
-            if (!Sim.Map.InBounds(cell.x, cell.y)) return;
-            StationGame.PickResult pk = game.Pick(w);
-            string label = pk.Name;
-            if (pk.Crew != null) label = pk.Crew.Name + (pk.Crew.Dead ? " (мёртв)" : pk.Crew.Critical ? " (без сознания)" : "");
-            if (label == null) return;
-            Vector2 mp = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
-            Vector2 size = theme.Small.CalcSize(new GUIContent(label));
-            Rect r = new Rect(mp.x + 16f, mp.y + 14f, size.x + 14f, 22f);
-            theme.Fill(r, new Color(0.02f, 0.04f, 0.07f, 0.82f));
-            GUI.Label(new Rect(r.x + 7f, r.y + 2f, size.x + 4f, 20f), label, theme.Small);
-        }
-
         /// <summary>Critical condition: the world fades to white as death approaches; full white is death.</summary>
         void DrawCritWhiteout(CrewMember me)
         {

@@ -217,9 +217,7 @@ namespace Starforge
             frameDoor.Remove(f); frameAssembly.Remove(f); boardAccess.Remove(f);
             DoorState d = Map.AddDoor(info, false);
             Map.RecomputeCell(f.X, f.Y);
-            int i = Map.Index(f.X, f.Y);
-            Atmos.InitTile(i, false, false);
-            Atmos.SetBlocked(i, true);
+            RefreshDoorSeals(d);
             Sfx("screwdriver", c.Position);
             if (ObjectsChanged != null) ObjectsChanged(f.Cell);
             Notice(c.FirstName + " заканчивает шлюз.", c);

@@ -314,23 +314,32 @@ namespace Starforge
 
         void DrawAnalyzer(Machine analyzer, Rect view)
         {
-            GUI.Label(new Rect(view.x, view.y, view.width, 34f),
-                "Анализатор уничтожает предмет в активной руке и начисляет очки исследований.", theme.Small);
-            ItemEntity item = Sim.Player.HeldItem;
-            if (item == null)
+            ItemEntity sample = analyzer.Contents.Count == 0 ? null : analyzer.Contents[0];
+            GUI.Label(new Rect(view.x, view.y, view.width, 30f), sample == null ? "Камера пуста" : "Образец загружен", theme.H2);
+            string details = sample == null ? "Возьмите образец в активную руку." : sample.Def.name + " · Награда: " + StationSim.SamplePoints(sample) + " очков. Анализ уничтожит образец.";
+            GUI.Label(new Rect(view.x, view.y + 38, view.width, 52), details, WrappingLabel(theme.Small));
+            if (sample != null && sample.Def.type.StartsWith("/obj/item/stock_parts"))
+                GUI.Label(new Rect(view.x, view.y + 90, view.width, 45), "Рекомендуемая технология: базовые инструменты · чертёж гаечного ключа.", WrappingLabel(theme.Small));
+            if (game.NetRole == NetRole.Client)
             {
-                GUI.Label(new Rect(view.x, view.y + 40f, view.width, 28f), "Возьмите предмет для анализа.", theme.Dimmed);
+                GUI.Label(new Rect(view.x, view.y+145, view.width, 44), "Управление анализатором доступно на хосте.", theme.Small);
                 return;
             }
-
-            GUIStyle wrap = WrappingLabel(theme.H2);
-            float h = wrap.CalcHeight(new GUIContent(item.Def.name), view.width);
-            GUI.Label(new Rect(view.x, view.y + 42f, view.width, h), item.Def.name, wrap);
-            if (GUI.Button(new Rect(view.x, view.y + 52f + h, 260f, 30f), "Уничтожить и изучить", theme.ButtonPrimary))
+            GUI.enabled = Sim.Powered(analyzer);
+            if (sample == null)
             {
-                string problem = Sim.AnalyzeHeldItem(analyzer, Sim.Player, out int points);
-                Toast(problem ?? ("+" + points + " очков исследований."));
+                if (GUI.Button(new Rect(view.x,view.y+145,190,32), "Загрузить", theme.ButtonPrimary)) Toast(Sim.LoadSample(analyzer,Sim.Player) ?? "Образец загружен.");
             }
+            else
+            {
+                if (GUI.Button(new Rect(view.x,view.y+145,185,32), "Извлечь", theme.Button)) Toast(Sim.EjectSample(analyzer,Sim.Player) ?? "Образец извлечён.");
+                if (GUI.Button(new Rect(view.x+195,view.y+145,210,32), "Подтвердить анализ", theme.ButtonPrimary))
+                {
+                    string problem = Sim.AnalyzeSample(analyzer,Sim.Player,out int points);
+                    Toast(problem ?? ("+" + points + " очков исследований."));
+                }
+            }
+            GUI.enabled = true;
         }
 
         // ------------------------------------------------------------ security

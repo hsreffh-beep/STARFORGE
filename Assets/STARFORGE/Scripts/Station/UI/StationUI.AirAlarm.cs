@@ -18,7 +18,7 @@ namespace Starforge
             string state = danger >= 2 ? "ОПАСНО" : danger == 1 ? "Внимание" : "Норма";
             GUI.Label(new Rect(b.x, y, b.width, 22), "Состояние: " + UITheme.Colored("<b>" + state + "</b>", DangerColor(danger)) + (Sim.AreaInAlarm(m.Area) ? UITheme.Colored("   · в зоне атмосферная тревога", UITheme.Amber) : "") + (StationSim.NoChecks(m) ? UITheme.Colored("   · без проверок (серверная)", UITheme.Dim) : ""), theme.Label);
             y += 26;
-            GUI.Label(new Rect(b.x, y, b.width / 2, 20), "Давление: " + UITheme.Colored(p.ToString("0.0") + " кПа", DangerColor(pd)), theme.Small);
+            GUI.Label(new Rect(b.x, y, b.width / 2, 20), "Давление: " + UITheme.Colored(p.ToString("0.0") + " кПа · " + (pd >= 2 ? "опасно" : pd == 1 ? "отклонение" : "норма"), DangerColor(pd)), theme.Small);
             GUI.Label(new Rect(b.x + b.width / 2, y, b.width / 2, 20), "Температура: " + UITheme.Colored((t - 273.15f).ToString("0.0") + " °C", DangerColor(td)), theme.Small);
             y += 22;
             string[] names = { "O₂", "N₂", "CO₂", "Плазма", "N₂O", "Пар", "Тритий" };
