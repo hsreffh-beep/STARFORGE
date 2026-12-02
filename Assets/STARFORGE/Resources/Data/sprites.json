@@ -26927,6 +26927,22 @@
    "frames": 1,
    "fps": 0,
    "source": "whitemoon"
+  },
+  {
+   "name": "medibot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:medibot0"
+  },
+  {
+   "name": "medibot_deluxe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:medibot1"
   }
  ]
 }
