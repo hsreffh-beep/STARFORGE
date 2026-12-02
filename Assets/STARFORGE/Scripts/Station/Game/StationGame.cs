@@ -1256,6 +1256,7 @@ namespace Starforge
                 if (r != null) UI.Toast(r);
                 return true;
             }
+            if (cr.Kind == "medbot" && !cr.Dead && (cr.Position - p.Position).magnitude < 1.6f) { UI.Toast(Sim.MedbotToggle(p, cr)); return true; }   // BM: a click switches the medibot off and on
             if (cr.Kind == "fauna" && !cr.Dead)
             {
                 FaunaDef fd = StationSim.FaunaOf(cr.Type);
@@ -1277,6 +1278,7 @@ namespace Starforge
                             : d.role == "pet" ? "станционный любимец (клик — погладить)" : d.role == "critter" ? "пугливый, убегает от людей" : "пасётся и никого не трогает";
                 return nm + ": " + what + ". Здоровье " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(d.health) + ".";
             }
+            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — включить/выключить). Целостность " + Mathf.RoundToInt(c.Health) + "/20.";
             if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
             if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
             return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";

@@ -117,6 +117,7 @@ namespace Starforge
             yield return null;
             InitSectors();
             InitFauna();
+            InitMedbots();   // two medibots in Medbay Central (StationSim.Medbot)
             InitPlanetoidLife();
             yield return null;   // the planetoid's flora, animals and air (StationSim.Planetoid)
             SeedPlanetRareOres();  // diamond and bluespace veins for the hermits (StationSim.HermitChain)

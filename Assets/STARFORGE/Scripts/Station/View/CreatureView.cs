@@ -110,6 +110,15 @@ namespace Starforge
                     sh.sortingOrder = StationRenderer.OrderPawns - 2;
                     continue;
                 }
+                else if (c.Kind == "medbot")
+                {
+                    // BM medibot: four facings from aibots.dmi; a broken bot lies on its side
+                    if (!FogOfWar.Visible(c.Position)) { v.enabled = false; continue; }
+                    Sprite[] f = SpriteLibrary.Frames("medibot");
+                    v.sprite = f[Mathf.Clamp(c.Facing, 0, f.Length - 1)];
+                    v.transform.localRotation = c.Dead ? Quaternion.Euler(0f, 0f, -90f) : Quaternion.identity;
+                    v.color = c.Dead ? new Color(0.6f, 0.55f, 0.55f, 0.95f) : Color.white;
+                }
                 else
                 {
                     Sprite[] f = SpriteLibrary.Frames(c.Dead ? "monkey_dead" : "monkey");

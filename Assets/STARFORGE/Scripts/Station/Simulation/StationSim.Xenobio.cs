@@ -35,12 +35,17 @@ namespace Starforge
         public int Facing;
         public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
         public float Windup, Recover;   // a melee swing: the wind-up you can see and step out of, then the recovery
+        // medibot (StationSim.Medbot)
+        public bool MedOn;                    // BM on: a click nearby switches the bot off and on
+        public CrewMember Patient;            // the one it is walking to (synced: the game shows the name)
+        public float MedTimer;                // a shared cooldown: no chatter, one radio declare per minute
+        public ReagentHolder Kit;             // its synthesized chemistry (never synced, server-side only)
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
         public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
         public CrewMember Feeder, Owner;
         public bool Stay;
-        public string Name { get { return Kind == "fauna" ? Label : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
+        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
     /// <summary>
@@ -119,7 +124,7 @@ namespace Starforge
                 if (life) c.LifeTimer -= 2f;
                 if (c.AttackAnim > 0f) c.AttackAnim -= dt;
                 if (c.Kind == "fauna" && FaunaAsleep(c)) continue;   // nobody within 40 tiles: it rests where it is
-                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else TickMonkey(c, dt);
+                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else if (c.Kind == "medbot") TickMedbot(c, dt, life); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
             TickAshWalkers(dt);

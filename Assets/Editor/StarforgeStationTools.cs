@@ -3827,6 +3827,7 @@ public static class StarforgeStationTools
             "guest roles: destroyed nest rejects claims and preserves remaining uses");
 
         RunCloningChecks(file, cat);
+        RunMedbotChecks(file, cat);
     }
 
     /// <summary>BM cloning: a scan of a dead body in the DNA scanner makes a record, Clone grows the same body
@@ -3844,6 +3845,7 @@ public static class StarforgeStationTools
         Machine scan = con != null ? cl.MachinesOf("dna_scanner").Find(s => Mathf.Abs(s.X - con.X) <= 1 && Mathf.Abs(s.Y - con.Y) <= 1) : null;
         bool scanned = false, grown = false, ejected = false, mutated = false, unfinished = false;
         string mutType = null, clMsg = "";
+        float brainAfter = -1f;
         if (pod != null && con != null && scan != null)
         {
             CrewMember doc = cl.Player;
@@ -3862,6 +3864,7 @@ public static class StarforgeStationTools
                 ejected = !body.Dead && pod.CloneOccupant == null && body.InMachine == null
                           && body.Organ[0] > 40f && body.Organ[0] < 80f;   // Brain: the cloneloss left became brain damage
                 mutated = mutType != null && cl.HasMutation(body, mutType);
+                brainAfter = body.Organ[0];
             }
             // the second body grows into the freed pod, then a power cut (here: a broken pod) dumps it, still dead
             CrewMember body2 = cl.AddMember(new CharacterProfile { name = "Второй Труп" }, cat.Job("assistant"), false);
@@ -3876,7 +3879,36 @@ public static class StarforgeStationTools
         }
         Check(pod != null && con != null && scan != null && scanned && grown && ejected && mutated && unfinished,
               "cloning: " + (pod != null ? cl.MachinesOf("clonepod").Count : 0) + " pods, " + (con != null ? cl.MachinesOf("clone_console").Count : 0) + " consoles; scanned " + scanned
-              + ", grown " + grown + ", eject brain " + (body != null && body.Dead == false ? body.Organ[0].ToString("0") : "-") + ", mutation " + (mutType ?? "none") + " active " + mutated + ", power cut " + unfinished + "; " + clMsg);
+              + ", grown " + grown + ", eject brain " + (brainAfter >= 0f ? brainAfter.ToString("0") : "-") + ", mutation " + (mutType ?? "none") + " active " + mutated + ", power cut " + unfinished + "; " + clMsg);
+    }
+
+    /// <summary>BM medibot: the bot notices a wounded patient nearby, jabs the matching medicine and the blood
+    /// starts healing it; switched off, it stops treating.</summary>
+    static void RunMedbotChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim mb = new StationSim(file, cat, 8585);
+        mb.AddMember(new CharacterProfile { name = "Медик" }, cat.Job("doctor"), true);
+        mb.CrewAiDisabled = true;
+        mb.Threats = false;
+        Repower(mb);
+        foreach (Creature other in mb.Creatures) if (other.Kind == "medbot") other.MedOn = false;   // keep the round-start bots out of the way
+        CrewMember doc = mb.Player;
+        Creature bot = mb.SpawnMedbot(doc.Position + new Vector2(2f, 0f));
+        CrewMember pat = mb.AddMember(new CharacterProfile { name = "Раненый" }, cat.Job("assistant"), false);
+        pat.Brute = 40f;
+        pat.Position = bot.Position + new Vector2(1f, 0f);
+        bool injected = false;
+        for (int k = 0; k < 6 && !injected; k++) { mb.Tick(1f); injected = pat.Chem != null && pat.Chem.Amount(StationSim.MedbotBruteChem) > 0f; }
+        float b0 = pat.Brute;
+        for (int k = 0; k < 40 && pat.Brute > 0f; k++) mb.Tick(1f);
+        bool healed = pat.Brute < b0 - 10f;
+        doc.Position = bot.Position + new Vector2(1f, 0f);   // a click needs the bot in reach
+        mb.MedbotToggle(doc, bot);
+        pat.Tox = 30f;
+        for (int k = 0; k < 8; k++) mb.Tick(1f);
+        bool off = !bot.MedOn && bot.Patient == null && (pat.Chem == null || pat.Chem.Amount(StationSim.MedbotToxChem) <= 0f);
+        Check(bot != null && injected && healed && off,
+              "medibot: jab " + injected + ", brute " + Mathf.RoundToInt(b0) + "→" + Mathf.RoundToInt(pat.Brute) + " (healed " + healed + "), off duty " + off);
     }
 
     static void RunTexturePackChecks()
