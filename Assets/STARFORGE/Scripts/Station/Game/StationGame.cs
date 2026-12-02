@@ -1242,6 +1242,11 @@ namespace Starforge
             if (cr == null || !left) return false;
             ItemEntity h = p.HeldItem;
             if (h != null && h.Def.type.StartsWith("/obj/item/slime_scanner")) { UI.Toast(DescribeCreature(cr)); Sound.Click(); return true; }
+            if (StationSim.IsBotKind(cr.Kind) && h != null && !cr.Dead)   // BM bot attackby: panel, welder, ID, upgrades
+            {
+                string bu = Sim.BotUseItem(p, cr, h);
+                if (bu != null) { UI.Toast(bu); Sound.Click(); return true; }
+            }
             if (h != null && h.Def.kind == "food" && p.Intent != StationSim.IntentHarm && cr.Kind == "fauna")   // SierraBay12 taming: feed by hand
             {
                 string fr = Sim.FeedCreature(p, cr, h);
@@ -1278,10 +1283,11 @@ namespace Starforge
                             : d.role == "pet" ? "станционный любимец (клик — погладить)" : d.role == "critter" ? "пугливый, убегает от людей" : "пасётся и никого не трогает";
                 return nm + ": " + what + ". Здоровье " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(d.health) + ".";
             }
-            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
-            if (c.Kind == "secbot") return c.Dead ? "Сломанный секбот: валяется на полу." : "Секбот: патрулирует и задерживает разыскиваемых (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
-            if (c.Kind == "firebot") return c.Dead ? "Сломанный пожарный бот: валяется на полу." : "Пожарный бот: тушит очаги и горящих людей (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
-            if (c.Kind == "cleanbot") return c.Dead ? "Сломанный уборочный бот: валяется на полу." : "Уборочный бот: выискивает грязь (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
+            string hp = Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(StationSim.BotMaxHealth(c));
+            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "secbot") return c.Dead ? "Сломанный секбот: валяется на полу." : "Секбот: патрулирует и задерживает разыскиваемых (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "firebot") return c.Dead ? "Сломанный пожарный бот: валяется на полу." : "Пожарный бот: тушит очаги и горящих людей (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "cleanbot") return c.Dead ? "Сломанный уборочный бот: валяется на полу." : "Уборочный бот: выискивает грязь (клик — панель). Целостность " + hp + ".";
             if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
             if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
             return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";
@@ -1578,6 +1584,8 @@ namespace Starforge
                 if (cu != null) { UI.Toast(cu); Sound.Click(); return; }
                 string mr = Sim.ModUse(p, p.HeldItem, e);   // MOD shell assembly, the control unit's panel, modules and cell
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
+                string ba = Sim.BotAssemblyUse(p, p.HeldItem, e);   // BM bot frames: bucket + sensor, helmet + signaler...
+                if (ba != null) { UI.Toast(ba); Sound.Click(); return; }
             }
             string r = Sim.PickUpActive(p, e);
             if (r != null) UI.Toast(r); else Sound.Click();

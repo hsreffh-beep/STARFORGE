@@ -117,6 +117,7 @@ namespace Starforge
             if (c == null || c.Dead) return "Бот сломан.";
             if (user == null || Chebyshev(user.Cell, Cell(c.Position)) > 1) return "Подойдите к боту вплотную.";
             if (user.Access == null || !user.Access.Has(AccessRobotics)) return "Нужен доступ робототехники.";
+            if (c.BotOpen) return "Сначала закройте панель тех-обслуживания отвёрткой.";
             c.BotLocked = !c.BotLocked;
             Sfx("click", c.Position);
             return c.BotLocked ? "Панель бота заблокирована." : "Панель бота разблокирована.";
@@ -161,6 +162,154 @@ namespace Starforge
             if (c.BotTargetCrew != null) return c.Kind == "secbot" ? "преследование" : "тушение";
             if (c.BotHasCell) return c.Kind == "cleanbot" ? "уборка" : "тушение";
             return c.BotPatrol ? "патруль" : "ожидание";
+        }
+
+        public static float BotMaxHealth(Creature c)
+        {
+            return c != null && c.Kind == "medbot" ? 20f : 25f;
+        }
+
+        /// <summary>BM attackby on a bot: a screwdriver opens the panel, a lit welder repairs 10 points through it,
+        /// an ID locks the panel, and the open panel takes the BM upgrades. Returns null when the item is none of these.</summary>
+        public string BotUseItem(CrewMember user, Creature c, ItemEntity it)
+        {
+            if (user == null || c == null || it == null || it.Def == null || c.Dead) return null;
+            if ((c.Position - user.Position).magnitude > 1.7f) return null;
+            string t = it.Def.type;
+            if (t.StartsWith("/obj/item/card/id"))
+            {
+                if (c.BotOpen) return "Сначала закройте панель тех-обслуживания.";
+                return BotCardSwipe(user, c);
+            }
+            if (it.Def.tool == "screwdriver")
+            {
+                if (c.BotLocked) return "Панель тех-обслуживания закрыта: сначала снимите замок ID с доступом робототехники.";
+                c.BotOpen = !c.BotOpen;
+                Sfx("screwdriver", c.Position);
+                return c.BotOpen ? "Панель тех-обслуживания открыта." : "Панель тех-обслуживания закрыта.";
+            }
+            if (it.Def.tool == "welder")
+            {
+                if (!it.On) return "Сначала зажгите сварку.";
+                if (c.Health >= BotMaxHealth(c)) return c.Name + " не требует ремонта.";
+                if (!c.BotOpen) return "Сначала откройте панель тех-обслуживания отвёрткой.";
+                c.Health = Mathf.Min(BotMaxHealth(c), c.Health + 10f);
+                Sfx("welder", c.Position);
+                Effect("spark", c.Position, c.Position + new Vector2(0f, 0.3f), new Color(1f, 0.85f, 0.4f), 0.3f);
+                return "Вы завариваете корпус: целостность " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(BotMaxHealth(c)) + ".";
+            }
+            string up = BotInstallUpgrade(user, c, it);
+            return up;
+        }
+
+        /// <summary>The BM upgrades that fit an open, unlocked panel: a better mop or a broom in the cleanbot,
+        /// the four machine boards in the medibot (each swaps one treatment reagent for a stronger one).</summary>
+        string BotInstallUpgrade(CrewMember user, Creature c, ItemEntity it)
+        {
+            string t = it.Def.type;
+            bool part = t.StartsWith("/obj/item/mop") || t.StartsWith("/obj/item/broom")
+                        || t.StartsWith("/obj/item/circuitboard/machine/");
+            if (!part) return null;
+            if (!c.BotOpen) return "Сначала откройте панель тех-обслуживания отвёрткой.";
+            if (!BotAllowed(user, c)) return "Панель заблокирована: нужен доступ робототехники.";
+            if (c.Kind == "cleanbot")
+            {
+                if (t.StartsWith("/obj/item/mop/advanced"))
+                {
+                    if (c.BotUpgMop) return c.Name + " уже с продвинутой шваброй.";
+                    c.BotUpgMop = true;
+                }
+                else if (t.StartsWith("/obj/item/broom"))
+                {
+                    if (c.BotUpgBroom) return c.Name + " уже с метлой.";
+                    c.BotUpgBroom = true;
+                }
+                else return "Эта деталь не подходит уборочному боту.";
+                Destroy(it);
+                Sfx("screwdriver", c.Position);
+                return "Вы устанавливаете " + it.Def.name + " в " + c.Name + ".";
+            }
+            if (c.Kind == "medbot")
+            {
+                string what;
+                if (t == "/obj/item/circuitboard/machine/chem_master")
+                {
+                    if (c.BotUpgBrute) return c.Name + " уже с платой химмастера.";
+                    c.BotUpgBrute = true; what = "салициловая кислота вместо бикаридина";
+                }
+                else if (t == "/obj/item/circuitboard/machine/chem_dispenser")
+                {
+                    if (c.BotUpgOxy) return c.Name + " уже с платой диспенсера.";
+                    c.BotUpgOxy = true; what = "сальбутамол вместо дексалина";
+                }
+                else if (t == "/obj/item/circuitboard/machine/cryo_tube")
+                {
+                    if (c.BotUpgBurn) return c.Name + " уже с платой криокапсулы.";
+                    c.BotUpgBurn = true; what = "оксандролон вместо келотана";
+                }
+                else if (t == "/obj/item/circuitboard/machine/sleeper")
+                {
+                    if (c.BotUpgTox) return c.Name + " уже с платой слипера.";
+                    c.BotUpgTox = true; what = "пентетовая кислота вместо антитоксина";
+                }
+                else return "Эта деталь не подходит медботу.";
+                Destroy(it);
+                Sfx("screwdriver", c.Position);
+                return "Плата установлена: " + what + ".";
+            }
+            return "Эта деталь не подходит этому боту.";
+        }
+
+        /// <summary>The installed upgrades for the control panel.</summary>
+        public string BotUpgradeText(Creature c)
+        {
+            List<string> l = new List<string>();
+            if (c == null) return "";
+            if (c.BotUpgMop) l.Add("швабра");
+            if (c.BotUpgBroom) l.Add("метла");
+            if (c.BotUpgBrute) l.Add("салициловая кислота");
+            if (c.BotUpgOxy) l.Add("сальбутамол");
+            if (c.BotUpgBurn) l.Add("оксандролон");
+            if (c.BotUpgTox) l.Add("пентетовая кислота");
+            return l.Count == 0 ? "нет" : string.Join(", ", l.ToArray());
+        }
+
+        /// <summary>BM explode(): a bot that loses its last point of integrity comes apart into the parts it was
+        /// made of (a proximity sensor, a bucket, a helmet, a first-aid kit, the robotic arm) and leaves the round.</summary>
+        public void BotExplode(Creature c)
+        {
+            if (c == null) return;
+            Vector2 at = c.Position;
+            Creatures.Remove(c);
+            Effect("spark", at, at + new Vector2(0f, 0.4f), new Color(1f, 0.8f, 0.35f), 0.35f);
+            Sfx("sparks1", at);
+            SpawnPart("/obj/item/assembly/prox_sensor", at);
+            switch (c.Kind)
+            {
+                case "secbot":
+                    SpawnPart("/obj/item/clothing/head/helmet/sec", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
+                case "firebot":
+                    SpawnPart("/obj/item/clothing/head/hardhat/red", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
+                case "cleanbot":
+                    SpawnPart("/obj/item/reagent_containers/glass/bucket", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
+                default:
+                    SpawnPart("/obj/item/storage/firstaid", at);
+                    SpawnPart("/obj/item/healthanalyzer", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
+            }
+        }
+
+        void SpawnPart(string type, Vector2 at)
+        {
+            ItemDef d = Content.ItemLike(type);
+            if (d != null) SpawnItem(d, at + new Vector2((float)rng.NextDouble() * 0.6f - 0.3f, (float)rng.NextDouble() * 0.6f - 0.3f), true);
         }
 
         void TickBot(Creature c, float dt, bool life)
@@ -375,7 +524,7 @@ namespace Starforge
                 FaceCreature(c, m.Pos - c.Position);
                 if (c.BotActTimer <= 0f)
                 {
-                    c.BotActTimer = 0.8f;
+                    c.BotActTimer = c.BotUpgMop ? 0.3f : 0.8f;
                     Messes.Remove(m);
                     if (MessesChanged != null) MessesChanged();
                     Sfx("spray", m.Pos);
@@ -384,7 +533,7 @@ namespace Starforge
                 c.BotHasCell = false;
                 return;
             }
-            BotGo(c, m.Pos, 3f, dt);
+            BotGo(c, m.Pos, c.BotUpgBroom ? 4.2f : 3f, dt);
         }
 
         Mess FindMess(Creature c, float range)

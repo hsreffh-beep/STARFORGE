@@ -57,6 +57,13 @@ namespace Starforge
         public Int2 BotTargetCell;
         public int BotArrests;
         public bool BotWorking;               // cleanbot: on its way to a mess (the scrubbing sprite)
+        public bool BotOpen;                  // BM open: the maintenance panel is off (repairs and upgrades work)
+        public bool BotUpgMop;                // cleanbot: an advanced mop scrubs faster
+        public bool BotUpgBroom;              // cleanbot: a broom walks faster
+        public bool BotUpgBrute;              // medbot: chem master board, salicylic acid for brute
+        public bool BotUpgOxy;                // medbot: chem dispenser board, salbutamol for oxygen
+        public bool BotUpgBurn;               // medbot: cryo tube board, oxandrolone for burns
+        public bool BotUpgTox;                // medbot: sleeper board, pentetic acid for toxins
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
         public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
@@ -339,6 +346,13 @@ namespace Starforge
             SwingTrail(a, c.Position - new Vector2(0f, 0.25f), w);
             Sfx(w != null ? "genhit" : "punch", c.Position);
             if (c.Kind == "fauna") { FaunaStruck(a, c); return c.Dead ? Cap(c.Name) + " погибает." : null; }
+            if (IsBotKind(c.Kind))
+            {
+                if (c.Health > 0f) return null;
+                c.Dead = true;
+                BotExplode(c);   // BM explode: the bot comes apart into its parts
+                return c.Name + " разлетается на части!";
+            }
             if (c.Health <= 0f) { c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; return c.Name + " погибает."; }
             return null;
         }

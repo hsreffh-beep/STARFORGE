@@ -30,7 +30,7 @@ namespace Starforge
             if (sim == null || sim.Player == null || b == null || b.Dead) { openBot = null; return; }
             if ((b.Position - sim.Player.Position).magnitude > 2.8f) { openBot = null; return; }
             bool allowed = sim.BotAllowed(sim.Player, b);
-            float bw = 430f, bh = b.Kind == "medbot" ? 260f : 320f;
+            float bw = 430f, bh = 350f;
             Rect r = Movable("botpanel", new Rect((W - bw) * 0.5f, Mathf.Max(80f, (H - bh) * 0.42f), bw, bh));
             Matrix4x4 keep = GUI.matrix;
             PopIn(botOpenedAt, r.center);
@@ -45,9 +45,14 @@ namespace Starforge
                       UITheme.Colored("Состояние: " + sim.BotModeName(b), UITheme.Dim), theme.Small);
             y += 22f;
             GUI.Label(new Rect(r.x + 18, y, r.width - 36, 20),
-                      UITheme.Colored("Целостность: " + Mathf.RoundToInt(b.Health) + "/25" + (b.BotLocked ? " · панель заблокирована" : ""), UITheme.Dim),
+                      UITheme.Colored("Целостность: " + Mathf.RoundToInt(b.Health) + "/" + Mathf.RoundToInt(StationSim.BotMaxHealth(b))
+                                      + (b.BotOpen ? " · панель открыта" : " · панель закрыта")
+                                      + (b.BotLocked ? " · замок ID" : ""), UITheme.Dim),
                       theme.Small);
-            y += 28f;
+            y += 22f;
+            GUI.Label(new Rect(r.x + 18, y, r.width - 36, 20),
+                      UITheme.Colored("Улучшения: " + sim.BotUpgradeText(b), UITheme.Dim), theme.Small);
+            y += 26f;
 
             if (!allowed)
             {
@@ -80,9 +85,10 @@ namespace Starforge
 
             if (GUI.Button(new Rect(r.x + 18, r.yMax - 48, 220, 30), "Приложить ID", theme.Button))
                 Toast(sim.BotCardSwipe(sim.Player, b));
-            GUI.Label(new Rect(r.x + 250, r.yMax - 44, r.width - 268, 24),
-                      UITheme.Colored("Робототехника: " + (b.BotLocked ? "замок закрыт" : "замок открыт"), UITheme.Dim),
-                      new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleRight, wordWrap = false });
+            GUI.Label(new Rect(r.x + 246, r.yMax - 76, r.width - 264, 52),
+                      UITheme.Colored("Отвёртка — панель, сварка — ремонт, платы и швабра — улучшения.\nЗамок: "
+                                      + (b.BotLocked ? "закрыт" : "открыт"), UITheme.Dim),
+                      new GUIStyle(theme.Small) { alignment = TextAnchor.MiddleRight, wordWrap = true });
 
             theme.EndCyber();
             GUI.matrix = keep;

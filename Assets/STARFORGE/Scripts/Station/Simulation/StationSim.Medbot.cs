@@ -14,6 +14,11 @@ namespace Starforge
         public const string MedbotOxyChem = "/datum/reagent/medicine/dexalin";
         public const string MedbotBurnChem = "/datum/reagent/medicine/kelotane";
         public const string MedbotToxChem = "/datum/reagent/medicine/antitoxin";
+        // The four machine boards (BM medbot/attackby) swap a basic reagent for the stronger one
+        public const string MedbotBruteUpg = "/datum/reagent/medicine/sal_acid";
+        public const string MedbotOxyUpg = "/datum/reagent/medicine/salbutamol";
+        public const string MedbotBurnUpg = "/datum/reagent/medicine/oxandrolone";
+        public const string MedbotToxUpg = "/datum/reagent/medicine/pen_acid";
 
         const float MedbotThreshold = 10f;    // BM heal_threshold: the least damage of one kind it reacts to
         const float MedbotOxyThreshold = 25f; // BM: oxygen damage counts from 15 + heal_threshold
@@ -130,7 +135,7 @@ namespace Starforge
             foreach (CrewMember p in Crew)
             {
                 if (p.Dead || p.IsSilicon || p.InMachine != null || p.CarriedBy != null || p.InTransit) continue;
-                if (MedbotChemFor(p) == null) continue;
+                if (MedbotChemFor(c, p) == null) continue;
                 float d = (p.Position - c.Position).sqrMagnitude;
                 if (d < bestD) { bestD = d; best = p; }
             }
@@ -140,16 +145,25 @@ namespace Starforge
         /// <summary>BM medicate_patient's order: brute, oxygen, burn, toxin — the first kind that needs treating.</summary>
         string MedbotChemFor(CrewMember p)
         {
-            if (p.Brute >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(MedbotBruteChem) <= 0f)) return MedbotBruteChem;
-            if (p.Oxy >= MedbotOxyThreshold && (p.Chem == null || p.Chem.Amount(MedbotOxyChem) <= 0f)) return MedbotOxyChem;
-            if (p.Burn >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(MedbotBurnChem) <= 0f)) return MedbotBurnChem;
-            if (p.Tox >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(MedbotToxChem) <= 0f)) return MedbotToxChem;
+            return MedbotChemFor(null, p);
+        }
+
+        string MedbotChemFor(Creature bot, CrewMember p)
+        {
+            string brute = bot != null && bot.BotUpgBrute ? MedbotBruteUpg : MedbotBruteChem;
+            string oxy = bot != null && bot.BotUpgOxy ? MedbotOxyUpg : MedbotOxyChem;
+            string burn = bot != null && bot.BotUpgBurn ? MedbotBurnUpg : MedbotBurnChem;
+            string tox = bot != null && bot.BotUpgTox ? MedbotToxUpg : MedbotToxChem;
+            if (p.Brute >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(brute) <= 0f)) return brute;
+            if (p.Oxy >= MedbotOxyThreshold && (p.Chem == null || p.Chem.Amount(oxy) <= 0f)) return oxy;
+            if (p.Burn >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(burn) <= 0f)) return burn;
+            if (p.Tox >= MedbotThreshold && (p.Chem == null || p.Chem.Amount(tox) <= 0f)) return tox;
             return null;
         }
 
         void MedbotInject(Creature c, CrewMember p)
         {
-            string id = MedbotChemFor(p);
+            string id = MedbotChemFor(c, p);
             if (id == null) { c.Patient = null; return; }
             if (c.Kit == null) c.Kit = new ReagentHolder(MedbotDose * 4f);
             if (c.Kit.Amount(id) < MedbotDose) c.Kit.Add(id, MedbotDose - c.Kit.Amount(id), AtmosGrid.T20C);   // the synthesizer tops itself up
