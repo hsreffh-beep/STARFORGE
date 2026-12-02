@@ -26943,6 +26943,46 @@
    "frames": 4,
    "fps": 0.0,
    "source": "BlueMoon icons/mob/aibots.dmi:medibot1"
+  },
+  {
+   "name": "med_sleeper",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/machines/sleeper.dmi:sleeper"
+  },
+  {
+   "name": "med_sleeper_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/machines/sleeper.dmi:sleeper-open"
+  },
+  {
+   "name": "med_cryo_off",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-off+cover-off"
+  },
+  {
+   "name": "med_cryo_open",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-open"
+  },
+  {
+   "name": "med_cryo_on",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 32,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-on+cover-on"
   }
  ]
 }
