@@ -26983,6 +26983,70 @@
    "frames": 32,
    "fps": 10.0,
    "source": "BlueMoon icons/obj/cryogenics.dmi:pod-on+cover-on"
+  },
+  {
+   "name": "secbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:secbot"
+  },
+  {
+   "name": "secbot_hunt",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:secbot-c"
+  },
+  {
+   "name": "firebot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot0"
+  },
+  {
+   "name": "firebot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot1"
+  },
+  {
+   "name": "firebot_stationary",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebots1"
+  },
+  {
+   "name": "cleanbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot0"
+  },
+  {
+   "name": "cleanbot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot1"
+  },
+  {
+   "name": "cleanbot_clean",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot-c"
   }
  ]
 }
