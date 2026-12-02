@@ -48,7 +48,7 @@ namespace Starforge
 
         public bool ModalOpen
         {
-            get { return PauseOpen || chatSettingsOpen || chooserItems != null || tileMenu != null || openMachine != null || (showAdmin && adminTyping) || paperTyping || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
+            get { return PauseOpen || chatSettingsOpen || chooserItems != null || tileMenu != null || openMachine != null || openBot != null || (showAdmin && adminTyping) || paperTyping || ConsoleOpen || showOrders || (Sim != null && Sim.PlayerDemand != null); }
         }
 
         public bool PointerOverUI
@@ -133,6 +133,7 @@ namespace Starforge
                 if (BuildMode >= 0) { BuildMode = -1; return; }
                 if (BlueprintTool != null) { BlueprintTool = null; return; }
                 if (erpPanelOpen) erpPanelOpen = false;   // the interaction menu (StationUI.Adult)
+                else if (openBot != null) openBot = null;
                 else if (openMachine != null) openMachine = null;
                 else if (showOrders) showOrders = false;
                 else if (showAdmin) showAdmin = false;
@@ -265,6 +266,7 @@ namespace Starforge
                 GUI.matrix = keep;
             }
             else poppedMachine = null;
+            if (openBot != null) DrawBot(openBot);
             if (sim.PlayerDemand != null) DrawDemand(sim);
             DrawAreaLabels(sim);
             if (showAdmin) DrawAdmin();

@@ -1256,7 +1256,7 @@ namespace Starforge
                 if (r != null) UI.Toast(r);
                 return true;
             }
-            if (cr.Kind == "medbot" && !cr.Dead && (cr.Position - p.Position).magnitude < 1.6f) { UI.Toast(Sim.MedbotToggle(p, cr)); return true; }   // BM: a click switches the medibot off and on
+            if (StationSim.IsBotKind(cr.Kind) && !cr.Dead && (cr.Position - p.Position).magnitude < 1.6f) { UI.OpenBot(cr); return true; }   // BM: a click opens the bot's control panel
             if (cr.Kind == "fauna" && !cr.Dead)
             {
                 FaunaDef fd = StationSim.FaunaOf(cr.Type);
@@ -1278,7 +1278,10 @@ namespace Starforge
                             : d.role == "pet" ? "станционный любимец (клик — погладить)" : d.role == "critter" ? "пугливый, убегает от людей" : "пасётся и никого не трогает";
                 return nm + ": " + what + ". Здоровье " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(d.health) + ".";
             }
-            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — включить/выключить). Целостность " + Mathf.RoundToInt(c.Health) + "/20.";
+            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
+            if (c.Kind == "secbot") return c.Dead ? "Сломанный секбот: валяется на полу." : "Секбот: патрулирует и задерживает разыскиваемых (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
+            if (c.Kind == "firebot") return c.Dead ? "Сломанный пожарный бот: валяется на полу." : "Пожарный бот: тушит очаги и горящих людей (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
+            if (c.Kind == "cleanbot") return c.Dead ? "Сломанный уборочный бот: валяется на полу." : "Уборочный бот: выискивает грязь (клик — панель). Целостность " + Mathf.RoundToInt(c.Health) + "/25.";
             if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
             if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
             return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";

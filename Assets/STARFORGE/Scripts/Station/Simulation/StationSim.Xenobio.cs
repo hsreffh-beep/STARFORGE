@@ -40,12 +40,29 @@ namespace Starforge
         public CrewMember Patient;            // the one it is walking to (synced: the game shows the name)
         public float MedTimer;                // a shared cooldown: no chatter, one radio declare per minute
         public ReagentHolder Kit;             // its synthesized chemistry (never synced, server-side only)
+        // bots (StationSim.Bots): secbot, firebot and cleanbot share the medibot's creature path
+        public bool BotOn = true;             // BM on: the panel switches the bot off and on
+        public bool BotLocked;                // BM locked: only a card with robotics access changes anything
+        public bool BotPatrol = true;         // BM auto_patrol: walk its own department between jobs
+        public bool BotStationary;            // BM stationary_mode: stand where it was left
+        public string BotDept;
+        public AccessSet BotAccess;           // the department's job access, copied at spawn
+        public List<Int2> BotPatrolPoints;    // the reachable floor of its own area
+        public List<Int2> BotPath;
+        public int BotPathIndex;
+        public Int2 BotPathGoal;
+        public float BotRepath, BotSayTimer, BotScanTimer, BotActTimer, BotPatrolWait;
+        public CrewMember BotTargetCrew;      // secbot: the wanted suspect; firebot: who is burning
+        public bool BotHasCell;
+        public Int2 BotTargetCell;
+        public int BotArrests;
+        public bool BotWorking;               // cleanbot: on its way to a mess (the scrubbing sprite)
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
         public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
         public CrewMember Feeder, Owner;
         public bool Stay;
-        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
+        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "secbot" ? "Секбот" : Kind == "firebot" ? "Пожарный бот" : Kind == "cleanbot" ? "Уборочный бот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
     /// <summary>
@@ -124,7 +141,8 @@ namespace Starforge
                 if (life) c.LifeTimer -= 2f;
                 if (c.AttackAnim > 0f) c.AttackAnim -= dt;
                 if (c.Kind == "fauna" && FaunaAsleep(c)) continue;   // nobody within 40 tiles: it rests where it is
-                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else if (c.Kind == "medbot") TickMedbot(c, dt, life); else TickMonkey(c, dt);
+                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else if (c.Kind == "medbot") TickMedbot(c, dt, life);
+                else if (c.Kind == "secbot" || c.Kind == "firebot" || c.Kind == "cleanbot") TickBot(c, dt, life); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
             TickAshWalkers(dt);
