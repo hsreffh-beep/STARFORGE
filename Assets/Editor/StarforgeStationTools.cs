@@ -3957,6 +3957,43 @@ public static class StarforgeStationTools
         Check(cleaned && putOut && arrested && locked && denied && allowed,
               "bots: clean " + cleaned + ", fire " + putOut + ", arrest " + arrested + " (" + sec.BotArrests + "), lock "
               + locked + ", denied " + denied + ", allowed " + allowed);
+
+        // BM attackby: panel, repair, upgrades, explosion and construction
+        bool unlocked = bb.BotCardSwipe(me, sec) != null && !sec.BotLocked;
+        ItemEntity screw = bb.SpawnItem("/obj/item/screwdriver", me.Position);
+        bool panel = bb.BotUseItem(me, sec, screw) != null && sec.BotOpen;
+        sec.Health = 10f;
+        ItemEntity weld = bb.SpawnItem("/obj/item/weldingtool", me.Position);
+        if (weld != null) weld.On = true;
+        bool repaired = bb.BotUseItem(me, sec, weld) != null && sec.Health > 18f;
+        me.Position = clean.Position;
+        bb.BotUseItem(me, clean, screw);
+        ItemEntity mop = bb.SpawnItem("/obj/item/mop/advanced", me.Position);
+        bool mopUp = bb.BotUseItem(me, clean, mop) != null && clean.BotUpgMop;
+        Creature med = bb.SpawnMedbot(me.Position + new Vector2(0f, 1.2f));
+        bb.BotUseItem(me, med, screw);
+        ItemEntity board = bb.SpawnItem("/obj/item/circuitboard/machine/chem_dispenser", me.Position);
+        bool boardUp = bb.BotUseItem(me, med, board) != null && med.BotUpgOxy;
+
+        Creature doomed = bb.SpawnBot("cleanbot", me.Position + new Vector2(2.5f, 0f), "service");
+        Vector2 blastAt = doomed.Position;
+        me.Position = doomed.Position;
+        doomed.Health = 1f;
+        bb.HitCreature(me, doomed, null);
+        bool blew = !bb.Creatures.Contains(doomed) && bb.Items.Exists(it => it.Def.type.StartsWith("/obj/item/assembly/prox_sensor")
+                                                                            && (it.Pos - blastAt).magnitude < 2f);
+
+        Vector2 bench = me.Position + new Vector2(1f, 0f);
+        ItemEntity bucket = bb.SpawnItem("/obj/item/reagent_containers/glass/bucket", bench);
+        ItemEntity prox = bb.SpawnItem("/obj/item/assembly/prox_sensor", bench);
+        bool frame = bb.BotAssemblyUse(me, prox, bucket) != null && bucket.Def.type == "/obj/item/bot_assembly/cleanbot";
+        ItemEntity arm = bb.SpawnItem("/obj/item/bodypart/r_arm/robot", bench);
+        bool built = bb.BotAssemblyUse(me, arm, bucket) != null
+                     && bb.Creatures.Exists(x => x.Kind == "cleanbot" && (x.Position - bench).magnitude < 2f);
+
+        Check(unlocked && panel && repaired && mopUp && boardUp && blew && frame && built,
+              "bots: unlock " + unlocked + ", panel " + panel + ", weld " + repaired + ", mop " + mopUp + ", board " + boardUp
+              + ", explode " + blew + ", frame " + frame + ", build " + built);
     }
 
     /// <summary>BM sleeper (10 u a button, 20 u of one reagent in the blood at most) and cryo cell
