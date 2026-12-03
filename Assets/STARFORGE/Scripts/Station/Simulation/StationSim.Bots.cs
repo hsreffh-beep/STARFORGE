@@ -5,7 +5,8 @@ namespace Starforge
 {
     /// <summary>
     /// Station bots after BlueMoon (simple_animal/bot): the securitron walks its department and arrests anyone
-    /// with a warrant, the firebot puts out hotspots and burning crew, the cleanbot scrubs the floor. They share
+    /// with a warrant, the firebot puts out hotspots and burning crew, the cleanbot scrubs the floor, the honkbot
+    /// follows people and honks, the floorbot lays tiles over bare plating. They share
     /// the medibot's creature path, its department access, a patrol mode and a control panel that a card with
     /// robotics access can lock. Bots are switched on at round start and placed in their own departments.
     /// </summary>
@@ -15,7 +16,8 @@ namespace Starforge
 
         public static bool IsBotKind(string kind)
         {
-            return kind == "medbot" || kind == "secbot" || kind == "firebot" || kind == "cleanbot";
+            return kind == "medbot" || kind == "secbot" || kind == "firebot" || kind == "cleanbot"
+                   || kind == "honkbot" || kind == "floorbot";
         }
 
         static string BotLabel(string kind)
@@ -25,6 +27,8 @@ namespace Starforge
                 case "secbot": return "секбот";
                 case "firebot": return "пожарный бот";
                 case "cleanbot": return "уборочный бот";
+                case "honkbot": return "хонкбот";
+                case "floorbot": return "флорбот";
                 default: return "медбот";
             }
         }
@@ -38,6 +42,8 @@ namespace Starforge
                 case "secbot": ids.AddRange(new[] { 1, 2, 12 }); break;                 // security, brig, maintenance
                 case "firebot": ids.AddRange(new[] { 10, 11, 24, 12, 13, 32 }); break;  // engineering, atmos, maintenance, external, construction
                 case "cleanbot": ids.AddRange(new[] { 26, 12 }); break;                 // janitor, maintenance
+                case "honkbot": ids.AddRange(new[] { 46, 12 }); break;                  // theatre, maintenance
+                case "floorbot": ids.AddRange(new[] { 10, 11, 24, 12, 13, 32 }); break; // engineering, atmos, maintenance, external, construction
                 default: ids.AddRange(new[] { 5, 12 }); break;                          // medbay, maintenance
             }
             return new AccessSet(ids);
@@ -50,6 +56,8 @@ namespace Starforge
             SpawnBotInArea("secbot", "security", "Security Office", "Brig", "Security");
             SpawnBotInArea("firebot", "engineering", "Atmospherics", "Engineering", "Engineering Foyer");
             SpawnBotInArea("cleanbot", "service", "Service Hallway", "Custodial Closet", "Central Primary Hallway");
+            SpawnBotInArea("honkbot", "service", "Theatre", "Clown Office", "Service Hallway");
+            SpawnBotInArea("floorbot", "engineering", "Engineering Foyer", "Engineering", "Atmospherics");
         }
 
         void SpawnBotInArea(string kind, string dept, params string[] names)
@@ -159,6 +167,8 @@ namespace Starforge
             if (!BotIsOn(c)) return "выключен";
             if (c.Kind == "medbot") return "обход медотсека";
             if (c.BotStationary) return "стационарный";
+            if (c.Kind == "honkbot") return c.BotTargetCrew != null ? "хонк" : c.BotPatrol ? "патруль" : "ожидание";
+            if (c.Kind == "floorbot") return c.BotWorking ? "укладка плитки" : c.BotPatrol ? "патруль" : "ожидание";
             if (c.BotTargetCrew != null) return c.Kind == "secbot" ? "преследование" : "тушение";
             if (c.BotHasCell) return c.Kind == "cleanbot" ? "уборка" : "тушение";
             return c.BotPatrol ? "патруль" : "ожидание";
@@ -298,6 +308,15 @@ namespace Starforge
                     SpawnPart("/obj/item/reagent_containers/glass/bucket", at);
                     SpawnPart("/obj/item/bodypart/r_arm/robot", at);
                     break;
+                case "honkbot":
+                    SpawnPart("/obj/item/bikehorn", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
+                case "floorbot":
+                    SpawnPart("/obj/item/storage/toolbox/mechanical", at);
+                    SpawnPart("/obj/item/stack/tile/plasteel", at);
+                    SpawnPart("/obj/item/bodypart/r_arm/robot", at);
+                    break;
                 default:
                     SpawnPart("/obj/item/storage/firstaid", at);
                     SpawnPart("/obj/item/healthanalyzer", at);
@@ -317,11 +336,14 @@ namespace Starforge
             if (c.BotSayTimer > 0f) c.BotSayTimer -= dt;
             if (c.BotActTimer > 0f) c.BotActTimer -= dt;
             if (c.BotPatrolWait > 0f) c.BotPatrolWait -= dt;
+            if (c.BotHonk > 0f) c.BotHonk -= dt;
             if (!c.BotOn || c.Dead)
             {
                 c.Velocity = Vector2.zero;
                 c.BotTargetCrew = null;
                 c.BotHasCell = false;
+                c.BotWorking = false;
+                c.BotHonk = 0f;
                 c.BotPath = null;
                 return;
             }
@@ -329,7 +351,9 @@ namespace Starforge
             {
                 case "secbot": TickSecbot(c, dt, life); break;
                 case "firebot": TickFirebot(c, dt, life); break;
-                default: TickCleanbot(c, dt, life); break;
+                case "cleanbot": TickCleanbot(c, dt, life); break;
+                case "honkbot": TickHonkbot(c, dt, life); break;
+                default: TickFloorbot(c, dt, life); break;
             }
         }
 
@@ -547,6 +571,115 @@ namespace Starforge
                 if (d < bestD) { bestD = d; best = m; }
             }
             return best;
+        }
+
+        // ------------------------------------------------------------ honkbot
+
+        /// <summary>BM honkbot: the clown's bot wanders its department, finds the nearest person and honks at
+        /// them (bikehorn.ogg, the sensor blink), following until they leave its short scan.</summary>
+        void TickHonkbot(Creature c, float dt, bool life)
+        {
+            if (life) c.BotTargetCrew = FindHonkTarget(c, 8f);
+            CrewMember p = c.BotTargetCrew;
+            if (p != null && (p.Dead || p.InMachine != null || p.CarriedBy != null || p.InTransit
+                              || (p.Position - c.Position).sqrMagnitude > 10f * 10f))
+            {
+                c.BotTargetCrew = null;
+                p = null;
+            }
+            if (p == null) { BotIdle(c, dt); return; }
+            if ((p.Position - c.Position).magnitude <= 1.5f)
+            {
+                c.Velocity = Vector2.zero;
+                FaceCreature(c, p.Position - c.Position);
+                if (c.BotActTimer <= 0f)
+                {
+                    c.BotActTimer = 10f;
+                    c.BotHonk = 0.5f;
+                    Sfx("bikehorn", c.Position);
+                    BotSay(c, "ХОНК!");
+                }
+                return;
+            }
+            BotGo(c, p.Position, 2.6f, dt);
+        }
+
+        CrewMember FindHonkTarget(Creature c, float range)
+        {
+            CrewMember best = null;
+            float bestD = range * range;
+            foreach (CrewMember p in Crew)
+            {
+                if (p.Dead || p.IsSilicon || p.InMachine != null || p.CarriedBy != null || p.InTransit) continue;
+                float d = (p.Position - c.Position).sqrMagnitude;
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            return best;
+        }
+
+        // ------------------------------------------------------------ floorbot
+
+        /// <summary>BM floorbot: it looks for plating (a floor with no tile), walks over and lays a tile, then
+        /// goes on with its patrol. Hull breaches are left to the engineers for now.</summary>
+        void TickFloorbot(Creature c, float dt, bool life)
+        {
+            bool tile = c.BotHasCell && IsPlatingTile(c.BotTargetCell)
+                        && Map.File.turfKind[Map.Index(c.BotTargetCell.x, c.BotTargetCell.y)] == StationFile.TurfFloor;
+            if (life && !tile)
+            {
+                Int2 cell;
+                if (FindPlatingTile(c, 12f, out cell))
+                {
+                    c.BotTargetCell = cell;
+                    c.BotHasCell = true;
+                    c.BotPath = null;
+                    tile = true;
+                }
+            }
+            if (!tile) { c.BotWorking = false; BotIdle(c, dt); return; }
+            Vector2 wp = new Vector2(c.BotTargetCell.x + 0.5f, c.BotTargetCell.y + 0.5f);
+            c.BotWorking = (wp - c.Position).magnitude <= 1.35f;
+            if (c.BotWorking)
+            {
+                c.Velocity = Vector2.zero;
+                FaceCreature(c, wp - c.Position);
+                if (c.BotActTimer <= 0f)
+                {
+                    c.BotActTimer = 0.9f;
+                    SetTurf(c.BotTargetCell, StationFile.TurfFloor, false);
+                    Sfx("step_floor", wp);
+                    BotSay(c, "Плитка уложена.");
+                    c.BotHasCell = false;
+                    c.BotWorking = false;
+                }
+                return;
+            }
+            BotGo(c, wp, 3f, dt);
+        }
+
+        /// <summary>The nearest bare plating in the floorbot's short scan (BM process_scan PLACE_TILE).</summary>
+        bool FindPlatingTile(Creature c, float range, out Int2 cell)
+        {
+            cell = default(Int2);
+            int r = Mathf.CeilToInt(range);
+            Int2 here = Cell(c.Position);
+            float best = range * range;
+            bool found = false;
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    int x = here.x + dx, y = here.y + dy;
+                    if (!Map.InBounds(x, y)) continue;
+                    int i = Map.Index(x, y);
+                    if (Map.File.turfKind[i] != StationFile.TurfFloor || !IsPlatingTile(new Int2(x, y))) continue;
+                    if (Map.IsSolid(x, y) || Map.DoorAt(x, y) != null) continue;
+                    float d = dx * dx + dy * dy;
+                    if (d >= best) continue;
+                    best = d;
+                    cell = new Int2(x, y);
+                    found = true;
+                }
+            return found;
         }
 
         // ------------------------------------------------------------ movement

@@ -124,6 +124,16 @@ namespace Starforge
                         strip = !c.BotOn ? "cleanbot_off" : c.BotWorking ? "cleanbot_clean" : "cleanbot_on";
                         dirs = 1;
                     }
+                    else if (c.Kind == "honkbot")
+                    {
+                        strip = !c.BotOn ? "honkbot_off" : c.BotHonk > 0f ? "honkbot_honk" : "honkbot";
+                        dirs = 4;
+                    }
+                    else if (c.Kind == "floorbot")
+                    {
+                        strip = !c.BotOn ? "floorbot_off" : c.BotWorking ? "floorbot_work" : "floorbot_on";
+                        dirs = 4;
+                    }
                     Sprite[] f = SpriteLibrary.Frames(strip);
                     if (dirs >= 4 && f.Length >= 4)
                     {

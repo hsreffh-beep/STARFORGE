@@ -56,7 +56,8 @@ namespace Starforge
         public bool BotHasCell;
         public Int2 BotTargetCell;
         public int BotArrests;
-        public bool BotWorking;               // cleanbot: on its way to a mess (the scrubbing sprite)
+        public bool BotWorking;               // cleanbot: on its way to a mess; floorbot: laying a tile
+        public float BotHonk;                 // honkbot: the sensor blink and the horn (sprite)
         public bool BotOpen;                  // BM open: the maintenance panel is off (repairs and upgrades work)
         public bool BotUpgMop;                // cleanbot: an advanced mop scrubs faster
         public bool BotUpgBroom;              // cleanbot: a broom walks faster
@@ -69,7 +70,7 @@ namespace Starforge
         public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
         public CrewMember Feeder, Owner;
         public bool Stay;
-        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "secbot" ? "Секбот" : Kind == "firebot" ? "Пожарный бот" : Kind == "cleanbot" ? "Уборочный бот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
+        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "secbot" ? "Секбот" : Kind == "firebot" ? "Пожарный бот" : Kind == "cleanbot" ? "Уборочный бот" : Kind == "honkbot" ? "Хонкбот" : Kind == "floorbot" ? "Флорбот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
     /// <summary>
@@ -149,7 +150,7 @@ namespace Starforge
                 if (c.AttackAnim > 0f) c.AttackAnim -= dt;
                 if (c.Kind == "fauna" && FaunaAsleep(c)) continue;   // nobody within 40 tiles: it rests where it is
                 if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else if (c.Kind == "medbot") TickMedbot(c, dt, life);
-                else if (c.Kind == "secbot" || c.Kind == "firebot" || c.Kind == "cleanbot") TickBot(c, dt, life); else TickMonkey(c, dt);
+                else if (IsBotKind(c.Kind) && c.Kind != "medbot") TickBot(c, dt, life); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
             TickAshWalkers(dt);
