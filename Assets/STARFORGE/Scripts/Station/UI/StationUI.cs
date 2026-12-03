@@ -698,16 +698,21 @@ namespace Starforge
         void DrawInventory(StationSim sim)
         {
             CrewMember me = sim.Player;
-            Rect r = new Rect((W - 420) * 0.5f, H - 370, 420, 280);
-            theme.Panel(r, "Рюкзак · " + me.Backpack.Count + "/12", UITheme.Teal);
+            // The backpack is a terminal window like the machines: same plate, scanlines, close key and neon accent.
+            float iw = 460f, ih = 330f;
+            Rect r = new Rect((W - iw) * 0.5f, H - ih - 22f, iw, ih);
+            theme.BeginCyber();
+            theme.CyberPanel(r, "Рюкзак", UITheme.NeonCyan, me.Backpack.Count + " / 12 СЛОТОВ");
             Block(r);
-            float x = r.x + 12, y = r.y + 46;
-            for (int i = 0; i < me.Backpack.Count; i++)
+            if (CloseKey(new Rect(r.xMax - 42, r.y + 10, 30, 28))) { showInventory = false; theme.EndCyber(); return; }
+            Rect b = new Rect(r.x + 18, r.y + 54, r.width - 36, r.height - 66);
+            float x = b.x, y = b.y;
+            for (int i = 0; i < 12; i++)
             {
-                ItemEntity it = me.Backpack[i];
                 Rect s = new Rect(x + (i % 6) * 66, y + (i / 6) * 66, 60, 60);
+                ItemEntity it = i < me.Backpack.Count ? me.Backpack[i] : null;
                 SlotBox(s, it, UITheme.Line, "");
-                if (GUI.Button(s, "", GUIStyle.none))
+                if (it != null && GUI.Button(s, "", GUIStyle.none))
                 {
                     me.Backpack.RemoveAt(i);
                     if (me.Hands[me.ActiveHand] != null) me.Backpack.Add(me.Hands[me.ActiveHand]);
@@ -715,13 +720,15 @@ namespace Starforge
                     break;
                 }
             }
-            if (me.Backpack.Count == 0) GUI.Label(new Rect(x, y, 390, 20), UITheme.Colored("Пусто.", UITheme.Dim), theme.Small);
-            GUI.Label(new Rect(x, r.yMax - 64, 396, 20), UITheme.Colored("Клик по предмету — взять в активную руку. ПКМ по руке — убрать в рюкзак.", UITheme.Dim), theme.Small);
-            if (me.HeldItem != null && GUI.Button(new Rect(r.x + 12, r.yMax - 38, 220, 26), "Убрать предмет из руки", theme.Button))
+            if (me.Backpack.Count == 0)
+                GUI.Label(new Rect(x, y + 138, b.width, 20), UITheme.Colored("Пусто. Поднимите что-нибудь — вещь ляжет в свободный слот.", UITheme.Dim), theme.Small);
+            GUI.Label(new Rect(x, b.yMax - 58, b.width, 18), UITheme.Colored("Клик по предмету — взять в активную руку. ПКМ по руке — убрать в рюкзак.", UITheme.Dim), theme.Small);
+            if (me.HeldItem != null && GUI.Button(new Rect(x, b.yMax - 32, 240, 26), "Убрать предмет из руки", theme.Button))
             {
                 me.Backpack.Add(me.HeldItem);
                 me.Hands[me.ActiveHand] = null;
             }
+            theme.EndCyber();
         }
 
         void DrawDemand(StationSim sim)
