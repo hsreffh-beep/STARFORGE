@@ -2968,6 +2968,31 @@ public static class StarforgeStationTools
     static void RunNewMechanics(StationFile file, CrewCatalog cat, JobDef engineer)
     {
         RunMiningFlightChecks(file, cat, engineer);
+
+        if (file.name == "NTSS Box Station - Erida")
+        {
+            StationSim faSharedSim = new StationSim(file, cat, 5254);
+            StationMap faSharedMap = faSharedSim.Map;
+            // BoxStation: the shutter at Psychology Office borders Arrival Shuttle Hallway.
+            DoorState faShared = System.Array.Find(faSharedMap.Doors, d => d.Firelock && d.Info.x == 46 && d.Info.y == 134);
+            bool faSharedOk = false;
+            if (faShared != null)
+            {
+                int faOwn = faSharedMap.File.area[faSharedMap.Index(46, 134)];
+                int faNeighbor = faSharedMap.File.area[faSharedMap.Index(46, 133)];
+                faSharedSim.AreaEnv[faOwn] = faSharedSim.AreaEnv[faNeighbor] = true;
+                faShared.Open = true;
+                faSharedSim.FireAlert(faNeighbor, null);
+                bool faClosed = !faShared.Open;
+                faSharedSim.FireAlert(faOwn, null);
+                faSharedSim.FireReset(faOwn);
+                bool faHeld = !faShared.Open;
+                faSharedSim.FireReset(faNeighbor);
+                faSharedOk = faOwn != faNeighbor && faClosed && faHeld && faShared.Open;
+            }
+            Check(faSharedOk, "firelocks: either area closes the shared shutter until both alarms are reset");
+        }
+
         // The bot shortcut must wait while the same shuttle is in use by a console.
         if (file.asteroid != null && file.asteroid.x >= 0)
         {
