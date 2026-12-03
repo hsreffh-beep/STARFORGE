@@ -85,9 +85,24 @@ namespace Starforge
         readonly HashSet<int> naturalSprites = new HashSet<int>();
         readonly HashSet<int> edgeDecalCells = new HashSet<int>();
 
+        readonly HashSet<int> areaGroundSprites = new HashSet<int>();
+        const string SurfaceArea = "/area/lavaland/surface";
+        const string CaveArea = "/area/mine/xenoarch_area";
+        const string RuinArea = "/area/ruin/lavaland/unpowered";
+
+        bool IsNaturalGroundArea(int tile)
+        {
+            StationFile f = map.File;
+            int area = f.area[tile];
+            if (area < 0 || area >= f.areas.Length) return false;
+            string path = f.areas[area].path ?? "";
+            return path.StartsWith(SurfaceArea) || path.StartsWith(CaveArea) || path.StartsWith(RuinArea);
+        }
+
         void FindNaturalGround()
         {
             naturalSprites.Clear();
+            areaGroundSprites.Clear();
             edgeDecalCells.Clear();
             StationFile f = map.File;
             if (f.planets != null && f.planets.biomes != null)
@@ -97,12 +112,10 @@ namespace Starforge
             Dictionary<int, int> count = new Dictionary<int, int>();
             for (int i = 0; i < f.turfKind.Length; i++)
             {
-                if (f.turfKind[i] != StationFile.TurfFloor || f.area[i] < 0 || f.area[i] >= f.areas.Length) continue;
-                string p = f.areas[f.area[i]].path ?? "";
-                if (!p.StartsWith("/area/lavaland/surface") && !p.StartsWith("/area/mine/xenoarch_area") && !p.StartsWith("/area/ruin/lavaland/unpowered")) continue;
+                if (f.turfKind[i] != StationFile.TurfFloor || !IsNaturalGroundArea(i)) continue;
                 int n; count.TryGetValue(f.turfSprite[i], out n); count[f.turfSprite[i]] = n + 1;
             }
-            foreach (KeyValuePair<int, int> kv in count) if (kv.Value >= 40 && atlas.Valid(kv.Key) && art.Category(kv.Key) != TileArt.Rock) naturalSprites.Add(kv.Key);
+            foreach (KeyValuePair<int, int> kv in count) if (kv.Value >= 40 && atlas.Valid(kv.Key) && art.Category(kv.Key) != TileArt.Rock) areaGroundSprites.Add(kv.Key);
             foreach (StationObject o in f.objects) if (o.kind == "decal" && o.type == "/turf/edge") edgeDecalCells.Add(o.x + o.y * f.width);
         }
 
@@ -110,7 +123,9 @@ namespace Starforge
         {
             if (!map.InBounds(x, y)) return false;
             int i = x + y * map.Width;
-            return map.File.turfKind[i] == StationFile.TurfFloor && naturalSprites.Contains(map.File.turfSprite[i]);
+            if (map.File.turfKind[i] != StationFile.TurfFloor) return false;
+            int sprite = map.File.turfSprite[i];
+            return naturalSprites.Contains(sprite) || (areaGroundSprites.Contains(sprite) && IsNaturalGroundArea(i));
         }
 
         bool LiquidAt(int x, int y) { Int2 c = new Int2(x, y); return sim.IsLava(c) || sim.IsPlanetWater(c); }
