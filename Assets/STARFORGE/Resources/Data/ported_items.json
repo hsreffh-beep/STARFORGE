@@ -5713,7 +5713,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie",
-   "name": "beanie",
+   "name": "бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_0",
    "kind": "clothing",
@@ -5731,7 +5731,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/black",
-   "name": "black beanie",
+   "name": "чёрная бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_1",
    "kind": "clothing",
@@ -5749,7 +5749,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/black/dboy",
-   "name": "test subject beanie",
+   "name": "бини подопытного",
    "desc": "A dingy and torn black beanie. Is that slime or grease? (WhiteMoon)",
    "icon": "wmg_2",
    "kind": "clothing",
@@ -5767,7 +5767,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/christmas",
-   "name": "christmas beanie",
+   "name": "рождественская бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_3",
    "kind": "clothing",
@@ -5785,7 +5785,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/darkblue",
-   "name": "dark blue beanie",
+   "name": "тёмно-синяя бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_4",
    "kind": "clothing",
@@ -5803,7 +5803,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/durathread",
-   "name": "durathread beanie",
+   "name": "бини из дюранити",
    "desc": "A beanie made from durathread, its resilient fibres provide some protection to the wearer. (WhiteMoon)",
    "icon": "wmg_5",
    "kind": "clothing",
@@ -5821,7 +5821,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/orange",
-   "name": "orange beanie",
+   "name": "оранжевая бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_6",
    "kind": "clothing",
@@ -5839,7 +5839,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/red",
-   "name": "red beanie",
+   "name": "красная бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_7",
    "kind": "clothing",
@@ -5857,7 +5857,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beanie/yellow",
-   "name": "yellow beanie",
+   "name": "жёлтая бини",
    "desc": "A stylish beanie. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their heads. (WhiteMoon)",
    "icon": "wmg_8",
    "kind": "clothing",
@@ -5875,7 +5875,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/atmos",
-   "name": "atmospheric beret",
+   "name": "берет атмосферщика",
    "desc": "While \\\"pipes\\\" and \\\"style\\\" might not rhyme, this beret sure makes you feel like they should! (WhiteMoon)",
    "icon": "wmg_9",
    "kind": "clothing",
@@ -5893,7 +5893,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/badge",
-   "name": "badged beret",
+   "name": "берет со значком",
    "desc": "A beret. With a badge. What do you want, a dissertation? It's a hat. (WhiteMoon)",
    "icon": "wmg_10",
    "kind": "clothing",
@@ -5911,7 +5911,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/cargo/qm",
-   "name": "quartermaster's beret",
+   "name": "берет квартирмейстера",
    "desc": "A beret that helps the QM keep telling themselves that they're an official head of staff. (WhiteMoon)",
    "icon": "wmg_11",
    "kind": "clothing",
@@ -5929,7 +5929,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/cargo/qm/alt",
-   "name": "quartermaster's beret",
+   "name": "берет квартирмейстера",
    "desc": "A beret that helps the QM keep telling themselves that they're an official head of staff. This one is made out of white fabric. Fancy (WhiteMoon)",
    "icon": "wmg_12",
    "kind": "clothing",
@@ -5947,7 +5947,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/centcom_formal",
-   "name": "CentCom Formal Beret",
+   "name": "парадный берет Центком",
    "desc": "Sometimes, a compromise between fashion and defense needs to be made. Thanks to Nanotrasen's most recent nano-fabric durability enhancements, this time, it's not the case. (WhiteMoon)",
    "icon": "wmg_13",
    "kind": "clothing",
@@ -5965,7 +5965,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/centcom_formal/nt_consultant",
-   "name": "CentCom Formal Beret",
+   "name": "парадный берет Центком",
    "desc": "Sometimes, a compromise between fashion and defense needs to be made. Thanks to Nanotrasen's most recent nano-fabric durability enhancements, this time, it's not the case. (WhiteMoon)",
    "icon": "wmg_14",
    "kind": "clothing",
@@ -5983,7 +5983,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/durathread",
-   "name": "durathread beret",
+   "name": "берет из дюранити",
    "desc": "A beret made from durathread, its resilient fibers provide some protection to the wearer. (WhiteMoon)",
    "icon": "wmg_15",
    "kind": "clothing",
@@ -6001,7 +6001,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/militia",
-   "name": "Militia General's Beret",
+   "name": "берет генерала ополчения",
    "desc": "A rallying cry for the inhabitants of the Spinward Sector, the heroes that wear this keep the horrors of the galaxy at bay. Call them, and they'll be there in a minute! (WhiteMoon)",
    "icon": "wmg_16",
    "kind": "clothing",
@@ -6019,7 +6019,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/science/fancy",
-   "name": "science beret",
+   "name": "научный берет",
    "desc": "A science-themed beret for our hardworking scientists. This one comes with a fancy badge! (WhiteMoon)",
    "icon": "wmg_17",
    "kind": "clothing",
@@ -6037,7 +6037,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/science/fancy/robo",
-   "name": "robotics beret",
+   "name": "берет робототехники",
    "desc": "A sleek black beret designed with high-durability nano-mesh fiber - or so the roboticists claim. (WhiteMoon)",
    "icon": "wmg_18",
    "kind": "clothing",
@@ -6055,7 +6055,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/science/rd",
-   "name": "science beret",
+   "name": "научный берет",
    "desc": "A purple badge with the insignia of the Research Director attached. For the paper-shuffler in you! (WhiteMoon)",
    "icon": "wmg_19",
    "kind": "clothing",
@@ -6073,7 +6073,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/science/rd/alt",
-   "name": "research director's beret",
+   "name": "берет научного руководителя",
    "desc": "A custom-tailored beret for the Research Director. Lamarr thinks it looks great. This one is made out of white fabric. Fancy. (WhiteMoon)",
    "icon": "wmg_20",
    "kind": "clothing",
@@ -6091,7 +6091,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec",
-   "name": "security beret",
+   "name": "берет службы безопасности",
    "desc": "A robust beret with the security insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_21",
    "kind": "clothing",
@@ -6109,7 +6109,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/cargo",
-   "name": "cargo officer beret",
+   "name": "берет офицера карго",
    "desc": "A robust beret with a Crate emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_22",
    "kind": "clothing",
@@ -6127,7 +6127,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/engineering",
-   "name": "engineer officer beret",
+   "name": "берет офицера-инженера",
    "desc": "A robust beret with a hazard symbol emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_23",
    "kind": "clothing",
@@ -6145,7 +6145,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/medical",
-   "name": "medical officer beret",
+   "name": "берет медицинского офицера",
    "desc": "A robust beret with a Medical insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_24",
    "kind": "clothing",
@@ -6163,7 +6163,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/navywarden/syndicate",
-   "name": "master at arms' beret",
+   "name": "берет главного оружейника",
    "desc": "Surprisingly stylish, if you lived in a silent impressionist film. (WhiteMoon)",
    "icon": "wmg_25",
    "kind": "clothing",
@@ -6181,7 +6181,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/nri",
-   "name": "commander's beret",
+   "name": "берет командира",
    "desc": "Za rodinu!! (WhiteMoon)",
    "icon": "wmg_26",
    "kind": "clothing",
@@ -6199,7 +6199,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/peacekeeper",
-   "name": "peacekeeper beret",
+   "name": "берет миротворца",
    "desc": "A robust beret with the peacekeeper insignia emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_27",
    "kind": "clothing",
@@ -6217,7 +6217,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/science",
-   "name": "science guard beret",
+   "name": "берет научного охранника",
    "desc": "A robust beret with an Erlenmeyer flask emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_28",
    "kind": "clothing",
@@ -6235,7 +6235,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/service",
-   "name": "bouncer beret",
+   "name": "берет вышибалы",
    "desc": "A robust beret with a simple badge emblazoned on it. Uses reinforced fabric to offer sufficient protection. (WhiteMoon)",
    "icon": "wmg_29",
    "kind": "clothing",
@@ -6253,7 +6253,7 @@
   },
   {
    "type": "/obj/item/clothing/head/beret/sec/syndicate",
-   "name": "brig officer's beret",
+   "name": "берет офицера брига",
    "desc": "A stylish and protective beret, produced and manufactured by Interdyne Pharmaceuticals with help from the Gorlex Marauders. (WhiteMoon)",
    "icon": "wmg_30",
    "kind": "clothing",
@@ -6271,7 +6271,7 @@
   },
   {
    "type": "/obj/item/clothing/head/caphat/beret",
-   "name": "captain's beret",
+   "name": "берет капитана",
    "desc": "For the Captains known for their sense of fashion. (WhiteMoon)",
    "icon": "wmg_31",
    "kind": "clothing",
@@ -6289,7 +6289,7 @@
   },
   {
    "type": "/obj/item/clothing/head/caphat/beret/alt",
-   "name": "captain's beret",
+   "name": "берет капитана",
    "desc": "For the Captains known for their sense of fashion. This one is made out of white fabric. Fancy (WhiteMoon)",
    "icon": "wmg_32",
    "kind": "clothing",
@@ -6307,7 +6307,7 @@
   },
   {
    "type": "/obj/item/clothing/head/costume/fancy",
-   "name": "fancy hat",
+   "name": "модная шляпа",
    "desc": " (WhiteMoon)",
    "icon": "wmg_33",
    "kind": "clothing",
@@ -6325,7 +6325,7 @@
   },
   {
    "type": "/obj/item/clothing/head/costume/football_helmet",
-   "name": "football helmet",
+   "name": "футбольный шлем",
    "desc": " (WhiteMoon)",
    "icon": "wmg_34",
    "kind": "clothing",
@@ -6343,7 +6343,7 @@
   },
   {
    "type": "/obj/item/clothing/head/costume/jester",
-   "name": "jester hat",
+   "name": "колпак шута",
    "desc": "A hat with bells, to add some merriness to the suit. (WhiteMoon)",
    "icon": "wmg_35",
    "kind": "clothing",
@@ -6361,7 +6361,7 @@
   },
   {
    "type": "/obj/item/clothing/head/costume/sombrero/shamebrero",
-   "name": "shamebrero",
+   "name": "сомбреро позора",
    "desc": "Once it's on, it never comes off. (WhiteMoon)",
    "icon": "wmg_36",
    "kind": "clothing",
@@ -6379,7 +6379,7 @@
   },
   {
    "type": "/obj/item/clothing/head/fedora/greyscale",
-   "name": "fedora",
+   "name": "федора",
    "desc": "A really cool hat if you're a mobster. A really lame hat if you're not. (WhiteMoon)",
    "icon": "wmg_37",
    "kind": "clothing",
@@ -6397,7 +6397,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hats/hos/beret",
-   "name": "head of security's beret",
+   "name": "берет главы службы безопасности",
    "desc": "A robust beret for the Head of Security, for looking stylish while not sacrificing protection. (WhiteMoon)",
    "icon": "wmg_38",
    "kind": "clothing",
@@ -6415,7 +6415,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hats/hos/beret/faction",
-   "name": "faction beret",
+   "name": "берет фракции",
    "desc": "A black beret with thick armor padding inside. Stylish and robust. There's an unknown insignia emblazoned on it. (WhiteMoon)",
    "icon": "wmg_39",
    "kind": "clothing",
@@ -6433,7 +6433,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hats/hos/beret/navyhos",
-   "name": "head of security's formal beret",
+   "name": "парадный берет главы службы безопасности",
    "desc": "A special beret with the Head of Security's insignia emblazoned on it. A symbol of excellence, a badge of courage, a mark of distinction. (WhiteMoon)",
    "icon": "wmg_40",
    "kind": "clothing",
@@ -6451,7 +6451,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hats/hos/beret/peacekeeper",
-   "name": "head of security's peacekeeper beret",
+   "name": "берет миротворца главы службы безопасности",
    "desc": "A special beret with the Head of Security's insignia emblazoned on it. A symbol of excellence, a badge of courage, a mark of distinction. (WhiteMoon)",
    "icon": "wmg_41",
    "kind": "clothing",
@@ -6469,7 +6469,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hats/hos/beret/syndicate",
-   "name": "syndicate beret",
+   "name": "берет Синдиката",
    "desc": "A black beret with thick armor padding inside. Stylish and robust. (WhiteMoon)",
    "icon": "wmg_42",
    "kind": "clothing",
@@ -6487,7 +6487,7 @@
   },
   {
    "type": "/obj/item/clothing/head/helmet/space/beret",
-   "name": "CentCom officer's beret",
+   "name": "берет офицера Центком",
    "desc": "An armored beret commonly used by special operations officers. Uses advanced force field technology to protect the head from space. (WhiteMoon)",
    "icon": "wmg_43",
    "kind": "clothing",
@@ -6505,7 +6505,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hooded/hostile_environment",
-   "name": "H.E.C.K. helmet",
+   "name": "шлем H.E.C.K.",
    "desc": "Hostile Environment Cross-Kinetic Helmet: A helmet designed to withstand the wide variety of hazards from Lavaland. It wasn't enough for its last owner. (WhiteMoon)",
    "icon": "wmg_44",
    "kind": "clothing",
@@ -6523,7 +6523,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hopcap/beret",
-   "name": "head of personnel's beret",
+   "name": "берет главы персонала",
    "desc": "A fancy beret designed by NT's Personnel division for their favorite head's head. (WhiteMoon)",
    "icon": "wmg_45",
    "kind": "clothing",
@@ -6541,7 +6541,7 @@
   },
   {
    "type": "/obj/item/clothing/head/hopcap/beret/alt",
-   "name": "head of personnel's beret",
+   "name": "берет главы персонала",
    "desc": "A fancy beret designed by NT's Personnel division for their favorite head's head. This one is made out of white fabric. Fancy (WhiteMoon)",
    "icon": "wmg_46",
    "kind": "clothing",
@@ -6559,7 +6559,7 @@
   },
   {
    "type": "/obj/item/clothing/head/nanotrasen_consultant/beret",
-   "name": "nanotrasen consultant's beret",
+   "name": "берет консультанта Nanotrasen",
    "desc": "A beret made from durathread, it has an insignia on the front denoting the rank of \\\"Nanotrasen Consultant\\\". (WhiteMoon)",
    "icon": "wmg_47",
    "kind": "clothing",
@@ -6577,7 +6577,7 @@
   },
   {
    "type": "/obj/item/clothing/head/nanotrasen_consultant/beret/officer",
-   "name": "nanotrasen officer's beret",
+   "name": "берет офицера Nanotrasen",
    "desc": "A beret made from durathread, it has an insignia on the front denoting the rank of \\\"Nanotrasen Consultant\\\". (WhiteMoon)",
    "icon": "wmg_48",
    "kind": "clothing",
@@ -6595,7 +6595,7 @@
   },
   {
    "type": "/obj/item/clothing/head/wizard/marisa",
-   "name": "witch hat",
+   "name": "ведьмина шляпа",
    "desc": "Strange-looking hat-wear. Makes you want to cast fireballs. (WhiteMoon)",
    "icon": "wmg_49",
    "kind": "clothing",
@@ -6613,7 +6613,7 @@
   },
   {
    "type": "/obj/item/clothing/head/wizard/marisa/fake",
-   "name": "witch hat",
+   "name": "ведьмина шляпа",
    "desc": "Strange-looking hat-wear. Makes you want to cast fireballs. (WhiteMoon)",
    "icon": "wmg_50",
    "kind": "clothing",
@@ -6631,7 +6631,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana",
-   "name": "bandana",
+   "name": "бандана",
    "desc": "A fine bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_51",
    "kind": "clothing",
@@ -6649,7 +6649,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/black",
-   "name": "black bandana",
+   "name": "чёрная бандана",
    "desc": "A fine black bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_52",
    "kind": "clothing",
@@ -6667,7 +6667,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/blue",
-   "name": "blue bandana",
+   "name": "синяя бандана",
    "desc": "A fine blue bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_53",
    "kind": "clothing",
@@ -6685,7 +6685,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/durathread",
-   "name": "durathread bandana",
+   "name": "бандана из дюранити",
    "desc": "A bandana made from durathread, you wish it would provide some protection to its wearer, but it's far too thin... (WhiteMoon)",
    "icon": "wmg_54",
    "kind": "clothing",
@@ -6703,7 +6703,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/gold",
-   "name": "gold bandana",
+   "name": "золотая бандана",
    "desc": "A fine gold bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_55",
    "kind": "clothing",
@@ -6721,7 +6721,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/green",
-   "name": "green bandana",
+   "name": "зелёная бандана",
    "desc": "A fine green bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_56",
    "kind": "clothing",
@@ -6739,7 +6739,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/orange",
-   "name": "orange bandana",
+   "name": "оранжевая бандана",
    "desc": "A fine orange bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_57",
    "kind": "clothing",
@@ -6757,7 +6757,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/purple",
-   "name": "purple bandana",
+   "name": "фиолетовая бандана",
    "desc": "A fine purple bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_58",
    "kind": "clothing",
@@ -6775,7 +6775,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/red",
-   "name": "red bandana",
+   "name": "красная бандана",
    "desc": "A fine red bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_59",
    "kind": "clothing",
@@ -6793,7 +6793,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/skull",
-   "name": "skull bandana",
+   "name": "бандана с черепом",
    "desc": "A fine bandana with nanotech lining and a skull emblem. (WhiteMoon)",
    "icon": "wmg_60",
    "kind": "clothing",
@@ -6811,7 +6811,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/skull/black",
-   "name": "skull bandana",
+   "name": "бандана с черепом",
    "desc": "A fine black bandana with nanotech lining and a skull emblem. (WhiteMoon)",
    "icon": "wmg_61",
    "kind": "clothing",
@@ -6829,7 +6829,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped",
-   "name": "striped bandana",
+   "name": "полосатая бандана",
    "desc": "A fine bandana with nanotech lining and a stripe across. (WhiteMoon)",
    "icon": "wmg_62",
    "kind": "clothing",
@@ -6847,7 +6847,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/black",
-   "name": "striped bandana",
+   "name": "полосатая бандана",
    "desc": "A fine black and white bandana with nanotech lining and a stripe across. (WhiteMoon)",
    "icon": "wmg_63",
    "kind": "clothing",
@@ -6865,7 +6865,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/botany",
-   "name": "striped botany bandana",
+   "name": "полосатая бандана ботаники",
    "desc": "A fine bandana with nanotech lining, a stripe across and botany colors. (WhiteMoon)",
    "icon": "wmg_64",
    "kind": "clothing",
@@ -6883,7 +6883,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/cargo",
-   "name": "striped cargo bandana",
+   "name": "полосатая бандана карго",
    "desc": "A fine bandana with nanotech lining, a stripe across and cargo colors. (WhiteMoon)",
    "icon": "wmg_65",
    "kind": "clothing",
@@ -6901,7 +6901,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/engineering",
-   "name": "striped engineering bandana",
+   "name": "полосатая бандана инженерии",
    "desc": "A fine bandana with nanotech lining, a stripe across and engineering colors. (WhiteMoon)",
    "icon": "wmg_66",
    "kind": "clothing",
@@ -6919,7 +6919,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/medical",
-   "name": "striped medical bandana",
+   "name": "полосатая бандана медицины",
    "desc": "A fine bandana with nanotech lining, a stripe across and medical colors. (WhiteMoon)",
    "icon": "wmg_67",
    "kind": "clothing",
@@ -6937,7 +6937,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/science",
-   "name": "striped science bandana",
+   "name": "полосатая бандана науки",
    "desc": "A fine bandana with nanotech lining, a stripe across and science colors. (WhiteMoon)",
    "icon": "wmg_68",
    "kind": "clothing",
@@ -6955,7 +6955,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/striped/security",
-   "name": "striped security bandana",
+   "name": "полосатая бандана службы безопасности",
    "desc": "A fine bandana with nanotech lining, a stripe across and security colors. (WhiteMoon)",
    "icon": "wmg_69",
    "kind": "clothing",
@@ -6973,7 +6973,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/bandana/white",
-   "name": "white bandana",
+   "name": "белая бандана",
    "desc": "A fine white bandana with nanotech lining. (WhiteMoon)",
    "icon": "wmg_70",
    "kind": "clothing",
@@ -6991,7 +6991,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/facescarf",
-   "name": "facescarf",
+   "name": "шарф-маска",
    "desc": "Cover your face like in the cowboy movies. It also has breathtube so you can wear it everywhere! (WhiteMoon)",
    "icon": "wmg_71",
    "kind": "clothing",
@@ -7009,7 +7009,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/facescarf/rogue",
-   "name": "cloth of DOOM",
+   "name": "ткань РОКА",
    "desc": "Cover your face like in the cowboy movies. It also has breathtube so you can wear it everywhere! (WhiteMoon)",
    "icon": "wmg_72",
    "kind": "clothing",
@@ -7027,7 +7027,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/kitsune",
-   "name": "kitsune mask",
+   "name": "маска кицунэ",
    "desc": "Porcelain mask made in the style of the Sol-3 region. It is painted to look like a kitsune. (WhiteMoon)",
    "icon": "wmg_73",
    "kind": "clothing",
@@ -7045,7 +7045,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/muzzle/tape",
-   "name": "tape piece",
+   "name": "кусок скотча",
    "desc": "A piece of tape that can be put over someone's mouth. (WhiteMoon)",
    "icon": "wmg_74",
    "kind": "clothing",
@@ -7063,7 +7063,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/muzzle/tape/pointy",
-   "name": "pointy tape piece",
+   "name": "острый кусок скотча",
    "desc": "A piece of tape that can be put over someone's mouth. Looks like it will hurt if this is ripped off. (WhiteMoon)",
    "icon": "wmg_75",
    "kind": "clothing",
@@ -7081,7 +7081,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/muzzle/tape/pointy/super",
-   "name": "super pointy tape piece",
+   "name": "супер-острый кусок скотча",
    "desc": "A piece of tape that can be put over someone's mouth. This thing could rip your face into a thousand pieces if ripped off. (WhiteMoon)",
    "icon": "wmg_76",
    "kind": "clothing",
@@ -7099,7 +7099,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/muzzle/tape/super",
-   "name": "super tape piece",
+   "name": "супер-кусок скотча",
    "desc": "A piece of tape that can be put over someone's mouth. This one has extra strength. (WhiteMoon)",
    "icon": "wmg_77",
    "kind": "clothing",
@@ -7117,7 +7117,7 @@
   },
   {
    "type": "/obj/item/clothing/mask/muzzle/tape/surgical",
-   "name": "surgical tape piece",
+   "name": "хирургический кусок скотча",
    "desc": "A piece of tape that can be put over someone's mouth. As long as you apply this to your patient, you won't hear their screams of pain! (WhiteMoon)",
    "icon": "wmg_78",
    "kind": "clothing",
@@ -7135,7 +7135,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/bowtie",
-   "name": "bow tie",
+   "name": "галстук-бабочка",
    "desc": "A small neosilk bowtie. (WhiteMoon)",
    "icon": "wmg_79",
    "kind": "clothing",
@@ -7153,7 +7153,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/infinity_scarf/primitive_catgirl_blue",
-   "name": "infinity scarf",
+   "name": "бесконечный шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_80",
    "kind": "clothing",
@@ -7171,7 +7171,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf",
-   "name": "large scarf",
+   "name": "большой шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_81",
    "kind": "clothing",
@@ -7189,7 +7189,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf/blue",
-   "name": "large blue scarf",
+   "name": "большой синий шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_82",
    "kind": "clothing",
@@ -7207,7 +7207,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf/green",
-   "name": "large green scarf",
+   "name": "большой зелёный шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_83",
    "kind": "clothing",
@@ -7225,7 +7225,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf/primitive_catgirl_off_white",
-   "name": "large scarf",
+   "name": "большой шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_84",
    "kind": "clothing",
@@ -7243,7 +7243,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf/red",
-   "name": "large red scarf",
+   "name": "большой красный шарф",
    "desc": " (WhiteMoon)",
    "icon": "wmg_85",
    "kind": "clothing",
@@ -7261,7 +7261,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/large_scarf/syndie",
-   "name": "suspicious looking striped scarf",
+   "name": "подозрительный полосатый шарф",
    "desc": "Ready to operate. (WhiteMoon)",
    "icon": "wmg_86",
    "kind": "clothing",
@@ -7279,7 +7279,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf",
-   "name": "scarf",
+   "name": "шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_87",
    "kind": "clothing",
@@ -7297,7 +7297,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/black",
-   "name": "black scarf",
+   "name": "чёрный шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_88",
    "kind": "clothing",
@@ -7315,7 +7315,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/christmas",
-   "name": "christmas scarf",
+   "name": "рождественский шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_89",
    "kind": "clothing",
@@ -7333,7 +7333,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/cyan",
-   "name": "cyan scarf",
+   "name": "бирюзовый шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_90",
    "kind": "clothing",
@@ -7351,7 +7351,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/darkblue",
-   "name": "dark blue scarf",
+   "name": "тёмно-синий шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_91",
    "kind": "clothing",
@@ -7369,7 +7369,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/green",
-   "name": "green scarf",
+   "name": "зелёный шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_92",
    "kind": "clothing",
@@ -7387,7 +7387,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/orange",
-   "name": "orange scarf",
+   "name": "оранжевый шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_93",
    "kind": "clothing",
@@ -7405,7 +7405,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/pink",
-   "name": "pink scarf",
+   "name": "розовый шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_94",
    "kind": "clothing",
@@ -7423,7 +7423,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/primitive_catgirl_scarf",
-   "name": "scarf",
+   "name": "шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_95",
    "kind": "clothing",
@@ -7441,7 +7441,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/purple",
-   "name": "purple scarf",
+   "name": "фиолетовый шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_96",
    "kind": "clothing",
@@ -7459,7 +7459,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/red",
-   "name": "red scarf",
+   "name": "красный шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_97",
    "kind": "clothing",
@@ -7477,7 +7477,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/scarf/yellow",
-   "name": "yellow scarf",
+   "name": "жёлтый шарф",
    "desc": "A stylish scarf. The perfect winter accessory for those with a keen fashion sense, and those who just can't handle a cold breeze on their necks. (WhiteMoon)",
    "icon": "wmg_98",
    "kind": "clothing",
@@ -7495,7 +7495,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie",
-   "name": "slick tie",
+   "name": "гладкий галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_99",
    "kind": "clothing",
@@ -7513,7 +7513,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/black",
-   "name": "black tie",
+   "name": "чёрный галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_100",
    "kind": "clothing",
@@ -7531,7 +7531,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/black/tied",
-   "name": "black tie",
+   "name": "чёрный галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_101",
    "kind": "clothing",
@@ -7549,7 +7549,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/blue",
-   "name": "blue tie",
+   "name": "синий галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_102",
    "kind": "clothing",
@@ -7567,7 +7567,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/red",
-   "name": "red tie",
+   "name": "красный галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_103",
    "kind": "clothing",
@@ -7585,7 +7585,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/red/hitman",
-   "name": "red tie",
+   "name": "красный галстук",
    "desc": "This is a $47,000 custom-tailored Référence Du Tueur À Gages tie. The clot is from neosilkworms raised at a tie microfarm in Cookwell, from a secret pattern passed down by monk tailors since the twenty-first century! (WhiteMoon)",
    "icon": "wmg_104",
    "kind": "clothing",
@@ -7603,7 +7603,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/red/hitman/tied",
-   "name": "red tie",
+   "name": "красный галстук",
    "desc": "This is a $47,000 custom-tailored Référence Du Tueur À Gages tie. The clot is from neosilkworms raised at a tie microfarm in Cookwell, from a secret pattern passed down by monk tailors since the twenty-first century! (WhiteMoon)",
    "icon": "wmg_105",
    "kind": "clothing",
@@ -7621,7 +7621,7 @@
   },
   {
    "type": "/obj/item/clothing/neck/tie/red/tied",
-   "name": "red tie",
+   "name": "красный галстук",
    "desc": "A neosilk tie. (WhiteMoon)",
    "icon": "wmg_106",
    "kind": "clothing",
@@ -7639,7 +7639,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/chameleon",
-   "name": "black shoes",
+   "name": "чёрные туфли",
    "desc": "A pair of black shoes. (WhiteMoon)",
    "icon": "wmg_107",
    "kind": "clothing",
@@ -7657,7 +7657,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/chameleon/broken",
-   "name": "black shoes",
+   "name": "чёрные туфли",
    "desc": "A pair of black shoes. (WhiteMoon)",
    "icon": "wmg_108",
    "kind": "clothing",
@@ -7675,7 +7675,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/chameleon/noslip",
-   "name": "black shoes",
+   "name": "чёрные туфли",
    "desc": "A pair of black shoes. (WhiteMoon)",
    "icon": "wmg_109",
    "kind": "clothing",
@@ -7693,7 +7693,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/chameleon/noslip/broken",
-   "name": "black shoes",
+   "name": "чёрные туфли",
    "desc": "A pair of black shoes. (WhiteMoon)",
    "icon": "wmg_110",
    "kind": "clothing",
@@ -7711,7 +7711,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/glow",
-   "name": "glow shoes",
+   "name": "светящиеся туфли",
    "desc": "t3h c00L3st sh03z j00'LL 3v3r f1nd. (WhiteMoon)",
    "icon": "wmg_111",
    "kind": "clothing",
@@ -7729,7 +7729,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/jester_shoes",
-   "name": "jester shoes",
+   "name": "туфли шута",
    "desc": "Shoes that jingle with every step!! (WhiteMoon)",
    "icon": "wmg_112",
    "kind": "clothing",
@@ -7747,7 +7747,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers",
-   "name": "shoes",
+   "name": "туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_113",
    "kind": "clothing",
@@ -7765,7 +7765,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/black",
-   "name": "sneaker of SNEAKING",
+   "name": "кроссовок СКРЫТНОСТИ",
    "desc": "A pair of black shoes. (WhiteMoon)",
    "icon": "wmg_114",
    "kind": "clothing",
@@ -7783,7 +7783,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/blue",
-   "name": "blue shoes",
+   "name": "синие туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_115",
    "kind": "clothing",
@@ -7801,7 +7801,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/brown",
-   "name": "brown shoes",
+   "name": "коричневые туфли",
    "desc": "A pair of brown shoes. (WhiteMoon)",
    "icon": "wmg_116",
    "kind": "clothing",
@@ -7819,7 +7819,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/crimson",
-   "name": "dark red shoes",
+   "name": "тёмно-красные туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_117",
    "kind": "clothing",
@@ -7837,7 +7837,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/cyborg",
-   "name": "cyborg boots",
+   "name": "киборгские ботинки",
    "desc": "Shoes for a cyborg costume. (WhiteMoon)",
    "icon": "wmg_118",
    "kind": "clothing",
@@ -7855,7 +7855,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/green",
-   "name": "green shoes",
+   "name": "зелёные туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_119",
    "kind": "clothing",
@@ -7873,7 +7873,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/marisa",
-   "name": "magic shoes",
+   "name": "волшебные туфли",
    "desc": "A pair of magic black shoes. (WhiteMoon)",
    "icon": "wmg_120",
    "kind": "clothing",
@@ -7891,7 +7891,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/mime",
-   "name": "mime shoes",
+   "name": "туфли мима",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_121",
    "kind": "clothing",
@@ -7909,7 +7909,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/orange",
-   "name": "orange shoes",
+   "name": "оранжевые туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_122",
    "kind": "clothing",
@@ -7927,7 +7927,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/purple",
-   "name": "purple shoes",
+   "name": "фиолетовые туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_123",
    "kind": "clothing",
@@ -7945,7 +7945,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/random",
-   "name": "shoes",
+   "name": "туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_124",
    "kind": "clothing",
@@ -7963,7 +7963,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/red",
-   "name": "red shoes",
+   "name": "красные туфли",
    "desc": "Stylish red shoes. (WhiteMoon)",
    "icon": "wmg_125",
    "kind": "clothing",
@@ -7981,7 +7981,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/white",
-   "name": "white shoes",
+   "name": "белые туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_126",
    "kind": "clothing",
@@ -7999,7 +7999,7 @@
   },
   {
    "type": "/obj/item/clothing/shoes/sneakers/yellow",
-   "name": "yellow shoes",
+   "name": "жёлтые туфли",
    "desc": "Comfortable-looking shoes. (WhiteMoon)",
    "icon": "wmg_127",
    "kind": "clothing",
@@ -8017,7 +8017,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/apron/overalls",
-   "name": "coveralls",
+   "name": "рабочий комбинезон",
    "desc": "A set of overalls, good for protecting thinner clothes from the elements. (WhiteMoon)",
    "icon": "wmg_128",
    "kind": "clothing",
@@ -8035,7 +8035,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/armor/vest/ctf",
-   "name": "white shielded vest",
+   "name": "белый защитный жилет",
    "desc": "Standard issue vest for playing capture the flag. (WhiteMoon)",
    "icon": "wmg_129",
    "kind": "clothing",
@@ -8053,7 +8053,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/armor/vest/ctf/light",
-   "name": "light white shielded vest",
+   "name": "лёгкий белый защитный жилет",
    "desc": "Lightweight vest for playing capture the flag. (WhiteMoon)",
    "icon": "wmg_130",
    "kind": "clothing",
@@ -8071,7 +8071,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/football_armor",
-   "name": "football protective gear",
+   "name": "футбольная защита",
    "desc": "Given to members of the football team! (WhiteMoon)",
    "icon": "wmg_131",
    "kind": "clothing",
@@ -8089,7 +8089,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/hawaiian",
-   "name": "hawaiian overshirt",
+   "name": "гавайская рубашка",
    "desc": "A cool shirt for chilling on the beach. (WhiteMoon)",
    "icon": "wmg_132",
    "kind": "clothing",
@@ -8107,7 +8107,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/graphic",
-   "name": "well-worn graphic shirt",
+   "name": "потёртая футболка с рисунком",
    "desc": "A worn out, curiously comfortable t-shirt with a character from Phanic the Weasel on the front. It adds some charm points to itself and the wearer, and reminds you of when the series was still good; way back in 2500. (WhiteMoon)",
    "icon": "wmg_133",
    "kind": "clothing",
@@ -8125,7 +8125,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/graphic/ian",
-   "name": "well-worn ian shirt",
+   "name": "потёртая футболка с Йаном",
    "desc": "A worn out, curiously comfortable t-shirt with a picture of Ian the Corgi. You wouldn't go so far as to say it feels like being hugged when you wear it, but it's pretty close. Good for sleeping in. (WhiteMoon)",
    "icon": "wmg_134",
    "kind": "clothing",
@@ -8143,7 +8143,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic",
-   "name": "messy graphic shirt",
+   "name": "грязная футболка с рисунком",
    "desc": "This worn-out, somehow comfortable t-shirt has reached a more thorough understanding of grime. Normies will never understand that this is a collector's item, and your sense of fashion absolutely mogs theirs. Phanic Phorever. (WhiteMoon)",
    "icon": "wmg_135",
    "kind": "clothing",
@@ -8161,7 +8161,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic/gamer",
-   "name": "gamer shirt",
+   "name": "футболка геймера",
    "desc": "A baggy, extremely well-used shirt with vintage game character Phanic the Weasel far-too-boldly displayed on the chest. Your mind cannot hope to withstand the assault of remembering the Phanic Phanart you've seen; let alone the stench of this top. (WhiteMoon)",
    "icon": "wmg_136",
    "kind": "clothing",
@@ -8179,7 +8179,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/messy/graphic/ian",
-   "name": "messy ian shirt",
+   "name": "грязная футболка с Йаном",
    "desc": "This worn-out, somehow comfortable t-shirt has reached a more thorough understanding of grime. You get the feeling like you understand how it's like to be a stray dog, yet Ian's face still comforts you. (WhiteMoon)",
    "icon": "wmg_137",
    "kind": "clothing",
@@ -8197,7 +8197,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/skub",
-   "name": "pro-skub shirt",
+   "name": "футболка «за скаба»",
    "desc": "A worn out, curiously comfortable t-shirt proclaiming your pro-skub stance. Fuck those anti-skubbies. (WhiteMoon)",
    "icon": "wmg_138",
    "kind": "clothing",
@@ -8215,7 +8215,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/skub/anti",
-   "name": "anti-skub shirt",
+   "name": "футболка «против скаба»",
    "desc": "A worn out, curiously comfortable t-shirt proclaiming your anti-skub stance. Fuck those pro-skubbies. (WhiteMoon)",
    "icon": "wmg_139",
    "kind": "clothing",
@@ -8233,7 +8233,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/wornout/graphic",
-   "name": "worn-out graphic shirt",
+   "name": "изношенная футболка с рисунком",
    "desc": "A pretty grubby, yet still comfortable t-shirt with a character from Phanic the Weasel on the front. The slightly raggedy nature recalls that one horrid title where they made him a vampire. You should get cheevos for sleeping in it this many days straight. (WhiteMoon)",
    "icon": "wmg_140",
    "kind": "clothing",
@@ -8251,7 +8251,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/costume/wellworn_shirt/wornout/graphic/ian",
-   "name": "worn-out ian shirt",
+   "name": "изношенная футболка с Йаном",
    "desc": "A pretty grubby, yet still comfortable t-shirt with a picture of Ian the Corgi. It's gone past 'a bit worn' to 'well-loved;' excellent for use as pajamas. (WhiteMoon)",
    "icon": "wmg_141",
    "kind": "clothing",
@@ -8269,7 +8269,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/hooded/ethereal_raincoat",
-   "name": "ethereal raincoat",
+   "name": "эфирный дождевик",
    "desc": " A raincoat commonly worn by travelers or tourists not too fond of Sprout's rainy weather. (WhiteMoon)",
    "icon": "wmg_142",
    "kind": "clothing",
@@ -8287,7 +8287,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/hooded/ethereal_raincoat/trailwarden",
-   "name": "trailwarden oilcoat",
+   "name": "масляный плащ стража троп",
    "desc": "A masterfully handcrafted oilslick coat, supposedly makes for excellent camouflage among Sprout's vegetation. You can hear a faint electrical buzz emanating from the luminescent pattern. (WhiteMoon)",
    "icon": "wmg_143",
    "kind": "clothing",
@@ -8305,7 +8305,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/hooded/hostile_environment",
-   "name": "H.E.C.K. suit",
+   "name": "костюм H.E.C.K.",
    "desc": "Hostile Environment Cross-Kinetic Suit: A suit designed to withstand the wide variety of hazards from Lavaland. It wasn't enough for its last owner. (WhiteMoon)",
    "icon": "wmg_144",
    "kind": "clothing",
@@ -8323,7 +8323,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/hooded/wintercoat/custom",
-   "name": "tailored winter coat",
+   "name": "сшитое зимнее пальто",
    "desc": "A heavy jacket made from 'synthetic' animal furs, with custom colors. (WhiteMoon)",
    "icon": "wmg_145",
    "kind": "clothing",
@@ -8341,7 +8341,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/jacket/blazer",
-   "name": "blazer jacket",
+   "name": "пиджак-блейзер",
    "desc": "A blazer jacket. (WhiteMoon)",
    "icon": "wmg_146",
    "kind": "clothing",
@@ -8359,7 +8359,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/jacket/fancy",
-   "name": "fancy fur coat",
+   "name": "модная шуба",
    "desc": "Rated 10 out of 10 in Cosmo for best coat brand. (WhiteMoon)",
    "icon": "wmg_147",
    "kind": "clothing",
@@ -8377,7 +8377,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/jacket/oversized",
-   "name": "oversized jacket",
+   "name": "куртка оверсайз",
    "desc": "An oversized jacket. (WhiteMoon)",
    "icon": "wmg_148",
    "kind": "clothing",
@@ -8395,7 +8395,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/mothcoat",
-   "name": "mothic flightsuit",
+   "name": "мотыльковый полётный комбинезон",
    "desc": "This peculiar utility harness is a common sight among the moth fleet's crews due to its ability to fasten the wings to the body without impacting mobility inside cramped ship interiors. It looks somewhat crude yet it's surprisingly comfortable. (WhiteMoon)",
    "icon": "wmg_149",
    "kind": "clothing",
@@ -8413,7 +8413,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/mothcoat/original",
-   "name": "mothic flightsuit",
+   "name": "мотыльковый полётный комбинезон",
    "desc": "An old-school flightsuit from the moth fleet. A perfect token of mothic survivalistic and adaptable attitude, yet a bitter reminder that with the loss of their home planet and institution of the fleet, their beloved wings remain as a burden to bear, condemned to never fly again. (WhiteMoon)",
    "icon": "wmg_150",
    "kind": "clothing",
@@ -8431,7 +8431,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/mothcoat/winter",
-   "name": "mothic mantella",
+   "name": "мотыльковая мантелла",
    "desc": "A thick garment that keeps warm and protects those precious wings from harsh weather, also commonly used during festivities. Feels much heavier than it looks. (WhiteMoon)",
    "icon": "wmg_151",
    "kind": "clothing",
@@ -8449,7 +8449,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/jacket/sweater",
-   "name": "sweater jacket",
+   "name": "куртка-свитер",
    "desc": "A sweater jacket. (WhiteMoon)",
    "icon": "wmg_152",
    "kind": "clothing",
@@ -8467,7 +8467,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/jacket/trenchcoat",
-   "name": "trenchcoat",
+   "name": "тренч",
    "desc": "A multi-purpose trenchcoat. (WhiteMoon)",
    "icon": "wmg_153",
    "kind": "clothing",
@@ -8485,7 +8485,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/chemist",
-   "name": "chemist labcoat",
+   "name": "халат химика",
    "desc": "A suit that protects against minor chemical spills. Has an orange stripe on the shoulder. (WhiteMoon)",
    "icon": "wmg_154",
    "kind": "clothing",
@@ -8503,7 +8503,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/coroner",
-   "name": "coroner labcoat",
+   "name": "халат коронера",
    "desc": "A suit that protects against minor chemical spills. Has a black stripe on the shoulder. (WhiteMoon)",
    "icon": "wmg_155",
    "kind": "clothing",
@@ -8521,7 +8521,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/genetics",
-   "name": "geneticist labcoat",
+   "name": "халат генетика",
    "desc": "A suit that protects against minor chemical spills. Has a blue stripe on the shoulder. (WhiteMoon)",
    "icon": "wmg_156",
    "kind": "clothing",
@@ -8539,7 +8539,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/interdyne",
-   "name": "interdyne labcoat",
+   "name": "халат Interdyne",
    "desc": "More like an eccentric coat than a labcoat. Helps pass off bloodstains as part of the aesthetic. Comes with red shoulder pads. (WhiteMoon)",
    "icon": "wmg_157",
    "kind": "clothing",
@@ -8557,7 +8557,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/roboticist",
-   "name": "roboticist labcoat",
+   "name": "халат робототехника",
    "desc": "More like an eccentric coat than a labcoat. Helps pass off bloodstains as part of the aesthetic. Comes with red shoulder pads. (WhiteMoon)",
    "icon": "wmg_158",
    "kind": "clothing",
@@ -8575,7 +8575,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/science",
-   "name": "scientist labcoat",
+   "name": "халат учёного",
    "desc": "A suit that protects against minor chemical spills. Has a purple stripe on the shoulder. (WhiteMoon)",
    "icon": "wmg_159",
    "kind": "clothing",
@@ -8593,7 +8593,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/labcoat/virologist",
-   "name": "virologist labcoat",
+   "name": "халат вирусолога",
    "desc": "A suit that protects against minor chemical spills. Has a green stripe on the shoulder. (WhiteMoon)",
    "icon": "wmg_160",
    "kind": "clothing",
@@ -8611,7 +8611,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/lawyer/greyscale",
-   "name": "formal suit jacket",
+   "name": "официальный пиджак",
    "desc": "A professional suit jacket. (WhiteMoon)",
    "icon": "wmg_161",
    "kind": "clothing",
@@ -8629,7 +8629,7 @@
   },
   {
    "type": "/obj/item/clothing/suit/toggle/suspenders",
-   "name": "suspenders",
+   "name": "подтяжки",
    "desc": "They suspend the illusion of the mime's play. (WhiteMoon)",
    "icon": "wmg_162",
    "kind": "clothing",
@@ -8647,7 +8647,7 @@
   },
   {
    "type": "/obj/item/clothing/under/chameleon",
-   "name": "black jumpsuit",
+   "name": "чёрный комбинезон",
    "desc": "It's a plain jumpsuit. It has a small dial on the wrist. (WhiteMoon)",
    "icon": "wmg_163",
    "kind": "clothing",
@@ -8665,7 +8665,7 @@
   },
   {
    "type": "/obj/item/clothing/under/chameleon/broken",
-   "name": "black jumpsuit",
+   "name": "чёрный комбинезон",
    "desc": "It's a plain jumpsuit. It has a small dial on the wrist. (WhiteMoon)",
    "icon": "wmg_164",
    "kind": "clothing",
@@ -8683,7 +8683,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color",
-   "name": "jumpsuit",
+   "name": "комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_165",
    "kind": "clothing",
@@ -8701,7 +8701,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/black",
-   "name": "black jumpsuit",
+   "name": "чёрный комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_166",
    "kind": "clothing",
@@ -8719,7 +8719,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/black/ghost",
-   "name": "black jumpsuit",
+   "name": "чёрный комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_167",
    "kind": "clothing",
@@ -8737,7 +8737,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/blue",
-   "name": "blue jumpsuit",
+   "name": "синий комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_168",
    "kind": "clothing",
@@ -8755,7 +8755,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/brown",
-   "name": "brown jumpsuit",
+   "name": "коричневый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_169",
    "kind": "clothing",
@@ -8773,7 +8773,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/darkblue",
-   "name": "dark blue jumpsuit",
+   "name": "тёмно-синий комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_170",
    "kind": "clothing",
@@ -8791,7 +8791,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/darkgreen",
-   "name": "dark green jumpsuit",
+   "name": "тёмно-зелёный комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_171",
    "kind": "clothing",
@@ -8809,7 +8809,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/green",
-   "name": "green jumpsuit",
+   "name": "зелёный комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_172",
    "kind": "clothing",
@@ -8827,7 +8827,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/grey",
-   "name": "grey jumpsuit",
+   "name": "серый комбинезон",
    "desc": "A tasteful grey jumpsuit that reminds you of the good old days. (WhiteMoon)",
    "icon": "wmg_173",
    "kind": "clothing",
@@ -8845,7 +8845,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt",
-   "name": "jumpsuit",
+   "name": "комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_174",
    "kind": "clothing",
@@ -8863,7 +8863,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/black",
-   "name": "black jumpskirt",
+   "name": "чёрный комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_175",
    "kind": "clothing",
@@ -8881,7 +8881,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/blue",
-   "name": "blue jumpskirt",
+   "name": "синий комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_176",
    "kind": "clothing",
@@ -8899,7 +8899,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/brown",
-   "name": "brown jumpskirt",
+   "name": "коричневый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_177",
    "kind": "clothing",
@@ -8917,7 +8917,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/darkblue",
-   "name": "dark blue jumpskirt",
+   "name": "тёмно-синий комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_178",
    "kind": "clothing",
@@ -8935,7 +8935,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/darkgreen",
-   "name": "dark green jumpskirt",
+   "name": "тёмно-зелёный комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_179",
    "kind": "clothing",
@@ -8953,7 +8953,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/green",
-   "name": "green jumpskirt",
+   "name": "зелёный комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_180",
    "kind": "clothing",
@@ -8971,7 +8971,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/grey",
-   "name": "grey jumpskirt",
+   "name": "серый комбинезон-юбка",
    "desc": "A tasteful grey jumpskirt that reminds you of the good old days. (WhiteMoon)",
    "icon": "wmg_181",
    "kind": "clothing",
@@ -8989,7 +8989,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/lightbrown",
-   "name": "light brown jumpskirt",
+   "name": "светло-коричневый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_182",
    "kind": "clothing",
@@ -9007,7 +9007,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/lightpurple",
-   "name": "light purple jumpskirt",
+   "name": "светло-фиолетовый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_183",
    "kind": "clothing",
@@ -9025,7 +9025,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/maroon",
-   "name": "maroon jumpskirt",
+   "name": "бордовый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_184",
    "kind": "clothing",
@@ -9043,7 +9043,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/orange",
-   "name": "orange jumpskirt",
+   "name": "оранжевый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_185",
    "kind": "clothing",
@@ -9061,7 +9061,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/pink",
-   "name": "pink jumpskirt",
+   "name": "розовый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_186",
    "kind": "clothing",
@@ -9079,7 +9079,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/random",
-   "name": "jumpsuit",
+   "name": "комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_187",
    "kind": "clothing",
@@ -9097,7 +9097,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/red",
-   "name": "red jumpskirt",
+   "name": "красный комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_188",
    "kind": "clothing",
@@ -9115,7 +9115,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/teal",
-   "name": "teal jumpskirt",
+   "name": "бирюзовый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_189",
    "kind": "clothing",
@@ -9133,7 +9133,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/white",
-   "name": "white jumpskirt",
+   "name": "белый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_190",
    "kind": "clothing",
@@ -9151,7 +9151,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/jumpskirt/yellow",
-   "name": "yellow jumpskirt",
+   "name": "жёлтый комбинезон-юбка",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_191",
    "kind": "clothing",
@@ -9169,7 +9169,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/lightbrown",
-   "name": "light brown jumpsuit",
+   "name": "светло-коричневый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_192",
    "kind": "clothing",
@@ -9187,7 +9187,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/lightpurple",
-   "name": "light purple jumpsuit",
+   "name": "светло-фиолетовый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_193",
    "kind": "clothing",
@@ -9205,7 +9205,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/maroon",
-   "name": "maroon jumpsuit",
+   "name": "бордовый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_194",
    "kind": "clothing",
@@ -9223,7 +9223,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/orange",
-   "name": "orange jumpsuit",
+   "name": "оранжевый комбинезон",
    "desc": "Don't wear this near paranoid security officers. (WhiteMoon)",
    "icon": "wmg_195",
    "kind": "clothing",
@@ -9241,7 +9241,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/pink",
-   "name": "pink jumpsuit",
+   "name": "розовый комбинезон",
    "desc": "Just looking at this makes you feel <i>fabulous</i>. (WhiteMoon)",
    "icon": "wmg_196",
    "kind": "clothing",
@@ -9259,7 +9259,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/random",
-   "name": "jumpsuit",
+   "name": "комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_197",
    "kind": "clothing",
@@ -9277,7 +9277,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/red",
-   "name": "red jumpsuit",
+   "name": "красный комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_198",
    "kind": "clothing",
@@ -9295,7 +9295,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/teal",
-   "name": "teal jumpsuit",
+   "name": "бирюзовый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_199",
    "kind": "clothing",
@@ -9313,7 +9313,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/white",
-   "name": "white jumpsuit",
+   "name": "белый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_200",
    "kind": "clothing",
@@ -9331,7 +9331,7 @@
   },
   {
    "type": "/obj/item/clothing/under/color/yellow",
-   "name": "yellow jumpsuit",
+   "name": "жёлтый комбинезон",
    "desc": "A standard issue colored jumpsuit. Variety is the spice of life! (WhiteMoon)",
    "icon": "wmg_201",
    "kind": "clothing",
@@ -9349,7 +9349,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/buttondown/shorts",
-   "name": "button-down shirt with shorts",
+   "name": "рубашка с шортами",
    "desc": "A fancy button-down shirt with shorts. (WhiteMoon)",
    "icon": "wmg_202",
    "kind": "clothing",
@@ -9367,7 +9367,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/buttondown/skirt",
-   "name": "button-down shirt with skirt",
+   "name": "рубашка с юбкой",
    "desc": "A fancy button-down shirt with skirt. (WhiteMoon)",
    "icon": "wmg_203",
    "kind": "clothing",
@@ -9385,7 +9385,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/buttondown/slacks",
-   "name": "button-down shirt with slacks",
+   "name": "рубашка с брюками",
    "desc": "A fancy button-down shirt with slacks. (WhiteMoon)",
    "icon": "wmg_204",
    "kind": "clothing",
@@ -9403,7 +9403,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/football_suit",
-   "name": "football uniform",
+   "name": "футбольная форма",
    "desc": " (WhiteMoon)",
    "icon": "wmg_205",
    "kind": "clothing",
@@ -9421,7 +9421,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/gi",
-   "name": "martial gi",
+   "name": "боевое ги",
    "desc": "Assistant, nukie, whatever. You can beat anyone; it's called hard work! (WhiteMoon)",
    "icon": "wmg_206",
    "kind": "clothing",
@@ -9439,7 +9439,7 @@
   },
   {
    "type": "/obj/item/clothing/under/costume/gi/goku",
-   "name": "sacred gi",
+   "name": "священное ги",
    "desc": "Created by a man who touched the hearts and lives of many. (WhiteMoon)",
    "icon": "wmg_207",
    "kind": "clothing",
@@ -9457,7 +9457,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/eveninggown",
-   "name": "evening gown",
+   "name": "вечернее платье",
    "desc": "Fancy dress for space bar singers. (WhiteMoon)",
    "icon": "wmg_208",
    "kind": "clothing",
@@ -9475,7 +9475,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/sailor",
-   "name": "sailor dress",
+   "name": "матросское платье",
    "desc": "Formal wear for a leading lady. (WhiteMoon)",
    "icon": "wmg_209",
    "kind": "clothing",
@@ -9493,7 +9493,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt",
-   "name": "cardigan skirt",
+   "name": "юбка-кардиган",
    "desc": "A nice skirt with a cute cardigan, very fancy! (WhiteMoon)",
    "icon": "wmg_210",
    "kind": "clothing",
@@ -9511,7 +9511,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/plaid",
-   "name": "plaid skirt",
+   "name": "юбка в клетку",
    "desc": "A preppy plaid skirt with a white blouse. (WhiteMoon)",
    "icon": "wmg_211",
    "kind": "clothing",
@@ -9529,7 +9529,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/skyrat/black_skirt",
-   "name": "Black Skirt",
+   "name": "чёрная юбка",
    "desc": "A black side-slit skirt with a golden-yellow trim. Screams 'affluent goth'. Comes with a funky-looking matching bra. (WhiteMoon)",
    "icon": "wmg_212",
    "kind": "clothing",
@@ -9547,7 +9547,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/skyrat/red_skirt",
-   "name": "Red Skirt",
+   "name": "красная юбка",
    "desc": "An eye-catching knee-length red skirt, with a golden-yellow trim. Comes with a matching two-tone bra. (WhiteMoon)",
    "icon": "wmg_213",
    "kind": "clothing",
@@ -9565,7 +9565,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/skyrat/striped_skirt",
-   "name": "Striped Skirt",
+   "name": "полосатая юбка",
    "desc": "A red side-slit skirt with stripes! Comes with a matching two-tone bra. (WhiteMoon)",
    "icon": "wmg_214",
    "kind": "clothing",
@@ -9583,7 +9583,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/skyrat/swept",
-   "name": "swept skirt",
+   "name": "расклешённая юбка",
    "desc": "Formal skirt. (WhiteMoon)",
    "icon": "wmg_215",
    "kind": "clothing",
@@ -9601,7 +9601,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/skirt/turtleskirt",
-   "name": "turtleneck skirt",
+   "name": "юбка с водолазкой",
    "desc": "A casual turtleneck skirt. (WhiteMoon)",
    "icon": "wmg_216",
    "kind": "clothing",
@@ -9619,7 +9619,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/striped",
-   "name": "striped dress",
+   "name": "полосатое платье",
    "desc": "Fashion in space. (WhiteMoon)",
    "icon": "wmg_217",
    "kind": "clothing",
@@ -9637,7 +9637,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/sundress",
-   "name": "sundress",
+   "name": "сарафан",
    "desc": "Makes you want to frolic in a field of daisies. (WhiteMoon)",
    "icon": "wmg_218",
    "kind": "clothing",
@@ -9655,7 +9655,7 @@
   },
   {
    "type": "/obj/item/clothing/under/dress/tango",
-   "name": "tango dress",
+   "name": "платье для танго",
    "desc": "Filled with Latin fire. (WhiteMoon)",
    "icon": "wmg_219",
    "kind": "clothing",
@@ -9673,7 +9673,7 @@
   },
   {
    "type": "/obj/item/clothing/under/ethereal_tunic",
-   "name": "ethereal tunic",
+   "name": "эфирная туника",
    "desc": "A simple sleeveless tunic worn over an undersuit, it glows in the dark! (WhiteMoon)",
    "icon": "wmg_220",
    "kind": "clothing",
@@ -9691,7 +9691,7 @@
   },
   {
    "type": "/obj/item/clothing/under/ethereal_tunic/trailwarden",
-   "name": "trailwarden tunic",
+   "name": "туника стража троп",
    "desc": "Farmers and pilgrims would commonly find their clothes permanently stained from years of wading through the mud and bioluminescent flora of Sprout, eventually it became customary to dye clothes to replicate this effect purposefully. (WhiteMoon)",
    "icon": "wmg_221",
    "kind": "clothing",
@@ -9709,7 +9709,7 @@
   },
   {
    "type": "/obj/item/clothing/under/pants/jeans",
-   "name": "jeans",
+   "name": "джинсы",
    "desc": "A nondescript pair of tough jeans. (WhiteMoon)",
    "icon": "wmg_222",
    "kind": "clothing",
@@ -9727,7 +9727,7 @@
   },
   {
    "type": "/obj/item/clothing/under/pants/slacks",
-   "name": "slacks",
+   "name": "брюки",
    "desc": "A pair of comfy slacks. (WhiteMoon)",
    "icon": "wmg_223",
    "kind": "clothing",
@@ -9745,7 +9745,7 @@
   },
   {
    "type": "/obj/item/clothing/under/pants/slacks/altar",
-   "name": "strange pants",
+   "name": "странные штаны",
    "desc": "A pair of pants. They do not look or feel natural, and smell like fresh blood. (WhiteMoon)",
    "icon": "wmg_224",
    "kind": "clothing",
@@ -9763,7 +9763,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/civilian/clown/jester",
-   "name": "jester suit",
+   "name": "костюм шута",
    "desc": "A jolly dress, well suited to entertain your master, nuncle. (WhiteMoon)",
    "icon": "wmg_225",
    "kind": "clothing",
@@ -9781,7 +9781,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/civilian/curator/nasa",
-   "name": "NASA jumpsuit",
+   "name": "комбинезон NASA",
    "desc": "It has a NASA logo on it and is made of space-proofed materials. (WhiteMoon)",
    "icon": "wmg_226",
    "kind": "clothing",
@@ -9799,7 +9799,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit",
-   "name": "blue buttondown suit",
+   "name": "синий костюм с рубашкой",
    "desc": "Slick threads. (WhiteMoon)",
    "icon": "wmg_227",
    "kind": "clothing",
@@ -9817,7 +9817,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/civilian/lawyer/bluesuit/skirt",
-   "name": "blue buttondown suitskirt",
+   "name": "синий костюм-юбка с рубашкой",
    "desc": "Slick threads. (WhiteMoon)",
    "icon": "wmg_228",
    "kind": "clothing",
@@ -9835,7 +9835,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner",
-   "name": "prison jumpsuit",
+   "name": "тюремный комбинезон",
    "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_229",
    "kind": "clothing",
@@ -9853,7 +9853,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/highsec",
-   "name": "high risk prisoner jumpsuit",
+   "name": "комбинезон особо опасного заключённого",
    "desc": "A bright red prison jumpsuit, depending on who sees it, either a badge of honour or a sign to avoid. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_230",
    "kind": "clothing",
@@ -9871,7 +9871,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/lowsec",
-   "name": "low security prisoner jumpsuit",
+   "name": "комбинезон заключённого минимальной безопасности",
    "desc": "A pale, almost creamy prison jumpsuit, this one denotes a low security prisoner, things like fraud and anything white collar. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_231",
    "kind": "clothing",
@@ -9889,7 +9889,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/nosensor",
-   "name": "prison jumpsuit",
+   "name": "тюремный комбинезон",
    "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"OFF\\\" position. (WhiteMoon)",
    "icon": "wmg_232",
    "kind": "clothing",
@@ -9907,7 +9907,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/protcust",
-   "name": "protective custody prisoner jumpsuit",
+   "name": "комбинезон заключённого под защитой",
    "desc": "A mustard coloured prison jumpsuit, often worn by former Security members, informants and former CentCom employees. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_233",
    "kind": "clothing",
@@ -9925,7 +9925,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt",
-   "name": "prison jumpskirt",
+   "name": "тюремный комбинезон-юбка",
    "desc": "Standardised Nanotrasen prisoner-wear. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_234",
    "kind": "clothing",
@@ -9943,7 +9943,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt/highsec",
-   "name": "high risk prisoner jumpskirt",
+   "name": "комбинезон-юбка особо опасного заключённого",
    "desc": "A bright red prison jumpskirt, depending on who sees it, either a badge of honour or a sign to avoid. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_235",
    "kind": "clothing",
@@ -9961,7 +9961,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt/lowsec",
-   "name": "low security prisoner jumpskirt",
+   "name": "комбинезон-юбка заключённого минимальной безопасности",
    "desc": "A pale, almost creamy prison jumpskirt, this one denotes a low security prisoner, things like fraud and anything white collar. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_236",
    "kind": "clothing",
@@ -9979,7 +9979,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt/protcust",
-   "name": "protective custody prisoner jumpskirt",
+   "name": "комбинезон-юбка заключённого под защитой",
    "desc": "A mustard coloured prison jumpskirt, often worn by former Security members, informants and former CentCom employees. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_237",
    "kind": "clothing",
@@ -9997,7 +9997,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt/supermax",
-   "name": "supermax prisoner jumpskirt",
+   "name": "комбинезон-юбка заключённого супермакса",
    "desc": "A dark crimson red prison jumpskirt, for the worst of the worst, or the Clown. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_238",
    "kind": "clothing",
@@ -10015,7 +10015,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/skirt/syndicate",
-   "name": "syndicate prisoner jumpskirt",
+   "name": "комбинезон-юбка заключённого Синдиката",
    "desc": "A crimson red jumpskirt worn by syndicate captives. Its sensors have been shorted out. (WhiteMoon)",
    "icon": "wmg_239",
    "kind": "clothing",
@@ -10033,7 +10033,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/supermax",
-   "name": "supermax prisoner jumpsuit",
+   "name": "комбинезон заключённого супермакса",
    "desc": "A dark crimson red prison jumpsuit, for the worst of the worst, or the Clown. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_240",
    "kind": "clothing",
@@ -10051,7 +10051,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/syndicate",
-   "name": "syndicate prisoner jumpsuit",
+   "name": "комбинезон заключённого Синдиката",
    "desc": "A crimson red jumpsuit worn by syndicate captives. Its sensors have been shorted out. (WhiteMoon)",
    "icon": "wmg_241",
    "kind": "clothing",
@@ -10069,7 +10069,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/prisoner/syndicate/station",
-   "name": "syndicate prisoner jumpsuit",
+   "name": "комбинезон заключённого Синдиката",
    "desc": "A dark blood red prison jumpsuit, for the known Syndicate captives, valuable targets to CentCom and interrogation. Its suit sensors are stuck in the \\\"Fully On\\\" position. (WhiteMoon)",
    "icon": "wmg_242",
    "kind": "clothing",
@@ -10087,7 +10087,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/rnd/research_director/alt",
-   "name": "research director's tan suit",
+   "name": "бежевый костюм научного руководителя",
    "desc": "Maybe you'll engineer your own half-man, half-pig creature some day. Its fabric provides minor protection from biological contaminants. (WhiteMoon)",
    "icon": "wmg_243",
    "kind": "clothing",
@@ -10105,7 +10105,7 @@
   },
   {
    "type": "/obj/item/clothing/under/rank/rnd/research_director/alt/skirt",
-   "name": "research director's tan suitskirt",
+   "name": "бежевый костюм-юбка научного руководителя",
    "desc": "Maybe you'll engineer your own half-man, half-pig creature some day. Its fabric provides minor protection from biological contaminants. (WhiteMoon)",
    "icon": "wmg_244",
    "kind": "clothing",
@@ -10123,7 +10123,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts",
-   "name": "shorts",
+   "name": "шорты",
    "desc": "A pair of comfy shorts. (WhiteMoon)",
    "icon": "wmg_245",
    "kind": "clothing",
@@ -10141,7 +10141,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/black",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_246",
    "kind": "clothing",
@@ -10159,7 +10159,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/blue",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_247",
    "kind": "clothing",
@@ -10177,7 +10177,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/green",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_248",
    "kind": "clothing",
@@ -10195,7 +10195,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/grey",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_249",
    "kind": "clothing",
@@ -10213,7 +10213,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/jeanshorts",
-   "name": "jean shorts",
+   "name": "джинсовые шорты",
    "desc": "A nondescript pair of tough jean shorts. (WhiteMoon)",
    "icon": "wmg_250",
    "kind": "clothing",
@@ -10231,7 +10231,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/purple",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_251",
    "kind": "clothing",
@@ -10249,7 +10249,7 @@
   },
   {
    "type": "/obj/item/clothing/under/shorts/red",
-   "name": "athletic shorts",
+   "name": "спортивные шорты",
    "desc": "95% Polyester, 5% Spandex! (WhiteMoon)",
    "icon": "wmg_252",
    "kind": "clothing",
@@ -10267,7 +10267,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/command",
-   "name": "command uniform",
+   "name": "форма командования",
    "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
    "icon": "wmg_253",
    "kind": "clothing",
@@ -10285,7 +10285,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/command/ent",
-   "name": "command uniform",
+   "name": "форма командования",
    "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
    "icon": "wmg_254",
    "kind": "clothing",
@@ -10303,7 +10303,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/command/next",
-   "name": "command uniform",
+   "name": "форма командования",
    "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
    "icon": "wmg_255",
    "kind": "clothing",
@@ -10321,7 +10321,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/command/voy",
-   "name": "command uniform",
+   "name": "форма командования",
    "desc": "An outdated uniform worn by command officers. (WhiteMoon)",
    "icon": "wmg_256",
    "kind": "clothing",
@@ -10339,7 +10339,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/engsec",
-   "name": "engsec uniform",
+   "name": "инженерно-служебная форма",
    "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
    "icon": "wmg_257",
    "kind": "clothing",
@@ -10357,7 +10357,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/engsec/ent",
-   "name": "engsec uniform",
+   "name": "инженерно-служебная форма",
    "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
    "icon": "wmg_258",
    "kind": "clothing",
@@ -10375,7 +10375,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/engsec/next",
-   "name": "engsec uniform",
+   "name": "инженерно-служебная форма",
    "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
    "icon": "wmg_259",
    "kind": "clothing",
@@ -10393,7 +10393,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/engsec/voy",
-   "name": "engsec uniform",
+   "name": "инженерно-служебная форма",
    "desc": "An outdated uniform worn by engineering/security officers. (WhiteMoon)",
    "icon": "wmg_260",
    "kind": "clothing",
@@ -10411,7 +10411,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/medsci",
-   "name": "medsci uniform",
+   "name": "медико-научная форма",
    "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
    "icon": "wmg_261",
    "kind": "clothing",
@@ -10429,7 +10429,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/medsci/ent",
-   "name": "medsci uniform",
+   "name": "медико-научная форма",
    "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
    "icon": "wmg_262",
    "kind": "clothing",
@@ -10447,7 +10447,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/medsci/next",
-   "name": "medsci uniform",
+   "name": "медико-научная форма",
    "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
    "icon": "wmg_263",
    "kind": "clothing",
@@ -10465,7 +10465,7 @@
   },
   {
    "type": "/obj/item/clothing/under/trek/medsci/voy",
-   "name": "medsci uniform",
+   "name": "медико-научная форма",
    "desc": "An outdated worn by medical/science officers. (WhiteMoon)",
    "icon": "wmg_264",
    "kind": "clothing",

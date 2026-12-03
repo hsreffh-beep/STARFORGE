@@ -11,6 +11,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dmi  # noqa: E402
 
+# English GAGS name -> Russian display name (Tools/wm_gags_names_ru.json). Kept beside the importer so a
+# re-import does not lose the translation.
+RU_NAMES = {}
+_ru_path = os.path.join(HERE, "wm_gags_names_ru.json")
+if os.path.exists(_ru_path):
+    RU_NAMES = json.load(open(_ru_path, encoding="utf-8"))
+
 WM = sys.argv[1]
 LIMIT = int(sys.argv[2]) if len(sys.argv) > 2 else 300
 RES = os.path.join(os.path.dirname(HERE), "Assets", "STARFORGE", "Resources")
@@ -158,7 +165,8 @@ for path in sorted(items):
     write_png(strip, os.path.join(RES, "Characters", key + ".png"))
     sprites["sprites"].append({"name": key, "frameWidth": 32, "frameHeight": 32, "frames": 1, "fps": 0, "source": "whitemoon"})
     desc = unq(var(items, path, "desc", "/obj/item/clothing")) or ""
-    ported["items"].append({"type": path, "name": name.replace("\\improper ", "").replace("\\proper ", ""), "desc": desc + " (WhiteMoon)", "icon": key,
+    shown = RU_NAMES.get(name, name).replace("\\improper ", "").replace("\\proper ", "")
+    ported["items"].append({"type": path, "name": shown, "desc": desc + " (WhiteMoon)", "icon": key,
                             "kind": "clothing", "slot": slot, "worn": key, "tool": "none", "wclass": 3, "stack": 1, "armor": [0, 0, 0], "force": 0})
     added += 1
 
