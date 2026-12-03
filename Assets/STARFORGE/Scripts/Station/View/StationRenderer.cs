@@ -541,6 +541,90 @@ namespace Starforge
             for (int c = 0; c < ChunksX * ChunksY; c++) { BuildStaticChunk(c); yield return null; }
         }
 
+        void DrawFloorTransitions(Dictionary<int, Batch> batch, int x, int y, int sprite)
+        {
+            StationSprite current = atlas.Rect(sprite);
+            if (current.w != 32 || current.h != 32 || map.Away(x,y) || map.Lattice.Contains(map.Index(x,y))) return;
+            for (int d = 0; d < 4; d++)
+            {
+                Int2 step = Dirs.Vec(d);
+                int nx = x + step.x, ny = y + step.y;
+                if (!map.InBounds(nx,ny) || map.Away(nx,ny)) continue;
+                int n = map.Index(nx,ny);
+                if (map.File.turfKind[n] != StationFile.TurfFloor || map.Lattice.Contains(n) || NaturalAt(nx,ny)) continue;
+                int neighbor = map.File.turfSprite[n];
+                if (sprite == neighbor || !atlas.Valid(neighbor)) continue;
+                StationSprite source = atlas.Rect(neighbor);
+                if (source.w != 32 || source.h != 32) continue;
+                bool horizontal = step.x != 0;
+                bool positive = horizontal ? step.x > 0 : step.y > 0;
+                const float width = 4f / 32f;
+                float start = positive ? 1f - width : 0f;
+                Rect dest = horizontal ? new Rect(x + start, y, width, 1) : new Rect(x, y + start, 1, width);
+                float from = positive ? .5f : 31.5f;
+                Rect tex = horizontal ? new Rect(from,.5f,0,31) : new Rect(.5f,from,31,0);
+                Color edge = new Color(1f, 1f, 1f, .43f);
+                Color clear = new Color(1f, 1f, 1f, 0f);
+                SurfaceStrip(batch, source, dest, tex, horizontal, positive ? clear : edge, positive ? edge : clear);
+            }
+        }
+
+        static bool CanJoinFixture(StationObject o)
+        {
+            if (o.px != 0 || o.py != 0 || string.IsNullOrEmpty(o.type)) return false;
+            if (o.kind == "computer") return true;
+            return o.type.StartsWith("/obj/structure/rack") || o.type.StartsWith("/obj/structure/counter")
+                || (o.kind == "table" && o.type.StartsWith("/obj/structure/table") && !o.type.Contains("optable") && !o.type.Contains("rolling"));
+        }
+
+        void DrawFixtureJoins(Dictionary<int, Batch> batch, StationObject o, Color paint)
+        {
+            if (!CanJoinFixture(o) || map.Away(o.x,o.y)) return;
+            StationSprite source = atlas.Rect(o.s);
+            if (source.w != 32 || source.h != 32) return;
+            for (int axis = 0; axis < 2; axis++)
+            {
+                bool horizontal = axis == 0;
+                if (o.kind == "computer" && horizontal == (o.dir == 4 || o.dir == 8)) continue;
+                int nx = o.x + (horizontal ? 1 : 0), ny = o.y + (horizontal ? 0 : 1);
+                if (!map.InBounds(nx,ny) || map.Away(nx,ny)) continue;
+                foreach (int k in map.ObjectsAt(nx,ny))
+                {
+                    if (map.Removed[k] || sim.IsDragged(k)) continue;
+                    StationObject other = map.File.objects[k];
+                    if (other.type != o.type || !CanJoinFixture(other) || other.layer != o.layer
+                        || (o.kind == "computer" && other.dir != o.dir) || !atlas.Valid(other.s)) continue;
+                    StationSprite right = atlas.Rect(other.s);
+                    if (right.w != 32 || right.h != 32) continue;
+                    Color otherPaint = sim.ObjectPaint.TryGetValue(k,out Color tinted) ? tinted : Color.white;
+                    // Sample the shell rather than the gap at the edge of the source sprite.
+                    float y = o.kind == "computer" ? 9f : 12f;
+                    Rect bounds = horizontal ? new Rect(o.x + .875f,o.y + y/32f,.25f,8f/32f)
+                                             : new Rect(o.x + .375f,o.y + .875f,.25f,.25f);
+                    Rect tex = horizontal ? new Rect(24.5f,y+.5f,0,7) : new Rect(12.5f,24.5f,7,0);
+                    SurfaceStrip(batch, source, bounds, tex, horizontal, paint, otherPaint);
+                    break;
+                }
+            }
+        }
+
+        void SurfaceStrip(Dictionary<int, Batch> batches, StationSprite s, Rect dest, Rect pixels, bool horizontal, Color start, Color end)
+        {
+            if (!batches.TryGetValue(s.sheet,out Batch batch)) { batch = new Batch(); batches.Add(s.sheet,batch); }
+            Texture2D sheet = atlas.Sheet(s.sheet);
+            int i = batch.v.Count;
+            batch.v.Add(new Vector3(dest.xMin,dest.yMin)); batch.v.Add(new Vector3(dest.xMin,dest.yMax));
+            batch.v.Add(new Vector3(dest.xMax,dest.yMax)); batch.v.Add(new Vector3(dest.xMax,dest.yMin));
+            float u0 = (s.x + pixels.xMin)/sheet.width, u1 = (s.x + pixels.xMax)/sheet.width;
+            float v0 = (s.y + pixels.yMin)/sheet.height, v1 = (s.y + pixels.yMax)/sheet.height;
+            batch.uv.Add(new Vector2(u0,v0)); batch.uv.Add(new Vector2(u0,v1));
+            batch.uv.Add(new Vector2(u1,v1)); batch.uv.Add(new Vector2(u1,v0));
+            batch.col.Add(start); batch.col.Add(horizontal ? start : end);
+            batch.col.Add(end); batch.col.Add(horizontal ? end : start);
+            batch.tri.Add(i); batch.tri.Add(i+1); batch.tri.Add(i+2);
+            batch.tri.Add(i); batch.tri.Add(i+2); batch.tri.Add(i+3);
+        }
+
         /// <summary>Turf and the objects still standing in one chunk (rebuilt when a window breaks).</summary>
         void BuildStaticChunk(int c)
         {
@@ -552,6 +636,8 @@ namespace Starforge
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             SortedDictionary<int, Dictionary<int, Batch>> bands = new SortedDictionary<int, Dictionary<int, Batch>>();
+            var transitions = new Dictionary<int, Batch>();
+            var joins = new Dictionary<int, Batch>();
             Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
             Dictionary<int, Batch> ground = new Dictionary<int, Batch>(), dressing = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
@@ -570,6 +656,8 @@ namespace Starforge
                     Color wp;
                     if (!wallTile || !sim.WallPaint.TryGetValue(x + y * f.width, out wp)) wp = Color.white;
                     if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f, wp);
+                    if (!wallTile && atlas.Valid(s) && f.turfKind[map.Index(x,y)] == StationFile.TurfFloor)
+                        DrawFloorTransitions(transitions,x,y,s);
                     if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
                         Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
                 }
@@ -607,6 +695,7 @@ namespace Starforge
                     Dictionary<int, Batch> bb;
                     if (!bands.TryGetValue(band, out bb)) { bb = new Dictionary<int, Batch>(); bands.Add(band, bb); }
                     ObjQuad(bb, o.s, o.x, o.y, o.px, o.py, paint);
+                    DrawFixtureJoins(joins,o,paint);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c], floorMaterials, hdMaterials);
@@ -616,6 +705,8 @@ namespace Starforge
             int beforeDress = chunkViews[c].Count;
             EmitAll(dressing, "GroundEdges", cx, cy, OrderDecals + 1, chunkViews[c], groundMaterials);
             for (int i = beforeDress; i < chunkViews[c].Count; i++) { Vector3 q = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(q.x, q.y, q.z - 0.01f); }
+            EmitAll(transitions, "FloorTransitions", cx, cy, OrderDecals, chunkViews[c]);
+            EmitAll(joins, "FixtureJoins", cx, cy, OrderObjects - 1, chunkViews[c]);
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             // layer by layer, each a little nearer the camera than the one below (same sorting order: drawn after it)
@@ -730,6 +821,8 @@ namespace Starforge
         void OnObjectMoved(int k, Int2 from, Int2 to)
         {
             int a = from.x / Chunk + from.y / Chunk * ChunksX, b = to.x / Chunk + to.y / Chunk * ChunksX;
+            DirtySurfaceChunks(from);
+            DirtySurfaceChunks(to);
             if (a == b || chunkObjects == null) return;
             if (chunkObjects[a] != null) chunkObjects[a].Remove(k);
             if (chunkObjects[b] == null) chunkObjects[b] = new List<int>();
@@ -776,7 +869,17 @@ namespace Starforge
             }
             // the chunk is rebuilt once at the next refresh, however many of its tiles changed (a client's first map
             // touches thousands of tiles: rebuilding a chunk for each one froze the window for minutes)
-            if (map.InBounds(cell.x, cell.y)) dirtyChunks.Add(cell.x / Chunk + cell.y / Chunk * ChunksX);
+            DirtySurfaceChunks(cell);
+        }
+
+        void DirtySurfaceChunks(Int2 cell)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = cell.x + dx, y = cell.y + dy;
+                    if (map.InBounds(x,y)) dirtyChunks.Add(x / Chunk + y / Chunk * ChunksX);
+                }
         }
 
         readonly HashSet<int> dirtyChunks = new HashSet<int>();

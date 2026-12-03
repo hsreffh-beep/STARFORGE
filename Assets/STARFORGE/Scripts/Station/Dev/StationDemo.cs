@@ -489,6 +489,30 @@ namespace Starforge
                 if (game.Phase == GamePhase.Playing)
                 {
                     game.UI.SkipArrival();
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfsurfacecheck") >= 0)
+                    {
+                        var world = game.Sim;
+                        var meshes = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+                        int floors = Array.FindAll(meshes, m => m.name.StartsWith("FloorTransitions_")).Length;
+                        int joins = Array.FindAll(meshes, m => m.name.StartsWith("FixtureJoins_")).Length;
+                        Log("surface transitions: floor batches " + floors + ", fixture batches " + joins);
+                        if (floors == 0 || joins == 0) Debug.LogError("Surface check found no transition geometry");
+                        foreach (string kind in new[] { "table", "computer" })
+                        {
+                            StationObject pair = Array.Find(world.Map.File.objects, obj =>
+                                obj.kind == kind && !world.Map.Away(obj.x,obj.y) && world.Map.InBounds(obj.x+1,obj.y)
+                                && world.Map.ObjectsAt(obj.x+1,obj.y).Exists(k => !world.Map.Removed[k]
+                                    && world.Map.File.objects[k].type == obj.type && world.Map.File.objects[k].dir == obj.dir));
+                            if (pair == null) continue;
+                            world.Teleport(world.Player, new Vector2(pair.x + .5f, pair.y - .5f));
+                            game.CameraRig.SnapTo(world.Player.Position);
+                            game.UI.MinimalHud = true;
+                            yield return Wait(1.0f);
+                            yield return Shot("surface_" + kind);
+                        }
+                        Application.Quit(floors > 0 && joins > 0 ? 0 : 1);
+                        yield break;
+                    }
                     if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfhovercheck") >= 0)
                     {
                         yield return CheckWindowHover();
