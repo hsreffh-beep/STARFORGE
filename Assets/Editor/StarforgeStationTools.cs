@@ -3958,6 +3958,29 @@ public static class StarforgeStationTools
               "bots: clean " + cleaned + ", fire " + putOut + ", arrest " + arrested + " (" + sec.BotArrests + "), lock "
               + locked + ", denied " + denied + ", allowed " + allowed);
 
+        // BM honkbot follows a person and honks; the floorbot lays a tile over bare plating
+        Creature honk = bb.SpawnBot("honkbot", me.Position, "service");
+        for (int k = 0; k < 3 && honk.BotActTimer <= 0f; k++) bb.Tick(1f);
+        bool honked = honk.BotActTimer > 0f;
+        Int2 floorCell = me.Cell;
+        for (int dy = -2; dy <= 2; dy++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                int fx = me.Cell.x + dx, fy = me.Cell.y + dy;
+                if (!bb.Map.InBounds(fx, fy) || bb.Map.IsSolid(fx, fy) || bb.Map.DoorAt(fx, fy) != null) continue;
+                if (bb.Map.File.turfKind[bb.Map.Index(fx, fy)] != StationFile.TurfFloor) continue;
+                floorCell = new Int2(fx, fy);
+                dy = 3;
+                break;
+            }
+        Creature floor = bb.SpawnBot("floorbot", new Vector2(floorCell.x + 0.5f, floorCell.y + 0.5f), "engineering");
+        floor.BotPatrol = false;
+        floor.BotStationary = true;
+        bb.SetTurf(floorCell, StationFile.TurfFloor, true);
+        for (int k = 0; k < 6 && bb.IsPlatingTile(floorCell); k++) bb.Tick(1f);
+        bool tiled = !bb.IsPlatingTile(floorCell);
+        Check(honked && tiled, "bots: honk " + honked + ", floor " + tiled);
+
         // BM attackby: panel, repair, upgrades, explosion and construction
         bool unlocked = bb.BotCardSwipe(me, sec) != null && !sec.BotLocked;
         ItemEntity screw = bb.SpawnItem("/obj/item/screwdriver", me.Position);
