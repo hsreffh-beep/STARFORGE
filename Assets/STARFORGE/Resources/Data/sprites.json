@@ -27135,6 +27135,182 @@
    "frames": 8,
    "fps": 10.0,
    "source": "BlueMoon icons/mob/aibots.dmi:floorbot-tiling"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_heater_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_space_up_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.11,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_freezer_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_screen_computer_solar_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_holocontrol_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_heater_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_available_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_logs_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_monitor_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/computer.dmi"
   }
  ]
 }

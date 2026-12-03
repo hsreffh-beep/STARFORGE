@@ -21,7 +21,15 @@ ROOT, RES = sys.argv[1], sys.argv[2]
 OUT = os.path.join(RES, "Sprites")
 db = DMTypes.load(ROOT)
 S = db.string
-station = json.load(open(os.path.join(RES, "Stations", "BoxStation", "station.json"), encoding="utf-8"))
+# Every shipped map: a machine type that only MetaStation places (its cola vendor, the air mixer) still needs its frames.
+station = {"machines": [], "objects": []}
+for mapname in ("BoxStation", "MetaStation"):
+    map_path = os.path.join(RES, "Stations", mapname, "station.json")
+    if not os.path.isfile(map_path):
+        continue
+    map_data = json.load(open(map_path, encoding="utf-8"))
+    station["machines"] += map_data.get("machines", [])
+    station["objects"] += map_data.get("objects", [])
 DIRS = {2: 0, 1: 1, 4: 2, 8: 3, 6: 4, 10: 5, 5: 6, 9: 7}
 entries, anims = [], []
 icons = {}
@@ -340,8 +348,17 @@ for t, dirn in things:
 
 path = os.path.join(RES, "Data", "sprites.json")
 man = json.load(open(path, encoding="utf-8"))
-names = {e["name"] for e in entries}
-man["sprites"] = [e for e in man["sprites"] if e["name"] not in names and not e["name"].startswith("anim_")] + entries
+by_name = {e["name"]: e for e in entries}
+kept, known = [], {e["name"] for e in man["sprites"]}
+for e in man["sprites"]:
+    if e["name"] in by_name:
+        kept.append(by_name[e["name"]])          # refresh an existing strip in place
+    elif e["name"].startswith("anim_"):
+        continue                                  # a strip the importer no longer makes
+    else:
+        kept.append(e)
+kept += [e for e in entries if e["name"] not in known]   # only the new strips go to the end
+man["sprites"] = kept
 with open(path, "w", encoding="utf-8") as f:
     json.dump(man, f, ensure_ascii=False, indent=1)
 with open(os.path.join(RES, "Data", "anims.json"), "w", encoding="utf-8") as f:
