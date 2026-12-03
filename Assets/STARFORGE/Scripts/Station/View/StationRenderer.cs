@@ -720,8 +720,12 @@ namespace Starforge
             int beforeDress = chunkViews[c].Count;
             EmitAll(dressing, "GroundEdges", cx, cy, OrderDecals + 1, chunkViews[c], groundMaterials);
             for (int i = beforeDress; i < chunkViews[c].Count; i++) { Vector3 q = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(q.x, q.y, q.z - 0.01f); }
-            EmitAll(transitions, "FloorTransitions", cx, cy, OrderDecals, chunkViews[c]);
-            EmitAll(joins, "FixtureJoins", cx, cy, OrderObjects - 1, chunkViews[c]);
+            // Put the joins just above the base floor and below cables, exposed pipes and dropped items.
+            int firstJoin = chunkViews[c].Count;
+            EmitAll(transitions, "FloorTransitions", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(joins, "FixtureJoins", cx, cy, OrderTurf, chunkViews[c]);
+            for (int i = firstJoin; i < chunkViews[c].Count; i++)
+                chunkViews[c][i].transform.localPosition = new Vector3(0f, 0f, -0.02f);
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             // layer by layer, each a little nearer the camera than the one below (same sorting order: drawn after it)
@@ -872,6 +876,8 @@ namespace Starforge
                 if (op != opaque[oi]) { opaque[oi] = op; InvalidateLight(cell.x, cell.y); lightTimer = 0f; }
             }
             platingTile = null;   // building may have laid or pried tiles
+            pipeTimer = 0f;
+            cableTimer = 0f;
             StationFile f = map.File;
             for (; knownObjects < f.objects.Length; knownObjects++)
             {
@@ -2749,7 +2755,7 @@ namespace Starforge
             {
                 int x = kv.Key % map.Width, y = kv.Key / map.Width;
                 if (Mathf.Abs(x - c.x) > rx || Mathf.Abs(y - c.y) > ry || map.Away(kv.Key)) continue;
-                bool bare = platingTile[kv.Key];
+                bool bare = UtilityTileExposed(kv.Key);
                 foreach (Machine m in kv.Value)
                 {
                     int layer = m.Info.layer <= 0 ? 2 : m.Info.layer;
@@ -2800,7 +2806,7 @@ namespace Starforge
                 {
                     List<PipeSeg> l = sim.PipesAt(new Int2(x, y));
                     if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
-                    bool bare = platingTile[x + y * map.Width];
+                    bool bare = UtilityTileExposed(x + y * map.Width);
                     foreach (PipeSeg p in l)
                     {
                         if (!bare && !xray && !p.Visible) continue;
@@ -3013,6 +3019,12 @@ namespace Starforge
             for (int i = n; i < ventViews.Count; i++) ventViews[i].enabled = false;
         }
 
+        bool UtilityTileExposed(int tile)
+        {
+            int type = map.File.turfKind[tile];
+            return type != StationFile.TurfWall && (type == StationFile.TurfSpace || platingTile[tile] || sim.Breaches.Contains(tile));
+        }
+
         /// <summary>Cables near the camera: always on bare plating, everywhere (dimmed) in the engineering view.</summary>
         void RefreshCables()
         {
@@ -3038,7 +3050,7 @@ namespace Starforge
                 {
                     List<Cable> l = sim.CablesAt(new Int2(x, y));
                     if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
-                    bool bare = platingTile[x + y * map.Width] || map.File.turfKind[x + y * map.Width] == StationFile.TurfSpace;
+                    bool bare = UtilityTileExposed(x + y * map.Width);
                     if (!bare && !xray) continue;
                     foreach (Cable cb in l)
                     {
@@ -3055,13 +3067,15 @@ namespace Starforge
                 }
             foreach (StationTerminal tm in map.File.terminals)
             {
-                if (Mathf.Abs(tm.x - c.x) > rx || Mathf.Abs(tm.y - c.y) > ry) continue;
+                if (Mathf.Abs(tm.x - c.x) > rx || Mathf.Abs(tm.y - c.y) > ry || map.Away(tm.x, tm.y)) continue;
+                bool bare = UtilityTileExposed(map.Index(tm.x, tm.y));
+                if (!bare && !xray) continue;
                 if (n >= cableViews.Count) cableViews.Add(NewSprite(root, "Cable", Vector3.zero, OrderTurf + 1));
                 SpriteRenderer v = cableViews[n++];
                 v.enabled = true;
                 v.sprite = SpriteLibrary.Get("fx_power_term");
-                v.color = Color.white;
-                v.sortingOrder = OrderTurf + 2;
+                v.color = new Color(1f, 1f, 1f, bare ? 1f : .55f);
+                v.sortingOrder = bare ? OrderTurf + 2 : OrderItems + 2;
                 v.transform.position = new Vector3(tm.x + 0.5f, tm.y + 0.5f, 0f);
             }
             for (int i = n; i < cableViews.Count; i++) cableViews[i].enabled = false;

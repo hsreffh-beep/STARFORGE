@@ -303,7 +303,9 @@ namespace Starforge
                 Int2 v = new Int2(cell.x - q.X, cell.y - q.Y);
                 foreach (int d in Card) if (DirVec(d).x == v.x && DirVec(d).y == v.y) q.Dirs |= d;
             }
-            PipeSeg np = new PipeSeg { X = cell.x, Y = cell.y, Dirs = dirs, Layer = layer, Kind = "pipe", Color = color, Visible = UnderfloorExposed(cell) };
+            // Surface-mounted pipes stay visible when the flooring changes.
+            bool surfaceMounted = !UnderfloorExposed(cell);
+            PipeSeg np = new PipeSeg { X = cell.x, Y = cell.y, Dirs = dirs, Layer = layer, Kind = "pipe", Color = color, Visible = surfaceMounted };
             AddPipe(np);
             Sfx("ratchet", new Vector2(cell.x + 0.5f, cell.y + 0.5f));
             return "Труба уложена (слой " + layer + (turn.Count > 0 ? ", соединена с " + turn.Count + " соседн." : "") + ").";

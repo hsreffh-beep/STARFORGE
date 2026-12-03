@@ -83,7 +83,7 @@ namespace Starforge
     {
         public int X, Y, Dirs, Layer;
         public string Kind, Color;
-        public bool Visible;
+        public bool Visible;   // surface-mounted; underfloor pipes are shown only while exposed or scanned
         public int Net = -1;
     }
 
