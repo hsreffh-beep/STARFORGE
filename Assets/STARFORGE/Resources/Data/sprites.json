@@ -27087,6 +27087,54 @@
    "frames": 4,
    "fps": 0.0,
    "source": "BlueMoon icons/mob/aibots.dmi:helmet_signaler"
+  },
+  {
+   "name": "honkbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot"
+  },
+  {
+   "name": "honkbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot-e"
+  },
+  {
+   "name": "honkbot_honk",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot-c"
+  },
+  {
+   "name": "floorbot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot"
+  },
+  {
+   "name": "floorbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot"
+  },
+  {
+   "name": "floorbot_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot-tiling"
   }
  ]
 }
