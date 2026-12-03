@@ -17,6 +17,7 @@ namespace Starforge
         public const float FireAlarmHot = 273.15f + 200f, FireAlarmCold = 310.15f - 50f, FireAlarmCooldown = 6.7f;
         public bool[] AreaFire;
         List<DoorState>[] firelocksByArea;
+        readonly Dictionary<DoorState, HashSet<int>> firelockAreas = new Dictionary<DoorState, HashSet<int>>();
         float fireTick, fireReclose;
 
         void InitFireAlarms()
@@ -27,9 +28,21 @@ namespace Starforge
             foreach (DoorState d in Map.Doors)
             {
                 if (!d.Firelock) continue;
-                int a = Map.File.area[Map.Index(d.Info.x, d.Info.y)];
-                if (firelocksByArea[a] == null) firelocksByArea[a] = new List<DoorState>();
-                firelocksByArea[a].Add(d);
+                // BM CalculateAffectingAreas: the door's own area and cardinal open turfs.
+                var areas = new HashSet<int> { Map.File.area[Map.Index(d.Info.x, d.Info.y)] };
+                foreach (Int2 offset in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
+                {
+                    int x = d.Info.x + offset.x, y = d.Info.y + offset.y;
+                    if (!Map.InBounds(x, y)) continue;
+                    int i = Map.Index(x, y);
+                    if (Map.File.turfKind[i] != StationFile.TurfWall) areas.Add(Map.File.area[i]);
+                }
+                firelockAreas.Add(d, areas);
+                foreach (int area in areas)
+                {
+                    if (firelocksByArea[area] == null) firelocksByArea[area] = new List<DoorState>();
+                    firelocksByArea[area].Add(d);
+                }
             }
             foreach (Machine m in machinesByClass("fire_alarm")) m.Timer = 0f;
         }
@@ -81,15 +94,26 @@ namespace Starforge
             return Atmos.Fire[i] > 0f || (Atmos.Moles(i) > 0.5f && (Atmos.Temp[i] > FireAlarmHot || Atmos.Temp[i] < FireAlarmCold));
         }
 
+        // Detection and automatic reset use the same local sample within the alarm's area.
+        bool AlarmSensesDanger(Machine alarm)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = alarm.X + dx, y = alarm.Y + dy;
+                    if (!Map.InBounds(x, y)) continue;
+                    int i = Map.Index(x, y);
+                    if (Map.File.area[i] == alarm.Area && FireDanger(i)) return true;
+                }
+            return false;
+        }
+
         /// <summary>A bot fixing the atmosphere resets the alarm once the area is safe again.</summary>
         void FireResetIfSafe(int area)
         {
             if (area < 0 || AreaFire == null || area >= AreaFire.Length || !AreaFire[area]) return;
             foreach (Machine m in machinesByClass("fire_alarm"))
-                if (m.Area == area)
-                    for (int dy = -1; dy <= 1; dy++)
-                        for (int dx = -1; dx <= 1; dx++)
-                            if (Map.InBounds(m.X + dx, m.Y + dy) && FireDanger(Map.Index(m.X + dx, m.Y + dy))) return;
+                if (m.Area == area && AlarmSensesDanger(m)) return;
             FireReset(area);
         }
 
@@ -101,13 +125,8 @@ namespace Starforge
                 if (opening)
                 {
                     bool blocked = false;
-                    foreach (Int2 v in new[] { new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1), new Int2(0, -1) })
-                    {
-                        int x = d.Info.x + v.x, y = d.Info.y + v.y;
-                        if (!Map.InBounds(x, y)) continue;
-                        int other = Map.File.area[Map.Index(x, y)];
-                        if (other != area && AreaFire[other]) blocked = true;
-                    }
+                    foreach (int other in firelockAreas[d])
+                        if (AreaFire[other]) { blocked = true; break; }
                     if (!blocked) d.Open = true;
                 }
                 else if (d.PriedFor <= 0f) d.Open = false;
@@ -127,11 +146,7 @@ namespace Starforge
             foreach (Machine m in machinesByClass("fire_alarm"))
             {
                 if (m.Broken || !Powered(m) || m.Timer > 0f || AreaFire[m.Area]) continue;
-                bool danger = false;
-                for (int dy = -1; dy <= 1 && !danger; dy++)
-                    for (int dx = -1; dx <= 1 && !danger; dx++)
-                        if (Map.InBounds(m.X + dx, m.Y + dy) && Map.File.area[Map.Index(m.X + dx, m.Y + dy)] == m.Area && FireDanger(Map.Index(m.X + dx, m.Y + dy))) danger = true;
-                if (danger && FireAlarmTrigger(m, null)) triggered = true;
+                if (AlarmSensesDanger(m) && FireAlarmTrigger(m, null)) triggered = true;
             }
             return triggered;
         }
