@@ -12,7 +12,7 @@ public static class StarforgeBuild
     {
         StarforgeStationTools.CreateScene();
         // The factory keeps running when the window loses focus; resolution is chosen in the in-game settings.
-        PlayerSettings.bundleVersion = "0.90.0";
+        PlayerSettings.bundleVersion = "0.91.0";
         PlayerSettings.runInBackground = true;
         PlayerSettings.displayResolutionDialog = ResolutionDialogSetting.Disabled;
         // The game opens on its own boot screen (StationUI.Boot). Unity's splash goes where the licence allows it

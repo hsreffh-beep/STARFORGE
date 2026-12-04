@@ -17,6 +17,7 @@ namespace Starforge
             public Machine Machine;
             public int Object = -1;
             public DoorState Door;
+            public LightSource Lamp;
             public Creature Creature;   // an animal or its body
             public string Name;
         }
@@ -41,7 +42,6 @@ namespace Starforge
             // animals, slimes, monkeys — and their bodies: named under the cursor, pulled with ctrl + click
             Creature cr = Sim.CreatureAt(w + new Vector2(0f, 0.15f), 0.5f);
             if (cr != null && (GIn.V != null || FogOfWar.Visible(cr.Position))) { r.Creature = cr; r.Name = cr.Name + (cr.Dead ? " (мёртв)" : ""); return r; }
-            ContentDB db = ContentDB.Instance;
             int cx = Mathf.FloorToInt(w.x), cy = Mathf.FloorToInt(w.y);
             for (int dy = 1; dy >= -1 && r.Item == null; dy--)
                 for (int dx = -1; dx <= 1 && r.Item == null; dx++)
@@ -52,31 +52,36 @@ namespace Starforge
                         if (Picking.ItemOpaque(l[i], w)) { r.Item = l[i]; break; }   // only on the item's own pixels
                 }
             if (r.Item != null) { r.Name = StationSim.ItemName(r.Item); return r; }
-            // Objects are hit by their drawn rectangle, so a fire alarm on a wall is picked where it is drawn.
-            float best = -1f;
+            // Prefer a fixture's own tile when opaque pixels of neighboring objects overlap.
+            float best = float.NegativeInfinity;
+            bool bestOnTile = false;
             StationFile f = Sim.Map.File;
             for (int dy = -1; dy <= 1; dy++)
                 for (int dx = -1; dx <= 1; dx++)
                     foreach (int k in Sim.Map.ObjectsAt(cx + dx, cy + dy))
                     {
-                        if (Sim.Map.Removed[k]) continue;
+                        if (Sim.Map.Removed[k] || Sim.IsDragged(k) || Sim.Map.Away(cx + dx, cy + dy)) continue;
                         StationObject o = f.objects[k];
                         if (o.kind == "decal" || o.kind == "lattice" || !atlas.Valid(o.s)) continue;
                         if (!Picking.ObjectOpaque(atlas, o, w)) continue;
-                        if (o.layer > best) { best = o.layer; r.Object = k; }
+                        bool wallFixture = Sim.WallMounted(o) || (o.type != null &&
+                            o.type.StartsWith("/obj/machinery/light") && !o.type.StartsWith("/obj/machinery/light/floor"));
+                        bool onTile = dx == 0 && dy == 0 && !wallFixture;
+                        if (r.Object >= 0 && (onTile == bestOnTile ? o.layer <= best : !onTile)) continue;
+                        bestOnTile = onTile;
+                        best = o.layer;
+                        r.Object = k;
                     }
             if (r.Object >= 0)
             {
                 // several machines can share a tile (a portable pump on its connector): take the one this sprite is
-                Machine m = Sim.MachineOfObject(r.Object);
-                if (m != null) { r.Machine = m; r.Name = m.Name; }
-                else r.Name = Sim.ObjectTitle(r.Object);
+                r.Lamp = Sim.FixtureForObject(r.Object);
+                r.Machine = r.Lamp == null ? Sim.MachineOfObject(r.Object) : null;
+                r.Name = r.Machine != null ? r.Machine.Name : Sim.ObjectTitle(r.Object);
                 return r;
             }
             r.Door = Sim.Map.DoorAt(cx, cy);
             if (r.Door != null) r.Name = r.Door.Firelock ? "Пожарная дверь" : r.Door.ButtonOnly ? "Гермозатвор" : string.IsNullOrEmpty(r.Door.Info.name) ? "Шлюз" : r.Door.Info.name;
-            r.Machine = r.Door == null ? Sim.FloorMachineAt(new Int2(cx, cy)) : null;
-            if (r.Machine != null) r.Name = r.Machine.Name;
             return r;
         }
 

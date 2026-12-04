@@ -90,10 +90,13 @@ Shader "Starforge/SurfaceDetail"
                     c.rgb *= 1.0 - seam * 0.075 * _Detail;
                     c.rgb = lerp(c.rgb, c.rgb * float3(0.82, 0.86, 0.92), dust * 0.25 * _Detail);
                     c.rgb *= 1.0 - scuff * 0.035 * _Detail;
-                    float shine = smoothstep(0.42, 0.83, lum) * (1.0 - dust * 0.65);
-                    float3 l = Light(w + float2(0.0, 0.55));
-                    float3 spec = max(l * 2.0 - 1.05, 0.0);
-                    c.rgb += spec * shine * (0.55 + 0.45 * grain) * 0.12 * _Detail;
+                    float polish = smoothstep(0.32, 0.78, lum) * (1.0 - dust * 0.74);
+                    float3 lightHere = Light(w);
+                    float3 reflected = Light(w + float2(0.0, 0.72));
+                    float3 spec = max(reflected * 2.0 - 1.0, 0.0);
+                    float sheen = dot(max(reflected - lightHere, 0.0), float3(0.299, 0.587, 0.114));
+                    c.rgb += spec * polish * (0.65 + 0.35 * grain) * (0.15 + sheen * 0.38) * _Detail;
+                    c.rgb += spec * polish * seam * 0.025 * _Detail;
                 }
                 else
                 {

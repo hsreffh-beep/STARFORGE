@@ -20,7 +20,7 @@ namespace Starforge
         /// <summary>A floor item is drawn centred on its position at 32 px per tile.</summary>
         public static bool ItemOpaque(ItemEntity e, Vector2 w)
         {
-            StationSprite r = ContentDB.Instance.ItemRect(e.Def);
+            StationSprite r = ContentDB.Instance.ItemRect(e);
             if (r == null) return (w - e.Pos).magnitude < 0.25f;
             float x0 = e.Pos.x - r.w / 64f, y0 = e.Pos.y - r.h / 64f;
             int ix = Mathf.FloorToInt((w.x - x0) * 32f), iy = Mathf.FloorToInt((w.y - y0) * 32f);

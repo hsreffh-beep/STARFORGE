@@ -1793,7 +1793,7 @@ namespace Starforge
                 float s = l.Info.fixture ? 1.2f + l.Info.range * 0.12f : 0.7f;
                 g.transform.localScale = new Vector3(s, s, 1f);
                 Color c = PostFX.Mood ? LampColor(l) : ParseColor(l.Info.color);
-                c.a = l.Info.fixture ? 0.15f : 0.1f;
+                c.a = l.Info.fixture ? 0.20f : 0.09f;
                 g.color = c;
                 glows.Add(g);
                 // a beam of light from a wall lamp into the room (BM fixtures sit on the wall they face away from)
@@ -1809,7 +1809,7 @@ namespace Starforge
                     cone.transform.localScale = new Vector3(len * 0.9f, len, 1f);
                     cone.transform.rotation = Quaternion.Euler(0f, 0f, d == 2 ? 180f : d == 4 ? -90f : d == 8 ? 90f : 0f);
                     Color cc = LampColor(l);
-                    cc.a = 0.075f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
+                    cc.a = 0.10f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
                     cone.color = cc;
                 }
                 cones.Add(cone);

@@ -193,7 +193,7 @@ namespace Starforge
                         ExamineToChat("Это — <b>" + StationSim.PipeTitle(pipe) + "</b> (слой " + pipe.Layer + ").\nПо трубам газ идёт от баков атмоса к вентиляциям и от скрубберов к фильтрам. Гаечный ключ откручивает трубу — под давлением её сорвёт."
                                       + (me.FindItem(d => d.tool == "analyzer") != null && g != null ? "\nВнутри: " + g.Describe() : ""));
                     });
-                    if (me.FindItem(d => d.tool == "wrench") != null) e.Add("Открутить гаечным ключом", () => { if (Near(center, 1.8f)) game.StartAction("Откручиваете трубу", 2f, () => Toast(sim.UnwrenchPipe(me, pipe))); }, true);
+
                     l.Add(e);
                 }
 

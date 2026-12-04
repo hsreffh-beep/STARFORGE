@@ -366,6 +366,8 @@ namespace Starforge
                     {
                         if (Event.current.button == 1 && me.Hands[h] != null) Toast(StationSim.ItemName(me.Hands[h]) + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else if (hi != null && StationSim.IsPda(hi.Def) && me.HeldItem?.Def.kind == "id")
+                            Toast(sim.InsertId(me, hi, me.HeldItem));
                         else if (me.Hands[h] != null && me.HeldItem != null && me.Hands[h].Def.storage > 0 && me.HeldItem.Def.volume <= 0f)
                         { string sr = sim.PutInStorage(me, me.Hands[h]); Toast(sr ?? ("Положено в " + me.Hands[h].Def.name + ".")); }   // BM attackby on a held box: the item goes in
                         else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)

@@ -34,11 +34,6 @@ namespace Starforge
             {
                 GUI.Label(new Rect(left.x + 8, ly, left.width - 16, 20), "<b>Слот пуст</b>", theme.Small);
                 ly += 24;
-                ItemEntity held = me.HeldItem;
-                GUI.enabled = held != null && held.Def.kind == "id";
-                if (GUI.Button(new Rect(left.x + 8, ly, left.width - 16, 28), "Вставить карту из руки", theme.ButtonPrimary)) Toast(Sim.IdInsert(me, m, held));
-                GUI.enabled = true;
-                ly += 34;
                 GUI.Label(new Rect(left.x + 8, ly, left.width - 16, 20), "У стойки:", theme.Small);
                 ly += 22;
                 foreach (CrewMember c in Sim.Crew)
@@ -48,7 +43,7 @@ namespace Starforge
                     ly += 30;
                     if (ly > left.yMax - 30) break;
                 }
-                GUI.Label(new Rect(b.x + 252, y + 6, b.width - 252, 80), UITheme.Colored("Вставьте карту, которую нужно изменить: свою из руки или попросите карту у того, кто стоит у стойки. После правки карта вернётся владельцу.", UITheme.Dim), LeftSmall());
+                GUI.Label(new Rect(b.x + 252, y + 6, b.width - 252, 80), UITheme.Colored("Щёлкните по консоли с ID-картой в руке или попросите карту у человека у стойки. После правки карта вернётся владельцу.", UITheme.Dim), LeftSmall());
                 return;
             }
             if (idEditing != card) { idEditing = card; idName = card.Registered ?? ""; idAssign = card.Assignment ?? ""; }

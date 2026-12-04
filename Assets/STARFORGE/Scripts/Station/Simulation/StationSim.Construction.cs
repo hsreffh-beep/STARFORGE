@@ -183,19 +183,20 @@ namespace Starforge
         }
 
         /// <summary>What the held thing does on this tile, by hand, as BM attackby / tool_act would: null when nothing.</summary>
-        public BuildStep PlanBuild(CrewMember c, Int2 cell, ItemEntity h, int obj, Machine mach, DoorState door)
+        public BuildStep PlanBuild(CrewMember c, Int2 cell, ItemEntity h, int obj, Machine mach, DoorState door, bool precise = false)
         {
             if (h == null || !Map.InBounds(cell.x, cell.y)) return null;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.9f) return null;
             Frame f = FrameAt(cell);
-            if (f != null) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : f.Kind == "airlock" ? PlanAirlockFrame(c, f, h) : f.Kind == "firelock" ? PlanFirelockFrame(c, f, h) : PlanComputerFrame(c, f, h);
+            if (f != null && (!precise || obj == f.Obj)) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : f.Kind == "airlock" ? PlanAirlockFrame(c, f, h) : f.Kind == "firelock" ? PlanFirelockFrame(c, f, h) : PlanComputerFrame(c, f, h);
             int i = Map.Index(cell.x, cell.y);
             // the thing clicked first (a sign or a poster on a wall, an alarm on it): its own BM tool step before the wall's
             int target = obj >= 0 ? obj : mach != null && door == null ? mach.ObjIndex : -1;
             if (target >= 0) { BuildStep td = PlanDeconstruct(c, target, h); if (td != null) return td; }
-            if (Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) { BuildStep ws = PlanWall(c, cell, h); if (ws != null) return ws; }
+            if ((!precise || (target < 0 && door == null)) && Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) { BuildStep ws = PlanWall(c, cell, h); if (ws != null) return ws; }
             if (mach != null && door == null) { BuildStep ms = PlanMachine(c, mach, h); if (ms != null) return ms; }
             if (obj >= 0 && !Map.Removed[obj]) { BuildStep ps = PlanStructure(c, obj, h); if (ps != null) return ps; }
+            if (precise) return null;
             foreach (int k in Map.ObjectsAt(cell.x, cell.y))
                 if (!Map.Removed[k]) { string kd = Map.File.objects[k].kind; if (kd == "grille" || kd == "window" || kd == "table") { BuildStep s = PlanStructure(c, k, h); if (s != null) return s; } }
             // everything else BM takes apart with a tool (Data/deconstruct.json): the clicked thing, else the top one here
