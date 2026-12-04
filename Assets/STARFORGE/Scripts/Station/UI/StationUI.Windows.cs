@@ -192,9 +192,7 @@ namespace Starforge
             }
             GUI.Label(new Rect(b.x, ty, b.width, 18), UITheme.Colored(mats + "(листов)", UITheme.Dim), theme.Small);
             ty += 22;
-            ItemEntity held = Sim.Player.HeldItem;
-            if (held != null && held.Def.kind == "sheet" && GUI.Button(new Rect(b.xMax - 230, b.y, 230, 26), "Загрузить: " + held.Def.name, theme.ButtonPrimary))
-                if (Sim.InsertSheets(held)) Toast("Материал добавлен в силос.");
+            GUI.Label(new Rect(b.xMax - 300, ty - 2, 300, 22), "Листы в руке + ЛКМ по станку", theme.Right);
 
             if (machineTab == 1 && fab) { DrawAssembly(m, new Rect(b.x, ty, b.width, b.yMax - ty)); return; }
 
@@ -319,7 +317,7 @@ namespace Starforge
         {
             ItemEntity sample = analyzer.Contents.Count == 0 ? null : analyzer.Contents[0];
             GUI.Label(new Rect(view.x, view.y, view.width, 30f), sample == null ? "Камера пуста" : "Образец загружен", theme.H2);
-            string details = sample == null ? "Возьмите образец в активную руку." : sample.Def.name + " · Награда: " + StationSim.SamplePoints(sample) + " очков. Анализ уничтожит образец.";
+            string details = sample == null ? "Возьмите образец в руку и щёлкните по анализатору." : sample.Def.name + " · Награда: " + StationSim.SamplePoints(sample) + " очков. Анализ уничтожит образец.";
             GUI.Label(new Rect(view.x, view.y + 38, view.width, 52), details, WrappingLabel(theme.Small));
             if (sample != null && sample.Def.type.StartsWith("/obj/item/stock_parts"))
                 GUI.Label(new Rect(view.x, view.y + 90, view.width, 45), "Рекомендуемая технология: базовые инструменты · чертёж гаечного ключа.", WrappingLabel(theme.Small));
@@ -329,11 +327,7 @@ namespace Starforge
                 return;
             }
             GUI.enabled = Sim.Powered(analyzer);
-            if (sample == null)
-            {
-                if (GUI.Button(new Rect(view.x,view.y+145,190,32), "Загрузить", theme.ButtonPrimary)) Toast(Sim.LoadSample(analyzer,Sim.Player) ?? "Образец загружен.");
-            }
-            else
+            if (sample != null)
             {
                 if (GUI.Button(new Rect(view.x,view.y+145,185,32), "Извлечь", theme.Button)) Toast(Sim.EjectSample(analyzer,Sim.Player) ?? "Образец извлечён.");
                 if (GUI.Button(new Rect(view.x+195,view.y+145,210,32), "Подтвердить анализ", theme.ButtonPrimary))

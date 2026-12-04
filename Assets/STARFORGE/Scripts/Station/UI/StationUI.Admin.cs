@@ -411,20 +411,23 @@ namespace Starforge
 
         void DrawBuildmode()
         {
-            Rect r = new Rect((W - 760) * 0.5f, 86, 760, BuildMode == 3 ? 104 : 74);
-            r = Movable("admin0", r);   // drag it by its title out of the way (StationUI.Movable)
+            float width = Mathf.Min(W - 20f, 800f);
+            Rect r = new Rect((W - width) * 0.5f, 86, width, BuildMode == 3 ? 134 : 101);
+            r = UIKit.Movable("admin0", r, 34f, 118f, W, H);
             theme.Fill(r, new Color(0.03f, 0.02f, 0.04f, 0.9f));
             theme.Fill(new Rect(r.x, r.y, r.width, 2), UITheme.Red);
             Block(r);
+            GUI.Label(new Rect(r.x + 10, r.y + 8, r.width - 132, 26), "Режим строительства", theme.H2);
+            float tabWidth = (r.width - 16f) / BuildModeNames.Length;
             for (int i = 0; i < BuildModeNames.Length; i++)
-                if (GUI.Button(new Rect(r.x + 8 + i * 92, r.y + 8, 88, 26), BuildModeNames[i], BuildMode == i ? theme.TabActive : theme.Tab)) BuildMode = i;
+                if (GUI.Button(new Rect(r.x + 8 + i * tabWidth, r.y + 40, tabWidth - 4, 26), BuildModeNames[i], BuildMode == i ? theme.TabActive : theme.Tab)) BuildMode = i;
             if (GUI.Button(new Rect(r.xMax - 108, r.y + 8, 100, 26), "Выкл (F7)", theme.ButtonDanger)) { BuildMode = -1; return; }
             string extra = BuildMode == 1 ? "   Предмет: " + (BuildItem != null ? BuildItem.name : "не выбран") : BuildMode == 2 ? "   Радиус: " + buildRadius : "";
-            GUI.Label(new Rect(r.x + 10, r.y + 42, r.width - 20, 22), UITheme.Colored("BUILDMODE · " + BuildModeHelp[BuildMode] + extra, UITheme.Amber), theme.Small);
+            GUI.Label(new Rect(r.x + 10, r.y + 73, r.width - 20, 22), UITheme.Colored("BUILDMODE · " + BuildModeHelp[BuildMode] + extra, UITheme.Amber), theme.Small);
             if (BuildMode == 2 && r.Contains(Event.current.mousePosition) && Event.current.type == EventType.ScrollWheel) { buildRadius = Mathf.Clamp(buildRadius + (Event.current.delta.y < 0 ? 1 : -1), 1, 10); Event.current.Use(); }
             if (BuildMode == 3)
                 for (int i = 0; i < StationSim.SmiteIds.Length && i < 7; i++)
-                    if (GUI.Button(new Rect(r.x + 8 + i * 106, r.y + 70, 102, 26), StationSim.SmiteNames[i], buildSmite == i ? theme.TabActive : theme.Tab)) buildSmite = i;
+                    if (GUI.Button(new Rect(r.x + 8 + i * 106, r.y + 101, 102, 26), StationSim.SmiteNames[i], buildSmite == i ? theme.TabActive : theme.Tab)) buildSmite = i;
         }
 
         // ------------------------------------------------------------ F1 help, F2 screenshot, F12 minimal HUD, debug overlays

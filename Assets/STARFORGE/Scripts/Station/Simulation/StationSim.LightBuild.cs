@@ -197,6 +197,15 @@ namespace Starforge
             return k;
         }
 
+        public LightSource FixtureForObject(int index)
+        {
+            if (index < 0 || Map.Removed[index]) return null;
+            StationObject o = Map.File.objects[index];
+            if (o.type == null || !o.type.StartsWith("/obj/machinery/light") || o.type.StartsWith("/obj/machinery/light_switch"))
+                return null;
+            return Lights.Find(l => !l.Removed && l.Info.x == o.x && l.Info.y == o.y && FixtureObject(l) == index);
+        }
+
         List<int> consoleObjs;
         readonly Dictionary<int, int> consoleOnSprite = new Dictionary<int, int>();
 
@@ -279,7 +288,10 @@ namespace Starforge
             return "RLD заправлен: " + rld.Matter + "/" + RldMax + ".";
         }
 
-        public string RldUse(CrewMember c, ItemEntity e, Int2 cell)
+        public string RldUse(CrewMember c, ItemEntity e, Int2 cell) =>
+            RldUse(c, e, cell, e != null && e.Mode == 2 ? FixtureAt(cell) : null);
+
+        public string RldUse(CrewMember c, ItemEntity e, Int2 cell, LightSource fixture)
         {
             int matter = RldMatter(e);
             Vector2 at = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
@@ -324,7 +336,7 @@ namespace Starforge
                     }
                 case 2:
                     {
-                        LightSource l = FixtureAt(cell);
+                        LightSource l = fixture;
                         if (l == null) return "Здесь нет светильника.";
                         if (matter < RldRemove) return "RLD: мало материи.";
                         e.Matter -= RldRemove;

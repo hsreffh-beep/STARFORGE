@@ -71,14 +71,8 @@ namespace Starforge
             y += 40;
             if (m.Beaker == null)
             {
-                bool held = Sim.Player.HeldItem != null;
-                if (GUI.Button(new Rect(b.x, y, 240, 28), "Вставить бикер из руки", theme.Button) && held)
-                {
-                    string ins = Sim.InsertBeaker(Sim.Player, m, Sim.Player.HeldItem);
-                    Toast(ins ?? "Это не бикер: нужен стеклянный бикер с лекарством.");
-                }
-                GUI.Label(new Rect(b.x + 248, y + 4, b.width - 248, 22),
-                          UITheme.Colored(held ? "В руке: " + Sim.Player.HeldItem.Def.name : "Бикера нет: возьмите бикер в руку.", UITheme.Dim), theme.Small);
+                GUI.Label(new Rect(b.x, y + 4, b.width, 22),
+                          "Возьмите бикер и щёлкните по криокапсуле.", theme.Small);
             }
             else
             {
