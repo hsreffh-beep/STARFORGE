@@ -168,7 +168,8 @@ public static class StarforgeStationTools
             // past the warning point (50 damage) the crystal reported on the engineering channel
             ChatMessage smMsg = ds.Radio.Log.Count > smRadio ? ds.Radio.Log.FindLast(x => x.Speaker == "Кристалл суперматерии") : null;
             Check(smMsg != null && smMsg.Text.Contains("Целостность"), "damage past 50: the crystal reports on the radio (" + (smMsg != null ? smMsg.Channel + ": " + smMsg.Text : "nothing") + ")");
-            // past 900 damage: a 30 s countdown on the common channel, then the delamination
+            // With SCRAM already spent, zero integrity goes to delamination after the countdown.
+            ds.ScramUsed = true;
             ds.SmDamage = StationSim.SmExplosionPoint + 50f;   // cold gas heals ~1 a cycle: well past the point
             foreach (Machine m in ds.Machines) if ((m.Cls == "thermo" || m.Cls == "pump") && Mathf.Abs(m.X - dsm.X) <= 12 && Mathf.Abs(m.Y - dsm.Y) <= 10) m.On = false;
             ds.Tick(0.6f);
@@ -2655,6 +2656,7 @@ public static class StarforgeStationTools
                   + "; set alight it burns " + chHurts + ", spreads to the one beside " + chSpread + ", rolling puts it out " + chRolled);
             StationSim.InstantBlasts = true;
         }
+        RunDepartmentChecks(file, cat);
         RunNewMechanics(file, cat, engineer);   // bosses, tendrils, bioware, home fixtures (also run alone by RunQuick)
         // coins (ores_coins.dm): flips land on both sides, a string stops the flip, wirecutters give the cable back
         {
@@ -2965,6 +2967,108 @@ public static class StarforgeStationTools
     /// whole suite) for changes that do not touch the crew bots.</summary>
     static void RunNewMechanics(StationFile file, CrewCatalog cat, JobDef engineer)
     {
+        RunMiningFlightChecks(file, cat, engineer);
+
+        if (file.name == "NTSS Box Station - Erida")
+        {
+            StationSim faSharedSim = new StationSim(file, cat, 5254);
+            StationMap faSharedMap = faSharedSim.Map;
+            // BoxStation: the shutter at Psychology Office borders Arrival Shuttle Hallway.
+            DoorState faShared = System.Array.Find(faSharedMap.Doors, d => d.Firelock && d.Info.x == 46 && d.Info.y == 134);
+            bool faSharedOk = false;
+            if (faShared != null)
+            {
+                int faOwn = faSharedMap.File.area[faSharedMap.Index(46, 134)];
+                int faNeighbor = faSharedMap.File.area[faSharedMap.Index(46, 133)];
+                faSharedSim.AreaEnv[faOwn] = faSharedSim.AreaEnv[faNeighbor] = true;
+                faShared.Open = true;
+                faSharedSim.FireAlert(faNeighbor, null);
+                bool faClosed = !faShared.Open;
+                faSharedSim.FireAlert(faOwn, null);
+                faSharedSim.FireReset(faOwn);
+                bool faHeld = !faShared.Open;
+                faSharedSim.FireReset(faNeighbor);
+                faSharedOk = faOwn != faNeighbor && faClosed && faHeld && faShared.Open;
+            }
+            Check(faSharedOk, "firelocks: either area closes the shared shutter until both alarms are reset");
+        }
+
+        // The bot shortcut must wait while the same shuttle is in use by a console.
+        if (file.asteroid != null && file.asteroid.x >= 0)
+        {
+            StationSim msBusySim = new StationSim(file, cat, 5253);
+            CrewMember msBusyMiner = msBusySim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+            ShuttleCraft msBusyHome = msBusySim.ShuttleOfKind("mining");
+            ShuttleCraft msBusyAway = msBusySim.Shuttles.Find(s => s.Id == "mining_away");
+            bool msBusyWaits = false;
+            bool msBusyLands = false;
+            if (msBusyHome != null && msBusyAway != null)
+            {
+                msBusyMiner.Position = msBusySim.MiningDock;
+                Vector2 msBusyStart = msBusyMiner.Position;
+                msBusySim.FlyTo(msBusyMiner, msBusyAway);
+                bool msBusyStarted = msBusySim.RouteBusy(msBusyHome);
+                string msBusyReply = msBusySim.FlyMiningShuttle(msBusyMiner);
+                msBusyWaits = msBusyStarted && msBusyReply == "Шаттл в пути." && msBusyMiner.Position == msBusyStart && !msBusyAway.Present;
+                StationSim msIdleSim = new StationSim(file, cat, 5253);
+                CrewMember msIdleMiner = msIdleSim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+                msIdleMiner.Position = msIdleSim.MiningDock;
+                msIdleSim.FlyMiningShuttle(msIdleMiner);
+                ShuttleCraft msIdleAway = msIdleSim.Shuttles.Find(s => s.Id == "mining_away");
+                msBusyLands = msIdleAway != null && msIdleSim.Aboard(msIdleMiner, msIdleAway)
+                    && msIdleSim.InCave(msIdleMiner.Position);
+            }
+            Check(msBusyWaits && msBusyLands, "mining: the quick trip waits for a busy shuttle and lands aboard an idle one");
+        }
+        // BM window states: a reinforced pane comes out screwdriver, crowbar, screwdriver, wrench; a pried wood floor
+        // gives a wood tile that goes back down looking the same
+        {
+            StationSim wfz = new StationSim(file, cat, 5252);
+            CrewMember wfMe = wfz.AddMember(new CharacterProfile { name = "Стекольщик" }, engineer, true);
+            wfz.Threats = false;
+            wfz.CrewAiDisabled = true;
+            int wfK = -1;
+            for (int wfI = 0; wfI < wfz.Map.File.objects.Length && wfK < 0; wfI++)
+            {
+                StationObject wfO = wfz.Map.File.objects[wfI];
+                if (!wfz.Map.Removed[wfI] && wfO.kind == "window" && wfO.type.Contains("reinforced") && !wfO.type.Contains("plasma") && wfO.type.Contains("fulltile")) wfK = wfI;
+            }
+            string wfLog = "";
+            bool wfEarly = false, wfGone = false;
+            if (wfK >= 0)
+            {
+                Int2 wfCell = new Int2(wfz.Map.File.objects[wfK].x, wfz.Map.File.objects[wfK].y);
+                wfMe.Position = wfCell.ToCenter();
+                wfMe.Intent = StationSim.IntentHelp;
+                ItemEntity wfW = Hold(wfz, wfMe, "/obj/item/wrench", 1);
+                wfEarly = wfz.PlanBuild(wfMe, wfCell, wfW, wfK, null, null) == null;   // a wrench does nothing to a fastened pane
+                foreach (string wfT in new[] { "/obj/item/screwdriver", "/obj/item/crowbar", "/obj/item/screwdriver", "/obj/item/wrench" })
+                    wfLog += DoStep(wfz, wfMe, wfCell, Hold(wfz, wfMe, wfT, 1), wfK, null) + " | ";
+                wfGone = wfz.Map.Removed[wfK];
+            }
+            int wfTile = -1;
+            if (wfz.Map.File.steps != null)
+                foreach (StationStepSet wfS in wfz.Map.File.steps)
+                    if (wfS.kind == "wood")
+                        foreach (int wfC in wfS.cells)
+                            if (wfTile < 0 && wfz.Map.File.turfKind[wfC] == StationFile.TurfFloor && System.Array.IndexOf(wfz.Map.File.plating, wfC) < 0 && !wfz.Map.IsSolid(wfC % wfz.Map.Width, wfC / wfz.Map.Width)
+                                && wfz.Map.DoorAt(wfC % wfz.Map.Width, wfC / wfz.Map.Width) == null && wfz.MachineAt(new Int2(wfC % wfz.Map.Width, wfC / wfz.Map.Width)) == null) wfTile = wfC;
+            bool wfWood = false, wfSame = false;
+            if (wfTile >= 0)
+            {
+                Int2 wfFc = new Int2(wfTile % wfz.Map.Width, wfTile / wfz.Map.Width);
+                int wfSprite = wfz.Map.File.turfSprite[wfTile];
+                wfMe.Position = wfFc.ToCenter();
+                wfLog += wfz.Build(wfMe, wfFc, Hold(wfz, wfMe, "/obj/item/crowbar", 1)) + " | ";
+                ItemEntity wfPried = wfz.Items.Find(e => e.Def.type == "/obj/item/stack/tile/wood" && (e.Pos - wfFc.ToCenter()).magnitude < 1f);
+                wfWood = wfPried != null;
+                wfLog += wfz.Build(wfMe, wfFc, Hold(wfz, wfMe, "/obj/item/stack/tile/wood", 4));
+                wfSame = wfz.Map.File.turfSprite[wfTile] == wfSprite;
+            }
+            Check(wfK >= 0 && wfEarly && wfGone && wfTile >= 0 && wfWood && wfSame,
+                  "BM windows: a reinforced pane (" + wfK + ") ignores a wrench while fastened (" + wfEarly + ") and comes out screwdriver, crowbar, screwdriver, wrench (" + wfGone + "); a crowbar on a wood floor gives a wood tile ("
+                  + wfWood + ") that goes back down looking the same (" + wfSame + "): " + wfLog);
+        }
         // megafauna (StationSim.Megafauna): the drake's swoop is untouchable and slams, the colossus shoots six death
         // bolts, the hierophant marks crosses of tiles that strike late, bubblegum charges to its mark
         {
@@ -3271,12 +3375,13 @@ public static class StarforgeStationTools
             for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
             int pwOff = pwObj >= 0 ? pwz.Map.File.objects[pwObj].s : -1;
             bool pwDark = pwObj >= 0 && pwOff != pwOn;
+            bool pwIsolated = pwObj >= 0 && file.CloneForShift().objects[pwObj].s == pwOn;
             bool pwDead = pwMach == null || pwz.MachineUnpowered(pwMach);
             if (pwApc != null) { pwApc.On = true; pwz.UpdateAreaPower(); }
             for (int pwT = 0; pwT < 6; pwT++) pwz.Tick(0.5f);
             bool pwBack = pwObj >= 0 && pwz.Map.File.objects[pwObj].s == pwOn;
-            Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwDead && pwBack,
-                  "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
+            Check(pwObj >= 0 && pwWorkedBefore && pwDark && pwIsolated && pwDead && pwBack,
+                  "no power: console " + (pwObj >= 0 ? pwz.Map.File.objects[pwObj].type : "-") + " goes dark with the APC off " + pwDark + ", another shift starts lit " + pwIsolated + ", its machine refuses " + pwDead + ", lights up again " + pwBack);
         }
 
         // the planetoid (StationSim.Planetoid) rolled with an ocean world, the hermit ghost role (StationSim.GhostRoles),
@@ -3300,7 +3405,9 @@ public static class StarforgeStationTools
                         if (plz.Map.File.turfKind[plI] == StationFile.TurfFloor) plGround++;
                         else if (plz.Map.File.turfKind[plI] == StationFile.TurfWall) plWalls++;
                     }
-            GhostRole plRole = plz.GhostRoles.Find(g => g.Id == "hermit");
+            GhostRole plRole = plz.GhostRoles.Find(g => g.Hermit);
+            int plRoles = plz.GhostRoles.Count;
+            bool plOwn = plz.GhostRoles.Exists(g => g.Id == "sf_castaway") && plz.GhostRoles.Exists(g => g.Id == "sf_xenoarch");
             plz.Die(plMe);
             string plWhy = null;
             CrewMember plHermit = plRole != null ? plz.TakeGhostRole(plRole, plMe.Profile, out plWhy) : null;
@@ -3321,11 +3428,194 @@ public static class StarforgeStationTools
             for (int plT = 0; plT < 400 && plX1 != null && !(plX1.Present && plX1.Mode == ShuttleMode.Docked); plT++) plz.Tick(0.25f);
             bool plDocked1 = plX1 != null && plX1.Present && plX1.Mode == ShuttleMode.Docked;
             StationSector plXs = plX1 != null ? plz.SectorAt(plX1.Center) : null;
-            Check(plType && plGround > 8000 && plz.PlanetFloraCount > 300 && plz.PlanetFaunaCount > 5 && plAlive && plOnPlanet && plBreathe && plMetal >= 100 && plLathe && plX2 != null && plDocked1 && plXs != null && plXs.kind == "xenoarch",
+            Check(plOwn && plType && plGround > 8000 && plz.PlanetFloraCount > 300 && plz.PlanetFaunaCount > 5 && plAlive && plOnPlanet && plBreathe && plMetal >= 100 && plLathe && plX2 != null && plDocked1 && plXs != null && plXs.kind == "xenoarch",
                   "planetoid: " + (plz.Planet != null ? plz.Planet.id : "none") + " ground " + plGround + " rock " + plWalls + " flora " + plz.PlanetFloraCount + " fauna " + plz.PlanetFaunaCount
-                  + "; hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
+                  + "; ghost roles " + plRoles + " (own castaway and xenoarchaeologist " + plOwn + "); hermit role " + (plRole != null) + " taken, alive and played " + plAlive + " (" + plWhy + "), on the planet " + plOnPlanet + ", breathes " + plBreathe
                   + ", metal at home " + plMetal + ", autolathe " + plLathe + "; xenoarch docks: public " + (plX2 != null) + ", mining shuttle there " + plDocked1 + " (" + plFly + ") in " + (plXs != null ? plXs.kind : "-"));
+            bool plReturnedFromXeno = false;
+            if (plDocked1 && plHermit != null)
+            {
+                Int2 plSeat = plz.SeatAboard(plX1);
+                plHermit.Position = new Vector2(plSeat.x + 0.5f, plSeat.y + 0.5f);
+                bool plAboardXeno = plz.Aboard(plHermit, plX1) && !plz.InCave(plHermit.Position);
+                string plReturn = plz.FlyMiningShuttle(plHermit);
+                plReturnedFromXeno = plAboardXeno && plMine.Present && !plX1.Present
+                    && plz.Aboard(plHermit, plMine) && plReturn.Contains("пристыковывается");
+            }
+            Check(plReturnedFromXeno, "mining: a pilot outside Lavaland returns aboard the shuttle from the xenoarch dock");
         }
+
+        // the Infinite Dormitories (StationSim.Hotel): every copy of a room taken, a fifth number still gets one (the room
+        // nobody is in that was left longest ago, its things put away), and the first number comes back with its things
+        {
+            StationSim dz = new StationSim(file, cat, 9191);
+            CrewMember dzMe = dz.AddMember(new CharacterProfile { name = "Постоялец Проверки" }, engineer, true);
+            dz.Threats = false;
+            dz.CrewAiDisabled = true;
+            List<HotelRoom> dzTpl = dz.HotelTemplates();
+            string dzId = dzTpl.Count > 0 ? dzTpl[0].id : null;
+            int dzCopies = 0;
+            foreach (HotelRoom dzR in dz.HotelRooms) if (dzR.id == dzId) dzCopies++;
+            Vector2 dzFrom = dzMe.Position;
+            string dzWhy = null;
+            for (int dzN = 1; dzN <= dzCopies; dzN++)
+            {
+                dzWhy = dz.HotelEnter(dzMe, dzN, dzId, dzFrom);
+                if (dzN == 1) dz.SpawnItem("/obj/item/toy/crayon/red", dzMe.Position);
+                dz.Tick(0.2f);
+                dz.HotelLeave(dzMe);
+                dz.Tick(0.2f);
+            }
+            string dzExtra = dz.HotelEnter(dzMe, dzCopies + 1, dzId, dzFrom);
+            bool dzGotRoom = dz.HotelRoomAt(dzMe.Position) != null;
+            int dzStored = dz.HotelStoredCount;
+            dz.HotelLeave(dzMe);
+            dz.Tick(0.2f);
+            dz.HotelEnter(dzMe, 1, dzId, dzFrom);
+            HotelRoom dzBack = dz.HotelRoomAt(dzMe.Position);
+            bool dzCrayon = dzBack != null && dz.Items.Exists(e => e.Def.type == "/obj/item/toy/crayon/red" && dz.HotelRoomAt(e.Pos) == dzBack);
+            Check(dzId != null && dzCopies > 0 && dzGotRoom && dzStored == 1 && dzCrayon,
+                  "infinite dorms: " + dzCopies + " copies of " + dzId + " all taken, number " + (dzCopies + 1) + " still gets a room " + dzGotRoom + " (" + dzExtra + "), rooms put away " + dzStored + ", number 1 back with its crayon " + dzCrayon);
+        }
+
+        // the ash walker ghost role (StationSim.GhostRoles): an egg at each nest; the ghost hatches a lizard of the tribe
+        {
+            StationSim az = new StationSim(file, cat, 9292);
+            CrewMember azMe = az.AddMember(new CharacterProfile { name = "Призрак Племени" }, engineer, true);
+            az.Threats = false;
+            az.CrewAiDisabled = true;
+            GhostRole azRole = az.GhostRoles.Find(g => g.Faction == "ashwalker");
+            az.Die(azMe);
+            string azWhy = null;
+            CrewMember azWalker = azRole != null ? az.TakeGhostRole(azRole, azMe.Profile, out azWhy) : null;
+            var limited = new GhostRole { Name = "Тестовая роль", At = azMe.Position, Uses = 1 };
+            int beforeClaim = az.Crew.Count;
+            bool staleRejected = az.TakeGhostRole(limited, azMe.Profile, out _) == null;
+            az.GhostRoles.Add(limited);
+            CrewMember claimed = az.TakeGhostRole(limited, azMe.Profile, out _);
+            Check(staleRejected && claimed != null && limited.Uses == 0
+                && az.TakeGhostRole(limited, azMe.Profile, out _) == null && az.Crew.Count == beforeClaim + 1,
+                "limited ghost roles reject a second claim and stale spawner references");
+            bool azLizard = azWalker != null && azWalker.Profile.species == "lizard" && azWalker.Faction == "ashwalker";
+            bool azGear = azWalker != null && azWalker.Worn.ContainsKey("uniform") && azWalker.Worn["uniform"].Def.type.Contains("ash_walker");
+            Check(az.AshNests.Count == 0 || (azRole != null && azLizard && azGear),
+                  "ash walker role: nests " + az.AshNests.Count + ", role " + (azRole != null) + " at " + (azRole != null ? azRole.Where : "-") + ", hatched a lizard of the tribe " + azLizard + " in its wraps " + azGear + " " + azWhy);
+        }
+
+        // inflatables (StationSim.Inflatables, SierraBay12): the fire closets' kits, a wall that seals, a door that opens,
+        // the slow deflate back into the item, a puncture that tears it
+        {
+            StationSim iz = new StationSim(file, cat, 9393);
+            CrewMember izMe = iz.AddMember(new CharacterProfile { name = "Надуватель Проверки" }, engineer, true);
+            iz.Threats = false;
+            iz.CrewAiDisabled = true;
+            int izKits = 0;
+            foreach (Machine izM in iz.MachinesOf("closet")) foreach (ItemEntity izE in izM.Contents) if (StationSim.IsInflatable(izE.Def)) izKits++;
+            Int2 izAt = new Int2(-1, -1);
+            for (int izD = 0; izD < 4 && izAt.x < 0; izD++)
+            {
+                Int2 izC = new Int2(izMe.Cell.x + Dirs.Vec(izD).x, izMe.Cell.y + Dirs.Vec(izD).y);
+                if (!iz.Map.IsSolid(izC.x, izC.y) && iz.Map.DoorAt(izC.x, izC.y) == null && iz.Map.File.turfKind[iz.Map.Index(izC.x, izC.y)] == StationFile.TurfFloor) izAt = izC;
+            }
+            ItemEntity izWall = iz.SpawnItem(StationSim.InflatableWall, izMe.Position);
+            string izWhy = izAt.x >= 0 ? iz.Inflate(izMe, izWall, izAt) : "no free tile";
+            int izI = izAt.x >= 0 ? iz.Map.Index(izAt.x, izAt.y) : 0;
+            bool izSealed = izWhy == null && iz.Atmos.IsBlocked(izI) && iz.Map.IsSolid(izAt.x, izAt.y);
+            Inflatable izF = iz.InflatableAt(izAt);
+            iz.Deflate(izF, false);
+            bool izBack = !iz.Atmos.IsBlocked(izI) && iz.Items.Exists(e => e.Def.type == StationSim.InflatableWall && iz.Map.InBounds(izAt.x, izAt.y) && Mathf.FloorToInt(e.Pos.x) == izAt.x && Mathf.FloorToInt(e.Pos.y) == izAt.y);
+            ItemEntity izDoor = iz.SpawnItem(StationSim.InflatableDoor, izMe.Position);
+            iz.Inflate(izMe, izDoor, izAt);
+            Inflatable izDf = iz.InflatableAt(izAt);
+            iz.ToggleInflatableDoor(izDf);
+            bool izOpen = izDf != null && izDf.Open && !iz.Atmos.IsBlocked(izI) && !iz.Map.IsSolid(izAt.x, izAt.y);
+            iz.ToggleInflatableDoor(izDf);
+            iz.DamageInflatable(izDf, 25f);
+            bool izTorn = iz.InflatableAt(izAt) == null && iz.Items.Exists(e => e.Def.type == "/obj/item/inflatable/door/torn");
+            Check(izKits > 0 && izSealed && izBack && izOpen && izTorn,
+                  "inflatables: kits in the fire closets " + izKits + ", a wall seals the tile " + izSealed + " (" + izWhy + "), let down back into the item " + izBack + ", a door opens " + izOpen + ", punctured and torn " + izTorn);
+        }
+
+        // shuttle crash (StationSim.Crash): it falls for its time, then a blast at the spot and wreckage around it
+        {
+            StationSim cz = new StationSim(file, cat, 7171);
+            cz.Threats = false;
+            cz.CrewAiDisabled = true;
+            Int2 czAt = cz.Map.Hallway.Count > 0 ? cz.Map.Hallway[cz.Map.Hallway.Count / 2] : new Int2(-1, -1);
+            int czItems = cz.Items.Count;
+            Crash czC = czAt.x >= 0 ? cz.StartCrash(czAt) : null;
+            bool czFalling = czC != null && cz.Crashes.Count == 1;
+            for (int czT = 0; czT < 70 && cz.Crashes.Count > 0; czT++) cz.Tick(0.1f);
+            bool czHit = czC != null && cz.Crashes.Count == 0;
+            int czDebris = cz.Items.Count - czItems;
+            Check(czFalling && czHit && czDebris > 0,
+                  "shuttle crash: started " + czFalling + " at " + czAt.x + "," + czAt.y + ", came down " + czHit + ", wreckage " + czDebris);
+        }
+
+        // airlock painter (StationSim.AirlockPainter, BM change_paintjob): a door takes another kind's look, toner runs out
+        {
+            StationSim apz = new StationSim(file, cat, 5151);
+            CrewMember apMe = apz.AddMember(new CharacterProfile { name = "Маляр Проверки" }, engineer, true);
+            apz.Threats = false;
+            apz.CrewAiDisabled = true;
+            DoorState apDoor = null;
+            foreach (DoorState apD in apz.Map.Doors)
+                if (!apD.Gone && apD.Info.kind == "airlock" && apD.Info.spanX == 0 && apD.Info.type == "/obj/machinery/door/airlock/maintenance") { apDoor = apD; break; }
+            string apWhy = "no maintenance door";
+            bool apLook = false, apEmpty = false;
+            int apJobs = 0;
+            if (apDoor != null)
+            {
+                apMe.Position = new Vector2(apDoor.Info.x + 1.5f, apDoor.Info.y + 0.5f);
+                ItemEntity apP = apz.SpawnItem(StationSim.AirlockPainter, apMe.Position);
+                apJobs = apz.PaintJobsFor(apDoor).Count;
+                int apBefore = apDoor.Info.closed;
+                apWhy = apz.PaintAirlock(apMe, apP, apDoor, "/obj/machinery/door/airlock/engineering");
+                apLook = apWhy == null && apDoor.Info.type == "/obj/machinery/door/airlock/engineering" && apDoor.Info.closed != apBefore;
+                List<string[]> apList = apz.PaintJobsFor(apDoor);
+                for (int apI = 0; apI < 4; apI++) apz.PaintAirlock(apMe, apP, apDoor, apList[apI % apList.Count][1]);
+                apEmpty = apz.PainterInk(apP) == 0 && apz.PaintAirlock(apMe, apP, apDoor, apList[0][1]) != null;
+            }
+            Check(apLook && apEmpty && apJobs >= 5,
+                  "airlock painter: jobs offered " + apJobs + ", maintenance door painted engineering " + apLook + " (" + apWhy + "), toner runs out after 5 " + apEmpty);
+        }
+    }
+
+    static void RunMiningFlightChecks(StationFile file, CrewCatalog cat, JobDef engineer)
+    {
+        if (file.asteroid == null || file.asteroid.x < 0) return;
+        StationSim sim = new StationSim(file, cat, 5253);
+        CrewMember pilot = sim.AddMember(new CharacterProfile { name = "Шахтёр" }, engineer, true);
+        sim.Teleport(pilot, sim.MiningDock);
+        string outbound = sim.FlyMiningShuttle(pilot);
+        ShuttleCraft away = sim.Shuttles.Find(s => s.Id == "mining_away");
+        bool landed = sim.InCave(pilot.Position) && sim.Aboard(pilot, away);
+        float cabinPressure = sim.Atmos.Pressure(sim.Map.Index(pilot.Cell.x, pilot.Cell.y));
+        Check(landed && sim.SafeAir(pilot.Cell), "mining: lands aboard on Lavaland " + landed
+              + ", cabin pressure " + cabinPressure.ToString("0.0") + " kPa (" + outbound + ")");
+
+        bool excavated = false;
+        float rockPressure = 0f;
+        string dug = "no ore vein";
+        foreach (KeyValuePair<int, OreVein> entry in sim.Minerals)
+        {
+            Int2 cell = sim.Map.FromIndex(entry.Key);
+            OreVein vein = entry.Value;
+            Vector2 center = new Vector2(cell.x + 0.5f, cell.y + 0.5f);
+            int before = sim.Items.Count;
+            dug = sim.Dig(pilot, cell);
+            rockPressure = sim.Atmos.Pressure(entry.Key);
+            excavated = sim.Items.Count > before && sim.Items.Exists(e => e.Def.type == vein.Ore.type
+                && e.Amount == vein.Amount && (e.Pos - center).sqrMagnitude < 0.36f)
+                && !sim.IsMineralRock(cell) && sim.Map.File.turfKind[entry.Key] == StationFile.TurfFloor;
+            break;
+        }
+        Check(excavated && rockPressure > 20f, "mining: excavation drops ore and leaves basalt " + excavated
+              + ", exposed pressure " + rockPressure.ToString("0.0") + " kPa (" + dug + ")");
+
+        string inbound = sim.FlyMiningShuttle(pilot);
+        Check(!sim.InCave(pilot.Position) && sim.Aboard(pilot, sim.ShuttleOfKind("mining")),
+              "mining: returns to the station aboard the shuttle (" + inbound + ")");
     }
 
     public static void RunQuickBatch()
@@ -3337,9 +3627,590 @@ public static class StarforgeStationTools
         StationSim.InstantBlasts = true;
         StationFile file = StationFile.Load(StationGame.StationId);
         CrewCatalog cat = CrewCatalog.Instance;
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-sftexturepackcheck") >= 0)
+            RunTexturePackChecks();
+        RunLewdChecks(file, cat);
+        RunDepartmentChecks(file, cat);
         RunNewMechanics(file, cat, cat.Job("engineer"));
         Debug.Log("STARFORGE QUICK TEST RESULT: " + (failures.Count == 0 ? "OK" : "FAIL (" + failures.Count + ")"));
         EditorApplication.Exit(failures.Count == 0 ? 0 : 1);
+    }
+
+    static void CheckFreightFlight(StationSim sim, CrewMember passenger, CrewMember dispatcher)
+    {
+        var console = sim.MachinesOf("cargo").Find(m => sim.CanOrderCargo(dispatcher,m) && !sim.Map.Away(m.X,m.Y) && sim.Powered(m));
+        var ship = sim.ShuttleOfKind("cargo");
+        if (console == null || ship == null) { Check(false,"cargo: missing freight terminal or ship"); return; }
+        sim.ShuttleDock(ship);
+        dispatcher.Position = console.Center;
+        passenger.Position = console.Center;
+        bool denied = sim.CargoFlight(passenger,console,false) != null;
+        Int2 deck = sim.Map.FromIndex(ship.Cells[0]);
+        passenger.Position = new Vector2(deck.x + .5f,deck.y + .5f);
+        bool occupied = sim.CargoFlight(dispatcher,console,false) != null && ship.Present;
+        passenger.Position = console.Center;
+        var target = sim.Bounties.Find(b => b.Def.wanted.Length > 0 && !b.Def.wanted[0].StartsWith("/obj/item/stack") && sim.Content.Item(b.Def.wanted[0]) != null);
+        int shipped = target?.Shipped ?? 0;
+        var pos = new Vector2(deck.x+.5f,deck.y+.5f);
+        if (target != null) sim.SpawnItem(target.Def.wanted[0],pos);
+        sim.SpawnItem("/obj/item/stack/sheet/mineral/diamond",pos);
+        int balance = sim.CargoBudget;
+        bool sent = sim.CargoFlight(dispatcher,console,false) == null;
+        int paid = sim.CargoBudget;
+        bool once = sim.CargoFlight(dispatcher,console,false) != null && sim.CargoBudget == paid && target != null && target.Shipped == shipped+1;
+        Tick(sim, 15f);
+        int beforeRecall = sim.CargoBudget;
+        dispatcher.Position = console.Center;
+        string recallProblem = sim.CargoFlight(dispatcher,console,true);
+        bool recalled = recallProblem == null && sim.CargoBudget == beforeRecall;
+        Tick(sim,8f);
+        DoorState dockDoor = null;
+        foreach (int index in ship.Doors)
+        {
+            var door = sim.Map.Doors[index];
+            if (!door.Open && !door.Info.windoor && sim.Map.File.turfKind[sim.Map.Index(door.Info.x,door.Info.y)] == StationFile.TurfFloor) { dockDoor = door; break; }
+        }
+        Check(dockDoor != null && sim.Atmos.Pressure(sim.Map.Index(dockDoor.Info.x,dockDoor.Info.y)) > 95f,
+            "docking: closed shuttle airlock retained floor atmosphere");
+        DoorState fanDoor = System.Array.Find(sim.Map.Doors, d => !d.Open && !d.Info.windoor && !sim.Map.Away(d.Info.x,d.Info.y)
+            && sim.Map.ObjectsAt(d.Info.x,d.Info.y).Exists(k => !sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "fan"));
+        if (fanDoor != null) { fanDoor.Open = true; fanDoor.CloseTimer = 5f; sim.Tick(.5f); }
+        Check(fanDoor != null && sim.Atmos.IsBlocked(sim.Map.Index(fanDoor.Info.x,fanDoor.Info.y)), "engineering: fan holds air with its door open");
+        Check(denied && occupied && sent && paid > balance && once && recalled && ship.Present,
+            "cargo: access " + denied + ", passenger " + occupied + ", dispatched " + sent + ", export " + (paid-balance) + ", bounty once " + once + ", recall " + (recallProblem ?? recalled.ToString()));
+    }
+
+    static void CheckFirstAirlockOpening(StationSim sim)
+    {
+        foreach (DoorState d in sim.Map.Doors)
+        {
+            if (d.Open || d.Gone || d.Info.windoor) continue;
+            int x = d.Info.x, y = d.Info.y;
+            if (!sim.Map.InBounds(x - 1, y) || !sim.Map.InBounds(x + 1, y)) continue;
+            int i = sim.Map.Index(x, y), left = i - 1, right = i + 1;
+            if (sim.Map.File.turfKind[i] != StationFile.TurfFloor || sim.Map.Away(i)) continue;
+            if (sim.Atmos.IsBlocked(left) || sim.Atmos.IsBlocked(right) || sim.Atmos.Pressure(left) < 95f
+                || Mathf.Abs(sim.Atmos.Pressure(left) - sim.Atmos.Pressure(right)) > 0.01f) continue;
+            float before = sim.Atmos.Pressure(left);
+            if (sim.Map.ObjectsAt(x,y).Exists(k => sim.Map.File.objects[k].dense || sim.Map.File.objects[k].kind == "fan")) continue;
+            bool stacked = false;
+            foreach (var other in sim.Map.DoorsOn(x,y)) if (other != d && !other.Open) stacked = true;
+            if (stacked) continue;
+            d.Open = true; d.CloseTimer = 5f;
+            sim.Tick(0.5f);
+            float difference = Mathf.Abs(before - sim.Atmos.Pressure(i));
+            bool opened = !sim.Atmos.IsBlocked(i);
+            d.Open = false;
+            sim.Tick(0.5f);
+            bool closed = sim.Atmos.IsBlocked(i);
+            d.Open = true; d.CloseTimer = 5f;
+            sim.Tick(0.5f);
+            bool repeat = !sim.Atmos.IsBlocked(i) && sim.Atmos.FreshPressureDiff(i,out _) < .01f;
+            d.Open = false;
+            sim.Tick(0.5f);
+            Check(opened && closed && repeat && difference < 0.01f, "first opening between equal rooms: pressure step " + difference + " kPa");
+            return;
+        }
+        Check(false, "equal-room airlock fixture missing");
+    }
+
+    static void RunDepartmentChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim sim = new StationSim(file, cat, 1818);
+        var leak = new AtmosGrid(3, 1);
+        leak.InitTile(0, false, false);
+        leak.InitTile(1, true, false);
+        leak.InitTile(2, false, true);
+        leak.SetBlocked(1, true);
+        leak.ActivateAround(0);
+        leak.Process();
+        float sealedPressure = leak.Pressure(0);
+        leak.SetBlocked(1, false);
+        leak.Process();
+        bool flowed = leak.Pressure(0) < sealedPressure && leak.FreshPressureDiff(0, out _) > 0;
+        leak.SetBlocked(1, true);
+        Check(flowed && leak.FreshPressureDiff(0, out _) == 0, "vacuum: opening leaks, closing immediately stops wind");
+        leak.SetBlocked(1, false);
+        leak.Process();
+        leak.EdgeBlocked = (from, to) => true;
+        Check(leak.FreshPressureDiff(0, out _) == 0, "edge seal stops residual wind");
+        CrewMember requester = sim.AddMember(new CharacterProfile { name = "Заявитель" }, cat.Job("assistant"), true);
+        CrewMember approver = sim.AddMember(new CharacterProfile { name = "Грузчик" }, cat.Job("cargo_tech"), false);
+        sim.CrewAiDisabled = true;
+        sim.Threats = false;
+        CheckFirstAirlockOpening(sim);
+        CheckFreightFlight(sim, requester, approver);
+        CargoPack pack = sim.CargoPacks[0];
+        int balance = sim.CargoBudget;
+        bool requested = sim.RequestCargo(pack, requester, "Ремонт") == null && sim.CargoRequests.Count == 1
+            && sim.CargoBudget == balance && sim.PendingDeliveries == 0;
+        StationSim.CargoRequest request = sim.CargoRequests.Count == 1 ? sim.CargoRequests[0] : null;
+        bool denied = sim.ResolveCargoRequest(request, requester, true) != null && sim.OrderCargo(pack, requester) != null;
+        sim.CargoBudget = 0;
+        bool held = sim.ResolveCargoRequest(request, approver, true) != null && sim.CargoRequests.Count == 1;
+        sim.CargoBudget = balance;
+        bool approved = sim.ResolveCargoRequest(request, approver, true) == null
+            && sim.CargoBudget == balance - pack.Cost && sim.PendingDeliveries == 1 && sim.CargoRequests.Count == 0;
+        bool unique = sim.ResolveCargoRequest(request, approver, true) != null && sim.PendingDeliveries == 1;
+        Check(requested && denied && held && approved && unique,
+            "cargo requisitions: unpaid request, ID required, insufficient funds preserve request, approved once");
+
+        bool queued = sim.RequestCargo(pack, requester, null) == null && sim.CargoRequests.Count == 1;
+        bool withdrawn = queued && sim.ResolveCargoRequest(sim.CargoRequests[0], requester, false) == null
+            && sim.PendingDeliveries == 1 && sim.CargoBudget == balance - pack.Cost;
+        Check(withdrawn, "cargo requisitions: requester can withdraw without charging or dispatching");
+
+        Machine analyzer = sim.MachinesOf("analyzer").Find(m => !sim.Map.Away(m.X, m.Y));
+        Machine console = sim.MachinesOf("rnd_console").Find(m => !sim.Map.Away(m.X, m.Y));
+        ItemEntity sample = sim.SpawnItem("/obj/item/stock_parts/capacitor", requester.Position);
+        bool scanned = false;
+        if (analyzer != null && console != null && sample != null)
+        {
+            requester.Position = analyzer.Center;
+            sim.Give(requester, sample);
+            int area = analyzer.Area;
+            sim.AreaPower[area] = true;
+            sim.ResearchPoints = 0;
+            float before = sim.ResearchPoints;
+            bool noConsole = sim.LoadSample(console, requester) != null;
+            analyzer.Broken = true;
+            bool noBroken = sim.LoadSample(analyzer, requester) != null;
+            analyzer.Broken = false;
+            scanned = noConsole && noBroken && requester.HeldItem == sample && sim.ResearchPoints == before
+                && sim.LoadSample(analyzer, requester) == null && sim.EjectSample(analyzer, requester) == null && requester.HeldItem == sample
+                && sim.LoadSample(analyzer, requester) == null && sim.AnalyzeSample(analyzer, requester, out int points) == null && points > 0
+                && sim.AnalyzeSample(analyzer, requester, out _) != null
+                && requester.HeldItem == null && sim.ResearchPoints == before + points;
+        }
+        Check(scanned, "research analyzer: rejects a console and a broken analyzer, powered analyzer consumes sample once");
+
+        var toolsNode = sim.Content.Node("basic_tools");
+        var wrench = sim.Content.Design("wrench");
+        bool unlocked = scanned && sim.Research(toolsNode, requester);
+        Machine lathe = sim.MachinesOf("protolathe").Find(m => !sim.Map.Away(m.X,m.Y) && sim.DesignsFor(m).Contains(wrench));
+        int maxId = 0;
+        foreach (var item in sim.Items) maxId = Mathf.Max(maxId,item.Id);
+        bool ordered = unlocked && lathe != null && sim.Fabricate(lathe,wrench,requester) == null;
+        sim.CrewAiDisabled = true;
+        if (ordered) Tick(sim, 6f);
+        Check(ordered && sim.Items.Exists(e => e.Id > maxId && e.Def.type == wrench.path && Vector2.Distance(e.Pos,lathe.Center) < 2f),
+            "research: sample, basic tools, protolathe prints a new wrench");
+
+        DoorState shutter = null;
+        DoorState airlock = System.Array.Find(sim.Map.Doors, d =>
+        {
+            if (d.ButtonOnly || d.Firelock || d.Info.windoor || sim.Map.Away(d.Info.x, d.Info.y)) return false;
+            if (sim.Map.ObjectsAt(d.Info.x, d.Info.y).Exists(k =>
+                sim.Map.File.objects[k].kind == "window" || sim.Map.File.objects[k].kind == "fan" || sim.Map.File.objects[k].kind == "flaps"))
+                return false;
+            DoorState otherDoor = null;
+            foreach (DoorState other in sim.Map.DoorsOn(d.Info.x, d.Info.y))
+            {
+                if (other == d) continue;
+                if (otherDoor != null || !other.ButtonOnly || other.Firelock || other.Info.windoor) return false;
+                otherDoor = other;
+            }
+            shutter = otherDoor;
+            return shutter != null;
+        });
+        bool sealedByEachDoor = false;
+        if (airlock != null)
+        {
+            sim.CrewAiDisabled = true;
+            sim.Threats = false;
+            int tile = sim.Map.Index(airlock.Info.x, airlock.Info.y);
+            airlock.Open = false;
+            shutter.Open = true;
+            sim.Tick(0.5f);
+            bool airlockSeals = sim.Atmos.IsBlocked(tile);
+            airlock.Open = true;
+            airlock.CloseTimer = 5f;
+            shutter.Open = false;
+            sim.Tick(0.5f);
+            bool shutterSeals = sim.Atmos.IsBlocked(tile);
+            shutter.Open = true;
+            sim.Tick(0.5f);
+            sealedByEachDoor = airlockSeals && shutterSeals && !sim.Atmos.IsBlocked(tile);
+        }
+        Check(sealedByEachDoor, "engineering: a stacked airlock and shutter both seal the tile until both are open");
+
+        ShuttleCraft miningHome = sim.ShuttleOfKind("mining");
+        ShuttleCraft lavaland = sim.Shuttles.Find(s => s.Id == "mining_away");
+        requester.Position = sim.MiningDock;
+        sim.FlyMiningShuttle(requester);
+        bool landed = sim.InCave(requester.Position) && sim.Aboard(requester, lavaland);
+        sim.FlyMiningShuttle(requester);
+        Check(landed && sim.Aboard(requester, miningHome), "mining: the Lavaland trip uses its named dock and returns");
+
+        var nest = new StationSim.AshNest();
+        var role = new GhostRole { Name = "Пеплоход", At = requester.Position, Nest = nest, Uses = 2 };
+        sim.GhostRoles.Add(role);
+        bool initiallyAllowed = sim.GhostRoleUnavailable(role) == null;
+        nest.Broken = true;
+        CrewMember result = sim.TakeGhostRole(role, requester.Profile, out string reason);
+        Check(initiallyAllowed && result == null && reason != null && role.Uses == 2,
+            "guest roles: destroyed nest rejects claims and preserves remaining uses");
+
+        RunCloningChecks(file, cat);
+        RunMedbotChecks(file, cat);
+        RunBotChecks(file, cat);
+        RunMedChecks(file, cat);
+    }
+
+    /// <summary>BM cloning: a scan of a dead body in the DNA scanner makes a record, Clone grows the same body
+    /// back in the pod (cloneloss fades to the heal level), the eject turns what is left into brain damage and
+    /// manifests the hidden mutation, a power cut dumps an unfinished body.</summary>
+    static void RunCloningChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim cl = new StationSim(file, cat, 8585);
+        cl.AddMember(new CharacterProfile { name = "Клонёр" }, cat.Job("doctor"), true);
+        cl.CrewAiDisabled = true;
+        cl.Threats = false;
+        Repower(cl);
+        Machine pod = cl.MachinesOf("clonepod").Find(p => !cl.Map.Away(p.X, p.Y));
+        Machine con = pod != null ? cl.MachinesOf("clone_console").Find(c => cl.ClonePods(c).Contains(pod)) : null;
+        Machine scan = con != null ? cl.MachinesOf("dna_scanner").Find(s => Mathf.Abs(s.X - con.X) <= 1 && Mathf.Abs(s.Y - con.Y) <= 1) : null;
+        bool scanned = false, grown = false, ejected = false, mutated = false, unfinished = false;
+        string mutType = null, clMsg = "";
+        float brainAfter = -1f;
+        if (pod != null && con != null && scan != null)
+        {
+            CrewMember doc = cl.Player;
+            doc.Position = scan.Center + new Vector2(1.2f, 0f);
+            CrewMember body = cl.AddMember(new CharacterProfile { name = "Труп Тестов" }, cat.Job("assistant"), false);
+            body.Dead = true; body.Brute = 40f; body.Burn = 30f; body.Oxy = 80f;
+            body.Position = scan.Center;
+            doc.PullPerson = body;
+            scanned = cl.PutPersonIn(doc, body, scan) == null && cl.CloneScan(doc, con) == null && con.CloneRecords.Count == 1;
+            if (scanned)
+            {
+                grown = cl.CloneStart(doc, con, con.CloneRecords[0]) == null && pod.CloneOccupant == body
+                        && body.InMachine == pod && body.CloneLoss > 100f;
+                mutType = pod.CloneMutation;
+                for (int k = 0; k < 150 && body.Dead; k++) cl.Tick(1f);
+                ejected = !body.Dead && pod.CloneOccupant == null && body.InMachine == null
+                          && body.Organ[0] > 40f && body.Organ[0] < 80f;   // Brain: the cloneloss left became brain damage
+                mutated = mutType != null && cl.HasMutation(body, mutType);
+                brainAfter = body.Organ[0];
+            }
+            // the second body grows into the freed pod, then a power cut (here: a broken pod) dumps it, still dead
+            CrewMember body2 = cl.AddMember(new CharacterProfile { name = "Второй Труп" }, cat.Job("assistant"), false);
+            body2.Dead = true; body2.Position = scan.Center;
+            doc.PullPerson = body2;
+            scanned = scanned && cl.PutPersonIn(doc, body2, scan) == null && cl.CloneScan(doc, con) == null;
+            grown = grown && cl.CloneStart(doc, con, con.CloneRecords[0]) == null && pod.CloneOccupant == body2;
+            pod.Broken = true;
+            cl.Tick(0.5f);
+            unfinished = pod.CloneOccupant == null && body2.Dead && body2.InMachine == null;
+            clMsg = cl.ClonePodStatus(pod);
+        }
+        Check(pod != null && con != null && scan != null && scanned && grown && ejected && mutated && unfinished,
+              "cloning: " + (pod != null ? cl.MachinesOf("clonepod").Count : 0) + " pods, " + (con != null ? cl.MachinesOf("clone_console").Count : 0) + " consoles; scanned " + scanned
+              + ", grown " + grown + ", eject brain " + (brainAfter >= 0f ? brainAfter.ToString("0") : "-") + ", mutation " + (mutType ?? "none") + " active " + mutated + ", power cut " + unfinished + "; " + clMsg);
+    }
+
+    /// <summary>BM medibot: the bot notices a wounded patient nearby, jabs the matching medicine and the blood
+    /// starts healing it; switched off, it stops treating.</summary>
+    static void RunMedbotChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim mb = new StationSim(file, cat, 8585);
+        mb.AddMember(new CharacterProfile { name = "Медик" }, cat.Job("doctor"), true);
+        mb.CrewAiDisabled = true;
+        mb.Threats = false;
+        Repower(mb);
+        foreach (Creature other in mb.Creatures) if (other.Kind == "medbot") other.MedOn = false;   // keep the round-start bots out of the way
+        CrewMember doc = mb.Player;
+        Creature bot = mb.SpawnMedbot(doc.Position + new Vector2(2f, 0f));
+        CrewMember pat = mb.AddMember(new CharacterProfile { name = "Раненый" }, cat.Job("assistant"), false);
+        pat.Brute = 40f;
+        pat.Position = bot.Position + new Vector2(1f, 0f);
+        bool injected = false;
+        for (int k = 0; k < 6 && !injected; k++) { mb.Tick(1f); injected = pat.Chem != null && pat.Chem.Amount(StationSim.MedbotBruteChem) > 0f; }
+        float b0 = pat.Brute;
+        for (int k = 0; k < 40 && pat.Brute > 0f; k++) mb.Tick(1f);
+        bool healed = pat.Brute < b0 - 10f;
+        doc.Position = bot.Position + new Vector2(1f, 0f);   // a click needs the bot in reach
+        mb.MedbotToggle(doc, bot);
+        pat.Tox = 30f;
+        for (int k = 0; k < 8; k++) mb.Tick(1f);
+        bool off = !bot.MedOn && bot.Patient == null && (pat.Chem == null || pat.Chem.Amount(StationSim.MedbotToxChem) <= 0f);
+        Check(bot != null && injected && healed && off,
+              "medibot: jab " + injected + ", brute " + Mathf.RoundToInt(b0) + "→" + Mathf.RoundToInt(pat.Brute) + " (healed " + healed + "), off duty " + off);
+    }
+
+    /// <summary>BM department bots: the cleanbot scrubs a mess, the firebot puts a hotspot out, the securitron
+    /// stuns and cuffs a wanted suspect, and the robotics lock refuses a card without access.</summary>
+    static void RunBotChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim bb = new StationSim(file, cat, 8585);
+        bb.AddMember(new CharacterProfile { name = "Инженер" }, cat.Job("engineer"), true);
+        bb.CrewAiDisabled = true;
+        bb.Threats = false;
+        Repower(bb);
+        foreach (Creature other in bb.Creatures)
+            if (StationSim.IsBotKind(other.Kind)) { other.BotOn = false; other.MedOn = false; }
+        CrewMember me = bb.Player;
+
+        Creature clean = bb.SpawnBot("cleanbot", me.Position + new Vector2(2f, 0f), "service");
+        Vector2 messAt = clean.Position + new Vector2(0.6f, 0f);
+        Mess mess = new Mess { Cell = new Int2(Mathf.FloorToInt(messAt.x), Mathf.FloorToInt(messAt.y)), Pos = messAt, Sprite = "blood", Born = 0f };
+        bb.Messes.Add(mess);
+        for (int k = 0; k < 6 && bb.Messes.Contains(mess); k++) bb.Tick(1f);
+        bool cleaned = !bb.Messes.Contains(mess);
+
+        Creature fire = bb.SpawnBot("firebot", me.Position + new Vector2(0f, 2f), "engineering");
+        Int2 fireCell = new Int2(Mathf.FloorToInt(fire.Position.x), Mathf.FloorToInt(fire.Position.y));
+        int fi = bb.Map.Index(fireCell.x, fireCell.y);
+        bb.Atmos.Fire[fi] = 1f;
+        for (int k = 0; k < 6 && bb.Atmos.Fire[fi] > 0f; k++) bb.Tick(1f);
+        bool putOut = bb.Atmos.Fire[fi] <= 0f;
+
+        Creature sec = bb.SpawnBot("secbot", me.Position + new Vector2(-2f, 0f), "security");
+        CrewMember suspect = bb.AddMember(new CharacterProfile { name = "Подозреваемый" }, cat.Job("assistant"), false);
+        suspect.Position = sec.Position + new Vector2(1f, 0f);
+        bb.SetStatus(suspect, WantedStatus.Wanted, true, me);
+        for (int k = 0; k < 8 && !suspect.Cuffed; k++) bb.Tick(1f);
+        bool arrested = suspect.Cuffed && bb.RecordOf(suspect).Status == WantedStatus.Detained && sec.BotArrests > 0;
+
+        me.Position = sec.Position + new Vector2(1f, 0f);
+        me.Access = new AccessSet(new[] { StationSim.AccessRobotics });
+        bool locked = bb.BotCardSwipe(me, sec) != null && sec.BotLocked;
+        string denyMsg = bb.BotToggle(suspect, sec);
+        bool denied = denyMsg.Contains("заблокирована") && sec.BotOn;
+        bool allowed = bb.BotToggle(me, sec) != null && !sec.BotOn;
+
+        Check(cleaned && putOut && arrested && locked && denied && allowed,
+              "bots: clean " + cleaned + ", fire " + putOut + ", arrest " + arrested + " (" + sec.BotArrests + "), lock "
+              + locked + ", denied " + denied + ", allowed " + allowed);
+
+        // BM honkbot follows a person and honks; the floorbot lays a tile over bare plating
+        Creature honk = bb.SpawnBot("honkbot", me.Position, "service");
+        for (int k = 0; k < 3 && honk.BotActTimer <= 0f; k++) bb.Tick(1f);
+        bool honked = honk.BotActTimer > 0f;
+        Int2 floorCell = me.Cell;
+        for (int dy = -2; dy <= 2; dy++)
+            for (int dx = -2; dx <= 2; dx++)
+            {
+                int fx = me.Cell.x + dx, fy = me.Cell.y + dy;
+                if (!bb.Map.InBounds(fx, fy) || bb.Map.IsSolid(fx, fy) || bb.Map.DoorAt(fx, fy) != null) continue;
+                if (bb.Map.File.turfKind[bb.Map.Index(fx, fy)] != StationFile.TurfFloor) continue;
+                floorCell = new Int2(fx, fy);
+                dy = 3;
+                break;
+            }
+        Creature floor = bb.SpawnBot("floorbot", new Vector2(floorCell.x + 0.5f, floorCell.y + 0.5f), "engineering");
+        floor.BotPatrol = false;
+        floor.BotStationary = true;
+        bb.SetTurf(floorCell, StationFile.TurfFloor, true);
+        for (int k = 0; k < 6 && bb.IsPlatingTile(floorCell); k++) bb.Tick(1f);
+        bool tiled = !bb.IsPlatingTile(floorCell);
+        Check(honked && tiled, "bots: honk " + honked + ", floor " + tiled);
+
+        // BM attackby: panel, repair, upgrades, explosion and construction
+        bool unlocked = bb.BotCardSwipe(me, sec) != null && !sec.BotLocked;
+        ItemEntity screw = bb.SpawnItem("/obj/item/screwdriver", me.Position);
+        bool panel = bb.BotUseItem(me, sec, screw) != null && sec.BotOpen;
+        sec.Health = 10f;
+        ItemEntity weld = bb.SpawnItem("/obj/item/weldingtool", me.Position);
+        if (weld != null) weld.On = true;
+        bool repaired = bb.BotUseItem(me, sec, weld) != null && sec.Health > 18f;
+        me.Position = clean.Position;
+        bb.BotUseItem(me, clean, screw);
+        ItemEntity mop = bb.SpawnItem("/obj/item/mop/advanced", me.Position);
+        bool mopUp = bb.BotUseItem(me, clean, mop) != null && clean.BotUpgMop;
+        Creature med = bb.SpawnMedbot(me.Position + new Vector2(0f, 1.2f));
+        bb.BotUseItem(me, med, screw);
+        ItemEntity board = bb.SpawnItem("/obj/item/circuitboard/machine/chem_dispenser", me.Position);
+        bool boardUp = bb.BotUseItem(me, med, board) != null && med.BotUpgOxy;
+
+        Creature doomed = bb.SpawnBot("cleanbot", me.Position + new Vector2(2.5f, 0f), "service");
+        Vector2 blastAt = doomed.Position;
+        me.Position = doomed.Position;
+        doomed.Health = 1f;
+        bb.HitCreature(me, doomed, null);
+        bool blew = !bb.Creatures.Contains(doomed) && bb.Items.Exists(it => it.Def.type.StartsWith("/obj/item/assembly/prox_sensor")
+                                                                            && (it.Pos - blastAt).magnitude < 2f);
+
+        Vector2 bench = me.Position + new Vector2(1f, 0f);
+        ItemEntity bucket = bb.SpawnItem("/obj/item/reagent_containers/glass/bucket", bench);
+        ItemEntity prox = bb.SpawnItem("/obj/item/assembly/prox_sensor", bench);
+        bool frame = bb.BotAssemblyUse(me, prox, bucket) != null && bucket.Def.type == "/obj/item/bot_assembly/cleanbot";
+        ItemEntity arm = bb.SpawnItem("/obj/item/bodypart/r_arm/robot", bench);
+        bool built = bb.BotAssemblyUse(me, arm, bucket) != null
+                     && bb.Creatures.Exists(x => x.Kind == "cleanbot" && (x.Position - bench).magnitude < 2f);
+
+        Check(unlocked && panel && repaired && mopUp && boardUp && blew && frame && built,
+              "bots: unlock " + unlocked + ", panel " + panel + ", weld " + repaired + ", mop " + mopUp + ", board " + boardUp
+              + ", explode " + blew + ", frame " + frame + ", build " + built);
+    }
+
+    /// <summary>BM sleeper (10 u a button, 20 u of one reagent in the blood at most) and cryo cell
+    /// (the beaker dripped into the blood, cryoxadone healing under 270 K, a healthy patient released).</summary>
+    static void RunMedChecks(StationFile file, CrewCatalog cat)
+    {
+        StationSim md = new StationSim(file, cat, 8585);
+        md.AddMember(new CharacterProfile { name = "Врач" }, cat.Job("doctor"), true);
+        md.CrewAiDisabled = true;
+        md.Threats = false;
+        Repower(md);
+        Machine sl = md.MachinesOf("sleeper").Find(x => !md.Map.Away(x.X, x.Y));
+        Machine cy = md.MachinesOf("cryo").Find(x => !md.Map.Away(x.X, x.Y));
+        bool sleeperOk = false, capOk = false, fedOk = false, cryoOk = false;
+        float cold = 999f, b0 = 0f;
+        CrewMember pat = null;
+        if (sl != null && cy != null)
+        {
+            CrewMember doc = md.Player;
+            pat = md.AddMember(new CharacterProfile { name = "Пациент" }, cat.Job("assistant"), false);
+            pat.Brute = 30f;
+            pat.Position = sl.Center;
+            string put = md.PutPersonIn(pat, pat, sl);
+            string e1 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            string e2 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            string e3 = md.SleeperInject(doc, sl, StationSim.MedEpinephrine);
+            sleeperOk = put == null && e1 == null && e2 == null && pat.Chem != null
+                        && Mathf.Abs(pat.Chem.Amount(StationSim.MedEpinephrine) - 20f) < 0.01f;
+            capOk = e3 != null;   // the third dose would pass the 20 u cap
+            md.EjectOccupant(sl, false);
+            pat.Position = cy.Center;
+            bool putCryo = md.PutPersonIn(pat, pat, cy) == null;
+            md.CryoToggle(doc, cy);   // BM: the cell starts off; the panel switch turns it on
+            putCryo = putCryo && cy.On;
+            ItemEntity beaker = md.SpawnItem("/obj/item/reagent_containers/glass/beaker", cy.Center);
+            if (beaker != null)
+            {
+                beaker.Chem = new ReagentHolder(beaker.Def.volume);
+                beaker.Chem.Add(StationSim.Cryoxadone, 30f, AtmosGrid.T20C);
+                md.InsertBeaker(doc, cy, beaker);
+            }
+            pat.Brute = 30f; pat.Burn = 10f; pat.Oxy = 20f; pat.Tox = 10f;
+            b0 = pat.Brute;
+            for (int k = 0; k < 21; k++) md.Tick(1f);
+            fedOk = putCryo && pat.Chem != null && pat.Chem.Amount(StationSim.Cryoxadone) > 0f;
+            cold = pat.BodyTemp;
+            for (int k = 0; k < 70 && cy.Occupant != null; k++) md.Tick(1f);
+            cryoOk = cold < 270f && pat.Brute < b0 - 10f && cy.Occupant == null && !cy.On;
+        }
+        Check(sl != null && cy != null && sleeperOk && capOk && fedOk && cryoOk,
+              "med: sleeper " + sleeperOk + " (2 x 10 u), cap " + capOk + ", beaker " + fedOk
+              + ", cryo " + Mathf.RoundToInt(cold) + " K brute " + Mathf.RoundToInt(b0) + "→" + (pat != null ? Mathf.RoundToInt(pat.Brute).ToString() : "-")
+              + " released " + (cy != null && cy.Occupant == null && !cy.On));
+    }
+
+    static void RunTexturePackChecks()
+    {
+        const string itemId = "/obj/item/clothing/under/sweater";
+        ContentDB db = ContentDB.Instance;
+        ItemDef item = db.Item(itemId);
+        Texture2D icon = TexturePack.Texture("icon", itemId);
+        StationSprite rect = db.ItemRect(item);
+        Check(icon != null && rect != null && db.ItemSprite(item) != null
+            && db.ItemSheet(rect.sheet).GetPixel(rect.x + 15, rect.y + 15) == icon.GetPixel(15, 15),
+            "texture pack icon is used in the inventory and ground atlas");
+        Sprite[] hand = Inhands.Get(item, false);
+        Check(item != null && item.worn == TexturePack.WornPrefix + itemId
+            && hand != null && hand.Length == 4 && hand[3].texture == TexturePack.Texture("right", itemId),
+            "texture pack overrides worn and held layers");
+        var profile = new CharacterProfile { bellySize = 3 };
+        Check(TexturePack.Texture("part", "body_human_m_chest") != null
+            && TexturePack.Texture("preview", "belly/3") != null
+            && CharacterSprites.AnatomyPreview(profile, false).Length == 4,
+            "texture pack body and appearance preview layers load");
+    }
+
+    static void RunLewdChecks(StationFile file, CrewCatalog cat)
+    {
+        var sim = new StationSim(file, cat, 741);
+        var profile = new CharacterProfile
+        {
+            erpPreference = LewdPreference.Ask, restraintPreference = LewdPreference.Ask,
+            nonConPreference = LewdPreference.Ask, genitalStyle = 1, bellySize = 3
+        };
+        var restored = JsonUtility.FromJson<CharacterProfile>(JsonUtility.ToJson(profile));
+        CrewMember a = sim.AddMember(profile, cat.Job("assistant"), true);
+        CrewMember b = sim.AddMember(restored, cat.Job("assistant"), true);
+        CrewMember bystander = sim.AddMember(new CharacterProfile(), cat.Job("assistant"), true);
+        b.Position = a.Position;
+        Check(restored.genitalStyle == 1 && restored.bellySize == 3 && restored.erpPreference == LewdPreference.Ask
+            && !StationSim.LewdEnabled(bystander), "ERP profile serialization and default disabled");
+        var neutral = CharacterSprites.AnatomyPreview(restored, false);
+        var aroused = CharacterSprites.AnatomyPreview(restored, true);
+        Check(neutral.Length == 4 && aroused.Length == 4 && neutral[0] != aroused[0],
+            "ERP preview renders both anatomy states in four directions");
+        string invitation = sim.RequestLewd(a, b, StationSim.LewdAction.Kiss);
+        Check(invitation.StartsWith("Приглашение отправлено") && a.LewdArousal == 0 && b.LewdArousal == 0
+            && sim.Radio.Log.Exists(m => m.ForCrew == b.Id && m.Text.Contains("/lewd accept 1"))
+            && sim.AnswerLewd(bystander, 1, true).Contains("недоступно"), "ERP Ask waits for the addressed player");
+        sim.AnswerLewd(b, 1, true);
+        a.Profile.erpPreference = b.Profile.erpPreference = LewdPreference.Yes;
+        sim.Elapsed = 4f;
+        sim.RequestLewd(a, b, StationSim.LewdAction.Kiss);
+        Check(a.LewdArousal > 8 && b.LewdArousal > 8, "ERP mutual Yes permits ordinary gestures");
+        b.Profile.lewdTolerance = 2f;
+        Check(StationSim.LewdArousalPercent(a) == 16 && StationSim.LewdArousalPercent(b) == 8,
+            "ERP tolerance changes how much stimulus fills the meter");
+        b.Profile.textOnlyLewd = true;
+        Check(!StationSim.LewdEnabled(b), "ERP text-only preference disables mechanical interaction");
+        b.Profile.textOnlyLewd = false;
+        sim.Elapsed = 8f;
+        ItemEntity rope = sim.SpawnItem(AdultCatalog.Rope, a.Position);
+        if (a.HeldItem != null) sim.Drop(a, a.HeldItem);
+        sim.Give(a, rope);
+        bool requested = sim.RequestLewd(a, b, StationSim.LewdAction.Restraint, AdultCatalog.TieLegs).StartsWith("Приглашение отправлено");
+        bool freeBeforeConsent = b.CanMove && b.LewdTies == 0;
+        sim.AnswerLewd(b, 3, true);
+        bool bound = b.LewdBound && !b.CanMove && b.LewdTies == AdultCatalog.TieLegs;
+        sim.StopLewd(b);
+        Check(requested && freeBeforeConsent && bound && !b.LewdBound && b.CanMove && b.LewdTies == 0,
+            "ERP restraints require consent and release when the target stops");
+        sim.Elapsed = 12f;
+        bool invitationInRange = sim.RequestLewd(a, b, StationSim.LewdAction.NegotiatedScene).StartsWith("Приглашение отправлено");
+        b.Position += new Vector2(4f, 0f);
+        Check(invitationInRange && sim.AnswerLewd(b, 4, true).Contains("Подойдите ближе.")
+            && sim.LewdSceneText(a) == null && sim.LewdSceneText(b) == null,
+            "ERP rechecks proximity on acceptance");
+        b.Position = a.Position;
+        a.Profile.requireLewdBarrier = true;
+        sim.Elapsed = 16f;
+        bool rejected = !sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).StartsWith("Приглашение отправлено");
+        sim.Drop(a, rope);
+        var barrier = sim.SpawnItem(AdultCatalog.Barrier, a.Position);
+        sim.Give(a, barrier);
+        sim.UseLewdItem(a, barrier);
+        Check(rejected && a.LewdBarrier && sim.RequestLewd(a, b, StationSim.LewdAction.Intimacy).StartsWith("Приглашение отправлено"),
+            "ERP optional barrier requirement applies before sending an invitation");
+        sim.StopLewd(a);
+        foreach (string mapId in new[] { "BoxStation", "MetaStation" })
+        {
+            var shopSim = new StationSim(StationFile.Load(mapId), cat, 742);
+            var shop = shopSim.Machines.Find(m => m.Type == AdultCatalog.Vendor);
+            if (shop == null) { Check(false, "LustWish on " + mapId); continue; }
+            var expectedStock = new Dictionary<string, int>
+            {
+                [AdultCatalog.Wand] = 5, [AdultCatalog.Rope] = 5, [AdultCatalog.Barrier] = 12,
+                ["/obj/item/clothing/head/maid"] = 4, ["/obj/item/clothing/under/costume/maid"] = 4,
+                ["/obj/item/clothing/under/dress/corset"] = 4, ["/obj/item/clothing/under/latex"] = 4,
+                ["/obj/item/clothing/shoes/highheels"] = 4
+            };
+            var uniqueStock = new HashSet<string>();
+            bool stockMatches = shop.Stock.TrueForAll(product => uniqueStock.Add(product.type));
+            foreach (var expected in expectedStock)
+                stockMatches &= shop.Stock.Exists(p => p.type == expected.Key && p.amount == expected.Value)
+                    && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(expected.Key)) != null;
+            Check(shop.Name == "LustWish" && shopSim.Machines.FindAll(m => m.Type == AdultCatalog.Vendor).Count == 1
+                && !shopSim.Machines.Exists(m => m.Name == "KinkMate") && stockMatches,
+                "LustWish keeps the original products and has unique stock on " + mapId);
+            CharacterProfile shopper = profile.Clone();
+            shopper.erpPreference = LewdPreference.No;
+            var customer = shopSim.AddMember(shopper, cat.Job("assistant"), true);
+            customer.Position = shop.Center + Vector2.down;
+            shopSim.AreaPower[shop.Area] = true;
+            var stock = shop.Stock.Find(p => p.type == AdultCatalog.Wand);
+            int credits = customer.Credits;
+            Check(stock != null && shopSim.Vend(customer, shop, stock) == null
+                && customer.Credits == credits - StationSim.PriceOf(shop)
+                && ContentDB.Instance.ItemSprite(ContentDB.Instance.Item(AdultCatalog.Wand)) != null, "LustWish sells stock with ERP disabled on " + mapId);
+        }
     }
 
     static void RunArrival(StationFile file, CrewCatalog cat, JobDef engineer)
@@ -6389,21 +7260,7 @@ public static class StarforgeStationTools
             Check(Mathf.Abs(StationSim.DigSeconds(miPick) - 4f) < 0.01f && Mathf.Abs(StationSim.DigSeconds(miDrill) - 1.6f) < 0.01f && StationSim.DigSeconds(null) < 0f,
                   "dig time 40 ds × toolspeed: pickaxe 4 s, diamond drill 1.6 s, bare hands can't");
             sim.Destroy(miPick); sim.Destroy(miDrill);
-            // the shuttle to the asteroid and back
-            sim.Rejuvenate(p);
-            p.Position = sim.MiningDock;
-            string miOut = sim.FlyMiningShuttle(p);
-            ShuttleCraft miAway = sim.Shuttles.Find(o => o.Id == "mining_away");
-            bool miThere = sim.InCave(p.Position) && sim.SafeAir(p.Cell) && miAway != null && sim.Aboard(p, miAway);
-            // dig an ore rock
-            int miKey = -1;
-            foreach (KeyValuePair<int, OreVein> kv in sim.Minerals) { miKey = kv.Key; break; }
-            OreVein miVein = sim.Minerals[miKey];
-            Int2 miCell = sim.Map.FromIndex(miKey);
-            string miDug = sim.Dig(p, miCell);
-            ItemEntity miOre = sim.Items.Find(e => e.Def.type == miVein.Ore.type && (e.Pos - new Vector2(miCell.x + 0.5f, miCell.y + 0.5f)).magnitude < 0.6f);
-            Check(miThere && miOre != null && miOre.Amount == miVein.Amount && !sim.IsMineralRock(miCell) && sim.Map.File.turfKind[miKey] == StationFile.TurfFloor && sim.Atmos.Pressure(miKey) > 20f,
-                  "the mining shuttle docks at Lavaland's mining station, air aboard; digging an ore rock drops its " + miVein.Amount + " " + miVein.Ore.name + " and leaves basalt with the planet's air (" + miOut + " / " + miDug + ")");
+            // Flight and excavation are tested on a fresh shift in RunMiningFlightChecks.
             // BM shaft miners: an explorer mask and an air tank, breathing from it on Lavaland (internals)
             CrewMember miMiner = sim.Crew.Find(c => c.Job != null && c.Job.id == "mining");
             Check(miMiner != null && StationSim.BreathesInternals(miMiner), "a shaft miner starts with an explorer mask and an oxygen tank and breathes from it");
@@ -6429,10 +7286,6 @@ public static class StarforgeStationTools
                 string miBuy = miCheap != null ? sim.BuyMiningPrize(p, miCheap, p.Position) : "-";
                 Check(miCard1 >= miCard0 + 60 && miCheap != null && miId.MiningPoints == miCard1 - miCheap.cost, "points go onto the ID card and buy from the mining vendor (" + miClaim + " / " + miBuy + ")");
             }
-            sim.FlyMiningShuttle(p);
-            ShuttleCraft miShuttle = sim.ShuttleOfKind("mining");
-            Check(!sim.InCave(p.Position) && (miShuttle != null ? sim.Aboard(p, miShuttle) : (p.Position - sim.MiningDock).magnitude < 0.1f),
-                  "the shuttle brings the miner back to its dock, in a seat aboard");
         }
         // Vehicles (BM ridden vehicles: riding vehicle_move_delay, keycheck, wheelchair relaymove, legs_required, handle_ride)
         {
@@ -7698,7 +8551,15 @@ public static class StarforgeStationTools
             int punches = 0;
             while (!sim.Map.Removed[win] && punches < 60) { boxer.ActiveHand = boxer.BrokenArm[0] ? 1 : 0; boxer.BrokenArm[1] = false; sim.HitObject(boxer, win, null); punches++; }
             Check(sim.Map.Removed[win] && sim.Items.FindAll(i => i.Def.type == "/obj/item/shard").Count > shards, "fists break a window into shards (" + punches + " punches)");
-            Check(!sim.Atmos.IsBlocked(sim.Map.Index(wo.x, wo.y)) || sim.Map.ObjectsAt(wo.x, wo.y).Exists(k => !sim.Map.Removed[k] && sim.Map.File.objects[k].kind == "window"), "a broken window lets the air through");
+            int windowCell = sim.Map.Index(wo.x, wo.y);
+            Inflatable airbag = sim.InflatableAt(new Int2(wo.x, wo.y));
+            bool airbagSealed = airbag == null || sim.AirbagsUsed.Contains(windowCell) && sim.Atmos.IsBlocked(windowCell);
+            if (airbag != null) sim.Deflate(airbag, false);
+            bool anotherPane = sim.Map.ObjectsAt(wo.x, wo.y).Exists(k => !sim.Map.Removed[k]
+                && (sim.Map.File.objects[k].kind == "window" && sim.Map.File.objects[k].dense
+                    || sim.Map.File.objects[k].kind == "fan" || sim.Map.File.objects[k].kind == "flaps"));
+            Check(airbagSealed && (anotherPane || !sim.Atmos.IsBlocked(windowCell)),
+                "a broken pane releases air unless another pane or its WhiteMoon airbag seals the tile");
             boxer.BrokenArm[0] = true;
             ItemEntity setter = sim.SpawnItem(ContentDB.Instance.Item("/obj/item/bonesetter"), boxer.Position, false);
             sim.Give(dummy, setter);

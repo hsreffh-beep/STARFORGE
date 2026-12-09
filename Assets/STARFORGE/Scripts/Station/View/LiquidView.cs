@@ -22,11 +22,37 @@ namespace Starforge
                 {
                     Int2 c = new Int2(x, y);
                     if (sim.IsLava(c)) lava.Add(c);
-                    else if (sim.IsPool(c)) water.Add(c);
+                    else if (sim.IsPool(c) || sim.IsPlanetWater(c)) water.Add(c);   // pools and the planetoid's seas
                 }
+            // where the water is (one texel a tile): the water shader reads it smoothed to find its shores (surf, shallows)
+            if (water.Count > 0)
+            {
+                shore = new Texture2D(map.Width, map.Height, TextureFormat.R8, false);
+                shore.filterMode = FilterMode.Bilinear;
+                shore.wrapMode = TextureWrapMode.Clamp;
+                byte[] px = new byte[map.Width * map.Height];
+                foreach (Int2 c in water) px[c.x + c.y * map.Width] = 255;
+                shore.LoadRawTextureData(px);
+                shore.Apply(false);
+                mapSize = new Vector4(map.Width, map.Height, 0f, 0f);
+            }
+            if (lava.Count > 0)
+            {
+                lavaMask = new Texture2D(map.Width, map.Height, TextureFormat.R8, false);
+                lavaMask.filterMode = FilterMode.Bilinear;
+                lavaMask.wrapMode = TextureWrapMode.Clamp;
+                byte[] lp = new byte[map.Width * map.Height];
+                foreach (Int2 c in lava) lp[c.x + c.y * map.Width] = 255;
+                lavaMask.LoadRawTextureData(lp);
+                lavaMask.Apply(false);
+                mapSize = new Vector4(map.Width, map.Height, 0f, 0f);
+            }
             Build(root, "Lava", lava, "Shaders/LiquidLava", lavaOrder);
             Build(root, "PoolWater", water, "Shaders/LiquidWater", waterOrder);
         }
+
+        Texture2D shore, lavaMask;
+        Vector4 mapSize;
 
         void Build(Transform root, string name, List<Int2> cells, string shader, int order)
         {
@@ -35,6 +61,8 @@ namespace Starforge
             if (sh == null || !sh.isSupported) return;
             Material mat = new Material(sh);
             mat.hideFlags = HideFlags.HideAndDontSave;
+            if (shore != null && mat.HasProperty("_Shore")) { mat.SetTexture("_Shore", shore); mat.SetVector("_MapSize", mapSize); }
+            if (lavaMask != null && mat.HasProperty("_LavaMask")) { mat.SetTexture("_LavaMask", lavaMask); mat.SetVector("_MapSize", mapSize); }
             // meshes of up to 16000 quads (16-bit indices)
             for (int start = 0; start < cells.Count; start += 16000)
             {
@@ -69,6 +97,8 @@ namespace Starforge
         {
             foreach (GameObject go in made) if (go != null) Object.Destroy(go);
             made.Clear();
+            if (shore != null) { Object.Destroy(shore); shore = null; }
+            if (lavaMask != null) { Object.Destroy(lavaMask); lavaMask = null; }
         }
     }
 }

@@ -323,7 +323,9 @@ namespace Starforge
         public float FreshPressureDiff(int i, out int dir)
         {
             dir = PressureDir[i];
-            return cycle - PressureCycle[i] <= 1 && PressureCycle[i] > 0 ? PressureDiff[i] : 0f;
+            if (blocked[i] || PressureCycle[i] <= 0 || cycle - PressureCycle[i] > 1 || PressureDiff[i] <= 0f) return 0f;
+            int destination = i + (dir == 0 ? 1 : dir == 1 ? -1 : dir == 2 ? Width : -Width);
+            return Open(i, destination) ? PressureDiff[i] : 0f;
         }
 
         /// <summary>BM gas_mixture share(): returns the pressure difference that drives space wind.</summary>

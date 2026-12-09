@@ -54,22 +54,26 @@ namespace Starforge
             theme.Fill(b, new Color(0.16f, 0.1f, 0.02f, 0.9f));
             theme.Fill(new Rect(b.x, b.yMax - 2, b.width, 2), acc);
             Block(b);
-            if (GUI.Button(b, UITheme.Colored("Крафт", new Color(1f, 0.85f, 0.55f)), theme.Center)) ShowRecipes = !ShowRecipes;
+            if (GUI.Button(b, UITheme.Colored("Крафт", new Color(1f, 0.85f, 0.55f)), theme.Center))
+            {
+                ShowRecipes = !ShowRecipes;
+                if (ShowRecipes) { recipesCraft = true; recipeCat = null; recipeScroll = Vector2.zero; }
+            }
         }
 
         void DrawRecipes(StationSim sim)
         {
             CrewMember me = sim.Player;
             Rect r = new Rect((W - 960) * 0.5f, 70, 960, Mathf.Min(H - 140, 660));
-            r = Movable("cooking0", r);   // drag it by its title out of the way (StationUI.Movable)
+            r = UIKit.Movable("cooking0", r, 36f, 268f, W, H);
             Color acc = new Color(1f, 0.72f, 0.26f);
             theme.BeginCyber();
             theme.CyberPanel(r, recipesCraft ? "Крафт" : "Книга рецептов", recipesCraft ? UITheme.NeonCyan : acc, "CRAFT :: " + (recipesCraft ? Crafting.Recipes.Length : Kitchen.Recipes.Length) + " RECIPES");
             Block(r);
-            FoodRecipe[] book = recipesCraft ? Crafting.Recipes : Kitchen.Recipes;
             if (GUI.Button(new Rect(r.xMax - 260, r.y + 8, 100, 24), "Кухня", recipesCraft ? theme.Tab : theme.TabActive)) { recipesCraft = false; recipeCat = null; recipeScroll = Vector2.zero; }
             if (GUI.Button(new Rect(r.xMax - 156, r.y + 8, 100, 24), "Крафт", recipesCraft ? theme.TabActive : theme.Tab)) { recipesCraft = true; recipeCat = null; recipeScroll = Vector2.zero; }
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button)) { ShowRecipes = false; theme.EndCyber(); return; }
+            FoodRecipe[] book = recipesCraft ? Crafting.Recipes : Kitchen.Recipes;
             List<string> cats = new List<string>();
             foreach (FoodRecipe fr in book) if (!cats.Contains(fr.category)) cats.Add(fr.category);
             cats.Sort();

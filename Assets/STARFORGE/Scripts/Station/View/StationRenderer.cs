@@ -65,6 +65,11 @@ namespace Starforge
         public static Material DefaultSpriteMaterial()
         {
             if (defaultSprite != null) return defaultSprite;
+#if UNITY_2019_1_OR_NEWER
+            // a scriptable pipeline: Sprites/Default draws nothing from a MeshRenderer (it reads the sprite renderer's colour)
+            Shader sm = Resources.Load<Shader>("Shaders/SpriteMesh");
+            if (sm != null && UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline != null) { defaultSprite = new Material(sm) { name = "SpriteMesh" }; return defaultSprite; }
+#endif
             GameObject tmp = new GameObject("tmp");
             defaultSprite = tmp.AddComponent<SpriteRenderer>().sharedMaterial;
             Destroy(tmp);
@@ -73,7 +78,228 @@ namespace Starforge
 
         public const int HdKey = 1000;   // batches of HD sheets: HdKey + sheet
         public static bool SurfaceDetailOn = PlayerPrefs.GetInt("sf.surface", 1) == 1;
-        Material[] floorMaterials, structMaterials;
+        Material[] floorMaterials, structMaterials, groundMaterials;
+        TileArt art;
+        /// <summary>Sprites of natural ground (the planetoid's biomes, the asteroid, Lavaland's surface): drawn as one
+        /// continuous ground (TileArt blends, details, no tile seams), not as station tiles.</summary>
+        readonly HashSet<int> naturalSprites = new HashSet<int>();
+        readonly HashSet<int> edgeDecalCells = new HashSet<int>();
+
+        readonly HashSet<int> areaGroundSprites = new HashSet<int>();
+        const string SurfaceArea = "/area/lavaland/surface";
+        const string CaveArea = "/area/mine/xenoarch_area";
+        const string RuinArea = "/area/ruin/lavaland/unpowered";
+
+        bool IsNaturalGroundArea(int tile)
+        {
+            StationFile f = map.File;
+            int area = f.area[tile];
+            if (area < 0 || area >= f.areas.Length) return false;
+            string path = f.areas[area].path ?? "";
+            return path.StartsWith(SurfaceArea) || path.StartsWith(CaveArea) || path.StartsWith(RuinArea);
+        }
+
+        void FindNaturalGround()
+        {
+            naturalSprites.Clear();
+            areaGroundSprites.Clear();
+            edgeDecalCells.Clear();
+            StationFile f = map.File;
+            if (f.planets != null && f.planets.biomes != null)
+                foreach (StationBiome b in f.planets.biomes) foreach (int t in b.turfs) naturalSprites.Add(t);
+            if (f.asteroid != null && f.asteroid.floorSprites != null) foreach (int t in f.asteroid.floorSprites) naturalSprites.Add(t);
+            // Lavaland's and the caves' bare ground: the grounds most common out of doors there
+            Dictionary<int, int> count = new Dictionary<int, int>();
+            for (int i = 0; i < f.turfKind.Length; i++)
+            {
+                if (f.turfKind[i] != StationFile.TurfFloor || !IsNaturalGroundArea(i)) continue;
+                int n; count.TryGetValue(f.turfSprite[i], out n); count[f.turfSprite[i]] = n + 1;
+            }
+            foreach (KeyValuePair<int, int> kv in count) if (kv.Value >= 40 && atlas.Valid(kv.Key) && art.Category(kv.Key) != TileArt.Rock) areaGroundSprites.Add(kv.Key);
+            foreach (StationObject o in f.objects) if (o.kind == "decal" && o.type == "/turf/edge") edgeDecalCells.Add(o.x + o.y * f.width);
+        }
+
+        bool NaturalAt(int x, int y)
+        {
+            if (!map.InBounds(x, y)) return false;
+            int i = x + y * map.Width;
+            if (map.File.turfKind[i] != StationFile.TurfFloor) return false;
+            int sprite = map.File.turfSprite[i];
+            return naturalSprites.Contains(sprite) || (areaGroundSprites.Contains(sprite) && IsNaturalGroundArea(i));
+        }
+
+        bool LiquidAt(int x, int y) { Int2 c = new Int2(x, y); return sim.IsLava(c) || sim.IsPlanetWater(c); }
+
+        /// <summary>Which ground runs over which at an edge: water and lava lowest, then by kind (TileArt.Category).</summary>
+        int GroundRank(int x, int y, int sprite) { return LiquidAt(x, y) ? -1 : art.Category(sprite); }
+
+        // ------------------------------------------------------------ shuttle hulls (TileArt.Hull)
+
+        /// <summary>The hull family of a wall from its smoothing icon (titanium, plastitanium, survival pod), or null.</summary>
+        string HullWallFamily(int i)
+        {
+            StationFile f = map.File;
+            if (f.turfKind[i] != StationFile.TurfWall || f.turfSmooth.Length != f.turfKind.Length) return null;
+            int set = f.turfSmooth[i];
+            if (set < 0 || set >= f.smoothSets.Length) return null;
+            string icon = f.smoothSets[set].icon ?? "";
+            if (icon.Contains("/shuttle_wall")) return "shuttle";
+            if (icon.Contains("/plastitanium_wall")) return "plastitanium";
+            if (icon.Contains("/survival_pod_walls")) return "survival";
+            return null;
+        }
+
+        static string HullWindowFamily(string type)
+        {
+            if (type == null || !type.StartsWith("/obj/structure/window/")) return null;
+            if (type.StartsWith("/obj/structure/window/shuttle/survival_pod")) return "survival";
+            if (type.StartsWith("/obj/structure/window/shuttle")) return "shuttle";
+            if (type == "/obj/structure/window/plastitanium" || type.StartsWith("/obj/structure/window/plasma/reinforced/plastitanium")) return "plastitanium";
+            return null;
+        }
+
+        /// <summary>BM canSmoothWith of the hull: its own walls and windows, airlocks and engine heaters.</summary>
+        bool HullJoins(int x, int y, string family)
+        {
+            if (!map.InBounds(x, y)) return false;
+            int i = x + y * map.Width;
+            if (HullWallFamily(i) == family) return true;
+            if (map.DoorAt(x, y) != null) return true;
+            List<int> objs = map.ObjectsAt(x, y);
+            if (objs != null)
+                foreach (int k in objs)
+                {
+                    if (map.Removed[k]) continue;
+                    string t = map.File.objects[k].type;
+                    if (HullWindowFamily(t) == family || (t != null && t.StartsWith("/obj/structure/shuttle/engine/heater"))) return true;
+                }
+            return false;
+        }
+
+        int HullPiece(int x, int y, string piece, string family, bool diagonal)
+        {
+            if (!art.HasHull(piece)) return -1;
+            bool n = HullJoins(x, y + 1, family), s = HullJoins(x, y - 1, family), e = HullJoins(x + 1, y, family), w = HullJoins(x - 1, y, family);
+            bool ne = HullJoins(x + 1, y + 1, family), se = HullJoins(x + 1, y - 1, family), sw = HullJoins(x - 1, y - 1, family), nw = HullJoins(x - 1, y + 1, family);
+            int under = -1;
+            if (diagonal && n != s && e != w)
+            {
+                // the floor on the open side shows under the slant (BM get_smooth_underlay_icon): the far corner, then its sides
+                int fx = w ? 1 : -1, fy = n ? -1 : 1;
+                int[] tx = { x + fx, x + fx, x }, ty = { y + fy, y, y + fy };
+                for (int t = 0; t < 3 && under < 0; t++)
+                {
+                    if (!map.InBounds(tx[t], ty[t])) continue;
+                    int j = tx[t] + ty[t] * map.Width;
+                    if (map.File.turfKind[j] == StationFile.TurfFloor && atlas.Valid(map.File.turfSprite[j])) under = map.File.turfSprite[j];
+                    else if (map.File.turfKind[j] == StationFile.TurfSpace) break;
+                }
+            }
+            return art.Hull(piece, n, s, e, w, ne, se, sw, nw, diagonal, under);
+        }
+
+        int HullWall(int x, int y, int s)
+        {
+            string fam = HullWallFamily(x + y * map.Width);
+            if (fam == null) return s;
+            int h = HullPiece(x, y, fam + "_wall", fam, true);
+            return h >= 0 ? h : s;
+        }
+
+        /// <summary>Wear on station floors, by department: the maintenance tunnels grimy, engineering and cargo worn,
+        /// medbay and the bridge kept clean (TileArt.Grime). Deterministic: a hash of the tile.</summary>
+        void StationGrime(Dictionary<int, Batch> batches, int x, int y)
+        {
+            StationFile f = map.File;
+            int i = x + y * f.width;
+            if (f.area[i] < 0 || f.area[i] >= f.areas.Length) return;
+            string dept = f.areas[f.area[i]].department ?? "";
+            float chance = dept == "maintenance" ? 0.32f : dept == "engineering" || dept == "supply" ? 0.12f : dept == "medical" || dept == "command" ? 0.025f
+                         : dept == "space" || dept == "shuttle" ? 0f : 0.06f;
+            if (TileArt.Hash01(x, y, 61) >= chance) return;
+            uint h = TileArt.Hash(x, y, 62);
+            int kind = (int)(h % TileArt.GrimeKinds);
+            if (dept != "maintenance" && dept != "engineering" && kind == TileArt.GrimeRust) kind = TileArt.GrimeScuff;
+            int g = art.Grime(kind, (int)((h >> 8) % 6));
+            if (g >= 0) Quad(batches, atlas.Rect(g), atlas.Sheet(atlas.Rect(g).sheet), x, y, 0f, 0f);
+        }
+
+        static readonly int[] BlendDx = { 0, 0, 1, -1, 1, 1, -1, -1 }, BlendDy = { 1, -1, 0, 0, 1, -1, -1, 1 };
+
+        /// <summary>A natural ground tile: its sprite mirrored by a hash of the tile (mirrored tiles still meet
+        /// seamlessly) and shaded by a slow noise at its corners, so a field of one ground has no repeating grid.</summary>
+        void GroundQuad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, int x, int y, bool mirror)
+        {
+            Batch b;
+            if (!batches.TryGetValue(r.sheet, out b)) { b = new Batch(); batches.Add(r.sheet, b); }
+            uint h = mirror ? TileArt.Hash(x, y, 5) : 0u;
+            float u0 = r.x / (float)sheet.width, v0 = r.y / (float)sheet.height;
+            float u1 = (r.x + r.w) / (float)sheet.width, v1 = (r.y + r.h) / (float)sheet.height;
+            if ((h & 1) != 0) { float t = u0; u0 = u1; u1 = t; }
+            if ((h & 2) != 0) { float t = v0; v0 = v1; v1 = t; }
+            int i = b.v.Count;
+            b.v.Add(new Vector3(x, y)); b.v.Add(new Vector3(x, y + 1)); b.v.Add(new Vector3(x + 1, y + 1)); b.v.Add(new Vector3(x + 1, y));
+            b.uv.Add(new Vector2(u0, v0)); b.uv.Add(new Vector2(u0, v1)); b.uv.Add(new Vector2(u1, v1)); b.uv.Add(new Vector2(u1, v0));
+            b.tri.Add(i); b.tri.Add(i + 1); b.tri.Add(i + 2);
+            b.tri.Add(i); b.tri.Add(i + 2); b.tri.Add(i + 3);
+            b.col.Add(GroundTint(x, y)); b.col.Add(GroundTint(x, y + 1)); b.col.Add(GroundTint(x + 1, y + 1)); b.col.Add(GroundTint(x + 1, y));
+        }
+
+        static Color GroundTint(int x, int y)
+        {
+            float n = Mathf.PerlinNoise(x * 0.11f + 31.7f, y * 0.11f + 7.3f) - 0.5f;
+            float m = Mathf.PerlinNoise(x * 0.37f + 3.1f, y * 0.37f + 91.4f) - 0.5f;
+            float k = 1f + n * 0.16f + m * 0.05f;
+            return new Color(k, k * (1f + n * 0.02f), k * (1f - n * 0.03f), 1f);
+        }
+
+        /// <summary>The edges of higher grounds running onto this tile, and the small things lying on it.</summary>
+        void GroundDressing(Dictionary<int, Batch> batches, int x, int y, int me)
+        {
+            int i = x + y * map.Width;
+            bool liquid = LiquidAt(x, y);
+            int myRank = GroundRank(x, y, me);
+            if (!liquid && myRank != TileArt.Rock)
+            {
+                float density = myRank == TileArt.Grass ? 0.22f : myRank == TileArt.Snow ? 0.12f : 0.14f;
+                if (TileArt.Hash01(x, y, 7) < density)
+                {
+                    int d = art.Detail(me, (int)(TileArt.Hash(x, y, 8) % 9));
+                    if (d >= 0) Quad(batches, atlas.Rect(d), atlas.Sheet(atlas.Rect(d).sheet), x, y, 0f, 0f, GroundTint(x, y));
+                }
+            }
+            if (edgeDecalCells.Contains(i)) return;   // a BM edge already drawn here (grass over sand...)
+            List<int> grounds = null;
+            int[] masks = null;
+            for (int k = 0; k < 8; k++)
+            {
+                int nx = x + BlendDx[k], ny = y + BlendDy[k];
+                if (!NaturalAt(nx, ny)) continue;
+                int s = map.File.turfSprite[nx + ny * map.Width];
+                bool nLiquid = LiquidAt(nx, ny);
+                if (liquid && nLiquid) continue;   // water beside water, lava beside lava
+                if (!nLiquid && !liquid && !art.Differ(me, s)) continue;
+                int r = GroundRank(nx, ny, s);
+                if (r < myRank || (r == myRank && s < me)) continue;
+                if (grounds == null) { grounds = new List<int>(4); masks = new int[8]; }
+                int g = grounds.IndexOf(s);
+                if (g < 0) { if (grounds.Count >= 8) continue; grounds.Add(s); g = grounds.Count - 1; }
+                masks[g] |= 1 << k;
+            }
+            if (grounds == null) return;
+            // the lower ones first, so the highest ground lies on top
+            int[] order = new int[grounds.Count];
+            for (int k = 0; k < order.Length; k++) order[k] = k;
+            System.Array.Sort(order, (a, b) => art.Category(grounds[a]).CompareTo(art.Category(grounds[b])));
+            int variant = (int)(TileArt.Hash(x, y, 3) % 4);
+            bool water = liquid && !sim.IsLava(new Int2(x, y));
+            foreach (int k in order)
+            {
+                int bl = art.Blend(grounds[k], masks[k], variant, water);
+                if (bl < 0) continue;
+                Quad(batches, atlas.Rect(bl), atlas.Sheet(atlas.Rect(bl).sheet), x, y, 0f, 0f, GroundTint(x, y));
+            }
+        }
         static Material[] structHdMaterials = new Material[0];
 
         static Material[] Variant(Material[] src, Shader sh, float mode)
@@ -128,6 +354,11 @@ namespace Starforge
 
         public void Build(StationSim s, StationAtlas stationAtlas)
         {
+            foreach (var step in BuildSteps(s, stationAtlas)) { }
+        }
+
+        internal System.Collections.IEnumerable BuildSteps(StationSim s, StationAtlas stationAtlas)
+        {
             Clear();
             sim = s;
             map = s.Map;
@@ -158,6 +389,9 @@ namespace Starforge
             // surface detail: floors get wear, seams and lamp reflections, structures a metal glint (SurfaceDetail.shader)
             Shader surf = SurfaceDetailOn ? Resources.Load<Shader>("Shaders/SurfaceDetail") : null;
             floorMaterials = Variant(materials, surf, 0f);
+            groundMaterials = Variant(materials, surf, 2f);   // natural ground: no tile seams, broad patches, snow and ice glitter
+            art = TileArt.For(atlas);
+            FindNaturalGround();
             structMaterials = Variant(materials, surf, 1f);
             structHdMaterials = Variant(hdMaterials, surf, 1f);
             Shader lightShader = Resources.Load<Shader>("Shaders/LightOverlay");
@@ -169,11 +403,15 @@ namespace Starforge
             vfx.transform.SetParent(transform, false);
             vfx.Bind(s, this, additive, template);
 
+            med = new MedView(sim, root);   // sleepers and cryo cells: the base pass leaves them to this view
             seatOver.Clear();
-            BuildStatic();
+            foreach (var step in BuildStatic()) yield return null;
             BuildDoors();
+            yield return null;
             BuildClosets();
+            yield return null;
             walls = PostFX.Mood ? new WallDepth(sim, atlas, root) : null;
+            yield return null;
             fog = new FogOfWar(sim, root, OrderMarkers - 1);
             objectAnims = new ObjectAnimView(sim, root);
             suitStorage = new SuitStorageView(sim, root);
@@ -188,6 +426,13 @@ namespace Starforge
             vehicles = new VehicleView(sim, root);
             itemMotion = new ItemMotionView(sim, root, itemMaterials, OnItemsChanged);
             ambient = new AmbientFxView(sim, root);
+            wildlife = new WildlifeView(sim, root);
+            bsMinerView = new BsMinerView(sim, root);
+            floorLiquids = new FloorLiquidView(sim, root, OrderDecals + 2);
+            moldView = new MoldView(sim, root);
+            shieldView = new ShieldView(sim, root);
+            jukeboxView = new JukeboxView(sim, root);
+            footprints = new FootprintView(sim, root, (x, y) => { if (!NaturalAt(x, y)) return -1; return LiquidAt(x, y) ? TileArt.Liquid : art.Category(map.File.turfSprite[x + y * map.Width]); });   // butterflies, fireflies, fish, birds' shadows, embers on the planets
             meteors = new MeteorView(sim, root);
             containers = new ContainerView(sim, root);
             power = new PowerView(sim, root);
@@ -223,7 +468,7 @@ namespace Starforge
             // the pooled sprites live under root, which goes below: a list still holding them after a new shift threw in
             // Refresh every frame (RefreshAnimatedItems), so the light map was never recomputed and the screen stayed washed
             // out until the game was restarted
-            animItemViews.Clear(); projViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
+            animItemViews.Clear(); projViews.Clear(); inflatableViews.Clear(); crashViews.Clear(); beltViews.Clear(); closetViews.Clear(); mechViews.Clear();
             riderViews.Clear(); riderShown.Clear();
             graffitiViews.Clear();
             if (graffitiRoot != null) { Destroy(graffitiRoot.gameObject); graffitiRoot = null; }
@@ -237,11 +482,19 @@ namespace Starforge
             if (walls != null) { walls.Dispose(); walls = null; }
             itemMotion = null;   // its objects live under root
             if (ambient != null) { ambient.Clear(); ambient = null; }
+            if (wildlife != null) { wildlife.Clear(); wildlife = null; }
+            if (bsMinerView != null) { bsMinerView.Clear(); bsMinerView = null; }
+            if (floorLiquids != null) { floorLiquids.Clear(); floorLiquids = null; }
+            if (moldView != null) { moldView.Clear(); moldView = null; }
+            if (shieldView != null) { shieldView.Clear(); shieldView = null; }
+            if (footprints != null) { footprints.Clear(); footprints = null; }
+            if (jukeboxView != null) { jukeboxView.Clear(); jukeboxView = null; }
             if (liquids != null) { liquids.Clear(); liquids = null; }
             if (pipeGas != null) { pipeGas.Clear(); pipeGas = null; }
             if (levelMask != null) { levelMask.Clear(); levelMask = null; }
             if (meteors != null) { meteors.Clear(); meteors = null; }
             containers = null;
+            med = null;
             power = null;
             effectViews.Clear();
             if (root != null) Destroy(root.gameObject);
@@ -279,7 +532,7 @@ namespace Starforge
         List<int>[] chunkObjects;
         List<GameObject>[] chunkViews;
 
-        void BuildStatic()
+        System.Collections.IEnumerable BuildStatic()
         {
             StationFile f = map.File;
             chunkObjects = new List<int>[ChunksX * ChunksY];
@@ -300,7 +553,91 @@ namespace Starforge
                 if (chunkObjects[c] == null) chunkObjects[c] = new List<int>();
                 chunkObjects[c].Add(k);
             }
-            for (int c = 0; c < ChunksX * ChunksY; c++) BuildStaticChunk(c);
+            for (int c = 0; c < ChunksX * ChunksY; c++) { BuildStaticChunk(c); yield return null; }
+        }
+
+        void DrawFloorTransitions(Dictionary<int, Batch> batch, int x, int y, int sprite)
+        {
+            StationSprite current = atlas.Rect(sprite);
+            if (current.w != 32 || current.h != 32 || map.Away(x,y) || map.Lattice.Contains(map.Index(x,y))) return;
+            for (int d = 0; d < 4; d++)
+            {
+                Int2 step = Dirs.Vec(d);
+                int nx = x + step.x, ny = y + step.y;
+                if (!map.InBounds(nx,ny) || map.Away(nx,ny)) continue;
+                int n = map.Index(nx,ny);
+                if (map.File.turfKind[n] != StationFile.TurfFloor || map.Lattice.Contains(n) || NaturalAt(nx,ny)) continue;
+                int neighbor = map.File.turfSprite[n];
+                if (sprite == neighbor || !atlas.Valid(neighbor)) continue;
+                StationSprite source = atlas.Rect(neighbor);
+                if (source.w != 32 || source.h != 32) continue;
+                bool horizontal = step.x != 0;
+                bool positive = horizontal ? step.x > 0 : step.y > 0;
+                const float width = 4f / 32f;
+                float start = positive ? 1f - width : 0f;
+                Rect dest = horizontal ? new Rect(x + start, y, width, 1) : new Rect(x, y + start, 1, width);
+                float from = positive ? .5f : 31.5f;
+                Rect tex = horizontal ? new Rect(from,.5f,0,31) : new Rect(.5f,from,31,0);
+                Color edge = new Color(1f, 1f, 1f, .43f);
+                Color clear = new Color(1f, 1f, 1f, 0f);
+                SurfaceStrip(batch, source, dest, tex, horizontal, positive ? clear : edge, positive ? edge : clear);
+            }
+        }
+
+        static bool CanJoinFixture(StationObject o)
+        {
+            if (o.px != 0 || o.py != 0 || string.IsNullOrEmpty(o.type)) return false;
+            if (o.kind == "computer") return true;
+            return o.type.StartsWith("/obj/structure/rack") || o.type.StartsWith("/obj/structure/counter")
+                || (o.kind == "table" && o.type.StartsWith("/obj/structure/table") && !o.type.Contains("optable") && !o.type.Contains("rolling"));
+        }
+
+        void DrawFixtureJoins(Dictionary<int, Batch> batch, StationObject o, Color paint)
+        {
+            if (!CanJoinFixture(o) || map.Away(o.x,o.y)) return;
+            StationSprite source = atlas.Rect(o.s);
+            if (source.w != 32 || source.h != 32) return;
+            for (int axis = 0; axis < 2; axis++)
+            {
+                bool horizontal = axis == 0;
+                if (o.kind == "computer" && horizontal == (o.dir == 4 || o.dir == 8)) continue;
+                int nx = o.x + (horizontal ? 1 : 0), ny = o.y + (horizontal ? 0 : 1);
+                if (!map.InBounds(nx,ny) || map.Away(nx,ny)) continue;
+                foreach (int k in map.ObjectsAt(nx,ny))
+                {
+                    if (map.Removed[k] || sim.IsDragged(k)) continue;
+                    StationObject other = map.File.objects[k];
+                    if (other.type != o.type || !CanJoinFixture(other) || other.layer != o.layer
+                        || (o.kind == "computer" && other.dir != o.dir) || !atlas.Valid(other.s)) continue;
+                    StationSprite right = atlas.Rect(other.s);
+                    if (right.w != 32 || right.h != 32) continue;
+                    Color otherPaint = sim.ObjectPaint.TryGetValue(k,out Color tinted) ? tinted : Color.white;
+                    // Sample the shell rather than the gap at the edge of the source sprite.
+                    float y = o.kind == "computer" ? 9f : 12f;
+                    Rect bounds = horizontal ? new Rect(o.x + .875f,o.y + y/32f,.25f,8f/32f)
+                                             : new Rect(o.x + .375f,o.y + .875f,.25f,.25f);
+                    Rect tex = horizontal ? new Rect(24.5f,y+.5f,0,7) : new Rect(12.5f,24.5f,7,0);
+                    SurfaceStrip(batch, source, bounds, tex, horizontal, paint, otherPaint);
+                    break;
+                }
+            }
+        }
+
+        void SurfaceStrip(Dictionary<int, Batch> batches, StationSprite s, Rect dest, Rect pixels, bool horizontal, Color start, Color end)
+        {
+            if (!batches.TryGetValue(s.sheet,out Batch batch)) { batch = new Batch(); batches.Add(s.sheet,batch); }
+            Texture2D sheet = atlas.Sheet(s.sheet);
+            int i = batch.v.Count;
+            batch.v.Add(new Vector3(dest.xMin,dest.yMin)); batch.v.Add(new Vector3(dest.xMin,dest.yMax));
+            batch.v.Add(new Vector3(dest.xMax,dest.yMax)); batch.v.Add(new Vector3(dest.xMax,dest.yMin));
+            float u0 = (s.x + pixels.xMin)/sheet.width, u1 = (s.x + pixels.xMax)/sheet.width;
+            float v0 = (s.y + pixels.yMin)/sheet.height, v1 = (s.y + pixels.yMax)/sheet.height;
+            batch.uv.Add(new Vector2(u0,v0)); batch.uv.Add(new Vector2(u0,v1));
+            batch.uv.Add(new Vector2(u1,v1)); batch.uv.Add(new Vector2(u1,v0));
+            batch.col.Add(start); batch.col.Add(horizontal ? start : end);
+            batch.col.Add(end); batch.col.Add(horizontal ? end : start);
+            batch.tri.Add(i); batch.tri.Add(i+1); batch.tri.Add(i+2);
+            batch.tri.Add(i); batch.tri.Add(i+2); batch.tri.Add(i+3);
         }
 
         /// <summary>Turf and the objects still standing in one chunk (rebuilt when a window breaks).</summary>
@@ -314,13 +651,28 @@ namespace Starforge
             // BM layers below OBJ_LAYER (grilles 2.9, pipes, vents) and from it up (windows 3.2, machines, tables) go to
             // separate meshes: one mesh per atlas sheet cannot keep a window over its grille when they sit on different sheets
             SortedDictionary<int, Dictionary<int, Batch>> bands = new SortedDictionary<int, Dictionary<int, Batch>>();
+            var transitions = new Dictionary<int, Batch>();
+            var joins = new Dictionary<int, Batch>();
             Dictionary<int, Batch> wallTurf = new Dictionary<int, Batch>();
+            Dictionary<int, Batch> ground = new Dictionary<int, Batch>(), dressing = new Dictionary<int, Batch>();
             for (int y = cy * Chunk; y < Mathf.Min(f.height, (cy + 1) * Chunk); y++)
                 for (int x = cx * Chunk; x < Mathf.Min(f.width, (cx + 1) * Chunk); x++)
                 {
                     int s = f.turfSprite[x + y * f.width];
+                    if (atlas.Valid(s) && NaturalAt(x, y))
+                    {
+                        GroundQuad(ground, atlas.TileRect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, !art.Seamless(s));
+                        GroundDressing(dressing, x, y, s);
+                        continue;
+                    }
                     bool wallTile = f.turfKind[x + y * f.width] == StationFile.TurfWall || f.turfKind[x + y * f.width] == StationFile.TurfSpace;   // walls and space: plain
-                    if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f);
+                    if (wallTile && f.turfKind[x + y * f.width] == StationFile.TurfWall) s = HullWall(x, y, s);
+                    if (!wallTile && f.turfKind[x + y * f.width] == StationFile.TurfFloor) StationGrime(decals, x, y);
+                    Color wp;
+                    if (!wallTile || !sim.WallPaint.TryGetValue(x + y * f.width, out wp)) wp = Color.white;
+                    if (atlas.Valid(s)) Quad(wallTile ? wallTurf : turf, atlas.Rect(s), atlas.Sheet(atlas.Rect(s).sheet), x, y, 0f, 0f, wp);
+                    if (!wallTile && atlas.Valid(s) && f.turfKind[map.Index(x,y)] == StationFile.TurfFloor)
+                        DrawFloorTransitions(transitions,x,y,s);
                     if (map.Lattice.Contains(x + y * f.width) && atlas.Valid(sim.LatticeSprite))
                         Quad(turf, atlas.Rect(sim.LatticeSprite), atlas.Sheet(atlas.Rect(sim.LatticeSprite).sheet), x, y, 0f, 0f);
                 }
@@ -335,19 +687,45 @@ namespace Starforge
                     if (sim.IsReflectorObj(k)) continue;   // EngineBeamView draws the base and the turned mirror
                     if (sim.IsDragged(k)) continue;   // drawn on its own while it is being dragged (RefreshDragged)
                     if (CastsShadow(o)) ObjQuad(shadows, o.s, o.x + 2f / 32f, o.y - 3f / 32f, o.px, o.py, ShadowColor);
+                    if (med != null && med.IsMed(k)) continue;   // sleeper / cryo cell: MedView draws the state and its animation
                     Color paint;
                     if (!sim.ObjectPaint.TryGetValue(k, out paint)) paint = Color.white;   // spray paint (BM add_atom_colour)
                     if (IsDecal(o)) { ObjQuad(decals, o.s, o.x, o.y, o.px, o.py, paint); continue; }
+                    string hw = HullWindowFamily(o.type);
+                    if (hw != null)
+                    {
+                        int hs = HullPiece(o.x, o.y, hw + "_window", hw, false);
+                        if (hs >= 0)
+                        {
+                            int hband = Mathf.RoundToInt(o.layer * 100f);
+                            Dictionary<int, Batch> hb;
+                            if (!bands.TryGetValue(hband, out hb)) { hb = new Dictionary<int, Batch>(); bands.Add(hband, hb); }
+                            Quad(hb, atlas.Rect(hs), atlas.Sheet(atlas.Rect(hs).sheet), o.x, o.y, 0f, 0f, paint);
+                            continue;
+                        }
+                    }
                     // one mesh per BM layer (and atlas sheet): a cell charger (2.9) is always drawn over its table (2.8)
                     // even when they sit on different sheets or one of them has an HD render
                     int band = Mathf.RoundToInt(o.layer * 100f);
                     Dictionary<int, Batch> bb;
                     if (!bands.TryGetValue(band, out bb)) { bb = new Dictionary<int, Batch>(); bands.Add(band, bb); }
                     ObjQuad(bb, o.s, o.x, o.y, o.px, o.py, paint);
+                    DrawFixtureJoins(joins,o,paint);
                 }
             }
             EmitAll(turf, "Turf", cx, cy, OrderTurf, chunkViews[c], floorMaterials, hdMaterials);
             EmitAll(wallTurf, "Walls", cx, cy, OrderTurf, chunkViews[c]);
+            atlas.ApplyRuntime();
+            EmitAll(ground, "Ground", cx, cy, OrderTurf, chunkViews[c], groundMaterials);
+            int beforeDress = chunkViews[c].Count;
+            EmitAll(dressing, "GroundEdges", cx, cy, OrderDecals + 1, chunkViews[c], groundMaterials);
+            for (int i = beforeDress; i < chunkViews[c].Count; i++) { Vector3 q = chunkViews[c][i].transform.position; chunkViews[c][i].transform.position = new Vector3(q.x, q.y, q.z - 0.01f); }
+            // Put the joins just above the base floor and below cables, exposed pipes and dropped items.
+            int firstJoin = chunkViews[c].Count;
+            EmitAll(transitions, "FloorTransitions", cx, cy, OrderTurf, chunkViews[c]);
+            EmitAll(joins, "FixtureJoins", cx, cy, OrderTurf, chunkViews[c]);
+            for (int i = firstJoin; i < chunkViews[c].Count; i++)
+                chunkViews[c][i].transform.localPosition = new Vector3(0f, 0f, -0.02f);
             EmitAll(decals, "Decals", cx, cy, OrderDecals, chunkViews[c]);
             EmitAll(shadows, "Shadows", cx, cy, OrderObjects - 1, chunkViews[c]);
             // layer by layer, each a little nearer the camera than the one below (same sorting order: drawn after it)
@@ -462,6 +840,8 @@ namespace Starforge
         void OnObjectMoved(int k, Int2 from, Int2 to)
         {
             int a = from.x / Chunk + from.y / Chunk * ChunksX, b = to.x / Chunk + to.y / Chunk * ChunksX;
+            DirtySurfaceChunks(from);
+            DirtySurfaceChunks(to);
             if (a == b || chunkObjects == null) return;
             if (chunkObjects[a] != null) chunkObjects[a].Remove(k);
             if (chunkObjects[b] == null) chunkObjects[b] = new List<int>();
@@ -496,16 +876,40 @@ namespace Starforge
                 if (op != opaque[oi]) { opaque[oi] = op; InvalidateLight(cell.x, cell.y); lightTimer = 0f; }
             }
             platingTile = null;   // building may have laid or pried tiles
+            pipeTimer = 0f;
+            cableTimer = 0f;
             StationFile f = map.File;
             for (; knownObjects < f.objects.Length; knownObjects++)
             {
                 // Objects built during the shift (barricades) join their chunk.
                 StationObject o = f.objects[knownObjects];
+                if (o.kind == "closet" && AddClosetView(sim.MachineOfObject(knownObjects))) continue;
                 int ch = (o.x / Chunk) + (o.y / Chunk) * ChunksX;
                 if (chunkObjects[ch] == null) chunkObjects[ch] = new List<int>();
                 chunkObjects[ch].Add(knownObjects);
             }
-            if (map.InBounds(cell.x, cell.y)) BuildStaticChunk(cell.x / Chunk + cell.y / Chunk * ChunksX);
+            // the chunk is rebuilt once at the next refresh, however many of its tiles changed (a client's first map
+            // touches thousands of tiles: rebuilding a chunk for each one froze the window for minutes)
+            DirtySurfaceChunks(cell);
+        }
+
+        void DirtySurfaceChunks(Int2 cell)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    int x = cell.x + dx, y = cell.y + dy;
+                    if (map.InBounds(x,y)) dirtyChunks.Add(x / Chunk + y / Chunk * ChunksX);
+                }
+        }
+
+        readonly HashSet<int> dirtyChunks = new HashSet<int>();
+
+        void RebuildDirtyChunks()
+        {
+            if (dirtyChunks.Count == 0) return;
+            foreach (int c in dirtyChunks) BuildStaticChunk(c);
+            dirtyChunks.Clear();
         }
 
         // ------------------------------------------------------------ effects
@@ -878,6 +1282,82 @@ namespace Starforge
         }
 
         readonly List<SpriteRenderer> fxViews = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> inflatableViews = new List<SpriteRenderer>();
+        readonly Dictionary<int, Transform[]> crashViews = new Dictionary<int, Transform[]>();
+
+        /// <summary>A crashing craft (StationSim.Crash): its hull (the look shuttle's tiles and fittings) high and big, coming
+        /// down on its line and shrinking to its size, tumbling a little; its black shadow on the ground closing in.</summary>
+        void RefreshCrashes()
+        {
+            List<int> live = new List<int>();
+            foreach (Crash c in sim.Crashes)
+            {
+                live.Add(c.Id);
+                Transform[] v;
+                if (!crashViews.TryGetValue(c.Id, out v))
+                {
+                    v = new[] { new GameObject("Crash").transform, new GameObject("CrashShadow").transform };
+                    v[0].SetParent(root, false); v[1].SetParent(root, false);
+                    StationFile f = map.File;
+                    Vector2 mid = c.Look.Center;
+                    foreach (int i in c.Look.Cells)
+                    {
+                        int t = c.Look.TurfSprite(f, i);
+                        if (!atlas.Valid(t)) continue;
+                        Int2 cc = map.FromIndex(i);
+                        Vector3 lp = new Vector3(cc.x - mid.x, cc.y - mid.y, 0f);
+                        SpriteRenderer a = NewSprite(v[0], "T", lp, OrderMarkers - 2); a.sprite = atlas.GetHD(t);
+                        SpriteRenderer b = NewSprite(v[1], "S", lp, OrderHigh - 1); b.sprite = a.sprite; b.color = new Color(0f, 0f, 0f, 0.45f);
+                    }
+                    foreach (int k in c.Look.Objects)
+                    {
+                        StationObject o = f.objects[k];
+                        if (!atlas.Valid(o.s)) continue;
+                        SpriteRenderer a = NewSprite(v[0], "O", new Vector3(o.x + o.px / 32f - mid.x, o.y + o.py / 32f - mid.y, -0.001f), OrderMarkers - 1); a.sprite = atlas.GetHD(o.s);
+                    }
+                    crashViews[c.Id] = v;
+                }
+                float h = c.Height, k01 = c.Progress;
+                Vector2 pos = c.Pos;
+                v[0].position = new Vector3(pos.x - 0.5f * h, pos.y - 0.5f * h + 1.5f * (1f - k01), 0f);
+                v[0].localScale = new Vector3(h, h, 1f);
+                v[0].localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(Time.time * 3f + c.Id) * 8f * (1f - k01) + k01 * 25f);
+                v[1].position = new Vector3(c.Target.x - 0.5f, c.Target.y - 0.5f, 0f);
+                float sh = 0.4f + 0.6f * k01;
+                v[1].localScale = new Vector3(sh, sh, 1f);
+                foreach (SpriteRenderer s in v[1].GetComponentsInChildren<SpriteRenderer>()) s.color = new Color(0f, 0f, 0f, 0.15f + 0.4f * k01);
+            }
+            List<int> gone = new List<int>();
+            foreach (KeyValuePair<int, Transform[]> kv in crashViews) if (!live.Contains(kv.Key)) gone.Add(kv.Key);
+            foreach (int id in gone) { foreach (Transform t in crashViews[id]) if (t != null) Destroy(t.gameObject); crashViews.Remove(id); }
+        }
+
+        /// <summary>Inflated walls and doors (SierraBay12 inflatable.dmi): a door plays its opening and closing frames.</summary>
+        void RefreshInflatables()
+        {
+            int n = 0;
+            foreach (Inflatable f in sim.Inflatables)
+            {
+                if (n >= inflatableViews.Count) inflatableViews.Add(NewSprite(root, "Inflatable", Vector3.zero, OrderObjects + 1));
+                SpriteRenderer v = inflatableViews[n++];
+                v.enabled = FogOfWar.Visible(new Vector2(f.Cell.x + 0.5f, f.Cell.y + 0.5f));
+                float age = sim.Elapsed - f.ChangedAt;
+                if (!f.Door) v.sprite = SpriteLibrary.Get("fx_inflatable_wall");
+                else if (age < 1f)
+                {
+                    Sprite[] fr = SpriteLibrary.Frames(f.Open ? "fx_inflatable_door_opening" : "fx_inflatable_door_closing");
+                    v.sprite = fr[Mathf.Clamp((int)(age * fr.Length), 0, fr.Length - 1)];
+                }
+                else v.sprite = SpriteLibrary.Get(f.Open ? "fx_inflatable_door_open" : "fx_inflatable_door_closed");
+                // a fresh one swells up into shape
+                float swell = Mathf.Clamp01((sim.Elapsed - f.ChangedAt) / 0.35f);
+                float k = f.Door ? 1f : 0.6f + 0.4f * (1f - (1f - swell) * (1f - swell));
+                v.transform.localScale = new Vector3(k, k, 1f);
+                v.transform.position = new Vector3(f.Cell.x + 0.5f - 0.5f * k, f.Cell.y + 0.5f - 0.5f * k, 0f);
+                v.color = Color.Lerp(new Color(1f, 0.75f, 0.7f), Color.white, f.Health / 20f);
+            }
+            for (int i = n; i < inflatableViews.Count; i++) inflatableViews[i].enabled = false;
+        }
         readonly List<SpriteRenderer> projViews = new List<SpriteRenderer>();
 
         static void Quad(Dictionary<int, Batch> batches, StationSprite r, Texture2D sheet, float x, float y, float px, float py)
@@ -964,24 +1444,60 @@ namespace Starforge
         void BuildClosets()
         {
             closetViews.Clear();
+            closetLamps.Clear();
+            closetShadows.Clear();
             mechViews.Clear();
-            Transform parent = new GameObject("Closets").transform;
-            parent.SetParent(root, false);
-            foreach (Machine m in sim.Machines)
-            {
-                if ((m.Cls != "closet" && !IsToggleView(m)) || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) continue;
-                StationObject o = map.File.objects[m.ObjIndex];
-                SpriteRenderer sr = NewSprite(parent, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
-                sr.sprite = atlas.GetHD(o.s);
-                if (m.Cls == "closet" || m.Cls == "filing")
-                {
-                    SpriteRenderer sh = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
-                    sh.sprite = sr.sprite;
-                    sh.color = ShadowColor;
-                }
-                closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
-            }
+            closetRoot = new GameObject("Closets").transform;
+            closetRoot.SetParent(root, false);
+            foreach (Machine m in sim.Machines) AddClosetView(m);
         }
+
+        Transform closetRoot;
+
+        bool AddClosetView(Machine m)
+        {
+            if (m == null || (m.Cls != "closet" && !IsToggleView(m) && m.Type != AdultCatalog.Vendor)
+                || m.ObjIndex < 0 || m.ObjIndex >= map.File.objects.Length) return false;
+            StationObject o = map.File.objects[m.ObjIndex];
+            SpriteRenderer sr = NewSprite(closetRoot, "Closet", new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f), OrderObjects + 1);
+            sr.sprite = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(o.s);
+            if (m.Cls == "closet" || m.Cls == "filing")
+            {
+                SpriteRenderer shadow = NewSprite(sr.transform, "Shadow", new Vector3(2f / 32f, -3f / 32f, 0f), OrderObjects);
+                shadow.sprite = sr.sprite;
+                shadow.color = ShadowColor;
+                closetShadows[m] = shadow;
+            }
+            closetViews.Add(new KeyValuePair<Machine, SpriteRenderer>(m, sr));
+            if (m.Cls == "closet" && m.Type != null && (m.Type.Contains("secure") || m.Locked))
+            {
+                bool crate = m.Type.StartsWith("/obj/structure/closet/crate", System.StringComparison.Ordinal);
+                Vector3 anchor = crate ? CrateLampAnchor : ClosetLampAnchor;
+                Vector2 lens = crate ? new Vector2(6f, 1f) : new Vector2(2f, 3f);
+                SpriteRenderer lamp = NewSprite(sr.transform, "LockLamp", anchor, OrderGlow + 1);
+                lamp.sprite = SpriteLibrary.Get("white");
+                if (lamp.sprite != null)
+                {
+                    Vector3 size = lamp.sprite.bounds.size;
+                    lamp.transform.localScale = new Vector3(lens.x / (32f * size.x), lens.y / (32f * size.y), 1f);
+                }
+                SpriteRenderer halo = NewSprite(sr.transform, "LockHalo", anchor, OrderGlow);
+                halo.sprite = SpriteLibrary.Get("glow");
+                if (additive != null) halo.sharedMaterial = additive;
+                if (halo.sprite != null) halo.transform.localScale = Vector3.one * (0.21f / halo.sprite.bounds.size.x);
+                closetLamps[m] = (lamp, halo);
+            }
+            return true;
+        }
+
+        // The lens covers x=19..20 and y=32..34 (top-down) in the 32×48 closet cell.
+        // StationAtlas sprites pivot at the lower-left of their full cell, including transparent margins.
+        public static readonly Vector3 ClosetLampAnchor = new Vector3(20f / 32f, 14.5f / 32f, 0f);
+        // crates.dmi securecrater/securecrateg occupy x=18..23 and y=24 in a 32×32 cell.
+        static readonly Vector3 CrateLampAnchor = new Vector3(21f / 32f, 7.5f / 32f, 0f);
+        readonly Dictionary<Machine, (SpriteRenderer lamp, SpriteRenderer halo)> closetLamps =
+            new Dictionary<Machine, (SpriteRenderer, SpriteRenderer)>();
+        readonly Dictionary<Machine, SpriteRenderer> closetShadows = new Dictionary<Machine, SpriteRenderer>();
 
         ObjectAnimView objectAnims;
         SuitStorageView suitStorage;
@@ -1038,6 +1554,7 @@ namespace Starforge
             if (deviceNodes != null) deviceNodes.Refresh();
             if (construction != null) construction.Refresh();
             if (creatures != null) creatures.Refresh();
+            if (med != null) med.Refresh();
             if (plants != null) plants.Refresh();
             if (minerals != null) minerals.Refresh();
             if (vehicles != null) vehicles.Refresh();
@@ -1049,10 +1566,27 @@ namespace Starforge
                 // the open or closed door must not show at the same time.
                 bool swinging = objectAnims != null && objectAnims.ClosetSwinging(m);
                 int s = swinging && m.Info.spriteBody >= 0 ? m.Info.spriteBody : m.Opened && m.Info.spriteOpen >= 0 ? m.Info.spriteOpen : o.s;
-                Sprite sp = atlas.GetHD(s);
+                Sprite sp = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : atlas.GetHD(s);
                 if (kv.Value.sprite != sp) kv.Value.sprite = sp;
-                kv.Value.enabled = !map.Removed[m.ObjIndex];   // taken apart, or gone with a shuttle
+                bool visible = !map.Removed[m.ObjIndex] && !map.Away(o.x, o.y);
+                kv.Value.enabled = visible;
+                if (closetShadows.TryGetValue(m, out SpriteRenderer shadow))
+                {
+                    shadow.sprite = sp;
+                    shadow.enabled = visible;
+                }
+                if (closetLamps.TryGetValue(m, out var lights))
+                {
+                    bool lit = visible && !m.Opened && !swinging && !m.Broken;
+                    lights.lamp.enabled = lit;
+                    lights.halo.enabled = lit;
+                    Color color = m.Locked ? new Color(1f, 0.24f, 0.15f) : new Color(0.26f, 1f, 0.44f);
+                    lights.lamp.color = color;
+                    color.a = 0.32f;
+                    lights.halo.color = color;
+                }
                 Vector3 want = new Vector3(o.x + o.px / 32f, o.y + o.py / 32f, 0f);   // dragged closets slide to their new tile
+                if (m.Type == AdultCatalog.Vendor) want += new Vector3(0.5f, 0.5f, 0f);
                 // glide at the puller's pace: faster the further behind, so it never stops and jumps
                 float lag = Vector3.Distance(kv.Value.transform.position, want);
                 kv.Value.transform.position = lag > 2.5f ? want : Vector3.MoveTowards(kv.Value.transform.position, want, Time.deltaTime * Mathf.Max(4.5f, lag * 9f));
@@ -1065,6 +1599,7 @@ namespace Starforge
                 if (e.Def.kind != "mech" || e.Holder != null || e.Container != null || body == null) continue;
                 if (n >= mechViews.Count) mechViews.Add(NewSprite(root, "Mech", Vector3.zero, OrderPawns - 1));
                 mechViews[n].sprite = body[0];
+                mechViews[n].transform.localScale = new Vector3(CharacterSprites.MechScale, CharacterSprites.MechScale, 1f);
                 mechViews[n].transform.position = new Vector3(e.Pos.x, e.Pos.y, e.Pos.y * 0.01f);
                 mechViews[n].enabled = true;
                 n++;
@@ -1075,6 +1610,13 @@ namespace Starforge
         readonly HashSet<ItemEntity> moving = new HashSet<ItemEntity>();
         ItemMotionView itemMotion;
         AmbientFxView ambient;
+        WildlifeView wildlife;
+        BsMinerView bsMinerView;
+        FloorLiquidView floorLiquids;
+        MoldView moldView;
+        ShieldView shieldView;
+        FootprintView footprints;
+        JukeboxView jukeboxView;
         LiquidView liquids;
         PipeGasView pipeGas;
         LevelMaskView levelMask;
@@ -1083,6 +1625,7 @@ namespace Starforge
         List<int> monitorObjects;   // computer consoles: their screens give a weak light
         MeteorView meteors;
         ContainerView containers;
+        MedView med;
         PowerView power;
         ShuttleView shuttleView;
         AreaOverlay areaOverlay;
@@ -1250,7 +1793,7 @@ namespace Starforge
                 float s = l.Info.fixture ? 1.2f + l.Info.range * 0.12f : 0.7f;
                 g.transform.localScale = new Vector3(s, s, 1f);
                 Color c = PostFX.Mood ? LampColor(l) : ParseColor(l.Info.color);
-                c.a = l.Info.fixture ? 0.15f : 0.1f;
+                c.a = l.Info.fixture ? 0.20f : 0.09f;
                 g.color = c;
                 glows.Add(g);
                 // a beam of light from a wall lamp into the room (BM fixtures sit on the wall they face away from)
@@ -1266,7 +1809,7 @@ namespace Starforge
                     cone.transform.localScale = new Vector3(len * 0.9f, len, 1f);
                     cone.transform.rotation = Quaternion.Euler(0f, 0f, d == 2 ? 180f : d == 4 ? -90f : d == 8 ? 90f : 0f);
                     Color cc = LampColor(l);
-                    cc.a = 0.075f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
+                    cc.a = 0.10f * Mathf.Clamp(l.Info.power, 0.6f, 1.4f);
                     cone.color = cc;
                 }
                 cones.Add(cone);
@@ -1311,6 +1854,7 @@ namespace Starforge
                 float amb = spaceTile ? 1f : LightQuality == 1 ? 0.42f : 0.05f;
                 lr[i] = lg[i] = lb[i] = amb;
                 if (!spaceTile && LightQuality >= 2) { lr[i] = 0.035f; lg[i] = 0.045f; lb[i] = 0.075f; }
+                if (!spaceTile && sim.IsOutdoor(i)) { Color sky = sim.SkyAt(i); lr[i] = Mathf.Max(lr[i], sky.r); lg[i] = Mathf.Max(lg[i], sky.g); lb[i] = Mathf.Max(lb[i], sky.b); }   // open ground: the sky's light (StationSim.DayNight)
             }
             int fireLights = 0;
             // lava is a light source: each lava tile glows, and along its edge the glow reaches the ground around
@@ -1353,6 +1897,15 @@ namespace Starforge
                 if (on) Spread(l.Info.x, l.Info.y, (l.Info.fixture ? l.Info.range * 0.85f : Mathf.Max(1.5f, l.Info.range)) * (LightQuality >= 3 ? 1.1f : 1f), LampColor(l), (l.Info.fixture ? 1.05f * l.Info.power : 0.55f) * (LightQuality >= 3 ? 0.85f : 1f) * (PostFX.Mood ? 1.12f : 1f));
                 else if (!gone && !powered && l.On && l.Info.fixture && (l.Info.x + l.Info.y) % 3 == 0) Spread(l.Info.x, l.Info.y, 3f, new Color(1f, 0.15f, 0.12f), 0.45f);   // BM emergency lights need their tube
             }
+            // Sierra-style: every lit screen and status lamp throws a little light of its own colour around it
+            for (int g = 0; g < machGlows.Count; g++)
+            {
+                Machine gm = machGlowMach[g];
+                bool lit = gm != null ? !gm.Broken && (gm.Cls == "apc" || !sim.MachineUnpowered(gm)) : machGlowObj[g] >= 0 && !map.Removed[machGlowObj[g]] && sim.AreaPowered(map.File.area[map.File.objects[machGlowObj[g]].x + map.File.objects[machGlowObj[g]].y * map.Width]);
+                if (!lit) continue;
+                Vector3 gp = machGlows[g].transform.position;
+                Spread(Mathf.FloorToInt(gp.x), Mathf.FloorToInt(gp.y), gm != null && gm.Cls == "apc" ? 1.4f : 2.1f, machGlowColor[g], gm != null && gm.Cls == "apc" ? 0.16f : 0.24f);
+            }
             for (int i = 0; i < n; i++)
             {
                 if (sim.Atmos.Fire[i] > 0f) { lr[i] += 0.5f; lg[i] += 0.25f; lb[i] += 0.05f; if (fireLights++ < 160) Spread(i % w, i / w, 3.5f, new Color(1f, 0.55f, 0.2f), 0.7f); }
@@ -1371,10 +1924,14 @@ namespace Starforge
 
         /// <summary>The tile's 2 x 2 texels: a floor is one colour; a wall shows its south face lit by what reaches it and
         /// its north half by the room behind it (no light passes from one side to the other).</summary>
+        /// <summary>One look for every player, no slider: the lit world a touch under full (lamps warm, shadows deep).</summary>
+        const float Brightness = 0.82f;
+
         void WriteTile(int i)
         {
             int w = map.Width, x = i % w, y = i / w, W2 = w * 2;
             Color32 c = ToneTile(i);
+            if (!Mathf.Approximately(Brightness, 1f)) c = new Color32((byte)Mathf.Min(255f, c.r * Brightness), (byte)Mathf.Min(255f, c.g * Brightness), (byte)Mathf.Min(255f, c.b * Brightness), 255);   // the player's world brightness (settings)
             Color32 north = c;
             if (opaque[i])
             {
@@ -1704,6 +2261,9 @@ namespace Starforge
             RecomputeLights();
         }
 
+        static readonly int[] VisibleGases = { AtmosGrid.GPlasma, AtmosGrid.GN2O, AtmosGrid.GH2O, AtmosGrid.GTrit };
+        static readonly float[] VisibleAt = { 1f, 4f, 20f, 1f };   // moles before a gas shows (vapour only as real fog)
+
         void RecomputeGas()
         {
             AtmosGrid a = sim.Atmos;
@@ -1715,6 +2275,17 @@ namespace Starforge
                 {
                     float p = a.Pressure(i);
                     if (p < 70f) c = new Color32(120, 170, 255, (byte)Mathf.Min(110f, (70f - p) * 1.6f));
+                    // BM gas_overlay: plasma, N2O, water vapour and tritium are seen once there is enough of them
+                    // (MOLES_GAS_VISIBLE 0.25 mol, thicker with every MOLES_GAS_VISIBLE_STEP); the thickest gas tints the tile
+                    // (the overlay is not darkened by the lighting, so it stays faint: only a real cloud shows, never normal air)
+                    float best = 0f; int bg = -1;
+                    for (int v = 0; v < VisibleGases.Length; v++) { float mol = a.Gas[VisibleGases[v]][i]; if (mol >= VisibleAt[v] && mol / VisibleAt[v] > best) { best = mol / VisibleAt[v]; bg = VisibleGases[v]; } }
+                    if (bg >= 0)
+                    {
+                        Color32 gc = bg == AtmosGrid.GPlasma ? new Color32(200, 80, 180, 0) : bg == AtmosGrid.GN2O ? new Color32(200, 200, 215, 0) : bg == AtmosGrid.GH2O ? new Color32(160, 190, 230, 0) : new Color32(90, 220, 110, 0);
+                        gc.a = (byte)Mathf.Clamp(14f + best * 10f, 14f, 70f);
+                        c = gc;
+                    }
                 }
                 gasPx[i] = c;
             }
@@ -1763,6 +2334,9 @@ namespace Starforge
                     Color c;
                     if (m.Cls == "apc") c = new Color(0.3f, 1f, 0.45f);
                     else if (m.Cls == "vending") c = new Color(1f, 0.8f, 0.45f);
+                    else if (m.Cls == "smes" || m.Cls == "rd_server" || (m.Type != null && (m.Type.Contains("telecomms") || m.Type.Contains("/server")))) c = new Color(0.35f, 1f, 0.5f);
+                    else if (m.Cls == "airalarm" || m.Cls == "firealarm" || (m.Type != null && (m.Type.Contains("airalarm") || m.Type.Contains("firealarm")))) c = new Color(0.4f, 1f, 0.6f);
+                    else if (m.Type != null && (m.Type.Contains("sleeper") || m.Type.Contains("cryo_cell") || m.Type.Contains("chem_dispenser") || m.Type.Contains("chem_master") || m.Type.Contains("operating_computer") || m.Type.Contains("dna_scanner") || m.Type.Contains("smartfridge") || m.Type.Contains("microwave") || m.Type.Contains("recharger"))) c = new Color(0.45f, 0.85f, 1f);
                     else if (m.Type != null && (m.Type.Contains("protolathe") || m.Type.Contains("autolathe") || m.Type.Contains("mecha_part_fabricator") || m.Type.Contains("circuit_imprinter"))) c = new Color(1f, 0.6f, 0.25f);
                     else continue;
                     AddMachGlow(glow, -1, m, c, new Vector3(m.X + 0.5f, m.Y + (m.Cls == "apc" ? 0.5f : 0.7f), 0f));
@@ -1792,7 +2366,10 @@ namespace Starforge
                 }
                 if (!MachineGlow || !on || !FogOfWar.Visible(at)) { g.enabled = false; continue; }
                 float dark = Mathf.Clamp01(1f - BrightnessAt(at) * 1.4f);
-                float a = (0.06f + 0.34f * dark) * (0.85f + 0.15f * Mathf.Sin(t * 1.7f + at.x * 0.9f + at.y * 0.4f));
+                float a = (0.1f + 0.5f * dark) * (0.85f + 0.15f * Mathf.Sin(t * 1.7f + at.x * 0.9f + at.y * 0.4f));
+                Machine bm = machGlowMach[i];
+                if (bm != null && (bm.Cls == "smes" || bm.Cls == "rd_server" || (bm.Type != null && (bm.Type.Contains("telecomms") || bm.Type.Contains("/server")))))
+                    a *= ((int)(t * 2.5f + at.x * 1.7f + at.y * 2.3f)) % 3 == 0 ? 0.25f : 1f;   // activity LEDs blink
                 g.enabled = a > 0.01f;
                 c.a = a;
                 g.color = c;
@@ -1813,6 +2390,7 @@ namespace Starforge
         {
             Current = this;
             if (sim == null) return;
+            HangWatch.Stage = "Render.RebuildDirtyChunks"; RebuildDirtyChunks();
             if (walls != null) walls.Tick(Time.deltaTime);
             if (fog != null) fog.Refresh(Time.deltaTime, false);
             // doors built during the shift (an airlock assembly finished)
@@ -1843,12 +2421,19 @@ namespace Starforge
             }
             if (shuttleView != null) shuttleView.Update(Time.deltaTime);
             if (areaOverlay != null) areaOverlay.Update();
-            RefreshContainersAndMechs();
-            RefreshDragged();
-            RefreshSeatOverlays();
-            RefreshEffects();
+            HangWatch.Stage = "Render.RefreshContainersAndMechs"; RefreshContainersAndMechs();
+            HangWatch.Stage = "Render.RefreshDragged"; RefreshDragged();
+            HangWatch.Stage = "Render.RefreshSeatOverlays"; RefreshSeatOverlays();
+            HangWatch.Stage = "Render.RefreshEffects"; RefreshEffects();
             if (itemMotion != null) itemMotion.Update(Time.deltaTime);
             if (ambient != null) ambient.Update(Time.deltaTime);
+            if (wildlife != null) wildlife.Update(Time.deltaTime);
+            if (bsMinerView != null) bsMinerView.Update();
+            if (floorLiquids != null) floorLiquids.Update();
+            if (moldView != null) moldView.Update();
+            if (shieldView != null) shieldView.Update();
+            if (footprints != null) footprints.Update();
+            if (jukeboxView != null) jukeboxView.Update();
             if (meteors != null) meteors.Update(Time.deltaTime);
             if (containers != null) containers.Update(Time.deltaTime);
             if (power != null) power.Update();
@@ -1859,16 +2444,18 @@ namespace Starforge
             }
             messTimer -= Time.deltaTime;
             if (messesDirty || messTimer <= 0f) { messesDirty = false; messTimer = 5f; RebuildMesses(); }
-            RefreshDoorLights();
-            RefreshCables();
-            RefreshPipes();
+            HangWatch.Stage = "Render.RefreshDoorLights"; RefreshDoorLights();
+            HangWatch.Stage = "Render.RefreshCables"; RefreshCables();
+            HangWatch.Stage = "Render.RefreshPipes"; RefreshPipes();
             if (levelMask != null && Camera.main != null) levelMask.Update(Camera.main.transform.position);
             if (wallDamage != null) wallDamage.Refresh();
-            RefreshAtmosFx();
-            RefreshHandLights();
-            RefreshMachineGlows();
-            RefreshVents();
-            RefreshAnimatedItems();
+            HangWatch.Stage = "Render.RefreshAtmosFx"; RefreshAtmosFx();
+            HangWatch.Stage = "Render.RefreshHandLights"; RefreshHandLights();
+            HangWatch.Stage = "Render.RefreshInflatables"; RefreshInflatables();
+            HangWatch.Stage = "Render.RefreshCrashes"; RefreshCrashes();
+            HangWatch.Stage = "Render.RefreshMachineGlows"; RefreshMachineGlows();
+            HangWatch.Stage = "Render.RefreshVents"; RefreshVents();
+            HangWatch.Stage = "Render.RefreshAnimatedItems"; RefreshAnimatedItems();
             if (breachViews.Count != sim.Breaches.Count || breachStamp != BreachHash()) RebuildBreaches();
 
             lightTimer -= Time.deltaTime;
@@ -1883,7 +2470,7 @@ namespace Starforge
             if (gasTimer <= 0f) { gasTimer = 0.4f; RecomputeGas(); }
             UpdateMarkers();
 
-            RefreshPipeRiders();
+            HangWatch.Stage = "Render.RefreshPipeRiders"; RefreshPipeRiders();
             if (parallax != null) parallax.Refresh(cam);
             else if (cam != null && spaceQuad != null)
             {
@@ -1978,9 +2565,9 @@ namespace Starforge
                         fg.enabled = true;
                         fg.sprite = glow;
                         float flick = 0.75f + 0.25f * Mathf.PerlinNoise(tm * 6f, i * 0.13f);
-                        fg.color = new Color(1f, 0.5f, 0.15f, 0.45f * flick);
+                        fg.color = new Color(1f, 0.5f, 0.15f, 0.2f * flick);   // overlapping on a burning floor: kept faint, the flames light the room (VfxView)
                         fg.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
-                        fg.transform.localScale = Vector3.one * (2.2f + flick * 0.6f);
+                        fg.transform.localScale = Vector3.one * (1.8f + flick * 0.5f);
                         continue;
                     }
                     if (a.Plasma[i] > 0.4f)
@@ -2056,7 +2643,7 @@ namespace Starforge
             if (flare) flick = 0.75f + 0.25f * Mathf.PerlinNoise(Time.time * 9f, at.y);   // LIGHT_COLOR_FLARE, flickering
             // the light itself goes into the light map (UpdateDynamicLights); the sprite is only the faint glow in the air
             Color lc = flare ? new Color(1f, 0.42f, 0.25f) : welder ? new Color(0.7f, 0.85f, 1f) : new Color(1f, 0.88f, 0.7f);
-            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 1f : welder ? 0.6f : 1.05f) * flick });
+            dynLights.Add(new DynLight { At = at, Radius = radius, Color = lc, Power = (flare ? 0.9f : welder ? 0.55f : 0.8f) * flick });   // a torch lights the way, not a white hole in the middle
             v.color = flare ? new Color(0.98f, 0.3f, 0.12f, 0.12f * flick) : welder ? new Color(0.6f, 0.8f, 1f, 0.14f * flick) : new Color(1f, 0.9f, 0.75f, 0.06f);
             v.transform.position = new Vector3(at.x, at.y, 0f);
             v.transform.localScale = Vector3.one * radius * 1.1f;
@@ -2168,7 +2755,7 @@ namespace Starforge
             {
                 int x = kv.Key % map.Width, y = kv.Key / map.Width;
                 if (Mathf.Abs(x - c.x) > rx || Mathf.Abs(y - c.y) > ry || map.Away(kv.Key)) continue;
-                bool bare = platingTile[kv.Key];
+                bool bare = UtilityTileExposed(kv.Key);
                 foreach (Machine m in kv.Value)
                 {
                     int layer = m.Info.layer <= 0 ? 2 : m.Info.layer;
@@ -2219,7 +2806,7 @@ namespace Starforge
                 {
                     List<PipeSeg> l = sim.PipesAt(new Int2(x, y));
                     if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
-                    bool bare = platingTile[x + y * map.Width];
+                    bool bare = UtilityTileExposed(x + y * map.Width);
                     foreach (PipeSeg p in l)
                     {
                         if (!bare && !xray && !p.Visible) continue;
@@ -2432,6 +3019,12 @@ namespace Starforge
             for (int i = n; i < ventViews.Count; i++) ventViews[i].enabled = false;
         }
 
+        bool UtilityTileExposed(int tile)
+        {
+            int type = map.File.turfKind[tile];
+            return type != StationFile.TurfWall && (type == StationFile.TurfSpace || platingTile[tile] || sim.Breaches.Contains(tile));
+        }
+
         /// <summary>Cables near the camera: always on bare plating, everywhere (dimmed) in the engineering view.</summary>
         void RefreshCables()
         {
@@ -2457,7 +3050,7 @@ namespace Starforge
                 {
                     List<Cable> l = sim.CablesAt(new Int2(x, y));
                     if (l == null || map.Away(x + y * map.Width)) continue;   // a ruin or shuttle that is not here this shift
-                    bool bare = platingTile[x + y * map.Width] || map.File.turfKind[x + y * map.Width] == StationFile.TurfSpace;
+                    bool bare = UtilityTileExposed(x + y * map.Width);
                     if (!bare && !xray) continue;
                     foreach (Cable cb in l)
                     {
@@ -2474,13 +3067,15 @@ namespace Starforge
                 }
             foreach (StationTerminal tm in map.File.terminals)
             {
-                if (Mathf.Abs(tm.x - c.x) > rx || Mathf.Abs(tm.y - c.y) > ry) continue;
+                if (Mathf.Abs(tm.x - c.x) > rx || Mathf.Abs(tm.y - c.y) > ry || map.Away(tm.x, tm.y)) continue;
+                bool bare = UtilityTileExposed(map.Index(tm.x, tm.y));
+                if (!bare && !xray) continue;
                 if (n >= cableViews.Count) cableViews.Add(NewSprite(root, "Cable", Vector3.zero, OrderTurf + 1));
                 SpriteRenderer v = cableViews[n++];
                 v.enabled = true;
                 v.sprite = SpriteLibrary.Get("fx_power_term");
-                v.color = Color.white;
-                v.sortingOrder = OrderTurf + 2;
+                v.color = new Color(1f, 1f, 1f, bare ? 1f : .55f);
+                v.sortingOrder = bare ? OrderTurf + 2 : OrderItems + 2;
                 v.transform.position = new Vector3(tm.x + 0.5f, tm.y + 0.5f, 0f);
             }
             for (int i = n; i < cableViews.Count; i++) cableViews[i].enabled = false;

@@ -9,7 +9,7 @@ namespace Starforge
     /// <summary>
     /// Scripted smoke test for built players:
     ///   STARFORGE.exe -sfstation -sfshotdir C:\shots [-sfjob scientist] [-sfquit]
-    /// Walks through menus and station systems (R&D, protolathe, cyborg assembly, security, atmos, wheel, admin, blackout),
+    /// Walks through menus and station systems (R&D, protolathe, cyborg assembly, security, atmos, interaction menu, admin, blackout),
     /// takes a screenshot per step and logs what the simulation did. Inactive in normal play.
     /// </summary>
     public class StationDemo : MonoBehaviour
@@ -40,7 +40,7 @@ namespace Starforge
         IEnumerator Shot(string name)
         {
             yield return new WaitForEndOfFrame();
-            Application.CaptureScreenshot(Path.Combine(dir, name + ".png"));
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, name + ".png"));
             yield return new WaitForSeconds(0.6f);
         }
 
@@ -241,10 +241,10 @@ namespace Starforge
             {
                 near.Position = p.Position + new Vector2(1f, 0f);
                 near.Obj = new Objective();
-                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                game.UI.OpenInteraction(near);
                 yield return Wait(0.6f);
-                yield return Shot("37_wheel");
-                game.UI.CloseWheel();
+                yield return Shot("37_interaction");
+                game.UI.CloseInteraction();
                 game.UI.DemoCommand(near);
                 yield return Wait(0.6f);
                 yield return Shot("38_command");
@@ -252,9 +252,388 @@ namespace Starforge
             }
         }
 
+        IEnumerator CheckCargoDelivery()
+        {
+            StationSim sim = game.Sim;
+            CargoPack pack = sim.CargoPacks.Find(p => p.Cost <= sim.CargoBudget && p.Items != null && p.Items.Length > 0
+                && p.Structures.Length == 0 && p.Access != null && p.Access.Length > 0 && p.Crate != null && p.Crate.Contains("/secure"));
+            List<Int2> bay = sim.Map.RoleSpots("cargo");
+            int free = bay == null ? -1 : bay.FindIndex(cell => !sim.Map.Away(cell.x, cell.y) && !sim.Map.IsSolid(cell.x, cell.y)
+                && sim.Map.File.turfKind[sim.Map.Index(cell.x, cell.y)] == StationFile.TurfFloor
+                && sim.MachineAt(cell) == null && sim.Map.DoorAt(cell.x, cell.y) == null);
+            if (pack == null || free < 0)
+            {
+                Debug.LogError("STARFORGE cargo check: no test crate or unloading tile");
+                yield break;
+            }
+
+            CrewMember player = sim.Player;
+            int balance = sim.CargoBudget;
+            string requestError = sim.RequestCargo(pack, player, "Для пополнения аварийных запасов отдела");
+            var request = sim.CargoRequests.Count > 0 ? sim.CargoRequests[0] : null;
+            Machine console = sim.Machines.Find(m => m.Cls == "cargo" && !sim.Map.Away(m.X, m.Y)
+                && !sim.MachineUnpowered(m) && (m.Type == null || !m.Type.Contains("/request")));
+            if (requestError != null || request == null || console == null || sim.CargoBudget != balance
+                || sim.ResolveCargoRequest(request, player, true, console) == null)
+            {
+                Debug.LogError("STARFORGE cargo check: requisition or ID check failed");
+                yield break;
+            }
+            Near(console);
+            game.CameraRig.SnapTo(console.Center);
+            game.UI.MinimalHud = false;
+            game.UI.OpenMachine(console);
+            game.UI.DemoCargoRequests();
+            yield return Wait(0.8f);
+            yield return Shot("cargo_request");
+
+            AccessSet originalAccess = player.Access;
+            player.Access = new AccessSet(new[] { 31 });
+            yield return Shot("cargo_approve");
+            game.UI.showCargoFlight = true;
+            yield return Wait(0.5f);
+            yield return Shot("cargo_flight");
+            game.UI.showCargoFlight = false;
+            string error = sim.ResolveCargoRequest(request, player, true, console);
+            player.Access = originalAccess;
+            game.UI.CloseMachine();
+            game.UI.MinimalHud = true;
+            if (error != null || sim.CargoRequests.Count != 0 || sim.PendingDeliveries != 1)
+            {
+                Debug.LogError("STARFORGE cargo check: approved requisition did not queue the order");
+                yield break;
+            }
+            Log("cargo check: requisition queued unpaid, assistant refused, Cargo ID approved");
+
+            // Keep the only unloading tile occupied long enough for the shuttle to arrive.
+            Int2 tile = bay[free];
+            bay.Clear();
+            bay.Add(tile);
+            Vector2 previous = player.Position;
+            player.Position = new Vector2(tile.x + 0.5f, tile.y + 0.5f);
+            for (int i = 0; i < 100 && sim.BlockedCargoDeliveries == 0; i++) sim.Tick(0.5f);
+            bool blocked = error == null && sim.BlockedCargoDeliveries == 1 && sim.MachineAt(tile) == null;
+            player.Position = previous;
+            for (int i = 0; i < 8 && sim.PendingDeliveries > 0; i++) sim.Tick(0.5f);
+            Machine crate = sim.MachineAt(tile);
+            if (!blocked || sim.PendingDeliveries != 0 || sim.CargoBudget != balance - pack.Cost
+                || crate == null || !crate.Locked || crate.Contents.Count == 0)
+            {
+                Debug.LogError("STARFORGE cargo check: order did not wait and unload as a locked crate");
+                yield break;
+            }
+
+            Near(crate);
+            game.CameraRig.SnapTo(crate.Center);
+            yield return Wait(0.8f);
+            Vector2 corner = new Vector2(tile.x, tile.y);
+            bool visible = Array.Exists(game.Renderer.GetComponentsInChildren<SpriteRenderer>(),
+                view => view.enabled && view.sprite != null && view.transform.parent != null && view.transform.parent.name == "Closets"
+                && ((Vector2)view.transform.position - corner).sqrMagnitude < 0.01f);
+            if (!visible) Debug.LogError("STARFORGE cargo check: delivered crate has no live sprite");
+            else Debug.Log("STARFORGE cargo check: blocked unloading resumed, crate is locked, stocked and visible");
+            yield return Shot("cargo_crate");
+
+            Vector2 lens = corner + new Vector2(21f / 32f, 7.5f / 32f);
+            SpriteRenderer lamp = Array.Find(game.Renderer.GetComponentsInChildren<SpriteRenderer>(),
+                v => v.name == "LockLamp" && ((Vector2)v.transform.position - lens).sqrMagnitude < 0.00001f);
+            bool red = lamp != null && lamp.enabled && lamp.color.r > lamp.color.g
+                && Mathf.Abs(lamp.bounds.size.x - 6f / 32f) < 0.001f && Mathf.Abs(lamp.bounds.size.y - 1f / 32f) < 0.001f;
+            var access = new List<int>(crate.Info.access);
+            if (crate.Info.oneAccess.Length > 0) access.Add(crate.Info.oneAccess[0]);
+            player.Access = new AccessSet(access);
+            string lockError = sim.ToggleLock(player, crate);
+            player.Access = originalAccess;
+            yield return Wait(0.3f);
+            bool green = lockError == null && lamp != null && lamp.enabled && lamp.color.g > lamp.color.r;
+            yield return Shot("cargo_crate_unlocked");
+            string openError = sim.ToggleCloset(player, crate);
+            yield return Wait(0.3f);
+            if (red && green && openError == null && !lamp.enabled)
+                Log("crate lamp check: aligned with the lens, red locked / green unlocked / off open");
+            else Debug.LogError("STARFORGE crate lamp check: position, size or lock state is incorrect");
+            yield return Shot("cargo_crate_open");
+        }
+
+        IEnumerator CheckResearchAnalyzer()
+        {
+            StationSim sim = game.Sim;
+            Machine analyzer = sim.MachinesOf("analyzer").Find(m => !sim.Map.Away(m.X, m.Y) && sim.Powered(m));
+            Machine console = sim.MachinesOf("rnd_console").Find(m => !sim.Map.Away(m.X, m.Y) && sim.Powered(m));
+            CrewMember player = sim.Player;
+            if (analyzer == null || console == null)
+            {
+                Debug.LogError("STARFORGE research check: no active analyst equipment");
+                yield break;
+            }
+            Near(analyzer);
+            game.CameraRig.SnapTo(analyzer.Center);
+            ItemEntity sample = sim.SpawnItem("/obj/item/pen", player.Position);
+            if (sample == null || !sim.Give(player, sample) || player.HeldItem != sample)
+            {
+                Debug.LogError("STARFORGE research check: could not hold sample");
+                yield break;
+            }
+            game.UI.MinimalHud = false;
+            game.UI.OpenMachine(analyzer);
+            yield return Wait(0.8f);
+            if (sim.LoadSample(analyzer, player) != null) { Debug.LogError("Analyzer load failed"); yield break; }
+            yield return Wait(0.4f);
+            yield return Shot("research_analyzer");
+            float before = sim.ResearchPoints;
+            string wrongDevice = sim.AnalyzeSample(console, player, out _);
+            string result = sim.AnalyzeSample(analyzer, player, out int gained);
+            if (wrongDevice != null && result == null && player.HeldItem == null && sim.ResearchPoints == before + gained)
+                Log("research check: console refused, analyzer consumed sample and awarded points");
+            else Debug.LogError("STARFORGE research check: analysis did not award points on the right device");
+            game.UI.CloseMachine();
+        }
+
+        IEnumerator HoverFrame(string name, Vector2 screen, string expected)
+        {
+            Log("hover pointer " + name + " " + Mathf.RoundToInt(screen.x) + " " + Mathf.RoundToInt(Screen.height - screen.y));
+            float deadline = Time.realtimeSinceStartup + 20f;
+            while (game.UI.DemoHoverText != expected && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            if (game.UI.DemoHoverText != expected)
+                Debug.LogError("STARFORGE hover mismatch " + name + " expected [" + expected + "] displayed [" + game.UI.DemoHoverText
+                    + "] cursor " + Input.mousePosition + " picked [" + game.Pick(game.MouseWorld()).Name + "] blocked " + game.UI.PointerOverUI);
+            yield return Shot("hover_" + name);
+        }
+
+        // Choose an interior sprite pixel so rounding to a physical mouse coordinate still hits the same object.
+        Vector2 HoverPixel(StationObject pane, Func<StationGame.PickResult, bool> matches)
+        {
+            Vector2 best = Vector2.zero;
+            float bestScore = float.MinValue;
+            Vector2 center = new Vector2(pane.x + 0.5f, pane.y + 0.5f);
+            for (int y = 0; y < 32; y += 2)
+                for (int x = 0; x < 32; x += 2)
+                {
+                    Vector2 p = new Vector2(pane.x + (x + 0.5f) / 32f, pane.y + (y + 0.5f) / 32f);
+                    if (!matches(game.Pick(p))) continue;
+                    float score = -(p - center).sqrMagnitude;
+                    for (int d = 0; d < 4; d++)
+                    {
+                        Int2 dir = Dirs.Vec(d);
+                        if (matches(game.Pick(p + new Vector2(dir.x, dir.y) / 16f))) score += 1f;
+                    }
+                    if (score > bestScore) { bestScore = score; best = p; }
+                }
+            return best;
+        }
+
+        IEnumerator CheckWindowHover()
+        {
+            StationSim sim = game.Sim;
+            CrewMember player = sim.Player;
+            StationObject[] objects = sim.Map.File.objects;
+            int window = -1;
+            float best = float.MaxValue;
+            Vector2 stand = player.Position;
+            for (int i = 0; i < objects.Length; i++)
+            {
+                StationObject o = objects[i];
+                if (o.kind != "window" || sim.Map.Removed[i] || sim.Map.Away(o.x, o.y) || sim.ObjectTitle(i) != "Армированное окно") continue;
+                if (sim.ShuttleAt(new Int2(o.x, o.y)) != null) continue;
+                for (int d = 0; d < 4; d++)
+                {
+                    Int2 at = new Int2(o.x + Dirs.Vec(d).x, o.y + Dirs.Vec(d).y);
+                    Vector2 center = new Vector2(at.x + 0.5f, at.y + 0.5f);
+                    float distance = (center - player.Position).sqrMagnitude;
+                    if (distance >= best || !sim.Map.InBounds(at.x, at.y) || sim.Map.IsSolid(at.x, at.y)
+                        || sim.ShuttleAt(at) != null || sim.Map.File.turfKind[sim.Map.Index(at.x, at.y)] != StationFile.TurfFloor) continue;
+                    stand = center;
+                    best = distance;
+                    window = i;
+                }
+            }
+            if (window < 0) { Debug.LogError("STARFORGE hover check: missing reinforced window"); yield break; }
+            player.Position = stand;
+            game.CameraRig.PixelScale = 3f;
+            game.CameraRig.SnapTo(stand);
+            yield return Wait(1f);
+            StationObject pane = objects[window];
+            Vector2 point = HoverPixel(pane, hit => hit.Object == window);
+            if (point == Vector2.zero) { Debug.LogError("STARFORGE hover check: window has no visible hit"); yield break; }
+            yield return HoverFrame("window", game.CameraRig.Cam.WorldToScreenPoint(point), "Армированное окно");
+            Vector2 centerOfPane = new Vector2(pane.x + 0.5f, pane.y + 0.5f);
+            ItemEntity tool = sim.SpawnItem("/obj/item/crowbar", player.Position);
+            sim.HitObject(player, window, tool);
+            yield return Wait(0.5f);
+            yield return HoverFrame("cracked", game.CameraRig.Cam.WorldToScreenPoint(point), "Армированное окно (трещины)");
+            ItemEntity onWindow = sim.SpawnItem("/obj/item/crowbar", centerOfPane);
+            Vector2 item = HoverPixel(pane, hit => onWindow != null && hit.Item == onWindow);
+            if (item == Vector2.zero) { Debug.LogError("STARFORGE hover check: missing crowbar sprite"); yield break; }
+            yield return HoverFrame("item", game.CameraRig.Cam.WorldToScreenPoint(item), StationSim.ItemName(onWindow));
+            yield return HoverFrame("inventory", game.UI.DemoHandScreenPoint(), "Левая рука");
+        }
+
         IEnumerator Run()
         {
             yield return Wait(2.5f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfpolishcheck") >= 0)
+            {
+                yield return Shot("menu");
+                game.UI.DemoOpenPanel(0);
+                yield return Wait(0.7f);
+                yield return Shot("menu_round");
+                game.UI.DemoOpenPanel(-1);
+                game.Profile = new CharacterProfile { name = "Тест станции" };
+                game.Phase = GamePhase.Creator;
+                yield return Wait(0.5f);
+                yield return Shot("creator");
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.BotCount = 0;
+                game.StartShift(saveProfile: false);
+                if (game.Phase == GamePhase.Playing)
+                {
+                    game.UI.SkipArrival();
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfsurfacecheck") >= 0)
+                    {
+                        var world = game.Sim;
+                        var meshes = FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None);
+                        int floors = Array.FindAll(meshes, m => m.name.StartsWith("FloorTransitions_")).Length;
+                        int joins = Array.FindAll(meshes, m => m.name.StartsWith("FixtureJoins_")).Length;
+                        Log("surface transitions: floor batches " + floors + ", fixture batches " + joins);
+                        if (floors == 0 || joins == 0) Debug.LogError("Surface check found no transition geometry");
+                        foreach (string kind in new[] { "table", "computer" })
+                        {
+                            StationObject pair = Array.Find(world.Map.File.objects, obj =>
+                                obj.kind == kind && !world.Map.Away(obj.x,obj.y) && world.Map.InBounds(obj.x+1,obj.y)
+                                && world.Map.ObjectsAt(obj.x+1,obj.y).Exists(k => !world.Map.Removed[k]
+                                    && world.Map.File.objects[k].type == obj.type && world.Map.File.objects[k].dir == obj.dir));
+                            if (pair == null) continue;
+                            world.Teleport(world.Player, new Vector2(pair.x + .5f, pair.y - .5f));
+                            game.CameraRig.SnapTo(world.Player.Position);
+                            game.UI.MinimalHud = true;
+                            yield return Wait(1.0f);
+                            yield return Shot("surface_" + kind);
+                        }
+                        Application.Quit(floors > 0 && joins > 0 ? 0 : 1);
+                        yield break;
+                    }
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfhovercheck") >= 0)
+                    {
+                        yield return CheckWindowHover();
+                        Application.Quit();
+                        yield break;
+                    }
+                    StationSim polishSim = game.Sim;
+                    Machine locker = polishSim.Machines.Find(m => m.Cls == "closet" && m.Locked && !m.Broken
+                        && m.ObjIndex >= 0 && !polishSim.Map.Removed[m.ObjIndex] && !polishSim.Map.Away(m.X, m.Y)
+                        && m.Info.spriteOpen >= 0);
+                    if (locker != null)
+                    {
+                        Near(locker);
+                        game.CameraRig.SnapTo(locker.Center);
+                        game.UI.MinimalHud = true;
+                        yield return Wait(1.0f);
+                        yield return Shot("locker_locked");
+                        locker.Locked = false;
+                        yield return Wait(0.3f);
+                        yield return Shot("locker_unlocked");
+                        string error = polishSim.ToggleCloset(polishSim.Player, locker);
+                        if (error != null) Debug.LogError("STARFORGE polish check: " + error);
+                        yield return Wait(0.6f);
+                        yield return Shot("locker_open");
+                    }
+                    else Debug.LogError("STARFORGE polish check: no suitable secure locker");
+                    if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfcargocheck") >= 0)
+                    {
+                        yield return CheckCargoDelivery();
+                        yield return CheckResearchAnalyzer();
+                        Machine alarm = polishSim.MachinesOf("air_alarm").Find(m => polishSim.Powered(m) && !polishSim.Map.Away(m.X,m.Y));
+                        if (alarm != null)
+                        {
+                            Near(alarm);
+                            game.CameraRig.SnapTo(alarm.Center);
+                            game.UI.OpenMachine(alarm);
+                            yield return Wait(0.7f);
+                            yield return Shot("engineering_diagnostics");
+                            game.UI.CloseMachine();
+                        }
+                        CrewMember oldBody = polishSim.Player;
+                        oldBody.Dead = true;
+                        game.BecomeObserver();
+                        game.UI.MinimalHud = false;
+                        game.UI.DemoShowGuestRoles();
+                        yield return Wait(0.7f);
+                        yield return Shot("guest_roles");
+                        GhostRole role = polishSim.GhostRoles.Find(r => r.Uses == 1 && polishSim.GhostRoleUnavailable(r) == null);
+                        if (role != null) game.TakeGhostRole(role);
+                        if (role == null || role.Uses != 0 || game.Observer || polishSim.Player == oldBody)
+                            Debug.LogError("STARFORGE guest check: failed to claim and inhabit a limited role");
+                        else
+                        {
+                            Debug.Log("STARFORGE guest check: claimed limited role and entered a new body");
+                            yield return Shot("guest_intro");
+                        }
+                    }
+                }
+                else Debug.LogError("STARFORGE polish check: failed to start the shift");
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sferpcreator") >= 0)
+            {
+                game.Profile = game.Profile.Clone();
+                game.Profile.age = 25;
+                game.Profile.genitalStyle = 1;
+                game.Profile.chestSize = 2;
+                game.Profile.bellySize = 2;
+                game.Profile.hipsSize = 2;
+                game.Phase = GamePhase.Creator;
+                for (int mode = 0; mode < 4; mode++)
+                {
+                    game.UI.DemoAnatomy(mode);   // Внешность → Интимное 18+
+                    yield return Wait(0.5f);
+                    yield return Shot("creator_body_" + mode);
+                }
+                game.UI.DemoCreator(StationUI.ConsentTabIndex, null, false);
+                yield return Wait(0.5f);
+                yield return Shot("creator_preferences");
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sferppanel") >= 0)
+            {
+                // the ERP panel on yourself with the rope ties drawn on the body
+                game.Profile = new CharacterProfile { name = "Тест ERP", erpPreference = LewdPreference.Yes, restraintPreference = LewdPreference.Yes };
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.StartShift(saveProfile: false);
+                if (game.Phase == GamePhase.Playing)
+                {
+                    game.UI.SkipArrival();
+                    game.Sim.Player.LewdTies = AdultCatalog.TieBody | AdultCatalog.TieGroin;
+                    game.CameraRig.SnapTo(game.Sim.Player.Position);
+                    game.UI.OpenErpPanel(null);
+                    yield return Wait(1.2f);
+                    yield return Shot("erp_panel");
+                }
+                else Debug.LogError("ERP panel preview failed: the shift did not start");
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sflustwish") >= 0)
+            {
+                game.Profile = new CharacterProfile { name = "Тест LustWish", erpPreference = LewdPreference.Ask };
+                game.SelectedJob = game.Catalog.Job("assistant");
+                game.StartShift(saveProfile: false);
+                Machine shop = game.Sim?.Machines.Find(m => m.Type == AdultCatalog.Vendor);
+                if (game.Phase == GamePhase.Playing && shop != null)
+                {
+                    game.UI.SkipArrival();
+                    Near(shop);
+                    game.CameraRig.SnapTo(game.Sim.Player.Position);
+                    game.UI.OpenMachine(shop);
+                    yield return Wait(1.2f);
+                    yield return Shot("lustwish");
+                }
+                else Debug.LogError("LustWish preview failed to open");
+                Application.Quit();
+                yield break;
+            }
             yield return Shot("01_menu");
             // The holographic menu: panels, settings tabs, the docking screen.
             int[] menuPanels = { 0, 2, 3, 4, 5 };
@@ -322,35 +701,113 @@ namespace Starforge
             if (sim == null || sim.Player == null) { Log("shift failed: " + game.LoadError); yield break; }
             Log("shift started: crew=" + sim.Crew.Count + " items=" + sim.Items.Count + " machines=" + sim.Machines.Count + " lights=" + sim.Lights.Count);
             yield return Wait(3f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfplanets") >= 0)
+            {
+                // -sfplanets: every planetoid type in turn, seen from above round the hermit's home, by day and by night
+                foreach (string plType in new[] { "beach", "jungle", "snow", "sand", "rock", "lava" })
+                {
+                    StationSim.NextPlanet = plType;
+                    game.StartShift();
+                    StationSim.NextPlanet = null;
+                    game.UI.SkipArrival();
+                    StationSim plSim = game.Sim;
+                    StationNamedPoint plHome = Array.Find(plSim.Map.File.levelPoints, q => q.name == "ghostrole_hermit");
+                    if (plHome == null) break;
+                    plSim.Teleport(plSim.Player, new Vector2(plHome.x + 0.5f, plHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 0.75f;
+                    plSim.DayTime = 0.5f;
+                    plSim.SetWeather(plType == "beach" ? "rain" : plType == "jungle" ? "storm" : plType == "snow" ? "snow" : plType == "sand" ? "sandstorm" : plType == "rock" ? "dust" : "ash", 0.9f);
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_day");
+                    plSim.DayTime = 0.74f;
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_dusk");
+                    plSim.DayTime = 0.0f;
+                    yield return Wait(4f);
+                    yield return Shot("planet_" + plType + "_night");
+                    game.CameraRig.PixelScale = 2f;
+                }
+                Application.Quit();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvisual") >= 0)
+            {
+                // -sfvisual: the visual benchmark: every planet type close up (the landed shuttle, a shore, a meadow edge)
+                // and from above, at noon, at dusk and at night, then Lavaland and the station; one picture each, then quit
+                string[] vsTypes = { "beach", "jungle", "snow", "sand", "rock", "lava" };
+                foreach (string vsType in vsTypes)
+                {
+                    StationSim.NextPlanet = vsType;
+                    game.StartShift();
+                    StationSim.NextPlanet = null;
+                    game.UI.SkipArrival();
+                    StationSim vs = game.Sim;
+                    StationNamedPoint vsHome = Array.Find(vs.Map.File.levelPoints, q => q.name == "ghostrole_hermit");
+                    if (vsHome == null) break;
+                    vs.SetWeather("clear", 0f);
+                    vs.DayTime = 0.5f;
+                    vs.Teleport(vs.Player, new Vector2(vsHome.x + 0.5f, vsHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 2f;
+                    yield return Wait(3f);
+                    yield return Shot("vis_" + vsType + "_shuttle");
+                    // a shore or a ground edge near the home: the nearest tile where two grounds meet
+                    Int2 vsEdge = new Int2(-1, -1);
+                    float vsBest = float.MaxValue;
+                    StationSector vsS = vs.PlanetSector;
+                    for (int y = vsS.y + 4; y < vsS.y + vsS.h - 4; y++)
+                        for (int x = vsS.x + 4; x < vsS.x + vsS.w - 4; x++)
+                        {
+                            int i = vs.Map.Index(x, y);
+                            if (vs.Map.File.turfKind[i] != StationFile.TurfFloor || vs.Map.File.turfKind[i + 1] != StationFile.TurfFloor) continue;
+                            if (vs.Map.File.turfSprite[i] == vs.Map.File.turfSprite[i + 1]) continue;
+                            float d = (new Vector2(x, y) - new Vector2(vsHome.x, vsHome.y - 18)).sqrMagnitude;
+                            if (d < vsBest) { vsBest = d; vsEdge = new Int2(x, y); }
+                        }
+                    if (vsEdge.x >= 0)
+                    {
+                        vs.Teleport(vs.Player, new Vector2(vsEdge.x + 0.5f, vsEdge.y + 0.5f));
+                        yield return Wait(2.5f);
+                        yield return Shot("vis_" + vsType + "_edge");
+                    }
+                    vs.Teleport(vs.Player, new Vector2(vsHome.x + 0.5f, vsHome.y - 6.5f));
+                    game.CameraRig.PixelScale = 1f;
+                    yield return Wait(2.5f);
+                    yield return Shot("vis_" + vsType + "_day");
+                    vs.DayTime = 0.02f;
+                    yield return Wait(3f);
+                    yield return Shot("vis_" + vsType + "_night");
+                    game.CameraRig.PixelScale = 2f;
+                }
+                Application.Quit();
+                yield break;
+            }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-sfvfx") >= 0)
             {
                 // -sfvfx: the effects (VfxView): a burst of gunfire, an explosion and a fire, in frames over time, then quit
-                Vector2 me = sim.Player.Position;
-                Vector2 dir = Vector2.right;
-                for (int k = 0; k < 5; k++)
+                Vector2 vfxMe = sim.Player.Position;
+                Vector2 vfxDir = Vector2.right;
+                for (int vfxK = 0; vfxK < 5; vfxK++)
                 {
-                    Vector2 m0 = me + new Vector2(0f, 0.25f) + dir * 0.5f;
-                    sim.Effect("muzzle", m0, m0 + dir * 0.7f, new Color(1f, 0.8f, 0.4f), 0.08f);
-                    sim.Effect("tracer", m0, me + new Vector2(6f, 0.25f + (k - 2) * 0.3f), new Color(1f, 0.85f, 0.5f), 0.12f);
-                    sim.Effect("casing", me + new Vector2(0f, 0.2f), me + new Vector2(-0.4f, -0.6f), new Color(0.85f, 0.65f, 0.25f), 3f);
-                    if (k == 1) yield return Shot("vfx_01_gunfire");
+                    Vector2 vfxM0 = vfxMe + new Vector2(0f, 0.25f) + vfxDir * 0.5f;
+                    sim.Effect("muzzle", vfxM0, vfxM0 + vfxDir * 0.7f, new Color(1f, 0.8f, 0.4f), 0.08f);
+                    sim.Effect("tracer", vfxM0, vfxMe + new Vector2(6f, 0.25f + (vfxK - 2) * 0.3f), new Color(1f, 0.85f, 0.5f), 0.12f);
+                    sim.Effect("casing", vfxMe + new Vector2(0f, 0.2f), vfxMe + new Vector2(-0.4f, -0.6f), new Color(0.85f, 0.65f, 0.25f), 3f);
+                    if (vfxK == 1) yield return Shot("vfx_01_gunfire");
                     yield return Wait(0.09f);
                 }
-                Vector2 boom = me + new Vector2(5f, 3f);
-                sim.Explosion(boom, 3, 0.25f, false, null);
-                yield return Wait(0.05f);
-                yield return Shot("vfx_02_blast_flash");
-                yield return Wait(0.3f);
+                Vector2 vfxBoom = vfxMe + new Vector2(5f, 3f);
+                sim.Explosion(vfxBoom, 3, 0.25f, false, null);
+                yield return Wait(0.12f);
                 yield return Shot("vfx_03_blast_fireball");
-                yield return Wait(1.2f);
+                yield return Wait(0.9f);
                 yield return Shot("vfx_04_blast_smoke");
                 // a fire on the floor in front of the player
-                for (int fy = -1; fy <= 1; fy++)
-                    for (int fx = 3; fx <= 6; fx++)
+                for (int vfxFy = -1; vfxFy <= 1; vfxFy++)
+                    for (int vfxFx = 3; vfxFx <= 6; vfxFx++)
                     {
-                        int fi = sim.Map.Index(Mathf.FloorToInt(me.x) + fx, Mathf.FloorToInt(me.y) - 3 + fy);
-                        if (sim.Atmos.IsBlocked(fi)) continue;
-                        sim.Atmos.Plasma[fi] = 20f; sim.Atmos.O2[fi] = 40f; sim.Atmos.Temp[fi] = 900f; sim.Atmos.Fire[fi] = 1f;
+                        int vfxFi = sim.Map.Index(Mathf.FloorToInt(vfxMe.x) + vfxFx, Mathf.FloorToInt(vfxMe.y) - 3 + vfxFy);
+                        if (sim.Atmos.IsBlocked(vfxFi)) continue;
+                        sim.Atmos.Plasma[vfxFi] = 20f; sim.Atmos.O2[vfxFi] = 40f; sim.Atmos.Temp[vfxFi] = 900f; sim.Atmos.Fire[vfxFi] = 1f;
                     }
                 yield return Wait(2.5f);
                 yield return Shot("vfx_05_fire");
@@ -822,16 +1279,16 @@ namespace Starforge
             Log("breach: pressure at player " + p0.ToString("0") + " -> " + sim.Atmos.Pressure(pi).ToString("0") + " kPa, active tiles=" + sim.Atmos.ActiveCount + ", tasks=" + sim.Tasks.FindAll(x => !x.Done && x.Kind == TaskKind.SealBreach).Count);
             sim.SealBreach(hole);
 
-            // Interaction wheel on the nearest bot
+            // Interaction menu on the nearest bot
             CrewMember near = sim.Nearest(sim.Player, 30f, false);
             if (near != null)
             {
                 near.Position = sim.Player.Position + new Vector2(1f, 0f);
                 yield return Wait(0.3f);
-                game.UI.OpenWheelAt(near, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+                game.UI.OpenInteraction(near);
                 yield return Wait(0.4f);
-                yield return Shot("11_wheel");
-                game.UI.CloseWheel();
+                yield return Shot("11_interaction");
+                game.UI.CloseInteraction();
 
                 // A fist fight up close: swings, flinches, the fall into crit and the darker body.
                 CrewMember victim = sim.Nearest(near, 40f, false);

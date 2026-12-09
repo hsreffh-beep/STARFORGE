@@ -9,6 +9,8 @@ namespace Starforge
     /// </summary>
     public static class CharacterSprites
     {
+        /// <summary>Exosuits (Ripley...) are drawn this much bigger than a person: a 32 px mech beside a 32 px human reads as a toy.</summary>
+        public const float MechScale = 1.3f;
         static readonly Dictionary<string, Sprite[]> cache = new Dictionary<string, Sprite[]>();
         static readonly Dictionary<string, Color32[]> parts = new Dictionary<string, Color32[]>();
         const int W = 128, H = 32;
@@ -18,7 +20,9 @@ namespace Starforge
             if (string.IsNullOrEmpty(name)) return null;
             Color32[] px;
             if (parts.TryGetValue(name, out px)) return px;
-            Texture2D t = Resources.Load<Texture2D>("Characters/" + name);
+            Texture2D t = name.StartsWith(TexturePack.WornPrefix, System.StringComparison.Ordinal)
+                ? TexturePack.Texture("worn", name.Substring(TexturePack.WornPrefix.Length))
+                : TexturePack.Texture("part", name) ?? Resources.Load<Texture2D>("Characters/" + name);
             px = null;
             if (t != null && t.width == W && t.height == H)
             {
@@ -163,11 +167,14 @@ namespace Starforge
         }
 
         /// <summary>BM overlay order: under the hair, then mask and head above it.</summary>
-        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "neck", "back" };   // BM NECK_LAYER: over the belt, under the back
+        static readonly string[] UnderHair = { "uniform", "blood_uniform", "feet", "blood_feet", "gloves", "blood_hands", "ears", "suit", "blood_suit", "eyes", "belt", "neck", "back", "lewd_tie_body", "lewd_tie_groin", "lewd_tie_legs", "lewd_tie_arms" };   // BM NECK_LAYER: over the belt, under the back
         static readonly string[] OverHair = { "mask", "head", "blood_head" };
 
         /// <summary>Sprites facing S, N, E, W for the editor preview. <paramref name="uniform"/> false shows casual clothes instead of the job outfit.</summary>
-        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true)
+        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform = true) { return Get(p, job, uniform, null); }
+
+        /// <summary>The outfit, then these items (the loadout, the one being tried on) over it in their own slots.</summary>
+        public static Sprite[] Get(CharacterProfile p, JobDef job, bool uniform, IEnumerable<string> over)
         {
             JobDef outfit = uniform ? job : CrewCatalog.Instance.Job("assistant");
             Dictionary<string, string> worn = new Dictionary<string, string>();
@@ -176,6 +183,12 @@ namespace Starforge
                 {
                     ItemDef d = ContentDB.Instance.Item(o.type);
                     if (d != null && !string.IsNullOrEmpty(d.worn)) worn[o.slot] = d.worn;
+                }
+            if (over != null)
+                foreach (string t in over)
+                {
+                    ItemDef d = t != null ? ContentDB.Instance.Item(t) : null;
+                    if (d != null && !string.IsNullOrEmpty(d.worn) && !string.IsNullOrEmpty(d.slot)) worn[d.slot] = d.worn;
                 }
             return Compose(p, worn);
         }
@@ -190,7 +203,8 @@ namespace Starforge
                 if (d == null || string.IsNullOrEmpty(d.worn)) continue;
                 string w = d.worn;
                 int slash = w.LastIndexOf('/'), us = w.LastIndexOf('_');
-                string slot = slash >= 0 && us > slash ? w.Substring(slash + 1, us - slash - 1) : "uniform";
+                string slot = w.StartsWith(TexturePack.WornPrefix, System.StringComparison.Ordinal) && !string.IsNullOrEmpty(d.slot)
+                    ? d.slot : slash >= 0 && us > slash ? w.Substring(slash + 1, us - slash - 1) : "uniform";
                 worn[slot] = w;
             }
             return Compose(p, worn);
@@ -246,6 +260,9 @@ namespace Starforge
             }
             if (slot != null && item != null && !string.IsNullOrEmpty(item.Def.worn)) worn[slot] = item.Def.worn;
             if (c.BloodyHands) worn["blood_hands"] = "fx_bloodyhands";
+            // ERP rope ties (WhiteMoon shibari), tinted with the rope colour
+            for (int i = 0; i < AdultCatalog.TieBits.Length; i++)
+                if ((c.LewdTies & AdultCatalog.TieBits[i]) != 0) worn[AdultCatalog.TieSlots[i]] = AdultCatalog.ArtFolder + AdultCatalog.TieSprites[i] + AdultCatalog.RopeTint;
             int missing = 0, battered = 0;
             for (int z = 0; z < 6; z++)
             {
@@ -275,10 +292,21 @@ namespace Starforge
             return 1;
         }
 
-        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn, int missing = 0, int battered = 0, bool disfigured = false)
+        public static Sprite[] AnatomyPreview(CharacterProfile p, bool aroused)
+        {
+            return Compose(p, new Dictionary<string, string>(), anatomyPreview: p.age >= 18 ? (aroused ? 2 : 1) : 0);
+        }
+
+        static Sprite[] Compose(CharacterProfile p, Dictionary<string, string> worn, int missing = 0, int battered = 0, bool disfigured = false, int anatomyPreview = 0)
         {
             System.Text.StringBuilder kb = new System.Text.StringBuilder(p.AppearanceKey);
             kb.Append("|m").Append(missing).Append("|b").Append(battered).Append(disfigured ? "|d" : "");
+            if (anatomyPreview > 0)
+                kb.Append("|anatomy:").Append(anatomyPreview).Append(':').Append(p.genitalStyle).Append(':')
+                    .Append(p.genitalSize).Append(':').Append(p.chestSize).Append(':').Append(p.bellySize)
+                    .Append(':').Append(p.hipsSize).Append(':').Append(p.penisType).Append(':').Append(p.vulvaType)
+                    .Append(':').Append(p.breastShape).Append(':').Append(p.testicles ? p.testicleSize : -1).Append(':')
+                    .Append(ColorUtility.ToHtmlStringRGB(p.customAnatomyColor ? p.anatomyColor : p.skin));
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             foreach (string slot in OverHair) { string w; if (worn.TryGetValue(slot, out w)) kb.Append('|').Append(w); }
             string key = kb.ToString();
@@ -327,9 +355,13 @@ namespace Starforge
                 if (p.heterochromia) BlendEyes(px, Part("eyes"), p.eyes, p.eyesRight);
                 else Blend(px, Part("eyes"), p.eyes);
             }
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
-            Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
+            if (anatomyPreview > 0) DrawPreviewAnatomy(px, p, anatomyPreview == 2);
+            else
+            {
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Socks, p.socks), p.socksColor);
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Underwear, p.underwear), p.underwearColor);
+                Underlayer(px, AppearanceDB.Find(AppearanceDB.Undershirt, p.undershirt), p.undershirtColor);
+            }
             foreach (string slot in UnderHair) { string w; if (worn.TryGetValue(slot, out w)) BlendWorn(px, w); }
             foreach (string a in new[] { p.wings, p.snout, p.frills, p.tail, p.ears }) Accessory(px, p, a, true);
             AppearanceDef fh = AppearanceDB.Find(AppearanceDB.Facial, p.facial);
@@ -352,6 +384,80 @@ namespace Starforge
         /// Clears everything drawn where a lost limb was (clothes included), but not where it overlaps the chest,
         /// and leaves a dark red stump along the cut.
         /// </summary>
+        static void DrawPreviewAnatomy(Color32[] px, CharacterProfile p, bool aroused)
+        {
+            int chest = Mathf.Clamp(p.chestSize, 0, 4), belly = Mathf.Clamp(p.bellySize, 0, 4);
+            int hips = Mathf.Clamp(p.hipsSize, 0, 4), size = Mathf.Clamp(p.genitalSize, 0, 4);
+            Color intimate = p.customAnatomyColor ? p.anatomyColor : p.skin;
+            string breasts = AdultCatalog.Pick(AdultCatalog.BreastShapes, p.breastShape);
+            string penis = AdultCatalog.Pick(AdultCatalog.PenisTypes, p.penisType);
+            string vulva = AdultCatalog.Pick(AdultCatalog.VulvaTypes, p.vulvaType);
+
+            if (chest > 0) PreviewLayer(px, Variant("chest", breasts, "pair") + "/" + chest, "breasts_" + breasts, chest - 1, p.skin);
+            if (belly > 0) PreviewLayer(px, "belly/" + belly, "belly", belly - 1, p.skin);
+            if (hips > 0) PreviewLayer(px, "hips/" + hips, "butt", hips - 1, p.skin);
+            string state = aroused ? "/aroused/" : "/neutral/";
+            if (p.genitalStyle == 2 || p.genitalStyle == 3)
+                PreviewLayer(px, Variant("vulva", vulva, "human") + state + size, "vulva_" + vulva, aroused ? 1 : 0,
+                    aroused ? Color.Lerp(intimate, new Color(0.66f, 0.28f, 0.32f), 0.25f) : intimate);
+            if (p.genitalStyle == 1 || p.genitalStyle == 3)
+            {
+                if (p.testicles)
+                {
+                    int balls = Mathf.Clamp(p.testicleSize, 0, 4);
+                    PreviewLayer(px, "testicles/" + balls, "testicles", balls, intimate);
+                }
+                PreviewLayer(px, Variant("penis", penis, "human") + state + size, "penis_" + penis, (aroused ? 5 : 0) + size, intimate);
+            }
+        }
+
+        /// <summary>Texture pack key prefix: "penis" for the default variant (the old keys), "penis/knotted" for the others.</summary>
+        static string Variant(string part, string id, string standard)
+        {
+            return id == standard ? part : part + "/" + id;
+        }
+
+        /// <summary>
+        /// One anatomy layer (S, N, E, W; greyscale, tinted): the texture pack's "preview" binding if there is one,
+        /// otherwise row <paramref name="row"/> of the WhiteMoon sheet Characters/adult_wm/&lt;sheet&gt;.
+        /// </summary>
+        static void PreviewLayer(Color32[] px, string packId, string sheet, int row, Color tint)
+        {
+            Texture2D texture = TexturePack.Texture("preview", packId);
+            Blend(px, texture != null ? texture.GetPixels32() : SheetRow(sheet, row), tint);
+        }
+
+        static readonly Dictionary<string, Color32[][]> sheets = new Dictionary<string, Color32[][]>();
+
+        /// <summary>One 128×32 row of a sheet (rows counted from the top of the PNG), or null.</summary>
+        static Color32[] SheetRow(string sheet, int row)
+        {
+            Color32[][] rows;
+            if (!sheets.TryGetValue(sheet, out rows))
+            {
+                rows = null;
+                Texture2D t = Resources.Load<Texture2D>("Characters/" + AdultCatalog.ArtFolder + sheet);
+                if (t != null && t.width == W && t.height >= H && t.height % H == 0)
+                {
+                    try
+                    {
+                        Color32[] all = t.GetPixels32();
+                        int n = t.height / H;
+                        rows = new Color32[n][];
+                        for (int r = 0; r < n; r++)
+                        {
+                            rows[r] = new Color32[W * H];
+                            System.Array.Copy(all, (t.height - H * (r + 1)) * W, rows[r], 0, W * H);   // GetPixels32 starts at the bottom row
+                        }
+                    }
+                    catch (UnityException) { rows = null; Debug.LogWarning("STARFORGE: Characters/" + AdultCatalog.ArtFolder + sheet + " is not readable"); }
+                }
+                else if (t == null) Debug.LogWarning("STARFORGE: Characters/" + AdultCatalog.ArtFolder + sheet + " is missing");
+                sheets[sheet] = rows;
+            }
+            return rows != null && row >= 0 && row < rows.Length ? rows[row] : null;
+        }
+
         static void CutLimbs(Color32[] px, string sp, string g, int missing)
         {
             bool[] mask = new bool[px.Length];
@@ -409,6 +515,41 @@ namespace Starforge
         }
 
         public static void ClearCache() { cache.Clear(); }
+
+        /// <summary>The emissive pixels of a person: glowing eyes, and the markings when "allow glow" is on; null when none.</summary>
+        public static Sprite[] Glow(CharacterProfile p)
+        {
+            if (p == null || (!p.eyeGlow && !p.allowGlow)) return null;
+            string key = "glow|" + p.AppearanceKey + (p.eyeGlow ? "|e" : "") + (p.allowGlow ? "|m" : "");
+            Sprite[] s;
+            if (cache.TryGetValue(key, out s)) return s;
+            Color32[] px = new Color32[W * H];
+            if (p.allowGlow)
+            {
+                string sp = CrewCatalog.BodyOf(p.species);
+                string g = p.female ? "f" : "m";
+                AppearanceDef mk = AppearanceDB.Find(AppearanceDB.Markings, p.marking);
+                if (mk != null) BlendMatrix(px, Part(p.female && !string.IsNullOrEmpty(mk.spriteF) ? mk.spriteF : mk.sprite), p.mutant1, p.mutant2, p.mutant3);
+                if (p.markings != null)
+                    foreach (MarkingEntry me in p.markings)
+                    {
+                        AppearanceDef md = AppearanceDB.Find(AppearanceDB.Markings, me.id);
+                        int mz = System.Array.IndexOf(StationSim.Zones, me.zone);
+                        if (md == null || mz < 0) continue;
+                        BlendMatrixMasked(px, Part(p.female && !string.IsNullOrEmpty(md.spriteF) ? md.spriteF : md.sprite), ZoneMask(sp, g, mz), me.color, me.color2, me.color3);
+                    }
+            }
+            if (p.eyeGlow)
+            {
+                if (p.heterochromia) BlendEyes(px, Part("eyes"), p.eyes, p.eyesRight);
+                else Blend(px, Part("eyes"), p.eyes);
+            }
+            bool any = false;
+            for (int i = 0; i < px.Length && !any; i++) any = px[i].a > 0;
+            s = any ? Make(px) : null;
+            cache[key] = s;
+            return s;
+        }
     }
 
     /// <summary>BM in-hand sprites (Tools/import_inhands.py): per item, a 4-direction strip for each hand.</summary>
@@ -440,7 +581,12 @@ namespace Starforge
             foreach (Entry e in d.items) byType[e.type] = e;
         }
 
-        public static bool Has(ItemDef d) { if (byType == null) Load(); return d != null && byType.ContainsKey(d.type); }
+        public static bool Has(ItemDef d)
+        {
+            if (byType == null) Load();
+            return d != null && (byType.ContainsKey(d.type) || TexturePack.Has("left", d.type) || TexturePack.Has("right", d.type)
+                || TexturePack.Has("left_on", d.type) || TexturePack.Has("right_on", d.type));
+        }
 
         /// <summary>S, N, E, W sprites of the item in the left or right hand; null when BM has none.</summary>
         public static Sprite[] Get(ItemDef d, bool left) { return Get(d, left, false); }
@@ -449,8 +595,10 @@ namespace Starforge
         public static Sprite[] Get(ItemDef d, bool left, bool on)
         {
             if (byType == null) Load();
-            Entry e;
-            if (d == null || !byType.TryGetValue(d.type, out e)) return null;
+            if (d == null) return null;
+            Sprite[] overrideSprites = TexturePack.InHand(d.type, left, on);
+            if (overrideSprites != null) return overrideSprites;
+            if (!byType.TryGetValue(d.type, out Entry e)) return null;
             int id = on && e.lOn >= 0 && e.rOn >= 0 ? (left ? e.lOn : e.rOn) : left ? e.l : e.r;
             Sprite[] s;
             if (cache.TryGetValue(id, out s)) return s;
@@ -471,7 +619,7 @@ namespace Starforge
     {
         public CrewMember Member;
         public StationSim Sim;
-        SpriteRenderer body, shadow, status, wanted, alert, cuffs, flames, flameGlow;
+        SpriteRenderer body, shadow, status, wanted, alert, cuffs, flames, flameGlow, eyeGlow;
         readonly SpriteRenderer[] hands = new SpriteRenderer[2];   // left, right
         static Sprite cuffSprite;
         Sprite[] frames;
@@ -482,6 +630,49 @@ namespace Starforge
         /// it is; none from behind, with eyes shut (lying down) or gone.</summary>
         public static bool EyeGlow = true;
         SpriteRenderer eyeL, eyeR;
+        SpriteRenderer lidL, lidR, faceFx;
+        float nextBlink = -1f, blinkEnd;
+        static Sprite pixel;
+
+        /// <summary>WhiteMoon: the eyes blink (tg eyelid animation: a blink every few seconds, both lids at once) and the
+        /// face shows its emote overlays (emote_visuals.dmi: blush, tears, sigh) facing the way the person faces.</summary>
+        void UpdateFace()
+        {
+            CrewMember m = Member;
+            bool face = m.Profile != null && m.BodySprite == null && !m.IsSilicon && !m.Dead && !m.Lying && m.Facing != 1;
+            if (lidL == null)
+            {
+                if (pixel == null) { Texture2D t = new Texture2D(1, 1); t.SetPixel(0, 0, Color.white); t.filterMode = FilterMode.Point; t.Apply(); pixel = Sprite.Create(t, new Rect(0, 0, 1, 1), new Vector2(0f, 0f), 32f); }
+                lidL = StationRenderer.NewSprite(body.transform, "LidL", Vector3.zero, StationRenderer.OrderPawns + 1);
+                lidR = StationRenderer.NewSprite(body.transform, "LidR", Vector3.zero, StationRenderer.OrderPawns + 1);
+                lidL.sprite = lidR.sprite = pixel;
+                faceFx = StationRenderer.NewSprite(body.transform, "FaceFx", new Vector3(0f, 0.2f, -0.003f), StationRenderer.OrderPawns + 1);
+            }
+            float now = Time.time;
+            if (nextBlink < 0f) nextBlink = now + 1f + Random.value * 4f;
+            if (now >= nextBlink) { blinkEnd = now + 0.13f; nextBlink = now + 2.5f + Random.value * 4.5f; }
+            bool shut = face && now < blinkEnd && !m.OrganMissing[StationSim.Eyes];
+            lidL.enabled = shut;
+            lidR.enabled = shut && m.Facing == 0;
+            if (shut)
+            {
+                Color skin = m.Profile.skin * 0.92f;
+                skin.a = 1f;
+                lidL.color = lidR.color = skin;
+                // the eye pixels of a 32 px body (pivot 0.5, 0.3): row 22, columns 14 and 17 from the front
+                float y = 22f / 32f - 0.3f;
+                if (m.Facing == 0) { lidL.transform.localPosition = new Vector3(-2f / 32f, y, -0.005f); lidR.transform.localPosition = new Vector3(1f / 32f, y, -0.005f); }
+                else lidL.transform.localPosition = new Vector3((m.Facing == 2 ? 2f : -3f) / 32f, y, -0.005f);
+            }
+            float sim = Sim != null ? Sim.Elapsed : 0f;
+            string fx = !face ? null : sim < m.TearsUntil ? "tears" : sim < m.BlushUntil ? "blush" : sim < m.SighUntil ? "sigh" : null;
+            faceFx.enabled = fx != null;
+            if (fx != null)
+            {
+                faceFx.sprite = SpriteLibrary.Frame("emote_" + fx + "_" + Mathf.Clamp(m.Facing, 0, 3), now);
+                faceFx.color = fx == "blush" ? new Color(1f, 0.55f, 0.65f, 0.85f) : fx == "tears" ? new Color(0.45f, 0.8f, 0.95f, 0.95f) : new Color(1f, 1f, 1f, 0.8f);
+            }
+        }
 
         void UpdateEyeGlow()
         {
@@ -558,6 +749,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "CharacterSprites.LateUpdate";
             if (Member == null) return;
             Refresh();
             float dt = Time.deltaTime;
@@ -594,10 +786,19 @@ namespace Starforge
             float eased = down ? 1f - (1f - fall) * (1f - fall) : fall * fall;
             body.sprite = frames[fall > 0.5f ? 0 : Mathf.Clamp(Member.Facing, 0, 3)];
             float bounce = down && fall >= 1f ? 0f : Mathf.Sin(fall * Mathf.PI) * 0.04f;
-            body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide);
+            body.transform.localRotation = Quaternion.Euler(0f, 0f, -90f * eased * fallSide + (eased < 0.01f ? Member.Tilt : 0f));   // + the WhiteMoon tilt while standing
             // BM body size: the person drawn larger or smaller, feet on the floor (the sprite's pivot is at the feet)
             float bs = Member.Profile != null ? Mathf.Clamp(Member.Profile.bodySize, 0.5f, 2f) : 1f;
-            if (Mathf.Abs(body.transform.localScale.x - bs) > 0.001f) body.transform.localScale = new Vector3(bs, bs, 1f);
+            if (Member.BodySprite != null && Member.BodySprite.StartsWith("mech_")) bs = CharacterSprites.MechScale;   // an exosuit towers over people whatever the pilot's size
+            // height stretches, build and weight widen (BM body_size + the creator's height / build / weight; a heavier
+            // person is broader at the middle — approximated by width, there is no separate belly art)
+            float sy = bs, sx = bs;
+            if (Member.Profile != null && (Member.BodySprite == null || !Member.BodySprite.StartsWith("mech_")))
+            {
+                sy *= Mathf.Clamp(Member.Profile.height, 0.9f, 1.1f);
+                sx *= Mathf.Clamp(Member.Profile.build, 0.9f, 1.12f) * (1f + Mathf.Clamp((Member.Profile.weight - 70) / 260f, -0.06f, 0.14f));
+            }
+            if (Mathf.Abs(body.transform.localScale.x - sx) > 0.001f || Mathf.Abs(body.transform.localScale.y - sy) > 0.001f) body.transform.localScale = new Vector3(sx, sy, 1f);
 
             // Attack lunge towards the target, a recoil for shots; the target flinches away and flashes.
             Vector2 offset = Vector2.zero;
@@ -613,6 +814,8 @@ namespace Starforge
                 offset += new Vector2(Mathf.Sin(Time.time * 90f), 0f) * 0.025f * hit;
             }
 
+            offset += Member.PixelShift / 32f;   // WhiteMoon pixel shift
+            if (Member.DodgeAnim > 0f) offset += Member.DodgeDir * 0.19f * Mathf.Sin(Mathf.Clamp01(1f - Member.DodgeAnim / 0.5f) * Mathf.PI);
             if (Member.JumpAnim > 0f) offset.y += Mathf.Sin(Mathf.Clamp01(1f - Member.JumpAnim / 0.4f) * Mathf.PI) * 0.32f;
             if (Member.Blocking) offset += StationSim.FacingVec(Member.Facing) * 0.04f;
             if (Sim != null && !Sim.Gravity && !StationSim.Magboots(Member) && !down)
@@ -657,8 +860,29 @@ namespace Starforge
                 flameGlow.transform.localScale = Vector3.one * (2.6f + fl);
             }
             else if (flames != null) { flames.enabled = false; flameGlow.enabled = false; }
-            UpdateEyeGlow();
-            cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;
+            // BM emissive layer: glowing eyes (their own pixels in their own colour) and, with "allow glow", the markings'
+            // shapes and colours — drawn over the body on its frame, so it turns, leans and scales with it, brighter in the dark
+            Sprite[] glowFrames = Member.Dead || Member.BodySprite != null || StationSim.Blind(Member) ? null : CharacterSprites.Glow(Member.Profile);
+            if (glowFrames != null && eyeGlow == null)
+            {
+                eyeGlow = StationRenderer.NewSprite(body.transform, "Emissive", new Vector3(0f, 0f, -0.002f), StationRenderer.OrderGlow);
+                Shader ea = Resources.Load<Shader>("Shaders/Additive");
+                if (ea != null) eyeGlow.sharedMaterial = new Material(ea);
+            }
+            if (eyeGlow != null)
+            {
+                eyeGlow.enabled = glowFrames != null;
+                if (glowFrames != null)
+                {
+                    eyeGlow.sprite = glowFrames[Mathf.Clamp(Member.Facing, 0, 3)];
+                    float lit = StationRenderer.Current != null ? StationRenderer.Current.BrightnessAt(transform.position) : 1f;
+                    float dk = Mathf.Clamp01(1f - lit * 1.3f);
+                    eyeGlow.color = new Color(1f, 1f, 1f, 0.35f + 0.6f * dk);
+                }
+            }
+            // (the old round eye blobs, UpdateEyeGlow, are replaced by the emissive layer above)
+            UpdateFace();
+            cuffs.enabled = (Member.Cuffed || cuffAnim) && Member.BodySprite == null && !Member.IsSilicon;   // ERP ties are drawn on the body
             if (cuffs.enabled)
             {
                 if (cuffSprite == null)

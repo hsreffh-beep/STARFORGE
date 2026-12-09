@@ -21,16 +21,22 @@ namespace Starforge
         public bool PickerOpen { get { return pickerOptions != null; } }
 
         /// <summary>Demo / screenshots: a creator tab, optionally with a colour editor unfolded or the species picker open.</summary>
-        public void DemoCreator(int tab, string openColor, bool speciesPicker)
+        public void DemoCreator(int tab, string openColor, bool speciesPicker, int previewMode = 0)
         {
             creatorTab = tab;
+            creatorPreviewMode = previewMode;
+            creatorPreviewChosen = true;
             colorOpen = openColor;
             if (speciesPicker) OpenPicker("Вид", SpeciesOptions(), game.Profile.species, id => { });
             else pickerOptions = null;
         }
 
+        float previewTilt;
+        string pickerHover;   // the option being tried on the doll while the mouse is over it
+
         void OpenPicker(string title, List<KeyValuePair<string, string>> options, string current, Action<string> apply)
         {
+            pickerHover = null;
             pickerTitle = title;
             pickerOptions = options;
             pickerCurrent = current;
@@ -46,16 +52,19 @@ namespace Starforge
         void DrawPicker()
         {
             if (pickerOptions == null) return;
-            theme.Fill(new Rect(0, 0, W, H), new Color(0f, 0.01f, 0.03f, 0.55f));
-            Rect r = new Rect((W - 460) * 0.5f, Mathf.Max(40f, (H - 560) * 0.5f), 460, Mathf.Min(560, H - 80));
+            theme.Fill(new Rect(0, 0, W - 320, H), new Color(0f, 0f, 0f, 0.35f));   // the doll on the right stays clear: you see what you try
+            Rect r = new Rect(Mathf.Max(240f, W - 320 - 470), Mathf.Max(40f, (H - 560) * 0.5f), 460, Mathf.Min(560, H - 80));
             r = Movable("creator0", r);   // drag it by its title out of the way (StationUI.Movable)
             Matrix4x4 keep = GUI.matrix;
             PopIn(pickerOpenedAt, r.center);
-            theme.CyberPanel(r, pickerTitle, UITheme.NeonCyan, pickerOptions.Count + " ВАРИАНТОВ");
+            theme.Panel(r, pickerTitle + UITheme.Colored("   " + pickerOptions.Count + " вариантов", UITheme.Dim), UITheme.Amber);
             Block(r);
             if (GUI.Button(new Rect(r.xMax - 40, r.y + 8, 28, 24), "×", theme.Button) || (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Escape))
-            { pickerOptions = null; GUI.matrix = keep; return; }
-            GUI.Label(new Rect(r.x + 16, r.y + 48, 60, 24), UITheme.Colored("ПОИСК", UITheme.Dim), theme.CyberMono);
+            {
+                if (pickerHover != null && !string.IsNullOrEmpty(pickerCurrent) && pickerApply != null) pickerApply(pickerCurrent);   // closed without choosing: back as it was
+                pickerOptions = null; pickerHover = null; GUI.matrix = keep; return;
+            }
+            GUI.Label(new Rect(r.x + 16, r.y + 50, 60, 24), UITheme.Colored("Поиск", UITheme.Dim), theme.Small);
             GUI.SetNextControlName("pickerSearch");
             pickerSearch = GUI.TextField(new Rect(r.x + 72, r.y + 46, r.width - 88, 26), pickerSearch, 40, theme.Field);
             if (Time.unscaledTime - pickerOpenedAt < 0.1f) GUI.FocusControl("pickerSearch");
@@ -72,11 +81,15 @@ namespace Starforge
                 if (cur || over) theme.Fill(row, new Color(UITheme.NeonCyan.r, UITheme.NeonCyan.g, UITheme.NeonCyan.b, cur ? 0.18f : 0.08f));
                 if (cur) theme.Fill(new Rect(row.x, row.y, 3, row.height), UITheme.NeonCyan);
                 GUI.Label(new Rect(row.x + 10, row.y + 5, row.width - 20, 20), shown[i].Value, theme.Small);
+                // try it on: the doll wears the option under the mouse (replacing pickers only, not "add another")
+                if (over && Event.current.type == EventType.Repaint && !string.IsNullOrEmpty(pickerCurrent) && pickerApply != null && pickerHover != shown[i].Key)
+                { pickerHover = shown[i].Key; pickerApply(pickerHover); }
                 if (GUI.Button(row, "", GUIStyle.none))
                 {
                     Action<string> apply = pickerApply;
                     string id = shown[i].Key;
                     pickerOptions = null;
+                    pickerHover = null;
                     apply(id);
                     game.Sound.Click();
                     break;
@@ -95,7 +108,7 @@ namespace Starforge
             float bx = x + 130, bw = w - 130;
             if (GUI.Button(new Rect(bx, y, 30, 28), "◄", theme.Button)) idx = idx <= 0 ? (optional && idx == 0 ? -1 : options.Count - 1) : idx - 1;
             Rect name = new Rect(bx + 34, y, bw - 34 - 34 - 70 - (optional ? 52 : 0), 28);
-            theme.Fill(name, new Color(0.02f, 0.05f, 0.08f, 0.8f));
+            theme.Fill(name, Color.Lerp(Enamel.Body, Color.black, 0.25f));
             GUI.Label(new Rect(name.x + 8, name.y + 5, name.width - 16, 20), idx >= 0 ? options[idx].Value + UITheme.Colored("  " + (idx + 1) + "/" + options.Count, UITheme.Dim) : UITheme.Colored("нет", UITheme.Dim), theme.Small);
             if (GUI.Button(name, "", GUIStyle.none)) OpenPicker(label, options, current, apply);
             if (GUI.Button(new Rect(name.xMax + 4, y, 30, 28), "►", theme.Button)) idx = idx >= options.Count - 1 ? (optional ? -1 : 0) : idx + 1;
@@ -134,7 +147,7 @@ namespace Starforge
 
         bool Swatch(Rect c, Color col, bool sel)
         {
-            theme.Fill(c, sel ? UITheme.NeonCyan : new Color(0.1f, 0.15f, 0.2f));
+            theme.Fill(c, sel ? UITheme.Amber : Color.Lerp(Enamel.Body, Color.black, 0.35f));
             theme.Fill(new Rect(c.x + 2, c.y + 2, c.width - 4, c.height - 4), col);
             return GUI.Button(c, "", GUIStyle.none);
         }
@@ -161,7 +174,7 @@ namespace Starforge
             }
             bool open = colorOpen == id;
             Rect cur = new Rect(x + w - 62, y, 62, 28);
-            theme.Fill(cur, open ? UITheme.NeonCyan : new Color(0.1f, 0.15f, 0.2f));
+            theme.Fill(cur, open ? UITheme.Amber : Color.Lerp(Enamel.Body, Color.black, 0.35f));
             theme.Fill(new Rect(cur.x + 2, cur.y + 2, cur.width - 22, cur.height - 4), current);
             GUI.Label(new Rect(cur.xMax - 18, cur.y + 4, 16, 20), open ? "▴" : "▾", theme.Small);
             if (GUI.Button(cur, "", GUIStyle.none)) { colorOpen = open ? null : id; hexEditFor = null; }
@@ -172,7 +185,7 @@ namespace Starforge
             float h, sat, v;
             Color.RGBToHSV(current, out h, out sat, out v);
             Rect area = new Rect(x + 130, y, w - 130, 112);
-            theme.Fill(area, new Color(0.02f, 0.04f, 0.07f, 0.9f));
+            theme.Fill(area, Color.Lerp(Enamel.Body, Color.black, 0.25f));
             float bx = area.x + 10, bw = area.width - 20;
             h = GradientSlider(new Rect(bx, area.y + 8, bw, 16), h, k => Color.HSVToRGB(k, 1f, 1f));
             float hh = h;
@@ -190,7 +203,7 @@ namespace Starforge
                 Color parsed;
                 if (nh.Length == 6 && ColorUtility.TryParseHtmlString("#" + nh, out parsed)) current = parsed;
             }
-            if (GUI.Button(new Rect(bx + 112, area.y + 80, 150, 24), "★ В мою палитру", theme.Button))
+            if (GUI.Button(new Rect(bx + 112, area.y + 80, 150, 24), "В мою палитру", theme.Button))
             {
                 if (!mine.Exists(c => Same(c, current))) { mine.Add(current); if (mine.Count > 12) mine.RemoveAt(0); SavePalette(); }
             }

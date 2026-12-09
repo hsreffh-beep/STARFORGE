@@ -71,8 +71,7 @@ def main():
     states, w, h = load_dmi(os.path.join(bm, "icons", "turf", "smoothrocks.dmi"))
     ox, oy = (w - 32) // 2, (h - 32) // 2
     # the new sheet
-    n = 0
-    while os.path.exists(os.path.join(sdir, "atlas_%d.png" % n)): n += 1
+    n = max(sp["sheet"] for sp in data["sprites"]) + 1   # after the station's own sheets (not after stale files on disk)
     sheet = Image.new("RGBA", (2048, 2048), (0, 0, 0, 0))
     cells, cache = 0, {}
     sprites = data["sprites"]

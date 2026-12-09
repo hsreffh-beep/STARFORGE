@@ -220,6 +220,17 @@ namespace Starforge
         static bool Faces(CrewMember c, Vector2 from) { return Vector2.Dot(FacingVec(c.Facing), from - c.Position) > 0f; }
 
         /// <summary>A melee blow against a blocking or parrying target facing the attacker. True when it was stopped.</summary>
+        /// <summary>SierraBay12 dodge_animation: the one missed steps aside (never towards the attacker), 0.5 s out and back.</summary>
+        public void Dodge(CrewMember t, Vector2 from)
+        {
+            Vector2 away = t.Position - from;
+            Vector2[] dirs = { Vector2.up, Vector2.down, Vector2.left, Vector2.right };
+            Vector2 d;
+            do d = dirs[rng.Next(4)]; while (away.sqrMagnitude > 0.01f && Vector2.Dot(d, away.normalized) < -0.7f);
+            t.DodgeDir = d;
+            t.DodgeAnim = 0.5f;
+        }
+
         bool Deflect(CrewMember attacker, CrewMember target, ItemEntity weapon)
         {
             if (!target.CanAct || !Faces(target, attacker.Position)) return false;
@@ -340,6 +351,7 @@ namespace Starforge
             Unbuckle(t, null);
             t.InMachine = m;
             m.Occupant = t;
+            if (m.Cls == "sleeper" || m.Cls == "cryo") m.Opened = false;
             t.Position = m.Center;
             t.Velocity = Vector2.zero;
             t.Path.Clear();
@@ -367,6 +379,8 @@ namespace Starforge
             if (t == null) return;
             m.Occupant = null;
             t.InMachine = null;
+            if (m.Cls == "sleeper" || m.Cls == "cryo") m.Opened = true;
+            if (m.Cls == "cryo") m.On = false;   // BM open_machine: the cell switches off
             Vector2 at = m.Center;
             foreach (Int2 d in new[] { new Int2(0, -1), new Int2(1, 0), new Int2(-1, 0), new Int2(0, 1) })
                 if (!Map.IsSolid(m.X + d.x, m.Y + d.y)) { at = new Vector2(m.X + d.x + 0.5f, m.Y + d.y + 0.5f); break; }
@@ -415,14 +429,14 @@ namespace Starforge
                     c.Alcohol = Mathf.Max(0f, c.Alcohol - dt * 1.5f);
                     break;
                 case "cryo":
-                    if (!powered) break;
+                    if (!powered || !m.On) break;   // BM: off or unpowered the cell does nothing
                     if (!c.OrganMissing[Brain]) c.Organ[Brain] = Mathf.Max(0f, c.Organ[Brain] - dt * 0.4f);
-                    if (c.Dead) break;
-                    c.Oxy = Mathf.Max(0f, c.Oxy - dt * 3f);
-                    c.Brute = Mathf.Max(0f, c.Brute - dt * 1f);
-                    c.Burn = Mathf.Max(0f, c.Burn - dt * 1f);
-                    c.Tox = Mathf.Max(0f, c.Tox - dt * 0.6f);
                     for (int i = 0; i < c.Organ.Length; i++) if (i != Brain && !c.OrganMissing[i]) c.Organ[i] = Mathf.Max(0f, c.Organ[i] - dt * 0.3f);
+                    if (c.Dead) break;
+                    c.BodyTemp = Mathf.MoveTowards(c.BodyTemp, CryoTempK, dt * 60f);   // the cell's pipes cool the air, the air the patient
+                    if (c.BodyTemp < CryoSleepTemp) c.Sleeping = Mathf.Max(c.Sleeping, 2f);   // BM: below T0C, sleepytime
+                    CryoProcess(m, c, dt);
+                    if (c.Damage <= 0.5f) { m.On = false; CryoDone(m); EjectOccupant(m, false); }   // BM autoeject
                     break;
                 case "morgue":
                     if (c.Dead && !c.OrganMissing[Brain]) c.Organ[Brain] = Mathf.Max(0f, c.Organ[Brain] - dt / 3f);   // the tray keeps the body

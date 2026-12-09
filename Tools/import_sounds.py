@@ -54,6 +54,13 @@ SOUNDS = {
     "step_floor4": "effects/footstep/floor4.ogg", "step_floor5": "effects/footstep/floor5.ogg",
     "step_plating1": "effects/footstep/plating1.ogg", "step_plating2": "effects/footstep/plating2.ogg", "step_plating3": "effects/footstep/plating3.ogg",
     "step_carpet1": "effects/footstep/carpet1.ogg", "step_carpet2": "effects/footstep/carpet2.ogg", "step_carpet3": "effects/footstep/carpet3.ogg",
+    # BM footstep families by the turf's footstep var (wood, grass, sand / rock, water, lava, catwalk)
+    "step_wood1": "effects/footstep/wood1.ogg", "step_wood2": "effects/footstep/wood2.ogg", "step_wood3": "effects/footstep/wood3.ogg", "step_wood4": "effects/footstep/wood4.ogg", "step_wood5": "effects/footstep/wood5.ogg",
+    "step_grass1": "effects/footstep/grass1.ogg", "step_grass2": "effects/footstep/grass2.ogg", "step_grass3": "effects/footstep/grass3.ogg", "step_grass4": "effects/footstep/grass4.ogg",
+    "step_sand1": "effects/footstep/asteroid1.ogg", "step_sand2": "effects/footstep/asteroid2.ogg", "step_sand3": "effects/footstep/asteroid3.ogg", "step_sand4": "effects/footstep/asteroid4.ogg", "step_sand5": "effects/footstep/asteroid5.ogg",
+    "step_water1": "effects/footstep/water1.ogg", "step_water2": "effects/footstep/water2.ogg", "step_water3": "effects/footstep/water3.ogg", "step_water4": "effects/footstep/water4.ogg",
+    "step_lava1": "effects/footstep/lava1.ogg", "step_lava2": "effects/footstep/lava2.ogg", "step_lava3": "effects/footstep/lava3.ogg",
+    "step_catwalk1": "effects/footstep/catwalk1.ogg", "step_catwalk2": "effects/footstep/catwalk2.ogg", "step_catwalk3": "effects/footstep/catwalk3.ogg", "step_catwalk4": "effects/footstep/catwalk4.ogg", "step_catwalk5": "effects/footstep/catwalk5.ogg",
     "hiss": "machines/hiss.ogg", "ratchet": "items/Ratchet.ogg", "ping": "machines/ping.ogg", "chime": "machines/chime.ogg", "buzzsigh": "machines/buzz-sigh.ogg", "blender": "machines/blender.ogg", "juicer": "machines/juicer.ogg", "liveagain": "voice/liveagain.ogg",
     # telephones (modular_bluemoon/sound/machines/telephone)
     "telephone_ring": "../modular_bluemoon/sound/machines/telephone/telephone_ring.ogg", "phone_dial": "../modular_bluemoon/sound/machines/telephone/dial.ogg",

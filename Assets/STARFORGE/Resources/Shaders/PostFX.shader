@@ -20,13 +20,25 @@ Shader "Starforge/PostFX"
     struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
     v2f vert (appdata_img v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.uv = v.texcoord; return o; }
 
+    float3 BloomSample(float2 uv)
+    {
+        float3 c = tex2D(_MainTex, uv).rgb;
+        float peak = max(c.r, max(c.g, c.b));
+        const float knee = 0.18;
+        float soft = clamp(peak - _Threshold + knee, 0.0, 2.0 * knee);
+        float excess = max(peak - _Threshold, soft * soft / (4.0 * knee));
+        return c * (excess / max(peak, 0.0001));
+    }
+
     // 0: bright pass (soft knee)
     fixed4 fragBright (v2f i) : SV_Target
     {
-        float3 c = tex2D(_MainTex, i.uv).rgb;
-        float br = max(c.r, max(c.g, c.b));
-        float k = saturate((br - _Threshold) / max(0.0001, 1.0 - _Threshold));
-        return fixed4(c * k * k, 1);
+        // Cover the four quadrants of each quarter-resolution bloom texel so one-pixel LEDs
+        // still contribute as the camera moves across the art grid.
+        float2 d = _MainTex_TexelSize.xy;
+        float3 sum = BloomSample(i.uv + d * float2(-1, -1)) + BloomSample(i.uv + d * float2(1, -1))
+                   + BloomSample(i.uv + d * float2(-1, 1)) + BloomSample(i.uv + d * float2(1, 1));
+        return fixed4(sum * 0.25, 1);
     }
 
     // 1: 9-tap gaussian along _BlurDir
@@ -48,10 +60,12 @@ Shader "Starforge/PostFX"
         float2 cen = uv - 0.5;
         float edge = dot(cen, cen);
         float2 f = cen * edge * _Fringe;
-        float3 c;
-        c.r = tex2D(_MainTex, uv - f).r;
-        c.g = tex2D(_MainTex, uv).g;
-        c.b = tex2D(_MainTex, uv + f).b;
+        float3 c = tex2D(_MainTex, uv).rgb;
+        if (_Fringe > 0.0)
+        {
+            c.r = tex2D(_MainTex, uv - f).r;
+            c.b = tex2D(_MainTex, uv + f).b;
+        }
         // depth: a bevel on the pixel art from the luminance slope, lit from the top left, and the seams and crevices
         // (darker than their surroundings) shaded a little deeper
         float2 px = _MainTex_TexelSize.xy * _Step;
@@ -68,8 +82,10 @@ Shader "Starforge/PostFX"
         float3 bloom = tex2D(_BloomTex, uv).rgb;
         c += bloom * _BloomAmount;
         // filmic shoulder: highlights roll off softly instead of clipping to white (lit white tables, glass, chrome)
-        float3 over = max(c - 0.62, 0);
-        c = min(c, 0.62) + 0.4 * (1 - exp(-over / 0.4));
+        float peak = max(c.r, max(c.g, c.b));
+        float over = max(peak - 0.68, 0.0);
+        float rolled = min(peak, 0.68) + 0.35 * (1.0 - exp(-over / 0.35));
+        c *= rolled / max(peak, 0.0001);
 
         float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = lerp(lum.xxx, c, _Saturation);
@@ -84,7 +100,8 @@ Shader "Starforge/PostFX"
 
         float vig = _Vignette * smoothstep(0.12, 0.8, edge * 1.6);
         c *= lerp(float3(1, 1, 1), _VigColor.rgb, vig);
-        c += (hash(uv * _MainTex_TexelSize.zw + _Time2) - 0.5) * _Grain;
+        float grain = hash(floor(uv * _MainTex_TexelSize.zw) + _Time2) - 0.5;
+        c += grain * _Grain * smoothstep(0.015, 0.22, lum);
         return fixed4(saturate(c), 1);
     }
     ENDCG

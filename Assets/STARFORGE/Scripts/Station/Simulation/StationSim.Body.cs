@@ -41,14 +41,114 @@ namespace Starforge
             if (c.Lines.Count > 3) c.Lines.RemoveAt(0);
         }
 
+        /// <summary>SierraBay12 adrenaline implant: its emote shakes off stuns and knockdowns and floods the blood with
+        /// stimulants (adrenaline 5, a painkiller 10, synaptizine 1), while uses last.</summary>
+        void AdrenalineTrigger(CrewMember c, string key)
+        {
+            foreach (ImplantState s in c.Implants)
+            {
+                if (s.Trigger != key || s.Uses < 1) continue;
+                s.Uses--;
+                c.Stun = 0f;
+                c.Knockdown = 0f;
+                ReagentHolder b = Blood(c);
+                if (b != null)
+                {
+                    b.Add("/datum/reagent/medicine/epinephrine", 5f, AtmosGrid.T20C);
+                    b.Add("/datum/reagent/medicine/morphine", 10f, AtmosGrid.T20C);
+                    b.Add("/datum/reagent/medicine/synaptizine", 1f, AtmosGrid.T20C);
+                }
+                if (c.IsPlayer) Notice("Вас пронзает внезапный прилив сил!");
+                return;
+            }
+        }
+
+        /// <summary>WhiteMoon interactions: id, menu label, what is seen ({0} the one doing it, {1} the other).</summary>
+        static readonly string[][] Gestures =
+        {
+            new[] { "handshake", "Пожать руку", "{0} пожимает руку {1}." }, new[] { "highfive", "Дай пять!", "{0} даёт пять {1}!" },
+            new[] { "fistbump", "Удар кулачками", "{0} стукается кулачками с {1}." }, new[] { "headpat", "Погладить по голове", "{0} гладит {1} по голове." },
+            new[] { "pat", "Похлопать по плечу", "{0} хлопает {1} по плечу." }, new[] { "salute", "Отдать честь", "{0} отдаёт честь {1}." },
+            new[] { "cheer", "Подбодрить", "{0} подбадривает {1}!" }, new[] { "beckon", "Подозвать", "{0} подзывает {1} жестом." },
+        };
+
+        /// <summary>A friendly gesture to someone within reach (distance_allowed 0: next to them; salute, cheer and beckon from
+        /// across the room): the act is seen, the other warms to you a little, a headpat cheers them.</summary>
+        public string Gesture(CrewMember p, CrewMember t, string id)
+        {
+            string[] g = System.Array.Find(Gestures, x => x[0] == id);
+            if (g == null || t == null) return null;
+            bool far = id == "salute" || id == "cheer" || id == "beckon";
+            if ((t.Position - p.Position).magnitude > (far ? 7f : 1.6f)) return "Слишком далеко.";
+            if (!far && t.Dead) return "Сейчас не выйдет.";
+            Facing(p, t.Position);
+            Emote(p, string.Format(g[2], "", t.FirstName).Trim().Substring(0).Replace("  ", " "));
+            float gain = id == "headpat" ? 2f : id == "highfive" || id == "fistbump" ? 1.5f : 1f;
+            t.ChangeOpinion(p, gain);
+            if (id == "headpat" || id == "cheer") t.MoodBonus += 4f;
+            if (id == "headpat" && t.Profile != null) FaceEmote(t, "blush");
+            if (id == "highfive" || id == "handshake" || id == "fistbump") Sfx("wm_clap", p.Position);
+            if (id == "beckon" && !t.IsPlayer && t.Obj.Kind != ObjKind.Follow) { t.Path.Clear(); t.Travelling = false; }
+            return null;
+        }
+
+        /// <summary>WhiteMoon emotes (modular_skyrat/modules/emotes): *key -> the action and its sound.</summary>
+        static readonly string[][] EmoteTable =
+        {
+            new[] { "blush", "краснеет.", "wm_blush" }, new[] { "clap", "хлопает в ладоши.", "wm_clap" }, new[] { "snap", "щёлкает пальцами.", "wm_snap" },
+            new[] { "snore", "храпит.", "wm_snore" }, new[] { "yawn", "зевает.", "wm_yawn_m1" }, new[] { "sweatdrop", "покрывается испариной.", "wm_sweatdrop" },
+            new[] { "realize", "вдруг всё понимает!", "wm_realize" }, new[] { "question", "озадаченно склоняет голову?", "wm_question" },
+            new[] { "annoyed", "раздражённо вздыхает.", "wm_annoyed" }, new[] { "purr", "мурлычет.", "wm_feline_purr" }, new[] { "meow", "мяукает.", "wm_meow" },
+            new[] { "hiss", "шипит.", "wm_hiss" }, new[] { "bark", "лает.", "wm_bark2" }, new[] { "howl", "воет.", "wm_howl" }, new[] { "growl", "рычит.", "wm_growl" },
+            new[] { "awoo", "тянет: «Ау-у-у!»", "wm_awoo" }, new[] { "nya", "мяукает: «Ня!»", "wm_nya" }, new[] { "weh", "выдаёт: «Вех!»", "wm_weh" },
+            new[] { "squish", "хлюпает.", "wm_slime_squish" }, new[] { "peep", "пищит.", "wm_peep_once" }, new[] { "hoot", "ухает.", "wm_hoot" },
+            new[] { "caw", "каркает.", "wm_caw" }, new[] { "moo", "мычит.", "wm_moo" }, new[] { "baa", "блеет.", "wm_baa" }, new[] { "honk", "гогочет.", "wm_goose_honk" },
+            new[] { "yes", "утвердительно пищит.", "wm_synth_yes" }, new[] { "no", "отрицательно пищит.", "wm_synth_no" },
+            new[] { "scream", "кричит!", "" }, new[] { "cry", "плачет.", "" }, new[] { "sigh", "вздыхает.", "" },
+            new[] { "smirk", "ухмыляется.", "" }, new[] { "eyeroll", "закатывает глаза.", "" }, new[] { "squint", "щурится.", "" },
+            new[] { "blep", "показывает кончик языка.", "" }, new[] { "tilt", "склоняет голову набок.", "" }, new[] { "huff", "фыркает.", "" },
+            new[] { "wave", "машет рукой.", "" }, new[] { "nod", "кивает.", "" }, new[] { "shrug", "пожимает плечами.", "" }, new[] { "smile", "улыбается.", "" },
+        };
+
+        public static string[][] EmoteList { get { return EmoteTable; } }
+        public static string[][] GestureList { get { return Gestures; } }
+        public static string[] EmoteKeys { get { string[] k = new string[EmoteTable.Length]; for (int i = 0; i < k.Length; i++) k[i] = EmoteTable[i][0]; return k; } }
+
         public void Emote(CrewMember c, string text)
         {
             if (string.IsNullOrEmpty(text)) return;
+            {
+                string key = (text.StartsWith("*") ? text.Substring(1) : text).Trim().ToLowerInvariant();
+                foreach (string[] e in EmoteTable)
+                {
+                    if (e[0] != key) continue;
+                    text = e[1];
+                    string snd = e[2];
+                    if (key == "scream") snd = ScreamSound(c) ?? (c.Profile != null && c.Profile.female ? "wm_scream_f1" : "wm_scream_m");
+                    if (!string.IsNullOrEmpty(snd)) Sfx(snd, c.Position);
+                    AdrenalineTrigger(c, key);
+                    if (key == "blush") FaceEmote(c, "blush");
+                    if (key == "cry") FaceEmote(c, "cry");
+                    if (key == "sigh") FaceEmote(c, "sigh");
+                    break;
+                }
+            }
+            FaceEmote(c, text);
             PushLine(c, text, true);
             ChatMessage m = Message(c, null, new Color(0.8f, 0.82f, 0.9f), "<i>" + text + "</i>");
             m.Verb = "";
             m.HearingRange = 9f;
             Radio.Post(m);
+        }
+
+        /// <summary>WhiteMoon emote visuals (emote_bodypart_overlay.dm): a blush, tears, a sigh's breath on the face, read
+        /// from what the emote says (*blush, *cry, *sigh and their Russian words).</summary>
+        public void FaceEmote(CrewMember c, string text)
+        {
+            string t = text.ToLowerInvariant();
+            if (t.Contains("красне") || t.Contains("смущ") || t.Contains("зарде") || t.Contains("blush")) c.BlushUntil = Elapsed + 8f;
+            if (t.Contains("плач") || t.Contains("рыда") || t.Contains("слез") || t.Contains("слёз") || t.Contains("всхлип") || t.Contains("cry")) c.TearsUntil = Elapsed + 8f;
+            if (t.Contains("вздых") || t.Contains("sigh")) c.SighUntil = Elapsed + 1.5f;
         }
 
         /// <summary>Speech further than a few tiles away comes through broken: "Пр-***т".</summary>
@@ -218,8 +318,8 @@ namespace Starforge
         /// </summary>
         public string Defibrillate(CrewMember medic, CrewMember patient)
         {
-            if (!patient.Dead) return patient.FirstName + " жив(а) — дефибриллятор не нужен.";
             if (medic.FindItem(d => d.type.StartsWith("/obj/item/defibrillator") || d.type.StartsWith("/obj/item/shockpaddles")) == null) return "Нужен дефибриллятор.";
+            if (!patient.Dead) return ShockLivingHeart(medic, patient);   // Sierra cardiac: V-fib in a living patient
             Sfx("defib", patient.Position);
             if (patient.OrganMissing[Brain]) return "В теле нет мозга. Дефибриллятор бессилен.";
             if (patient.Organ[Brain] >= 100f) return "Тело остыло: мозг погиб. Дефибриллятор не поможет.";
@@ -229,6 +329,8 @@ namespace Starforge
             if (patient.BloodVolume < BloodBad) return "Слишком мало крови: сначала переливание.";
             patient.Dead = false;
             patient.DeathTime = -1f;
+            patient.Arrest = false;
+            patient.Infarct = 0f;
             patient.Oxy = Mathf.Min(patient.Oxy, 40f);
             patient.Organ[Brain] = Mathf.Min(99f, patient.Organ[Brain]);
             patient.Knockdown = 6f;
@@ -250,9 +352,9 @@ namespace Starforge
             if (!t.IsSilicon)
             {
                 List<string> worn = new List<string>();
-                foreach (string slot in BodySlots) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
-                foreach (string slot in new[] { "belt", "back" }) { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add(e.Def.name); }
-                s.Append("\n" + (worn.Count > 0 ? (self ? "На вас: " : "На " + (he == "Она" ? "ней" : "нём") + ": ") + string.Join(", ", worn.ToArray()) + "." : UITheme.Colored(he + (self ? " полностью раздеты." : " без одежды."), UITheme.Amber)));
+                foreach (string slot in new[] { "head", "eyes", "mask", "ears", "neck", "suit", "uniform", "gloves", "belt", "feet", "back" })
+                { ItemEntity e; if (t.Worn.TryGetValue(slot, out e) && e != null) worn.Add("\n  " + UITheme.Colored(SlotName(slot), UITheme.Dim) + "  " + e.Def.name); }
+                s.Append("\n" + (worn.Count > 0 ? (self ? "На вас: " : "На " + (he == "Она" ? "ней" : "нём") + ": ") + string.Join("", worn.ToArray()) : UITheme.Colored(he + (self ? " полностью раздеты." : " без одежды."), UITheme.Amber)));
                 ItemEntity card = t.IdCard;
                 if (card != null) s.Append("\nID-карта: " + (card.Registered ?? "без имени") + (string.IsNullOrEmpty(card.Assignment) ? "" : ", " + card.Assignment) + ".");
                 for (int h = 0; h < 2; h++)

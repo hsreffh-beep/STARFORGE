@@ -138,6 +138,13 @@ namespace Starforge
 
         public string Vend(CrewMember c, Machine m, VendProduct p)
         {
+            if (m.Type == AdultCatalog.Vendor)
+            {
+                if (c.Profile == null || c.Profile.age < 18) return "Товары LustWish доступны взрослым персонажам.";
+                if (!c.CanAct || c.Cuffed || (c.Position - m.Center).sqrMagnitude > 1.9f * 1.9f
+                    || MachineUnpowered(m) || m.Broken || Map.Removed[m.ObjIndex]) return "Автомат недоступен.";
+                if (!m.Stock.Contains(p)) return "Этот товар недоступен.";
+            }
             if (p == null || p.amount <= 0) return "Закончилось.";
             ItemDef d = Content.Item(p.type);
             if (d == null) return "Этот товар недоступен.";

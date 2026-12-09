@@ -73,6 +73,22 @@ namespace Starforge
 
         public bool CanBuildStructure(CraftRecipe r) { return r.Structure && TemplateFor(r.Result) != null; }
 
+        /// <summary>Where the next structure goes (the placement ghost's tile); null: in front of the builder.</summary>
+        public Int2? BuildTarget;
+
+        /// <summary>Whether a structure can stand on this tile now (the placement ghost's colour).</summary>
+        public bool CanPlaceStructureAt(CrewMember c, CraftRecipe r, Int2 at)
+        {
+            StructureTemplate t = TemplateFor(r.Result);
+            if (!Map.InBounds(at.x, at.y) || !AdjacentCells(c.Cell, at)) return false;
+            if (t == null)   // frames, girders, assemblies: built from code, not a map copy
+                return !Map.IsSolid(at.x, at.y) && Map.DoorAt(at.x, at.y) == null && MachineAt(at) == null && FrameAt(at) == null && Map.File.turfKind[Map.Index(at.x, at.y)] == StationFile.TurfFloor;
+            if (Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) return false;
+            if (r.OnFloor && Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return false;
+            foreach (int k in Map.ObjectsAt(at.x, at.y)) { if (Map.Removed[k]) continue; StationObject o = Map.File.objects[k]; if (r.OnePerTurf && (o.type == t.type || (o.dense && t.dense))) return false; }
+            return !(t.dense && Crew.Exists(o => o.Cell == at && o != c));
+        }
+
         /// <summary>BM stack_recipe for a structure: on the tile in front (or underfoot), one per tile when asked, then the
         /// sheets are spent. Closets become working closets; chairs, beds and tables work through their kind.</summary>
         public string BuildStructure(CrewMember c, ItemEntity sheet, CraftRecipe r)
@@ -81,7 +97,8 @@ namespace Starforge
             if (t == null) return "Этого на станции не построить: нет чертежа.";
             if (sheet == null || sheet.Amount < r.Cost) return "Не хватает: нужно " + r.Cost + ".";
             Int2 at = Cell(c.Position + FacingVec(c.Facing));
-            if (!Map.InBounds(at.x, at.y) || Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) at = c.Cell;
+            if (BuildTarget.HasValue && AdjacentCells(c.Cell, BuildTarget.Value)) at = BuildTarget.Value;   // placed where the player pointed
+            else if (!Map.InBounds(at.x, at.y) || Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) at = c.Cell;
             if (Map.IsSolid(at.x, at.y) || Map.DoorAt(at.x, at.y) != null || MachineAt(at) != null) return "Здесь не построить.";
             if (r.OnFloor && Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return "Это ставится только на пол.";
             foreach (int k in Map.ObjectsAt(at.x, at.y))
@@ -102,6 +119,7 @@ namespace Starforge
                 RegisterMachine(m);
             }
             UseStack(c, sheet, r.Cost);
+            if (n.kind == "table") ResmoothTables(at);   // BM smoothing: joins the tables around it
             if (t.dense) Atmos.ActivateAround(Map.Index(at.x, at.y));
             Sfx("ratchet", c.Position);
             if (ObjectsChanged != null) ObjectsChanged(at);

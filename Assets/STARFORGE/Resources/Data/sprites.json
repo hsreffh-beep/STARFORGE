@@ -20959,6 +20959,6358 @@
    "frames": 1,
    "fps": 0.0,
    "source": "BlueMoon icons/obj/doors/Doorfire.dmi"
+  },
+  {
+   "name": "fx_inflatable_wall",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_closed",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_opening",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 15.0,
+   "source": "sierra"
+  },
+  {
+   "name": "fx_inflatable_door_closing",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 15,
+   "fps": 15.0,
+   "source": "sierra"
+  },
+  {
+   "name": "bsminer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_core",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "bsminer_core_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 10.0,
+   "source": "bluemoon"
+  },
+  {
+   "name": "emote_blush_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_blush_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_tears_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 2.5,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "emote_sigh_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 4.0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "mold_blob_floor",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_wall",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_core",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_bulb_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_bulb_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "mold_blob_spawner",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "port_fishing_rod",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fishing_rod_master",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_worm",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_goldfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_angelfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_guppy",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_plastetra",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_catfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_bass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_trout",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_salmon",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_perch",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "port_fish_clownfish",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "sierra_generator0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_generator1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_shield_normal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 33,
+   "fps": 5.0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_shield_impact",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_pointdefense_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "sierra_pointdefense",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "machines"
+  },
+  {
+   "name": "vein_stone_ore",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_sheet_stone",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_sheet_stone_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_sheet_stone_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_stone3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_iron3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_gold3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_silver3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_plasma3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond1_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond2_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "vein_diamond3_depleted",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "forge_tong_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_tong_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_billow",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hammer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_chain",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_blade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_katanablade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_daggerblade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_staffhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_spearhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_axehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_hammerhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_arrowhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_chain",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_coil",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_blade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_katanablade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_daggerblade",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_staffhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_spearhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_axehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hammerhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_arrowhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_sword",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_bokken",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_katana",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_dagger",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_staff",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_spear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_axe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_crush_hammer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_circuit",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_buckler",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_pavise",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_pickaxehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_pickaxehead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_shovelhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_hot_shovelhead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_nostring_bow",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_water_basin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_anvil_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_forge_inactive",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "forge_forge_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven_on_overlay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 10.0,
+   "source": "obj"
+  },
+  {
+   "name": "celadon_sauna_oven_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 3.08,
+   "source": "obj"
+  },
+  {
+   "name": "zone_zharka_active",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 18,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_electra_activation",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_electra_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_zharka_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_rvach_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_trampline_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_vspishka_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_teleport",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 11.36,
+   "source": "icons"
+  },
+  {
+   "name": "art_pruzhina",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_svetlyak",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 13,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_fire_ball",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_flyer",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 12,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_gravi",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "art_zjemchug",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "art_crystal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "icons"
+  },
+  {
+   "name": "zone_detector_idle",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_detector_scanning_and_peak",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 18,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_bolt",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zone_bolt_bag",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_throw_wheel_empty",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_throw_wheel_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_tray",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_bowl",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_clay_cup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_claybricks",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_plate",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_bowl",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_cup",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_molten_glass",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_lens",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_glass_globe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "prim_blow_pipe_full",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_fox",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_fox_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_koala",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_koala_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_white_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_brown",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_rabbit_brown_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_penguin",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_penguin_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_gorilla",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_sloth",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_sloth_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_turkey",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_turkey_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_shiba_inu",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_shiba_inu_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_gorilla_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_frog",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "zoo_frog_dead",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "decal_warningline",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warningline_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warningline_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_warninglinecorner_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_caution_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_arrows_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_stand_clear_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_bot_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners_red",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "decal_box_corners_white",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "turf"
+  },
+  {
+   "name": "sierra_mine",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "sierra_mine_act",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 2,
+   "fps": 5.0,
+   "source": "obj"
+  },
+  {
+   "name": "sierra_mine_not_act",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "obj"
+  },
+  {
+   "name": "wm_lister",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_sorter",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_gp_locked",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_gp_locking",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_gp_",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cargo_tele",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 10.0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_marker",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_loaded",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_process",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 7,
+   "fps": 14.29,
+   "source": "icons"
+  },
+  {
+   "name": "wm_ammobench_t",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cade_metal_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cade_plasteel_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cade_metal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cade_plasteel",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wm_cade_box_metal",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "icons"
+  },
+  {
+   "name": "wmc_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_7",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_11",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_12",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_13",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_14",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_15",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_16",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_17",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_18",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_19",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_21",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_22",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_23",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_24",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_25",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_26",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_27",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_28",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_29",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_31",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_32",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_33",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_34",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_35",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_36",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_37",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_38",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_39",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_40",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_41",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_42",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_43",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_44",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_45",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_46",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_47",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_48",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_49",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_50",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_51",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_52",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_53",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_54",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_55",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_56",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_57",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_58",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_59",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_60",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_61",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_62",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_63",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_64",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_65",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_66",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_67",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_68",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_69",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_70",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_71",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_72",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_73",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_74",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_75",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_76",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_77",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_78",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_79",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_80",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_81",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_82",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_83",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_84",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_85",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_86",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_87",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_88",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_89",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_90",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_91",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_92",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_93",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_94",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_95",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_96",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_97",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_98",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_99",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_100",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_101",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_102",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_103",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_104",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_105",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_106",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_107",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_108",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_109",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_110",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_111",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_112",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_113",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_114",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_115",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_116",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_117",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_118",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_119",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_120",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_121",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_122",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_123",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_124",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_125",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_126",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_127",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_128",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_129",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_130",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_131",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_132",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_133",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_134",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_135",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_136",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_137",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_138",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_139",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_140",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_141",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_142",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_143",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_144",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_145",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_146",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_147",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_148",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_149",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_150",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_151",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_152",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_153",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_154",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_155",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_156",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_157",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_158",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_159",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_160",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_161",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_162",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_163",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_164",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_165",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_166",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_167",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_168",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_169",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_170",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_171",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_172",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_173",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_174",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_175",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_176",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_177",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_178",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_179",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_180",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_181",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_182",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_183",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_184",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_185",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_186",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_187",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_188",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_189",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_190",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_191",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_192",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_193",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_194",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_195",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_196",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_197",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_198",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_199",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_200",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_201",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_202",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_203",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_204",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_205",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_206",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_207",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_208",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_209",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_210",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_211",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_212",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_213",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_214",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_215",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_216",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_217",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_218",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_219",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_220",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_221",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_222",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_223",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_224",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_225",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_226",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_227",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_228",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_229",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_230",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_231",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_232",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_233",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_234",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_235",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_236",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_237",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_238",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_239",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_240",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_241",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_242",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_243",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_244",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_245",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_246",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_247",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_248",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmc_249",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_5",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_6",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_7",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_9",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_10",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_11",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_12",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_13",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_14",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_15",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_16",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_17",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_18",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_19",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_20",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_21",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_22",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_23",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_24",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_25",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_26",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_27",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_28",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_29",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_30",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_31",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_32",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_33",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_34",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_35",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_36",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_37",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_38",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_39",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_40",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_41",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_42",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_43",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_44",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_45",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_46",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_47",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_48",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_49",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_50",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_51",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_52",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_53",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_54",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_55",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_56",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_57",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_58",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_59",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_60",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_61",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_62",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_63",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_64",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_65",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_66",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_67",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_68",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_69",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_70",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_71",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_72",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_73",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_74",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_75",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_76",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_77",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_78",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_79",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_80",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_81",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_82",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_83",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_84",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_85",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_86",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_87",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_88",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_89",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_90",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_91",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_92",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_93",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_94",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_95",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_96",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_97",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_98",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_99",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_100",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_101",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_102",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_103",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_104",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_105",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_106",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_107",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_108",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_109",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_110",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_111",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_112",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_113",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_114",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_115",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_116",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_117",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_118",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_119",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_120",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_121",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_122",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_123",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_124",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_125",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_126",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_127",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_128",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_129",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_130",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_131",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_132",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_133",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_134",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_135",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_136",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_137",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_138",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_139",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_140",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_141",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_142",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_143",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_144",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_145",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_146",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_147",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_148",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_149",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_150",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_151",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_152",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_153",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_154",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_155",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_156",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_157",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_158",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_159",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_160",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_161",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_162",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_163",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_164",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_165",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_166",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_167",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_168",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_169",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_170",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_171",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_172",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_173",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_174",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_175",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_176",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_177",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_178",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_179",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_180",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_181",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_182",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_183",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_184",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_185",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_186",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_187",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_188",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_189",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_190",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_191",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_192",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_193",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_194",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_195",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_196",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_197",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_198",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_199",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_200",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_201",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_202",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_203",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_204",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_205",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_206",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_207",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_208",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_209",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_210",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_211",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_212",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_213",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_214",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_215",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_216",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_217",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_218",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_219",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_220",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_221",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_222",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_223",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_224",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_225",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_226",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_227",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_228",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_229",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_230",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_231",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_232",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_233",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_234",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_235",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_236",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_237",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_238",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_239",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_240",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_241",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_242",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_243",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_244",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_245",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_246",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_247",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_248",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_249",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_250",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_251",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_252",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_253",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_254",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_255",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_256",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_257",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_258",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_259",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_260",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_261",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_262",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_263",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "wmg_264",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0,
+   "source": "whitemoon"
+  },
+  {
+   "name": "medibot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:medibot0"
+  },
+  {
+   "name": "medibot_deluxe",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:medibot1"
+  },
+  {
+   "name": "med_sleeper",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/machines/sleeper.dmi:sleeper"
+  },
+  {
+   "name": "med_sleeper_open",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/machines/sleeper.dmi:sleeper-open"
+  },
+  {
+   "name": "med_cryo_off",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-off+cover-off"
+  },
+  {
+   "name": "med_cryo_open",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-open"
+  },
+  {
+   "name": "med_cryo_on",
+   "frameWidth": 32,
+   "frameHeight": 64,
+   "frames": 32,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/cryogenics.dmi:pod-on+cover-on"
+  },
+  {
+   "name": "secbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:secbot"
+  },
+  {
+   "name": "secbot_hunt",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 8.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:secbot-c"
+  },
+  {
+   "name": "firebot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot0"
+  },
+  {
+   "name": "firebot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot1"
+  },
+  {
+   "name": "firebot_stationary",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebots1"
+  },
+  {
+   "name": "cleanbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot0"
+  },
+  {
+   "name": "cleanbot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot1"
+  },
+  {
+   "name": "cleanbot_clean",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 20,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:cleanbot-c"
+  },
+  {
+   "name": "botasm_cleanbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:bucket_proxy"
+  },
+  {
+   "name": "botasm_firebot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot_arm"
+  },
+  {
+   "name": "botasm_firebot_helmet",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firebot_helmet"
+  },
+  {
+   "name": "botasm_medbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 1,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:firstaid_arm"
+  },
+  {
+   "name": "botasm_secbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:helmet_signaler"
+  },
+  {
+   "name": "honkbot",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot"
+  },
+  {
+   "name": "honkbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 24,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot-e"
+  },
+  {
+   "name": "honkbot_honk",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:honkbot-c"
+  },
+  {
+   "name": "floorbot_on",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot"
+  },
+  {
+   "name": "floorbot_off",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 0.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot"
+  },
+  {
+   "name": "floorbot_work",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 10.0,
+   "source": "BlueMoon icons/mob/aibots.dmi:floorbot-tiling"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_binary_devices_pump_on_0",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/binary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_trinary_devices_filter_on_f_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/trinary_devices.dmi"
+  },
+  {
+   "name": "anim_on_thermomachine_heater_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_idle_vending_space_up_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 2.11,
+   "source": "BlueMoon icons/obj/vending.dmi"
+  },
+  {
+   "name": "anim_screen_computer_mining_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 1.64,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_stationobjs_mass_driver_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 5,
+   "fps": 1.0,
+   "source": "BlueMoon icons/obj/stationobjs.dmi"
+  },
+  {
+   "name": "anim_screen_computer_bounty_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_request_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 6,
+   "fps": 3.33,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_seclaptop_3",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_freezer_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_screen_computer_solar_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_holocontrol_4",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 8,
+   "fps": 1.82,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_thermomachine_heater_1_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 10,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/atmospherics/components/thermomachine.dmi"
+  },
+  {
+   "name": "anim_screen_computer_teleport_2",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 10.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_idle_terminals_dorm_available_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/terminals.dmi"
+  },
+  {
+   "name": "anim_screen_computer_explosive_1",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 9,
+   "fps": 1.76,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_logs_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 4,
+   "fps": 5.0,
+   "source": "BlueMoon icons/obj/computer.dmi"
+  },
+  {
+   "name": "anim_screen_computer_comm_monitor_8",
+   "frameWidth": 32,
+   "frameHeight": 32,
+   "frames": 3,
+   "fps": 2.5,
+   "source": "BlueMoon icons/obj/computer.dmi"
   }
  ]
 }

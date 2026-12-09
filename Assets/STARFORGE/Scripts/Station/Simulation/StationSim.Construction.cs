@@ -27,6 +27,7 @@ namespace Starforge
             foreach (MachineBoard m in d.machines) boardOf[m.type] = m.board;
         }
 
+        public static void AddBoard(BoardDef b) { Load(); if (!boards.ContainsKey(b.type)) boards[b.type] = b; if (!boardOf.ContainsKey(b.build)) boardOf[b.build] = b.type; }
         public static BoardDef Board(string type) { Load(); BoardDef b; return type != null && boards.TryGetValue(type, out b) ? b : null; }
         public static BoardDef BoardFor(string machineType) { Load(); string b; return machineType != null && boardOf.TryGetValue(machineType, out b) ? Board(b) : null; }
     }
@@ -122,6 +123,7 @@ namespace Starforge
             if (kind == null) return null;
             if (sheet == null || sheet.Amount < cost) return "Не хватает листов: нужно " + cost + ".";
             Int2 at = Cell(c.Position + FacingVec(c.Facing));
+            if (BuildTarget.HasValue && AdjacentCells(c.Cell, BuildTarget.Value) && FreeForFrame(BuildTarget.Value)) at = BuildTarget.Value;   // the placement ghost's tile
             if (!FreeForFrame(at)) at = c.Cell;
             if (!FreeForFrame(at)) return "Здесь не построить.";
             if (kind == "girder" && Map.File.turfKind[Map.Index(at.x, at.y)] != StationFile.TurfFloor) return "Балку ставят на пол.";
@@ -181,19 +183,20 @@ namespace Starforge
         }
 
         /// <summary>What the held thing does on this tile, by hand, as BM attackby / tool_act would: null when nothing.</summary>
-        public BuildStep PlanBuild(CrewMember c, Int2 cell, ItemEntity h, int obj, Machine mach, DoorState door)
+        public BuildStep PlanBuild(CrewMember c, Int2 cell, ItemEntity h, int obj, Machine mach, DoorState door, bool precise = false)
         {
             if (h == null || !Map.InBounds(cell.x, cell.y)) return null;
             if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - c.Position).magnitude > 1.9f) return null;
             Frame f = FrameAt(cell);
-            if (f != null) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : f.Kind == "airlock" ? PlanAirlockFrame(c, f, h) : f.Kind == "firelock" ? PlanFirelockFrame(c, f, h) : PlanComputerFrame(c, f, h);
+            if (f != null && (!precise || obj == f.Obj)) return f.Kind == "girder" ? PlanGirder(c, f, h) : f.Kind == "machine" ? PlanMachineFrame(c, f, h) : f.Kind == "airlock" ? PlanAirlockFrame(c, f, h) : f.Kind == "firelock" ? PlanFirelockFrame(c, f, h) : PlanComputerFrame(c, f, h);
             int i = Map.Index(cell.x, cell.y);
             // the thing clicked first (a sign or a poster on a wall, an alarm on it): its own BM tool step before the wall's
             int target = obj >= 0 ? obj : mach != null && door == null ? mach.ObjIndex : -1;
             if (target >= 0) { BuildStep td = PlanDeconstruct(c, target, h); if (td != null) return td; }
-            if (Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) { BuildStep ws = PlanWall(c, cell, h); if (ws != null) return ws; }
+            if ((!precise || (target < 0 && door == null)) && Map.File.turfKind[i] == StationFile.TurfWall && !IsMineralRock(cell) && !IsCaveEdge(i)) { BuildStep ws = PlanWall(c, cell, h); if (ws != null) return ws; }
             if (mach != null && door == null) { BuildStep ms = PlanMachine(c, mach, h); if (ms != null) return ms; }
             if (obj >= 0 && !Map.Removed[obj]) { BuildStep ps = PlanStructure(c, obj, h); if (ps != null) return ps; }
+            if (precise) return null;
             foreach (int k in Map.ObjectsAt(cell.x, cell.y))
                 if (!Map.Removed[k]) { string kd = Map.File.objects[k].kind; if (kd == "grille" || kd == "window" || kd == "table") { BuildStep s = PlanStructure(c, k, h); if (s != null) return s; } }
             // everything else BM takes apart with a tool (Data/deconstruct.json): the clicked thing, else the top one here
@@ -413,6 +416,34 @@ namespace Starforge
         MachineTemplate TemplateMachine(string type, int dir)
         {
             if (templates == null) { templates = new Dictionary<string, List<MachineTemplate>>(); foreach (Machine m in Machines) Remember(m); }
+            if (type == ShieldGenType)   // SierraBay12 hull shield generator: drawn by ShieldView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Генератор щита корпуса", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "shieldgen", type = type, name = "Генератор щита корпуса", dir = dir }, Cls = "shieldgen", Name = "Генератор щита корпуса", Type = type,
+                };
+            if (type == MultiChargerType)   // WhiteMoon multi-cell charging rack: the cell charger's look, four slots
+            {
+                MachineTemplate cc = TemplateMachine("/obj/machinery/cell_charger", dir);
+                if (cc != null)
+                    return new MachineTemplate
+                    {
+                        Obj = new StationObject { type = type, kind = cc.Obj.kind, name = "Стойка зарядки батарей", s = cc.Obj.s, over = cc.Obj.over, layer = cc.Obj.layer, dense = cc.Obj.dense, dir = dir, px = cc.Obj.px, py = cc.Obj.py },
+                        Info = new StationMachine { cls = "cell_charger_multi", type = type, name = "Стойка зарядки батарей", dir = dir }, Cls = "cell_charger_multi", Name = "Стойка зарядки батарей", Type = type,
+                    };
+            }
+            if (type == AmmoBenchType)   // WhiteMoon ammunitions workbench: drawn by MoldView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Верстак боеприпасов", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "ammo_workbench", type = type, name = "Верстак боеприпасов", dir = dir }, Cls = "ammo_workbench", Name = "Верстак боеприпасов", Type = type,
+                };
+            if (type == BsMinerType)   // BM modular_sand bluespace miner: no map copy; drawn by BsMinerView
+                return new MachineTemplate
+                {
+                    Obj = new StationObject { type = type, kind = "machine", name = "Блюспейс-майнер", s = -1, layer = 3f, dense = true, dir = dir },
+                    Info = new StationMachine { cls = "bsminer", type = type, name = "Блюспейс-майнер", dir = dir }, Cls = "bsminer", Name = "Блюспейс-майнер", Type = type,
+                };
             List<MachineTemplate> l;
             if (!templates.TryGetValue(type, out l) || l.Count == 0)
             {
@@ -463,9 +494,11 @@ namespace Starforge
             m.Area = Map.File.area[Map.Index(f.X, f.Y)];
             RegisterMachine(m);
             if (m.Cls == "hydro_tray" && m.Plant == null) m.Plant = new PlantTray { Soil = m.Type.Contains("/soil") };   // a rebuilt or new tray
-            // the board and the parts go into the machine (BM component_parts)
-            foreach (ItemEntity p in f.Parts) Destroy(p);
-            Destroy(f.Board);
+            // the board and the parts go into the machine (BM component_parts): kept, so taking it apart gives the same ones back
+            List<ItemEntity> kept = new List<ItemEntity>();
+            if (f.Board != null) { Destroy(f.Board); kept.Add(f.Board); }
+            foreach (ItemEntity p in f.Parts) { Destroy(p); kept.Add(p); }
+            if (f.Board != null) builtParts[m] = kept;
             Sfx("screwdriver", c.Position);
             PowerDirty = true;
             Changed(f.Cell);
@@ -538,6 +571,16 @@ namespace Starforge
         }
 
         /// <summary>BM deconstruct: a machine leaves a wired frame, its board and its parts; a console its frame with the board, cable and glass in.</summary>
+        readonly Dictionary<Machine, List<ItemEntity>> builtParts = new Dictionary<Machine, List<ItemEntity>>();
+
+        void RestoreItem(ItemEntity e, Vector2 at)
+        {
+            e.Holder = null; e.InItem = null; e.Container = null;
+            e.Pos = at;
+            if (!Items.Contains(e)) Items.Add(e);
+            AddToCell(e);
+        }
+
         string TakeApart(CrewMember c, Machine m, BoardDef b)
         {
             Int2 cell = new Int2(m.X, m.Y);
@@ -554,7 +597,12 @@ namespace Starforge
             if (machineAt.ContainsKey(key) && machineAt[key] == m) machineAt.Remove(key);
             panelOpen.Remove(m.Id);
             machineByObject = null;
-            ItemEntity board = SpawnItem(b.type, m.Center);
+            List<ItemEntity> keptParts;
+            builtParts.TryGetValue(m, out keptParts);
+            builtParts.Remove(m);
+            ItemEntity board;
+            if (keptParts != null && keptParts.Count > 0) { board = keptParts[0]; RestoreItem(board, m.Center); }
+            else board = SpawnItem(b.type, m.Center);
             if (b.frame == "computer")
             {
                 if (board != null) { RemoveFromCell(board); }
@@ -566,6 +614,9 @@ namespace Starforge
                 return m.Name + ": монитор отключён — каркас консоли с платой, кабелем и экраном.";
             }
             NewFrame("machine", 2, cell, o.dir);
+            if (keptParts != null)   // the very parts it was built with (upgraded ones stay upgraded)
+                for (int k = 1; k < keptParts.Count; k++) RestoreItem(keptParts[k], new Vector2(cell.x + 0.25f + Random01 * 0.5f, cell.y + 0.25f + Random01 * 0.5f));
+            else
             foreach (PartReq r in b.parts)
             {
                 if (r.type.StartsWith("/obj/item/stack")) { DropStack(r.type, r.count, cell); continue; }
@@ -585,7 +636,8 @@ namespace Starforge
             Int2 cell = new Int2(o.x, o.y);
             if (o.kind == "grille")
             {
-                if (Tool(h, "wirecutter")) return Step("Перекусываете решётку", 1.5f, () => { if (Map.Removed[k]) return null; Map.RemoveObject(k); DropStack(Rods, 2, cell); Sfx("wirecut", c.Position); Changed(cell); return "Решётка разобрана: два прута."; });
+                BuildStep gs = PlanGrille(c, k, h);
+                if (gs != null) return gs;
                 bool hasWindow = false;
                 foreach (int j in Map.ObjectsAt(o.x, o.y)) if (!Map.Removed[j] && Map.File.objects[j].kind == "window") hasWindow = true;
                 if (!hasWindow && (Is(h, Glass) || Is(h, RGlass)))
@@ -596,32 +648,24 @@ namespace Starforge
                 }
                 return null;
             }
-            if (o.kind == "window")
-            {
-                bool loose = looseWindows.Contains(k);
-                if (Tool(h, "screwdriver")) return Step(loose ? "Закрепляете окно" : "Откручиваете окно", 2f, () => { if (Map.Removed[k]) return null; if (!looseWindows.Remove(k)) looseWindows.Add(k); Sfx("screwdriver", c.Position); return looseWindows.Contains(k) ? "Окно откреплено: гаечный ключ его разберёт." : "Окно закреплено."; });
-                if (loose && Tool(h, "wrench")) return Step("Разбираете окно", 2f, () =>
-                {
-                    if (Map.Removed[k]) return null;
-                    Map.RemoveObject(k);
-                    looseWindows.Remove(k);
-                    bool full = o.type.Contains("fulltile") || Mathf.Abs(o.px) < 1f && Mathf.Abs(o.py) < 1f;
-                    DropStack(o.type.Contains("plasma") ? "/obj/item/stack/sheet/plasmaglass" : o.type.Contains("reinforced") ? RGlass : Glass, full ? 2 : 1, cell);
-                    Atmos.ActivateAround(Map.Index(cell.x, cell.y));
-                    Sfx("ratchet", c.Position);
-                    Changed(cell);
-                    return "Окно разобрано на стекло.";
-                });
-                return null;
-            }
+            if (o.kind == "window") return PlanWindow(c, k, h);
+            if (o.type.StartsWith(TableFrame)) return PlanTableFrame(c, k, h);
             if (o.kind == "table" && Tool(h, "wrench") && c.Intent == IntentHelp)
                 return Step("Разбираете стол", 2f, () =>
                 {
                     if (Map.Removed[k]) return null;
                     Map.RemoveObject(k);
-                    string sheet = o.type.Contains("wood") ? "/obj/item/stack/sheet/mineral/wood" : o.type.Contains("reinforced") ? Plasteel : o.type.Contains("glass") ? Glass : Metal;
+                    string sheet = o.type.Contains("wood") ? "/obj/item/stack/sheet/mineral/wood" : o.type.Contains("reinforced") ? Plasteel : o.type.Contains("plasmaglass") ? "/obj/item/stack/sheet/plasmaglass" : o.type.Contains("glass") ? Glass : Metal;
                     if (!o.type.Contains("rack")) DropStack(sheet, 1, cell);
-                    DropStack(Rods, o.type.Contains("rack") ? 1 : 2, cell);
+                    // BM deconstruct: the top comes off, the frame stays (a wrench on it gives the rods)
+                    StructureTemplate ft = o.type.Contains("rack") ? null : TemplateFor(o.type.Contains("wood") ? TableFrame + "/wood" : TableFrame) ?? TemplateFor(TableFrame);
+                    if (ft != null)
+                    {
+                        int fi = Map.AddObject(new StationObject { type = ft.type, kind = ft.kind, name = ft.name, s = ft.s, layer = ft.layer, dense = false, dir = 2, x = cell.x, y = cell.y });
+                        if (objIntegrity != null && objIntegrity.Length <= fi) System.Array.Resize(ref objIntegrity, Map.File.objects.Length);
+                    }
+                    else DropStack(Rods, o.type.Contains("rack") ? 1 : 2, cell);
+                    ResmoothTables(cell);
                     Sfx("ratchet", c.Position);
                     Changed(cell);
                     return "Стол разобран.";

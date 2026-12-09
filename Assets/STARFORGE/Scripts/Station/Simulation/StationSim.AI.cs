@@ -176,6 +176,7 @@ namespace Starforge
 
         void Think(CrewMember c, float dt)
         {
+            if (FrozenAtGunpoint(c)) return;   // WhiteMoon gunpoint: hands up, not moving
             Objective o = c.Obj;
             if (o.Kind != ObjKind.None)
             {
@@ -717,14 +718,20 @@ namespace Starforge
                 if (pick != null)
                 {
                     Machine console = NearestMachine(c, "rnd_console");
-                    if (console != null && Research(pick, c)) { c.Remember("изучил " + pick.name); return false; }
+                    if (console != null && Powered(console) && !Map.Away(console.X, console.Y) && Research(pick, c)) { c.Remember("изучил " + pick.name); return false; }
                 }
             }
             if (id == "roboticist" && BorgCount() < 3 && Random01 < 0.15f && TryBuildBorg(c)) return true;
             if ((id == "qm" || id == "cargo_tech") && SealedMail.Count > 0 && Random01 < 0.35f && TryDeliverMail(c)) return true;   // the mail run
-            if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f)
+            if ((id == "qm" || id == "cargo_tech") && cargoTimer <= 0f && CanOrderCargo(c))
             {
                 cargoTimer = 120f;
+                CargoRequest request = cargoRequests.Find(r => r.Pack.Cost <= CargoBudget);
+                if (request != null)
+                {
+                    ResolveCargoRequest(request, c, true);
+                    return false;
+                }
                 int iron;
                 Silo.TryGetValue("iron", out iron);
                 if (iron < 60000 && CargoBudget >= 800) OrderCargo(CargoPacks[0], c);
@@ -1304,6 +1311,12 @@ namespace Starforge
         public void RandomEvent()
         {
             float r = Random01;
+            // rarely, a craft out of control comes down on the station (StationSim.Crash)
+            if (Threats && r > 0.985f && Map.Hallway.Count > 0) { StartCrash(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }
+            if (Threats && Elapsed > 2700f && r > 0.96f && r <= 0.97f) { StartCme(); return; }
+            if (Elapsed > 1200f && r > 0.95f && r <= 0.955f) { StartHeartAttack(); return; }   // Sierra spontaneous heart attack
+            if (Threats && Elapsed > 1800f && r > 0.955f && r <= 0.96f && Map.Hallway.Count > 0) { StartMold(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }   // WhiteMoon mold   // WhiteMoon CME: earliest_start 45 min
+            if (r > 0.97f && r <= 0.985f && Map.Hallway.Count > 0) { StartFlood(Map.Hallway[rng.Next(Map.Hallway.Count)]); return; }
             if (r < 0.2f)
             {
                 List<Machine> apcs = machinesByClass("apc");

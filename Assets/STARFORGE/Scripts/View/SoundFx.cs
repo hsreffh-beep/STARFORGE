@@ -56,6 +56,9 @@ namespace Starforge
             // The menu has the synth pad; on the station the pad fades to a whisper under the hum of the machinery.
             if (music != null) music.volume = Mathf.MoveTowards(music.volume, MusicVolume * (InMenu ? 0.55f : 0.12f), Time.unscaledDeltaTime * 0.3f);
             if (ambient != null) ambient.volume = Mathf.MoveTowards(ambient.volume, AmbientVolume * (InMenu ? 0.25f : 0.6f), Time.unscaledDeltaTime * 0.3f);
+            TickWorld(worldSrc, ref worldId, worldNext, worldWant);
+            TickWorld(weatherSrc, ref weatherId, weatherNext, weatherWant);
+            TickWorld(buzzSrc, ref buzzId, buzzNext, buzzNext == "buzz_maint" ? 0.4f : 0.22f);
         }
 
         static AudioClip Sweep(string name, float f0, float f1, float len, float vol)
@@ -192,6 +195,102 @@ namespace Starforge
             s.panStereo = Mathf.Clamp((pos.x - listener.x) / HearingRange, -0.6f, 0.6f);
             s.pitch = 0.92f + Random.value * 0.16f;   // BM playsound vary: the same sound never twice alike (±8%)
             s.PlayOneShot(g[Random.Range(0, g.Length)], v);
+        }
+
+        // ------------------------------------------------------------ the worlds' ambience (Tools/import_world_sounds.py)
+
+        AudioSource worldSrc, weatherSrc;
+        string worldId, worldNext, weatherId, weatherNext;
+        float worldWant, weatherWant, gullAt;
+
+        /// <summary>The open ground's own sound (the sea, the jungle's drizzle, tundra and desert winds, lava's rumble) and
+        /// its weather's (rain, storm, wind, ash), looped and crossfaded as the camera moves between worlds; null for none
+        /// (indoors, in space). Gulls cry over the sea now and then.</summary>
+        public void SetWorld(string world, string weather, float weatherPower, Vector2 at)
+        {
+            if (worldSrc == null)
+            {
+                worldSrc = gameObject.AddComponent<AudioSource>();
+                weatherSrc = gameObject.AddComponent<AudioSource>();
+                foreach (AudioSource a in new[] { worldSrc, weatherSrc }) { a.loop = true; a.playOnAwake = false; a.volume = 0f; a.spatialBlend = 0f; }
+            }
+            worldNext = world;
+            weatherNext = weather;
+            worldWant = world != null ? 0.5f : 0f;
+            weatherWant = weather != null ? 0.65f * Mathf.Clamp01(weatherPower) : 0f;
+            if (world == "world_shore" && Time.time > gullAt)
+            {
+                gullAt = Time.time + 9f + Random.value * 16f;
+                PlayAt("world_gull", at + Random.insideUnitCircle * 6f, at);
+            }
+        }
+
+        readonly System.Collections.Generic.Dictionary<string, AudioSource> loops = new System.Collections.Generic.Dictionary<string, AudioSource>();
+        readonly System.Collections.Generic.HashSet<string> loopsUsed = new System.Collections.Generic.HashSet<string>();
+
+        /// <summary>BM looping_sound datums (the supermatter's hum, a running generator): a loop at a place in the world,
+        /// quieter with distance, panned; call every frame between BeginLoops and EndLoops, a loop not asked for fades out.</summary>
+        readonly System.Collections.Generic.Dictionary<string, string> loopClip = new System.Collections.Generic.Dictionary<string, string>();
+        public void BeginLoops() { loopsUsed.Clear(); }
+
+        public void Loop(string key, string clip, Vector2 pos, Vector2 listener, float vol, float range)
+        {
+            loopsUsed.Add(key);
+            AudioSource s;
+            if (!loops.TryGetValue(key, out s)) { s = gameObject.AddComponent<AudioSource>(); s.loop = true; s.playOnAwake = false; s.volume = 0f; s.spatialBlend = 0f; loops[key] = s; }
+            string lc;
+            if (!loopClip.TryGetValue(key, out lc) || lc != clip)
+            {
+                loopClip[key] = clip;
+                AudioClip[] g = Group(clip);
+                if (g.Length == 0) return;
+                s.clip = g[Random.Range(0, g.Length)];
+                s.Play();
+            }
+            float d = (pos - listener).magnitude;
+            float want = InMenu || Suppress ? 0f : Volume * vol * Mathf.Clamp01(1f - d / range);
+            s.volume = Mathf.MoveTowards(s.volume, want, Time.unscaledDeltaTime * 0.8f);
+            s.panStereo = Mathf.Clamp((pos.x - listener.x) / range, -0.6f, 0.6f);
+        }
+
+        public void EndLoops()
+        {
+            foreach (System.Collections.Generic.KeyValuePair<string, AudioSource> kv in loops)
+                if (!loopsUsed.Contains(kv.Key)) kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, 0f, Time.unscaledDeltaTime * 0.8f);
+        }
+
+        AudioSource buzzSrc;
+        string buzzId, buzzNext, ambGroup;
+        float ambAt = 20f;
+
+        /// <summary>BM area ambience (code/game/area/areas.dm): indoors, the ship's own buzz loops on CHANNEL_BUZZ
+        /// (shipambience; maintenance has its own, louder hum), and every 30-60 s (maintenance 12-20 s) one of the area's
+        /// ambientsounds plays (GENERIC, ENGINEERING, MAINTENANCE, MEDICAL, HOLY, HIGHSEC, MINING, SPACE). Null: none.</summary>
+        public void SetArea(string group, string buzz)
+        {
+            if (buzzSrc == null) { buzzSrc = gameObject.AddComponent<AudioSource>(); buzzSrc.loop = true; buzzSrc.playOnAwake = false; buzzSrc.volume = 0f; buzzSrc.spatialBlend = 0f; }
+            buzzNext = buzz;
+            if (group != ambGroup) { ambGroup = group; if (ambAt < Time.time + 8f) ambAt = Time.time + 8f; }
+            if (group == null || InMenu || Suppress || Time.time < ambAt) return;
+            bool maint = group == "amb_maint";
+            ambAt = Time.time + (maint ? 12f + Random.value * 8f : 30f + Random.value * 30f);
+            AudioClip[] g = Group(group);
+            if (g.Length > 0 && source != null) source.PlayOneShot(g[Random.Range(0, g.Length)], 0.35f * AmbientVolume);
+        }
+
+        void TickWorld(AudioSource src, ref string cur, string next, float want)
+        {
+            if (src == null) return;
+            float target = next == cur && cur != null ? want * AmbientVolume * (InMenu ? 0f : 1f) : 0f;
+            src.volume = Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 0.35f);
+            if (next != cur && src.volume <= 0.01f)
+            {
+                cur = next;
+                src.Stop();
+                AudioClip[] g = cur != null ? Group(cur) : new AudioClip[0];
+                if (g.Length > 0) { src.clip = g[Random.Range(0, g.Length)]; src.Play(); }
+                else cur = null;
+            }
         }
 
         readonly AudioSource[] notePool = new AudioSource[16];

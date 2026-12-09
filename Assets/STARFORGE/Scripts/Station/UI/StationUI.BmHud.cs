@@ -92,6 +92,7 @@ namespace Starforge
             GUI.Label(new Rect(tab.x + 12f, tab.y + 5f, 90f, 20f), UITheme.Colored("Одежда", tabInk), theme.Small);
             GUI.Label(new Rect(tab.xMax - 24f, tab.y + 5f, 18f, 20f), UITheme.Colored(showWardrobe ? "▾" : "▴", tabInk), theme.Center);
             Block(tab);
+            StationNetDemo.Control("wardrobe", tab);
             if (tab.Contains(Event.current.mousePosition)) tip = showWardrobe ? "Свернуть одежду" : "Одежда (бельё — кнопкой внизу панели)";
             if (GUI.Button(tab, "", GUIStyle.none)) { showWardrobe = !showWardrobe; game.Sound.Click(); }
 
@@ -117,6 +118,10 @@ namespace Starforge
                     {
                         if (Event.current.button == 1 && me.Hands[h] != null) Toast(me.Hands[h].Def.name + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else if (hi != null && StationSim.IsPda(hi.Def) && me.HeldItem?.Def.kind == "id")
+                            Toast(sim.InsertId(me, hi, me.HeldItem));
+                        else if (me.Hands[h] != null && me.HeldItem != null && me.Hands[h].Def.storage > 0 && me.HeldItem.Def.volume <= 0f)
+                        { string sr = sim.PutInStorage(me, me.Hands[h]); Toast(sr ?? ("Положено в " + me.Hands[h].Def.name + ".")); }   // BM attackby on a held box: the item goes in
                         else if (me.Hands[h] != null && me.HeldItem != null && me.HeldItem.Def.volume > 0f && (me.Hands[h].Def.volume > 0f || StationSim.IsSlimeExtract(me.Hands[h].Def)))
                         { Toast(sim.Pour(me, me.HeldItem, me.Hands[h])); }   // from the bottle in this hand into the glass in the other (BM afterattack on a held container)
                         else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)
@@ -147,6 +152,7 @@ namespace Starforge
         void EquipSlotInput(StationSim sim, CrewMember me, string slot, Rect r, ItemEntity e)
         {
             slotRects[slot] = r;
+            if (slot == "feet") StationNetDemo.Control("feet", r);
             if (slot == "back" && e != null) GUI.Label(new Rect(r.x, r.y + 3, r.width - 5, 14), UITheme.Colored(e.Mod != null ? "MOD" : me.Backpack.Count + "/" + StationSim.BackCapacity(me), e.Mod != null ? UITheme.Teal : UITheme.Dim), MiniR());
             if (r.Contains(Event.current.mousePosition)) tip = e != null ? e.Def.name : StationSim.SlotName(slot);
             if (!GUI.Button(r, "", GUIStyle.none)) return;
@@ -160,8 +166,17 @@ namespace Starforge
                 else if (e.Mod != null) ShowMod = !ShowMod;
                 else showPack = !showPack;
             }
-            else if (me.HeldItem != null) res = e == null ? sim.PutInSlot(me, slot) : "Слот занят.";
-            else if (e != null) res = sim.TakeFromSlot(me, slot);
+            else if (me.HeldItem != null)
+            {
+                if (e != null) res = "Слот занят.";
+                else if (game.NetRole == NetRole.Client) game.RequestGear(me, slot, me.HeldItem, true);
+                else if (GIn.V == null) res = sim.PutInSlot(me, slot);
+            }
+            else if (e != null)
+            {
+                if (game.NetRole == NetRole.Client) game.RequestGear(me, slot, e);
+                else if (GIn.V == null) res = sim.TakeFromSlot(me, slot);
+            }
             if (res != null) Toast(res); else game.Sound.Click();
         }
 

@@ -54,8 +54,17 @@ namespace Starforge
         }
 
         /// <summary>One process_atmos of the crystal.</summary>
+        float smAccentAt;
+
         public void SupermatterCycle(Machine sm)
         {
+            // BM accent sounds: smcalm / smdelam, sooner the angrier the crystal (aggression = damage x power)
+            if (SmPower > 0f && Elapsed >= smAccentAt && Random01 < 0.2f)
+            {
+                float aggr = Mathf.Min(SmDamage / 800f * (SmPower / 2500f), 1f) * 100f;
+                Sfx(SmDamage >= 300f ? "sm_delam" : "sm_calm", sm.Center);
+                smAccentAt = Elapsed + Mathf.Max(3f, (100f - aggr) * 0.5f);
+            }
             int i = Map.Index(sm.X, sm.Y);
             // emitter hits add their power as the beams land (StationSim.Emitters, bullet_act)
             SmEmitters = RecentSmEmitters();
@@ -101,7 +110,7 @@ namespace Starforge
             heatMod *= h2oBonus;
             transmit *= h2oBonus;
             SmGasRatio = Mathf.Clamp01(ratio);
-            SmHeatMod = Mathf.Max(heatMod, 0.5f);
+            SmHeatMod = Mathf.Max(heatMod + (ScramScarred ? 1.5f : 0f), 0.5f);   // WhiteMoon SCRAM aftermath: heat_modifier += 1.5
             if (SmCombined > SmInhibitionMoles && inhib > SmInhibitionGas) smPlDyn = Mathf.Clamp01(smPlDyn + Mathf.Clamp(inhib - smPlDyn, -0.02f, 0.02f));
             else smPlDyn = Mathf.Clamp01(smPlDyn - 0.05f);
             SmInhibitor = Mathf.Clamp01(1f - smPlDyn * Mathf.Clamp(SmCombined / SmInhibitionBoost, 1f, 1.5f));
@@ -289,6 +298,7 @@ namespace Starforge
             }
             int b = Mathf.CeilToInt(before), a = Mathf.CeilToInt(SmCountdown);
             if (a != b && a >= 0) { if (a <= 5) SmRadio(a + "...", true); else if (a % 5 == 0) SmRadio("До стабилизации причинности осталось " + a + " с.", true); }
+            if (SmCountdown <= 0f && ScramAvailable) { SmCountdown = 6f; ScramFire("автоматически: целостность 0%"); return; }   // WhiteMoon: early in the shift the suppression fires itself
             if (SmCountdown <= 0f) { SmCountdown = -1f; SupermatterExplode(sm); }
         }
 
@@ -296,7 +306,7 @@ namespace Starforge
         /// energy ball above 5000 power — here they are only announced).</summary>
         void SupermatterExplode(Machine sm)
         {
-            float scale = 35f * Mathf.Max(SmGasRatio, 0.205f);
+            float scale = 35f * Mathf.Max(SmGasRatio, 0.205f) * (ScramScarred ? 1.15f : 1f);   // explosion_power += 5 after a SCRAM
             if (SmCombined > SmMolePenalty) Announce("Кристалл суперматерии схлопнулся в гравитационную сингулярность!");
             else if (SmPower > SmPowerPenalty) Announce("Из расслоившегося кристалла вырвался энергетический шар!");
             Explosion(sm.Center, Mathf.RoundToInt(scale * 0.5f) + 2, 3f, true, null);

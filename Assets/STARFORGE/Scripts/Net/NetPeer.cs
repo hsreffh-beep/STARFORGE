@@ -23,6 +23,8 @@ namespace Starforge
         public string Error;
         public string Address;
         public long BytesIn, BytesOut;
+        long queuedBytes;
+        public long PendingBytes => Interlocked.Read(ref queuedBytes);
 
         public bool Alive { get { return alive; } }
 
@@ -80,6 +82,7 @@ namespace Starforge
                         bw.Write(b.Length);
                         bw.Write(b);
                         BytesOut += b.Length + 4;
+                        Interlocked.Add(ref queuedBytes, -(b.Length + 4));
                     }
                     bw.Flush();
                 }
@@ -98,7 +101,11 @@ namespace Starforge
         public void Send(byte[] b)
         {
             if (!alive) return;
-            lock (outbox) outbox.Enqueue(b);
+            lock (outbox)
+            {
+                Interlocked.Add(ref queuedBytes, b.Length + 4);
+                outbox.Enqueue(b);
+            }
             wake.Set();
         }
 

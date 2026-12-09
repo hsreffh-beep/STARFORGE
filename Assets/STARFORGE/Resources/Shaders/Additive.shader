@@ -1,7 +1,7 @@
 // Additive sprite shader for lamp halos, screens and fire glow.
 Shader "Starforge/Additive"
 {
-    Properties { _MainTex ("Sprite", 2D) = "white" {} }
+    Properties { _MainTex ("Sprite", 2D) = "white" {} [HideInInspector] _RendererColor ("RendererColor", Color) = (1,1,1,1) }
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
@@ -15,6 +15,7 @@ Shader "Starforge/Additive"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex;
+            fixed4 _RendererColor;   // a sprite renderer's colour where the engine passes it this way (newer Unity), else white
             struct appdata { float4 vertex : POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             struct v2f { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; fixed4 color : COLOR; };
             v2f vert (appdata v)
@@ -22,7 +23,7 @@ Shader "Starforge/Additive"
                 v2f o;
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.uv = v.uv;
-                o.color = v.color;
+                o.color = v.color * _RendererColor;
                 return o;
             }
             fixed4 frag (v2f i) : SV_Target

@@ -9,11 +9,11 @@ namespace Starforge
     /// <summary>Message kinds of the STARFORGE network protocol.</summary>
     public static class NetMsg
     {
-        public const int Version = 5;   // v5: shuttles (modes and timers), evacuated and in-transit crew
+        public const int Version = 10;
         // client → host
-        public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Bye = 9;
+        public const byte Hello = 1, Input = 2, Gui = 3, Chat = 4, Ready = 5, Ping = 6, Gear = 7, BuildAt = 8, Bye = 9;
         // host → client
-        public const byte Welcome = 10, Snap = 11, ChatOut = 12, Sound = 13, Effect = 14, Toast = 15, Ui = 16, Map = 17, Air = 18, Refuse = 19;
+        public const byte Welcome = 10, Snap = 11, ChatOut = 12, Sound = 13, Effect = 14, Toast = 15, Ui = 16, Map = 17, Air = 18, Refuse = 19, Pong = 20;
     }
 
     /// <summary>

@@ -8,6 +8,8 @@ namespace Starforge
     {
         public string Type;
         public ReagentHolder Chem;      // chem implant: up to 50 u
+        public string Trigger;          // adrenaline implant: the emote that fires it (SierraBay12 adrenalin.dm)
+        public int Uses;
         public float ImplantedAt;
     }
 
@@ -78,6 +80,14 @@ namespace Starforge
             {
                 s.Chem = new ReagentHolder(ChemImplantVolume);
                 if (implanter.Chem != null && implanter.Chem.Total > 0f) implanter.Chem.TransferTo(s.Chem, implanter.Chem.Total);
+            }
+            if (imp.StartsWith("/obj/item/implant/adrenalin"))
+            {
+                // SierraBay12: 1-5 uses, set off by an emote of the bearer's choosing (here drawn from Sierra's list)
+                string[] trig = { "nod", "shrug", "smile", "smirk", "blush", "sigh", "squint", "eyeroll" };
+                s.Trigger = trig[rng.Next(trig.Length)];
+                s.Uses = 1 + rng.Next(5);
+                if (target.IsPlayer) Notice("Адреналиновый имплант срабатывает от эмоции *" + s.Trigger + " (зарядов: " + s.Uses + ").");
             }
             target.Implants.Add(s);
             SetImplantIn(implanter, "");

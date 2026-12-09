@@ -721,6 +721,30 @@
    "h": 48
   },
   {
+   "type": "/obj/structure/closet/secure_closet/freezer/kitchen/maintenance",
+   "dir": 0,
+   "sprite": "anim_closet_closet_freezer",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/masks",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
+   "type": "/obj/structure/closet/boxinggloves",
+   "dir": 0,
+   "sprite": "anim_closet_closet_generic",
+   "kind": "closet",
+   "w": 32,
+   "h": 48
+  },
+  {
    "type": "/obj/structure/extinguisher_cabinet",
    "dir": 1,
    "sprite": "anim_extcab_1",
@@ -1271,6 +1295,76 @@
    "oy": 0
   },
   {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter",
+   "dir": 8,
+   "sprite": "anim_on_trinary_devices_filter_on_8",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter",
+   "dir": 2,
+   "sprite": "anim_on_trinary_devices_filter_on_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/binary/pump/on",
+   "dir": 0,
+   "sprite": "anim_on_binary_devices_pump_on_0",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/flipped/critical",
+   "dir": 1,
+   "sprite": "anim_on_trinary_devices_filter_on_f_1",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/mixer/airmix",
+   "dir": 4,
+   "sprite": "anim_on_trinary_devices_mixer_on_4",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/binary/pump",
+   "dir": 0,
+   "sprite": "anim_on_binary_devices_pump_on_0",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/filter/flipped/critical",
+   "dir": 2,
+   "sprite": "anim_on_trinary_devices_filter_on_f_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
    "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater",
    "dir": 8,
    "sprite": "anim_on_thermomachine_heater_1_8",
@@ -1354,6 +1448,26 @@
    "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
    "dir": 2,
    "sprite": "anim_on_thermomachine_freezer_1_2",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
+   "dir": 1,
+   "sprite": "anim_on_thermomachine_freezer_1_1",
+   "kind": "on",
+   "w": 32,
+   "h": 32,
+   "ox": 0,
+   "oy": 0
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on",
+   "dir": 1,
+   "sprite": "anim_on_thermomachine_heater_1_1",
    "kind": "on",
    "w": 32,
    "h": 32,
@@ -2993,6 +3107,134 @@
    "h": 32
   },
   {
+   "type": "/obj/machinery/vending/cola/space_up",
+   "dir": 2,
+   "sprite": "anim_idle_vending_space_up_2",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/mining",
+   "dir": 4,
+   "sprite": "anim_screen_computer_mining_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/mass_driver",
+   "dir": 8,
+   "sprite": "anim_idle_stationobjs_mass_driver_8",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/bounty",
+   "dir": 2,
+   "sprite": "anim_screen_computer_bounty_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/security/qm",
+   "dir": 4,
+   "sprite": "anim_screen_computer_cameras_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo/request",
+   "dir": 2,
+   "sprite": "anim_screen_computer_request_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cargo/request",
+   "dir": 8,
+   "sprite": "anim_screen_computer_request_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/teleporter",
+   "dir": 4,
+   "sprite": "anim_screen_computer_teleport_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/management",
+   "dir": 4,
+   "sprite": "anim_screen_computer_explosive_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/secure_data/laptop",
+   "dir": 3,
+   "sprite": "anim_screen_computer_seclaptop_3",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/freezer/on",
+   "dir": 1,
+   "sprite": "anim_idle_thermomachine_freezer_1_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/apc_control",
+   "dir": 2,
+   "sprite": "anim_screen_computer_solar_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/holodeck",
+   "dir": 4,
+   "sprite": "anim_screen_computer_holocontrol_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/trinary/mixer/airmix",
+   "dir": 4,
+   "sprite": "anim_idle_trinary_devices_mixer_on_4",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/atmospherics/components/unary/thermomachine/heater/on",
+   "dir": 1,
+   "sprite": "anim_idle_thermomachine_heater_1_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/teleporter",
+   "dir": 2,
+   "sprite": "anim_screen_computer_teleport_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
    "type": "/obj/machinery/telecomms/relay/preset/auto",
    "dir": 2,
    "sprite": "anim_idle_telecomms_relay_2",
@@ -3893,6 +4135,86 @@
    "dir": 2,
    "sprite": "anim_idle_effects_holo_fan_2",
    "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/shuttle/mining",
+   "dir": 4,
+   "sprite": "anim_screen_computer_shuttle_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/camera_advanced/base_construction",
+   "dir": 4,
+   "sprite": "anim_screen_computer_mining_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/auxillary_base",
+   "dir": 1,
+   "sprite": "anim_idle_terminals_dorm_available_1",
+   "kind": "idle",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/arcade/orion_trail",
+   "dir": 4,
+   "sprite": "anim_screen_computer_invaders_4",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/cloning",
+   "dir": 8,
+   "sprite": "anim_screen_computer_dna_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/prisoner/gulag_teleporter_computer",
+   "dir": 1,
+   "sprite": "anim_screen_computer_explosive_1",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/emergency_shuttle",
+   "dir": 8,
+   "sprite": "anim_screen_computer_shuttle_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/gateway_control",
+   "dir": 2,
+   "sprite": "anim_screen_computer_generic_2",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/telecomms/server",
+   "dir": 8,
+   "sprite": "anim_screen_computer_comm_logs_8",
+   "kind": "screen",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "type": "/obj/machinery/computer/telecomms/monitor",
+   "dir": 8,
+   "sprite": "anim_screen_computer_comm_monitor_8",
+   "kind": "screen",
    "w": 32,
    "h": 32
   }

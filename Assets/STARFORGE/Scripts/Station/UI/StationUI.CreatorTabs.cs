@@ -128,6 +128,8 @@ namespace Starforge
 
         void CreatorAppearance(CharacterProfile p, Rect b)
         {
+            b = AppearancePages(p, b);
+            if (appearancePage == 1) { CreatorAnatomy(p, b); return; }
             float x, y, w;
             BeginCreatorPage(b, out x, out y, out w);
             CharacterProfile ap = p;
@@ -209,6 +211,14 @@ namespace Starforge
 
         // ------------------------------------------------------------ markings
 
+        /// <summary>One marking's block: its name line and three colour rows, plus the open colour editor.</summary>
+        float MarkEntryH(int gi)
+        {
+            float hh = 30f + 3f * 34f + 6f;
+            if (colorOpen != null && colorOpen.StartsWith("mk" + gi) && colorOpen.Length == ("mk" + gi).Length + 1) hh += 124f;
+            return hh;
+        }
+
         static readonly string[] ZoneNamesRu = { "Голова", "Грудь", "Левая рука", "Правая рука", "Левая нога", "Правая нога" };
 
         void CreatorMarkings(CharacterProfile p, Rect b)
@@ -234,7 +244,9 @@ namespace Starforge
                 if (z % 2 == 0 && z > 0) { rowY += maxH + 12f; maxH = 0f; }
                 float cy = rowY;
                 List<MarkingEntry> mine = p.markings.FindAll(m => m.zone == zone);
-                float h = 64f + Mathf.Max(1, mine.Count) * 66f;
+                float h = 64f;
+                if (mine.Count == 0) h += 30f;
+                foreach (MarkingEntry mm in mine) h += MarkEntryH(p.markings.IndexOf(mm));
                 theme.Fill(new Rect(cx, cy, colW, h), new Color(0f, 0f, 0f, 0.18f));
                 theme.Fill(new Rect(cx, cy, colW, 1), UITheme.Line);
                 GUI.Label(new Rect(cx + 8, cy + 6, colW - 120, 22), "<b>" + ZoneNamesRu[z] + "</b>", theme.Label);
@@ -248,7 +260,7 @@ namespace Starforge
                 {
                     MarkingEntry me = mine[i];
                     int gi = p.markings.IndexOf(me);
-                    Rect row = new Rect(cx + 8, iy, colW - 16, 60);
+                    Rect row = new Rect(cx + 8, iy, colW - 16, MarkEntryH(gi) - 6f);
                     theme.Fill(row, new Color(1f, 1f, 1f, 0.03f));
                     GUI.Label(new Rect(row.x + 6, row.y + 2, 30, 20), UITheme.Colored("#" + (gi + 1), UITheme.Dim), theme.Small);
                     if (GUI.Button(new Rect(row.x + 36, row.y + 2, 24, 22), "▲", theme.Button) && gi > 0) { p.markings.RemoveAt(gi); p.markings.Insert(gi - 1, me); }
@@ -256,22 +268,21 @@ namespace Starforge
                     if (GUI.Button(new Rect(row.xMax - 28, row.y + 2, 24, 22), "×", theme.ButtonDanger)) { p.markings.Remove(me); break; }
                     AppearanceDef d = AppearanceDB.Find(AppearanceDB.Markings, me.id);
                     Rect nm = new Rect(row.x + 92, row.y + 2, row.width - 126, 22);
-                    theme.Fill(nm, new Color(0.02f, 0.05f, 0.08f, 0.8f));
+                    theme.Fill(nm, Color.Lerp(Enamel.Body, Color.black, 0.25f));
                     GUI.Label(new Rect(nm.x + 6, nm.y + 2, nm.width - 8, 20), d != null ? AppearanceDB.Ru(d.name) : me.id, theme.Small);
                     MarkingEntry pick = me;
                     if (GUI.Button(nm, "", GUIStyle.none)) OpenPicker("Маркинг", AppOptions(AppearanceDB.Markings), me.id, id => pick.id = id);
-                    GUI.Label(new Rect(row.x + 6, row.y + 32, 50, 20), UITheme.Colored("Цвета", UITheme.Dim), theme.Small);
-                    if (Swatch(new Rect(row.x + 56, row.y + 30, 24, 24), me.color, false)) me.color = NextPaletteColor(me.color);
-                    if (Swatch(new Rect(row.x + 84, row.y + 30, 24, 24), me.color2, false)) me.color2 = NextPaletteColor(me.color2);
-                    if (Swatch(new Rect(row.x + 112, row.y + 30, 24, 24), me.color3, false)) me.color3 = NextPaletteColor(me.color3);
-                    if (GUI.Button(new Rect(row.x + 142, row.y + 30, 130, 24), "Как цвет тела", theme.Button)) { me.color = p.mutant1; me.color2 = p.mutant2; me.color3 = p.mutant3; }
-                    iy += 66f;
+                    // BM colour pick per channel: presets and your palette in a row, the HSV + hex editor under it, seen live on the doll
+                    Color[] mkPresets = { p.mutant1, p.mutant2, p.mutant3, p.skin, p.hairColor, Color.white, new Color(0.1f, 0.1f, 0.1f), new Color(0.75f, 0.15f, 0.15f), new Color(0.2f, 0.45f, 0.85f) };
+                    float ry = row.y + 28f;
+                    me.color = ColorRow("mk" + gi + "a", row.x + 4, ref ry, row.width - 8, "Основной", mkPresets, me.color);
+                    me.color2 = ColorRow("mk" + gi + "b", row.x + 4, ref ry, row.width - 8, "Второй", mkPresets, me.color2);
+                    me.color3 = ColorRow("mk" + gi + "c", row.x + 4, ref ry, row.width - 8, "Третий", mkPresets, me.color3);
+                    iy += MarkEntryH(gi);
                 }
                 maxH = Mathf.Max(maxH, h);
             }
             y = rowY + maxH + 16f;
-            GUI.Label(new Rect(x, y, w, 40), UITheme.Colored("Клик по квадрату цвета перебирает палитру (основные цвета тела, волос и ваши сохранённые). Порядок в списке — порядок наложения.", UITheme.Dim), theme.Small);
-            y += 44;
             EndCreatorPage(y);
         }
 
@@ -379,6 +390,8 @@ namespace Starforge
             p.accent = OptionRow(x, y, w, "Акцент", Choices("Нет", "Шипящий", "Рычащий", "Мурлыкающий", "Жужжащий", "Щёлкающий", "Скандинавский", "Южный"), string.IsNullOrEmpty(p.accent) ? "Нет" : p.accent, false, v => sp.accent = v); y += 38;
             if (p.accent == "Нет") p.accent = "";
             p.laugh = OptionRow(x, y, w, "Смех", Choices("Обычный", "Хихиканье", "Гоготание", "Мурлыканье", "Шипение", "Писк"), string.IsNullOrEmpty(p.laugh) ? "Обычный" : p.laugh, false, v => sp.laugh = v); y += 38;
+            p.scream = OptionRow(x, y, w, "Крик", Choices(StationSim.ScreamTypes), string.IsNullOrEmpty(p.scream) ? "По умолчанию" : p.scream, false, v => sp.scream = v); y += 38;   // WhiteMoon scream_types
+            if (p.scream == "По умолчанию") p.scream = "";
             y = CtToggle(x, y, w, "Свой цвет руначата", ref p.runechatCustom);
             if (p.runechatCustom) p.runechatColor = ColorRow("rune", x, ref y, w, "Цвет руначата", PdaColors, p.runechatColor);
             y += 6;
@@ -449,6 +462,7 @@ namespace Starforge
             "reactive", "xeno", "changeling", "thermal", "night", "meson", "chronos", "plasmaman", "envirosuit", "emergency", "yellow", "insulated", "tackler", "krav", "sneakers/marisa", "gas/syndicate" };
         const int LoadoutPoints = 10;
         int loadoutCat;
+        string loadoutHover;
         string loadoutSearch = "";
         Vector2 loadoutScroll;
         Dictionary<int, List<ItemDef>> loadoutLists;
@@ -469,7 +483,7 @@ namespace Starforge
                 string t = d.type.ToLowerInvariant();
                 bool banned = false;
                 foreach (string bad in LoadoutBanned) if (t.Contains(bad)) { banned = true; break; }
-                if (banned || ContentFilter.IsAdult(d.type, d.name) || ContentFilter.IsAdult(null, d.desc)) continue;
+                if (banned || AdultCatalog.IsAdult(d.type) || ContentFilter.IsAdult(d.type, d.name) || ContentFilter.IsAdult(null, d.desc)) continue;
                 if (!names.Add(d.name)) continue;   // one of each look
                 l.Add(d);
             }
@@ -507,6 +521,7 @@ namespace Starforge
             if (q.Length > 0) list = list.FindAll(d => d.name.ToLowerInvariant().Contains(q) || (d.desc ?? "").ToLowerInvariant().Contains(q));
             Rect view = new Rect(b.x + 4, y, b.width - 8, b.yMax - y - 6);
             loadoutScroll = GUI.BeginScrollView(view, loadoutScroll, new Rect(0, 0, view.width - 20, list.Count * 48));
+            if (Event.current.type == EventType.Repaint) loadoutHover = null;
             float ry = 0;
             int first = Mathf.Max(0, Mathf.FloorToInt(loadoutScroll.y / 48f) - 1), last = Mathf.Min(list.Count, first + Mathf.CeilToInt(view.height / 48f) + 3);
             ry = first * 48f;
@@ -515,6 +530,7 @@ namespace Starforge
                 ItemDef d = list[i];
                 bool on = p.loadout.Contains(d.type);
                 Rect row = new Rect(4, ry, view.width - 28, 44);
+                if (Event.current.type == EventType.Repaint && row.Contains(Event.current.mousePosition)) loadoutHover = d.type;   // tried on the doll
                 theme.Fill(row, on ? new Color(Enamel.Teal.r, Enamel.Teal.g, Enamel.Teal.b, 0.16f) : new Color(1f, 1f, 1f, 0.02f));
                 theme.Sprite(new Rect(row.x + 4, row.y + 6, 32, 32), ContentDB.Instance.ItemSprite(d));
                 GUI.Label(new Rect(row.x + 44, row.y + 4, row.width - 160, 18), "<b>" + d.name + "</b>", theme.Small);

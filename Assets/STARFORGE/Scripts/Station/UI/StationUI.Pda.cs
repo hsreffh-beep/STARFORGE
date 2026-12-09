@@ -46,17 +46,9 @@ namespace Starforge
             {
                 if (GUI.Button(new Rect(x + w - 150, y, 150, 28), "Извлечь ID", theme.Button)) Toast(sim.EjectId(me, e));
             }
-            else
-            {
-                ItemEntity other = me.Hands[0] == e ? me.Hands[1] : me.Hands[0];
-                bool can = other != null && other.Def.kind == "id";
-                GUI.enabled = can;
-                if (GUI.Button(new Rect(x + w - 150, y, 150, 28), "Вставить ID", theme.ButtonPrimary)) Toast(sim.InsertId(me, e, other));
-                GUI.enabled = true;
-            }
             y += 34;
             GUI.Label(new Rect(x, y, w, 20), card != null ? UITheme.Colored("ID: " + (card.Registered ?? card.Def.name) + (string.IsNullOrEmpty(card.Assignment) ? "" : " — " + card.Assignment) + ". КПК с картой в слоте ID даёт её доступ.", UITheme.Dim)
-                : UITheme.Colored("Слот карты пуст: возьмите ID-карту во вторую руку и нажмите «Вставить ID».", UITheme.Dim), theme.Small);
+                : UITheme.Colored("Слот пуст. Возьмите ID-карту в активную руку и щёлкните по КПК в другой руке.", UITheme.Dim), theme.Small);
             y += 26;
 
             // programs

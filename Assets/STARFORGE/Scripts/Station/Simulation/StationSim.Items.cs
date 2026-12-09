@@ -62,6 +62,7 @@ namespace Starforge
             if (def.type.StartsWith("/obj/item/stack/cable_coil")) e.Amount = def.type.Contains("five") ? 5 : 30;   // BM MAXCOIL
             Items.Add(e);
             PopulateStorage(e);
+            if (IsHypoMk2(def)) InitHypoMk2(e);   // BM hypospray Mk.II: its start vial
             AddToCell(e);
             if (notify && ItemsChanged != null) ItemsChanged(new Int2(Mathf.FloorToInt(pos.x), Mathf.FloorToInt(pos.y)));
             return e;

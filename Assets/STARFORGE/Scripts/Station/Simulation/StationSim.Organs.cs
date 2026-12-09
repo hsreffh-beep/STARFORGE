@@ -135,7 +135,14 @@ namespace Starforge
         }
 
         public static bool HeartStopped(CrewMember c) { return !c.IsSilicon && (c.OrganMissing[Heart] || c.Organ[Heart] >= 100f); }
-        public static bool Blind(CrewMember c) { return !c.IsSilicon && (c.OrganMissing[Eyes] || c.Organ[Eyes] >= 80f); }
+        public static bool Blind(CrewMember c) { return !c.IsSilicon && (c.OrganMissing[Eyes] || c.Organ[Eyes] >= 80f || Blindfolded(c)); }
+
+        /// <summary>BM blindfold (glasses/sunglasses/blindfold, tint 3): over the eyes it blinds; the "fake" one is see-through.</summary>
+        public static bool Blindfolded(CrewMember c)
+        {
+            ItemEntity g;
+            return c.Worn.TryGetValue("eyes", out g) && g != null && g.Def.type.Contains("/blindfold") && !g.Def.type.Contains("fakeblindfold");
+        }
 
         /// <summary>Hand 0 is the right arm, hand 1 the left.</summary>
         public static bool HasArm(CrewMember c, int hand) { int z = hand == 0 ? 3 : 2; return c.IsSilicon || (!c.LimbMissing[z] && !ProsthesisDown(c, z)); }

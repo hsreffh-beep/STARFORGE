@@ -151,7 +151,7 @@ namespace Starforge
             {
                 foreach (ItemDef i in items.items)
                 {
-                    if (ContentFilter.IsAdult(i.type, i.name)) continue;   // 18+ is never in the game
+                    if (ContentFilter.IsAdult(i.type, i.name)) continue;   // adult content from the legacy bulk import is not registered here
                     db.Items.Add(i);
                     db.itemByType[i.type] = i;
                 }
@@ -166,6 +166,13 @@ namespace Starforge
                 sheets.Add(t);
             }
             db.itemSheets = sheets.ToArray();
+            db.LoadPorted();
+            foreach (ItemDef adult in AdultCatalog.CreateItems())
+            {
+                db.Items.Add(adult);
+                db.itemByType.Add(adult.type, adult);
+            }
+            db.ApplyTexturePack();
             ResearchFile r = Read<ResearchFile>("Data/research");
             if (r != null)
             {
@@ -181,6 +188,86 @@ namespace Starforge
             BodyFile b = Read<BodyFile>("Data/characters");
             if (b != null && b.bodies != null) db.Bodies.AddRange(b.bodies);
             return db;
+        }
+
+        [System.Serializable] class PortedItem : ItemDef { public string icon; }
+        [System.Serializable] class PortedFile { public PortedItem[] items = new PortedItem[0]; }
+
+        /// <summary>Items ported from the other source trees (WhiteMoon, SierraBay12, Celadon: Resources/Data/ported_items.json):
+        /// their icons, SpriteLibrary strips, copied onto an item sheet of their own made here.</summary>
+        void LoadPorted()
+        {
+            PortedFile pf = Read<PortedFile>("Data/ported_items");
+            if (pf == null || pf.items.Length == 0) return;
+            const int size = 512, cell = 32;
+            Texture2D sheet = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            sheet.filterMode = FilterMode.Point;
+            sheet.wrapMode = TextureWrapMode.Clamp;
+            sheet.SetPixels32(new Color32[size * size]);
+            int sheetIndex = itemSheets.Length, n = 0;
+            List<StationSprite> rects = new List<StationSprite>(itemRects);
+            foreach (PortedItem p in pf.items)
+            {
+                if (itemByType.ContainsKey(p.type) || ContentFilter.IsAdult(p.type, p.name)) continue;
+                int w = 0, h = 0;
+                Color32[] px = string.IsNullOrEmpty(p.icon) ? null : SpriteLibrary.Pixels(p.icon, out w, out h);
+                int keepS = p.s;   // an item with no icon of its own may name a station sheet sprite ("s") to share
+                p.s = -1;
+                if (px == null && keepS > 0) p.s = keepS;
+                if (px != null && w >= cell && h >= cell && n < (size / cell) * (size / cell))
+                {
+                    int x = (n % (size / cell)) * cell, y = (n / (size / cell)) * cell;
+                    Color32[] c = new Color32[cell * cell];
+                    for (int yy = 0; yy < cell; yy++) for (int xx = 0; xx < cell; xx++) c[xx + yy * cell] = px[xx + (h - cell + yy) * w];
+                    sheet.SetPixels32(x, y, cell, cell, c);
+                    rects.Add(new StationSprite { sheet = sheetIndex, x = x, y = y, w = cell, h = cell });
+                    p.s = rects.Count - 1;
+                    n++;
+                }
+                Items.Add(p);
+                itemByType[p.type] = p;
+            }
+            sheet.Apply(false);
+            List<Texture2D> sh = new List<Texture2D>(itemSheets);
+            sh.Add(sheet);
+            itemSheets = sh.ToArray();
+            itemRects = rects.ToArray();
+        }
+
+        void ApplyTexturePack()
+        {
+            List<Texture2D> sheets = null;
+            List<StationSprite> rects = null;
+            Texture2D page = null;
+            const int size = 512, cell = 32, columns = size / cell, capacity = columns * columns;
+            foreach (ItemDef item in Items)
+            {
+                if (TexturePack.Texture("worn", item.type) != null) item.worn = TexturePack.WornPrefix + item.type;
+                Texture2D icon = TexturePack.Texture("icon", item.type);
+                if (icon == null) continue;
+                if (sheets == null)
+                {
+                    sheets = new List<Texture2D>(itemSheets);
+                    rects = new List<StationSprite>(itemRects);
+                }
+                int position = (rects.Count - itemRects.Length) % capacity;
+                if (position == 0)
+                {
+                    if (page != null) page.Apply(false);
+                    page = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
+                    sheets.Add(page);
+                }
+                int x = position % columns * cell, y = position / columns * cell;
+                page.SetPixels32(x, y, cell, cell, icon.GetPixels32());
+                item.s = rects.Count;
+                item.sOn = -1;
+                item.anim = Array.Empty<int>();
+                rects.Add(new StationSprite { sheet = sheets.Count - 1, x = x, y = y, w = cell, h = cell });
+            }
+            if (page == null) return;
+            page.Apply(false);
+            itemSheets = sheets.ToArray();
+            itemRects = rects.ToArray();
         }
 
         public ItemDef Item(string type)
@@ -203,7 +290,9 @@ namespace Starforge
 
         public Sprite ItemSprite(ItemDef def)
         {
-            if (def == null || def.s < 0 || def.s >= itemRects.Length) return null;
+            if (def == null) return null;
+            if (def.s < 0) return AdultCatalog.Icon(def.type);
+            if (def.s >= itemRects.Length) return null;
             return SpriteAt(Animated(def) ? ItemFrame(def, Time.time) : def.s);
         }
 

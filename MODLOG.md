@@ -2688,3 +2688,146 @@
   - fixed: ScreenCapture.CaptureScreenshot, and BuildPlayer now returns a BuildReport;
   - every asset meta was upgraded by the new importer.
   - Not checked yet: rendering. The build pipeline warns about full-screen effects on the built-in pipeline.
+
+## Unity 7 renders, explosions and fire, day and night, weather, ghost roles (v0.81)
+- Unity 7 (branch unity7): the picture.
+  - The built-in pipeline is gone in Unity 7, so cameras drew nothing. The project now has its own URP 17.7 asset in Resources and switches to it at start.
+  - Walls, shadows, decals, items and smoke drew nothing from meshes under URP. They now use the game's own SpriteMesh shader instead of Sprites/Default.
+  - Coloured glows came out white, and a torch was a white hole in the middle. The sprite colour now reaches the shaders (_RendererColor); torch light is a little softer.
+  - Post-processing (bloom, grading, vignette) runs through a render target under URP.
+- Effects (VfxView), on both engines:
+  - Explosions: a white flash that lights the room, a rolling fireball rising, embers flung out, a dust ring, a smoke column that hangs for seconds, a scorch mark on the floor.
+  - Fire: embers rise, smoke drifts, the flames light the walls (fainter glow per tile, so a burning floor no longer burns white).
+  - Shots: the muzzle flash lights the shooter's surroundings, gun smoke, a hot streak along the tracer, sparks and dust where it lands.
+- Main menu:
+  - "Наблюдатель": watch the shift as a ghost from the start (no body on the station; ghost roles can be taken).
+  - "Список изменений": every entry of this log with its sub-items, newest first, with a search box (Tools/build_changelog.py).
+- Day and night on the worlds:
+  - The planetoid turns in 24 minutes, with sky light of its own type (green in the jungle, blue-white on snow, warm in the desert, red on the rock) and orange dawns and dusks.
+  - Lavaland and lava worlds never see night: ash-red light.
+  - Night cools the planetoid's air, the day warms it.
+  - Lavaland's surface is lit now (it was dark outside the lava).
+- Weather on the planetoid (Celadon weather controllers): rain and storms, snow and blizzards, dust and sandstorms, ash with embers, fireflies over the jungle at night. A new spell every few minutes; SetWeather for admins.
+- The planetoid's terrain:
+  - the ground in patches (not tile noise);
+  - mountains rising toward the edge;
+  - trees a tile apart;
+  - four trails cut out of the hermit's home.
+  - The home is only what was built (a wooden floor in the cave workshop, daylight through the gaps). The asteroid round it is planet now: no dark blob.
+- Ghost roles:
+  - every BM spawner on the maps (14: the Lavaland vet, off-station Syndicate comms and medics, special operations interns, the hermit...) with BM's own story, rules and outfit;
+  - STARFORGE's own: a castaway of a crashed pod far out on the planetoid, a lone xenoarchaeologist in the dig cave, an astronaut adrift on a derelict.
+  - The list scrolls.
+- Reports for the night: NIGHTLY_REPORT.md, NIGHTLY_BACKLOG.md, NIGHTLY_TEST_RESULTS.md.
+
+## Footsteps by ground, a compact atlas (v0.82)
+- Footsteps as in BM: each turf's footstep var decides the sound.
+  - Families: wood, carpet, grass, sand and rock (Lavaland's basalt), water, lava, catwalks, plating, floor.
+  - The planetoid's ground has its own: grass in the jungle, sand and snow, water in the shallows.
+  - BM's footstep sounds are copied in for these families.
+- The station's atlas sheets are numbered without gaps (Tools/compact_atlas.py). Rock smoothing now takes the next number after the station's own sheets. 10 stale sheets left by earlier imports, loaded for nothing, are gone.
+
+## The planetoid looks like a world: rock, seas, ground, sound (v0.83)
+- Each world has its own rock, smoothed by its neighbours the way Celadon draws it (tg SMOOTH_BITMASK, the map's edge joins):
+  - brown jungle rock;
+  - icy blue-white rock on snow;
+  - white sand rock;
+  - red rock;
+  - volcanic rock;
+  - beach stone.
+  The grey asteroid rock is gone from the planetoid.
+- The grounds use the game's own icons from Celadon (the map-editor ones were taken by mistake before). Every ground sprite is opaque, so no black edges show along shores and seams.
+- Seas and lakes move: the planetoid's water gets the animated water surface (caustics, ripples).
+- Clouds' shadows drift over the ground by day, thicker in bad weather.
+- Round the hermit's home:
+  - open sky (no caves or mountains on the doorstep);
+  - grass, flowers and stones, but no trees within five tiles (their crowns covered the shuttle) and no beasts.
+  - The home is only what was built: the ring of floor round it is gone.
+- Sound:
+  - each world's own ambience, crossfaded as the camera moves: the sea with gulls, the jungle's drizzle, tundra and desert winds, lava's rumble;
+  - the weather's on top: rain, storm, wind, ash (BlueMoon and Shiptest sounds; Tools/import_world_sounds.py).
+- Metas for the footstep sounds, so both engines share their guids.
+- The Infinite Dormitories never run out (BM hilbertshotel storeRoom):
+  - when every copy of a room is taken, a new number gets the copy nobody is in that was left longest ago;
+  - that room's things are put away under its old number;
+  - going back to the old number brings the room back with its things.
+
+## Ground edges, engines that spool up, ash walkers for ghosts (v0.84)
+- Planetoid grounds meet with soft edges, the way Celadon smooths them: grass and snow lie over sand, sand over dirt and rock. The higher ground's border tile shows the lower one under its edge.
+- Shuttle engines spool up at the dock before a run: a beep every second, the nozzles breathing hotter and brighter, their light on the dock.
+- Ghost role "Пеплоход" (BM /obj/effect/mob_spawn/human/ash_walker):
+  - two hatchings at each living nest on Lavaland;
+  - the ghost hatches as a lizard of the tribe, in its wraps and gladiator's helmet, with a bone spear;
+  - the nest's walkers take them as kin, with BM's story and rules.
+- The planets' sprites spread over a second atlas sheet when one is full.
+
+## Inflatable walls and doors (v0.85, from SierraBay12)
+- Every fire closet holds an emergency kit: 2 walls and 1 door. There is also the barrier box: 3 walls and 2 doors.
+- A folded inflatable in hand, a click on a free tile beside you: it inflates there in a second. It is airtight, so a breach can be sealed on the spot.
+- An inflatable door opens and shuts by hand.
+- Ctrl+click lets the air out slowly: it folds back into the item.
+- A sharp edge or a blast punctures it: it bursts with a bang and leaves a torn, useless membrane.
+- Strain: a pressure difference over 1000 kPa or heat over 1500 K wears it down (20 health, Bay's numbers), with warnings at 30 % and 70 %.
+- The art is Sierra's: the inflated wall swells into shape, the door plays its opening and closing frames, damage tints it red (Tools/import_inflatables.py).
+
+## Shuttle crash event (v0.86)
+- A craft out of control comes down on the station: the radio warns where it will hit, an alarm sounds.
+- Its hull (the escape pod's tiles and fittings) falls in from the sky, big and high, shrinking to its size and tumbling, trailing fire and black smoke; its shadow closes in on the spot.
+- On impact: a blast with fire (light radius 5), a column of smoke with embers that hangs for half a minute, the camera shakes, metal and rods thrown around.
+- Admin Trigger Event "Падение шаттла (сюда)" drops it on the clicked tile; with threats on, a rare random event drops it on a hallway.
+- Test: "shuttle crash" (starts, comes down, leaves wreckage).
+
+## Airlock painter (v0.87, BM airlock_painter.dm)
+- With the airlock painter in hand, a click on an airlock opens a menu of BM's paint jobs: public, engineering, atmos, security, command, medical, virology, research, freezer, science, mining, maintenance, external, standard.
+- The door takes that kind's look (closed, open and moving frames); its access does not change. A glass door takes only jobs that have a glass version.
+- Each job uses one of the toner cartridge's 5 charges. An empty painter loads a cartridge from your inventory (a large cartridge gives 15).
+- Test: "airlock painter".
+
+## Unity 7: visual overhaul V2 and ports from WhiteMoon, SierraBay12, Celadon (2026-11-26)
+- Visuals: ground transitions (TileArt), seamless natural ground, BM shuttle hull smoothing with diagonal noses, living water and lava, wildlife, station floor grime (VISUAL_OVERHAUL_REPORT.md).
+- Hermit chain: cryo wake intro, shelter kit, planet walls solid again, diamond/bluespace veins, BS anomaly from heated bluespace dust (BM others.dm), bluespace miner (BM modular_sand), goal panel.
+- WhiteMoon: blinking, blush/tears/sigh face overlays; floor liquids (spread, depth states, wading, drowning, drains, flood event); window airbags; APC arcing; CME event; mold biohazard.
+- Celadon: wall painting with a spray can; fishing (rods, worms, 10 fish) and a ported-items loader (Resources/Data/ported_items.json).
+- SierraBay12: vision cone under helmets; cardiac rhythms, heart attacks, defib on V-fib.
+- Tools: import_hull_smooth.py, import_bsminer.py, import_emote_visuals.py, import_dmi_strips.py (any DMI state into SpriteLibrary).
+
+## Unity 7 ports, part 2 (2026-11-26, build v0.88 u7)
+- SierraBay12: hull shield generator and point defense batteries; STALKER Zone anomalies with detector, bolts and 7 artefacts; hallucinations; taming; petting zoo animals by climate; weather with effects (blizzard, sand, ash, rain, lightning); jukebox with the Europa library.
+- WhiteMoon: ore veins on the planetoid, stone, reagent forging (forge, anvil, basin, 7 weapons, imbuing), ceramics (clay, throwing wheel, firing), glassblowing, polarized windows, 40 emotes with sounds.
+- Celadon: sauna oven, outpost missions as cargo bounties.
+- BM: decal painter. Footprints on soft ground, zero-g drift of thrown items.
+- Build: D:/STARFORGE_work/STARFORGE_v0.88_u7_win64.zip (132 MB), -sfvisual run on all six planets without exceptions.
+
+## 28 ноября 2026 — подпись объекта у курсора
+
+Наведение использует ту же цель, что и клик. У армированного окна одна подпись, у повреждённого она включает состояние. Слот инвентаря показывает собственную подсказку. В Tools/check_window_hover.py есть проверка этих состояний в Windows-сборке.
+
+## 28 ноября 2026 — автоматическая пожарная тревога
+
+Пожарный датчик проверяет воздух до газообмена. При срабатывании противопожарные двери учитываются в расчёте атмосферы в том же цикле.
+
+## 28 ноября 2026 — питание экрана шахтёрской консоли
+
+Каждая смена получает собственные объекты карты. Отключение APC гасит экран консоли в её смене, а в следующей смене консоль получает исходный спрайт.
+
+## 28 ноября 2026 — питание консолей MetaStation
+
+Добавлены состояния без питания из BlueMoon. При отключении питания экраны гаснут, а клавиатуры используют отключённый вид. Импорт сохраняет соответствие спрайтов и для ноутбуков с диагональным направлением.
+
+
+## 2026-11-29 — шахтёрский шаттл во время рейса
+- Быстрый рейс ждёт освобождения маршрута. Пассажиры остаются на месте, а бот-шахтёр продолжает текущий этап до посадки.
+
+## 2026-12-03 — пожарная сигнализация
+
+- После охлаждения зоны инженер может сбросить тревогу, даже если у датчика за границей зоны ещё горячо. Автоматический сброс и срабатывание проверяют одинаковые клетки.
+
+- Пожарная дверь между отсеками закрывается по тревоге с любой стороны и открывается после сброса всех тревог, которые на неё действуют.
+
+## 2026-12-03 — анимации MetaStation и рюкзак
+
+- Импортёр анимаций читает обе карты: экраны консолей, вентиляция и автомат с газировкой MetaStation получили кадры BM; 38 новых привязок и 22 полосы, старые записи sprites.json не переупорядочиваются.
+- Рюкзак переведён на терминальное окно: плита, скан-линии, крестик, сетка 12 слотов, подсказка и кнопка «Убрать предмет из руки».
+- Закрыт незавершённый заход по пожарным дверям: дверь на границе отсеков закрывается по тревоге любой стороны, датчик и автосброс проверяют клетки своей зоны.
+- test7.ps1 -Quick → STARFORGE QUICK TEST RESULT: OK; build7.ps1 → Success.
+- Коммиты: 7c4b19cc, ab052c7d, 5aa375b4 (пожарные двери), 7d944f4a (анимации), b782f8bd (рюкзак).

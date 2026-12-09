@@ -58,8 +58,11 @@ namespace Starforge
             return k > 0 ? s / k : n.cost * 0.001f;
         }
 
+        Machine techScanningConsole;
+
         void DrawResearchTree(Machine m, Rect view, bool canUse)
         {
+            if (!canUse || (techScanning != null && techScanningConsole != m)) techScanning = null;
             LayoutTech();
             Event e = Event.current;
             Rect side = new Rect(view.xMax - 250f, view.y, 250f, view.height);
@@ -198,7 +201,12 @@ namespace Starforge
             {
                 GUI.enabled = canUse && selAvail && Sim.ResearchPoints >= sel.cost && techScanning == null;
                 if (GUI.Button(btn, !selAvail ? "Сначала предпосылки" : Sim.ResearchPoints < sel.cost ? "Мало очков" : "Изучить", theme.ButtonPrimary))
-                { techScanning = sel.id; techScanStart = Time.unscaledTime; game.Sound.PlayAt("terminal", Sim.Player.Position, Sim.Player.Position); }
+                {
+                    techScanning = sel.id;
+                    techScanningConsole = m;
+                    techScanStart = Time.unscaledTime;
+                    game.Sound.PlayAt("terminal", Sim.Player.Position, Sim.Player.Position);
+                }
                 GUI.enabled = true;
             }
         }

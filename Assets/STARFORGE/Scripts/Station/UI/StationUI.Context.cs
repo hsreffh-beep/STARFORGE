@@ -60,9 +60,10 @@ namespace Starforge
                 CrewMember t = c;
                 TileEntry e = new TileEntry { Label = t == me ? "Вы (" + t.Name + ")" : t.Name + " · " + t.JobName };
                 e.Add("Осмотреть", () => ExamineToChat(sim.Examine(t)));
+                if (t == me && StationSim.LewdEnabled(me)) e.Add("Меню взаимодействия (ERP)…", () => OpenErpPanel(null));
                 if (t != me)
                 {
-                    e.Add("Взаимодействовать…", () => OpenWheel(t));
+                    e.Add(StationSim.LewdEnabled(me) && StationSim.LewdEnabled(t) ? "Меню взаимодействия (ERP)…" : "Меню взаимодействия…", () => OpenInteraction(t));
                     if (t.Critical || t.Dead) e.Add("Сердечно-лёгочная реанимация", () => { if (Near(t.Position, 1.7f)) game.StartAction("СЛР", 3f, () => sim.HelpPerson(me, t)); });
                     else if (t.Lying) e.Add("Помочь подняться", () => { if (Near(t.Position, 1.7f)) sim.HelpPerson(me, t); });
                     if (t.HasFracture && me.FindItem(d => d.tool == "boneset") != null)
@@ -107,7 +108,7 @@ namespace Starforge
             if (m != null)
             {
                 Machine mm = m;
-                TileEntry e = new TileEntry { Label = m.Name + (m.Broken ? " (неисправен)" : ""), Icon = AtlasSprite(m.ObjIndex) };
+                TileEntry e = new TileEntry { Label = m.Name + (m.Broken ? " (неисправен)" : ""), Icon = m.Type == AdultCatalog.Vendor ? AdultCatalog.Icon(m.Type) : AtlasSprite(m.ObjIndex) };
                 e.Add("Осмотреть", () => ExamineToChat(sim.DescribeMachine(mm)));
                 if (m.Cls == "closet")
                 {
@@ -192,7 +193,7 @@ namespace Starforge
                         ExamineToChat("Это — <b>" + StationSim.PipeTitle(pipe) + "</b> (слой " + pipe.Layer + ").\nПо трубам газ идёт от баков атмоса к вентиляциям и от скрубберов к фильтрам. Гаечный ключ откручивает трубу — под давлением её сорвёт."
                                       + (me.FindItem(d => d.tool == "analyzer") != null && g != null ? "\nВнутри: " + g.Describe() : ""));
                     });
-                    if (me.FindItem(d => d.tool == "wrench") != null) e.Add("Открутить гаечным ключом", () => { if (Near(center, 1.8f)) game.StartAction("Откручиваете трубу", 2f, () => Toast(sim.UnwrenchPipe(me, pipe))); }, true);
+
                     l.Add(e);
                 }
 
@@ -269,6 +270,13 @@ namespace Starforge
         }
 
         /// <summary>SS13 examine: the description goes into the chat in blue.</summary>
+        /// <summary>A person examined: a card in the chat (name, species and job on top, the rest below).</summary>
+        public void ExamineCardToChat(string title, string sub, string body)
+        {
+            ChatMessage m = new ChatMessage { Time = Sim.TimeText, Channel = null, Color = new Color(0.55f, 0.75f, 1f), Speaker = "", Text = body, System = true, CardTitle = title, CardSub = sub, CardTag = "Осмотр" };
+            Sim.Radio.Post(m);
+        }
+
         public void ExamineToChat(string text)
         {
             if (string.IsNullOrEmpty(text)) return;
@@ -280,25 +288,6 @@ namespace Starforge
             m.Text = text;
             m.System = true;
             Sim.Radio.Post(m);
-        }
-
-        /// <summary>Name of the topmost thing under the cursor, next to it (like the SS13 status bar).</summary>
-        void DrawHoverLabel()
-        {
-            if (tileMenu != null || ModalOpen || Sim == null || Sim.Player == null || game.CameraRig == null) return;
-            if (PointerOverUI) return;
-            Vector2 w = game.MouseWorld();
-            Int2 cell = new Int2(Mathf.FloorToInt(w.x), Mathf.FloorToInt(w.y));
-            if (!Sim.Map.InBounds(cell.x, cell.y)) return;
-            StationGame.PickResult pk = game.Pick(w);
-            string label = pk.Name;
-            if (pk.Crew != null) label = pk.Crew.Name + (pk.Crew.Dead ? " (мёртв)" : pk.Crew.Critical ? " (без сознания)" : "");
-            if (label == null) return;
-            Vector2 mp = new Vector2(Input.mousePosition.x / Scale, (Screen.height - Input.mousePosition.y) / Scale);
-            Vector2 size = theme.Small.CalcSize(new GUIContent(label));
-            Rect r = new Rect(mp.x + 16f, mp.y + 14f, size.x + 14f, 22f);
-            theme.Fill(r, new Color(0.02f, 0.04f, 0.07f, 0.82f));
-            GUI.Label(new Rect(r.x + 7f, r.y + 2f, size.x + 4f, 20f), label, theme.Small);
         }
 
         /// <summary>Critical condition: the world fades to white as death approaches; full white is death.</summary>

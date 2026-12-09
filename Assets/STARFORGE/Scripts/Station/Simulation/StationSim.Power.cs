@@ -388,6 +388,37 @@ namespace Starforge
         }
 
         /// <summary>A live cable bites a bare hand: stamina, burns, a jolt.</summary>
+        float apcArcTimer;
+
+        /// <summary>WhiteMoon apc_arcing: an APC on a net with a huge surplus (4 MW and up) throws an arc at someone within
+        /// 5 tiles now and then (5 %, 10 % past 5.5 MW, 15 % past 7 MW, every 2 s).</summary>
+        void TickApcArcs(float dt)
+        {
+            apcArcTimer -= dt;
+            if (apcArcTimer > 0f) return;
+            apcArcTimer = 2f;
+            foreach (Machine m in MachinesOf("apc"))
+            {
+                if (m.Broken) continue;
+                PowerNet n = NetOf(m.NetIn >= 0 ? m.NetIn : m.Net);
+                if (n == null) continue;
+                float ex = n.Surplus;
+                if (ex < 4000f) continue;
+                float chance = ex >= 7000f ? 0.15f : ex >= 5500f ? 0.10f : 0.05f;
+                if (Random01 >= chance) continue;
+                System.Collections.Generic.List<CrewMember> near = Crew.FindAll(c => !c.Dead && (c.Position - m.Center).sqrMagnitude < 25f && !c.InTransit);
+                if (near.Count == 0) continue;
+                CrewMember t = near[rng.Next(near.Count)];
+                Effect("spark", m.Center, t.Position, new Color(0.6f, 0.8f, 1f), 0.4f);
+                Effect("spark", t.Position, t.Position, new Color(0.6f, 0.8f, 1f), 0.4f);
+                Sfx("zap", t.Position);
+                if (!Insulated(t)) { c_Burn(t, 5f + Random01 * 20f); t.Knockdown = Mathf.Max(t.Knockdown, 1f); }
+                Notice("От " + m.Name + " бьёт электрическая дуга!", t);
+            }
+        }
+
+        void c_Burn(CrewMember c, float amount) { c.Burn += amount; Pain(c, amount); }
+
         bool Shock(CrewMember c, int net, Vector2 at)
         {
             PowerNet n = NetOf(net);

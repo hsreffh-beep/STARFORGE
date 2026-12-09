@@ -54,8 +54,11 @@ namespace Starforge
         readonly List<PendingReply> pending = new List<PendingReply>();
 
         public readonly int Seed;
+        internal int InitialObjectCount { get; private set; }
 
-        public StationSim(StationFile file, CrewCatalog catalog, int seed)
+        public StationSim(StationFile file, CrewCatalog catalog, int seed) : this(file, catalog, seed, false) { }
+
+        internal StationSim(StationFile file, CrewCatalog catalog, int seed, bool deferInitialization)
         {
             Seed = seed;
             Map = new StationMap(file.CloneForShift());
@@ -70,21 +73,35 @@ namespace Starforge
             StationName = file.name;
             Frequency = "NTSS-" + Mathf.Abs(file.name.GetHashCode() % 100000).ToString("00000");
             Atmos = new AtmosGrid(Map.Width, Map.Height);
+            if (!deferInitialization)
+                foreach (var step in InitializeSystems()) { }
+        }
+
+        internal System.Collections.IEnumerable InitializeSystems()
+        {
             InitAtmos();
+            yield return null;
             InitItems();
+            yield return null;
             InitSprayCans();
             InitMachines();
+            yield return null;
+            AddLustWish();
             InitContainers();
+            yield return null;
             InitPower();
             TickPower(0.01f);
             InitPipes();
+            yield return null;
             InitXenobio();
             InitBotany();
             InitPools();   // BM pools: water, controllers, drains (StationSim.Pool)
             InitHolodeck();   // BM holodeck: the programs and the station's room
             InitMining();
+            yield return null;
             InitVehicles();
             InitFixtures();
+            InitInflatables();   // the fire closets' inflatable kits (StationSim.Inflatables)
             InitMailmat();
             InitChemMachines();
             InitTelecomms();   // BM telecomms: the radio goes through the station's machines
@@ -97,13 +114,29 @@ namespace Starforge
             InitSmallObjects();
             InitResearch();
             InitShuttles();
+            yield return null;
             InitSectors();
             InitFauna();
-            InitPlanetoidLife();   // the planetoid's flora, animals and air (StationSim.Planetoid)
+            InitMedbots();   // two medibots in Medbay Central (StationSim.Medbot)
+            InitBots();      // a securitron, a firebot and a cleanbot in their departments (StationSim.Bots)
+            InitPlanetoidLife();
+            yield return null;   // the planetoid's flora, animals and air (StationSim.Planetoid)
+            SeedPlanetRareOres();  // diamond and bluespace veins for the hermits (StationSim.HermitChain)
+            SpawnOreVeins();       // WhiteMoon surface ore veins (StationSim.OreVeins)
+            SpawnZone();
+            yield return null;           // SierraBay12 STALKER anomalies and artefacts on the planetoid (StationSim.Zone)
+            SetupHermitShelter();  // cryo bay, ore silo and kit in the hermit's home
+            PlaceShieldGenerator(); // the hull shield generator in engineering (StationSim.Shield)
+            PlacePointDefense();    // anti-meteor batteries on the hull (StationSim.PointDefense)
+            SeedMinePlates();       // chemical mine plates in chemistry (StationSim.ChemMines)
+            SeedSorterListers();   // WhiteMoon conveyor sorter listers in cargo (StationSim.Sorters)
+            SeedDecay();           // WhiteMoon SSdecay: dirt, blood and rust at round start (StationSim.Decay)
             InitGhostRoles();      // the sleepers ghosts can wake up in (StationSim.GhostRoles)
             InitAshWalkers();
+            AddAshWalkerRoles();   // the nests' eggs a ghost can hatch from (StationSim.GhostRoles)
             InitHearths();   // the tribes at the Lavaland nests (StationSim.AshWalkers)
             HookChemistry();
+            InitialObjectCount = Map.File.objects.Length;
         }
 
         public System.Random Rng { get { return rng; } }
@@ -256,12 +289,38 @@ namespace Starforge
         public void Tick(float dt)
         {
             Elapsed += dt;
+            TickDayNight(dt);
+            TickInflatables();
+            TickCrashes(dt);
+            TickBsMiners(dt);
+            TickLiquids(dt);
+            TickApcArcs(dt);
+            TickCme(dt);
+            TickMold(dt);
+            TickFishing(dt);
+            TickCardiac(dt);
+            TickShield(dt);
+            TickPointDefense(dt);
+            TickOreVeins(dt);
+            TickSmithy(dt);
+            TickZone(dt);
+            TickHallucinations(dt);
+            TickWeatherFx(dt);
+            TickDrift(dt);
+            TickLewd(dt);
+            TickScram(dt);
+            TickSorters(dt);
+            TickGunpoints(dt);
+            TickAmmoBenches(dt);
+            TickChemMines(dt);
+            TickHermitGoals(dt);   // the worlds' day and night (StationSim.DayNight)
             if (!antagsRolled && Elapsed > 60f) RollAntags();
             TickBloodsuckers(dt);
             TickMods(dt);
             TickMail(dt);
             TickChemMachines(dt);
             TickIvDrips(dt);
+            TickCloning(dt);
             TickMops(dt);
             TickSmoking(dt);
             TickAssemblies(dt);
@@ -279,11 +338,18 @@ namespace Starforge
                 Map.TickDoors(dt, occupants);
             });
 
+            TickFireAlarmCooldowns(dt);
             atmosTimer += dt;
             if (atmosTimer >= 0.5f)   // BM SSair: one cycle every 0.5 s
             {
                 atmosTimer = 0f;
-                Measure("Атмос", () => { SyncDoorsToAtmos(); Atmos.Process(); TickVents(); });
+                Measure("Атмос", () =>
+                {
+                    SyncDoorsToAtmos();
+                    if (DetectFireAlarms()) SyncDoorsToAtmos();
+                    Atmos.Process();
+                    TickVents();
+                });
                 TickSupermatter(0.5f);
             }
 
@@ -300,7 +366,7 @@ namespace Starforge
             TickBrigCells(dt);
             TickEffects(dt);
             TickFixtures(dt);
-            TickFireAlarms(dt);
+            TickFirelocks(dt);
             TickSlots(dt);
             TickArcades(dt);
             TickTeleporters(dt);
@@ -703,6 +769,7 @@ namespace Starforge
             if (lang == null) lang = c.IsPlayer ? SpokenLanguage(c) : BotLanguage(c);
             text = SlurSpeech(c, text);
             text = MutationSpeech(c, text);
+            text = GagSpeech(c, text);
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);
@@ -728,6 +795,7 @@ namespace Starforge
         {
             if (string.IsNullOrEmpty(text) || c.Dead) return;
             if (lang == null) lang = SpokenLanguage(c);
+            text = GagSpeech(c, text);
             LastSpeech = text;
             LastLanguage = lang;
             string heard = c == Player ? text : HeardText(Player, lang, text);
@@ -828,6 +896,7 @@ namespace Starforge
         {
             if (Player == null || string.IsNullOrEmpty(input.Trim())) return;
             string trimmed = input.Trim();
+            if (TryLewdCommand(Player, trimmed)) return;
             // BM: "*" or "me" — an emote, "#" — a whisper.
             if (trimmed.StartsWith("*") || trimmed.ToLowerInvariant().StartsWith("me ")) { Emote(Player, trimmed.StartsWith("*") ? trimmed.Substring(1).Trim() : trimmed.Substring(3).Trim()); return; }
             if (trimmed.StartsWith("#")) { Whisper(Player, trimmed.Substring(1).Trim()); return; }

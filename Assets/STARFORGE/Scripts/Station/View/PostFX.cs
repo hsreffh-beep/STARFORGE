@@ -49,6 +49,7 @@ namespace Starforge
 
         void LateUpdate()
         {
+            HangWatch.Stage = "PostFX.LateUpdate";
             if (cam == null) return;
             bool on = mat != null && Quality > 0 && UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline != null;
             if (!on) { cam.targetTexture = null; return; }
@@ -64,7 +65,7 @@ namespace Starforge
 
         void OnEndContext(UnityEngine.Rendering.ScriptableRenderContext ctx, System.Collections.Generic.List<Camera> cams)
         {
-            if (cam == null || cam.targetTexture == null || target == null) return;
+            if (cam == null || cam.targetTexture != target || target == null || !cams.Contains(cam)) return;
             Process(target, null);
         }
 #else
@@ -82,7 +83,7 @@ namespace Starforge
                 b1 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 RenderTexture b2 = RenderTexture.GetTemporary(w, h, 0, src.format);
                 b1.filterMode = FilterMode.Bilinear; b2.filterMode = FilterMode.Bilinear;
-                mat.SetFloat("_Threshold", Quality >= 3 ? 0.74f : 0.7f);
+                mat.SetFloat("_Threshold", Quality >= 3 ? 0.66f : 0.72f);
                 Graphics.Blit(src, b1, mat, 0);
                 for (int i = 0; i < 2; i++)
                 {
@@ -95,24 +96,24 @@ namespace Starforge
                 mat.SetTexture("_BloomTex", b1);
             }
             else mat.SetTexture("_BloomTex", Texture2D.blackTexture);
-            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.34f : 0.29f) : 0f);
-            mat.SetFloat("_Relief", Quality >= 3 ? 0.95f : Quality >= 2 ? 0.62f : 0f);
-            mat.SetFloat("_Cavity", Quality >= 2 ? 1.15f : 0f);
+            mat.SetFloat("_BloomAmount", bloom ? (Quality >= 3 ? 0.69f : 0.42f) : 0f);
+            mat.SetFloat("_Relief", Quality >= 3 ? 0.76f : Quality >= 2 ? 0.54f : 0f);
+            mat.SetFloat("_Cavity", Quality >= 2 ? 0.88f : 0f);
             mat.SetFloat("_Step", Mathf.Max(1, PixelStep));
-            // a darker, colder station: exposure down, deep blue shadows, warm lamps, a heavy blue-black vignette
-            mat.SetFloat("_Exposure", 1.035f);
-            mat.SetFloat("_Contrast", Mood ? 1.055f : 1.045f);
-            mat.SetFloat("_Saturation", Mood ? 1.04f : 1.08f);
-            mat.SetFloat("_NightAmount", Mood ? 0.44f : 0f);
-            mat.SetVector("_NightTint", new Vector4(0.5f, 0.64f, 1.0f, 0f));
-            mat.SetVector("_NightLift", new Vector4(0.0f, 0.008f, 0.03f, 0f));
+            // Cool shadows, clear midtones and warm practical lights.
+            mat.SetFloat("_Exposure", Mood ? 1.12f : 1.055f);
+            mat.SetFloat("_Contrast", Mood ? 1.035f : 1.045f);
+            mat.SetFloat("_Saturation", Mood ? 1.12f : 1.08f);
+            mat.SetFloat("_NightAmount", Mood ? 0.32f : 0f);
+            mat.SetVector("_NightTint", new Vector4(0.61f, 0.79f, 1.0f, 0f));
+            mat.SetVector("_NightLift", new Vector4(0.0f, 0.012f, 0.026f, 0f));
             mat.SetVector("_Shadows", new Vector4(-0.015f, 0.0f, 0.035f, 0f));
             mat.SetVector("_Highlights", new Vector4(0.035f + Pulse * 0.25f, 0.015f - Pulse * 0.05f, -0.02f - Pulse * 0.05f, 0f));
-            mat.SetFloat("_Vignette", (Mood ? 0.22f : 0.18f) + Pulse * 0.28f);
+            mat.SetFloat("_Vignette", (Mood ? 0.14f : 0.12f) + Pulse * 0.28f);
             mat.SetVector("_VigColor", new Vector4(0.08f, 0.11f, 0.2f, 1f));
-            mat.SetFloat("_Fringe", Quality >= 3 ? 0.0045f : 0f);
-            mat.SetFloat("_Grain", Quality >= 3 ? 0.009f : Quality >= 2 ? 0.004f : 0f);
-            mat.SetFloat("_Time2", Mathf.Repeat(Time.unscaledTime * 13.7f, 100f));
+            mat.SetFloat("_Fringe", Quality >= 3 ? 0.00055f : 0f);
+            mat.SetFloat("_Grain", Quality >= 3 ? 0.005f : Quality >= 2 ? 0.0025f : 0f);
+            mat.SetFloat("_Time2", Mathf.Floor(Mathf.Repeat(Time.unscaledTime * 6f, 99f)));
             Graphics.Blit(src, dst, mat, 2);
             if (b1 != null) RenderTexture.ReleaseTemporary(b1);
         }

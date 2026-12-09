@@ -360,8 +360,8 @@ namespace Starforge
 
         // ------------------------------------------------------------ console helpers
 
-        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire", "meteorwave", "meteorstorm" };
-        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар", "Метеоритный дождь (BM, через 5 мин)", "Катастрофический метеоритный дождь (BM)" };
+        public static readonly string[] EventNames = { "random", "apc", "machine", "mess", "injury", "engineheat", "plasmaleak", "meteor", "mischief", "fire", "meteorwave", "meteorstorm", "crash", "flood", "cme", "mold", "heartattack" };
+        public static readonly string[] EventTitles = { "Случайное событие", "Поломка APC", "Поломка машины", "Грязь в коридоре", "Травма у бота", "Перегрев двигателя", "Утечка плазмы и пожар", "Пробоина (метеорит)", "Бот хулиганит (шалость)", "Пожар", "Метеоритный дождь (BM, через 5 мин)", "Катастрофический метеоритный дождь (BM)", "Падение шаттла (сюда)", "Прорыв водопровода (сюда)", "Корональный выброс (ЭМИ-сгустки)", "Плесень (сюда)", "Инфаркт у случайного члена экипажа" };
 
         /// <summary>Admin events ("Trigger Event"); "at" is where the local ones happen.</summary>
         public void TriggerEvent(int i, Int2 cell)
@@ -381,6 +381,11 @@ namespace Starforge
                 case 9: if (idx >= 0) { Atmos.AddGas(idx, 20f, 0f, 0f, 20f, 300f); Atmos.Ignite(idx, 800f); } break;
                 case 10: StartMeteorWave("normal", -1, 300f); break;
                 case 11: StartMeteorWave("catastrophic", -1, 300f); break;
+                case 12: if (idx >= 0) StartCrash(cell); break;
+                case 13: if (idx >= 0) StartFlood(cell); break;
+                case 14: StartCme(); break;
+                case 15: if (idx >= 0) StartMold(cell); break;
+                case 16: StartHeartAttack(); break;
             }
         }
 

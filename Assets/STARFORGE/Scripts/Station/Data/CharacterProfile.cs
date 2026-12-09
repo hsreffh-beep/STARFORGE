@@ -17,6 +17,17 @@ namespace Starforge
         public Color eyes = new Color(0.25f, 0.45f, 0.75f);
         public string jobId = "assistant";
         public int age = 25;
+        // The adult module is intentional. Old characters and generated crew default to No.
+        public LewdPreference erpPreference, restraintPreference, nonConPreference;
+        public bool requireLewdBarrier, textOnlyLewd;
+        public float lewdTolerance = 1f;
+        public int genitalStyle, genitalSize = 2, chestSize, bellySize, hipsSize;
+        public bool customAnatomyColor;
+        public Color anatomyColor = new Color(0.72f, 0.43f, 0.38f);
+        // anatomy variants (ids in AdultCatalog.PenisTypes / VulvaTypes / BreastShapes); old saves get the defaults
+        public string penisType = "human", vulvaType = "human", breastShape = "pair";
+        public bool testicles = true;
+        public int testicleSize = 2;
         public string bio = "";
         public string ears = "", tail = "", snout = "", horns = "", frills = "", wings = "";
         public Color mutant1 = new Color(0.85f, 0.45f, 0.2f);
@@ -74,6 +85,7 @@ namespace Starforge
         public string[] organs = { "", "", "", "", "", "" };   // eyes, ears, heart, lungs, liver, stomach
         // speech and voice
         public string sayVerb = "", accent = "", laugh = "", voice = "", deathSound = "";
+        public string scream = "";          // WhiteMoon scream_types: whose scream the *scream emote and pain use ("" = by sex)
         public bool russianVerbs = true, runechatCustom;
         public Color runechatColor = new Color(0f, 1f, 1f);
         public int voiceSpeed = 8;

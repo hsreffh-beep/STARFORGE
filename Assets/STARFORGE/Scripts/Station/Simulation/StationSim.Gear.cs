@@ -73,6 +73,7 @@ namespace Starforge
             if (t.Oxy > 0f) s.Append("\n" + UITheme.Colored("Обнаружено " + (t.Oxy > 50f ? "серьёзное" : "незначительное") + " кислородное голодание.", UITheme.Amber));
             if (t.Tox > 0f) s.Append("\n" + UITheme.Colored("Обнаружено " + (t.Tox > 50f ? "серьёзное" : "незначительное") + " отравление.", UITheme.Amber));
             if (t.StaminaLoss > 0f) s.Append("\nСубъект имеет признаки усталости: " + Mathf.RoundToInt(t.StaminaLoss) + " %.");
+            s.Append("\nПульс: " + (HasPulse(t) ? t.Bpm + " уд/мин" : UITheme.Colored("нет", UITheme.Red)) + ", ритм: " + (t.Rhythm == RhythmNsr ? t.Rhythm : UITheme.Colored(t.Rhythm, UITheme.Amber)) + ".");
             // mode 1: every damaged limb
             for (int z = 0; z < 6; z++)
             {

@@ -64,8 +64,51 @@ namespace Starforge
                     faunaData = t != null ? JsonUtility.FromJson<FaunaFile>(t.text) : new FaunaFile();
                     faunaByType = new Dictionary<string, FaunaDef>();
                     foreach (FaunaDef d in faunaData.defs) faunaByType[d.type] = d;
+                    foreach (FaunaDef d in ZooDefs()) if (!faunaByType.ContainsKey(d.type)) faunaByType[d.type] = d;   // SierraBay12 petting zoo
                 }
                 return faunaData;
+            }
+        }
+
+        /// <summary>SierraBay12 mods/petting_zoo animals (fox.dm, koala.dm, rabbit.dm, beasts.dm), with their art.</summary>
+        static FaunaDef[] ZooDefs()
+        {
+            System.Func<string, string, string, string, float, float, float, float, FaunaDef> z = (type, name, sprite, role, hp, lo, hi, speed) =>
+                new FaunaDef { type = type, name = name, bmName = name, role = role, health = hp, damageLow = lo, damageHigh = hi, speed = speed, vision = 7f,
+                               sprite = "zoo_" + sprite, deadSprite = "zoo_" + sprite + "_dead", dirs = 4, frames = 0, pixelW = 32, pixelH = 32, special = "", loot = "/obj/item/reagent_containers/food/snacks/meat/slab" };
+            return new[]
+            {
+                z("/mob/living/simple_animal/fox", "лиса", "fox", "critter", 30f, 0f, 0f, 3.5f),
+                z("/mob/living/simple_animal/koala", "коала", "koala", "critter", 25f, 0f, 0f, 1.5f),
+                z("/mob/living/simple_animal/friendly/rabbit/white", "белый кролик", "rabbit_white", "critter", 15f, 0f, 0f, 4f),
+                z("/mob/living/simple_animal/friendly/rabbit/brown", "бурый кролик", "rabbit_brown", "critter", 15f, 0f, 0f, 4f),
+                z("/mob/living/simple_animal/penguin", "пингвин", "penguin", "critter", 30f, 0f, 0f, 2f),
+                z("/mob/living/simple_animal/hostile/gorilla", "горилла", "gorilla", "retaliate", 150f, 15f, 25f, 3f),
+                z("/mob/living/simple_animal/friendly/sloth/wild", "ленивец", "sloth", "critter", 40f, 0f, 0f, 0.8f),
+                z("/mob/living/simple_animal/turkey", "индейка", "turkey", "critter", 25f, 0f, 0f, 2.5f),
+                z("/mob/living/simple_animal/friendly/frog", "лягушка", "frog", "critter", 8f, 0f, 0f, 3f),
+                z("/mob/living/simple_animal/friendly/dogs/shiba_inu", "сиба-ину", "shiba_inu", "pet", 40f, 0f, 0f, 3.5f),
+            };
+        }
+
+        /// <summary>The petting zoo's animals on the planetoid, by its climate.</summary>
+        void SpawnZooAnimals()
+        {
+            if (Planet == null || planetGround.Count == 0) return;
+            string[] pool;
+            switch (Planet.air)
+            {
+                case "earth": pool = new[] { "/mob/living/simple_animal/friendly/rabbit/white", "/mob/living/simple_animal/friendly/rabbit/brown", "/mob/living/simple_animal/turkey", "/mob/living/simple_animal/fox", "/mob/living/simple_animal/friendly/frog" }; break;
+                case "jungle": pool = new[] { "/mob/living/simple_animal/hostile/gorilla", "/mob/living/simple_animal/friendly/sloth/wild", "/mob/living/simple_animal/koala", "/mob/living/simple_animal/friendly/frog" }; break;
+                case "cold": pool = new[] { "/mob/living/simple_animal/penguin", "/mob/living/simple_animal/penguin", "/mob/living/simple_animal/fox", "/mob/living/simple_animal/friendly/rabbit/white" }; break;
+                default: return;
+            }
+            System.Random r = new System.Random(Seed * 13 + 77);
+            for (int k = 0; k < 14; k++)
+            {
+                Int2 c = Map.FromIndex(planetGround[r.Next(planetGround.Count)]);
+                if (Map.IsSolid(c.x, c.y) || IsPlanetWater(c)) continue;
+                if (SpawnFauna(pool[r.Next(pool.Length)], new Vector2(c.x + 0.5f, c.y + 0.5f)) != null) PlanetFaunaCount++;
             }
         }
 
@@ -235,6 +278,7 @@ namespace Starforge
             if (c.Hurt > 0f) c.Hurt -= dt;
             if (c.Telegraph > 0f) c.Telegraph -= dt;
             if (IsMegafauna(c.Type) && TickMegafauna(c, d, dt)) return;   // bosses (StationSim.Megafauna)
+            if (TickPet(c, d, dt)) return;   // a tamed animal follows its owner (StationSim.Taming)
             CrewMember foe = PickFoe(c, d);
             if (foe != null)
             {
@@ -274,14 +318,31 @@ namespace Starforge
                     c.Velocity = Vector2.zero;   // a shooter holds its range (BM minimum_distance)
                     return;
                 }
+                // melee in three beats: a wind-up (it stops and flashes: step back and it whiffs), the strike, a recovery
+                if (c.Windup > 0f)
+                {
+                    c.Velocity = Vector2.zero;
+                    FaceCreature(c, foe.Position - c.Position);
+                    c.Windup -= dt;
+                    if (c.Windup > 0f) return;
+                    if (dist <= 1.35f)
+                    {
+                        float dmg = d.damageLow + (float)rng.NextDouble() * (d.damageHigh - d.damageLow);
+                        FaunaHurt(c, d, foe, dmg, false);
+                    }
+                    else { c.AttackAnim = 0.25f; Sfx("punchmiss", c.Position); }
+                    c.Recover = 0.45f + (float)rng.NextDouble() * 0.3f;
+                    return;
+                }
+                if (c.Recover > 0f) { c.Recover -= dt; ChaseCreature(c, foe.Position, d.speed * 0.35f, dt); return; }
                 if (dist <= 1.1f)
                 {
                     c.Velocity = Vector2.zero;
                     if (c.AttackTimer <= 0f && d.damageHigh > 0f)
                     {
                         c.AttackTimer = 1.2f;
-                        float dmg = d.damageLow + (float)rng.NextDouble() * (d.damageHigh - d.damageLow);
-                        FaunaHurt(c, d, foe, dmg, false);
+                        c.Windup = Mathf.Clamp(0.25f + d.damageHigh * 0.008f, 0.25f, 0.6f);   // the harder it hits, the longer the swing
+                        c.Telegraph = c.Windup;
                     }
                 }
                 else if (d.special != "beam" || dist > 4f) ChaseCreature(c, foe.Position, d.speed, dt);
@@ -441,6 +502,8 @@ namespace Starforge
             foreach (CrewMember p in Crew)
             {
                 if (p.Dead || p.InTransit || p.IsSilicon && d.space) continue;
+                if (c.Type == AshWalkerType && p.Faction == "ashwalker") continue;   // one of the tribe
+                if (SparedByTrust(c, p)) continue;   // won over by feeding (StationSim.Taming)
                 float dist = (p.Position - c.Position).magnitude;
                 if (dist > d.vision || dist >= bd || !CanSee(c.Position, p.Position, d.vision + 0.5f)) continue;
                 best = p;
@@ -482,6 +545,7 @@ namespace Starforge
             if (d == null) return;
             c.Hurt = 6f;
             if (a != null && (d.role == "hostile" || d.role == "retaliate")) faunaGrudge[c] = a;
+            if (a != null && c.Trust > 0f) { c.Trust = Mathf.Max(0f, c.Trust - (c.Owner == a ? 30f : 10f)); if (c.Owner == a && c.Trust < TrustTamed) c.Owner = null; }
             if (c.Health <= 0f) FaunaDies(c, d);
         }
 

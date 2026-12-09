@@ -119,7 +119,58 @@ namespace Starforge
         }
 
         string dnaBlock;
+        Vector2 cloneScroll;
         const string DnaCycle = "ATGCX";
+
+        /// <summary>BM cloning console: the last message, the scanner's occupant and the scan, the records with
+        /// their clone and delete keys, the pods with their growth, autoprocess.</summary>
+        void DrawCloningConsole(Machine m, Rect b)
+        {
+            List<CloneRecord> records = m.CloneRecords;
+            List<Machine> pods = Sim.ClonePods(m);
+            GUI.Label(new Rect(b.x, b.y, b.width, 22), Sim.Elapsed - m.CloneMessageAt < 15f && !string.IsNullOrEmpty(m.CloneMessage) ? m.CloneMessage : UITheme.Colored("Готово к работе.", UITheme.Dim), theme.Label);
+            Machine sc = Sim.CloneScanner(m);
+            CrewMember occ = sc != null ? sc.Occupant : null;
+            string scanState = sc == null ? "Сканер не подключён: нужен ДНК-сканер рядом." : occ == null ? "Сканер пуст." : "В сканере: " + occ.Name + (occ.Dead ? " (мёртв)" : "");
+            GUI.Label(new Rect(b.x, b.y + 26, b.width - 152, 22), scanState, theme.Label);
+            if (GUI.Button(new Rect(b.x + b.width - 148, b.y + 24, 148, 26), "Сканировать", theme.Button))
+                Toast(Sim.CloneScan(Sim.Player, m) ?? "Запись создана.");
+            float content = 42f + records.Count * 24f + pods.Count * 44f + 14f;
+            cloneScroll = GUI.BeginScrollView(new Rect(b.x, b.y + 58, b.width, b.height - 58), cloneScroll, new Rect(0, 0, b.width - 20, content));
+            float y = 0f;
+            GUI.Label(new Rect(4, y, 300, 22), "Записи (" + records.Count + ")", theme.H2);
+            if (GUI.Button(new Rect(b.width - 162, y - 4, 154, 26), m.CloneAutoprocess ? "Автоклон: вкл." : "Автоклон: выкл.", m.CloneAutoprocess ? theme.TabActive : theme.Button))
+                Toast(Sim.CloneAutoprocessToggle(Sim.Player, m));
+            y += 30;
+            foreach (CloneRecord rec in records)
+            {
+                bool dead = rec.Body == null || rec.Body.Dead;
+                GUI.Label(new Rect(4, y, b.width - 224, 22), rec.Id + " · " + rec.Name +
+                          UITheme.Colored("  · " + rec.Occupation + " · кровь " + rec.BloodType + " · " + (dead ? "мёртв" : "жив"), UITheme.Dim), theme.Small);
+                if (GUI.Button(new Rect(b.width - 216, y - 2, 104, 24), "Клонировать", theme.Button))
+                    Toast(Sim.CloneStart(Sim.Player, m, rec) ?? rec.Name + " растёт в капсуле.");
+                if (GUI.Button(new Rect(b.width - 108, y - 2, 100, 24), "Удалить", theme.ButtonDanger))
+                    Toast(Sim.CloneDelete(Sim.Player, m, rec) ?? "Запись удалена.");
+                y += 24;
+            }
+            y += 8;
+            GUI.Label(new Rect(4, y, 300, 22), "Капсулы (" + pods.Count + ")", theme.H2);
+            y += 28;
+            foreach (Machine pod in pods)
+            {
+                bool busy = pod.CloneOccupant != null;
+                GUI.Label(new Rect(4, y, b.width - 112, 22), Sim.ClonePodStatus(pod), theme.Small);
+                if (busy)
+                {
+                    theme.Fill(new Rect(4, y + 24, b.width - 200, 8), new Color(0.14f, 0.19f, 0.21f, 0.9f));
+                    theme.Fill(new Rect(4, y + 24, Mathf.Max(2f, (b.width - 200) * Sim.CloneCompletion(pod) / 100f), 8), UITheme.NeonCyan);
+                }
+                if (busy && GUI.Button(new Rect(b.width - 108, y - 2, 100, 24), "Извлечь", theme.Button))
+                    Toast(Sim.CloneRelease(Sim.Player, pod) ?? "Капсула открыта.");
+                y += 44;
+            }
+            GUI.EndScrollView();
+        }
 
         /// <summary>BM DNA console (genetic sequencer): the occupant's 8 blocks; a block's genes, each clicked to cycle
         /// A → T → G → C → X; the joker fills the first unknown gene; scramble.</summary>

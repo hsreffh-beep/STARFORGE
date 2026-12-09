@@ -128,6 +128,7 @@ namespace Starforge
         public bool Cryo;
         public float Radiation;          // BM mob radiation (rads): DNA console pulses add to it
         public DnaState Dna;             // genetics (StationSim.Genetics), made the first time it is looked at
+        public float CloneLoss;          // BM cloneloss: cellular damage of a body growing back in a clonepod (StationSim.Cloning)
         public float Stutter;            // BM stuttering, Life ticks left
         public ItemEntity CavityItem;    // BM chest cavity_item (the cavity implant surgery)
         public ItemEntity DentalPill;    // BM dental implant: a pill wedged in a tooth, bitten to swallow it
@@ -141,6 +142,11 @@ namespace Starforge
         public int Riding = -1;   // the shuttle (StationSim.Shuttles index) carrying them to the other end of its run
         public float Stun;
         public bool Cuffed;
+        public bool LewdOptOut, LewdBound, LewdBarrier;
+        public float LewdArousal;
+        internal float LewdDeviceReadyAt;
+        public int LewdTies;                // rope ties drawn on the body (AdultCatalog.Tie* bits); tied legs set LewdBound
+        internal float LewdAfterglowUntil;  // no second climax before this
         public CrewMember EscortedBy;
         public CrewMember LastAttacker;
         public float LastAttackTime;
@@ -175,6 +181,9 @@ namespace Starforge
 
         // Animation cues for the view (set by the simulation, counted down by PawnView).
         public float AttackAnim, HitAnim;
+        public float DodgeAnim; public Vector2 DodgeDir;
+        public Vector2 PixelShift;
+        public float Tilt;           // WhiteMoon pixel_shift tilt: the body leaned, degrees (±45), until the next step   // WhiteMoon pixel_shift: the sprite nudged in whole pixels (±16), until the next step   // SierraBay12 dodge_animation: a 6 px sidestep on a miss
         public Vector2 AttackDir, HitDir;
         public bool AttackRanged;
         public int SwingCount;          // alternates the arc of a melee swing (fore- and backhand)
@@ -192,7 +201,8 @@ namespace Starforge
         public float DripTimer;
         public Vector2 LastDripPos;
         public float DeathTime = -1f;
-        public string GhostRoleText;      // a ghost role's story, shown when the ghost wakes up in it (StationSim.GhostRoles)
+        public string GhostRoleText;
+        public string Faction;            // a tribe or crew of its own (ashwalker: the nest's walkers leave them be)      // a ghost role's story, shown when the ghost wakes up in it (StationSim.GhostRoles)
 
         // Organs (StationSim.Brain..Eyes) and limbs (Zones order): damage 0..100, missing parts, a smashed face.
         public readonly float[] Organ = new float[8];          // brain, heart, lungs, liver, stomach, eyes, ears, appendix
@@ -209,7 +219,15 @@ namespace Starforge
         public float LastClinic = -999f;
 
         // Seats, beds, tables (buckled) and fireman carry.
-        public int BuckledTo = -1;      // object index of the seat / bed / operating table
+        public int BuckledTo = -1;
+        public float BlushUntil, TearsUntil, SighUntil;
+        public float LiquidSlow;
+        public string Rhythm = StationSim.RhythmNsr;   // Sierra cardiac rhythm (StationSim.Cardiac)
+        public int Bpm = 75;
+        public float Infarct;   // heart attack progress, 2 s ticks
+        public bool Arrest;
+        public float Hallucination;
+        public float WeatherSlow;     // a blizzard or sandstorm dragging at the legs (StationSim.WeatherFx)   // SierraBay12 hallucinations: power, fades 0.5/s (StationSim.Hallucinations)     // V-fib: no pulse until a defibrillator shocks it   // wading: liquid on the floor slows the walk (StationSim.Liquids)   // WhiteMoon emote overlays (sim time): the face blushes, cries, sighs      // object index of the seat / bed / operating table
         public bool BuckledLying;
         public CrewMember Carrying, CarriedBy;
         public Vehicle Vehicle;          // riding a secway, a wheelchair, the janicart
@@ -343,7 +361,7 @@ namespace Starforge
         public float Damage { get { return Brute + Burn + Oxy + Tox; } }
         public bool Critical { get { return !Dead && Damage >= 100f && !NoCrit; } }
         public bool CanAct { get { return !Dead && !Torpor && !Critical && Stun <= 0f && StamCrit <= 0f && Knockdown <= 0f && Sleeping <= 0f && !(IsSilicon && (Integrity <= 0f || Charge <= 0f)); } }
-        public bool CanMove { get { return CanAct && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
+        public bool CanMove { get { return CanAct && !LewdBound && BuckledTo < 0 && CarriedBy == null && InMachine == null && EscortedBy == null && !Resting && !(GrabbedBy != null && GrabbedBy.GrabLevel >= 2); } }
         public bool Lying { get { return Dead || Torpor || Critical || StamCrit > 0f || Knockdown > 0f || Sleeping > 0f || Resting || (Stun > 0f && !IsSilicon) || (LimbMissing[4] && LimbMissing[5]) || (BuckledTo >= 0 && BuckledLying) || (CarriedBy != null && !Piggyback); } }
         public float Health { get { return 100f - Damage; } }   // SS13 health: 100 healthy, 0 crit, -100 dead
         public float Mood
@@ -369,7 +387,7 @@ namespace Starforge
                     if (kv.Value != null && !string.IsNullOrEmpty(kv.Value.Def.worn))
                         h += kv.Key.GetHashCode() * 31 + kv.Value.Def.worn.GetHashCode() + (kv.Value.Rolled ? 7 : 0) + (kv.Value.On ? 13 : 0) + (kv.Value.Bloody ? 101 : 0) + (kv.Value.Tinted ? kv.Value.Tint.GetHashCode() : 0);
                 for (int z = 0; z < 6; z++) h += (LimbMissing[z] ? 3001 : Limb[z] > 40f ? 701 : 0) * (z + 1);
-                return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0);
+                return h + (BloodyHands ? 997 : 0) + (Disfigured ? 5003 : 0) + LewdTies * 7919;
             }
         }
 

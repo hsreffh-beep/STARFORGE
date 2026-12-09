@@ -38,6 +38,7 @@ namespace Starforge
             Int2 cell = new Int2(d.Info.x, d.Info.y);
             if (FrameAt(cell) != null) return "Здесь уже каркас.";
             Map.RemoveDoor(d);
+            RefreshDoorSeals(d);
             boltsUnlocked.Remove(d);
             Frame f = NewFrame("firelock", 1, cell, 2);
             firelockLook[f] = d.Info;

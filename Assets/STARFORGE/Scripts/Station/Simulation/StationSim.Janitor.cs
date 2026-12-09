@@ -97,14 +97,16 @@ namespace Starforge
             return e.Def.name + ": ламп осталось " + uses + " из " + ReplacerMax + ".";
         }
 
-        /// <summary>ReplaceLight: a broken light on the tile (or next to it) gets a new tube; the bluespace one works at range.</summary>
+        /// <summary>Replace a broken or missing tube in the selected fixture.</summary>
         public string ReplaceLightAt(CrewMember c, Int2 cell, ItemEntity e)
         {
-            if (e == null || !IsLightReplacer(e.Def)) return null;
-            LightSource best = null;
-            foreach (LightSource l in Lights)
-                if ((l.Broken || l.Empty) && l.Info.x == cell.x && l.Info.y == cell.y) { best = l; break; }
-            if (best == null) return null;
+            LightSource fixture = Lights.Find(l => !l.Removed && (l.Broken || l.Empty) && l.Info.x == cell.x && l.Info.y == cell.y);
+            return ReplaceLight(c, fixture, e);
+        }
+
+        public string ReplaceLight(CrewMember c, LightSource best, ItemEntity e)
+        {
+            if (e == null || !IsLightReplacer(e.Def) || best == null || best.Removed || (!best.Broken && !best.Empty)) return null;
             bool blue = e.Def.type.Contains("bluespace");
             Vector2 at = new Vector2(best.Info.x + 0.5f, best.Info.y + 0.5f);
             if (!blue && (at - c.Position).magnitude > 1.8f) return "Подойдите ближе.";

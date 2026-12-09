@@ -32,7 +32,7 @@ namespace Starforge
             {
                 case "window": return o.type.Contains("plasma") ? 200f : o.type.Contains("reinforced") ? 100f : 50f;
                 case "grille": return 50f;
-                case "object": return IsBarricade(o) ? (o.type.Contains("wooden") ? 120f : 220f) : 0f;
+                case "object": return IsBarricade(o) ? (o.type.Contains("wooden") ? 120f : o.type.Contains("plasteel") ? 400f : 220f) : 0f;
                 case "table": return o.type.Contains("reinforced") ? 200f : 100f;
                 default: return 0f;
             }
@@ -145,6 +145,8 @@ namespace Starforge
             if (purpose.Length > 0) s += "\n" + purpose;
             string bm = TypeDesc(o.type);
             if (bm.Length > 0) s += "\n<i>" + bm + "</i>";
+            string stage = WindowStateText(k);
+            if (stage.Length > 0) s += "\n" + stage;
             float max = MaxIntegrity(o);
             if (max > 0f)
             {
@@ -290,6 +292,7 @@ namespace Starforge
                 int n = o.type.Contains("fulltile") ? 2 : 1;
                 for (int i = 0; i < n; i++) SpawnItem("/obj/item/shard", at + new Vector2((Random01 - 0.5f) * 0.6f, (Random01 - 0.5f) * 0.6f));
                 if (by != null) Notice(by.FirstName + " разбивает окно!", by);
+                if (o.type.Contains("fulltile")) WindowAirbag(new Int2(o.x, o.y));
             }
             else if (IsBarricade(o))
             {
@@ -316,16 +319,7 @@ namespace Starforge
             }
             // The tile holds air only while a pane, fan or flaps is still there; a bare grille lets it through.
             int idx = Map.Index(o.x, o.y);
-            bool blocked = Map.File.turfKind[idx] == StationFile.TurfWall;
-            foreach (int j in Map.ObjectsAt(o.x, o.y))
-            {
-                if (Map.Removed[j]) continue;
-                string kd = Map.File.objects[j].kind;
-                if ((kd == "window" && Map.File.objects[j].dense) || kd == "fan" || kd == "flaps") blocked = true;
-            }
-            DoorState d = Map.DoorAt(o.x, o.y);
-            if (d != null && !d.Open && !d.Info.windoor) blocked = true;
-            Atmos.SetBlocked(idx, blocked);
+            Atmos.SetBlocked(idx, Map.File.turfKind[idx] == StationFile.TurfWall || DoorTileSealed(idx));
             if (ObjectsChanged != null) ObjectsChanged(new Int2(o.x, o.y));
         }
     }

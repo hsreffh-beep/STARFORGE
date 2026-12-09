@@ -65,6 +65,19 @@ Shader "Starforge/SurfaceDetail"
                 float fine = hash(artPixel + 13.7);
                 float grain = vnoise(p * 8.0 + 3.1) * 0.65 + vnoise(p * 2.1 + 19.4) * 0.35;
 
+                if (_Mode > 1.5)
+                {
+                    // Natural ground: no tile seams; broad patches of lighter and darker ground, a fine grain on the art's
+                    // own pixel grid, and on snow and ice a glitter that comes and goes (lit pixels catching the light).
+                    float patchN = vnoise(w * 0.09 + 41.0) * 0.6 + vnoise(w * 0.27 + 7.0) * 0.4;
+                    c.rgb *= lerp(0.93, 1.06, patchN) * lerp(0.985, 1.015, fine);
+                    float icy = smoothstep(0.62, 0.86, lum) * (1.0 - smoothstep(0.10, 0.30, sat));
+                    float tw = step(0.9965, hash(artPixel + floor(_Time.y * 1.7 + hash(artPixel) * 7.0)));
+                    float3 l = Light(w);
+                    c.rgb += icy * tw * (0.35 + 0.4 * saturate(dot(l, float3(0.33, 0.33, 0.33))));
+                    c.rgb = lerp(c.rgb, c.rgb * float3(0.94, 0.97, 1.05), icy * 0.35);
+                    return c;
+                }
                 if (_Mode < 0.5)
                 {
                     // Floors: tile-edge shading, scuffed walk paths, patches of dust and soft lamp reflection.
@@ -77,10 +90,13 @@ Shader "Starforge/SurfaceDetail"
                     c.rgb *= 1.0 - seam * 0.075 * _Detail;
                     c.rgb = lerp(c.rgb, c.rgb * float3(0.82, 0.86, 0.92), dust * 0.25 * _Detail);
                     c.rgb *= 1.0 - scuff * 0.035 * _Detail;
-                    float shine = smoothstep(0.42, 0.83, lum) * (1.0 - dust * 0.65);
-                    float3 l = Light(w + float2(0.0, 0.55));
-                    float3 spec = max(l * 2.0 - 1.05, 0.0);
-                    c.rgb += spec * shine * (0.55 + 0.45 * grain) * 0.12 * _Detail;
+                    float polish = smoothstep(0.32, 0.78, lum) * (1.0 - dust * 0.74);
+                    float3 lightHere = Light(w);
+                    float3 reflected = Light(w + float2(0.0, 0.72));
+                    float3 spec = max(reflected * 2.0 - 1.0, 0.0);
+                    float sheen = dot(max(reflected - lightHere, 0.0), float3(0.299, 0.587, 0.114));
+                    c.rgb += spec * polish * (0.65 + 0.35 * grain) * (0.15 + sheen * 0.38) * _Detail;
+                    c.rgb += spec * polish * seam * 0.025 * _Detail;
                 }
                 else
                 {

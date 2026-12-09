@@ -110,6 +110,41 @@ namespace Starforge
                     sh.sortingOrder = StationRenderer.OrderPawns - 2;
                     continue;
                 }
+                else if (StationSim.IsBotKind(c.Kind))
+                {
+                    // BM bots from aibots.dmi: four facings (the cleanbot only has one), an off/working state;
+                    // a broken bot lies on its side
+                    if (!FogOfWar.Visible(c.Position)) { v.enabled = false; continue; }
+                    string strip = "medibot";
+                    int dirs = 4;
+                    if (c.Kind == "secbot") strip = c.BotTargetCrew != null ? "secbot_hunt" : "secbot";
+                    else if (c.Kind == "firebot") strip = !c.BotOn ? "firebot_off" : c.BotStationary ? "firebot_stationary" : "firebot_on";
+                    else if (c.Kind == "cleanbot")
+                    {
+                        strip = !c.BotOn ? "cleanbot_off" : c.BotWorking ? "cleanbot_clean" : "cleanbot_on";
+                        dirs = 1;
+                    }
+                    else if (c.Kind == "honkbot")
+                    {
+                        strip = !c.BotOn ? "honkbot_off" : c.BotHonk > 0f ? "honkbot_honk" : "honkbot";
+                        dirs = 4;
+                    }
+                    else if (c.Kind == "floorbot")
+                    {
+                        strip = !c.BotOn ? "floorbot_off" : c.BotWorking ? "floorbot_work" : "floorbot_on";
+                        dirs = 4;
+                    }
+                    Sprite[] f = SpriteLibrary.Frames(strip);
+                    if (dirs >= 4 && f.Length >= 4)
+                    {
+                        int per = Mathf.Max(1, f.Length / dirs);
+                        int idx = Mathf.Clamp(c.Facing, 0, dirs - 1) * per + (per > 1 ? Mathf.FloorToInt(t * 8f) % per : 0);
+                        v.sprite = f[Mathf.Clamp(idx, 0, f.Length - 1)];
+                    }
+                    else v.sprite = f.Length > 1 ? f[Mathf.FloorToInt(t * 10f) % f.Length] : f[0];
+                    v.transform.localRotation = c.Dead ? Quaternion.Euler(0f, 0f, -90f) : Quaternion.identity;
+                    v.color = c.Dead ? new Color(0.6f, 0.55f, 0.55f, 0.95f) : Color.white;
+                }
                 else
                 {
                     Sprite[] f = SpriteLibrary.Frames(c.Dead ? "monkey_dead" : "monkey");

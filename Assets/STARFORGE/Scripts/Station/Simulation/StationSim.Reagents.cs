@@ -80,6 +80,7 @@ namespace Starforge
         {
             if (e.Chem == null || e.Chem.Total <= 0.01f || e.Def.type.Contains("/drinks/bottle") || e.Def.type.Contains("/pill") || e.Def.type.Contains("syringe") || e.Def.type.Contains("hypospray")) return;
             WetFromReagents(Cell(at), e.Chem.Amount(Chem.Water), e.Chem.Amount("/datum/reagent/lube"));
+            SpillHolder(Cell(at), e.Chem);   // it stays on the floor as liquid and runs (StationSim.Liquids)
             e.Chem.Clear();
             AddMess(Cell(at), "fx_bm_drip1");
             Sfx("drink", at);
@@ -88,7 +89,7 @@ namespace Starforge
         // ------------------------------------------------------------ medicine: pills, patches, pens, syringes
 
         public static bool IsPill(ItemEntity e) { return e.Def.type.StartsWith("/obj/item/reagent_containers/pill"); }
-        public static bool IsInjector(ItemEntity e) { string t = e.Def.type; return t.StartsWith("/obj/item/reagent_containers/hypospray") || t.StartsWith("/obj/item/reagent_containers/syringe"); }
+        public static bool IsInjector(ItemEntity e) { string t = e.Def.type; return t.StartsWith("/obj/item/reagent_containers/hypospray") || t.StartsWith("/obj/item/reagent_containers/syringe") || t.StartsWith(HypoMk2); }
 
         /// <summary>Pill swallowed, patch stuck on, medipen or hypospray jabbed, syringe pushed (on yourself or someone next to you).</summary>
         public string Medicate(CrewMember user, CrewMember patient, ItemEntity e)
@@ -98,7 +99,7 @@ namespace Starforge
             if (patient != user && (user.Position - patient.Position).magnitude > 1.8f) return "Слишком далеко.";
             ReagentHolder blood = Blood(patient);
             string t = e.Def.type;
-            float amount = IsPill(e) || t.Contains("medipen") ? h.Total : Mathf.Max(1f, e.Def.transfer);
+            float amount = IsPill(e) || t.Contains("medipen") ? h.Total : IsHypoMk2(e.Def) ? HypoMk2Dose(e) : Mathf.Max(1f, e.Def.transfer);
             float blood0 = blood.Amount(Chem.Blood);
             string revive = null;
             if (patient.Dead && IsPill(e) && h.Amount(StrangeReagent) > 0f) revive = StrangeReagentDose(patient, h.Amount(StrangeReagent));   // BM: a carbon takes it by INGEST
@@ -168,7 +169,8 @@ namespace Starforge
                 case "nutrition": c.Hunger = Mathf.Clamp(c.Hunger - v * 0.1f, 0f, 100f); break;
                 case "blood": c.BloodVolume = Mathf.Clamp(c.BloodVolume + v, 0f, 600f); break;
                 case "nausea": c.Nausea = Mathf.Clamp(c.Nausea + v, 0f, 100f); break;
-                case "dizzy": case "slur": case "drugged": case "hallucinate": c.Alcohol = Mathf.Max(0f, c.Alcohol + v * 0.02f); break;
+                case "hallucinate": Hallucinate(c, v * 0.5f); break;
+                case "dizzy": case "slur": case "drugged": c.Alcohol = Mathf.Max(0f, c.Alcohol + v * 0.02f); break;
                 case "drowsy": if (v > 0f) c.StaminaLoss = Mathf.Min(120f, c.StaminaLoss + v * 0.5f); break;
             }
         }
@@ -198,6 +200,7 @@ namespace Starforge
         {
             Int2 cell = Cell(at);
             ChemEffects++;
+            if (r.effect != null && r.effect.StartsWith("anomaly:")) { ReactionAnomaly(r.effect.Substring(8), at); return; }
             switch (r.effect)
             {
                 case "explosion":

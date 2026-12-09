@@ -1,0 +1,2778 @@
+{
+ "interactions": [
+  {
+   "id": "breastfuck_self",
+   "name": "Breastfuck (self)",
+   "name_ru": "Член между своих грудей",
+   "description": "Fuck your own breasts.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "penis",
+    "breasts"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "fucks their own breasts.",
+    "slides their cock between their breasts.",
+    "thrusts between their tits.",
+    "pleasures themself with their breasts."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Сжать член между своих грудей.",
+   "messages_ru": [
+    "%USER% сдавливает груди ладонями и медленно двигает между ними член.",
+    "%USER% скользит членом в тёплой ложбинке своей груди.",
+    "%USER% толкается бёдрами, зажав член между грудей, и прикусывает губу."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "finger_self_anus",
+   "name": "Finger Ass (self)",
+   "name_ru": "Пальцы в анус (себе)",
+   "description": "Finger your own ass.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "anus"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "fingers themself.",
+    "fingers their asshole.",
+    "fingers themself hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/finger.dm",
+   "description_ru": "Ласкать себя пальцами сзади.",
+   "messages_ru": [
+    "%USER% заводит руку назад и осторожно вводит в себя палец.",
+    "%USER% неторопливо ласкает себя сзади, задерживая дыхание.",
+    "%USER% входит в себя пальцами глубже и резче, тихо постанывая."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "finger_self_vagina",
+   "name": "Finger Pussy (self)",
+   "name_ru": "Пальцы во влагалище (себе)",
+   "description": "Finger your own pussy.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "fingers their pussy deep.",
+    "fingers their pussy.",
+    "plays with their pussy.",
+    "fingers their own pussy hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/finger.dm",
+   "description_ru": "Ласкать себя пальцами.",
+   "messages_ru": [
+    "%USER% проводит пальцами по влажным складкам и погружает их внутрь.",
+    "%USER% ласкает себя пальцами, всё быстрее и глубже.",
+    "%USER% играет с клитором, то замирая, то снова ускоряясь.",
+    "%USER% жадно ласкает себя, выгибаясь от собственных прикосновений."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "titgrope_self",
+   "name": "Grope Breasts (self)",
+   "name_ru": "Мять свою грудь",
+   "description": "Grope your own breasts.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "breasts?"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "gently gropes their breast.",
+    "softly squeezes their breasts.",
+    "grips their breasts.",
+    "runs a few fingers over their breast.",
+    "delicately teases their nipple.",
+    "traces a touch across their breast."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_squelch1"
+   ],
+   "userPleasure": 2,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Ласкать свою грудь.",
+   "messages_ru": [
+    "%USER% нежно сжимает свою грудь в ладонях.",
+    "%USER% мягко мнёт свою грудь, прикрыв глаза.",
+    "%USER% проводит кончиками пальцев вокруг соска.",
+    "%USER% дразнит свой сосок, пока тот не твердеет.",
+    "%USER% неторопливо ласкает свою грудь, наслаждаясь каждым касанием."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "jack_self",
+   "name": "Jack Off (self)",
+   "name_ru": "Дрочить себе",
+   "description": "Jerk yourself off.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "jerks themself off.",
+    "works their shaft.",
+    "strokes their cock.",
+    "wanks their cock hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/jack.dm",
+   "description_ru": "Подрочить себе.",
+   "messages_ru": [
+    "%USER% обхватывает член ладонью и медленно ведёт рукой вверх-вниз.",
+    "%USER% ласкает себя всё быстрее, сбиваясь с дыхания.",
+    "%USER% проводит большим пальцем по головке и тихо выдыхает.",
+    "%USER% жёстко дрочит себе, напрягая бёдра."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "oral_vagina_self",
+   "name": "Lick pussy (Self)",
+   "name_ru": "Вылизать себя",
+   "description": "Lick your own pussy.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "licks their own pussy.",
+    "pleasures themself with their tongue.",
+    "performs oral on themself.",
+    "licks their own clit eagerly."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bj1",
+    "lewd_bj2",
+    "lewd_bj3",
+    "lewd_bj4",
+    "lewd_bj5",
+    "lewd_bj6",
+    "lewd_bj7",
+    "lewd_bj8",
+    "lewd_bj9",
+    "lewd_bj10",
+    "lewd_bj11"
+   ],
+   "userPleasure": 5,
+   "targetPleasure": 0,
+   "userArousal": 7,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/oral.dm",
+   "description_ru": "Ласкать себя языком.",
+   "messages_ru": [
+    "%USER% изгибается немыслимым образом и касается себя языком.",
+    "%USER% жадно вылизывает себя, вздрагивая от каждого движения.",
+    "%USER% ласкает языком свой клитор, постанывая."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "oral_self",
+   "name": "Selfsuck",
+   "name_ru": "Отсосать себе",
+   "description": "Suck yourself off.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "wraps their lips around their own cock.",
+    "pleasures themself with their mouth.",
+    "sucks their own cock eagerly.",
+    "gives themself head."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bj1",
+    "lewd_bj2",
+    "lewd_bj3",
+    "lewd_bj4",
+    "lewd_bj5",
+    "lewd_bj6",
+    "lewd_bj7",
+    "lewd_bj8",
+    "lewd_bj9",
+    "lewd_bj10",
+    "lewd_bj11"
+   ],
+   "userPleasure": 5,
+   "targetPleasure": 0,
+   "userArousal": 7,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/oral.dm",
+   "description_ru": "Ласкать себя ртом.",
+   "messages_ru": [
+    "%USER% сгибается и обхватывает губами головку своего члена.",
+    "%USER% ласкает себя ртом, медленно и с наслаждением.",
+    "%USER% жадно сосёт свой член, помогая себе рукой."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "self_nipsuck",
+   "name": "Suck Nipples (self)",
+   "name_ru": "Сосать свои соски",
+   "description": "Suck your own nipples.",
+   "category": "На себе",
+   "usage": "self",
+   "userParts": [
+    "breasts"
+   ],
+   "targetParts": [],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "brings their own milk tanks to their mouth and sucks deeply into them.",
+    "takes a big sip of their own fresh milk.",
+    "fills their own mouth with a big gulp of their warm milk."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Сосать свою грудь.",
+   "messages_ru": [
+    "%USER% подносит грудь к губам и с наслаждением посасывает сосок.",
+    "%USER% делает большой глоток собственного тёплого молока.",
+    "%USER% посасывает свой сосок, и по губам стекает капля молока."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "grope_ass",
+   "name": "Grope Ass",
+   "name_ru": "Облапать попу",
+   "description": "Grope their ass.",
+   "category": "Ласки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "gropes %TARGET%'s ass.",
+    "squeezes %TARGET%'s butt.",
+    "fondles %TARGET%'s rear.",
+    "grabs %TARGET%'s ass cheeks."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s soft ass in your hand",
+    "The firmness of %TARGET%'s butt feels nice in your palm",
+    "You squeeze %TARGET%'s plump rear"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s hand groping your ass",
+    "%USER%'s fingers squeeze your butt cheeks",
+    "The warmth of %USER%'s palm presses against your rear"
+   ],
+   "sounds": [],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/grope.dm",
+   "description_ru": "Сжать попу партнёра.",
+   "messages_ru": [
+    "%USER% по-хозяйски сжимает попу, и %TARGET% вздрагивает от неожиданности.",
+    "%USER% мнёт мягкие ягодицы, пока %TARGET% тихо смеётся.",
+    "%TARGET% ахает: %USER% крепко хватает за попу обеими руками.",
+    "%USER% неспешно гладит и сжимает попу, %TARGET% подаётся навстречу ладоням."
+   ],
+   "userMessages_ru": [
+    "Мягкая попа %TARGET% приятно заполняет вашу ладонь.",
+    "Вы сжимаете упругие ягодицы — %TARGET% не возражает."
+   ],
+   "targetMessages_ru": [
+    "Вы чувствуете, как %USER% по-хозяйски сжимает вашу попу.",
+    "Тёплая ладонь партнёра лежит на вашей попе и не спешит уходить."
+   ]
+  },
+  {
+   "id": "titgrope",
+   "name": "Grope Breasts",
+   "name_ru": "Мять грудь",
+   "description": "Grope their breasts.",
+   "category": "Ласки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "breasts?"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "gently gropes %TARGET%'s breast.",
+    "softly squeezes %TARGET%'s breasts.",
+    "grips %TARGET%'s breasts.",
+    "runs a few fingers over %TARGET%'s breast.",
+    "delicately teases %TARGET%'s nipple.",
+    "traces a touch across %TARGET%'s breast."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_squelch1"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 2,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Ласкать грудь партнёра.",
+   "messages_ru": [
+    "%USER% бережно сжимает грудь, и %TARGET% тихо выдыхает.",
+    "%USER% мягко мнёт грудь в ладонях — %TARGET% прикрывает глаза.",
+    "%USER% проводит пальцами вокруг соска, пока тот не твердеет; %TARGET% вздрагивает.",
+    "%TARGET% закусывает губу: %USER% дразнит сосок кончиками пальцев.",
+    "%USER% накрывает грудь ладонями, и %TARGET% прижимается ближе."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "kiss",
+   "name": "Kiss",
+   "name_ru": "Поцеловать",
+   "description": "Kiss them deeply.",
+   "category": "Ласки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:mouth",
+    "target:mouth"
+   ],
+   "messages": [
+    "gives an intense, lingering kiss to %TARGET%.",
+    "kisses %TARGET% deeply.",
+    "slides their tongue into %TARGET%'s mouth.",
+    "presses their lips against %TARGET%'s.",
+    "gives %TARGET% a passionate kiss."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s warm lips against yours.",
+    "Your tongue dances with %TARGET%'s.",
+    "The taste of %TARGET%'s mouth lingers on your lips."
+   ],
+   "targetMessages": [
+    "%USER%'s tongue explores your mouth.",
+    "You feel %USER%'s lips press against yours.",
+    "The warmth of %USER%'s kiss sends shivers down your spine."
+   ],
+   "sounds": [
+    "lewd_kiss1",
+    "lewd_kiss2",
+    "lewd_kiss3",
+    "lewd_kiss4",
+    "lewd_kiss5"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 2,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/kiss.dm",
+   "description_ru": "Глубокий поцелуй.",
+   "messages_ru": [
+    "%USER% и %TARGET% сливаются в долгом, жарком поцелуе.",
+    "%USER% целует глубоко и медленно, и %TARGET% тает в объятиях.",
+    "%USER% касается губ языком, а %TARGET% отвечает на поцелуй с жадностью.",
+    "%USER% прижимается губами к губам — %TARGET% забывает, как дышать.",
+    "%USER% целует страстно, запустив пальцы в волосы, и %TARGET% тихо стонет в поцелуй."
+   ],
+   "userMessages_ru": [
+    "Губы партнёра тёплые и мягкие.",
+    "Ваш язык встречается с языком партнёра.",
+    "Вкус поцелуя ещё долго остаётся на губах."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра медленно исследует ваш рот.",
+    "Губы партнёра прижимаются к вашим, и мир замирает.",
+    "От поцелуя партнёра по спине бегут мурашки."
+   ]
+  },
+  {
+   "id": "slap",
+   "name": "Slap Ass",
+   "name_ru": "Шлёпнуть по попе",
+   "description": "Slap their ass.",
+   "category": "Ласки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "butt"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "slaps %TARGET% right on the ass!",
+    "spanks %TARGET%'s ass!",
+    "gives %TARGET%'s behind a good smack!",
+    "lands a stinging slap on %TARGET%'s butt!"
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_slap"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 2,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 10,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/slap.dm",
+   "description_ru": "Звонкий шлепок.",
+   "messages_ru": [
+    "%USER% звонко шлёпает по попе — %TARGET% подпрыгивает!",
+    "Шлёп! %USER% оставляет на попе алый след ладони, %TARGET% вскрикивает.",
+    "%USER% от души хлопает по ягодицам, и %TARGET% ойкает.",
+    "%TARGET% вздрагивает: %USER% без предупреждения отвешивает хлёсткий шлепок."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "fingerass",
+   "name": "Finger Ass",
+   "name_ru": "Пальцы в анус",
+   "description": "Finger their ass.",
+   "category": "Руками",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "anus"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "fingers %TARGET%'s ass.",
+    "fingers %TARGET%'s asshole.",
+    "fingers %TARGET% hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 3,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 2,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/finger.dm",
+   "description_ru": "Ласкать партнёра пальцами сзади.",
+   "messages_ru": [
+    "%USER% медленно вводит палец сзади, и %TARGET% задерживает дыхание.",
+    "%USER% ласкает пальцами сзади, а %TARGET% невольно сжимается вокруг них.",
+    "%TARGET% стонет в подушку: %USER% двигает пальцами резче и глубже."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "finger",
+   "name": "Finger Pussy",
+   "name_ru": "Пальцы во влагалище",
+   "description": "Finger their pussy.",
+   "category": "Руками",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "vagina"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "fingers %TARGET%.",
+    "fingers %TARGET%'s pussy.",
+    "fingers %TARGET% hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 3,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/finger.dm",
+   "description_ru": "Ласкать партнёра пальцами.",
+   "messages_ru": [
+    "%USER% проводит пальцами по влажным складкам, и %TARGET% тихо ахает.",
+    "%USER% погружает пальцы внутрь, а %TARGET% выгибается навстречу.",
+    "%TARGET% цепляется за плечи: %USER% ласкает пальцами всё быстрее.",
+    "%USER% находит нужную точку, и %TARGET% сладко вздрагивает."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "handjob",
+   "name": "Handjob",
+   "name_ru": "Подрочить",
+   "description": "Jerk them off.",
+   "category": "Руками",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "jerks %TARGET% off.",
+    "works %TARGET%'s shaft.",
+    "wanks %TARGET%'s cock hard."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 4,
+   "userArousal": 3,
+   "targetArousal": 6,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/handjob.dm",
+   "description_ru": "Ласкать член партнёра рукой.",
+   "messages_ru": [
+    "%USER% обхватывает член ладонью и неторопливо ведёт вверх-вниз; %TARGET% шумно выдыхает.",
+    "%USER% ласкает член уверенными движениями, и %TARGET% толкается бёдрами в ладонь.",
+    "%TARGET% стонет сквозь зубы: %USER% дрочит быстро и крепко.",
+    "%USER% дразнит головку большим пальцем, а %TARGET% дрожит от нетерпения."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "nut_smack",
+   "name": "Smack Nuts",
+   "name_ru": "Шлёпнуть по яйцам",
+   "description": "Smack their nuts.",
+   "category": "Руками",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "testicles"
+   ],
+   "requires": [
+    "user:hand"
+   ],
+   "messages": [
+    "smacks %TARGET%'s nuts!",
+    "slaps %TARGET%'s balls!",
+    "gives %TARGET%'s testicles a slap!",
+    "whacks %TARGET% right in the nuts!"
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_slap"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": -10,
+   "userArousal": 2,
+   "targetArousal": 0,
+   "userPain": 0,
+   "targetPain": 15,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/nuts.dm",
+   "description_ru": "Шлёпнуть по яйцам.",
+   "messages_ru": [
+    "%USER% шлёпает по яйцам — %TARGET% сгибается пополам!",
+    "%TARGET% взвизгивает: %USER% легонько хлопает по яйцам.",
+    "%USER% щёлкает пальцами прямо по яйцам, и %TARGET% охает.",
+    "%USER% отвешивает звонкий шлепок по яйцам, %TARGET% краснеет до ушей."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "lick_nuts",
+   "name": "Lick Balls",
+   "name_ru": "Лизать яйца",
+   "description": "Lick their balls.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "testicles"
+   ],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "licks %TARGET%'s balls.",
+    "sucks on %TARGET%'s testicles.",
+    "tongues %TARGET%'s ballsack.",
+    "worships %TARGET%'s balls with their tongue."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s balls against your tongue",
+    "The taste of %TARGET%'s sack fills your mouth",
+    "You lavish attention on %TARGET%'s balls"
+   ],
+   "targetMessages": [
+    "%USER%'s tongue works over your balls",
+    "You feel %USER%'s hot mouth on your sack",
+    "The warmth of %USER%'s tongue makes your balls tingle"
+   ],
+   "sounds": [
+    "lewd_bj1",
+    "lewd_bj2",
+    "lewd_bj3",
+    "lewd_bj4",
+    "lewd_bj5",
+    "lewd_bj6",
+    "lewd_bj7",
+    "lewd_bj8",
+    "lewd_bj9",
+    "lewd_bj10",
+    "lewd_bj11"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 3,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/lick.dm",
+   "description_ru": "Ласкать яйца языком.",
+   "messages_ru": [
+    "%USER% опускается ниже и медленно проводит языком по яйцам; %TARGET% замирает.",
+    "%USER% бережно посасывает яйца, и %TARGET% глухо стонет.",
+    "%USER% ласкает мошонку языком, а %TARGET% запускает пальцы в волосы.",
+    "%TARGET% вздрагивает всем телом: %USER% вылизывает яйца с явным удовольствием."
+   ],
+   "userMessages_ru": [
+    "Вы чувствуете тяжесть яиц партнёра на своём языке.",
+    "Терпкий вкус кожи %TARGET% наполняет рот."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра неторопливо скользит по вашим яйцам.",
+    "Горячий рот партнёра обнимает вашу мошонку.",
+    "От языка %USER% яйца сладко покалывает."
+   ]
+  },
+  {
+   "id": "lickfeet",
+   "name": "Lick Feet",
+   "name_ru": "Лизать ступни",
+   "description": "Lick their feet.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:mouth",
+    "target:feet"
+   ],
+   "messages": [
+    "licks %TARGET%'s bare feet.",
+    "runs their tongue along %TARGET%'s soles.",
+    "laps at %TARGET%'s toes.",
+    "tastes %TARGET%'s bare feet."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/lick.dm",
+   "description_ru": "Ласкать ступни партнёра языком.",
+   "messages_ru": [
+    "%USER% проводит языком по босой ступне, и %TARGET% поджимает пальцы.",
+    "%USER% медленно вылизывает свод стопы — %TARGET% хихикает от щекотки.",
+    "%USER% по очереди берёт в рот пальцы ног, а %TARGET% млеет.",
+    "%TARGET% закусывает губу: %USER% целует и лижет ступни."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "lick_sweat",
+   "name": "Lick Sweat",
+   "name_ru": "Слизать пот",
+   "description": "Lick their sweat.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "licks the sweat off %TARGET%'s skin.",
+    "tastes %TARGET%'s salty sweat.",
+    "runs their tongue along %TARGET%'s sweaty body.",
+    "savors the taste of %TARGET%'s perspiration."
+   ],
+   "userMessages": [
+    "You taste %TARGET%'s salty sweat",
+    "The tang of %TARGET%'s sweat fills your mouth",
+    "You savor the salty taste of %TARGET%'s skin"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s tongue licking your sweat",
+    "%USER%'s wet tongue slides across your sweaty skin",
+    "The warmth of %USER%'s mouth tingles against your damp skin"
+   ],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/lick.dm",
+   "description_ru": "Слизать пот с кожи партнёра.",
+   "messages_ru": [
+    "%USER% проводит языком по разгорячённой коже, и %TARGET% покрывается мурашками.",
+    "%USER% слизывает солёные капли с шеи, %TARGET% тихо вздыхает.",
+    "%USER% медленно ведёт языком по влажной коже, а %TARGET% выгибается."
+   ],
+   "userMessages_ru": [
+    "На языке остаётся солёный вкус кожи %TARGET%.",
+    "Вы смакуете вкус разгорячённого тела."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра скользит по вашей влажной коже.",
+    "Вы чувствуете, как %USER% слизывает с вас капли пота."
+   ]
+  },
+  {
+   "id": "oral_vagina",
+   "name": "Perform Oral",
+   "name_ru": "Куннилингус",
+   "description": "Go down on them.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "vagina"
+   ],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "buries their face in %TARGET%'s pussy.",
+    "nuzzles %TARGET%'s wet sex.",
+    "finds their face caught between %TARGET%'s thighs.",
+    "kneels down between %TARGET%'s legs.",
+    "grips %TARGET%'s legs, pushing them apart.",
+    "sinks their face in between %TARGET%'s thighs."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s warm wetness against your face.",
+    "The scent of %TARGET%'s arousal fills your senses.",
+    "You press your tongue deeper into %TARGET%'s folds."
+   ],
+   "targetMessages": [
+    "%USER%'s tongue explores your pussy.",
+    "You feel %USER%'s hot breath against your sex.",
+    "The warmth of %USER%'s mouth sends shivers up your spine."
+   ],
+   "sounds": [
+    "lewd_bj1",
+    "lewd_bj2",
+    "lewd_bj3",
+    "lewd_bj4",
+    "lewd_bj5",
+    "lewd_bj6",
+    "lewd_bj7",
+    "lewd_bj8",
+    "lewd_bj9",
+    "lewd_bj10",
+    "lewd_bj11"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 5,
+   "userArousal": 3,
+   "targetArousal": 7,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/oral.dm",
+   "description_ru": "Ласкать партнёра языком.",
+   "messages_ru": [
+    "%USER% опускается на колени и зарывается лицом между бёдер; %TARGET% ахает.",
+    "%USER% медленно проводит языком по влажным складкам, и %TARGET% сжимает простыни.",
+    "%USER% разводит бёдра шире и ласкает языком клитор — %TARGET% стонет в голос.",
+    "%TARGET% зарывается пальцами в волосы: %USER% вылизывает жадно и глубоко.",
+    "%USER% дразнит языком, то замирая, то ускоряясь, и %TARGET% дрожит."
+   ],
+   "userMessages_ru": [
+    "Вы чувствуете на лице тёплую влагу.",
+    "Запах возбуждения партнёра кружит голову.",
+    "Ваш язык погружается всё глубже."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра исследует каждую вашу складочку.",
+    "Горячее дыхание партнёра обжигает самое чувствительное место.",
+    "От рта %USER% по позвоночнику пробегает дрожь."
+   ]
+  },
+  {
+   "id": "rimjob",
+   "name": "Rim",
+   "name_ru": "Римминг",
+   "description": "Lick their ass.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "anus"
+   ],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "licks %TARGET%'s asshole.",
+    "rims %TARGET% deeply.",
+    "buries their tongue in %TARGET%'s ass.",
+    "presses their tongue against %TARGET%'s pucker.",
+    "gives %TARGET%'s ass a passionate licking."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 4,
+   "userArousal": 3,
+   "targetArousal": 6,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/lick.dm",
+   "description_ru": "Ласкать партнёра языком сзади.",
+   "messages_ru": [
+    "%USER% разводит ягодицы и медленно проводит языком, %TARGET% замирает.",
+    "%USER% ласкает языком сзади, и %TARGET% стонет в подушку.",
+    "%USER% проникает языком глубже, а %TARGET% подаётся назад.",
+    "%TARGET% выгибает спину: %USER% вылизывает страстно и долго."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "oral_penis",
+   "name": "Suck Cock",
+   "name_ru": "Минет",
+   "description": "Suck them off.",
+   "category": "Ртом",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "takes %TARGET%'s cock into their mouth.",
+    "wraps their lips around %TARGET%'s cock.",
+    "finds their face between %TARGET%'s thighs.",
+    "kneels down between %TARGET%'s legs.",
+    "grips %TARGET%'s legs, kissing at the tip of their cock.",
+    "goes down on %TARGET%."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s cock throb in your mouth.",
+    "The taste of %TARGET%'s precum lingers on your tongue.",
+    "You take %TARGET% deeper into your throat."
+   ],
+   "targetMessages": [
+    "%USER%'s tongue swirls around your cock.",
+    "You feel %USER%'s hot mouth envelope you.",
+    "The warmth of %USER%'s throat makes you twitch."
+   ],
+   "sounds": [
+    "lewd_bj1",
+    "lewd_bj2",
+    "lewd_bj3",
+    "lewd_bj4",
+    "lewd_bj5",
+    "lewd_bj6",
+    "lewd_bj7",
+    "lewd_bj8",
+    "lewd_bj9",
+    "lewd_bj10",
+    "lewd_bj11"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 5,
+   "userArousal": 3,
+   "targetArousal": 7,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/oral.dm",
+   "description_ru": "Ласкать член партнёра ртом.",
+   "messages_ru": [
+    "%USER% обхватывает губами головку и медленно опускается ниже; %TARGET% шумно выдыхает.",
+    "%USER% ласкает член языком от основания до кончика, и %TARGET% вздрагивает.",
+    "%USER% опускается на колени, а %TARGET% нетерпеливо гладит по волосам.",
+    "%USER% целует головку и берёт член глубоко в рот — %TARGET% стонет.",
+    "%TARGET% не может сдержать стон: %USER% сосёт жадно и ритмично."
+   ],
+   "userMessages_ru": [
+    "Член партнёра пульсирует у вас во рту.",
+    "На языке остаётся солоноватый вкус смазки.",
+    "Вы принимаете член партнёра глубже в горло."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра кружит вокруг головки.",
+    "Горячий рот партнёра плотно обхватывает вас.",
+    "Вы вздрагиваете, когда %USER% берёт вас до самого горла."
+   ]
+  },
+  {
+   "id": "breastfuck",
+   "name": "Breast Fuck",
+   "name_ru": "Трахнуть между грудей",
+   "description": "Fuck their breasts.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "breasts"
+   ],
+   "requires": [],
+   "messages": [
+    "fucks %TARGET%'s breasts.",
+    "grinds their cock between %TARGET%'s boobs.",
+    "thrusts into %TARGET%'s tits.",
+    "grabs %TARGET%'s breasts together and presses their cock between them."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 8,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Двигать членом между грудей партнёра.",
+   "messages_ru": [
+    "%USER% сжимает груди вместе и скользит членом между ними; %TARGET% улыбается.",
+    "%USER% двигается в мягкой ложбинке груди, а %TARGET% помогает руками.",
+    "%USER% толкается между грудей всё быстрее, %TARGET% смотрит снизу вверх.",
+    "%TARGET% облизывает губы, глядя, как %USER% двигается между грудей."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "breastsmother",
+   "name": "Breast Smother",
+   "name_ru": "Прижать лицом к груди",
+   "description": "Smother them with your breasts.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [
+    "breasts"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "presses their breasts against %TARGET%'s face.",
+    "smothers %TARGET%'s face with their tits.",
+    "forces %TARGET%'s face between their breasts.",
+    "pins %TARGET%'s head between their boobs."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s face pressed between your breasts",
+    "You hold %TARGET%'s head against your chest",
+    "You keep %TARGET%'s face buried in your cleavage"
+   ],
+   "targetMessages": [
+    "Your face is pressed between %USER%'s breasts",
+    "%USER%'s tits smother your face",
+    "Your vision is filled with %USER%'s cleavage"
+   ],
+   "sounds": [],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Утопить лицо партнёра в груди.",
+   "messages_ru": [
+    "%USER% прижимает голову к груди, и %TARGET% тонет в мягкости.",
+    "%TARGET% утыкается лицом в грудь — %USER% крепко держит и не отпускает.",
+    "%USER% зажимает лицо между грудей, и %TARGET% глухо мычит."
+   ],
+   "userMessages_ru": [
+    "Вы прижимаете лицо партнёра к своей груди.",
+    "Тёплое дыхание партнёра щекочет кожу."
+   ],
+   "targetMessages_ru": [
+    "Ваше лицо утопает в груди %USER%.",
+    "Весь мир сейчас — это мягкая грудь партнёра."
+   ]
+  },
+  {
+   "id": "breastfeed",
+   "name": "Breastfeed",
+   "name_ru": "Покормить грудью",
+   "description": "Breastfeed them.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [
+    "breasts"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth",
+    "user:human"
+   ],
+   "messages": [
+    "pushes their breasts against %TARGET%'s mouth, squirting their warm %MILK% into their mouth.",
+    "fills %TARGET%'s mouth with warm, sweet %MILK% as they squeeze their boobs, panting.",
+    "lets a large stream of their own abundant %MILK% coat the back of %TARGET%'s throat."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 2,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Покормить партнёра своим молоком.",
+   "messages_ru": [
+    "%USER% подносит сосок к губам, и %TARGET% делает глоток тёплого молока.",
+    "%USER% сжимает грудь, и молоко тонкой струйкой наполняет рот; %TARGET% жадно пьёт.",
+    "%TARGET% прижимается к груди, а %USER% гладит по голове, пока молоко льётся на язык."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "do_boobjob",
+   "name": "Give Boobjob",
+   "name_ru": "Пайзури (грудью)",
+   "description": "Give them a boobjob.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [
+    "breasts"
+   ],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [],
+   "messages": [
+    "wraps their breasts around %TARGET%'s cock.",
+    "works %TARGET%'s shaft between their tits.",
+    "pleasures %TARGET% with their breasts.",
+    "squeezes their breasts around %TARGET%'s cock."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s cock throbbing between your breasts",
+    "The warmth of %TARGET%'s shaft feels nice between your tits",
+    "You squeeze your breasts around %TARGET%'s cock"
+   ],
+   "targetMessages": [
+    "%USER%'s soft breasts squeeze your cock",
+    "Your shaft slides between %USER%'s tits",
+    "The softness of %USER%'s breasts feels amazing"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 4,
+   "userArousal": 4,
+   "targetArousal": 6,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/breasts.dm",
+   "description_ru": "Ласкать член партнёра грудью.",
+   "messages_ru": [
+    "%USER% обхватывает член грудью и медленно двигается вверх-вниз; %TARGET% стонет.",
+    "%USER% сжимает груди вокруг члена, а %TARGET% толкается между ними.",
+    "%USER% ласкает член грудью, время от времени касаясь головки языком.",
+    "%TARGET% закидывает голову: %USER% двигает грудью всё быстрее."
+   ],
+   "userMessages_ru": [
+    "Член партнёра пульсирует между вашими грудями.",
+    "Вы плотнее сжимаете грудь вокруг горячего члена."
+   ],
+   "targetMessages_ru": [
+    "Мягкая грудь партнёра сжимает ваш член.",
+    "Ваш член скользит в тёплой ложбинке груди %USER%."
+   ]
+  },
+  {
+   "id": "nipplefuck",
+   "name": "Nipplefuck",
+   "name_ru": "Трахнуть сосок",
+   "description": "Fuck their nipple.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "breasts"
+   ],
+   "requires": [
+    "target:topless"
+   ],
+   "messages": [
+    "fucks %TARGET%'s nipple.",
+    "slides their cock into %TARGET%'s breast.",
+    "pounds %TARGET%'s nipple.",
+    "thrusts deep into %TARGET%'s nipple."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s nipple squeezing your cock",
+    "The warmth of %TARGET%'s breast envelops your shaft",
+    "%TARGET%'s nipple feels amazing around your cock"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s cock stretching your nipple",
+    "%USER%'s shaft pushes deep into your breast",
+    "The warmth of %USER%'s cock fills your nipple"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 2,
+   "userArousal": 6,
+   "targetArousal": 4,
+   "userPain": 0,
+   "targetPain": 2,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/nipples.dm",
+   "description_ru": "Странная, но любимая кем-то ласка.",
+   "messages_ru": [
+    "%USER% упирается членом в сосок и ритмично трётся; %TARGET% краснеет.",
+    "%USER% водит головкой по соску, пока тот не твердеет; %TARGET% хихикает.",
+    "%USER% прижимает член к груди и двигается, %TARGET% тяжело дышит."
+   ],
+   "userMessages_ru": [
+    "Твёрдый сосок партнёра трётся о головку."
+   ],
+   "targetMessages_ru": [
+    "Член партнёра упирается прямо в ваш сосок."
+   ]
+  },
+  {
+   "id": "nipsuck",
+   "name": "Suck Nipples",
+   "name_ru": "Сосать соски",
+   "description": "Suck their nipples.",
+   "category": "Грудь",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "breasts"
+   ],
+   "requires": [
+    "user:mouth"
+   ],
+   "messages": [
+    "gently sucks on %TARGET%'s nipple.",
+    "gently nibs %TARGET%'s nipple.",
+    "licks %TARGET%'s nipple."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 2,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/nipsuck.dm",
+   "description_ru": "Ласкать соски партнёра ртом.",
+   "messages_ru": [
+    "%USER% нежно посасывает сосок, и %TARGET% выгибается навстречу.",
+    "%USER% легонько прикусывает сосок — %TARGET% ахает.",
+    "%USER% обводит сосок языком, а %TARGET% запускает пальцы в волосы."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "fuck_anal",
+   "name": "Anal Fuck",
+   "name_ru": "Трахнуть в попу",
+   "description": "Fuck their ass.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "anus"
+   ],
+   "requires": [],
+   "messages": [
+    "thrusts in and out of %TARGET%'s ass.",
+    "pounds %TARGET%'s ass.",
+    "slams their hips up against %TARGET%'s ass hard.",
+    "goes balls deep into %TARGET%'s ass over and over again."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 8,
+   "targetPleasure": 4,
+   "userArousal": 12,
+   "targetArousal": 8,
+   "userPain": 0,
+   "targetPain": 3,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Анальный секс.",
+   "messages_ru": [
+    "%USER% медленно входит сзади, и %TARGET% глухо стонет.",
+    "%USER% двигается сзади всё быстрее, %TARGET% цепляется за край кровати.",
+    "Шлепки бёдер разносятся по комнате: %USER% трахает сзади, не сбавляя темпа.",
+    "%USER% входит до самого основания снова и снова, а %TARGET% кричит от удовольствия."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "cockfuck",
+   "name": "Cockfuck",
+   "name_ru": "Член в член",
+   "description": "Fuck their cock.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [],
+   "messages": [
+    "pushes their cock into %TARGET%'s urethra.",
+    "penetrates %TARGET%'s cock with their own.",
+    "thrusts deep into %TARGET%'s cockhole.",
+    "fucks %TARGET%'s cock from the inside."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s cock squeezing around yours",
+    "The warmth of %TARGET%'s urethra envelops your shaft",
+    "%TARGET%'s cock tightens around yours as you thrust deeper"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s cock stretching your urethra",
+    "%USER%'s shaft pushes deep inside your cock",
+    "The warmth of %USER%'s cock fills your shaft from within"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 6,
+   "targetPleasure": 6,
+   "userArousal": 8,
+   "targetArousal": 8,
+   "userPain": 0,
+   "targetPain": 4,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Экзотика для ценителей.",
+   "messages_ru": [
+    "%USER% прижимает свой член к члену партнёра и осторожно проникает; %TARGET% вздрагивает.",
+    "%USER% медленно двигается, и %TARGET% стонет от непривычного ощущения.",
+    "%TARGET% сжимает зубы: %USER% погружается всё глубже."
+   ],
+   "userMessages_ru": [
+    "Член партнёра плотно сжимает вас изнутри."
+   ],
+   "targetMessages_ru": [
+    "Вы чувствуете, как %USER% растягивает вас изнутри."
+   ]
+  },
+  {
+   "id": "footfuck_double",
+   "name": "Double Foot Fuck",
+   "name_ru": "Член между ступнями",
+   "description": "Rub your cock between their feet.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:feet"
+   ],
+   "messages": [
+    "fucks %TARGET%'s feet.",
+    "rubs their cock between %TARGET%'s feet.",
+    "thrusts their cock between %TARGET%'s feet.",
+    "grinds their cock between %TARGET%'s feet."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 15,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Двигать членом между ступней партнёра.",
+   "messages_ru": [
+    "%USER% сжимает ступни вместе и двигает между ними членом; %TARGET% шевелит пальцами.",
+    "%USER% трётся членом между ступнями, а %TARGET% помогает, плотнее сводя ноги.",
+    "%USER% толкается между ступней всё быстрее, %TARGET% лукаво улыбается."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "facefuck_penis",
+   "name": "Facefuck (Penis)",
+   "name_ru": "Трахнуть в рот",
+   "description": "Fuck their mouth with your cock.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "roughly fucks %TARGET%'s mouth.",
+    "forces their cock down %TARGET%'s throat.",
+    "pushes in against %TARGET%'s tongue until a tight gagging sound comes.",
+    "grips %TARGET%'s hair and draws them to the base of their cock.",
+    "looks %TARGET% in the eyes as their cock presses into a waiting tongue.",
+    "rolls their hips hard, sinking into %TARGET%'s mouth."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 5,
+   "targetPleasure": 0,
+   "userArousal": 8,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/facefuck.dm",
+   "description_ru": "Взять партнёра за голову и трахнуть в рот.",
+   "messages_ru": [
+    "%USER% держит голову обеими руками и грубо двигается во рту; %TARGET% давится стоном.",
+    "%USER% проталкивает член глубоко в горло, а %TARGET% смотрит снизу слезящимися глазами.",
+    "%USER% упирается в язык, пока %TARGET% не издаёт сдавленный звук.",
+    "%USER% наматывает волосы на кулак и насаживает до самого основания; %TARGET% послушно открывает рот шире.",
+    "%USER% смотрит в глаза, пока член скользит по ждущему языку, и %TARGET% не отводит взгляда."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "facefuck_vagina",
+   "name": "Facefuck (Vagina)",
+   "name_ru": "Сесть вагиной на лицо",
+   "description": "Grind your pussy against their face.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "grinds their pussy into %TARGET%'s face.",
+    "grips the back of %TARGET%'s head, forcing them onto their pussy.",
+    "rolls their pussy against %TARGET%'s tongue.",
+    "slides %TARGET%'s mouth between their legs.",
+    "looks %TARGET% in the eyes as their pussy presses into a waiting tongue.",
+    "sways their hips, pushing their sex into %TARGET%'s face."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 5,
+   "targetPleasure": 0,
+   "userArousal": 8,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/facefuck.dm",
+   "description_ru": "Тереться вагиной о лицо партнёра.",
+   "messages_ru": [
+    "%USER% трётся вагиной о лицо, и %TARGET% жадно работает языком.",
+    "%USER% прижимает голову к себе, а %TARGET% не может вдохнуть от восторга.",
+    "%USER% покачивает бёдрами над языком, %TARGET% ловит каждое движение.",
+    "%USER% смотрит сверху вниз, пока %TARGET% ласкает языком."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "footfuck",
+   "name": "Foot Fuck",
+   "name_ru": "Тереться членом о ступню",
+   "description": "Rub your cock on their foot.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:feet"
+   ],
+   "messages": [
+    "fucks %TARGET%'s foot.",
+    "rubs their cock on %TARGET%'s foot.",
+    "grinds their cock on %TARGET%'s foot."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Тереться членом о ступню партнёра.",
+   "messages_ru": [
+    "%USER% трётся членом о ступню, а %TARGET% лениво шевелит пальцами.",
+    "%USER% прижимает член к подошве и двигается; %TARGET% усмехается.",
+    "%USER% толкается в ступню всё быстрее, и %TARGET% поддаётся ритму."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "frotting",
+   "name": "Frotting",
+   "name_ru": "Фроттаж (членом о член)",
+   "description": "Rub your penis against theirs.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [],
+   "messages": [
+    "rubs their cock against %TARGET%'s.",
+    "grinds their shaft against %TARGET%'s penis.",
+    "presses their dick against %TARGET%'s member.",
+    "frotts against %TARGET%'s cock."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [],
+   "userPleasure": 6,
+   "targetPleasure": 6,
+   "userArousal": 10,
+   "targetArousal": 10,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/frotting.dm",
+   "description_ru": "Тереться членами друг о друга.",
+   "messages_ru": [
+    "%USER% прижимается членом к члену, и %TARGET% тихо стонет.",
+    "%USER% и %TARGET% трутся членами, сбиваясь с дыхания.",
+    "%USER% обхватывает оба члена ладонью, %TARGET% толкается навстречу.",
+    "%TARGET% вздрагивает: %USER% медленно трётся головкой о головку."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "fuck",
+   "name": "Fuck",
+   "name_ru": "Трахнуть членом",
+   "description": "Fuck their pussy.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [
+    "vagina"
+   ],
+   "requires": [],
+   "messages": [
+    "pounds %TARGET%'s pussy.",
+    "shoves their cock deep into %TARGET%'s pussy.",
+    "thrusts in and out of %TARGET%'s cunt.",
+    "goes balls deep into %TARGET%'s pussy over and over again."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_champ1",
+    "lewd_champ2"
+   ],
+   "userPleasure": 8,
+   "targetPleasure": 8,
+   "userArousal": 12,
+   "targetArousal": 12,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Вагинальный секс.",
+   "messages_ru": [
+    "%USER% медленно входит до упора, и %TARGET% выгибается со стоном.",
+    "%USER% двигается глубоко и ритмично, %TARGET% обхватывает ногами за пояс.",
+    "Кровать скрипит в такт: %USER% трахает всё быстрее, а %TARGET% стонет в голос.",
+    "%USER% входит снова и снова, до самого конца, и %TARGET% царапает спину.",
+    "%TARGET% теряет счёт времени: %USER% меняет ритм с нежного на жёсткий."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "thighjob",
+   "name": "Give Thighjob",
+   "name_ru": "Бёдрами по члену",
+   "description": "Pleasure them with your thighs.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:bottomless"
+   ],
+   "messages": [
+    "squeezes %TARGET%'s cock between their thighs.",
+    "works %TARGET%'s shaft with their legs.",
+    "pleasures %TARGET% with their thighs.",
+    "rubs %TARGET%'s cock between their legs."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s cock throbbing between your thighs",
+    "The warmth of %TARGET%'s shaft feels nice between your legs",
+    "You squeeze %TARGET%'s cock with your thighs"
+   ],
+   "targetMessages": [
+    "%USER%'s warm thighs squeeze your cock",
+    "Your shaft slides between %USER%'s legs",
+    "The softness of %USER%'s thighs feels amazing"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 4,
+   "userArousal": 4,
+   "targetArousal": 6,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/thighs.dm",
+   "description_ru": "Ласкать член партнёра бёдрами.",
+   "messages_ru": [
+    "%USER% зажимает член между бёдер и плавно двигается; %TARGET% стонет.",
+    "%USER% ласкает член мягкими бёдрами, а %TARGET% толкается навстречу.",
+    "%USER% трётся бёдрами о член, %TARGET% тяжело дышит."
+   ],
+   "userMessages_ru": [
+    "Член партнёра пульсирует между вашими бёдрами.",
+    "Вы плотнее сжимаете бёдра."
+   ],
+   "targetMessages_ru": [
+    "Тёплые бёдра %USER% сжимают ваш член.",
+    "Ваш член скользит между мягких бёдер партнёра."
+   ]
+  },
+  {
+   "id": "mount_anus",
+   "name": "Mount (Anus)",
+   "name_ru": "Оседлать попой",
+   "description": "Mount them with your ass.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "anus"
+   ],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [],
+   "messages": [
+    "rides %TARGET%'s cock with their ass.",
+    "forces %TARGET%'s cock into their ass.",
+    "slides their ass onto %TARGET%'s cock.",
+    "impales their ass on %TARGET%'s cock."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 7,
+   "userArousal": 8,
+   "targetArousal": 10,
+   "userPain": 3,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/mount.dm",
+   "description_ru": "Сесть сверху и принять член сзади.",
+   "messages_ru": [
+    "%USER% опускается сверху, медленно принимая член, и %TARGET% хватает за бёдра.",
+    "%USER% скачет сверху, а %TARGET% не сводит глаз.",
+    "%USER% насаживается до основания, %TARGET% стонет сквозь зубы.",
+    "%USER% двигает бёдрами всё быстрее, и %TARGET% забывает обо всём."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "mount_vagina",
+   "name": "Mount (Vagina)",
+   "name_ru": "Оседлать вагиной",
+   "description": "Mount them with your pussy.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [],
+   "messages": [
+    "rides %TARGET%'s cock.",
+    "forces %TARGET%'s cock into their pussy.",
+    "slides their pussy onto %TARGET%'s cock.",
+    "impales themself on %TARGET%'s cock."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 7,
+   "targetPleasure": 7,
+   "userArousal": 10,
+   "targetArousal": 10,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/mount.dm",
+   "description_ru": "Сесть сверху на член партнёра.",
+   "messages_ru": [
+    "%USER% опускается на член, медленно, сантиметр за сантиметром; %TARGET% шумно выдыхает.",
+    "%USER% скачет сверху, запрокинув голову, а %TARGET% крепко держит за бёдра.",
+    "%USER% насаживается до упора и замирает, %TARGET% стонет.",
+    "%USER% двигает бёдрами всё быстрее, и %TARGET% тянется ласкать грудь."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "mount_face",
+   "name": "Mount Face",
+   "name_ru": "Сесть попой на лицо",
+   "description": "Sit on their face.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "anus"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "grinds their ass into %TARGET%'s face.",
+    "shoves their ass into %TARGET%'s face.",
+    "plants their ass right on %TARGET%'s face.",
+    "grabs the back of %TARGET%'s head and forces it into their asscheeks."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_squelch1",
+    "lewd_squelch2",
+    "lewd_squelch3"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/mount.dm",
+   "description_ru": "Сесть партнёру на лицо.",
+   "messages_ru": [
+    "%USER% усаживается прямо на лицо, и %TARGET% глухо мычит.",
+    "%USER% трётся попой о лицо, а %TARGET% покорно лежит.",
+    "%USER% держит голову и прижимает к себе, %TARGET% не может пошевелиться."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "nuts",
+   "name": "Nuts to Face",
+   "name_ru": "Яйца в рот (тибэг)",
+   "description": "Put your balls in their face.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "testicles"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "grabs the back of %TARGET%'s head and pulls it into their crotch.",
+    "jams their nutsack right into %TARGET%'s face.",
+    "roughly grinds their fat nutsack into %TARGET%'s mouth.",
+    "pulls out their saliva-covered nuts from %TARGET%'s violated mouth and then wipes off the slime onto their face.",
+    "wedges a digit into the side of %TARGET%'s jaw and pries it open before using their other hand to shove their whole nutsack inside!",
+    "stands with their groin inches away from %TARGET%'s face, then thrusting their hips forward and smothering %TARGET%'s whole face with their heavy ballsack."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/nuts.dm",
+   "description_ru": "Положить яйца партнёру на лицо.",
+   "messages_ru": [
+    "%USER% притягивает голову к паху, и %TARGET% утыкается носом в яйца.",
+    "%USER% опускает тяжёлую мошонку прямо на лицо, %TARGET% фыркает.",
+    "%USER% трётся яйцами о губы, пока %TARGET% не открывает рот.",
+    "%USER% нависает сверху и накрывает лицо мошонкой; %TARGET% возмущённо мычит."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "thighs_penis",
+   "name": "Thigh Smother (Penis)",
+   "name_ru": "Зажать бёдрами (член к лицу)",
+   "description": "Smother them with your penis.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "presses their weight down onto %TARGET%'s face, blocking their vision completely.",
+    "forces their cock into %TARGET%'s face as they're stuck locked between their thighs.",
+    "slips their cock into %TARGET%'s helpless mouth, keeping their shaft pressed hard into their face."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bj10",
+    "lewd_bj3",
+    "lewd_foot_wet1",
+    "lewd_foot_dry3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/thighs.dm",
+   "description_ru": "Зажать голову партнёра бёдрами.",
+   "messages_ru": [
+    "%USER% зажимает голову бёдрами, и %TARGET% видит только пах.",
+    "%USER% прижимает член к лицу, а %TARGET% не может вырваться из захвата бёдер.",
+    "%USER% проталкивает член в рот, крепко сжимая бёдрами голову; %TARGET% сдаётся."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "thighs_vagina",
+   "name": "Thigh Smother (Vagina)",
+   "name_ru": "Зажать бёдрами (вагина к лицу)",
+   "description": "Smother them with your pussy.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "presses their weight down onto %TARGET%'s face, blocking their vision completely.",
+    "rides %TARGET%'s face, grinding their wet pussy all over it.",
+    "grinds their pussy into %TARGET%'s face."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_bj10",
+    "lewd_bj3",
+    "lewd_foot_wet1",
+    "lewd_foot_dry3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/thighs.dm",
+   "description_ru": "Зажать голову партнёра бёдрами.",
+   "messages_ru": [
+    "%USER% опускается на лицо всем весом, и %TARGET% не видит ничего, кроме бёдер.",
+    "%USER% скачет на лице, размазывая влагу, а %TARGET% жадно лижет.",
+    "%USER% трётся вагиной о лицо, крепко сжимая голову бёдрами."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "thighfuck",
+   "name": "Thighfuck",
+   "name_ru": "Трахнуть между бёдер",
+   "description": "Fuck their thighs.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:bottomless"
+   ],
+   "messages": [
+    "fucks %TARGET%'s thighs.",
+    "slides their cock between %TARGET%'s legs.",
+    "thrusts between %TARGET%'s thighs.",
+    "pounds against %TARGET%'s legs."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s thighs squeezing your cock",
+    "The warmth between %TARGET%'s legs feels amazing",
+    "%TARGET%'s soft thighs feel great around your shaft"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s cock sliding between your thighs",
+    "%USER%'s shaft rubs between your legs",
+    "The warmth of %USER%'s cock presses against your thighs"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 4,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/thighs.dm",
+   "description_ru": "Двигать членом между бёдер партнёра.",
+   "messages_ru": [
+    "%USER% проскальзывает членом между бёдер, и %TARGET% сводит ноги плотнее.",
+    "%USER% двигается между мягких бёдер, а %TARGET% тихо смеётся.",
+    "%USER% толкается всё быстрее, %TARGET% сжимает бёдра в ответ."
+   ],
+   "userMessages_ru": [
+    "Бёдра %TARGET% плотно сжимают ваш член.",
+    "Между ног партнёра тепло и тесно."
+   ],
+   "targetMessages_ru": [
+    "Член партнёра скользит между ваших бёдер.",
+    "Вы чувствуете жар члена %USER% у самой кожи."
+   ]
+  },
+  {
+   "id": "throatfuck",
+   "name": "Throatfuck",
+   "name_ru": "Трахнуть в горло",
+   "description": "Fuck their throat. (Warning: Causes oxygen damage)",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:mouth"
+   ],
+   "messages": [
+    "brutally shoves their cock into %TARGET%'s throat to make them gag.",
+    "chokes %TARGET% on their cock, going in balls deep.",
+    "slams in and out of %TARGET%'s mouth, their balls slapping off their face."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_oral1",
+    "lewd_oral2"
+   ],
+   "userPleasure": 7,
+   "targetPleasure": 0,
+   "userArousal": 10,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 5,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/facefuck.dm",
+   "description_ru": "Глубокий, жёсткий минет (душит).",
+   "messages_ru": [
+    "%USER% проталкивает член прямо в горло, и %TARGET% давится.",
+    "%USER% входит до самого основания, %TARGET% краснеет и задыхается.",
+    "%USER% жёстко двигается во рту, яйца шлёпают по подбородку; %TARGET% мычит."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "tribadism",
+   "name": "Tribadism",
+   "name_ru": "Трибадизм (ножницы)",
+   "description": "Grind your pussy against theirs.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [
+    "vagina"
+   ],
+   "requires": [],
+   "messages": [
+    "grinds their pussy against %TARGET%'s cunt.",
+    "rubs their cunt against %TARGET%'s pussy.",
+    "thrusts against %TARGET%'s pussy.",
+    "humps %TARGET%, their pussies grinding against each other."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_squelch1",
+    "lewd_squelch2",
+    "lewd_squelch3"
+   ],
+   "userPleasure": 6,
+   "targetPleasure": 6,
+   "userArousal": 10,
+   "targetArousal": 10,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/frotting.dm",
+   "description_ru": "Тереться вагинами друг о друга.",
+   "messages_ru": [
+    "%USER% сплетается ногами и прижимается вагиной к вагине; %TARGET% ахает.",
+    "%USER% и %TARGET% трутся друг о друга, всё влажнее и быстрее.",
+    "%USER% покачивает бёдрами, а %TARGET% стонет в такт.",
+    "%TARGET% вцепляется в простыни: %USER% двигается сильнее."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "footfuck_vag",
+   "name": "Vaginal Foot Grind",
+   "name_ru": "Тереться вагиной о ступню",
+   "description": "Rub your vagina on their foot.",
+   "category": "Секс",
+   "usage": "other",
+   "userParts": [
+    "vagina"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:feet"
+   ],
+   "messages": [
+    "grinds their pussy against %TARGET%'s foot.",
+    "rubs their clit on %TARGET%'s foot.",
+    "ruts on %TARGET%'s foot."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 15,
+   "targetPleasure": 0,
+   "userArousal": 20,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/fuck.dm",
+   "description_ru": "Тереться вагиной о ступню партнёра.",
+   "messages_ru": [
+    "%USER% трётся вагиной о ступню, а %TARGET% подгибает пальцы.",
+    "%USER% ласкает клитор о подошву, %TARGET% улыбается.",
+    "%USER% ёрзает на ступне всё быстрее, и %TARGET% помогает движением ноги."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "bellyfuck",
+   "name": "Bellyfuck",
+   "name_ru": "Тереться членом о живот",
+   "description": "Fuck their belly.",
+   "category": "Живот",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:topless"
+   ],
+   "messages": [
+    "rubs their cock against %TARGET%'s belly.",
+    "fucks %TARGET%'s navel.",
+    "grinds their cock on %TARGET%'s stomach.",
+    "thrusts against %TARGET%'s belly."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s warm skin against your cock",
+    "The softness of %TARGET%'s belly feels good against your shaft",
+    "%TARGET%'s belly feels amazing against your cock"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s cock rubbing against your belly",
+    "%USER%'s shaft slides across your stomach",
+    "The warmth of %USER%'s cock presses against your navel"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/belly.dm",
+   "description_ru": "Тереться членом о живот партнёра.",
+   "messages_ru": [
+    "%USER% трётся членом о мягкий живот, и %TARGET% хихикает.",
+    "%USER% водит головкой вокруг пупка — %TARGET% вздрагивает.",
+    "%USER% прижимается к животу и толкается всё быстрее."
+   ],
+   "userMessages_ru": [
+    "Кожа %TARGET% тёплая и мягкая."
+   ],
+   "targetMessages_ru": [
+    "Член партнёра скользит по вашему животу.",
+    "Вы чувствуете жар члена %USER% у пупка."
+   ]
+  },
+  {
+   "id": "nuzzle_belly",
+   "name": "Nuzzle Belly",
+   "name_ru": "Уткнуться в живот",
+   "description": "Nuzzle their belly.",
+   "category": "Живот",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "target:topless"
+   ],
+   "messages": [
+    "nuzzles %TARGET%'s belly.",
+    "rubs their face against %TARGET%'s stomach.",
+    "presses their cheek to %TARGET%'s navel.",
+    "snuggles against %TARGET%'s tummy."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s warm skin against your face",
+    "The softness of %TARGET%'s belly feels nice against your cheek",
+    "%TARGET%'s stomach is warm and inviting"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s face nuzzling your belly",
+    "%USER%'s cheek rubs softly against your stomach",
+    "The warmth of %USER%'s face presses against your navel"
+   ],
+   "sounds": [],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 2,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/belly.dm",
+   "description_ru": "Нежно уткнуться в живот партнёра.",
+   "messages_ru": [
+    "%USER% утыкается носом в живот, и %TARGET% смеётся от щекотки.",
+    "%USER% трётся щекой о мягкий животик, а %TARGET% гладит по голове.",
+    "%USER% прижимается щекой к пупку и довольно мурлычет.",
+    "%USER% обнимает и зарывается лицом в тёплый живот."
+   ],
+   "userMessages_ru": [
+    "Живот партнёра тёплый и уютный.",
+    "Хочется остаться так подольше."
+   ],
+   "targetMessages_ru": [
+    "%USER% нежно трётся носом о ваш живот.",
+    "Щека %USER% тёплая и мягкая."
+   ]
+  },
+  {
+   "id": "armpit_fuck",
+   "name": "Armpit Fuck",
+   "name_ru": "Трахнуть подмышку",
+   "description": "Fuck their armpit.",
+   "category": "Подмышки",
+   "usage": "other",
+   "userParts": [
+    "penis"
+   ],
+   "targetParts": [],
+   "requires": [
+    "target:topless"
+   ],
+   "messages": [
+    "fucks %TARGET%'s armpit.",
+    "slides their cock into %TARGET%'s underarm.",
+    "thrusts into %TARGET%'s pit.",
+    "pounds %TARGET%'s armpit."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s warm pit around your cock",
+    "The softness of %TARGET%'s armpit feels good against your shaft",
+    "%TARGET%'s underarm squeezes your cock nicely"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s cock rubbing in your armpit",
+    "%USER%'s shaft slides against your underarm",
+    "The warmth of %USER%'s cock presses into your pit"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 3,
+   "targetPleasure": 0,
+   "userArousal": 5,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/armpit.dm",
+   "description_ru": "Двигать членом в подмышке партнёра.",
+   "messages_ru": [
+    "%USER% просовывает член под руку, и %TARGET% прижимает локоть.",
+    "%USER% двигается в тёплой подмышке, %TARGET% смеётся.",
+    "%USER% толкается всё быстрее, а %TARGET% сжимает руку плотнее."
+   ],
+   "userMessages_ru": [
+    "Подмышка %TARGET% тёплая и тесная."
+   ],
+   "targetMessages_ru": [
+    "Член партнёра скользит у вас под рукой."
+   ]
+  },
+  {
+   "id": "armpit_smother",
+   "name": "Armpit Smother",
+   "name_ru": "Прижать к подмышке",
+   "description": "Press your armpit against their face.",
+   "category": "Подмышки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "target:mouth",
+    "user:topless"
+   ],
+   "messages": [
+    "presses their armpit against %TARGET%'s face.",
+    "smothers %TARGET%'s face with their pit.",
+    "forces %TARGET%'s face into their underarm.",
+    "pins %TARGET%'s head under their arm."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s face pressed into your pit",
+    "You hold %TARGET%'s head against your underarm",
+    "You keep %TARGET%'s face buried in your armpit"
+   ],
+   "targetMessages": [
+    "Your face is pressed into %USER%'s armpit",
+    "%USER%'s underarm smothers your face",
+    "Your nose fills with the scent of %USER%'s pit"
+   ],
+   "sounds": [],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/armpit.dm",
+   "description_ru": "Прижать лицо партнёра к подмышке.",
+   "messages_ru": [
+    "%USER% прижимает лицо к подмышке, и %TARGET% возмущённо фыркает.",
+    "%USER% зажимает голову под рукой, %TARGET% не может вырваться.",
+    "%USER% держит крепко, а %TARGET% вдыхает терпкий запах."
+   ],
+   "userMessages_ru": [
+    "Вы крепко держите голову партнёра под рукой."
+   ],
+   "targetMessages_ru": [
+    "Ваше лицо прижато к подмышке партнёра.",
+    "Терпкий запах партнёра заполняет всё вокруг."
+   ]
+  },
+  {
+   "id": "armpit_pitjob",
+   "name": "Give Pitjob",
+   "name_ru": "Подмышкой по члену",
+   "description": "Jerk them off with your armpit.",
+   "category": "Подмышки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:topless"
+   ],
+   "messages": [
+    "works %TARGET%'s cock with their armpit.",
+    "squeezes %TARGET%'s shaft between their arm and chest.",
+    "jerks %TARGET% off with their pit.",
+    "pleasures %TARGET%'s cock with their underarm."
+   ],
+   "userMessages": [
+    "You feel %TARGET%'s cock throb in your armpit",
+    "The warmth of %TARGET%'s shaft fills your pit",
+    "You squeeze %TARGET%'s cock with your underarm"
+   ],
+   "targetMessages": [
+    "%USER%'s warm pit strokes your cock",
+    "Your shaft slides between %USER%'s arm and chest",
+    "The softness of %USER%'s armpit feels amazing"
+   ],
+   "sounds": [
+    "lewd_bang1",
+    "lewd_bang2",
+    "lewd_bang3"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 3,
+   "userArousal": 2,
+   "targetArousal": 5,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/armpit.dm",
+   "description_ru": "Ласкать член партнёра подмышкой.",
+   "messages_ru": [
+    "%USER% зажимает член между рукой и грудью и двигается; %TARGET% стонет.",
+    "%USER% ласкает член подмышкой, а %TARGET% толкается навстречу.",
+    "%USER% сжимает руку плотнее, %TARGET% тяжело дышит."
+   ],
+   "userMessages_ru": [
+    "Член партнёра пульсирует у вас под рукой."
+   ],
+   "targetMessages_ru": [
+    "Тёплая подмышка %USER% скользит по вашему члену."
+   ]
+  },
+  {
+   "id": "armpit_lick",
+   "name": "Lick Armpit",
+   "name_ru": "Лизать подмышку",
+   "description": "Lick their armpit.",
+   "category": "Подмышки",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:mouth",
+    "target:topless"
+   ],
+   "messages": [
+    "licks %TARGET%'s armpit.",
+    "runs their tongue along %TARGET%'s underarm.",
+    "tastes %TARGET%'s pit.",
+    "plants their face in %TARGET%'s armpit."
+   ],
+   "userMessages": [
+    "You taste %TARGET%'s armpit",
+    "The scent of %TARGET%'s pit fills your nose",
+    "You savor the taste of %TARGET%'s underarm"
+   ],
+   "targetMessages": [
+    "You feel %USER%'s tongue in your armpit",
+    "%USER%'s wet tongue slides across your pit",
+    "The warmth of %USER%'s mouth tingles your underarm"
+   ],
+   "sounds": [
+    "lewd_champ_fingering"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/armpit.dm",
+   "description_ru": "Лизать подмышку партнёра.",
+   "messages_ru": [
+    "%USER% утыкается лицом в подмышку и проводит языком; %TARGET% вздрагивает от щекотки.",
+    "%USER% вылизывает подмышку, а %TARGET% хохочет и не может вырваться.",
+    "%USER% вдыхает запах и медленно ведёт языком."
+   ],
+   "userMessages_ru": [
+    "Вкус кожи %TARGET% солоноватый и терпкий."
+   ],
+   "targetMessages_ru": [
+    "Язык партнёра скользит у вас под рукой — щекотно!"
+   ]
+  },
+  {
+   "id": "footjob_double",
+   "name": "Double Footjob",
+   "name_ru": "Дрочить двумя ступнями",
+   "description": "Jerk them off with both of your feet.",
+   "category": "Ступни",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:feet"
+   ],
+   "messages": [
+    "jerks %TARGET% off with their %FEET%.",
+    "rubs their %FEET% on %TARGET%'s shaft.",
+    "works their %FEET% up and down on %TARGET%'s cock."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 5,
+   "userArousal": 4,
+   "targetArousal": 7,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/feet.dm",
+   "description_ru": "Ласкать член партнёра обеими ступнями.",
+   "messages_ru": [
+    "%USER% обхватывает член ступнями и двигает ими вверх-вниз; %TARGET% стонет.",
+    "%USER% ловко ласкает член ногами, а %TARGET% не может отвести взгляд.",
+    "%USER% сжимает член подошвами плотнее, %TARGET% толкается навстречу."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "footjob",
+   "name": "Footjob",
+   "name_ru": "Дрочить ступнёй",
+   "description": "Jerk them off with your foot.",
+   "category": "Ступни",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "penis"
+   ],
+   "requires": [
+    "user:feet"
+   ],
+   "messages": [
+    "jerks %TARGET% off with their %FEET%.",
+    "rubs their %FEET% on %TARGET%'s shaft.",
+    "works their %FEET% up and down on %TARGET%'s cock."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 4,
+   "userArousal": 3,
+   "targetArousal": 6,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/feet.dm",
+   "description_ru": "Ласкать член партнёра ступнёй.",
+   "messages_ru": [
+    "%USER% водит %FOOT% по члену, и %TARGET% шумно выдыхает.",
+    "%USER% прижимает член %FOOT% к животу и медленно двигает.",
+    "%USER% дразнит головку пальцами ноги, %TARGET% дрожит."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "grindface",
+   "name": "Grind Face",
+   "name_ru": "Ступнёй по лицу",
+   "description": "Feet grind their face.",
+   "category": "Ступни",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:feet",
+    "target:mouth"
+   ],
+   "messages": [
+    "grinds their %FEET% into %TARGET%'s face.",
+    "presses their %FEET% down hard on %TARGET%'s face.",
+    "rubs off the dirt from their %FEET% onto %TARGET%'s face.",
+    "plants their %FEET% ontop of %TARGET%'s face.",
+    "rests their %FEET% on %TARGET%'s face and presses down hard.",
+    "harshly places their %FEET% atop %TARGET%'s face."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry2",
+    "lewd_foot_dry3",
+    "lewd_foot_dry4"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/feet.dm",
+   "description_ru": "Поставить ногу партнёру на лицо.",
+   "messages_ru": [
+    "%USER% ставит %FOOT_ACC% прямо на лицо, и %TARGET% покорно замирает.",
+    "%USER% надавливает %FOOT% на лицо, а %TARGET% тихо мычит.",
+    "%USER% трёт %FOOT% по щеке, %TARGET% краснеет.",
+    "%USER% упирается %FOOT% в лицо и давит сильнее."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "grindmouth",
+   "name": "Grind Mouth",
+   "name_ru": "Ступню в рот",
+   "description": "Feet grind their mouth.",
+   "category": "Ступни",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [],
+   "requires": [
+    "user:feet",
+    "target:mouth"
+   ],
+   "messages": [
+    "roughly shoves their %FEET% deeper into %TARGET%'s mouth.",
+    "harshly forces another inch of their %FEET% into %TARGET%'s mouth.",
+    "presses their weight down, their %FEET% prying deeper into %TARGET%'s mouth.",
+    "forces their %FEET% deep into %TARGET%'s mouth.",
+    "presses the tip of their %FEET% against %TARGET%'s lips and shoves inwards.",
+    "readies themselves and in one swift motion, shoves their %FEET% into %TARGET%'s mouth."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_wet1",
+    "lewd_foot_wet2",
+    "lewd_foot_wet3"
+   ],
+   "userPleasure": 0,
+   "targetPleasure": 0,
+   "userArousal": 3,
+   "targetArousal": 3,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/feet.dm",
+   "description_ru": "Засунуть ступню партнёру в рот.",
+   "messages_ru": [
+    "%USER% прижимает пальцы ноги к губам, и %TARGET% послушно открывает рот.",
+    "%USER% проталкивает %FOOT_ACC% глубже в рот, %TARGET% давится.",
+    "%USER% надавливает весом, и %TARGET% принимает ступню ещё глубже.",
+    "%USER% одним движением засовывает %FOOT_ACC% в рот, %TARGET% мычит."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  },
+  {
+   "id": "footjob_vagina",
+   "name": "Vaginal Footjob",
+   "name_ru": "Ступнёй по вагине",
+   "description": "Rub their vagina with your foot.",
+   "category": "Ступни",
+   "usage": "other",
+   "userParts": [],
+   "targetParts": [
+    "vagina"
+   ],
+   "requires": [
+    "user:feet"
+   ],
+   "messages": [
+    "rubs %TARGET%'s clit with their %FEET%.",
+    "rubs their %FEET% on %TARGET%'s coochie.",
+    "rubs their %FEET% on %TARGET%'s pussy.",
+    "rubs their foot up and down on %TARGET%'s pussy."
+   ],
+   "userMessages": [],
+   "targetMessages": [],
+   "sounds": [
+    "lewd_foot_dry1",
+    "lewd_foot_dry3",
+    "lewd_foot_wet1",
+    "lewd_foot_wet2"
+   ],
+   "userPleasure": 4,
+   "targetPleasure": 0,
+   "userArousal": 6,
+   "targetArousal": 2,
+   "userPain": 0,
+   "targetPain": 0,
+   "source": "WhiteMoon/S.P.L.U.R.T. modular_zzplurt/.../lewd/feet.dm",
+   "description_ru": "Ласкать вагину партнёра ступнёй.",
+   "messages_ru": [
+    "%USER% проводит %FOOT% по вагине, и %TARGET% ахает.",
+    "%USER% дразнит клитор большим пальцем ноги, %TARGET% выгибается.",
+    "%USER% трёт %FOOT% вверх-вниз, а %TARGET% сжимает бёдра."
+   ],
+   "userMessages_ru": [],
+   "targetMessages_ru": []
+  }
+ ]
+}

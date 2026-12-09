@@ -4,11 +4,15 @@ using UnityEngine;
 /// <summary>Builds a Windows player of the Station scene. Batch: -executeMethod StarforgeBuild.BuildWindows</summary>
 public static class StarforgeBuild
 {
+    /// <summary>Where the player goes: Build, or STARFORGE_BUILD_DIR (a second folder while the first one is running).</summary>
+    static string Dir { get { string d = System.Environment.GetEnvironmentVariable("STARFORGE_BUILD_DIR"); return string.IsNullOrEmpty(d) ? "Build" : d; } }
     [MenuItem("STARFORGE/Собрать Windows-версию")]
+
     public static void BuildWindows()
     {
         StarforgeStationTools.CreateScene();
         // The factory keeps running when the window loses focus; resolution is chosen in the in-game settings.
+        PlayerSettings.bundleVersion = "0.91.0";
         PlayerSettings.runInBackground = true;
         PlayerSettings.displayResolutionDialog = ResolutionDialogSetting.Disabled;
         // The game opens on its own boot screen (StationUI.Boot). Unity's splash goes where the licence allows it
@@ -21,11 +25,11 @@ public static class StarforgeBuild
         PlayerSettings.SplashScreen.overlayOpacity = 0f;
         string[] scenes = { StarforgeStationTools.ScenePath };
         System.DateTime started = System.DateTime.Now.AddSeconds(-1);
-        string error = BuildPipeline.BuildPlayer(scenes, "Build/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
-        // Unity 5.6 counts unrelated editor messages (e.g. "GetVirtualKey" with a non-English keyboard layout)
-        // as build errors; the player data being written is what decides success.
-        bool written = System.IO.File.Exists("Build/STARFORGE_Data/level0") && System.IO.File.GetLastWriteTime("Build/STARFORGE_Data/level0") >= started;
-        if (string.IsNullOrEmpty(error)) Debug.Log("STARFORGE: build finished: Build/STARFORGE.exe");
+        UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(scenes, Dir + "/STARFORGE.exe", BuildTarget.StandaloneWindows64, BuildOptions.None);
+        string error = report.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? null : report.summary.result + ", " + report.summary.totalErrors + " errors";
+        // the player data being written is what decides success (editor messages can be counted as build errors)
+        bool written = System.IO.File.Exists(Dir + "/STARFORGE_Data/level0") && System.IO.File.GetLastWriteTime(Dir + "/STARFORGE_Data/level0") >= started;
+        if (string.IsNullOrEmpty(error)) Debug.Log("STARFORGE: build finished: " + Dir + "/STARFORGE.exe");
         else if (written) Debug.LogWarning("STARFORGE: build finished, Unity reported: " + error);
         else Debug.LogError("STARFORGE: build failed: " + error);
         if (UnityEditorInternal.InternalEditorUtility.inBatchMode) EditorApplication.Exit(written ? 0 : 1);

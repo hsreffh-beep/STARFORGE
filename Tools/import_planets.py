@@ -99,6 +99,7 @@ else:
     sheet_no = max(s["sheet"] for s in data["sprites"]) + 1
 sheet = Image.new("RGBA", (SIZE, SIZE))
 cursor = [0, 0, 0]
+sheets = [[sheet_no, sheet]]   # the planets' sheets: a new one when one is full
 _dmi = {}
 _spr = {}
 
@@ -123,22 +124,103 @@ def pack(img):
     if x + w > SIZE:
         x, y, shelf = 0, y + shelf, 0
     if y + h > SIZE:
-        raise SystemExit("planet sheet full")
-    sheet.paste(img, (x, y))
+        sheets.append([sheets[-1][0] + 1, Image.new("RGBA", (SIZE, SIZE))])
+        x, y, shelf = 0, 0, 0
+    no, sh = sheets[-1]
+    sh.paste(img, (x, y))
     cursor[:] = [x + w, y, max(shelf, h)]
-    data["sprites"].append({"sheet": sheet_no, "x": x, "y": SIZE - y - h, "w": w, "h": h})
+    data["sprites"].append({"sheet": no, "x": x, "y": SIZE - y - h, "w": w, "h": h})
     return len(data["sprites"]) - 1
 
 
-def sprites_of(t, variants=1):
-    """The type's look: its icon_state's first frame facing south, and up to `variants` numbered variants
-    (tree1, tree2, ... as Initialize picks them)."""
-    key = (t, variants)
-    if key in _spr:
-        return _spr[key]
+def game_icon(t):
+    """The icon the game draws: smooth_icon when set, else MAP_SWITCH(compile_time, map_time)'s first argument."""
+    sm = var_up(t, "smooth_icon")
+    q = re.findall(r"'([^']+\.dmi)'", str(sm or ""))
+    if q:
+        return q[0]
     raw = var_up(t, "icon")
     q = re.findall(r"'([^']+\.dmi)'", str(raw or ""))
-    icon = q[-1] if q else s_(raw)   # MAP_SWITCH(map icon, game icon): the game's
+    return q[0] if q else s_(raw)
+
+
+EDGES = {}   # a smoothed ground's full sprite -> its edge states (the transparent ones, drawn over the neighbour's ground)
+PRIO = {}    # full sprite -> how high the ground lies: grass and snow over sand, sand over dirt and rock (only the higher draws its edge)
+
+
+def ground_prio(t):
+    p = t.lower()
+    if "grass" in p or "jungle" in p or "moss" in p or "snow" in p:
+        return 3
+    if "sand" in p or "beach" in p or "whitesands" in p:
+        return 2
+    if "dirt" in p or "mud" in p:
+        return 1
+    return 0
+
+
+def add_edges(t, full):
+    """A ground that smooths (tg SMOOTH_BITMASK: grass, sand, snow...): its "<base>-<junction>" states as they are, with
+    their see-through edges, so a tile at the border shows the neighbour's ground under its own edge."""
+    if full in EDGES:
+        return
+    flags = str(var_up(t, "smoothing_flags") or "")
+    PRIO[full] = ground_prio(t)
+    if "BITMASK" not in flags:
+        return
+    masks, sprites = rock_set(t)
+    keep = [(m, s) for m, s in zip(masks, sprites) if m != 255]
+    if keep:
+        EDGES[full] = keep
+
+
+def rock_set(t):
+    """A smoothed rock's look (tg SMOOTH_BITMASK): every "<base>-<junction>" state of its icon, the junction the
+    neighbours it joins (N 1, S 2, E 4, W 8, NE 16, SE 32, SW 64, NW 128; a corner only with both of its sides)."""
+    icon = game_icon(t)
+    base = s_(var_up(t, "base_icon_state")) or ""
+    dm = load(icon) if icon else None
+    masks, sprites = [], []
+    if not dm or not base:
+        return masks, sprites
+    im, w, h, states = dm
+    for s in states:
+        m = re.match(re.escape(base) + r"-(\d+)$", s["name"])
+        if not m:
+            continue
+        img = dmi_reader.frame(im, w, h, s["index"])
+        if w != 32 or h != 32:
+            img = img.crop(((w - 32) // 2, (h - 32) // 2, (w - 32) // 2 + 32, (h - 32) // 2 + 32))
+        masks.append(int(m.group(1)))
+        sprites.append(pack(img))
+    return masks, sprites
+
+
+def opaque(img):
+    """Ground never shows through: transparent pixels (shore and smoothing edges) take the sprite's own mean colour."""
+    px = img.load()
+    w, h = img.size
+    rs = gs = bs = n = 0
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a > 200:
+                rs += r; gs += g; bs += b; n += 1
+    if n == 0:
+        return img
+    mean = (rs // n, gs // n, bs // n, 255)
+    out = Image.new("RGBA", img.size, mean)
+    out.alpha_composite(img)
+    return out
+
+
+def sprites_of(t, variants=1, ground=False):
+    """The type's look: its icon_state's first frame facing south, and up to `variants` numbered variants
+    (tree1, tree2, ... as Initialize picks them)."""
+    key = (t, variants, ground)
+    if key in _spr:
+        return _spr[key]
+    icon = game_icon(t)
     st = s_(var_up(t, "icon_state")) or ""
     base = s_(var_up(t, "base_icon_state"))
     res = []
@@ -161,7 +243,7 @@ def sprites_of(t, variants=1):
             s = next(x for x in states if x["name"] == n)
             img = dmi_reader.frame(im, w, h, s["index"])
             if img.getbbox() is not None:
-                res.append(pack(img))
+                res.append(pack(opaque(img) if ground else img))
     _spr[key] = res
     return res
 
@@ -185,12 +267,16 @@ def biome(bt):
     if bt in biomes:
         return bt
     cave = bt.startswith("/datum/biome/cave")
-    turfs, tw, tk = [], [], []
+    turfs, tw, tk, tsteps = [], [], [], []
     for tt, w in weights(var_up(bt, "open_turf_types")):
-        ss = sprites_of(tt)
+        ss = sprites_of(tt, 1, True)
         if not ss:
             continue
+        add_edges(tt, ss[0])
         turfs.append(ss[0]); tw.append(int(w)); tk.append(1 if tt.startswith("/turf/open/lava") else 2 if tt.startswith("/turf/open/water") else 0)
+        fs = str(var_up(tt, "footstep") or "")
+        tsteps.append("water" if "WATER" in fs or tt.startswith("/turf/open/water") else "lava" if "LAVA" in fs else "grass" if "GRASS" in fs or "grass" in tt
+                      else "wood" if "WOOD" in fs else "sand")
     flora, ftype, fw, fd, fpx, fpy = [], [], [], [], [], []
     for ft, w in weights(var_up(bt, "flora_spawn_list")):
         if not ft.startswith("/obj/structure/flora") and not ft.startswith("/obj/structure/spacevine"):
@@ -204,7 +290,7 @@ def biome(bt):
         f = fauna_of(mt)
         if f and f not in mobs:
             mobs.append(f); mw.append(max(1, int(w)))
-    biomes[bt] = {"id": bt, "cave": cave, "turfs": turfs, "turfW": tw, "turfKind": tk,
+    biomes[bt] = {"id": bt, "cave": cave, "turfs": turfs, "turfW": tw, "turfKind": tk, "turfStep": tsteps,
                   "flora": flora, "floraType": ftype, "floraW": fw, "floraDense": fd, "floraPx": fpx, "floraPy": fpy,
                   "floraChance": number(var_up(bt, "flora_spawn_chance"), 2), "mobs": mobs, "mobW": mw,
                   "mobChance": number(var_up(bt, "mob_spawn_chance"), 6)}
@@ -232,18 +318,32 @@ for pid, gen, name, desc, air, weight in PLANETS:
     surface_keys = {k: SURFACE_ORDER.index(v) for k, v in HEAT_KEYS.items()}
     tbl = table(var_up(g, "biome_table"), surface_keys, 6)
     cave = table(var_up(g, "cave_biome_table"), CAVE_KEYS, 4)
+    # the world's rock: its cave biomes' closed turf (Celadon closed_turf_types)
+    rock_type = None
+    for cb in cave:
+        if cb:
+            ct = weights(var_up(cb, "closed_turf_types"))
+            if ct:
+                rock_type = ct[0][0]
+                break
+    rmasks, rsprites = rock_set(rock_type) if rock_type else ([], [])
+    print(pid, "rock", rock_type, len(rmasks), "states")
     extra = [(t, w) for t, w in EXTRA_FAUNA.get(pid, []) if t in fauna]
     planets.append({"id": pid, "name": name, "desc": desc, "air": air, "weight": weight,
                     "zoom": number(var_up(g, "perlin_zoom"), 65), "mountain": number(var_up(g, "mountain_height"), 0.85),
-                    "table": tbl, "cave": cave, "extraMobs": [t for t, _ in extra], "extraMobW": [int(w) for _, w in extra]})
+                    "table": tbl, "cave": cave, "rockMask": rmasks, "rockSprite": rsprites, "extraMobs": [t for t, _ in extra], "extraMobW": [int(w) for _, w in extra]})
     print(pid, "biomes", len(set(x for x in tbl + cave if x)), "missing cells", sum(1 for x in tbl if not x))
 
-sheet.save(os.path.join(OUT, "atlas_%d.png" % sheet_no))
-meta = os.path.join(OUT, "atlas_%d.png.meta" % sheet_no)
-if not os.path.exists(meta):
-    tpl = open(os.path.join(OUT, "atlas_0.png.meta"), encoding="utf-8").read()
-    open(meta, "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, tpl))
-data["planets"] = {"sheets": [sheet_no], "types": planets, "biomes": list(biomes.values())}
+for no, sh in sheets:
+    sh.save(os.path.join(OUT, "atlas_%d.png" % no))
+    meta = os.path.join(OUT, "atlas_%d.png.meta" % no)
+    if not os.path.exists(meta):
+        tpl = open(os.path.join(OUT, "atlas_0.png.meta"), encoding="utf-8").read()
+        open(meta, "w", encoding="utf-8", newline="").write(re.sub(r"guid: [0-9a-f]+", "guid: " + uuid.uuid4().hex, tpl))
+data["planets"] = {"sheets": [no for no, _ in sheets], "types": planets, "biomes": list(biomes.values()),
+                   "edges": [{"full": full, "prio": PRIO.get(full, 0), "masks": [m for m, _ in v], "sprites": [s for _, s in v]} for full, v in EDGES.items()],
+                   "prioFull": list(PRIO.keys()), "prioValue": list(PRIO.values())}
+print("edge sets", len(EDGES))
 with open(path, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-print("planets", len(planets), "biomes", len(biomes), "sprites", len(_spr), "sheet", sheet_no)
+print("planets", len(planets), "biomes", len(biomes), "sprites", len(_spr), "sheets", [no for no, _ in sheets])

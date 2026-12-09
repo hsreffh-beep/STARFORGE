@@ -34,9 +34,43 @@ namespace Starforge
         public Vector2 Home, TentacleAt;
         public int Facing;
         public float AttackTimer, SpecialTimer, Hurt, Telegraph, AttackAnim;
+        public float Windup, Recover;   // a melee swing: the wind-up you can see and step out of, then the recovery
+        // medibot (StationSim.Medbot)
+        public bool MedOn;                    // BM on: a click nearby switches the bot off and on
+        public CrewMember Patient;            // the one it is walking to (synced: the game shows the name)
+        public float MedTimer;                // a shared cooldown: no chatter, one radio declare per minute
+        public ReagentHolder Kit;             // its synthesized chemistry (never synced, server-side only)
+        // bots (StationSim.Bots): secbot, firebot and cleanbot share the medibot's creature path
+        public bool BotOn = true;             // BM on: the panel switches the bot off and on
+        public bool BotLocked;                // BM locked: only a card with robotics access changes anything
+        public bool BotPatrol = true;         // BM auto_patrol: walk its own department between jobs
+        public bool BotStationary;            // BM stationary_mode: stand where it was left
+        public string BotDept;
+        public AccessSet BotAccess;           // the department's job access, copied at spawn
+        public List<Int2> BotPatrolPoints;    // the reachable floor of its own area
+        public List<Int2> BotPath;
+        public int BotPathIndex;
+        public Int2 BotPathGoal;
+        public float BotRepath, BotSayTimer, BotScanTimer, BotActTimer, BotPatrolWait;
+        public CrewMember BotTargetCrew;      // secbot: the wanted suspect; firebot: who is burning
+        public bool BotHasCell;
+        public Int2 BotTargetCell;
+        public int BotArrests;
+        public bool BotWorking;               // cleanbot: on its way to a mess; floorbot: laying a tile
+        public float BotHonk;                 // honkbot: the sensor blink and the horn (sprite)
+        public bool BotOpen;                  // BM open: the maintenance panel is off (repairs and upgrades work)
+        public bool BotUpgMop;                // cleanbot: an advanced mop scrubs faster
+        public bool BotUpgBroom;              // cleanbot: a broom walks faster
+        public bool BotUpgBrute;              // medbot: chem master board, salicylic acid for brute
+        public bool BotUpgOxy;                // medbot: chem dispenser board, salbutamol for oxygen
+        public bool BotUpgBurn;               // medbot: cryo tube board, oxandrolone for burns
+        public bool BotUpgTox;                // medbot: sleeper board, pentetic acid for toxins
         /// <summary>How high it flies (the ash drake's swoop): 0 on the ground, 1 out of reach.</summary>
         public float Lift;
-        public string Name { get { return Kind == "fauna" ? Label : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
+        public float Trust;            // SierraBay12 taming: 0-100 (StationSim.Taming)
+        public CrewMember Feeder, Owner;
+        public bool Stay;
+        public string Name { get { return Kind == "fauna" ? Label : Kind == "medbot" ? "Медбот" : Kind == "secbot" ? "Секбот" : Kind == "firebot" ? "Пожарный бот" : Kind == "cleanbot" ? "Уборочный бот" : Kind == "honkbot" ? "Хонкбот" : Kind == "floorbot" ? "Флорбот" : Kind == "monkey" ? "обезьяна" : (Adult ? "взрослый " : "маленький ") + Colour + " слайм"; } }
     }
 
     /// <summary>
@@ -115,7 +149,8 @@ namespace Starforge
                 if (life) c.LifeTimer -= 2f;
                 if (c.AttackAnim > 0f) c.AttackAnim -= dt;
                 if (c.Kind == "fauna" && FaunaAsleep(c)) continue;   // nobody within 40 tiles: it rests where it is
-                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else TickMonkey(c, dt);
+                if (c.Kind == "slime") TickSlime(c, dt, life); else if (c.Kind == "fauna") TickFauna(c, dt); else if (c.Kind == "medbot") TickMedbot(c, dt, life);
+                else if (IsBotKind(c.Kind) && c.Kind != "medbot") TickBot(c, dt, life); else TickMonkey(c, dt);
             }
             TickFaunaFoes(dt);
             TickAshWalkers(dt);
@@ -312,6 +347,13 @@ namespace Starforge
             SwingTrail(a, c.Position - new Vector2(0f, 0.25f), w);
             Sfx(w != null ? "genhit" : "punch", c.Position);
             if (c.Kind == "fauna") { FaunaStruck(a, c); return c.Dead ? Cap(c.Name) + " погибает." : null; }
+            if (IsBotKind(c.Kind))
+            {
+                if (c.Health > 0f) return null;
+                c.Dead = true;
+                BotExplode(c);   // BM explode: the bot comes apart into its parts
+                return c.Name + " разлетается на части!";
+            }
             if (c.Health <= 0f) { c.Dead = true; c.PreyCrew = null; c.PreyAnimal = null; return c.Name + " погибает."; }
             return null;
         }

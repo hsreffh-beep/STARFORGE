@@ -218,9 +218,13 @@ namespace Starforge
         public string FlyMiningShuttle(CrewMember c)
         {
             if (!HasCave) return "Шаттлу некуда лететь.";
-            bool toCave = !InCave(c.Position);
+            ShuttleCraft home = ShuttleOfKind("mining");
+            if (home != null && RouteBusy(home)) return "Шаттл в пути.";
+            ShuttleCraft docked = home != null ? RouteHere(home) : null;
+            // An occupied dock determines the direction, including the xenoarch dock outside the mining area.
+            bool toCave = Aboard(c, docked) ? docked == home : !InCave(c.Position);
             Vector2 to = toCave ? CavePad : MiningDock;
-            to = MiningShuttleFlies(c, toCave, to);   // the shuttle itself leaves its dock, or comes back to it (StationSim.Shuttles)
+            to = MiningShuttleFlies(home, c, toCave, to);   // the shuttle itself leaves its dock, or comes back to it (StationSim.Shuttles)
             ShuttleMove(c, to);
             Sfx("blastdoor", to);
             return toCave ? "Шаттл садится у шахтёрской станции на Лаваленде." : "Шаттл пристыковывается к станции.";
@@ -261,6 +265,7 @@ namespace Starforge
                         return;
                     }
                     FlyMiningShuttle(c);
+                    if (!InCave(c.Position)) return;
                     o.Stage = 1;
                     o.Timer = 150f;
                     return;
@@ -302,6 +307,7 @@ namespace Starforge
                         return;
                     }
                     FlyMiningShuttle(c);
+                    if (InCave(c.Position)) return;
                     o.Stage = 3;
                     return;
                 case 3:   // to the redemption machine: smelt and claim

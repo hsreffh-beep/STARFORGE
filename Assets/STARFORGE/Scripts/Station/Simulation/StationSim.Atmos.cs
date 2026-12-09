@@ -14,20 +14,43 @@ namespace Starforge
         /// <summary>Does something on the tile hold air besides a door (a window under a shutter, a fan at an airlock)?</summary>
         bool PaneAt(int i)
         {
-            if (!denseWindows.Contains(i)) return false;
             Int2 c = Map.FromIndex(i);
             foreach (int k in Map.ObjectsAt(c.x, c.y))
             {
                 if (Map.Removed[k]) continue;
-                string kd = Map.File.objects[k].kind;
-                if (kd == "window" || kd == "grille" || kd == "fan" || kd == "flaps") return true;
+                StationObject o = Map.File.objects[k];
+                if ((o.dense && (o.kind == "window" || o.kind == "inflatable")) || o.kind == "fan" || o.kind == "flaps")
+                    return true;
             }
             return false;
         }
+        bool DoorTileSealed(int i)
+        {
+            if (Map.File.turfKind[i] == StationFile.TurfWall && !brokenWalls.Contains(i)) return true;
+            foreach (DoorState d in Map.DoorsOn(i % Map.Width, i / Map.Width))
+                if (!d.Gone && !d.Open && !d.Info.windoor) return true;
+            return PaneAt(i);
+        }
+
+        void RefreshDoorSeals(DoorState door)
+        {
+            foreach (int i in DoorTiles(door))
+                if (!Map.Away(i)) Atmos.SetBlocked(i, DoorTileSealed(i));
+        }
+
         bool[] doorWasOpen;
         public readonly List<int> Breaches = new List<int>();
         readonly Dictionary<int, float> areaAlarm = new Dictionary<int, float>();   // area → seconds in alarm
         float alarmScan, distroCheck = 20f;
+
+        void InitTurfAtmos(int i, bool barrier)
+        {
+            int turf = Map.File.turfKind[i];
+            bool space = turf == StationFile.TurfSpace;
+            bool wall = turf == StationFile.TurfWall;
+            Atmos.InitTile(i, space, wall);
+            if (barrier) Atmos.MirrorFlags(i, space, true);
+        }
 
         void InitAtmos()
         {
@@ -41,9 +64,7 @@ namespace Starforge
             }
             for (int i = 0; i < f.width * f.height; i++)
             {
-                bool space = f.turfKind[i] == StationFile.TurfSpace;
-                bool blocked = f.turfKind[i] == StationFile.TurfWall || denseWindows.Contains(i);
-                Atmos.InitTile(i, space, blocked);
+                InitTurfAtmos(i, denseWindows.Contains(i));
             }
             // Directional windows hold air across their edge only (BM CanAtmosPass by direction).
             Atmos.EdgeBlocked = (a, b) => { Int2 ca = Map.FromIndex(a), cb = Map.FromIndex(b); return Map.EdgeBlocked(ca.x, ca.y, cb.x, cb.y); };
@@ -53,11 +74,7 @@ namespace Starforge
                 // An airlock stands on an open turf that keeps its air; the door only stops it from flowing.
                 DoorState s = Map.Doors[d];
                 doorWasOpen[d] = s.Open;
-                foreach (int di in DoorTiles(s))
-                {
-                    Atmos.InitTile(di, false, PaneAt(di));
-                    if (!s.Info.windoor && !s.Open) Atmos.SetBlocked(di, true);
-                }
+                RefreshDoorSeals(s);
             }
         }
 
@@ -83,13 +100,7 @@ namespace Starforge
                 DoorState s = Map.Doors[d];
                 if (s.Open == doorWasOpen[d] || s.Info.windoor) continue;
                 doorWasOpen[d] = s.Open;
-                foreach (int di in DoorTiles(s))
-                {
-                    // the tile stays sealed while any door on it (an airlock under open shutters) is shut
-                    bool shut = false;
-                    foreach (DoorState o in Map.DoorsOn(di % Map.Width, di / Map.Width)) if (!o.Open && !o.Info.windoor) shut = true;
-                    Atmos.SetBlocked(di, shut || !s.Open || PaneAt(di));
-                }
+                RefreshDoorSeals(s);
             }
         }
 

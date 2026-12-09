@@ -159,6 +159,17 @@ namespace Starforge
             bool wall = Map.File.turfKind[ti] == StationFile.TurfWall;
             if (!wall && Map.File.turfKind[ti] != StationFile.TurfFloor) return "Тут не на чем рисовать.";
             GraffitiStencil st = GraffitiDB.Get(s.Stencil);
+            if (st == null && wall)
+            {
+                // Celadon wall painter (mod_celadon/wall_painter): no stencil chosen, the whole wall takes the colour
+                if (v < 0.2f) return "Слишком тёмный цвет: выберите светлее.";
+                string ew = UseCharges(s, 1);
+                if (ew != null) return ew;
+                WallPaint[ti] = Color.Lerp(Color.white, s.Color, 0.7f);
+                if (ObjectsChanged != null) ObjectsChanged(cell);
+                Sfx("spray", c.Position); Effect("mist", c.Position, at, s.Color, 0.45f);
+                return "Вы красите стену.";
+            }
             if (st == null) return "Выберите трафарет (баллончик в руке: Z).";
             string e3 = UseCharges(s, 1);
             if (e3 != null) return e3;
@@ -178,6 +189,55 @@ namespace Starforge
         {
             if (GraffitiList.RemoveAll(g => g.X == cell.x && g.Y == cell.y) > 0 && GraffitiChanged != null) GraffitiChanged();
         }
+
+        // ------------------------------------------------------------ WhiteMoon polarized windows (modules/polarized_windows)
+
+        /// <summary>Windows with a polarization controller (a capacitor put into them): tile -> darkened now.</summary>
+        public readonly Dictionary<int, bool> Polarized = new Dictionary<int, bool>();
+        public static event System.Action PolarizedChanged;
+
+        int WindowAt(Int2 cell)
+        {
+            foreach (int k in Map.ObjectsAt(cell.x, cell.y)) if (!Map.Removed[k] && Map.File.objects[k].kind == "window") return k;
+            return -1;
+        }
+
+        /// <summary>A capacitor on a window installs the controller; a multitool on a polarizable window darkens or clears
+        /// every polarizable window of the room at once (the polarizer button's id: here, the area).</summary>
+        public string UsePolarizer(CrewMember c, Int2 cell, ItemEntity h)
+        {
+            if (h == null || !Map.InBounds(cell.x, cell.y)) return null;
+            int i = Map.Index(cell.x, cell.y);
+            int w = WindowAt(cell);
+            if (w < 0) return null;
+            if (h.Def.type.StartsWith("/obj/item/stock_parts/capacitor"))
+            {
+                if (Polarized.ContainsKey(i)) return "Контроллер поляризации уже установлен.";
+                Unhold(c, h);
+                Destroy(h);
+                Polarized[i] = false;
+                Sfx("ratchet", c.Position);
+                return "Контроллер поляризации установлен: мультитулом окно затемняется.";
+            }
+            if (h.Def.tool != "multitool" || !Polarized.ContainsKey(i)) return null;
+            bool dark = !Polarized[i];
+            int area = Map.File.area[i];
+            List<int> keys = new List<int>(Polarized.Keys);
+            foreach (int k in keys)
+            {
+                if (Map.File.area[k] != area) continue;
+                Polarized[k] = dark;
+                Int2 kc = Map.FromIndex(k);
+                int wk = WindowAt(kc);
+                if (wk >= 0) { if (dark) ObjectPaint[wk] = new Color(0.16f, 0.16f, 0.18f); else ObjectPaint.Remove(wk); }
+                if (ObjectsChanged != null) ObjectsChanged(kc);
+            }
+            if (PolarizedChanged != null) PolarizedChanged();
+            Sfx("button", c.Position);
+            return dark ? "Окна комнаты затемнены." : "Окна снова прозрачны.";
+        }
+
+        public bool PolarizedDark(int i) { bool d; return Polarized.TryGetValue(i, out d) && d; }
 
         void Facing(CrewMember c, Vector2 at)
         {

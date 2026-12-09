@@ -103,6 +103,7 @@ namespace Starforge
             if (why != null) return why;
             Int2 cell = new Int2(d.Info.x, d.Info.y);
             Map.RemoveDoor(d);
+            RefreshDoorSeals(d);
             Frame f = NewFrame("airlock", 2, cell, d.Info.dir == 0 ? 2 : d.Info.dir);   // AIRLOCK_ASSEMBLY_NEEDS_ELECTRONICS, anchored
             frameDoor[f] = d.Info;
             frameAssembly[f] = AssemblyOf(d.Info.type);
@@ -216,9 +217,7 @@ namespace Starforge
             frameDoor.Remove(f); frameAssembly.Remove(f); boardAccess.Remove(f);
             DoorState d = Map.AddDoor(info, false);
             Map.RecomputeCell(f.X, f.Y);
-            int i = Map.Index(f.X, f.Y);
-            Atmos.InitTile(i, false, false);
-            Atmos.SetBlocked(i, true);
+            RefreshDoorSeals(d);
             Sfx("screwdriver", c.Position);
             if (ObjectsChanged != null) ObjectsChanged(f.Cell);
             Notice(c.FirstName + " заканчивает шлюз.", c);

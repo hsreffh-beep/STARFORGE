@@ -52,9 +52,22 @@ namespace Starforge
                 hp.HighPriority = true;
                 hp.Reward = Mathf.RoundToInt(hp.Reward * 2f);   // mark_high_priority
             }
+            // Celadon outpost missions (code/modules/missions/outpost: acquire, core samples, research), for what the
+            // planetoid gives now: the Zone's artefacts, the catch, forged weapons, dressed stone, rare ore
+            foreach (BountyDef m in CeladonMissions) if (r.Next(3) > 0) TryAddBounty(m);
             foreach (string low in new[] { "/datum/bounty/item/alien_organs", "/datum/bounty/item/syndicate_documents", "/datum/bounty/item/adamantine" })
                 foreach (BountyDef d in BountyData.bounties) if (d.type == low) TryAddBounty(d);
         }
+
+        static readonly BountyDef[] CeladonMissions =
+        {
+            new BountyDef { type = "/celadon/mission/artefact", cat = "mining", name = "Миссия: артефакт Зоны", desc = "Исследовательский институт просит доставить любой артефакт из аномальных полей планетоида.", reward = 4500, count = 1, wanted = new[] { "/obj/item/artefact" } },
+            new BountyDef { type = "/celadon/mission/fish", cat = "gardencook", name = "Миссия: свежий улов", desc = "Аванпост просит пять свежих рыб с планетоида.", reward = 1200, count = 5, wanted = new[] { "/obj/item/reagent_containers/food/snacks/fish" } },
+            new BountyDef { type = "/celadon/mission/forged", cat = "security", name = "Миссия: кованое оружие", desc = "Коллекционер заплатит за любое оружие, выкованное вручную.", reward = 2500, count = 1, wanted = new[] { "/obj/item/forging/reagent_weapon" } },
+            new BountyDef { type = "/celadon/mission/stone", cat = "assistant", name = "Миссия: каменные блоки", desc = "Колонии нужен строительный камень: двадцать тёсаных блоков.", reward = 900, count = 20, wanted = new[] { "/obj/item/stack/sheet/mineral/stone" } },
+            new BountyDef { type = "/celadon/mission/diamond", cat = "mining", name = "Миссия: алмазная руда", desc = "Образцы ядра класса 2: десять единиц алмазной руды.", reward = 4000, count = 10, wanted = new[] { "/obj/item/stack/ore/diamond" } },
+            new BountyDef { type = "/celadon/mission/bluespace", cat = "mining", name = "Миссия: блюспейс-кристаллы", desc = "Редкие образцы ядра: пять блюспейс-кристаллов.", reward = 5000, count = 5, wanted = new[] { "/obj/item/stack/ore/bluespace_crystal" } },
+        };
 
         static BountyDef PickBounty(string cat, System.Random r)
         {

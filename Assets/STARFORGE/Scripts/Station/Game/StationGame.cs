@@ -14,6 +14,8 @@ namespace Starforge
         public float Elapsed;
         public Vector2 Start;
         public Action Done;
+        public ItemEntity Held;    // BM do_after: the tool in hand at the start; swapping or dropping it stops the work
+        public bool HeldSet;
         public bool WhileDown;   // crawling: allowed while lying
         public Int2 Cell;        // the tile it works on (actions on one tile run side by side)
     }
@@ -24,10 +26,34 @@ namespace Starforge
     /// </summary>
     public partial class StationGame : MonoBehaviour
     {
-        public const string StationId = "BoxStation";
+        /// <summary>The station map: BoxStation, or MetaStation (bigger: every department, the bridge, lavaland and ruins);
+        /// -sfmap NAME on the command line, else the player's last choice.</summary>
+        public static readonly string[] Stations = { "BoxStation", "MetaStation" };
+        public static readonly string[] StationNames = { "Box Station (Эрида)", "MetaStation" };
+        public static string StationId
+        {
+            get
+            {
+                string[] a = System.Environment.GetCommandLineArgs();
+                int i = System.Array.IndexOf(a, "-sfmap");
+                if (i >= 0 && i + 1 < a.Length) return a[i + 1];
+                string s = PlayerPrefs.GetString("sf.station", "BoxStation");
+                return System.Array.IndexOf(Stations, s) >= 0 ? s : "BoxStation";
+            }
+        }
+
+        /// <summary>Switches the station map: remembered, and the game reloads onto it.</summary>
+        public void SetStation(string id)
+        {
+            if (id == StationId) return;
+            PlayerPrefs.SetString("sf.station", id);
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
 
         public GamePhase Phase = GamePhase.MainMenu;
         [NonSerialized] public CrewMember DragPerson;
+        [NonSerialized] public string DragWhy;        // why the dragged item cannot go where the cursor is
         [NonSerialized] public ItemEntity DragItem;   // an item being dragged from the floor (BM MouseDrop onto a hand slot or yourself)
         [NonSerialized] public bool DragItemMoved;
         Vector3 dragItemStart;
@@ -137,7 +163,7 @@ namespace Starforge
                         case 2: ContentDB db = ContentDB.Instance; break;
                         case 3: Chem.Get(Chem.Water); break;
                         case 4: EnsureStation(); break;
-                        case 5: BuildMenuBackground(); break;
+                        case 5: if (NetRole == NetRole.None && Phase == GamePhase.Boot) BuildMenuBackground(); break;   // a join already brought its own station
                     }
                 }
                 catch (Exception e) { Debug.LogException(e); }
@@ -168,11 +194,15 @@ namespace Starforge
             PlayerPrefs.Save();
         }
 
-        void EnsureStation()
+        string loadedStationId;
+
+        void EnsureStation(string station = null)
         {
-            if (file != null) return;
-            file = StationFile.Load(StationId);
-            atlas = new StationAtlas(file, StationId);
+            station = station ?? StationId;
+            if (file != null && loadedStationId == station) return;
+            file = StationFile.Load(station);
+            atlas = new StationAtlas(file, station);
+            loadedStationId = station;
         }
 
         /// <summary>A small crew wandering the real station behind the main menu.</summary>
@@ -209,7 +239,9 @@ namespace Starforge
         }
 
         /// <summary>Loads the station, spawns the player in the chosen job and fills the crew.</summary>
-        public void StartShift()
+        public void StartShift() { StartShift(saveProfile: true); }
+
+        internal void StartShift(bool saveProfile)
         {
             LoadError = null;
             if (NetBeforeShift()) return;   // joining someone else's shift: the host sends the station
@@ -230,7 +262,7 @@ namespace Starforge
                 Sim.Threats = Settings.Threats;
                 Sim.PlayerAntagMode = Settings.PlayerAntag;
                 // the player rides in on the arrivals shuttle: it drops out of bluespace and docks under the titles
-                Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
+                if (!StartAsObserver) Sim.ArriveByShuttle(Sim.Player, StationUI.ArrivalDockTime);
                 Sim.BoardArrivalsAll();   // the shift is starting: everyone else comes in on the same shuttle
                 Sound.InMenu = false;
                 HookLocalSound();
@@ -238,15 +270,21 @@ namespace Starforge
                 SpawnPawns();
                 CameraRig.Target = Sim.Player;
                 CameraRig.SnapTo(Sim.Player.Position);
-                Sim.Announce(Sim.Player.Name + ", " + Sim.Player.JobName.ToLower() + ", прибыл(а) на станцию " + Sim.StationName + ".");
+                if (!StartAsObserver) Sim.Announce(Sim.Player.Name + ", " + Sim.Player.JobName.ToLower() + ", прибыл(а) на станцию " + Sim.StationName + ".");
                 Sim.Announce("Код угрозы: ЗЕЛЁНЫЙ. Экипаж: " + Sim.Crew.Count + ". Рация: ; общий  :e инж.  :s СБ  :m мед.  :n наука  :u карго  :v сервис  :c командование.");
                 Phase = GamePhase.Playing;
-                UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
-                CharacterSlots.SaveCurrent(Profile);
+                if (StartAsObserver) { UI.SkipArrival(); ObserveFromStart(); }
+                else UI.PlayArrival();   // the arrivals shuttle drops out of bluespace (StationUI.Intro)
+                if (saveProfile) CharacterSlots.SaveCurrent(Profile);
                 NetAfterShift();
             }
             catch (Exception e)
             {
+                if (NetHostPending)
+                {
+                    NetHostPending = false;
+                    NetShutdown();
+                }
                 LoadError = e.Message;
                 Debug.LogException(e);
                 Phase = GamePhase.Jobs;
@@ -256,8 +294,13 @@ namespace Starforge
         /// <summary>The radio beep and positional sounds, heard where the local player stands.</summary>
         void HookLocalSound()
         {
-            Sim.Radio.Received += m => { if (m.Channel != null && Sim != null && LocalPlayer != null && m.Speaker != LocalPlayer.Name && (m.ForCrew == 0 || m.ForCrew == LocalPlayer.Id)) Sound.RadioBeep(); };
-            Sim.SoundAt += (id, pos) => { if (Sim != null && LocalPlayer != null) Sound.PlayAt(id, pos, LocalPlayer.Position); };
+            Sim.Radio.Received += m => { if (m.Channel != null && m.Channel != "ERP" && Sim != null && LocalPlayer != null && m.Speaker != LocalPlayer.Name && (m.ForCrew == 0 || m.ForCrew == LocalPlayer.Id)) Sound.RadioBeep(); };
+            Sim.SoundAt += (id, pos) =>
+            {
+                if (Sim == null || LocalPlayer == null) return;
+                if (id.StartsWith("lewd_", StringComparison.Ordinal) && !StationSim.LewdEnabled(LocalPlayer)) return;   // ERP sounds: ERP players only
+                Sound.PlayAt(id, pos, LocalPlayer.Position);
+            };
         }
 
         /// <summary>This computer's player (on a network host Sim.Player is briefly another player's while their input runs).</summary>
@@ -286,11 +329,29 @@ namespace Starforge
             return new Vector2(file.width * 0.45f, file.height * 0.55f);
         }
 
+        float netErrorLogAt;
+
         void Update()
         {
+            if (NetRole != NetRole.Host) { UpdateGame(); return; }
+            try { UpdateGame(); }
+            catch (Exception error)
+            {
+                if (Time.realtimeSinceStartup < netErrorLogAt) return;
+                netErrorLogAt = Time.realtimeSinceStartup + 3f;
+                Debug.LogError("STARFORGE NET frame failed at " + HangWatch.Stage + ", player=" + (Sim?.Player != null)
+                    + ", UI=" + (UI != null) + ": " + error);
+            }
+        }
+
+        void UpdateGame()
+        {
+            HangWatch.Beat();
+            HangWatch.Stage = "Update.NetPoll";
             if (FadeTimer > 0f) FadeTimer -= Time.unscaledDeltaTime;
             NetPoll();
-            if (Sim == null) return;
+            HangWatch.Stage = "Update.after NetPoll";
+            if (Sim == null || (Phase == GamePhase.Loading && NetRole == NetRole.Client)) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             if (Phase != GamePhase.Playing)
             {
@@ -298,11 +359,15 @@ namespace Starforge
                 menuPan += dt * 0.6f;
                 if (Sim.Player == null) CameraRig.FreeFocus = MenuFocus(file) + new Vector2(Mathf.Sin(menuPan * 0.05f) * 30f, Mathf.Sin(menuPan * 0.035f) * 18f);
                 Renderer.Refresh(CameraRig.Cam);
+                HangWatch.Stage = "Update.AddPawns (not playing)";
                 foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
+                HangWatch.Stage = "Frame after Update (not playing)";
                 return;
             }
+            HangWatch.Stage = "Update.PlayerInput";
             // still in bluespace on the arrivals shuttle, or gone with the evacuation: nothing to steer
-            bool blocked = UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
+            // a host with no body of its own (a dedicated host, the network self-test) only runs the station
+            bool blocked = Sim.Player == null || UI.Typing || UI.ModalOpen || (Sim.Player.InTransit && !Observer);
             if ((AGhost || Observer) && !blocked)
             {
                 // Admin ghost (BM aghost / Barotrauma freecam): fly the camera, the body stays where it is.
@@ -315,7 +380,7 @@ namespace Starforge
                 ghostPos += g * Time.unscaledDeltaTime * ((Keybinds.CurrentMods() & Keybinds.Shift) != 0 ? 30f : 14f);
                 if (ghostWatch != null) ghostPos = ghostWatch.Position;
                 if (Observer && !AGhost) SteerObserver(g);
-                Sim.Player.Velocity = Vector2.zero;
+                if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
                 if (!UI.PointerOverUI) { if (Observer && !AGhost) HandleObserverMouse(); else HandleGhostMouse(); }
                 blocked = true;
             }
@@ -333,23 +398,84 @@ namespace Starforge
             }
             else if (Sim.Player != null) Sim.Player.Velocity = Vector2.zero;
 
+            HangWatch.Stage = "Update.TickAction";
             TickAction(dt);
+            HangWatch.Stage = "Update.NetHostFrame";
             if (NetRole == NetRole.Host) NetHostFrame(dt);
-            if (NetRole == NetRole.Client) { NetClientFrame(dt, blocked); Sim.MirrorTick(dt); }
-            else if (!UI.PauseOpen || NetRole == NetRole.Host)   // a network game does not pause
+            HangWatch.Stage = "Update.client frame";
+            if (NetRole == NetRole.Client) { NetClientFrame(dt, blocked); HangWatch.Stage = "Update.MirrorTick"; Sim.MirrorTick(dt); }
+            else if (NetRole == NetRole.Host || !UI.PauseOpen)   // a network game does not pause
             {
                 float t = dt * (NetRole == NetRole.Host ? 1f : TimeScale);
                 while (t > 0f) { float step = Mathf.Min(t, 0.1f); Sim.Tick(step); t -= step; }
             }
+            HangWatch.Stage = "Update.NetHostSnapshots";
             if (NetRole == NetRole.Host) NetHostSnapshots(dt);
+            HangWatch.Stage = "Update.Pawns";
             foreach (CrewMember c in Sim.Crew) if (!pawns.ContainsKey(c)) AddPawn(c);
             TickGhosts();
             Renderer.Refresh(CameraRig.Cam);
+            HangWatch.Stage = "Update.WorldSound";
+            UpdateWorldSound();
+            HangWatch.Stage = "Frame after Update (rendering, OnGUI)";
+        }
+
+        /// <summary>The ambience of the open ground under the camera (SoundFx.SetWorld): the world's own sound by its type
+        /// and the weather's on top; Lavaland's surface rumbles in a light ash wind; indoors and in space, none.</summary>
+        void UpdateWorldSound()
+        {
+            if (Sound == null || Sim == null) return;
+            Vector2 cp = CameraRig.Position;
+            int ci = Mathf.FloorToInt(cp.x) + Mathf.FloorToInt(cp.y) * Sim.Map.Width;
+            string world = null, weather = null;
+            float power = 0f;
+            if (Sim.Map.InBounds(Mathf.FloorToInt(cp.x), Mathf.FloorToInt(cp.y)) && Sim.IsOutdoor(ci))
+            {
+                StationSector ps = Sim.PlanetSector;
+                bool planetoid = ps != null && cp.x >= ps.x && cp.x < ps.x + ps.w && cp.y >= ps.y && cp.y < ps.y + ps.h;
+                string air = planetoid && Sim.Planet != null ? Sim.Planet.air : "lava";
+                world = air == "earth" ? "world_shore" : air == "jungle" ? "world_drizzle" : air == "cold" ? "world_tundra" : air == "desert" || air == "thin" ? "world_desert" : "world_lava";
+                if (planetoid)
+                {
+                    string w = Sim.Weather;
+                    weather = w == "rain" ? "world_rain" : w == "storm" ? "world_storm" : w == "snow" || w == "blizzard" || w == "dust" || w == "sandstorm" ? "world_wind" : w == "ash" ? "world_ash" : null;
+                    power = Sim.WeatherPower;
+                }
+                else { weather = "world_ash"; power = 0.35f; }
+            }
+            Sound.SetWorld(world, weather, power, cp);
+            // BM area ambience: the buzz and the ambientsounds of the area the camera is in
+            string amb = null, buzz = null;
+            int ax = Mathf.FloorToInt(cp.x), ay = Mathf.FloorToInt(cp.y);
+            if (Sim.Map.InBounds(ax, ay))
+            {
+                StationArea ar = Sim.Map.AreaAt(ax, ay);
+                string ap = ar != null && ar.path != null ? ar.path : "";
+                if (world != null) amb = Sim.OnStation(ax, ay) ? null : "amb_mine";
+                else if (ap.Length == 0 || ap.StartsWith("/area/space")) amb = "amb_space";
+                else
+                {
+                    amb = ap.Contains("maintenance") ? "amb_maint" : ap.Contains("engine") || ap.Contains("atmos") || ap.Contains("tcom") ? "amb_eng"
+                        : ap.Contains("medical") ? "amb_med" : ap.Contains("chapel") ? "amb_holy" : ap.Contains("ai_monitored") || ap.Contains("vault") ? "amb_highsec"
+                        : ap.Contains("mine") || ap.Contains("lavaland") || ap.Contains("ruin") ? "amb_mine" : "amb_gen";
+                    buzz = amb == "amb_maint" ? "buzz_maint" : Sim.OnStation(ax, ay) ? "buzz_ship" : null;
+                }
+            }
+            Sound.SetArea(amb, buzz);
+            // BM machine loops: the supermatter hums (louder with power, the delam loop past 300 damage), PACMANs drone
+            Sound.BeginLoops();
+            Machine smc = Sim.Supermatter;
+            if (smc != null && !smc.Broken)
+                Sound.Loop("sm", Sim.SmDamage >= 300f ? "sm_loop_delam" : "sm_loop_calm", smc.Center, cp, Mathf.Clamp(0.5f + Sim.SmPower / 5000f, 0.5f, 1f), 14f);
+            foreach (Machine gm in Sim.MachinesOf("generator"))
+                if (gm.On && gm.Sheets > 0 && (gm.Center - cp).sqrMagnitude < 144f) Sound.Loop("gen" + gm.Id, "gen_hum", gm.Center, cp, 0.45f, 9f);
+            Sound.EndLoops();
         }
 
         void LateUpdate()
         {
-            if (CameraRig == null) return;
+            HangWatch.Stage = "LateUpdate";
+            if (CameraRig == null || (Phase == GamePhase.Loading && NetRole == NetRole.Client)) return;
             // During a shift the camera always follows the player (also behind settings or loading screens).
             CameraRig.Target = Sim != null ? Sim.Player : null;
             if (AGhost || Observer) { CameraRig.Target = null; CameraRig.FreeFocus = ghostPos; }
@@ -376,6 +502,8 @@ namespace Starforge
         }
 
         /// <summary>The walking direction from the movement keys (Ctrl turns on the spot instead).</summary>
+        float pixelShiftAt;
+
         Vector2 ReadMoveInput()
         {
             Vector2 input = Vector2.zero;
@@ -390,6 +518,28 @@ namespace Starforge
                 if (input != Vector2.zero && Sim.Player.CanAct) Sim.Player.SetFacing(input);
                 input = Vector2.zero;
             }
+            // WhiteMoon tilt: hold the key, left/right lean the body 5° a press
+            if (Keybinds.Held("tilt"))
+            {
+                if (input.x != 0f && Sim.Player.CanAct && Time.time >= pixelShiftAt)
+                {
+                    pixelShiftAt = Time.time + 0.08f;
+                    Sim.Player.Tilt = Mathf.Clamp(Sim.Player.Tilt - Mathf.Sign(input.x) * 5f, -45f, 45f);
+                }
+                return Vector2.zero;
+            }
+            // WhiteMoon pixel shifting: hold the key and step to nudge the sprite a pixel at a time instead of walking
+            if (Keybinds.Held("pixelshift"))
+            {
+                if (input != Vector2.zero && Sim.Player.CanAct && Time.time >= pixelShiftAt)
+                {
+                    pixelShiftAt = Time.time + 0.08f;
+                    Vector2 ps = Sim.Player.PixelShift + new Vector2(Mathf.Sign(input.x) * (input.x != 0f ? 1f : 0f), Mathf.Sign(input.y) * (input.y != 0f ? 1f : 0f));
+                    Sim.Player.PixelShift = new Vector2(Mathf.Clamp(ps.x, -16f, 16f), Mathf.Clamp(ps.y, -16f, 16f));
+                }
+                return Vector2.zero;
+            }
+            if (input != Vector2.zero) { Sim.Player.PixelShift = Vector2.zero; Sim.Player.Tilt = 0f; }   // walking off takes the nudge and lean back
             return input;
         }
 
@@ -539,19 +689,38 @@ namespace Starforge
         void HandleItemDrag()
         {
             CrewMember p = Sim.Player;
+            Vector2 mw = MouseWorld();
+            PickResult under = null;
+            if (DragItemMoved || (GIn.mousePosition - dragItemStart).magnitude > 10f) under = Pick(mw);
+            ItemEntity box = under != null && under.Item != DragItem ? under.Item : null;
+            Machine boxM = under != null ? under.Machine : null;
             if (GIn.GetMouseButton(0))
             {
-                if ((GIn.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;
+                if ((GIn.mousePosition - dragItemStart).magnitude > 10f) DragItemMoved = true;   // a few pixels of slack: a click is not a drag
+                if (DragItemMoved)
+                {
+                    string why;
+                    int hs = UI.HandSlotAtMouse();
+                    if (hs >= 0 || CrewUnderMouse() == p) { DragHint = hs >= 0 && p.Hands[hs] != null ? null : "Взять в руку"; DragWhy = "Эта рука занята"; }
+                    else { DragHint = Sim.ItemDropHint(p, DragItem, mw, box, boxM, out why); DragWhy = why; }
+                }
                 return;
             }
             ItemEntity e = DragItem;
             DragItem = null;
+            DragHint = null;
             if (!DragItemMoved) { replayLeft = true; return; }
             DragItemMoved = false;
             if (e.Holder != null || !Sim.Items.Contains(e)) return;
             int hand = UI.HandSlotAtMouse();
             if (hand < 0 && CrewUnderMouse() == p) hand = p.ActiveHand;
-            if (hand < 0) return;
+            if (hand < 0)
+            {
+                // free movement: set it down where the cursor is, or into the box / open locker under it
+                string dr = Sim.DropDraggedItem(p, e, mw, box, boxM);
+                if (dr != null) UI.Toast(dr); else Sound.Click();
+                return;
+            }
             if (p.Hands[hand] != null) { UI.Toast("Эта рука занята."); return; }
             p.ActiveHand = hand;
             string r = Sim.PickUpActive(p, e);
@@ -581,6 +750,7 @@ namespace Starforge
                 DropDragged(p, dragged, cell, who);
                 return;
             }
+            if (UI.Placing && (GIn.GetMouseButtonDown(0) || GIn.GetMouseButtonDown(1) || GIn.GetKeyDown(KeyCode.Escape))) { UI.PlaceClick(GIn.GetMouseButtonDown(0), GIn.GetMouseButtonDown(1) || GIn.GetKeyDown(KeyCode.Escape), cell); return; }   // placing a structure
             if (GIn.GetMouseButtonDown(2))
             {
                 int mm = Keybinds.CurrentMods();
@@ -610,8 +780,13 @@ namespace Starforge
                 if (pr != null) UI.Toast(pr);
                 return;
             }
+            // Ctrl+Shift+LMB on a person or yourself: the interaction menu (social actions + ERP)
+            if (left && who != null && (Keybinds.CurrentMods() & (Keybinds.Ctrl | Keybinds.Shift)) == (Keybinds.Ctrl | Keybinds.Shift))
+            { MarkShiftUsed(); UI.OpenInteraction(who == p ? null : who); return; }
             if (left && !replay && p.HeldItem != null && StationSim.IsCamera(p.HeldItem.Def)) { string ph = Sim.TakePhoto(p, w); if (ph != null) UI.Toast(ph); return; }   // BM camera afterattack: any tile in view
-            if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftControl) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
+            // a press on a loose item: moved, it is dragged to the cursor (also with Ctrl held); let go without moving, it is a
+            // plain click — replayed, so Ctrl + click still pulls it along
+            if (left && !replay && who == null && !GIn.GetKey(KeyCode.LeftShift) && !GIn.GetKey(KeyCode.LeftAlt) && p.Intent != StationSim.IntentHarm)
             {
                 PickResult dpk = Pick(w);
                 if (dpk.Item != null && dpk.Item.Holder == null && Sim.Adjacent(p, dpk.Item.Pos) && !dpk.Item.Def.anchored)
@@ -657,17 +832,133 @@ namespace Starforge
             if (left && ClickKitchenObject(cell)) return;
             if (left && ClickMiningObject(cell)) return;
             if (left && ClickPaperworkObject(cell)) return;
-            if (left && ClickAshNest(cell)) return;
+            PickResult pick = Pick(w);
+            if (left && ClickAshNest(cell, pick)) return;
             if (left && ClickReflector(cell)) return;
+            if (ClickInflatable(cell, left)) return;
+            // WhiteMoon quick-deploy barricades: a wrench folds one back
+            int qck = left && p.HeldItem != null && p.HeldItem.Def.tool == "wrench" ? Sim.QuickCadeAt(cell) : -1;
+            if (qck >= 0) { StartAction("Складываете баррикаду", 5f, () => UI.Toast(Sim.FoldQuickCade(p, qck))); return; }
+            // WhiteMoon cargo teleporter: on a mark it takes it up, on a tile next to you it sends what lies there to a mark
+            if (left && p.HeldItem != null && p.HeldItem.Def.type == StationSim.CargoTeleporter)
+            {
+                ItemEntity tele = p.HeldItem;
+                CargoMark cmk = Sim.CargoMarkAt(cell);
+                if (cmk != null) { UI.Toast(Sim.RemoveCargoMark(p, cmk)); return; }
+                string why = Sim.CargoTeleCheck(p, tele, cell);
+                if (why != null) { UI.Toast(why); return; }
+                List<KeyValuePair<string, Action>> to = new List<KeyValuePair<string, Action>>();
+                foreach (CargoMark mk in Sim.CargoMarks) { CargoMark dest = mk; to.Add(new KeyValuePair<string, Action>(mk.Name, () => UI.Toast(Sim.CargoTeleport(p, tele, cell, dest)))); }
+                UI.OpenChoices(cell, "На какую метку отправить?", to);
+                return;
+            }
+            // WhiteMoon conveyor sorter marks: the lister sets the list, an empty hand turns it, a wrench takes it up
+            ConveyorSorter srt = left ? Sim.SorterAt(cell) : null;
+            if (srt != null && (p.HeldItem == null || StationSim.IsSorterLister(p.HeldItem.Def) || p.HeldItem.Def.tool == "wrench"))
+            {
+                string sm = Sim.UseOnSorter(p, srt);
+                if (sm != null) { UI.Toast(sm); return; }
+            }
+            // SierraBay12 chemical mine: a screwdriver disarms a planted one
+            ChemMine cm = left && p.HeldItem != null && p.HeldItem.Def.tool == "screwdriver" ? Sim.MineAt(cell) : null;
+            if (cm != null) { StartAction("Обезвреживаете мину", 5f, () => UI.Toast(Sim.DisarmMine(p, cm))); return; }
+            // WhiteMoon polarized windows: a capacitor installs, a multitool darkens the room's windows (StationSim.Spray)
+            if (left && p.HeldItem != null && (p.HeldItem.Def.tool == "multitool" || p.HeldItem.Def.type.StartsWith("/obj/item/stock_parts/capacitor")))
+            {
+                string pol = Sim.UsePolarizer(p, cell, p.HeldItem);
+                if (pol != null) { UI.Toast(pol); if (FogOfWar.Current != null) FogOfWar.Current.Refresh(0f, true); return; }
+            }
+            // WhiteMoon smithing: forge, anvil, water basin (StationSim.Forging)
+            ForgeStation smith = left ? Sim.SmithyAt(cell) : null;
+            if (smith != null)
+            {
+                if (smith.Kind == "wheel" && p.HeldItem != null && p.HeldItem.Def.type == "/obj/item/stack/clay")
+                {
+                    List<KeyValuePair<string, Action>> wo = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] ws in StationSim.WheelShapes) { string shape = ws[0]; wo.Add(new KeyValuePair<string, Action>(ws[1], () => StartAction("Вытягиваете глину на круге", 4f, () => UI.Toast(Sim.ThrowClay(p, smith, p.HeldItem, shape))))); }
+                    UI.OpenChoices(cell, "Что вылепить?", wo);
+                    return;
+                }
+                if (smith.Kind == "anvil" && smith.OnAnvil != null && smith.Making == null && p.HeldItem != null && p.HeldItem.Def.tool == "hammer")
+                {
+                    List<KeyValuePair<string, Action>> fo = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] fh in StationSim.ForgeChoices) { string head = fh[0]; fo.Add(new KeyValuePair<string, Action>(fh[1], () => UI.Toast(Sim.UseSmithy(p, smith, p.HeldItem, head)))); }
+                    UI.OpenChoices(cell, "Что ковать?", fo);
+                    return;
+                }
+                UI.Toast(Sim.UseSmithy(p, smith, p.HeldItem, null));
+                return;
+            }
+            // WhiteMoon ore veins: a pick works one for 10 s (StationSim.OreVeins)
+            OreVeinNode vein = left ? Sim.VeinAt(cell) : null;
+            if (vein != null)
+            {
+                string vc = Sim.VeinCheck(p, vein, p.HeldItem);
+                if (vc != null) { UI.Toast(StationSim.VeinName(vein.Kind) + ". " + vc); return; }
+                StartAction("Добываете руду", StationSim.VeinMineSeconds, () => UI.Toast(Sim.MineVein(p, vein)));
+                return;
+            }
+            // WhiteMoon ceramics: sand worked into water becomes clay (StationSim.Forging)
+            if (left && p.HeldItem != null && p.HeldItem.Def.type == "/obj/item/stack/ore/glass")
+            {
+                string cl = Sim.MakeClay(p, p.HeldItem, cell);
+                if (cl != null) { UI.Toast(cl); return; }
+            }
+            // Celadon fishing: a rod casts into water, strikes when it bites (StationSim.Fishing)
+            if (left && StationSim.IsRod(p.HeldItem)) { UI.Toast(Sim.UseRod(p, p.HeldItem, cell)); return; }
+            // WhiteMoon mold: a weapon or a welder cuts and burns it (StationSim.Mold)
+            if (left && (Sim.MoldPartAt(cell) != null || (Sim.Map.InBounds(cell.x, cell.y) && Sim.MoldResin.Contains(Sim.Map.Index(cell.x, cell.y)) && p.HeldItem != null)))
+            {
+                string mo = Sim.AttackMold(p, cell, p.HeldItem);
+                if (mo != null) { UI.Toast(mo); return; }
+            }
+            // the jukebox: its track list (StationSim.Jukebox)
+            int jb = left && p.HeldItem == null ? Sim.JukeboxAt(cell) : -1;
+            if (jb >= 0)
+            {
+                List<KeyValuePair<string, Action>> jo = new List<KeyValuePair<string, Action>>();
+                foreach (string[] tr in StationSim.JukeboxTracks) { string track = tr[0]; jo.Add(new KeyValuePair<string, Action>(tr[1], () => UI.Toast(Sim.PlayJukebox(p, jb, track)))); }
+                jo.Add(new KeyValuePair<string, Action>("Стоп", () => UI.Toast(Sim.PlayJukebox(p, jb, null))));
+                UI.OpenChoices(cell, "Музыкальный автомат", jo);
+                return;
+            }
+            // BM decal painter on a floor: a menu of decals (and the colour), turned the way you face
+            if (left && p.HeldItem != null && StationSim.IsDecalPainter(p.HeldItem.Def) && Sim.Map.DoorAt(cell.x, cell.y) == null)
+            {
+                ItemEntity dp = p.HeldItem;
+                List<KeyValuePair<string, Action>> dopts = new List<KeyValuePair<string, Action>>();
+                foreach (string[] dj in StationSim.DecalJobs) { string decal = dj[0]; dopts.Add(new KeyValuePair<string, Action>(dj[1], () => UI.Toast(Sim.PaintDecal(p, dp, cell, decal) ?? "Разметка нанесена. Тонер: " + Sim.PainterInk(dp) + "."))); }
+                dopts.Add(new KeyValuePair<string, Action>("Сменить цвет", () => UI.Toast(Sim.CycleDecalColor(dp))));
+                UI.OpenChoices(cell, "Разметка пола (" + Sim.DecalColorOf(dp) + ")", dopts);
+                return;
+            }
+            // the airlock painter on an airlock: a menu of BM's paint jobs (StationSim.AirlockPainter)
+            if (left && p.HeldItem != null && StationSim.IsAirlockPainter(p.HeldItem.Def))
+            {
+                DoorState pd = Sim.Map.DoorAt(cell.x, cell.y);
+                if (pd != null && pd.Info.kind == "airlock")
+                {
+                    List<string[]> jobs = Sim.PaintJobsFor(pd);
+                    if (jobs.Count == 0) { UI.Toast("Для этого шлюза нет окрасов."); return; }
+                    ItemEntity painter = p.HeldItem;
+                    List<KeyValuePair<string, Action>> opts = new List<KeyValuePair<string, Action>>();
+                    foreach (string[] j in jobs)
+                    {
+                        string job = j[1];
+                        opts.Add(new KeyValuePair<string, Action>(j[0], () => { string pr = Sim.PaintAirlock(Sim.Player, painter, pd, job); UI.Toast(pr ?? "Шлюз перекрашен. Тонер: " + Sim.PainterInk(painter) + "/" + StationSim.PainterCharges + "."); }));
+                    }
+                    UI.OpenChoices(cell, "Окрас шлюза (тонер " + Sim.PainterInk(painter) + "/" + StationSim.PainterCharges + ")", opts);
+                    return;
+                }
+            }
             // a click on a door opens or shuts it (tools keep their own work on it: crowbar, welder, multitool, screwdriver)
-            if (left && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool) || StationSim.IsEmag(p.HeldItem.Def)) && ClickDoor(cell)) return;
+            if (left && (p.HeldItem == null || string.IsNullOrEmpty(p.HeldItem.Def.tool) || StationSim.IsEmag(p.HeldItem.Def)) && pick.Door != null && ClickDoor(cell)) return;
             if (who == p && left && p.HeldItem != null) { UseOnSelf(); return; }
             // What the cursor is on (by sprite), not just the tile.
-            PickResult pick = Pick(w);
             List<ItemEntity> items = new List<ItemEntity>();
             if (pick.Item != null) items.Add(pick.Item);
             // a wall-mounted button or APC registered on a door's tile must not take the click meant for the door
-            Machine mach = pick.Machine ?? (pick.Object < 0 && pick.Door == null ? Sim.FloorMachineAt(cell) : null);
+            Machine mach = pick.Machine;
             if (!p.CanAct) { UI.Toast("Вы не можете действовать."); return; }
             if (p.HeldItem != null && StationSim.IsSpraycan(p.HeldItem.Def) && p.Intent != StationSim.IntentHarm && items.Count == 0)
             {
@@ -677,9 +968,15 @@ namespace Starforge
                 return;
             }
             // tools and stacks on walls, girders, frames, machines, windows: building and taking apart by hand (BM tool_act)
-            if (p.HeldItem != null && p.Intent != StationSim.IntentHarm)
+            if (p.HeldItem != null && p.Intent != StationSim.IntentHarm && pick.Item == null)
             {
-                BuildStep bs = Sim.PlanBuild(p, cell, p.HeldItem, pick.Object, mach ?? pick.Machine, pick.Door);
+                Int2 buildCell = cell;
+                if (pick.Object >= 0)
+                {
+                    StationObject target = Sim.Map.File.objects[pick.Object];
+                    buildCell = new Int2(target.x, target.y);
+                }
+                BuildStep bs = Sim.PlanBuild(p, buildCell, p.HeldItem, pick.Object, mach, pick.Door, precise: true);
                 if (bs != null)
                 {
                     if (bs.Seconds <= 0f) { string br = bs.Do(); if (br != null) UI.Toast(br); }
@@ -762,21 +1059,12 @@ namespace Starforge
             { string r = Sim.PutInStorage(p, items[0]); UI.Toast(r ?? ("Положено в " + items[0].Def.name + ".")); return; }
             if (mach != null && StationSim.IsRoomAtmosDevice(mach)) mach = null;   // vents and scrubbers are set from the air alarm, not by hand
             if (mach != null && (mach.Center - p.Position).magnitude <= 1.9f) { UseMachine(mach); return; }
-            // a light fixture: the tube out by hand, a new tube in (BM machinery/lighting.dm)
-            if (p.HeldItem == null || p.HeldItem.Def.type.StartsWith("/obj/item/light/"))
+            if (pick.Lamp != null)
             {
-                LightSource lamp = Sim.LampAt(cell);
-                if (lamp != null && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.8f)
-                {
-                    string lh = Sim.LampHand(p, lamp, p.HeldItem);
-                    if (lh != null) { UI.Toast(lh); return; }
-                }
-            }
-            // a light replacer on a broken light (BM lightreplacer.dm ReplaceLight)
-            if (p.HeldItem != null && StationSim.IsLightReplacer(p.HeldItem.Def))
-            {
-                string lr = Sim.ReplaceLightAt(p, cell, p.HeldItem);
-                if (lr != null) { UI.Toast(lr); return; }
+                ItemEntity held = p.HeldItem;
+                string result = held != null && StationSim.IsLightReplacer(held.Def)
+                    ? Sim.ReplaceLight(p, pick.Lamp, held) : Sim.LampHand(p, pick.Lamp, held);
+                if (result != null) { UI.Toast(result); return; }
             }
             // a mop or soap on a floor tile next to you: clean it (BM mop.dm afterattack, soap do_after cleanspeed)
             if (p.HeldItem != null && (StationSim.IsMop(p.HeldItem.Def) || StationSim.IsSoap(p.HeldItem.Def)) && Mathf.Max(Mathf.Abs(cell.x - p.Cell.x), Mathf.Abs(cell.y - p.Cell.y)) <= 1 && !Sim.Map.IsSolid(cell.x, cell.y))
@@ -791,7 +1079,7 @@ namespace Starforge
             if (ClickBuild(cell)) return;
             if (ClickStructure(cell)) return;
             if (ClickWall(cell)) return;
-            if (ClickAirlock(cell)) return;
+            if (pick.Door != null && ClickAirlock(cell)) return;
             if (ClickCable(cell)) return;
             if (ClickPipe(cell)) return;
             if (Sim.Map.IsTable(cell.x, cell.y) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.7f)
@@ -951,6 +1239,17 @@ namespace Starforge
             if (cr == null || !left) return false;
             ItemEntity h = p.HeldItem;
             if (h != null && h.Def.type.StartsWith("/obj/item/slime_scanner")) { UI.Toast(DescribeCreature(cr)); Sound.Click(); return true; }
+            if (StationSim.IsBotKind(cr.Kind) && h != null && !cr.Dead)   // BM bot attackby: panel, welder, ID, upgrades
+            {
+                string bu = Sim.BotUseItem(p, cr, h);
+                if (bu != null) { UI.Toast(bu); Sound.Click(); return true; }
+            }
+            if (h != null && h.Def.kind == "food" && p.Intent != StationSim.IntentHarm && cr.Kind == "fauna")   // SierraBay12 taming: feed by hand
+            {
+                string fr = Sim.FeedCreature(p, cr, h);
+                if (fr != null) { UI.Toast(fr); return true; }
+            }
+            if (h == null && p.Intent != StationSim.IntentHarm && cr.Owner == p) { UI.Toast(Sim.CommandPet(p, cr)); return true; }
             if (p.Intent == StationSim.IntentHarm || (h != null && h.Def.force >= 5))
             {
                 if (attackCooldown > 0f) return true;
@@ -959,6 +1258,7 @@ namespace Starforge
                 if (r != null) UI.Toast(r);
                 return true;
             }
+            if (StationSim.IsBotKind(cr.Kind) && !cr.Dead && (cr.Position - p.Position).magnitude < 1.6f) { UI.OpenBot(cr); return true; }   // BM: a click opens the bot's control panel
             if (cr.Kind == "fauna" && !cr.Dead)
             {
                 FaunaDef fd = StationSim.FaunaOf(cr.Type);
@@ -980,6 +1280,13 @@ namespace Starforge
                             : d.role == "pet" ? "станционный любимец (клик — погладить)" : d.role == "critter" ? "пугливый, убегает от людей" : "пасётся и никого не трогает";
                 return nm + ": " + what + ". Здоровье " + Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(d.health) + ".";
             }
+            string hp = Mathf.RoundToInt(c.Health) + "/" + Mathf.RoundToInt(StationSim.BotMaxHealth(c));
+            if (c.Kind == "medbot") return c.Dead ? "Сломанный медбот: остывает на полу." : "Медбот: лечит раненых рядом (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "secbot") return c.Dead ? "Сломанный секбот: валяется на полу." : "Секбот: патрулирует и задерживает разыскиваемых (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "firebot") return c.Dead ? "Сломанный пожарный бот: валяется на полу." : "Пожарный бот: тушит очаги и горящих людей (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "cleanbot") return c.Dead ? "Сломанный уборочный бот: валяется на полу." : "Уборочный бот: выискивает грязь (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "honkbot") return c.Dead ? "Сломанный хонкбот: валяется на полу." : "Хонкбот: ходит за людьми и сигналит (клик — панель). Целостность " + hp + ".";
+            if (c.Kind == "floorbot") return c.Dead ? "Сломанный флорбот: валяется на полу." : "Флорбот: заделывает оголённый пол плиткой (клик — панель). Целостность " + hp + ".";
             if (c.Kind == "monkey") return c.Dead ? "Мёртвая обезьяна. Переработчик обезьян сделает из неё кубик." : "Обезьяна. Слаймы ею питаются.";
             if (c.Dead) return "Мёртвый " + c.Colour + " слайм. Процессор слаймов достанет из него экстракт.";
             return c.Name + " — питание " + Mathf.RoundToInt(c.Nutrition) + ", рост " + c.AmountGrown + "/10, шанс мутации " + Mathf.RoundToInt(c.MutationChance) + "%, здоровье " + Mathf.RoundToInt(c.Health) + ".";
@@ -1004,7 +1311,7 @@ namespace Starforge
 
         /// <summary>Fax machines and photocopiers (BM paperwork machinery on the map).</summary>
         /// <summary>The ash walkers' nest: harm intent hits it (the held item's force, else a punch).</summary>
-        bool ClickAshNest(Int2 cell)
+        bool ClickAshNest(Int2 cell, PickResult pick)
         {
             CrewMember p = Sim.Player;
             foreach (StationSim.AshNest n in Sim.AshNests)
@@ -1035,14 +1342,14 @@ namespace Starforge
             // light fixtures put up and taken down by hand, and the RLD (StationSim.LightBuild)
             {
                 ItemEntity lh = p.HeldItem;
-                if (lh != null && StationSim.IsRld(lh.Def)) { UI.Toast(Sim.RldUse(p, lh, cell)); return true; }
+                if (lh != null && StationSim.IsRld(lh.Def)) { UI.Toast(Sim.RldUse(p, lh, cell, pick.Lamp)); return true; }
                 if (lh != null && StationSim.IsFixtureFrame(lh.Def) && (new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude <= 1.8f)
                 { string mr = Sim.MountFixtureFrame(p, lh, cell); if (mr != null) { UI.Toast(mr); return true; } }
-                LightFrame lf = Sim.LightFrameAt(cell);
+                LightFrame lf = pick.Object >= 0 ? Sim.LightFrames.Find(f => f.Obj == pick.Object) : null;
                 if (lf != null) { string wr = Sim.WorkLightFrame(p, lf, lh); if (wr != null) { UI.Toast(wr); return true; } }
                 if (lh != null && lh.Def.tool == "screwdriver")
                 {
-                    LightSource fx = Sim.FixtureAt(cell);
+                    LightSource fx = pick.Lamp;
                     if (fx != null) { string or = Sim.OpenFixture(p, fx, lh); if (or != null) { UI.Toast(or); return true; } }
                 }
             }
@@ -1219,32 +1526,25 @@ namespace Starforge
         public void ExamineAt(Int2 cell, CrewMember who, Vector2 w)
         {
             string text;
-            List<ItemEntity> items = ItemsUnder(w);
             PickResult pk = Pick(w);
-            DoorState d = Sim.Map.DoorAt(cell.x, cell.y);
-            Machine m = pk.Machine ?? (pk.Object < 0 && d == null ? Sim.FloorMachineAt(cell) : null);
-            List<int> objs = Sim.TouchableObjects(cell);
-            if (who != null) text = Sim.Examine(who);
-            else if (items.Count > 0) text = Sim.DescribeItem(items[0]);
-            else if (m != null) text = Sim.DescribeMachine(m);
-            else if (d != null) text = Sim.DescribeDoor(d);
-            else if (objs.Count > 0) text = Sim.DescribeObject(objs[0]);
+            if (who != null)
+            {
+                // WhiteMoon/BM examine: a compact card — who, what species and job, then what they wear and how they are
+                string body = Sim.Examine(who);
+                int nl = body.IndexOf('\n');
+                body = nl >= 0 ? body.Substring(nl + 1) : "";
+                SpeciesDef sd = who.Profile != null ? Catalog.Species.Find(x => x.id == who.Profile.species) : null;
+                string species = who.IsSilicon ? "Синтетик" : who.Profile != null && !string.IsNullOrEmpty(who.Profile.customSpecies) ? who.Profile.customSpecies : sd != null ? sd.name : "Человек";
+                bool hidden = who.Disfigured && who != Sim.Player;
+                UI.ExamineCardToChat(who == Sim.Player ? who.Name : Sim.VisibleName(who), species + (hidden || who.IsSilicon ? "" : " · " + who.JobName) + (who.Profile != null && who.Profile.age > 0 && !who.IsSilicon ? " · " + who.Profile.age + " лет" : ""), body);
+                return;
+            }
+            else if (pk.Item != null) text = Sim.DescribeItem(pk.Item);
+            else if (pk.Machine != null) text = Sim.DescribeMachine(pk.Machine);
+            else if (pk.Door != null) text = Sim.DescribeDoor(pk.Door);
+            else if (pk.Object >= 0) text = Sim.DescribeObject(pk.Object);
             else text = Sim.DescribeTurf(cell);
             UI.ExamineToChat(text);
-        }
-
-        /// <summary>Floor items under the cursor, nearest first.</summary>
-        List<ItemEntity> ItemsUnder(Vector2 w)
-        {
-            List<ItemEntity> l = new List<ItemEntity>();
-            for (int dy = -1; dy <= 1; dy++)
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    List<ItemEntity> c = Sim.ItemsAt(new Int2(Mathf.FloorToInt(w.x) + dx, Mathf.FloorToInt(w.y) + dy));
-                    if (c != null) foreach (ItemEntity e in c) if ((e.Pos - w).magnitude < 0.55f) l.Add(e);
-                }
-            l.Sort((a, b) => (a.Pos - w).sqrMagnitude.CompareTo((b.Pos - w).sqrMagnitude));
-            return l;
         }
 
         public void ClickItem(ItemEntity e)
@@ -1265,6 +1565,8 @@ namespace Starforge
                 if (cu != null) { UI.Toast(cu); Sound.Click(); return; }
                 string mr = Sim.ModUse(p, p.HeldItem, e);   // MOD shell assembly, the control unit's panel, modules and cell
                 if (mr != null) { if (mr.Length > 0) UI.Toast(mr); Sound.Click(); return; }
+                string ba = Sim.BotAssemblyUse(p, p.HeldItem, e);   // BM bot frames: bucket + sensor, helmet + signaler...
+                if (ba != null) { UI.Toast(ba); Sound.Click(); return; }
             }
             string r = Sim.PickUpActive(p, e);
             if (r != null) UI.Toast(r); else Sound.Click();
@@ -1282,7 +1584,8 @@ namespace Starforge
                 case StationSim.IntentHelp:
                     if (!left) { UI.Toast(Sim.Examine(t)); return; }
                     if (held != null && StationSim.IsForensicScanner(held.Def) && dist <= 8.5f) { UI.Toast(Sim.ForensicScan(p, held, null, t)); return; }   // BM detective_scanner, range 8
-                    if (dist > 1.7f) { UI.OpenWheel(t); return; }
+                    if (dist > 1.7f) { UI.Toast("Ctrl+Shift+ЛКМ или ПКМ → «Меню взаимодействия»."); return; }
+                    if (held != null && LewdItemOnPartner(t, held)) return;
                     if (held != null && held.Def.kind == "cuffs" && !t.Cuffed)
                     { StartAction("Надеваете наручники на " + t.FirstName, 3f, () => { if (!Sim.CuffBy(p, t)) UI.Toast(t.FirstName + " вырывается."); }); return; }
                     if (held != null && (held.Def.type.StartsWith("/obj/item/defibrillator") || held.Def.type.StartsWith("/obj/item/shockpaddles")) && t.Dead)
@@ -1302,7 +1605,7 @@ namespace Starforge
                     { StartAction("Чините протез " + t.FirstName, 3f, () => UI.Toast(Sim.RepairProsthesis(p, t, p.HeldItem))); return; }
                     if (t.Critical || t.Dead) { StartAction("Сердечно-лёгочная реанимация", 3f, () => Sim.HelpPerson(p, t)); return; }
                     if (t.Lying) { Sim.HelpPerson(p, t); return; }
-                    UI.OpenWheel(t);
+                    UI.Toast("Ctrl+Shift+ЛКМ или ПКМ → «Меню взаимодействия».");
                     return;
                 case StationSim.IntentDisarm:
                     if (dist > 1.6f) { UI.Toast("Слишком далеко."); return; }
@@ -1328,6 +1631,25 @@ namespace Starforge
                     AttackAt(t);
                     return;
             }
+        }
+
+        /// <summary>LMB on a partner (help intent, in reach) with an ERP item: a toy, the paddle, the feather or a restraint is
+        /// offered to them (at once inside a scene with them); the rope opens the ERP panel on them for the tie choice.</summary>
+        bool LewdItemOnPartner(CrewMember t, ItemEntity held)
+        {
+            CrewMember p = Sim.Player;
+            string type = held.Def.type;
+            if (!StationSim.LewdEnabled(p) || !AdultCatalog.IsAdult(type) || type == AdultCatalog.Barrier) return false;
+            if (type == AdultCatalog.Rope) { UI.OpenErpPanel(t); return true; }
+            StationSim.LewdAction a;
+            if (AdultCatalog.IsToy(type)) a = StationSim.LewdAction.Toy;
+            else if (type == AdultCatalog.Paddle) a = StationSim.LewdAction.Spank;
+            else if (type == AdultCatalog.Feather) a = StationSim.LewdAction.Tickle;
+            else if (AdultCatalog.IsRestraint(type)) a = StationSim.LewdAction.Dress;
+            else return false;
+            string r = Sim.RequestLewd(p, t, a);
+            if (r != null) UI.Toast(r);
+            return true;
         }
 
         void AttackAt(CrewMember who)
@@ -1381,6 +1703,30 @@ namespace Starforge
 
         public void TryAttack(CrewMember who) { AttackAt(who); }
 
+        bool ApplyHeldToMachine(CrewMember who, Machine machine)
+        {
+            ItemEntity held = who.HeldItem;
+            if (held == null || held.Holder != who || !who.CanAct ||
+                Vector2.Distance(who.Position, machine.Center) > 1.9f || Sim.Map.Away(machine.X, machine.Y)) return false;
+
+            string type = machine.Cls;
+            bool vessel = (type == "cryo" || type == "chem_master" || type == "chem_heater") && StationSim.IsBeakerLike(held.Def);
+            bool sample = type == "analyzer";
+            bool sheets = (type == "ore_silo" || type == "protolathe" || type == "autolathe" || type == "imprinter" || type == "mechfab")
+                && held.Def.kind == "sheet";
+            bool card = type == "id_console" && held.Def.kind == "id";
+            if (!vessel && !sample && !sheets && !card) return false;
+
+            // The host replays this world click and owns the transfer.
+            if (NetRole == NetRole.Client) return true;
+            if (machine.Broken) { UI.Toast("Устройство неисправно."); return true; }
+            if (vessel) UI.Toast(Sim.InsertBeaker(who, machine, held));
+            else if (sample) UI.Toast(Sim.LoadSample(machine, who) ?? "Образец загружен.");
+            else if (card) UI.Toast(Sim.IdInsert(who, machine, held));
+            else UI.Toast(Sim.InsertSheets(held) ? "Материал добавлен в силос." : "Этот материал нельзя загрузить.");
+            return true;
+        }
+
         public void UseMachine(Machine m)
         {
             CrewMember p = Sim.Player;
@@ -1390,12 +1736,14 @@ namespace Starforge
                 string em = Sim.EmagMachine(p, p.HeldItem, m);   // BM emag_act
                 if (em != null) { UI.Toast(em); return; }
             }
+            if (ApplyHeldToMachine(p, m)) return;
             if (p.HeldItem != null && p.HeldItem.Def.tool == "wrench")
             {
                 string wr = Sim.WrenchPortable(p, m.Cell);   // a canister / portable pump / scrubber on or off its port
                 if (wr != null) { UI.Toast(wr); return; }
             }
-            if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && StationSim.HoldsPeople(m))
+            if (m.Occupant != null && m.Cls != "closet" && m.Cls != "disposal" && m.Cls != "sleeper" && m.Cls != "cryo"
+                && StationSim.HoldsPeople(m))
             {
                 // Sleeper, cryo cell, morgue tray: open it and the person inside comes out.
                 string who = m.Occupant.FirstName;
@@ -1419,8 +1767,11 @@ namespace Starforge
                 UI.OpenMachine(m);
                 return;
             }
+            if (m.Cls == "sleeper" || m.Cls == "cryo") { UI.OpenMachine(m); return; }   // BM sleeper panel / cryo cell controls
             if (m.Cls == "cryo_console") { UI.OpenMachine(m); return; }
             if (m.Cls == "dna_console") { UI.OpenMachine(m); return; }   // BM DNA console
+            if (m.Cls == "clone_console") { UI.OpenMachine(m); return; }   // BM cloning console
+            if (m.Cls == "clonepod") { UI.Toast(Sim.ClonePodStatus(m)); return; }   // BM clonepod: a status readout on the glass
             if (m.Cls == "dna_scanner" && m.Occupant == null) { string ds = Sim.PutPersonIn(p, p, m); UI.Toast(ds ?? "Вы ложитесь в ДНК-сканер. Кликните ещё раз, чтобы выйти."); return; }
             if (m.Cls == "holodeck") { UI.OpenMachine(m); return; }   // BM holodeck control console
             if (m.Cls == "pool_controller")   // BM pool controller: a container feeds it, otherwise its window
@@ -1445,6 +1796,12 @@ namespace Starforge
                 return;
             }
             if (m.Cls == "ai_slipper") { UI.Toast(Sim.UseFoamDispenser(p, m)); return; }   // BM foam dispenser   // BM cryopod oversight console
+            if (m.Cls == "shieldgen") { UI.Toast(Sim.ToggleShield(p, m)); return; }   // SierraBay12 hull shield
+            if (m.Cls == "bsminer" || (m.Cls == "ore_silo" && p.HeldItem != null && p.HeldItem.Def.tool == "multitool"))   // BM bluespace miner (StationSim.HermitChain)
+            {
+                string bs = Sim.UseOnBsMiner(p, m, p.HeldItem);
+                if (bs != null) { UI.Toast(bs); return; }
+            }
             if (m.Cls == "cryopod" && m.Occupant == null)   // BM cryopod: climb in (drag someone onto it to put them in)
             {
                 string cp = Sim.PutPersonIn(p, p, m);
@@ -1477,7 +1834,8 @@ namespace Starforge
                 if (rb != null) UI.Toast(rb);
                 return;
             }
-            if (m.Cls == "mirror") { UI.OpenMachine(m); return; }   // BM mirror: grooming
+            if (m.Cls == "mirror") { UI.OpenMachine(m); return; }
+            if (m.Cls == "ammo_workbench") { UI.Toast(Sim.UseAmmoBench(p, m, p.HeldItem)); return; }   // WhiteMoon ammo workbench   // BM mirror: grooming
             if (m.Cls == "loot_pile")   // BM trash pile: scavenge it (12 s, a shovel 7.2 s)
             {
                 ItemEntity tool = p.HeldItem != null && p.HeldItem.Def.tool == "shovel" ? p.HeldItem : null;
@@ -1547,7 +1905,6 @@ namespace Starforge
             }
             if (m.Cls == "chem_master" || m.Cls == "chem_heater")
             {
-                if (p.HeldItem != null && StationSim.IsBeakerLike(p.HeldItem.Def)) { UI.Toast(Sim.InsertBeaker(p, m, p.HeldItem)); return; }
                 UI.OpenMachine(m);
                 return;
             }
@@ -1689,7 +2046,7 @@ namespace Starforge
             if (t == null && Sim.Breaches.Contains(bi))
                 t = Sim.CreateTask(TaskKind.SealBreach, "engineering", cell, null, "пробоина", 3);
             if (t == null) return;
-            if (t.Kind == TaskKind.Medical) { UI.Toast("Используйте аптечку на пострадавшем (колесо взаимодействия)."); return; }
+            if (t.Kind == TaskKind.Medical) { UI.Toast("Используйте аптечку на пострадавшем (меню взаимодействия: Ctrl+Shift+ЛКМ)."); return; }
             string tool = ToolFor(t.Kind);
             // by hand, as in BM: the tool must be in the active hand (a welder lit), not just somewhere on the belt
             if (tool != null && (p.HeldItem == null || p.HeldItem.Def.tool != tool)) { UI.Toast("Возьмите в руку: " + ToolName(tool) + "."); return; }
@@ -1702,12 +2059,36 @@ namespace Starforge
         /// <summary>A timed action (BM do_after). While one runs, another on the same tile starts alongside it (two hands,
         /// one spot: unscrew a panel while the cable is cut), anything else waits in the queue and starts when the hands
         /// are free. Moving or being stunned drops them all.</summary>
+        /// <summary>Inflatables (StationSim.Inflatables): a folded one in hand inflates on a free tile beside you (a second);
+        /// a click on a door opens it, Ctrl+click lets the air out, a sharp edge punctures it.</summary>
+        bool ClickInflatable(Int2 cell, bool left)
+        {
+            if (!left) return false;
+            CrewMember p = Sim.Player;
+            Inflatable f = Sim.InflatableAt(cell);
+            ItemEntity held = p.HeldItem;
+            if (f == null)
+            {
+                if (held == null || !StationSim.IsInflatable(held.Def)) return false;
+                if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
+                ItemEntity it = held;
+                StartAction("Надуваете " + (it.Def.type == StationSim.InflatableDoor ? "дверь" : "стену"), 1f, () => { string why = Sim.Inflate(Sim.Player, it, cell); if (why != null) UI.Toast(why); });
+                return true;
+            }
+            if ((new Vector2(cell.x + 0.5f, cell.y + 0.5f) - p.Position).magnitude > 1.6f) return false;
+            if ((Keybinds.CurrentMods() & Keybinds.Ctrl) != 0) { StartAction("Спускаете воздух", 2.5f, () => Sim.Deflate(f, false)); return true; }
+            if (held != null && held.Def.sharp) { Sim.DamageInflatable(f, 20f); UI.Toast("Вы протыкаете мембрану."); return true; }
+            if (f.Door) { Sim.ToggleInflatableDoor(f); return true; }
+            return false;
+        }
+
         public PlayerAction StartAction(string label, float seconds, Action done)
         {
             Vector2 mw = MouseWorld();
-            PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)) };
+            PlayerAction a = new PlayerAction { Label = label, Duration = seconds, Start = Sim.Player.Position, Done = done, Cell = new Int2(Mathf.FloorToInt(mw.x), Mathf.FloorToInt(mw.y)), Held = Sim.Player.HeldItem, HeldSet = true };
             if (CurrentAction == null) { CurrentAction = a; return a; }
-            if (a.Cell == CurrentAction.Cell && ParallelActions.Count < MaxParallel && label != CurrentAction.Label) { ParallelActions.Add(a); return a; }
+            // different jobs run side by side (two hands, two things within reach); the same job twice waits its turn
+            if (ParallelActions.Count < MaxParallel && label != CurrentAction.Label && !ParallelActions.Exists(x => x.Label == label)) { ParallelActions.Add(a); return a; }
             if (QueuedActions.Count >= MaxQueued) { UI.Toast("Очередь действий полна."); return a; }
             QueuedActions.Add(a);
             UI.Toast("В очереди: " + label + " (" + QueuedActions.Count + ").");
@@ -1728,6 +2109,7 @@ namespace Starforge
         {
             if (CurrentAction == null) return;
             if ((Sim.Player.Position - CurrentAction.Start).magnitude > 0.4f || (!Sim.Player.CanAct && !(CurrentAction.WhileDown && !Sim.Player.Dead))) { CancelActions("Действие прервано."); return; }
+            if (CurrentAction.HeldSet && CurrentAction.Held != null && Sim.Player.HeldItem != CurrentAction.Held) { CancelActions("Действие прервано: в руке уже не " + CurrentAction.Held.Def.name + "."); return; }
             for (int i = ParallelActions.Count - 1; i >= 0; i--)
             {
                 PlayerAction pa = ParallelActions[i];
@@ -1750,6 +2132,7 @@ namespace Starforge
                 QueuedActions.RemoveAt(0);
                 CurrentAction.Start = Sim.Player.Position;
                 CurrentAction.Elapsed = 0f;
+                CurrentAction.Held = Sim.Player.HeldItem;
             }
         }
 
@@ -1761,6 +2144,10 @@ namespace Starforge
             CrewMember p = Sim.Player;
             ItemEntity h = p.HeldItem;
             if (h == null) return;
+            if (StationSim.LewdHandsBound(p)) { UI.Toast("Руки связаны. /lewd untie или стоп-слово в ERP-панели."); return; }
+            if (h.Def.type == AdultCatalog.Rope || h.Def.type == AdultCatalog.Paddle) { UI.OpenErpPanel(null); return; }
+            if (h.Def.kind == "adult_device") { UI.Toast(Sim.UseLewdItem(p, h)); return; }   // a toy clicked on yourself
+            if (AdultCatalog.IsRestraint(h.Def.type) && StationSim.LewdEnabled(p)) { UI.Toast(Sim.LewdSelf(p, "wear", 0)); return; }
             if (h.Chem != null && (StationSim.IsPill(h) || StationSim.IsInjector(h))) { string md = Sim.Medicate(p, p, h); if (md != null) UI.Toast(md); return; }
             if (h.Def.kind == "food" || h.Fried > 0 || h.Def.kind == "drink" || (h.Def.volume > 0f && h.Def.type.Contains("/glass/"))) { UI.Toast(Sim.Consume(p, h)); return; }
             if (h.Def.kind == "medical") { StartAction("Обрабатываете свои раны", 2f, () => { if (p.HeldItem == null) return; Sim.UseMedical(p, p, p.HeldItem); UI.Toast("Вы обработали раны."); }); return; }
@@ -1778,6 +2165,11 @@ namespace Starforge
                 if (p.Embedded.Count > 0) { ItemEntity stuck = p.Embedded[0]; StartAction("Выдёргиваете " + StationSim.ItemName(stuck), StationSim.PullOutSeconds(stuck), () => { string r = Sim.PullOutEmbedded(p); if (r != null) UI.Toast(r); }); }
                 return;
             }
+            if (StationSim.LewdHandsBound(p)) { UI.Toast("Руки связаны. /lewd untie или стоп-слово в ERP-панели."); return; }
+            if (h.Def.type == AdultCatalog.Rope || h.Def.type == AdultCatalog.Paddle) { UI.OpenErpPanel(null); return; }
+            if (h.Def.type == AdultCatalog.Vibrator || h.Def.type == AdultCatalog.Wand) { UI.Toast(Sim.ToggleLewdToy(p, h)); return; }   // Z: on / off
+            if (h.Def.type == AdultCatalog.Barrier) { UI.Toast(Sim.UseLewdItem(p, h)); return; }
+            if (h.Def.kind == "adult_device") { UI.Toast(h.Def.name + ": ЛКМ по себе — использовать, ЛКМ по партнёру — предложить."); return; }
             // Ammo: a magazine or rounds with a gun in the other hand load it; Z on a gun drops its magazine.
             ItemEntity other = p.OtherHand;
             { string ir = Sim.ImplantHandsUse(p, h, other); if (ir != null) { UI.Toast(ir); return; } }   // implant case ↔ implanter, syringe → chem implant
@@ -1828,6 +2220,42 @@ namespace Starforge
             if (h.Def.type == StationSim.AmeControlPack) { StartAction("Распаковываете блок управления", 5f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeControl(p, h)); }); return; }
             if (h.Def.type == StationSim.AmeShieldPack) { if (!p.HasTool("multitool")) { UI.Toast("Нужен мультитул, чтобы активировать упаковку."); return; } StartAction("Активируете секцию реактора", 2f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployAmeShield(p, h)); }); return; }
             if (h.Def.type == StationSim.MailmatDeployer) { StartAction("Развёртываете почтомат", 7f, () => { if (p.HeldItem == h) UI.Toast(Sim.DeployMailmat(p, h)); }); return; }
+            if (StationSim.IsSorterLister(h.Def)) { UI.Toast(Sim.UseLister(p, h)); return; }
+            if (StationSim.IsHypoMk2(h.Def)) { UI.Toast(Sim.UseHypoMk2(p, h)); return; }   // BM hypospray Mk.II: load / unload a vial
+            if (StationSim.IsQuickCade(h.Def))   // WhiteMoon C.U.C.K.S. quick-deploy barricade
+            {
+                string qc = Sim.QuickCadeCheck(p);
+                if (qc != null) { UI.Toast(qc); return; }
+                StartAction("Разворачиваете баррикаду", 3f, () => UI.Toast(Sim.DeployQuickCade(p, h) ?? "Баррикада развёрнута."));
+                return;
+            }
+            if (h.Def.type == StationSim.CargoTeleporter) { UI.Toast(Sim.PlaceCargoMark(p, h)); return; }   // WhiteMoon cargo teleporter   // WhiteMoon conveyor sorter
+            if (h.Def.type == StationSim.MinePlate)   // SierraBay12 chemical mine: plant it with a ready grenade in the other hand
+            {
+                ItemEntity charge;
+                string mc = Sim.MineCheck(p, h, out charge);
+                if (mc != null) { UI.Toast(mc); return; }
+                StartAction("Устанавливаете мину", 4f, () => UI.Toast(Sim.PlantMine(p, h, charge)));
+                return;
+            }
+            if (h.Def.type == "/obj/item/glassblowing/molten_glass")   // WhiteMoon glassblowing: blow it into a shape
+            {
+                List<KeyValuePair<string, Action>> go = new List<KeyValuePair<string, Action>>();
+                foreach (string[] gs in StationSim.GlassShapes) { string shape = gs[0]; go.Add(new KeyValuePair<string, Action>(gs[1], () => StartAction("Выдуваете стекло", 3f, () => UI.Toast(Sim.BlowGlass(p, h, shape))))); }
+                UI.OpenChoices(p.Cell, "Выдуть", go);
+                return;
+            }
+            if (h.Def.type == "/obj/item/stack/sheet/mineral/stone")   // WhiteMoon stone: a forge, an anvil, a basin (StationSim.Forging)
+            {
+                List<KeyValuePair<string, Action>> so = new List<KeyValuePair<string, Action>>();
+                so.Add(new KeyValuePair<string, Action>("Горн (10 блоков)", () => UI.Toast(Sim.BuildSmithy(p, h, "forge"))));
+                so.Add(new KeyValuePair<string, Action>("Наковальня (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "anvil"))));
+                so.Add(new KeyValuePair<string, Action>("Чан с водой (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "basin"))));
+                so.Add(new KeyValuePair<string, Action>("Печь для сауны (10)", () => UI.Toast(Sim.BuildSmithy(p, h, "sauna"))));
+                so.Add(new KeyValuePair<string, Action>("Гончарный круг (5)", () => UI.Toast(Sim.BuildSmithy(p, h, "wheel"))));
+                UI.OpenChoices(p.Cell, "Построить из камня", so);
+                return;
+            }
             if (StationSim.IsMetalSheet(h.Def) || StationSim.IsWoodPlank(h.Def) || StationSim.HasStackRecipes(h.Def)) { UI.OpenCraft(h); return; }
             if (StationSim.IsPaper(h.Def) || StationSim.IsBook(h.Def)) { UI.OpenPaper(h); return; }
             if (StationSim.IsPaperBin(h.Def)) { UI.Toast(Sim.TakePaper(p, h)); return; }

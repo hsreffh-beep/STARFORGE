@@ -20,7 +20,7 @@ import dmi as dmi_reader
 ROOT = sys.argv[1]
 OUT = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(HERE), "Assets", "STARFORGE", "Resources", "Stations", "BoxStation")
 PREFIXES = ("/obj/structure/chair", "/obj/structure/bed", "/obj/structure/railing", "/obj/structure/pew")
-DIR_INDEX = {2: 0, 1: 1, 4: 2, 8: 3}
+DIR_INDEX = {2: 0, 1: 1, 4: 2, 8: 3, 6: 4, 10: 5, 5: 6, 9: 7}
 SIZE = 2048
 
 db = DMTypes.load(ROOT)
@@ -166,11 +166,16 @@ for pseudo, icon, state in EXTRAS:
         rotations.append({"type": pseudo, "dir": d, "s": pack(img), "over": -1})
 
 # computers without power (BM computer update_overlays with NOPOWER): the case and the "_off" keyboard, no screen
+def console_frame(im, w, h, state, direction):
+    di = DIR_INDEX.get(direction, 0)
+    return dmi_reader.frame(im, w, h, state["index"] + (di if di < state["dirs"] else 0))
+
+
 done_off = set()
 for o in data["objects"]:
     t = o.get("type") or ""
     d = o.get("dir", 2)
-    if not t.startswith("/obj/machinery/computer") or (t, d) in done_off or d not in DIR_INDEX:
+    if not t.startswith("/obj/machinery/computer") or (t, d) in done_off:
         continue
     done_off.add((t, d))
     icon = s_(db.var(t, "icon"))
@@ -182,12 +187,11 @@ for o in data["objects"]:
     st = states.get(base) or states.get("")
     if st is None:
         continue
-    di = DIR_INDEX[d] if st["dirs"] >= 4 else 0
-    img = dmi_reader.frame(im, w, h, st["index"] + di)
+    img = console_frame(im, w, h, st, d)
     key = s_(db.var(t, "icon_keyboard"))
     ks = states.get((key or "") + "_off") if key else None
     if ks is not None:
-        kimg = dmi_reader.frame(im, w, h, ks["index"] + (DIR_INDEX[d] if ks["dirs"] >= 4 else 0))
+        kimg = console_frame(im, w, h, ks, d)
         if kimg.size == img.size:
             img = Image.alpha_composite(img.copy(), kimg)
     if img.getbbox() is None:

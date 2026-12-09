@@ -50,7 +50,6 @@ namespace Starforge
             DrawStatusPanel(sim, me);
             DrawStorage();
             DrawTileMenu();
-            DrawHoverLabel();
             DrawWires();
             DrawDragItemGhost(me);
             if (me.Dead && !game.AGhost) DrawDeathCard(sim);
@@ -69,6 +68,12 @@ namespace Starforge
         }
 
         // ------------------------------------------------------------ slots
+
+        internal Vector2 DemoHandScreenPoint()
+        {
+            Vector2 p = slotRects["hand0"].center * Scale;
+            return new Vector2(p.x, Screen.height - p.y);
+        }
 
         readonly Dictionary<string, Rect> slotRects = new Dictionary<string, Rect>();
         string hudDragFrom;
@@ -361,6 +366,10 @@ namespace Starforge
                     {
                         if (Event.current.button == 1 && me.Hands[h] != null) Toast(StationSim.ItemName(me.Hands[h]) + (string.IsNullOrEmpty(me.Hands[h].Def.desc) ? "" : " — " + me.Hands[h].Def.desc));
                         else if (h == me.ActiveHand && me.Hands[h] != null) game.UseHeld();
+                        else if (hi != null && StationSim.IsPda(hi.Def) && me.HeldItem?.Def.kind == "id")
+                            Toast(sim.InsertId(me, hi, me.HeldItem));
+                        else if (me.Hands[h] != null && me.HeldItem != null && me.Hands[h].Def.storage > 0 && me.HeldItem.Def.volume <= 0f)
+                        { string sr = sim.PutInStorage(me, me.Hands[h]); Toast(sr ?? ("Положено в " + me.Hands[h].Def.name + ".")); }   // BM attackby on a held box: the item goes in
                         else if (me.Hands[h] != null && me.HeldItem != null && sim.ModUse(me, me.HeldItem, me.Hands[h]) != null)
                         { string mr = sim.ModUse(me, me.HeldItem, me.Hands[h]); if (!string.IsNullOrEmpty(mr)) Toast(mr); game.Sound.Click(); }   // the active hand's item used on the other hand's (attackby)
                         else me.ActiveHand = h;
