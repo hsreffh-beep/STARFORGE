@@ -128,5 +128,19 @@ Q — бросить · G — кинуть · T — сказать · F2 — а�
 
 ## Лицензии
 
-Код и арт BlueMoon: код AGPL v3, арт CC BY‑SA 3.0. Подробности — `Assets/STARFORGE/ART_CREDITS*.md`.
-Данные в `Resources` получены конвертерами из локальной копии исходника BlueMoon.
+- **Код STARFORGE** — [GNU AGPL v3](LICENSE). Проект производный от SS13 BlueMoon, поэтому код и всё, что из него
+  сконвертировано (`Resources/Data`, карты), распространяется на тех же условиях: изменения и форки тоже должны быть
+  открыты под AGPL v3, в том числе если игра запускается как сетевой сервис.
+- **Арт и звуки** из BlueMoon, /tg/station и SierraBay12 — [CC BY‑SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/),
+  авторы указаны в `Assets/STARFORGE/ART_CREDITS*.md`. Часть ассетов SS13 происходит из Goonstation и распространяется
+  под CC BY‑NC‑SA 3.0 (только некоммерческое использование); при сомнениях в происхождении спрайта считайте его NC.
+- Данные в `Resources` получены конвертерами из локальной копии исходника BlueMoon.
+
+Источники: [BlueMoon‑Station](https://github.com/BlueMoon-Labs/BlueMoon-Station),
+[/tg/station](https://github.com/tgstation/tgstation), [SierraBay12](https://github.com/SierraBay/SierraBay12).
+
+## Как помочь
+
+Проект открыт: берите задачу из `NIGHTLY_BACKLOG.md` или предлагайте свою, присылайте pull request.
+Перед PR прогоните самопроверку (раздел «Проверки») и опишите изменение в `MODLOG.md`.
+Портированный арт добавляйте в `ART_CREDITS*.md` с автором и лицензией.
